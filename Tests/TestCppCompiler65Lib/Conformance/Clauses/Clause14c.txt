@@ -1599,3 +1599,131 @@ int main() { G g; return g.F(); }
 ### TempAliasMemberOfInstance | 25 | 14.5.2 [temp.mem] p1: a member alias template named through an instance sees the instance's arguments
 template<class T> struct A { template<class U> struct P { T t; U u; }; template<class U> using Q = P<U>; template<class U> using R = T; };
 int main() { A<char>::Q<char> q; A<char[5]>::R<int> r; return sizeof(q) * 10 + sizeof(r); }
+
+### TempHeadMissingFunctionRefused | REFUSED | 14.7.3 [temp.expl.spec] p5: a member function of an instance is explicitly specialised after template<>
+template<class T> struct A { A(); ~A(); int F(); static int s; struct X; struct B { int G(); }; operator int(); template<class U> int H(U u); template<class U> struct P; };
+int A<int>::F() { return 1; }
+int main() { return 0; }
+
+### TempHeadMissingStaticRefused | REFUSED | 14.7.3 [temp.expl.spec] p5: so is a static member
+template<class T> struct A { A(); ~A(); int F(); static int s; struct X; struct B { int G(); }; operator int(); template<class U> int H(U u); template<class U> struct P; };
+int A<int>::s = 1;
+int main() { return 0; }
+
+### TempHeadMissingClassRefused | REFUSED | 14.7.3 [temp.expl.spec] p5: a nested class
+template<class T> struct A { A(); ~A(); int F(); static int s; struct X; struct B { int G(); }; operator int(); template<class U> int H(U u); template<class U> struct P; };
+struct A<int>::X { int v; };
+int main() { return 0; }
+
+### TempHeadMissingNestedMemberRefused | REFUSED | 14.7.3 [temp.expl.spec] p5: a nested class's member
+template<class T> struct A { A(); ~A(); int F(); static int s; struct X; struct B { int G(); }; operator int(); template<class U> int H(U u); template<class U> struct P; };
+int A<int>::B::G() { return 1; }
+int main() { return 0; }
+
+### TempHeadMissingConstructorRefused | REFUSED | 14.7.3 [temp.expl.spec] p5: a constructor
+template<class T> struct A { A(); ~A(); int F(); static int s; struct X; struct B { int G(); }; operator int(); template<class U> int H(U u); template<class U> struct P; };
+A<int>::A() { }
+int main() { return 0; }
+
+### TempHeadMissingConversionRefused | REFUSED | 14.7.3 [temp.expl.spec] p5: a conversion function
+template<class T> struct A { A(); ~A(); int F(); static int s; struct X; struct B { int G(); }; operator int(); template<class U> int H(U u); template<class U> struct P; };
+A<int>::operator int() { return 1; }
+int main() { return 0; }
+
+### TempHeadMissingTypedefRefused | REFUSED | 14.7.3 [temp.expl.spec] p5: and one named through a typedef of the instance
+template<class T> struct A { A(); ~A(); int F(); static int s; struct X; struct B { int G(); }; operator int(); template<class U> int H(U u); template<class U> struct P; };
+typedef A<int> AI;
+int AI::F() { return 1; }
+int main() { return 0; }
+
+### TempHeadMissingMemberTemplateRefused | REFUSED | 14.7.3 [temp.expl.spec] p16: a member template of an instance is specialised after template<> for the instance as well as its own parameters
+template<class T> struct A { A(); ~A(); int F(); static int s; struct X; struct B { int G(); }; operator int(); template<class U> int H(U u); template<class U> struct P; };
+template<class U> int A<int>::H(U u) { return 1; }
+int main() { return 0; }
+
+### TempHeadMissingMemberClassTemplateRefused | REFUSED | 14.7.3 [temp.expl.spec] p16: a member class template's specialisation for an instance has one template<> for each
+template<class T> struct A { A(); ~A(); int F(); static int s; struct X; struct B { int G(); }; operator int(); template<class U> int H(U u); template<class U> struct P; };
+template<> struct A<int>::P<char> { };
+int main() { return 0; }
+
+### TempHeadMissingFunctionTemplateRefused | REFUSED | 14.7.3 [temp.expl.spec] p1: an explicit specialisation of a function template begins with template<>
+template<class T> int F(T t) { return 1; }
+int F<int>(int t) { return 2; }
+int main() { return 0; }
+
+### TempHeadMissingVariableTemplateRefused | REFUSED | 14.7.3 [temp.expl.spec] p1: one of a variable template too
+template<class T> T V = 3;
+int V<int> = 4;
+int main() { return 0; }
+
+### TempHeadMissingClassTemplateRefused | REFUSED | 14.7.3 [temp.expl.spec] p1: one of a class template too
+template<class T> struct A { A(); ~A(); int F(); static int s; struct X; struct B { int G(); }; operator int(); template<class U> int H(U u); template<class U> struct P; };
+struct A<int> { };
+int main() { return 0; }
+
+### TempHeadOfSpecialisedClassRefused | REFUSED | 14.7.3 [temp.expl.spec] p5: a member of an explicitly specialised class is defined without template<>
+template<class T> struct S { };
+template<> struct S<int> { int F(); };
+template<> int S<int>::F() { return 1; }
+int main() { return 0; }
+
+### TempHeadTooManyRefused | REFUSED | 14.7.3 [temp.expl.spec] p16: one template<> for each class template a member is in, no more
+template<class T> struct A { A(); ~A(); int F(); static int s; struct X; struct B { int G(); }; operator int(); template<class U> int H(U u); template<class U> struct P; };
+template<> template<> int A<int>::F() { return 1; }
+int main() { return 0; }
+
+### TempHeadTooManyParametersRefused | REFUSED | 14.5.2 [temp.mem] p1: a template has one list of parameters
+template<class T> struct A { A(); ~A(); int F(); static int s; struct X; struct B { int G(); }; operator int(); template<class U> int H(U u); template<class U> struct P; };
+template<class T> template<class U> struct Q { };
+int main() { return 0; }
+
+### TempHeadOfMemberTemplateMissingRefused | REFUSED | 14.5.2 [temp.mem] p1: a member template defined outside its class template has the class's parameters and its own
+template<class T> struct A { A(); ~A(); int F(); static int s; struct X; struct B { int G(); }; operator int(); template<class U> int H(U u); template<class U> struct P; };
+template<class T> int A<T>::H(T t) { return 1; }
+int main() { return 0; }
+
+### TempHeadsOfSpecialisedClassMembers | 31 | 14.7.3 [temp.expl.spec] p5: the members of an explicitly specialised class are defined with no template<>, whatever the arguments are written as and through a typedef; a partial specialisation's with its own parameters
+template<class T> struct A { int F(); };
+typedef int I;
+template<> struct A<int> { A(); ~A(); int F(); int G(); static int s; struct X { int H(); }; operator int(); };
+typedef A<int> AI;
+A<int>::A() { s++; }
+A<int>::~A() { }
+int A<I>::F() { return 3; }
+int A<signed int>::G() { return 4; }
+int AI::s = 5;
+int A<int>::X::H() { return 6; }
+A<int>::operator int() { return 7; }
+template<class U> struct A<U*> { int F(); };
+template<class U> int A<U*>::F() { return sizeof(U); }
+template<class T> int A<T>::F() { return 2; }
+template<> int A<char>::F() { return 3; }
+int main() { AI a; A<int>::X x; A<char*> p; A<short> s; A<char> c; return a.F() + a.G() + AI::s + x.H() + (int)a + p.F() + s.F() + c.F() - (AI::s == 6 ? 1 : 0); }
+
+### TempDeclaresOneClassRefused | REFUSED | 14 [temp] p3: a class template's definition declares no variable
+template<class T> struct A { int v; } x;
+int main() { return 0; }
+
+### TempDeclaresOneSpecialisationRefused | REFUSED | 14 [temp] p3: nor does an explicit specialisation's
+template<class T> struct A { A(); ~A(); int F(); static int s; struct X; struct B { int G(); }; operator int(); template<class U> int H(U u); template<class U> struct P; };
+template<> struct A<long> { } x;
+int main() { return 0; }
+
+### TempDeclaresOneMemberRefused | REFUSED | 14 [temp] p3: nor a member class template's
+struct O { template<class T> struct I { T t; } x; };
+int main() { return 0; }
+
+### TempDeclaresOneFunctionRefused | REFUSED | 14 [temp] p3: a template declaration has one declarator
+template<class T> int F(T t), G(T t);
+int main() { return 0; }
+
+### TempDeclaresOneStaticRefused | REFUSED | 14 [temp] p3: an explicit specialisation too
+template<class T> struct S { static int s, t; };
+template<> int S<int>::s = 1, S<int>::t = 2;
+int main() { return 0; }
+
+### TempDeclaresOneInstantiationRefused | REFUSED | 14 [temp] p3: and an explicit instantiation
+template<class T> int F(T t) { return 1; }
+template<class T> int G(T t) { return 1; }
+template int F<int>(int), G<int>(int);
+int main() { return 0; }

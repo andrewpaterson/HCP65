@@ -24607,6 +24607,180 @@ static const SConformanceCase gasConformanceClause14[] =
 		"template<class T> struct A { template<class U> struct P { T t; U u; }; template<class U> using Q = P<U>; template<class U> using R = T; };\n"
 		"int main() { A<char>::Q<char> q; A<char[5]>::R<int> r; return sizeof(q) * 10 + sizeof(r); }\n"
 	},
+	//14.7.3 [temp.expl.spec] p5: a member function of an instance is explicitly specialised after template<>
+	{
+		"TempHeadMissingFunctionRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { A(); ~A(); int F(); static int s; struct X; struct B { int G(); }; operator int(); template<class U> int H(U u); template<class U> struct P; };\n"
+		"int A<int>::F() { return 1; }\n"
+		"int main() { return 0; }\n"
+	},
+	//14.7.3 [temp.expl.spec] p5: so is a static member
+	{
+		"TempHeadMissingStaticRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { A(); ~A(); int F(); static int s; struct X; struct B { int G(); }; operator int(); template<class U> int H(U u); template<class U> struct P; };\n"
+		"int A<int>::s = 1;\n"
+		"int main() { return 0; }\n"
+	},
+	//14.7.3 [temp.expl.spec] p5: a nested class
+	{
+		"TempHeadMissingClassRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { A(); ~A(); int F(); static int s; struct X; struct B { int G(); }; operator int(); template<class U> int H(U u); template<class U> struct P; };\n"
+		"struct A<int>::X { int v; };\n"
+		"int main() { return 0; }\n"
+	},
+	//14.7.3 [temp.expl.spec] p5: a nested class's member
+	{
+		"TempHeadMissingNestedMemberRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { A(); ~A(); int F(); static int s; struct X; struct B { int G(); }; operator int(); template<class U> int H(U u); template<class U> struct P; };\n"
+		"int A<int>::B::G() { return 1; }\n"
+		"int main() { return 0; }\n"
+	},
+	//14.7.3 [temp.expl.spec] p5: a constructor
+	{
+		"TempHeadMissingConstructorRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { A(); ~A(); int F(); static int s; struct X; struct B { int G(); }; operator int(); template<class U> int H(U u); template<class U> struct P; };\n"
+		"A<int>::A() { }\n"
+		"int main() { return 0; }\n"
+	},
+	//14.7.3 [temp.expl.spec] p5: a conversion function
+	{
+		"TempHeadMissingConversionRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { A(); ~A(); int F(); static int s; struct X; struct B { int G(); }; operator int(); template<class U> int H(U u); template<class U> struct P; };\n"
+		"A<int>::operator int() { return 1; }\n"
+		"int main() { return 0; }\n"
+	},
+	//14.7.3 [temp.expl.spec] p5: and one named through a typedef of the instance
+	{
+		"TempHeadMissingTypedefRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { A(); ~A(); int F(); static int s; struct X; struct B { int G(); }; operator int(); template<class U> int H(U u); template<class U> struct P; };\n"
+		"typedef A<int> AI;\n"
+		"int AI::F() { return 1; }\n"
+		"int main() { return 0; }\n"
+	},
+	//14.7.3 [temp.expl.spec] p16: a member template of an instance is specialised after template<> for the instance as well as its own parameters
+	{
+		"TempHeadMissingMemberTemplateRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { A(); ~A(); int F(); static int s; struct X; struct B { int G(); }; operator int(); template<class U> int H(U u); template<class U> struct P; };\n"
+		"template<class U> int A<int>::H(U u) { return 1; }\n"
+		"int main() { return 0; }\n"
+	},
+	//14.7.3 [temp.expl.spec] p16: a member class template's specialisation for an instance has one template<> for each
+	{
+		"TempHeadMissingMemberClassTemplateRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { A(); ~A(); int F(); static int s; struct X; struct B { int G(); }; operator int(); template<class U> int H(U u); template<class U> struct P; };\n"
+		"template<> struct A<int>::P<char> { };\n"
+		"int main() { return 0; }\n"
+	},
+	//14.7.3 [temp.expl.spec] p1: an explicit specialisation of a function template begins with template<>
+	{
+		"TempHeadMissingFunctionTemplateRefused", CONFORMANCE_REFUSED,
+		"template<class T> int F(T t) { return 1; }\n"
+		"int F<int>(int t) { return 2; }\n"
+		"int main() { return 0; }\n"
+	},
+	//14.7.3 [temp.expl.spec] p1: one of a variable template too
+	{
+		"TempHeadMissingVariableTemplateRefused", CONFORMANCE_REFUSED,
+		"template<class T> T V = 3;\n"
+		"int V<int> = 4;\n"
+		"int main() { return 0; }\n"
+	},
+	//14.7.3 [temp.expl.spec] p1: one of a class template too
+	{
+		"TempHeadMissingClassTemplateRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { A(); ~A(); int F(); static int s; struct X; struct B { int G(); }; operator int(); template<class U> int H(U u); template<class U> struct P; };\n"
+		"struct A<int> { };\n"
+		"int main() { return 0; }\n"
+	},
+	//14.7.3 [temp.expl.spec] p5: a member of an explicitly specialised class is defined without template<>
+	{
+		"TempHeadOfSpecialisedClassRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct S { };\n"
+		"template<> struct S<int> { int F(); };\n"
+		"template<> int S<int>::F() { return 1; }\n"
+		"int main() { return 0; }\n"
+	},
+	//14.7.3 [temp.expl.spec] p16: one template<> for each class template a member is in, no more
+	{
+		"TempHeadTooManyRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { A(); ~A(); int F(); static int s; struct X; struct B { int G(); }; operator int(); template<class U> int H(U u); template<class U> struct P; };\n"
+		"template<> template<> int A<int>::F() { return 1; }\n"
+		"int main() { return 0; }\n"
+	},
+	//14.5.2 [temp.mem] p1: a template has one list of parameters
+	{
+		"TempHeadTooManyParametersRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { A(); ~A(); int F(); static int s; struct X; struct B { int G(); }; operator int(); template<class U> int H(U u); template<class U> struct P; };\n"
+		"template<class T> template<class U> struct Q { };\n"
+		"int main() { return 0; }\n"
+	},
+	//14.5.2 [temp.mem] p1: a member template defined outside its class template has the class's parameters and its own
+	{
+		"TempHeadOfMemberTemplateMissingRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { A(); ~A(); int F(); static int s; struct X; struct B { int G(); }; operator int(); template<class U> int H(U u); template<class U> struct P; };\n"
+		"template<class T> int A<T>::H(T t) { return 1; }\n"
+		"int main() { return 0; }\n"
+	},
+	//14.7.3 [temp.expl.spec] p5: the members of an explicitly specialised class are defined with no template<>, whatever the arguments are written as and through a typedef; a partial specialisation's with its own parameters
+	{
+		"TempHeadsOfSpecialisedClassMembers", 31,
+		"template<class T> struct A { int F(); };\n"
+		"typedef int I;\n"
+		"template<> struct A<int> { A(); ~A(); int F(); int G(); static int s; struct X { int H(); }; operator int(); };\n"
+		"typedef A<int> AI;\n"
+		"A<int>::A() { s++; }\n"
+		"A<int>::~A() { }\n"
+		"int A<I>::F() { return 3; }\n"
+		"int A<signed int>::G() { return 4; }\n"
+		"int AI::s = 5;\n"
+		"int A<int>::X::H() { return 6; }\n"
+		"A<int>::operator int() { return 7; }\n"
+		"template<class U> struct A<U*> { int F(); };\n"
+		"template<class U> int A<U*>::F() { return sizeof(U); }\n"
+		"template<class T> int A<T>::F() { return 2; }\n"
+		"template<> int A<char>::F() { return 3; }\n"
+		"int main() { AI a; A<int>::X x; A<char*> p; A<short> s; A<char> c; return a.F() + a.G() + AI::s + x.H() + (int)a + p.F() + s.F() + c.F() - (AI::s == 6 ? 1 : 0); }\n"
+	},
+	//14 [temp] p3: a class template's definition declares no variable
+	{
+		"TempDeclaresOneClassRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { int v; } x;\n"
+		"int main() { return 0; }\n"
+	},
+	//14 [temp] p3: nor does an explicit specialisation's
+	{
+		"TempDeclaresOneSpecialisationRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { A(); ~A(); int F(); static int s; struct X; struct B { int G(); }; operator int(); template<class U> int H(U u); template<class U> struct P; };\n"
+		"template<> struct A<long> { } x;\n"
+		"int main() { return 0; }\n"
+	},
+	//14 [temp] p3: nor a member class template's
+	{
+		"TempDeclaresOneMemberRefused", CONFORMANCE_REFUSED,
+		"struct O { template<class T> struct I { T t; } x; };\n"
+		"int main() { return 0; }\n"
+	},
+	//14 [temp] p3: a template declaration has one declarator
+	{
+		"TempDeclaresOneFunctionRefused", CONFORMANCE_REFUSED,
+		"template<class T> int F(T t), G(T t);\n"
+		"int main() { return 0; }\n"
+	},
+	//14 [temp] p3: an explicit specialisation too
+	{
+		"TempDeclaresOneStaticRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct S { static int s, t; };\n"
+		"template<> int S<int>::s = 1, S<int>::t = 2;\n"
+		"int main() { return 0; }\n"
+	},
+	//14 [temp] p3: and an explicit instantiation
+	{
+		"TempDeclaresOneInstantiationRefused", CONFORMANCE_REFUSED,
+		"template<class T> int F(T t) { return 1; }\n"
+		"template<class T> int G(T t) { return 1; }\n"
+		"template int F<int>(int), G<int>(int);\n"
+		"int main() { return 0; }\n"
+	},
 	//14.5.2 [temp.mem] p2: a local class has no member templates
 	{
 		"TempLocalClassMemberTemplateRefused", CONFORMANCE_REFUSED,
