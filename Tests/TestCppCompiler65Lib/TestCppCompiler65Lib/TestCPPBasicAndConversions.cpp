@@ -829,6 +829,55 @@ void TestCPPBasicUnnamedNamespaceAcrossUnits(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// An enum without a name that a typedef names, or that is a class's member,
+// is one type in every unit; any other is its unit's own.
+// [dcl.typedef] 9, [basic.link] 8
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPPBasicUnnamedEnumAcrossUnits(void)
+{
+	CCPPTarget*	apcTargets[] = { TestCPPTarget65C64(), TestCPPTargetW65C816() };
+	size		i;
+
+	static const char* szFirst =
+		"typedef enum { A = 3, B } T;\n"
+		"struct S { enum { C = 5 }; };\n"
+		"enum { D = 1 };\n"
+		"template<class E> int Next(E) { static int i = 0; return ++i; }\n"
+		"int Get(T);\n"
+		"int Get(int);\n"
+		"int NextT();\n"
+		"int NextC();\n"
+		"int NextD();\n"
+		"int main()\n"
+		"{\n"
+		"	int r = 0;\n"
+		"	if (Get(B) == 4 && Get(4) == 9) r += 1;\n"
+		"	if (Next(A) == 1 && NextT() == 2 && Next(B) == 3) r += 2;\n"
+		"	if (Next(S::C) == 1 && NextC() == 2 && Next(S::C) == 3) r += 4;\n"
+		"	if (Next(D) == 1 && NextD() == 1 && Next(D) == 2) r += 8;\n"
+		"	return r;\n"
+		"}\n";
+	static const char* szSecond =
+		"typedef enum { A = 3, B } T;\n"
+		"struct S { enum { C = 5 }; };\n"
+		"enum { D = 1 };\n"
+		"template<class E> int Next(E) { static int i = 0; return ++i; }\n"
+		"int Get(T t) { return t; }\n"
+		"int Get(int i) { return i + 5; }\n"
+		"int NextT() { return Next(A); }\n"
+		"int NextC() { return Next(S::C); }\n"
+		"int NextD() { return Next(D); }\n";
+
+	for (i = 0; i < 2; i++)
+	{
+		AssertInt(15, TestBasicRun(apcTargets[i], szFirst, szSecond));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A class without a name that a typedef names is that name's in every unit
 // ([dcl.typedef] 9), in a namespace or a class: a function that takes one is
 // joined to its definition in another unit, and an inline one's static local
@@ -1695,6 +1744,7 @@ void TestCPPBasicAndConversions(void)
 	TestCPPBasicLinkageAcrossUnits();
 	TestCPPBasicUnnamedNamespaceAcrossUnits();
 	TestCPPBasicTypedefNameAcrossUnits();
+	TestCPPBasicUnnamedEnumAcrossUnits();
 	TestCPPBasicStringLiteralsAcrossUnits();
 	TestCPPBasicInvalidPointerValues();
 	TestCPPConvIntegralByProcessor();

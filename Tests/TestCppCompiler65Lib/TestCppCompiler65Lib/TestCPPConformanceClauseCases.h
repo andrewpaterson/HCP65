@@ -13882,6 +13882,115 @@ static const SConformanceCase gasConformanceClause7[] =
 		"enum E { e = 18446744073709551615ULL, g };\n"
 		"int main() { return 0; }\n"
 	},
+	//7.2 [dcl.enum] p1, 7.1.3 [dcl.typedef] p9: an enumeration that a typedef names is a type of its own, told from int by the overloads
+	{
+		"DclEnumUnnamedTypedefOverloads", 2221,
+		"typedef enum { A = 1, B = 2 } T, *PT;\n"
+		"int F(int) { return 1; }\n"
+		"int F(T) { return 2; }\n"
+		"int F(int*) { return 1; }\n"
+		"int F(T*) { return 2; }\n"
+		"int main() { T t = B; PT p = &t; return F(A) * 1000 + F(t) * 100 + F(p) * 10 + F(3); }\n"
+	},
+	//13.5 [over.oper] p6, 7.1.3 [dcl.typedef] p9: an operator function's parameter is of an enumeration that a typedef names
+	{
+		"DclEnumUnnamedOperator", 63,
+		"typedef enum { A = 1, B = 2, C = 4 } T;\n"
+		"inline T operator|(T a, T b) { return (T)((int)a | (int)b); }\n"
+		"inline T& operator|=(T& a, T b) { return a = a | b; }\n"
+		"T operator++(T& t) { return t = (T)(t + 1); }\n"
+		"int main() { T t = A | C; T u = A; u |= B; ++t; return t * 10 + u; }\n"
+	},
+	//7.2 [dcl.enum] p1: the enumerations of two variables, neither named
+	{
+		"DclEnumUnnamedVariables", 1212,
+		"enum { A = 1, B = 2 } x = B;\n"
+		"enum { C = 1 } y = C;\n"
+		"int F(decltype(x)) { return 12; }\n"
+		"int F(decltype(y)) { return 0; }\n"
+		"int F(int) { return 3; }\n"
+		"int main() { return F(x) * 100 + F(A) + F(y); }\n"
+	},
+	//7.2 [dcl.enum] p11, 9.2 [class.mem]: enumerations without a name that are members of a class and of a class template
+	{
+		"DclEnumUnnamedMembers", 4435,
+		"struct S { typedef enum { A = 1, B = 2 } T; T m; enum { C = 5 }; static int G(int) { return 1; } template<class U> static int G(U) { return 2; } };\n"
+		"int F(S::T) { return 4; }\n"
+		"int F(int) { return 5; }\n"
+		"template<class T> struct P { typedef enum { A = sizeof(T), B } E; E m; int F(E e) { return e == A ? 3 : 4; } int F(int) { return 5; } };\n"
+		"int main()\n"
+		"{\n"
+		"	S s; P<char> c; P<long long> l;\n"
+		"	s.m = S::B; c.m = P<char>::B; l.m = P<long long>::A;\n"
+		"	if (S::G(S::C) != 2) return 0;\n"
+		"	return F(s.m) * 1000 + c.F(c.m) * 100 + l.F(l.m) * 10 + l.F(1);\n"
+		"}\n"
+	},
+	//7.2 [dcl.enum] p1, 14.3.1 [temp.arg.type]: two blocks' enumerations without a name are two types, so two instances
+	{
+		"DclEnumUnnamedLocal", 56,
+		"template<class T> int N(T t) { static int n = 0; return ++n * 10 + t; }\n"
+		"int main()\n"
+		"{\n"
+		"	int r = 0;\n"
+		"	{ enum { A = 2 } x = A; r += N(x); }\n"
+		"	{ enum { A = 3 } x = A; r += N(x); }\n"
+		"	{ typedef enum { A = 1 } T; T t = A; r += N(t); }\n"
+		"	{ typedef enum { } U; r += N(U()); }\n"
+		"	{ typedef enum { } V; r += N(V()); }\n"
+		"	return r;\n"
+		"}\n"
+	},
+	//14.4 [temp.type], 7.2 [dcl.enum] p1: each enumeration without a name is another type than int and than the others
+	{
+		"DclEnumUnnamedTemplateArguments", 1,
+		"template<class T, class U> struct Same { static const int v = 0; };\n"
+		"template<class T> struct Same<T, T> { static const int v = 1; };\n"
+		"typedef enum { A = 1 } T;\n"
+		"typedef enum { C = 1 } U;\n"
+		"enum { D };\n"
+		"int main() { return Same<T, U>::v * 100 + Same<T, int>::v * 10 + Same<decltype(D), int>::v * 5 + Same<T, decltype(A)>::v; }\n"
+	},
+	//7.2 [dcl.enum] p10, 4.5 [conv.prom] p3: an enumerator of an enumeration without a name is a number where one is wanted
+	{
+		"DclEnumUnnamedIsInteger", 126,
+		"struct S { enum { A = 1, B }; enum { C = 5 }; static int F(int) { return 1; } template<class T> static int F(T) { return 2; } };\n"
+		"template<int N> struct I { enum { V = N }; };\n"
+		"template<class T> T Max(T a, T b) { return a > b ? a : b; }\n"
+		"int main() { int a[S::B]; a[S::A] = I<S::B>::V; return S::F(S::B) * 10 + Max<int>(S::C, a[1]) + (S::C > S::B ? 100 : 0) + (true ? S::A : 3); }\n"
+	},
+	//7.2 [dcl.enum] p1, 7.1.3 [dcl.typedef] p9: an integer doesn't convert to an enumeration that a typedef names
+	{
+		"DclEnumUnnamedFromIntRefused", CONFORMANCE_REFUSED,
+		"typedef enum { A = 1, B = 2 } T;\n"
+		"int main() { T t = 1; return t; }\n"
+	},
+	//7.2 [dcl.enum] p10: an integer isn't assigned to a variable of an enumeration without a name
+	{
+		"DclEnumUnnamedAssignIntRefused", CONFORMANCE_REFUSED,
+		"enum { A = 1, B = 2 } x;\n"
+		"int main() { x = 2; return x; }\n"
+	},
+	//7.2 [dcl.enum] p10: nor is another enumeration's value
+	{
+		"DclEnumUnnamedOtherRefused", CONFORMANCE_REFUSED,
+		"enum { A = 1, B = 2 } x;\n"
+		"enum { C = 3 } y;\n"
+		"int main() { x = C; return x; }\n"
+	},
+	//5.2.6 [expr.post.incr] p1: a variable of an enumeration without a name isn't incremented
+	{
+		"DclEnumUnnamedIncrementRefused", CONFORMANCE_REFUSED,
+		"enum { A = 1, B = 2 } x;\n"
+		"int main() { x++; return x; }\n"
+	},
+	//14.8.2.1 [temp.deduct.call] p4: an enumeration without a name and int deduce two types for one parameter
+	{
+		"DclEnumUnnamedDeducedTwoWaysRefused", CONFORMANCE_REFUSED,
+		"enum { A = 1 };\n"
+		"template<class T> T Max(T a, T b) { return a > b ? a : b; }\n"
+		"int main() { return Max(A, 2); }\n"
+	},
 };
 
 

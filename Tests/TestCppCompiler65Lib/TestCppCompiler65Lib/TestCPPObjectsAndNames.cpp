@@ -1461,6 +1461,34 @@ void TestCPPNamesConversionAndLiteralOperators(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// An enum without a name is written as the typedef's that names it, or as
+// _Unnamed_ and its first enumerator, after the class or function it is in.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPPNamesUnnamedEnums(void)
+{
+	static const char*	szSource =
+		"template<class T> int Take(T) { return 1; }\n"
+		"typedef enum { A } T;\n"
+		"struct S { enum { B }; typedef enum { C } U; };\n"
+		"int F() { int r = 0; { enum { D } d = D; r += Take(d); } { enum { D } d = D; r += Take(d); } return r; }\n"
+		"int main() { return Take(A) + Take(S::B) + Take(S::C) + F() - 5; }\n";
+	static const char*	aszBoth[] =
+	{
+		"\n_Take__T_N1T__FN1T:\n",
+		"\n_Take__T_N13S___Unnamed_B__FN13S___Unnamed_B:\n",
+		"\n_Take__T_N4S__U__FN4S__U:\n",
+		NULL
+	};
+
+	AssertInt(0, TestCPP65Main(szSource));
+	AssertInt(0, TestCPP816Run(szSource, false));
+	ObjectsAndNamesAssemblyHas(szSource, false, aszBoth, NULL, NULL, NULL);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A local class or enumeration is named for its function's label; a second
 // of the same name in the function has D and a number, going up in twos.
 //
@@ -2325,6 +2353,7 @@ void TestCPPObjectsAndNames(void)
 	TestCPPNamesMembers();
 	TestCPPNamesConversionAndLiteralOperators();
 	TestCPPNamesLocalClasses();
+	TestCPPNamesUnnamedEnums();
 	TestCPPNamesTemplates();
 	TestCPPNamesClosures();
 	TestCPPNamesStaticLocals();
