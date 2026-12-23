@@ -9,7 +9,7 @@
     <Include file="../Coprocessor Clock/Coprocessor Clock.xml"/>
     <Include file="../Coprocessor Support/Coprocessor Support.xml"/>
     <Include file="../Coprocessor Transceiver/Coprocessor Transceiver.xml"/>
-    <Schematic file="../../../../Kicad/Computer/Coprocessor/Coprocessor Board - Additional/Coprocessor Board - Additional.kicad_sch" madeWith="2" contents="447969891575933463" converted="8176556324424342972" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Coprocessor/Coprocessor Board - Additional/Coprocessor Board - Additional.kicad_sch" madeWith="4" contents="447969891575933463" converted="8176556324424342972" pinsPlaced="false">
       <Connector reference="J10" pins="12">
         <ConnectorPin number="1" x="462.28000000000003" y="213.36000000000001"/>
         <ConnectorPin number="2" x="462.28000000000003" y="215.90000000000001"/>

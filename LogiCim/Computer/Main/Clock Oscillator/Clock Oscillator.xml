@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits powerUp="Random" powerUpSeed="1">
-    <Schematic file="../../../../Kicad/Computer/Main/Clock Oscillator/Clock Oscillator.kicad_sch" madeWith="2" contents="8575873964791223880" converted="-9205016869175110007" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Main/Clock Oscillator/Clock Oscillator.kicad_sch" madeWith="4" contents="8575873964791223880" converted="-9205016869175110007" pinsPlaced="false">
       <Connector reference="J2" pins="3">
         <ConnectorPin number="1" x="88.899999999999991" y="68.579999999999998"/>
         <ConnectorPin number="2" x="88.899999999999991" y="71.120000000000005"/>

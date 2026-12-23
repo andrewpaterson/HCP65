@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Clock Hold Standard/Clock Hold Standard.kicad_sch" madeWith="2" contents="5949486547829964328" converted="819229579843921845" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Clock Hold Standard/Clock Hold Standard.kicad_sch" madeWith="4" contents="5949486547829964328" converted="819229579843921845" pinsPlaced="true">
       <Connector reference="J1" pins="24">
         <ConnectorPin number="1" x="34.290000000000006" y="54.609999999999999"/>
         <ConnectorPin number="2" x="34.290000000000006" y="57.149999999999999"/>

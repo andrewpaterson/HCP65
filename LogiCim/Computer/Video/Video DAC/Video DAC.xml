@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Video/Video DAC/Video DAC.kicad_sch" madeWith="2" contents="973659637177292645" converted="-1421483701693943810" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Video/Video DAC/Video DAC.kicad_sch" madeWith="4" contents="973659637177292645" converted="2326734850514466863" pinsPlaced="true">
       <Connector reference="J3" pins="40">
         <ConnectorPin number="1" x="35.560000000000002" y="49.530000000000001"/>
         <ConnectorPin number="2" x="35.560000000000002" y="52.07"/>
@@ -114,6 +114,7 @@
       <Pin name="J2-15" x="77" y="91" rotation="West" schematicSymbol="f65695eb-1add-406c-83a3-cd8faa7e1f72" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="15" inverting="false" clockNotch="false" connectorPins="J2 15"/>
       <Pin name="J2-9" x="97" y="76" rotation="East" schematicSymbol="f65695eb-1add-406c-83a3-cd8faa7e1f72" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="9" inverting="false" clockNotch="false" connectorPins="J2 9"/>
       <Logic74Package name="IC5" x="5" y="104" rotation="East" schematicSymbol="fc59660d-f8f3-49c7-b328-317c4419ea3f" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="74" pinSpacing="2" pinLayout="1CP=L0,1SD=L2,1D=L4,1RD=L6,2CP=L8,2SD=L10,2D=L12,2RD=L14,1Q=R2,1QB=R4,2Q=R10,2QB=R12"/>
+      <Pull name="R4" x="207" y="3" rotation="East" schematicSymbol="9539f381-5862-4f57-9bd0-e6e0ba4cbcc5" resistance="530" direction="Down" rail="GND" capacitance="8"/>
       <Pull name="R1" x="211" y="27" rotation="East" schematicSymbol="9fe8cb4c-2aff-4253-bfc4-87e66aa2e4d8" resistance="150" direction="Down" rail="GND" capacitance="18"/>
       <Pull name="R3" x="211" y="59" rotation="East" schematicSymbol="b4071dba-3ee0-43e0-a6d0-b259865c3e1a" resistance="150" direction="Down" rail="GND" capacitance="18"/>
       <Pull name="R2" x="211" y="43" rotation="East" schematicSymbol="f576327a-3e45-4fb1-8a96-c1708a26cb4a" resistance="150" direction="Down" rail="GND" capacitance="18"/>
@@ -253,6 +254,11 @@
       <Trace x0="92" y0="142" x1="86" y1="142"/>
       <Trace x0="123" y0="142" x1="100" y1="142"/>
       <Trace x0="72" y0="142" x1="49" y1="142"/>
+      <Trace x0="196" y0="3" x1="186" y1="3"/>
+      <Trace x0="196" y0="1" x1="196" y1="3"/>
+      <Trace x0="210" y0="1" x1="196" y1="1"/>
+      <Trace x0="210" y0="3" x1="210" y1="1"/>
+      <Trace x0="209" y0="3" x1="210" y1="3"/>
       <Trace x0="214" y0="5" x1="186" y1="5"/>
       <Trace x0="191" y0="-9" x1="186" y1="-9"/>
       <Trace x0="191" y0="2" x1="191" y1="-9"/>
@@ -263,17 +269,17 @@
       <Trace x0="213" y0="27" x1="214" y1="27"/>
       <Trace x0="216" y0="26" x1="214" y1="26"/>
       <Trace x0="192" y0="-5" x1="186" y1="-5"/>
-      <Trace x0="192" y0="3" x1="192" y1="-5"/>
-      <Trace x0="189" y0="3" x1="192" y1="3"/>
-      <Trace x0="189" y0="41" x1="189" y1="3"/>
+      <Trace x0="192" y0="4" x1="192" y1="-5"/>
+      <Trace x0="189" y0="4" x1="192" y1="4"/>
+      <Trace x0="189" y0="41" x1="189" y1="4"/>
       <Trace x0="214" y0="41" x1="189" y1="41"/>
       <Trace x0="214" y0="43" x1="214" y1="41"/>
       <Trace x0="213" y0="43" x1="214" y1="43"/>
       <Trace x0="216" y0="42" x1="214" y1="42"/>
       <Trace x0="193" y0="-1" x1="186" y1="-1"/>
-      <Trace x0="193" y0="4" x1="193" y1="-1"/>
-      <Trace x0="190" y0="4" x1="193" y1="4"/>
-      <Trace x0="190" y0="26" x1="190" y1="4"/>
+      <Trace x0="193" y0="6" x1="193" y1="-1"/>
+      <Trace x0="190" y0="6" x1="193" y1="6"/>
+      <Trace x0="190" y0="26" x1="190" y1="6"/>
       <Trace x0="188" y0="26" x1="190" y1="26"/>
       <Trace x0="188" y0="57" x1="188" y1="26"/>
       <Trace x0="214" y0="57" x1="188" y1="57"/>

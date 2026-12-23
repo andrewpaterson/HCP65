@@ -5,7 +5,7 @@
     <Include file="../../Component Boards/Device Decode stage A/Device Decode stage A.xml"/>
     <Include file="../VIA Breakout/VIA Breakout.xml"/>
     <Include file="../VIA Control/VIA Control.xml"/>
-    <Schematic file="../../../../Kicad/Computer/VIA/VIA Board/VIA Board.kicad_sch" madeWith="2" contents="5655307064794795452" converted="-71762243920023828" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/VIA/VIA Board/VIA Board.kicad_sch" madeWith="4" contents="5655307064794795452" converted="6569850331765494132" pinsPlaced="false">
       <Connector reference="J3" pins="20">
         <ConnectorPin number="1" x="116.84" y="124.45999999999999"/>
         <ConnectorPin number="2" x="116.84" y="127"/>
@@ -943,6 +943,7 @@
       <Pull name="RN1.7" x="138" y="66" rotation="East" schematicSymbol="570c82d3-c4de-466d-b687-f981c3b48fd4" resistance="6800" direction="Up" rail="3.3V" capacitance="8"/>
       <Pull name="RN1.8" x="130" y="61" rotation="East" schematicSymbol="570c82d3-c4de-466d-b687-f981c3b48fd4" resistance="6800" direction="Up" rail="3.3V" capacitance="8"/>
       <Pull name="RN1.9" x="146" y="61" rotation="East" schematicSymbol="570c82d3-c4de-466d-b687-f981c3b48fd4" resistance="6800" direction="Up" rail="3.3V" capacitance="8"/>
+      <Pull name="NT3" x="35" y="209" rotation="East" schematicSymbol="9017b73a-f177-4c6a-8928-a52fabf6bdfe" resistance="0.00999999978" direction="Down" rail="GND" capacitance="13"/>
       <Ground name="GND" x="25" y="114" rotation="East" rail="GND"/>
       <PositivePower name="12V" x="64" y="208" rotation="East" riseTime="1000000" rail="12V" voltage="12"/>
       <Regulator name="IC1" x="92" y="208" rotation="East" schematicSymbol="4e4a26eb-c3e1-46d5-aee9-25152cea0249" riseTime="1000000" rail="5V" voltage="5" dropout="1.10000002" part="LD1117S50C"/>
@@ -967,6 +968,7 @@
       <Tunnel name="~{Interrupt}_{OP}" x="142" y="45" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="6.8035714285714288" bottom="0.82857142857142851"/>
       <Tunnel name="~{Interrupt}_{OP}" x="291" y="99" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="6.8035714285714288" bottom="0.82857142857142851"/>
       <Tunnel name="~{Device Enable}" x="19" y="159" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="8.5035714285714299" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Device Enable}" x="37" y="209" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="8.5035714285714299" bottom="0.82857142857142851"/>
       <Tunnel name="~{Interrupt}_{XJ}" x="142" y="39" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="6.6035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Interrupt}_{XJ}" x="291" y="0" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="6.6035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Interrupt}_{GH}" x="142" y="37" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="6.8035714285714288" bottom="0.82857142857142851"/>

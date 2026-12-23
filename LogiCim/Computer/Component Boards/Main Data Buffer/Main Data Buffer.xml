@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits powerUp="Random" powerUpSeed="1">
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Main Data Buffer/Main Data Buffer.kicad_sch" madeWith="2" contents="-2310980420893484918" converted="-4971099287689381118" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Main Data Buffer/Main Data Buffer.kicad_sch" madeWith="4" contents="-2310980420893484918" converted="-4971099287689381118" pinsPlaced="false">
       <Connector reference="J5" pins="32">
         <ConnectorPin number="1" x="27.940000000000001" y="24.129999999999999"/>
         <ConnectorPin number="2" x="27.940000000000001" y="26.669999999999998"/>

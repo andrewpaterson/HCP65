@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Graphics/Graphics Signals/Graphics Signals.kicad_sch" madeWith="2" contents="8270384950642119983" converted="313877641702225945" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Graphics/Graphics Signals/Graphics Signals.kicad_sch" madeWith="4" contents="8270384950642119983" converted="3901099421505460523" pinsPlaced="true">
       <Connector reference="J7" pins="32">
         <ConnectorPin number="1" x="39.370000000000005" y="83.819999999999993"/>
         <ConnectorPin number="2" x="39.370000000000005" y="86.359999999999999"/>
@@ -79,6 +79,8 @@
       <Logic74Package name="IC10" x="94" y="88" rotation="East" schematicSymbol="da7bd7d8-6ccc-40ef-9b7e-e7739443aed9" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="74" pinSpacing="2" pinLayout="1CP=L0,1SD=L2,1D=L4,1RD=L6,2CP=L8,2SD=L10,2D=L12,2RD=L14,1Q=R2,1QB=R4,2Q=R10,2QB=R12"/>
       <Tunnel name="~{MCLK}" x="63" y="46" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.3035714285714288" bottom="0.82857142857142851"/>
       <Tunnel name="MCLK" x="63" y="40" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="4.125" bottom="0.65000000000000002"/>
+      <Tunnel name="CLK1" x="128" y="95" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="CLK3" x="128" y="75" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
       <Ground name="GND" x="52" y="86" rotation="West" rail="GND"/>
       <PositivePower name="5V" x="8" y="114" rotation="East" riseTime="1000000" rail="5V" voltage="5"/>
       <Regulator name="IC36" x="24" y="114" rotation="East" schematicSymbol="9e90223d-43a4-4e87-9d92-f9ee8d2077e3" riseTime="200000" rail="3.3V" voltage="3.29999995" dropout="0.300000012" part="AP7365-33WG-7"/>
@@ -231,6 +233,16 @@
       <Trace x0="23" y0="121" x1="29" y1="121"/>
       <Trace x0="23" y0="118" x1="23" y1="121"/>
       <Trace x0="17" y0="118" x1="23" y1="118"/>
+      <Trace x0="141" y0="75" x1="151" y1="75"/>
+      <Trace x0="141" y0="76" x1="141" y1="75"/>
+      <Trace x0="127" y0="76" x1="141" y1="76"/>
+      <Trace x0="127" y0="75" x1="127" y1="76"/>
+      <Trace x0="128" y0="75" x1="127" y1="75"/>
+      <Trace x0="142" y0="95" x1="153" y1="95"/>
+      <Trace x0="142" y0="96" x1="142" y1="95"/>
+      <Trace x0="127" y0="96" x1="142" y1="96"/>
+      <Trace x0="127" y0="95" x1="127" y1="96"/>
+      <Trace x0="128" y0="95" x1="127" y1="95"/>
       <Trace x0="57" y0="114" x1="28" y1="114"/>
     </Circuit>
   </Circuits>

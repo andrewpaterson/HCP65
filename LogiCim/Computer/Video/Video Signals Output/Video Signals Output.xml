@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Video/Video Signals Output/Video Signals Output.kicad_sch" madeWith="2" contents="1511289670299898646" converted="-8273581131542003516" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Video/Video Signals Output/Video Signals Output.kicad_sch" madeWith="4" contents="1511289670299898646" converted="-8273581131542003516" pinsPlaced="true">
       <Connector reference="J1" pins="32">
         <ConnectorPin number="1" x="39.370000000000005" y="39.369999999999997"/>
         <ConnectorPin number="2" x="39.370000000000005" y="41.909999999999997"/>

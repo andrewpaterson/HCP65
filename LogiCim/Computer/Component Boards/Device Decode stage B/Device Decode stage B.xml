@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Device Decode stage B/Device Decode stage B.kicad_sch" madeWith="2" contents="471105461048642891" converted="1746928252238934542" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Device Decode stage B/Device Decode stage B.kicad_sch" madeWith="4" contents="471105461048642891" converted="1746928252238934542" pinsPlaced="true">
       <Connector reference="J1" pins="32">
         <ConnectorPin number="1" x="27.940000000000001" y="60.960000000000001"/>
         <ConnectorPin number="2" x="27.940000000000001" y="63.5"/>

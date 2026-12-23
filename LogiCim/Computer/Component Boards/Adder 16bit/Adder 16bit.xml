@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Adder 16bit/Adder 16bit.kicad_sch" madeWith="2" contents="-1074014297273467820" converted="8360191284738879810" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Adder 16bit/Adder 16bit.kicad_sch" madeWith="4" contents="-1074014297273467820" converted="8360191284738879810" pinsPlaced="true">
       <Connector reference="J2" pins="56">
         <ConnectorPin number="1" x="20.32" y="31.75"/>
         <ConnectorPin number="2" x="20.32" y="34.289999999999999"/>

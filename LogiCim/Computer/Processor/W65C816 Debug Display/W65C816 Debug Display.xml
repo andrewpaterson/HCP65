@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Processor/W65C816 Debug Display/W65C816 Debug Display.kicad_sch" madeWith="2" contents="6503064333276749054" converted="9057862284962975272" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Processor/W65C816 Debug Display/W65C816 Debug Display.kicad_sch" madeWith="4" contents="6503064333276749054" converted="9057862284962975272" pinsPlaced="true">
       <Connector reference="J4" pins="8">
         <ConnectorPin number="1" x="144.78" y="73.659999999999997"/>
         <ConnectorPin number="2" x="142.24000000000001" y="73.659999999999997"/>

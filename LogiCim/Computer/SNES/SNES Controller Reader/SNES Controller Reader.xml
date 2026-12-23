@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/SNES/SNES Controller Reader/SNES Controller Reader.kicad_sch" madeWith="2" contents="2883448716584128783" converted="-4620067178696307310" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/SNES/SNES Controller Reader/SNES Controller Reader.kicad_sch" madeWith="4" contents="2883448716584128783" converted="-4620067178696307310" pinsPlaced="true">
       <Connector reference="J1" pins="7">
         <ConnectorPin number="6" x="97.790000000000006" y="33.020000000000003"/>
         <ConnectorPin number="7" x="113.03" y="33.020000000000003"/>

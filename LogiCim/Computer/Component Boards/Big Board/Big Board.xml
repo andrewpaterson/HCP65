@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits powerUp="Random" powerUpSeed="1">
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Big Board/Big Board.kicad_sch" madeWith="2" contents="4574983059621890395" converted="-2655399779180507565" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Big Board/Big Board.kicad_sch" madeWith="4" contents="4574983059621890395" converted="-2655399779180507565" pinsPlaced="false">
       <Connector reference="J1" pins="64">
         <ConnectorPin number="1" x="33.020000000000003" y="102.87"/>
         <ConnectorPin number="2" x="33.020000000000003" y="105.41"/>

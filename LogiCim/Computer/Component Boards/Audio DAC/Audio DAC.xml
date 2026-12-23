@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Audio DAC/Audio DAC.kicad_sch" madeWith="2" contents="-3079362417126690198" converted="6459394285217453265" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Audio DAC/Audio DAC.kicad_sch" madeWith="4" contents="-3079362417126690198" converted="1387721321677376434" pinsPlaced="true">
       <Connector reference="J1" pins="32">
         <ConnectorPin number="1" x="34.290000000000006" y="78.739999999999995"/>
         <ConnectorPin number="2" x="34.290000000000006" y="81.280000000000001"/>
@@ -86,7 +86,9 @@
       <RCFilter name="R3" x="72" y="23" rotation="East" schematicSymbol="d78f71fe-3ab0-491c-8f26-9c9dea28b103" resistance="100" capacitance="100000"/>
       <RCFilter name="R9" x="75" y="40" rotation="East" schematicSymbol="f18b82b2-0134-4cac-80ff-ba632f7e268a" resistance="100" capacitance="100000"/>
       <RCFilter name="R10" x="66" y="40" rotation="East" schematicSymbol="f945fc95-393b-4175-93d7-2c14d5d172e5" resistance="100" capacitance="100000"/>
-      <Ground name="GND" x="21" y="23" rotation="East" rail="GND"/>
+      <Pull name="R2" x="21" y="19" rotation="East" schematicSymbol="0bdfad5a-8734-4061-9f79-1b1431779126" resistance="3300" direction="Down" rail="GND" capacitance="100000"/>
+      <Pull name="R1" x="21" y="14" rotation="East" schematicSymbol="a0fc0a6b-019f-4498-a8c5-786b6dc428ef" resistance="4700" direction="Up" voltage="5" capacitance="100000"/>
+      <Ground name="GND" x="21" y="24" rotation="East" rail="GND"/>
       <PositivePower name="5V" x="96" y="65" rotation="West" riseTime="1000000" voltage="5"/>
       <Tunnel name="GND" x="62" y="66" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="80" y="66" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
@@ -122,6 +124,9 @@
       <Trace x0="112" y0="34" x1="113" y1="34"/>
       <Trace x0="112" y0="36" x1="112" y1="34"/>
       <Trace x0="113" y0="36" x1="112" y1="36"/>
+      <Trace x0="24" y0="19" x1="23" y1="19"/>
+      <Trace x0="24" y0="14" x1="24" y1="19"/>
+      <Trace x0="23" y0="14" x1="24" y1="14"/>
       <Trace x0="79" y0="40" x1="78" y1="40"/>
       <Trace x0="79" y0="39" x1="79" y1="40"/>
       <Trace x0="71" y0="39" x1="79" y1="39"/>
@@ -140,6 +145,9 @@
       <Trace x0="78" y0="23" x1="77" y1="23"/>
       <Trace x0="112" y0="27" x1="112" y1="34"/>
       <Trace x0="122" y0="27" x1="112" y1="27"/>
+      <Trace x0="25" y0="10" x1="31" y1="10"/>
+      <Trace x0="25" y0="19" x1="25" y1="10"/>
+      <Trace x0="23" y0="19" x1="25" y1="19"/>
       <Trace x0="88" y0="62" x1="80" y1="62"/>
       <Trace x0="88" y0="65" x1="88" y1="62"/>
       <Trace x0="95" y0="65" x1="88" y1="65"/>

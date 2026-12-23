@@ -3,7 +3,7 @@
   <Circuits powerUp="Random" powerUpSeed="1">
     <Include file="../HCP65 Hold Count/HCP65 Hold Count.xml"/>
     <Include file="../W65C816 Clock Hold/W65C816 Clock Hold.xml"/>
-    <Schematic file="../../../../Kicad/Computer/Processor/Clock Hold V1 to V2/Clock Hold V1 to V2.kicad_sch" madeWith="2" contents="-2852277153741314778" converted="2163198022712484452" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Processor/Clock Hold V1 to V2/Clock Hold V1 to V2.kicad_sch" madeWith="4" contents="-2852277153741314778" converted="2163198022712484452" pinsPlaced="false">
       <Connector reference="J1" pins="32">
         <ConnectorPin number="1" x="152.40000000000001" y="33.020000000000003"/>
         <ConnectorPin number="2" x="152.40000000000001" y="35.560000000000002"/>

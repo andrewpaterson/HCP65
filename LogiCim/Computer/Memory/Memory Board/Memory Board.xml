@@ -3,7 +3,7 @@
   <Circuits powerUp="Random" powerUpSeed="1">
     <Include file="../../Component Boards/Device Buffer/Device Buffer.xml"/>
     <Include file="../Memory 4MB/Memory 4MB.xml"/>
-    <Schematic file="../../../../Kicad/Computer/Memory/Memory Board/Memory Board.kicad_sch" madeWith="2" contents="-4933075566800152049" converted="-4168144653053575864" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Memory/Memory Board/Memory Board.kicad_sch" madeWith="4" contents="-4933075566800152049" converted="-4168144653053575864" pinsPlaced="false">
       <Connector reference="J1" pins="98">
         <ConnectorPin number="B1" x="36.829999999999998" y="39.369999999999997"/>
         <ConnectorPin number="B2" x="36.829999999999998" y="41.909999999999997"/>

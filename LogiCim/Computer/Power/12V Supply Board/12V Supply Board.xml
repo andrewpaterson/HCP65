@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits powerUp="Random" powerUpSeed="1">
-    <Schematic file="../../../../Kicad/Computer/Power/12V Supply Board/12V Supply Board.kicad_sch" madeWith="2" contents="3437898251768592891" converted="6667028570034464285" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Power/12V Supply Board/12V Supply Board.kicad_sch" madeWith="4" contents="3437898251768592891" converted="-7468728931940867526" pinsPlaced="false">
       <Connector reference="J1" pins="6">
         <ConnectorPin number="1" x="27.940000000000005" y="73.659999999999997"/>
         <ConnectorPin number="2" x="27.940000000000005" y="76.199999999999989"/>
@@ -44,6 +44,10 @@
       <RCFilter name="R6" x="87" y="61" rotation="East" schematicSymbol="77830743-8268-45a1-947f-4b895ae1fdc3" resistance="470000" capacitance="44000000"/>
       <RCFilter name="R2" x="98" y="24" rotation="East" schematicSymbol="7eea29b2-a3fa-498f-9786-751bcd4c4d8b" resistance="4700" capacitance="44000000"/>
       <RCFilter name="R3" x="98" y="55" rotation="East" schematicSymbol="b9ad8b53-740b-474b-a8ba-2a462a95ca72" resistance="4700" capacitance="44000000"/>
+      <Pull name="R8" x="87" y="37" rotation="East" schematicSymbol="040d5bac-0c5b-41b3-adb2-7e480ad3218b" resistance="33000" direction="Down" capacitance="8"/>
+      <Pull name="R9" x="87" y="68" rotation="East" schematicSymbol="59f8c350-950d-44ca-a2d7-b5b71e3a7d86" resistance="33000" direction="Down" capacitance="8"/>
+      <Pull name="R10" x="87" y="98" rotation="East" schematicSymbol="a4f99cae-b853-4ad5-81c2-beabae2a5e39" resistance="33000" direction="Down" capacitance="8"/>
+      <Pull name="R1" x="184" y="47" rotation="East" schematicSymbol="dfce14a7-6f55-46d6-9b15-f9910a8f49b3" resistance="10000" direction="Down" capacitance="8"/>
       <PositivePower name="18V" x="41" y="95" rotation="East" riseTime="1000000" voltage="18"/>
       <Ground name="GND" x="42" y="34" rotation="East"/>
       <Tunnel name="18V" x="36" y="87" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.8249999999999997" bottom="0.65000000000000002"/>
@@ -86,6 +90,25 @@
       <Trace x0="86" y0="28" x1="91" y1="28"/>
       <Trace x0="86" y0="26" x1="86" y1="28"/>
       <Trace x0="87" y0="26" x1="86" y1="26"/>
+      <Trace x0="180" y0="50" x1="180" y1="51"/>
+      <Trace x0="187" y0="50" x1="180" y1="50"/>
+      <Trace x0="187" y0="47" x1="187" y1="50"/>
+      <Trace x0="186" y0="47" x1="187" y1="47"/>
+      <Trace x0="83" y0="30" x1="84" y1="30"/>
+      <Trace x0="83" y0="34" x1="83" y1="30"/>
+      <Trace x0="90" y0="34" x1="83" y1="34"/>
+      <Trace x0="90" y0="37" x1="90" y1="34"/>
+      <Trace x0="89" y0="37" x1="90" y1="37"/>
+      <Trace x0="83" y0="61" x1="84" y1="61"/>
+      <Trace x0="83" y0="65" x1="83" y1="61"/>
+      <Trace x0="90" y0="65" x1="83" y1="65"/>
+      <Trace x0="90" y0="68" x1="90" y1="65"/>
+      <Trace x0="89" y0="68" x1="90" y1="68"/>
+      <Trace x0="83" y0="91" x1="84" y1="91"/>
+      <Trace x0="83" y0="95" x1="83" y1="91"/>
+      <Trace x0="90" y0="95" x1="83" y1="95"/>
+      <Trace x0="90" y0="98" x1="90" y1="95"/>
+      <Trace x0="89" y0="98" x1="90" y1="98"/>
       <Trace x0="35" y0="28" x1="36" y1="28"/>
       <Trace x0="35" y0="32" x1="35" y1="28"/>
       <Trace x0="43" y0="32" x1="35" y1="32"/>

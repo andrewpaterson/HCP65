@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Selector 1-of-4 4bit with Input/Selector 1-of-4 4bit with Input.kicad_sch" madeWith="2" contents="8819270552856688511" converted="-6105620255620882057" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Selector 1-of-4 4bit with Input/Selector 1-of-4 4bit with Input.kicad_sch" madeWith="4" contents="8819270552856688511" converted="-6105620255620882057" pinsPlaced="true">
       <Connector reference="J2" pins="40">
         <ConnectorPin number="1" x="30.48" y="40.640000000000001"/>
         <ConnectorPin number="2" x="30.48" y="43.18"/>

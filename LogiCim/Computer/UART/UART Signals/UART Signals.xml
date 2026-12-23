@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/UART/UART Signals/UART Signals.kicad_sch" madeWith="2" contents="4867162893472090468" converted="-5049253402903692170" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/UART/UART Signals/UART Signals.kicad_sch" madeWith="4" contents="4867162893472090468" converted="2434503660290070300" pinsPlaced="true">
       <Connector reference="J1" pins="12">
         <ConnectorPin number="1" x="40.640000000000001" y="62.229999999999997"/>
         <ConnectorPin number="2" x="40.640000000000001" y="64.769999999999996"/>
@@ -34,7 +34,7 @@
       <Ground name="GND" x="53" y="49" rotation="West" rail="GND"/>
       <Regulator name="IC1" x="31" y="86" rotation="East" schematicSymbol="09de8696-17ce-4427-b3a9-64c4fd6f5397" riseTime="200000" rail="3.3V" voltage="3.29999995" dropout="0.300000012" part="AP7365-33WG-7"/>
       <Tunnel name="~{Device Enable}" x="60" y="69" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="8.5035714285714299" bottom="0.82857142857142851"/>
-      <Tunnel name="~{Device Select}" x="32" y="69" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="8.1035714285714278" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Device Enable}" x="32" y="69" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="8.5035714285714299" bottom="0.82857142857142851"/>
       <Tunnel name="3.3V" x="58" y="86" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="5V" x="20" y="86" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="~{UART1}_{SEL}" x="41" y="59" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="6.2035714285714283" bottom="0.82857142857142851"/>

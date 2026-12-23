@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Flags Enable Interrupt/Flags Enable Interrupt.kicad_sch" madeWith="2" contents="3760252216888424693" converted="-581005384515353975" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Flags Enable Interrupt/Flags Enable Interrupt.kicad_sch" madeWith="4" contents="3760252216888424693" converted="176483138131693739" pinsPlaced="true">
       <Connector reference="J1" pins="32">
         <ConnectorPin number="1" x="33.019999999999996" y="147.31999999999999"/>
         <ConnectorPin number="2" x="33.019999999999996" y="149.85999999999999"/>
@@ -79,6 +79,8 @@
       <Logic74Package name="IC2" x="230" y="22" rotation="East" schematicSymbol="f368f107-795d-4597-a6e3-9c28f3250756" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="74" pinSpacing="2" pinLayout="1CP=L0,1SD=L2,1D=L4,1RD=L6,2CP=L8,2SD=L10,2D=L12,2RD=L14,1Q=R2,1QB=R4,2Q=R10,2QB=R12"/>
       <Logic74Package name="IC8" x="54" y="93" rotation="East" schematicSymbol="f9117565-7490-4c60-8162-f7eda9e74687" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="573" pinSpacing="2" pinLayout="OE=L0,LE=L2,D7=L4,D6=L6,D5=L8,D4=L10,D3=L12,D2=L14,D1=L16,D0=L18,Q7=R4,Q6=R6,Q5=R8,Q4=R10,Q3=R12,Q2=R14,Q1=R16,Q0=R18"/>
       <Logic74Unit name="IC3" x="187" y="59" rotation="East" schematicSymbol="fba3b77d-b4a4-4a7b-843d-23ddcf0107c4" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="04" unit="D" pinSpacing="2"/>
+      <Tunnel name="D6" x="18" y="61" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="D6" x="18" y="41" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Ground name="GND" x="59" y="160" rotation="West" rail="GND"/>
       <PositivePower name="5V" x="60" y="182" rotation="West" riseTime="1000000" rail="5V" voltage="5"/>
       <Regulator name="IC5" x="90" y="178" rotation="East" schematicSymbol="b4ee3465-e6d3-4314-a2ec-3e4d6aa12bf0" riseTime="200000" rail="3.3V" voltage="3.29999995" dropout="0.300000012" part="AP7365-33WG-7"/>
@@ -301,6 +303,11 @@
       <Trace x0="64" y0="121" x1="64" y1="103"/>
       <Trace x0="72" y0="121" x1="64" y1="121"/>
       <Trace x0="135" y0="88" x1="101" y1="88"/>
+      <Trace x0="37" y0="61" x1="53" y1="61"/>
+      <Trace x0="37" y0="62" x1="37" y1="61"/>
+      <Trace x0="17" y0="62" x1="37" y1="62"/>
+      <Trace x0="17" y0="61" x1="17" y1="62"/>
+      <Trace x0="18" y0="61" x1="17" y1="61"/>
       <Trace x0="78" y0="89" x1="97" y1="89"/>
       <Trace x0="78" y0="88" x1="78" y1="89"/>
       <Trace x0="65" y0="88" x1="78" y1="88"/>
@@ -317,6 +324,11 @@
       <Trace x0="207" y0="59" x1="207" y1="30"/>
       <Trace x0="189" y0="59" x1="207" y1="59"/>
       <Trace x0="103" y0="20" x1="181" y1="20"/>
+      <Trace x0="59" y0="41" x1="97" y1="41"/>
+      <Trace x0="59" y0="40" x1="59" y1="41"/>
+      <Trace x0="17" y0="40" x1="59" y1="40"/>
+      <Trace x0="17" y0="41" x1="17" y1="40"/>
+      <Trace x0="18" y0="41" x1="17" y1="41"/>
       <Trace x0="230" y0="118" x1="230" y1="34"/>
       <Trace x0="227" y0="118" x1="230" y1="118"/>
       <Trace x0="227" y0="123" x1="227" y1="118"/>

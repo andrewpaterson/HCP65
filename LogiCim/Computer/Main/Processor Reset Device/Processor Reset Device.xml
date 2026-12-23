@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Main/Processor Reset Device/Processor Reset Device.kicad_sch" madeWith="2" contents="-757596173137111741" converted="-623278295278975333" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Main/Processor Reset Device/Processor Reset Device.kicad_sch" madeWith="4" contents="-757596173137111741" converted="-623278295278975333" pinsPlaced="true">
       <Connector reference="J4" pins="0"/>
       <Connector reference="J1" pins="24">
         <ConnectorPin number="1" x="48.260000000000005" y="66.040000000000006"/>

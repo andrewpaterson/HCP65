@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Address Buffer 16bit/Address Buffer 16bit.kicad_sch" madeWith="2" contents="-5931960121341642023" converted="-3117102512940314617" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Address Buffer 16bit/Address Buffer 16bit.kicad_sch" madeWith="4" contents="-5931960121341642023" converted="-3117102512940314617" pinsPlaced="true">
       <Connector reference="J1" pins="40">
         <ConnectorPin number="1" x="46.989999999999995" y="43.18"/>
         <ConnectorPin number="2" x="46.989999999999995" y="45.719999999999999"/>
