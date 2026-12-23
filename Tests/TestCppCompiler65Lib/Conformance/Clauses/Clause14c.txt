@@ -1214,3 +1214,126 @@ int main()
 {
 	return E(Z, Y);
 }
+
+### TempSpecialisationTypeForValue | 36 | 14.7.3 [temp.expl.spec] p4, p5, 14.5.5.3 [temp.class.spec.mfunc] p1: a specialisation's member type is a type without typename, though its class template's member of the name is a value
+template<class U> struct B { static int X; };
+template<class U> int B<U>::X = 1;
+template<> struct B<long>
+{
+	struct X { int v; X(int i = 4) : v(i) {} };
+	int H(int i);
+};
+int B<long>::H(int i)
+{
+	X x(i);
+	return x.v;
+}
+template<class T> struct C { static const int X = 1; };
+template<class T> struct C<T*> { struct X { int v; }; };
+int F(B<long>::X);
+int F(B<long>::X x) { return x.v; }
+int main()
+{
+	B<long>::X x;
+	B<long>::X* p = new B<long>::X(3);
+	B<long>::X * q = p;
+	C<int*>::X c;
+	B<long> b;
+	int X = 2;
+	int r;
+	c.v = 5;
+	r = x.v + q->v + F(B<long>::X(6)) + ((B<long>::X)7).v + c.v + C<int>::X + b.H(8);
+	delete p;
+	return r + B<int>::X * X;
+}
+
+### TempSpecialisationValueForType | 26 | 14.7.3 [temp.expl.spec] p4, p5: and a specialisation's value is one, though its class template's member of the name is a type
+template<class U> struct B
+{
+	struct X { int v; };
+	enum E { e = 2 };
+};
+template<> struct B<long>
+{
+	static int X;
+	static int E(int i);
+};
+int B<long>::X = 5;
+int B<long>::E(int i) { return i; }
+int main()
+{
+	int p = 3;
+	B<char>::X x;
+	x.v = 1;
+	return B<long>::X * p + x.v + B<long>::E(4) + (B<long>::X) - 1 + B<char>::e;
+}
+
+### TempSpecialisationMemberScope | 5 | 14.7.3 [temp.expl.spec] p5, 3.4.1 [basic.lookup.unqual] p8, p13: a specialisation's member defined outside it finds the specialisation's names, not its class template's
+template<class U> struct B { static int T; };
+template<> struct B<long>
+{
+	typedef int T;
+	static const int k;
+	static T s;
+	int F(T t);
+};
+const int B<long>::k = sizeof(T);
+B<long>::T B<long>::s = 300;
+int B<long>::F(T t)
+{
+	T u = t + 256;
+	return u - 256;
+}
+int main()
+{
+	B<long> b;
+	return b.F(5) + B<long>::s - 303 + (B<long>::k == sizeof(int)) * 3;
+}
+
+### TempSpecialisationTypeOtherInstanceRefused | REFUSED | 14.7.3 [temp.expl.spec] p4: an instance the specialisation isn't of has the class template's member, which is no type
+template<class U> struct B { static int X; };
+template<> struct B<long> { struct X { int v; }; };
+int main()
+{
+	B<int>::X x;
+	return 0;
+}
+
+### TempSpecialisationTypeAsValueRefused | REFUSED | 14.7.3 [temp.expl.spec] p4: a specialisation's member type is no value
+template<class U> struct B { static int X; };
+template<> struct B<long> { struct X { int v; }; };
+int main()
+{
+	return B<long>::X;
+}
+
+### TempPartialSpecialisationTypeForValue | 23 | 14.6 [temp.res] p3, 14.7.3 [temp.expl.spec] p4, 14.5.5.3 [temp.class.spec.mfunc] p1: a partial specialisation's member type after typename or new, where its class template's member of the name is a value
+template<class T> struct C { static const int X = 1; };
+template<class T> struct C<T*> { struct X { int v; }; };
+template<class T> int F(T t)
+{
+	typename C<T>::X* p = new typename C<T>::X;
+	int r;
+	p->v = 3;
+	r = p->v;
+	delete p;
+	return r;
+}
+int main()
+{
+	typename C<int*>::X* p = new C<int*>::X;
+	int r;
+	p->v = 5;
+	r = p->v + F((char*)0) + C<int>::X;
+	delete p;
+	return r + (sizeof(typename C<char*>::X) == sizeof(int)) * 14;
+}
+
+### TempSpecialisationTypenameOfValueRefused | REFUSED | 14.6 [temp.res] p3, p5: the class template's own instance has the value, which typename doesn't make a type
+template<class T> struct C { static const int X = 1; };
+template<class T> struct C<T*> { struct X { int v; }; };
+int main()
+{
+	typename C<int>::X* p = 0;
+	return 0;
+}

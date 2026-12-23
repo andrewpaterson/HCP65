@@ -23656,6 +23656,143 @@ static const SConformanceCase gasConformanceClause14[] =
 		"	return E(Z, Y);\n"
 		"}\n"
 	},
+	//14.7.3 [temp.expl.spec] p4, p5, 14.5.5.3 [temp.class.spec.mfunc] p1: a specialisation's member type is a type without typename, though its class template's member of the name is a value
+	{
+		"TempSpecialisationTypeForValue", 36,
+		"template<class U> struct B { static int X; };\n"
+		"template<class U> int B<U>::X = 1;\n"
+		"template<> struct B<long>\n"
+		"{\n"
+		"	struct X { int v; X(int i = 4) : v(i) {} };\n"
+		"	int H(int i);\n"
+		"};\n"
+		"int B<long>::H(int i)\n"
+		"{\n"
+		"	X x(i);\n"
+		"	return x.v;\n"
+		"}\n"
+		"template<class T> struct C { static const int X = 1; };\n"
+		"template<class T> struct C<T*> { struct X { int v; }; };\n"
+		"int F(B<long>::X);\n"
+		"int F(B<long>::X x) { return x.v; }\n"
+		"int main()\n"
+		"{\n"
+		"	B<long>::X x;\n"
+		"	B<long>::X* p = new B<long>::X(3);\n"
+		"	B<long>::X * q = p;\n"
+		"	C<int*>::X c;\n"
+		"	B<long> b;\n"
+		"	int X = 2;\n"
+		"	int r;\n"
+		"	c.v = 5;\n"
+		"	r = x.v + q->v + F(B<long>::X(6)) + ((B<long>::X)7).v + c.v + C<int>::X + b.H(8);\n"
+		"	delete p;\n"
+		"	return r + B<int>::X * X;\n"
+		"}\n"
+	},
+	//14.7.3 [temp.expl.spec] p4, p5: and a specialisation's value is one, though its class template's member of the name is a type
+	{
+		"TempSpecialisationValueForType", 26,
+		"template<class U> struct B\n"
+		"{\n"
+		"	struct X { int v; };\n"
+		"	enum E { e = 2 };\n"
+		"};\n"
+		"template<> struct B<long>\n"
+		"{\n"
+		"	static int X;\n"
+		"	static int E(int i);\n"
+		"};\n"
+		"int B<long>::X = 5;\n"
+		"int B<long>::E(int i) { return i; }\n"
+		"int main()\n"
+		"{\n"
+		"	int p = 3;\n"
+		"	B<char>::X x;\n"
+		"	x.v = 1;\n"
+		"	return B<long>::X * p + x.v + B<long>::E(4) + (B<long>::X) - 1 + B<char>::e;\n"
+		"}\n"
+	},
+	//14.7.3 [temp.expl.spec] p5, 3.4.1 [basic.lookup.unqual] p8, p13: a specialisation's member defined outside it finds the specialisation's names, not its class template's
+	{
+		"TempSpecialisationMemberScope", 5,
+		"template<class U> struct B { static int T; };\n"
+		"template<> struct B<long>\n"
+		"{\n"
+		"	typedef int T;\n"
+		"	static const int k;\n"
+		"	static T s;\n"
+		"	int F(T t);\n"
+		"};\n"
+		"const int B<long>::k = sizeof(T);\n"
+		"B<long>::T B<long>::s = 300;\n"
+		"int B<long>::F(T t)\n"
+		"{\n"
+		"	T u = t + 256;\n"
+		"	return u - 256;\n"
+		"}\n"
+		"int main()\n"
+		"{\n"
+		"	B<long> b;\n"
+		"	return b.F(5) + B<long>::s - 303 + (B<long>::k == sizeof(int)) * 3;\n"
+		"}\n"
+	},
+	//14.7.3 [temp.expl.spec] p4: an instance the specialisation isn't of has the class template's member, which is no type
+	{
+		"TempSpecialisationTypeOtherInstanceRefused", CONFORMANCE_REFUSED,
+		"template<class U> struct B { static int X; };\n"
+		"template<> struct B<long> { struct X { int v; }; };\n"
+		"int main()\n"
+		"{\n"
+		"	B<int>::X x;\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//14.7.3 [temp.expl.spec] p4: a specialisation's member type is no value
+	{
+		"TempSpecialisationTypeAsValueRefused", CONFORMANCE_REFUSED,
+		"template<class U> struct B { static int X; };\n"
+		"template<> struct B<long> { struct X { int v; }; };\n"
+		"int main()\n"
+		"{\n"
+		"	return B<long>::X;\n"
+		"}\n"
+	},
+	//14.6 [temp.res] p3, 14.7.3 [temp.expl.spec] p4, 14.5.5.3 [temp.class.spec.mfunc] p1: a partial specialisation's member type after typename or new, where its class template's member of the name is a value
+	{
+		"TempPartialSpecialisationTypeForValue", 23,
+		"template<class T> struct C { static const int X = 1; };\n"
+		"template<class T> struct C<T*> { struct X { int v; }; };\n"
+		"template<class T> int F(T t)\n"
+		"{\n"
+		"	typename C<T>::X* p = new typename C<T>::X;\n"
+		"	int r;\n"
+		"	p->v = 3;\n"
+		"	r = p->v;\n"
+		"	delete p;\n"
+		"	return r;\n"
+		"}\n"
+		"int main()\n"
+		"{\n"
+		"	typename C<int*>::X* p = new C<int*>::X;\n"
+		"	int r;\n"
+		"	p->v = 5;\n"
+		"	r = p->v + F((char*)0) + C<int>::X;\n"
+		"	delete p;\n"
+		"	return r + (sizeof(typename C<char*>::X) == sizeof(int)) * 14;\n"
+		"}\n"
+	},
+	//14.6 [temp.res] p3, p5: the class template's own instance has the value, which typename doesn't make a type
+	{
+		"TempSpecialisationTypenameOfValueRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct C { static const int X = 1; };\n"
+		"template<class T> struct C<T*> { struct X { int v; }; };\n"
+		"int main()\n"
+		"{\n"
+		"	typename C<int>::X* p = 0;\n"
+		"	return 0;\n"
+		"}\n"
+	},
 	//14.5.2 [temp.mem] p2: a local class has no member templates
 	{
 		"TempLocalClassMemberTemplateRefused", CONFORMANCE_REFUSED,
