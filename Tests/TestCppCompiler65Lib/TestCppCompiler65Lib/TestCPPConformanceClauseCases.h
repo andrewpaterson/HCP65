@@ -14890,6 +14890,146 @@ static const SConformanceCase gasConformanceClause9[] =
 		"	return r;\n"
 		"}\n"
 	},
+	//9.2 [class.mem] p4, 13.4 [over.over] p1: a default member initialiser is in the class's scope: a static member function's name there is that function's address, a base's and a private one's too
+	{
+		"ClassDefaultInitialiserStaticFunctionAddress", 13,
+		"struct B { static int Base() { return 1; } };\n"
+		"class S : public B\n"
+		"{\n"
+		"	static int F() { return 7; }\n"
+		"	static int G(int i) { return i; }\n"
+		"	static int G(char c) { return c + 1; }\n"
+		"public:\n"
+		"	int (*f)() = F;\n"
+		"	int (*b)() = Base;\n"
+		"	int (*g)(char) = G;\n"
+		"};\n"
+		"int main()\n"
+		"{\n"
+		"	S s;\n"
+		"	return s.f() + s.b() + s.g(4);\n"
+		"}\n"
+	},
+	//9.2 [class.mem] p2, 3.3.7 [basic.scope.class] p1: the class is complete in a default member initialiser, so it finds a static data member, an enumerator, a type, a function and a nested class declared after it
+	{
+		"ClassDefaultInitialiserNamesLaterMembers", 63,
+		"struct S\n"
+		"{\n"
+		"	int a = k;\n"
+		"	int b{e + 1};\n"
+		"	int c = sizeof(I);\n"
+		"	int (*f)() = F;\n"
+		"	int d = In::k;\n"
+		"	int l = [](int x) { return x + k; }(1);\n"
+		"	static const int k = 6;\n"
+		"	enum { e = 5 };\n"
+		"	typedef char I;\n"
+		"	static int F() { return 8; }\n"
+		"	struct In { static const int k = 9; };\n"
+		"};\n"
+		"int main()\n"
+		"{\n"
+		"	int r = 0;\n"
+		"	S s;\n"
+		"	if (s.a == 6) r += 1;\n"
+		"	if (s.b == 6) r += 2;\n"
+		"	if (s.c == 1) r += 4;\n"
+		"	if (s.f() == 8) r += 8;\n"
+		"	if (s.d == 9) r += 16;\n"
+		"	if (s.l == 7) r += 32;\n"
+		"	return r;\n"
+		"}\n"
+	},
+	//3.3.7 [basic.scope.class] p1, 3.4.1 [basic.lookup.unqual] p7: the class's member is meant, though it is declared after the initialiser and a namespace's of the name before it
+	{
+		"ClassDefaultInitialiserLaterMemberHides", 67,
+		"const int k = 1;\n"
+		"typedef char I;\n"
+		"struct S\n"
+		"{\n"
+		"	int a = k;\n"
+		"	int b{k + (int)sizeof(I) - 3};\n"
+		"	static const int k = 6;\n"
+		"	typedef int I[1];\n"
+		"};\n"
+		"int main()\n"
+		"{\n"
+		"	S s;\n"
+		"	return s.a * 10 + (s.b == k + (int)sizeof(int) + 2 ? 7 : 0);\n"
+		"}\n"
+	},
+	//3.3.7 [basic.scope.class] p1: an initialiser that can't be read before the type it names is declared, a cast to it, after a comma and before one, and with a comma in a template argument list
+	{
+		"ClassDefaultInitialiserLaterType", 45,
+		"template<int A, int B> struct X { static const int k = A + B; };\n"
+		"struct S\n"
+		"{\n"
+		"	int a = (I)4, b = I(2), c{(I)1};\n"
+		"	int d[2] = { (I)3, 1 };\n"
+		"	int e = (I)X<1, 2>::k;\n"
+		"	int f = (I)3 < 2, g = 4;\n"
+		"	typedef int I;\n"
+		"};\n"
+		"template<class T> struct A\n"
+		"{\n"
+		"	T a = (J)4, b = (T)sizeof(J);\n"
+		"	typedef T J;\n"
+		"};\n"
+		"int main()\n"
+		"{\n"
+		"	S s;\n"
+		"	A<char> x;\n"
+		"	return s.a + s.b + s.c + s.d[0] + s.d[1] + s.e + s.f + s.g + x.a + x.b + 22;\n"
+		"}\n"
+	},
+	//9.2 [class.mem] p2: the same in a class template, a nested class naming its enclosing class's later member, and a local class
+	{
+		"ClassDefaultInitialiserLaterMembersLocalAndTemplate", 23,
+		"template<class T> struct A\n"
+		"{\n"
+		"	T a = k;\n"
+		"	T b = (T)sizeof(I) + e;\n"
+		"	static const T k = 3;\n"
+		"	typedef char I;\n"
+		"	enum { e = 2 };\n"
+		"};\n"
+		"struct O\n"
+		"{\n"
+		"	struct In { int a = k + G(); int G() { return 1; } };\n"
+		"	static const int k = 6;\n"
+		"};\n"
+		"int main()\n"
+		"{\n"
+		"	struct L { int a = e; int b = G(); static int G() { return 2; } enum { e = 2 }; };\n"
+		"	A<char> c;\n"
+		"	A<long> l;\n"
+		"	O::In i;\n"
+		"	L x;\n"
+		"	return c.a + c.b + (int)l.a + (int)l.b + i.a + x.a + x.b;\n"
+		"}\n"
+	},
+	//9.2 [class.mem] p2, 3.3.7 [basic.scope.class] p1: a static data member's initialiser is no default member initialiser: a member declared after it isn't found
+	{
+		"ClassStaticInitialiserLaterMemberRefused", CONFORMANCE_REFUSED,
+		"struct S\n"
+		"{\n"
+		"	static const int a = k;\n"
+		"	static const int k = 6;\n"
+		"};\n"
+		"int main()\n"
+		"{\n"
+		"	return S::a;\n"
+		"}\n"
+	},
+	//5.4 [expr.cast], 3.4.1 [basic.lookup.unqual] p7: a type the class never declares
+	{
+		"ClassDefaultInitialiserNeverDeclaredTypeRefused", CONFORMANCE_REFUSED,
+		"struct S { int a = (Nope)4; };\n"
+		"int main()\n"
+		"{\n"
+		"	return 0;\n"
+		"}\n"
+	},
 	//9.2 [class.mem] p9: a member array without a bound is incomplete, so it isn't a member, last or not
 	{
 		"ClassMemberFlexibleArrayRefused", CONFORMANCE_REFUSED,
@@ -21407,6 +21547,20 @@ static const SConformanceCase gasConformanceClause14[] =
 		"int main()\n"
 		"{\n"
 		"	return 0;\n"
+		"}\n"
+	},
+	//14.5.1.4 [temp.mem.enum] p1: a member enumeration defined outside its class template under other parameter names, of an instance whose class is made before the enumeration is named
+	{
+		"TempMemberEnumDefinedOutsideClassMadeFirst", 11,
+		"template<class T> struct A { enum E : int; static const int k = 5; E e; };\n"
+		"template<class U> enum A<U>::E : int { e1 = 3, e2 = A<U>::k + 1, e3 = sizeof(U) };\n"
+		"int main()\n"
+		"{\n"
+		"	A<char> a;\n"
+		"	A<char[4]> b;\n"
+		"	a.e = A<char>::e3;\n"
+		"	b.e = A<char[4]>::e3;\n"
+		"	return a.e + b.e + A<char>::e2;\n"
 		"}\n"
 	},
 	//14.6 [temp.res] p2, p3: a dependent qualified name is a type only when typename says so

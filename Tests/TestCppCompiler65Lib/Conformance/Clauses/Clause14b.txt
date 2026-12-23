@@ -914,3 +914,15 @@ int main()
 {
 	return 0;
 }
+
+### TempMemberEnumDefinedOutsideClassMadeFirst | 11 | 14.5.1.4 [temp.mem.enum] p1: a member enumeration defined outside its class template under other parameter names, of an instance whose class is made before the enumeration is named
+template<class T> struct A { enum E : int; static const int k = 5; E e; };
+template<class U> enum A<U>::E : int { e1 = 3, e2 = A<U>::k + 1, e3 = sizeof(U) };
+int main()
+{
+	A<char> a;
+	A<char[4]> b;
+	a.e = A<char>::e3;
+	b.e = A<char[4]>::e3;
+	return a.e + b.e + A<char>::e2;
+}

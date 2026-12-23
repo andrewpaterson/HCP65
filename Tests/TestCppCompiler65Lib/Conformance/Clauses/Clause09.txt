@@ -886,3 +886,129 @@ int main()
 	if (i.v == 3 && j == 0 && sizeof(J<char>) > 0) r += 32;
 	return r;
 }
+
+### ClassDefaultInitialiserStaticFunctionAddress | 13 | 9.2 [class.mem] p4, 13.4 [over.over] p1: a default member initialiser is in the class's scope: a static member function's name there is that function's address, a base's and a private one's too
+struct B { static int Base() { return 1; } };
+class S : public B
+{
+	static int F() { return 7; }
+	static int G(int i) { return i; }
+	static int G(char c) { return c + 1; }
+public:
+	int (*f)() = F;
+	int (*b)() = Base;
+	int (*g)(char) = G;
+};
+int main()
+{
+	S s;
+	return s.f() + s.b() + s.g(4);
+}
+
+### ClassDefaultInitialiserNamesLaterMembers | 63 | 9.2 [class.mem] p2, 3.3.7 [basic.scope.class] p1: the class is complete in a default member initialiser, so it finds a static data member, an enumerator, a type, a function and a nested class declared after it
+struct S
+{
+	int a = k;
+	int b{e + 1};
+	int c = sizeof(I);
+	int (*f)() = F;
+	int d = In::k;
+	int l = [](int x) { return x + k; }(1);
+	static const int k = 6;
+	enum { e = 5 };
+	typedef char I;
+	static int F() { return 8; }
+	struct In { static const int k = 9; };
+};
+int main()
+{
+	int r = 0;
+	S s;
+	if (s.a == 6) r += 1;
+	if (s.b == 6) r += 2;
+	if (s.c == 1) r += 4;
+	if (s.f() == 8) r += 8;
+	if (s.d == 9) r += 16;
+	if (s.l == 7) r += 32;
+	return r;
+}
+
+### ClassDefaultInitialiserLaterMemberHides | 67 | 3.3.7 [basic.scope.class] p1, 3.4.1 [basic.lookup.unqual] p7: the class's member is meant, though it is declared after the initialiser and a namespace's of the name before it
+const int k = 1;
+typedef char I;
+struct S
+{
+	int a = k;
+	int b{k + (int)sizeof(I) - 3};
+	static const int k = 6;
+	typedef int I[1];
+};
+int main()
+{
+	S s;
+	return s.a * 10 + (s.b == k + (int)sizeof(int) + 2 ? 7 : 0);
+}
+
+### ClassDefaultInitialiserLaterType | 45 | 3.3.7 [basic.scope.class] p1: an initialiser that can't be read before the type it names is declared, a cast to it, after a comma and before one, and with a comma in a template argument list
+template<int A, int B> struct X { static const int k = A + B; };
+struct S
+{
+	int a = (I)4, b = I(2), c{(I)1};
+	int d[2] = { (I)3, 1 };
+	int e = (I)X<1, 2>::k;
+	int f = (I)3 < 2, g = 4;
+	typedef int I;
+};
+template<class T> struct A
+{
+	T a = (J)4, b = (T)sizeof(J);
+	typedef T J;
+};
+int main()
+{
+	S s;
+	A<char> x;
+	return s.a + s.b + s.c + s.d[0] + s.d[1] + s.e + s.f + s.g + x.a + x.b + 22;
+}
+
+### ClassDefaultInitialiserLaterMembersLocalAndTemplate | 23 | 9.2 [class.mem] p2: the same in a class template, a nested class naming its enclosing class's later member, and a local class
+template<class T> struct A
+{
+	T a = k;
+	T b = (T)sizeof(I) + e;
+	static const T k = 3;
+	typedef char I;
+	enum { e = 2 };
+};
+struct O
+{
+	struct In { int a = k + G(); int G() { return 1; } };
+	static const int k = 6;
+};
+int main()
+{
+	struct L { int a = e; int b = G(); static int G() { return 2; } enum { e = 2 }; };
+	A<char> c;
+	A<long> l;
+	O::In i;
+	L x;
+	return c.a + c.b + (int)l.a + (int)l.b + i.a + x.a + x.b;
+}
+
+### ClassStaticInitialiserLaterMemberRefused | REFUSED | 9.2 [class.mem] p2, 3.3.7 [basic.scope.class] p1: a static data member's initialiser is no default member initialiser: a member declared after it isn't found
+struct S
+{
+	static const int a = k;
+	static const int k = 6;
+};
+int main()
+{
+	return S::a;
+}
+
+### ClassDefaultInitialiserNeverDeclaredTypeRefused | REFUSED | 5.4 [expr.cast], 3.4.1 [basic.lookup.unqual] p7: a type the class never declares
+struct S { int a = (Nope)4; };
+int main()
+{
+	return 0;
+}
