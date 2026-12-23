@@ -15180,6 +15180,105 @@ static const SConformanceCase gasConformanceClause9[] =
 		"	return 0;\n"
 		"}\n"
 	},
+	//14.7.1 [temp.inst] p1, p3, 9.8 [class.local] p1: a member function nothing calls of a local class of a function template's instance is made with the instance
+	{
+		"ClassLocalOfInstanceUncalledRefused", CONFORMANCE_REFUSED,
+		"template<class T> int K(T n)\n"
+		"{\n"
+		"	struct L { T v; int W() { return v.nope; } };\n"
+		"	return 0;\n"
+		"}\n"
+		"int main()\n"
+		"{\n"
+		"	return K(1);\n"
+		"}\n"
+	},
+	//14.7.1 [temp.inst] p1, p3: and of a class template's instance's member function, in a block that isn't run
+	{
+		"ClassLocalOfInstanceMemberUncalledRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A\n"
+		"{\n"
+		"	T M(T n)\n"
+		"	{\n"
+		"		if (sizeof(T) == 100)\n"
+		"		{\n"
+		"			struct L { T v; int W() { return v.nope; } };\n"
+		"		}\n"
+		"		return 0;\n"
+		"	}\n"
+		"};\n"
+		"int main()\n"
+		"{\n"
+		"	A<int> a;\n"
+		"	return a.M(1);\n"
+		"}\n"
+	},
+	//14.7.1 [temp.inst] p1, p3: and of a local class of such a member function
+	{
+		"ClassLocalOfInstanceLocalClassRefused", CONFORMANCE_REFUSED,
+		"template<class T> int K(T n)\n"
+		"{\n"
+		"	struct L\n"
+		"	{\n"
+		"		int W()\n"
+		"		{\n"
+		"			struct M { int Z(T t) { return t.nope; } };\n"
+		"			return 1;\n"
+		"		}\n"
+		"	};\n"
+		"	return 0;\n"
+		"}\n"
+		"int main()\n"
+		"{\n"
+		"	return K(1);\n"
+		"}\n"
+	},
+	//14.7.1 [temp.inst] p1, p3: what is right for the instance's arguments is taken, and what is wrong for the arguments of an instance that isn't made, or isn't called but in an operand that isn't evaluated
+	{
+		"ClassLocalOfInstanceUncalledTaken", 17,
+		"struct Q { int nope; };\n"
+		"template<class T> int K(T n)\n"
+		"{\n"
+		"	static int c = 4;\n"
+		"	const int k = 2;\n"
+		"	struct L\n"
+		"	{\n"
+		"		T v;\n"
+		"		int W() { return v.nope + c + k; }\n"
+		"		static int X() { return sizeof(T); }\n"
+		"	};\n"
+		"	return 5;\n"
+		"}\n"
+		"template<class T> char J(T n)\n"
+		"{\n"
+		"	struct L { T v; int W() { return v.nope; } };\n"
+		"	return 0;\n"
+		"}\n"
+		"template<class T> struct A\n"
+		"{\n"
+		"	int M(T n) { struct L { T v; int W() { return v.nope; } }; return 0; }\n"
+		"	int N() { return 3; }\n"
+		"};\n"
+		"template<class T> int V(T n)\n"
+		"{\n"
+		"	struct L\n"
+		"	{\n"
+		"		T v;\n"
+		"		L() : v(1) {}\n"
+		"		virtual ~L() {}\n"
+		"		virtual int F() { return 4; }\n"
+		"		int W() { return F(); }\n"
+		"	};\n"
+		"	L l;\n"
+		"	return l.F();\n"
+		"}\n"
+		"int main()\n"
+		"{\n"
+		"	Q q;\n"
+		"	A<int> a;\n"
+		"	return K(q) + sizeof(J(1)) + a.N() + V(1) + V((char)1);\n"
+		"}\n"
+	},
 	//9.2 [class.mem] p9: a member array without a bound is incomplete, so it isn't a member, last or not
 	{
 		"ClassMemberFlexibleArrayRefused", CONFORMANCE_REFUSED,

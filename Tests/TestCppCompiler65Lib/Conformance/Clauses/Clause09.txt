@@ -1012,3 +1012,94 @@ int main()
 {
 	return 0;
 }
+
+### ClassLocalOfInstanceUncalledRefused | REFUSED | 14.7.1 [temp.inst] p1, p3, 9.8 [class.local] p1: a member function nothing calls of a local class of a function template's instance is made with the instance
+template<class T> int K(T n)
+{
+	struct L { T v; int W() { return v.nope; } };
+	return 0;
+}
+int main()
+{
+	return K(1);
+}
+
+### ClassLocalOfInstanceMemberUncalledRefused | REFUSED | 14.7.1 [temp.inst] p1, p3: and of a class template's instance's member function, in a block that isn't run
+template<class T> struct A
+{
+	T M(T n)
+	{
+		if (sizeof(T) == 100)
+		{
+			struct L { T v; int W() { return v.nope; } };
+		}
+		return 0;
+	}
+};
+int main()
+{
+	A<int> a;
+	return a.M(1);
+}
+
+### ClassLocalOfInstanceLocalClassRefused | REFUSED | 14.7.1 [temp.inst] p1, p3: and of a local class of such a member function
+template<class T> int K(T n)
+{
+	struct L
+	{
+		int W()
+		{
+			struct M { int Z(T t) { return t.nope; } };
+			return 1;
+		}
+	};
+	return 0;
+}
+int main()
+{
+	return K(1);
+}
+
+### ClassLocalOfInstanceUncalledTaken | 17 | 14.7.1 [temp.inst] p1, p3: what is right for the instance's arguments is taken, and what is wrong for the arguments of an instance that isn't made, or isn't called but in an operand that isn't evaluated
+struct Q { int nope; };
+template<class T> int K(T n)
+{
+	static int c = 4;
+	const int k = 2;
+	struct L
+	{
+		T v;
+		int W() { return v.nope + c + k; }
+		static int X() { return sizeof(T); }
+	};
+	return 5;
+}
+template<class T> char J(T n)
+{
+	struct L { T v; int W() { return v.nope; } };
+	return 0;
+}
+template<class T> struct A
+{
+	int M(T n) { struct L { T v; int W() { return v.nope; } }; return 0; }
+	int N() { return 3; }
+};
+template<class T> int V(T n)
+{
+	struct L
+	{
+		T v;
+		L() : v(1) {}
+		virtual ~L() {}
+		virtual int F() { return 4; }
+		int W() { return F(); }
+	};
+	L l;
+	return l.F();
+}
+int main()
+{
+	Q q;
+	A<int> a;
+	return K(q) + sizeof(J(1)) + a.N() + V(1) + V((char)1);
+}
