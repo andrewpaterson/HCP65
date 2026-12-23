@@ -12,6 +12,7 @@
 #include "KernalStartUp.h"
 #include "KernalConsole.h"
 #include "KernalScreen.h"
+#include "KernalInterrupts.h"
 #include "KernalProcessors.h"
 #include "KernalClock.h"
 #include "KernalVolumes.h"
@@ -318,7 +319,10 @@ int main(void)
 		gsKernalStatus.uiState = KERNAL_STATE_NO_SELDOM;
 		return 1;
 	}
-	KernalStartSatellites();
+	if (KernalStartSatellites())
+	{
+		KernalSetInterruptHandler(KERNAL_PROCESSOR_DEVICE_SLOT, KernalRequestInterrupt, NULL, NULL, true);
+	}
 	KernalLate();
 	return 0;
 }

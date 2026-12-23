@@ -263,7 +263,7 @@ KERNAL_NO_INLINE uint8 KernalProcessorNumber(void);
 
 SKernalBootBlock*	KernalFindBootBlock(bool bSum);
 uint16				KernalBootBlockSum(SKernalBootBlock* psBlock);
-void				KernalStartSatellites(void);
+bool				KernalStartSatellites(void);	//Seldom code: only once OS3.SYS is loaded.
 extern "C" void		KernalRequestInterrupt(void* pvContext);	//MPU0's device 7 handler.
 void				KernalSatellite(void);
 void				KernalPulse(uint8 uiBits);

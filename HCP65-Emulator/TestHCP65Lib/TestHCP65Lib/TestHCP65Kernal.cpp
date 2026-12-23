@@ -1285,8 +1285,9 @@ static bool TestKernalIsSeldom(STestKernal* psKernal, const char* szSymbol)
 //////////////////////////////////////////////////////////////////////////
 //
 // szEntry, a seldom entry of the kernal, is reached through its trampoline
-// in OS.SYS, a jml: its register entry's (szEntry.ax) if it has one, as a
-// direct call uses that, else its own.  Its address, or 0.
+// in OS.SYS, a jml: its register entry's (szEntry.ax, or szEntry.axy with a
+// value in Y too) if it has one, as a direct call uses that, else its own.
+// Its address, or 0.
 //
 //////////////////////////////////////////////////////////////////////////
 static uint32 TestKernalSeldomTrampoline(STestKernal* psKernal, const char* szEntry)
@@ -1297,7 +1298,12 @@ static uint32 TestKernalSeldomTrampoline(STestKernal* psKernal, const char* szEn
 
 	szName.Init(szEntry);
 	szName.Append(".ax");
-	bFound = psKernal->cOS.GetSymbol(szName.Text(), &uiAddress) || psKernal->cOS.GetSymbol(szEntry, &uiAddress);
+	bFound = psKernal->cOS.GetSymbol(szName.Text(), &uiAddress);
+	if (!bFound)
+	{
+		szName.Append("y");
+		bFound = psKernal->cOS.GetSymbol(szName.Text(), &uiAddress) || psKernal->cOS.GetSymbol(szEntry, &uiAddress);
+	}
 	szName.Kill();
 	AssertTrue(bFound);
 	if (!bFound)

@@ -66,6 +66,10 @@ are:
 - [`KernalDebugSlotTable`] (telling the debug port where the slot table is).
 - [`CKernalSDCard::WriteSectors`] (sectors written to an SD card), which only the FAT write path and formatting use, with
   the assembly it calls (`KernalSDCard.asm`'s section `text.KernalSDCardWrite`).
+- [`KernalStartSatellites`] (MPU1 and MPU2 started, once, just after OS3.SYS is loaded).  Its caller sets the handler of
+  the satellites' requests, as seldom code can't lead to an interrupt's.
+- [`CKernalConsole::TakeVideo`] (the console taking the Video Board and loading its font) and
+  [`CKernalConsole::Control`] (its size, clearing it, its mode and its colour).
 
 With the write path go the files' dates: [`KernalClockNow`] and Libc65's calendar sums, which only the write path
 uses.
@@ -91,6 +95,12 @@ uses.
 | Debug, and a volume's details | 19,071 | 61,439 | 65,114 |
 | Release, and formatting a card | 24,131 | 61,439 | 69,200 |
 | Debug, and formatting a card | 18,987 | 61,439 | 74,305 |
+
+On 2026-12-23 the code that reads a chunk file's maps and arrays had grown with its checks for a damaged file, and
+the kernal no longer fitted: Release was 975 bytes too long, and Debug had been 1,295 too long already.  That code
+can't be seldom, as it reads OS3.SYS itself.  With the last three entries above Release has 4,305 bytes free after its
+code and Debug 1,581 (OS3.SYS 87,147 and 88,230).  This is measured to the end of the last segment hcp65build lists:
+the zeroed data after it fills whatever room is left, so the map's last section always ends near `$40000`.
 
 OS2.SYS stays full: what leaves it for OS3.SYS is replaced by what had spilled into early code, so any change to the
 late code moves sections between it and OS.SYS.

@@ -1764,10 +1764,12 @@ SKernalSharedBoard* KernalSatelliteBoard(uint16 uiIndex, uint16* puiSlot)
 // MPU2, and waits up to KERNAL_SATELLITE_TIMEOUT for each to say it is up.
 // One that doesn't is held in reset again (it may not be fitted).  The
 // status's uiProcessors says which are up; KernalCheckSatellites checks
-// them.
+// them.  True if one is: its requests' handler is then set by the caller,
+// as this is seldom code (HCP65Kernal.vcxproj's SeldomEntries), which an
+// interrupt never reaches.
 //
 //////////////////////////////////////////////////////////////////////////
-void KernalStartSatellites(void)
+bool KernalStartSatellites(void)
 {
 	SKernalBootBlock*	psBlock;
 	uint32				uiOffset;
@@ -1778,13 +1780,13 @@ void KernalStartSatellites(void)
 	gsKernalStatus.uiProcessors = 1;
 	if (!KernalIsMainboardFull())
 	{
-		return;
+		return false;
 	}
 	for (i = 1; i < KERNAL_NUM_TABLE_BANKS; i++)
 	{
 		if (gauiKernalTableBanks[i] != gauiKernalTableBanks[0] + i)
 		{
-			return;
+			return false;
 		}
 	}
 
@@ -1797,12 +1799,12 @@ void KernalStartSatellites(void)
 	}
 	if (uiOffset == 0)
 	{
-		return;
+		return false;
 	}
 	gpsKernalShared = (SKernalShared*)KernalMainMalloc(sizeof(SKernalShared), true);
 	if (gpsKernalShared == NULL)
 	{
-		return;
+		return false;
 	}
 	memset(gpsKernalShared, 0, sizeof(SKernalShared));
 	memcpy(gpsKernalShared->auiTableBanks, gauiKernalTableBanks, KERNAL_NUM_TABLE_BANKS);
@@ -1841,10 +1843,7 @@ void KernalStartSatellites(void)
 	}
 	KERNAL_PROCESSOR_FULL[KERNAL_PROCESSOR_FULL_RESETS] = uiHeld;
 	psBlock->uiMagic = 0;
-	if (gsKernalStatus.uiProcessors != 1)
-	{
-		KernalSetInterruptHandler(KERNAL_PROCESSOR_DEVICE_SLOT, KernalRequestInterrupt, NULL, NULL, true);
-	}
+	return gsKernalStatus.uiProcessors != 1;
 }
 
 
