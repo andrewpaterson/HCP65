@@ -1,0 +1,24 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source">
+      <UniqueIdentifier>{32652e93-da6a-48c8-a08b-5aa94fee3333}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Tables">
+      <UniqueIdentifier>{d8bea2a5-631b-408e-bce1-ca7120678380}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="OpcodeLED.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="14SegmentASCII.h">
+      <Filter>Source\Tables</Filter>
+    </ClInclude>
+    <ClInclude Include="65816OpcodeMnemonics.h">
+      <Filter>Source\Tables</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>
