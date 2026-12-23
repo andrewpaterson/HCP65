@@ -1863,3 +1863,27 @@ int main() { return F(A) * 100 + F(0) * 10 + F(0L); }
 int F(const char*) { return 1; }
 int F(long) { return 2; }
 int main() { return F(0); }
+
+### OverRankMemberPointerClass | 2121 | 13.3.3.1.1 [over.ics.scs] p3, 4.11 [conv.mem] p2: a member of a derived class doesn't convert to a pointer to a base's member, overloaded or not
+struct A { void T() { } void T(int) { } void U() { } };
+struct D : A { void V() { } void W() { } void W(int) { } };
+struct X { void T() { } void T(int) { } };
+int F(void (A::*)()) { return 1; }
+int F(void (D::*)()) { return 2; }
+int main() { return F(&D::V) * 1000 + F(&A::U) * 100 + F(&D::W) * 10 + F(&A::T); }
+
+### OverRankMemberPointerOtherClass | 2122 | 13.4 [over.over] p1, 4.11 [conv.mem] p2: an overloaded name is a member of its class, not of another with a function of the type
+struct A { void T() { } void T(int) { } void U() { } };
+struct D : A { void V() { } void W() { } void W(int) { } };
+struct X { void T() { } void T(int) { } };
+int F(void (A::*)()) { return 1; }
+int F(void (X::*)()) { return 2; }
+int G(void (D::*)()) { return 2; }
+int main() { return F(&X::T) * 1000 + F(&A::T) * 100 + G(&A::T) * 10 + G(&D::W); }
+
+### OverRankMemberPointerToBaseRefused | REFUSED | 4.11 [conv.mem] p2: an overloaded member of a derived class for a pointer to a base's member
+struct A { void T() { } void T(int) { } void U() { } };
+struct D : A { void V() { } void W() { } void W(int) { } };
+struct X { void T() { } void T(int) { } };
+int F(void (A::*)()) { return 2; }
+int main() { return F(&D::W); }

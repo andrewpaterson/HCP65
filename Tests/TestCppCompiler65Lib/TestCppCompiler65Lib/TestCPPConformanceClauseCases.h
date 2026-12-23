@@ -25500,6 +25500,36 @@ static const SConformanceCase gasConformanceClause13[] =
 		"int F(long) { return 2; }\n"
 		"int main() { return F(0); }\n"
 	},
+	//13.3.3.1.1 [over.ics.scs] p3, 4.11 [conv.mem] p2: a member of a derived class doesn't convert to a pointer to a base's member, overloaded or not
+	{
+		"OverRankMemberPointerClass", 2121,
+		"struct A { void T() { } void T(int) { } void U() { } };\n"
+		"struct D : A { void V() { } void W() { } void W(int) { } };\n"
+		"struct X { void T() { } void T(int) { } };\n"
+		"int F(void (A::*)()) { return 1; }\n"
+		"int F(void (D::*)()) { return 2; }\n"
+		"int main() { return F(&D::V) * 1000 + F(&A::U) * 100 + F(&D::W) * 10 + F(&A::T); }\n"
+	},
+	//13.4 [over.over] p1, 4.11 [conv.mem] p2: an overloaded name is a member of its class, not of another with a function of the type
+	{
+		"OverRankMemberPointerOtherClass", 2122,
+		"struct A { void T() { } void T(int) { } void U() { } };\n"
+		"struct D : A { void V() { } void W() { } void W(int) { } };\n"
+		"struct X { void T() { } void T(int) { } };\n"
+		"int F(void (A::*)()) { return 1; }\n"
+		"int F(void (X::*)()) { return 2; }\n"
+		"int G(void (D::*)()) { return 2; }\n"
+		"int main() { return F(&X::T) * 1000 + F(&A::T) * 100 + G(&A::T) * 10 + G(&D::W); }\n"
+	},
+	//4.11 [conv.mem] p2: an overloaded member of a derived class for a pointer to a base's member
+	{
+		"OverRankMemberPointerToBaseRefused", CONFORMANCE_REFUSED,
+		"struct A { void T() { } void T(int) { } void U() { } };\n"
+		"struct D : A { void V() { } void W() { } void W(int) { } };\n"
+		"struct X { void T() { } void T(int) { } };\n"
+		"int F(void (A::*)()) { return 2; }\n"
+		"int main() { return F(&D::W); }\n"
+	},
 	//13.3.3.2 [over.ics.rank] p3: two reference bindings to a function lvalue: binding an lvalue reference is better than binding an rvalue reference
 	{
 		"OverRankFunctionLvalueReference", 1,
