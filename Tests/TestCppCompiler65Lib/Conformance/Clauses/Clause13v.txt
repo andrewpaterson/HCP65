@@ -49,3 +49,70 @@ int main()
 {
 	return (int)(sizeof(gai) / sizeof(gai[0])) + (1.5_k == 3 ? 1 : 0) * 4 + (0x10_k == 32 ? 3 : 0);
 }
+
+### OverRankFixedEnum | 2 | 13.3.3.2 [over.ics.rank] p4: an enumeration's promotion to its fixed type is better, short over int
+enum E : short { e };
+int f(int) { return 1; }
+int f(short) { return 2; }
+int main() { return f(e); }
+
+### OverRankFixedEnumTypes | 98 | 13.3.3.2 [over.ics.rank] p4: an enumeration's promotion to its fixed type is better, for char, unsigned char, unsigned short and long long
+enum E : char { e };
+enum F : unsigned char { g };
+enum G : unsigned short { h };
+enum H : long long { i };
+int f(int) { return 1; }
+int f(char) { return 2; }
+int f(unsigned char) { return 3; }
+int f(unsigned short) { return 4; }
+int f(long long) { return 5; }
+int main() { return f(e) * 27 + f(g) * 9 + f(h) * 3 + f(i); }
+
+### OverRankFixedEnumPromoted | 1 | 4.5 [conv.prom] p4: with a fixed type it promotes to int too, over long
+enum E : short { e };
+int f(int) { return 1; }
+int f(long) { return 2; }
+int main() { return f(e); }
+
+### OverRankUnfixedEnum | 1 | 4.5 [conv.prom] p3: without a fixed type it promotes to int only, over short
+enum E { e };
+int f(int) { return 1; }
+int f(short) { return 2; }
+int main() { return f(e); }
+
+### OverRankFixedEnumOverConversion | 1 | 13.3.3.2 [over.ics.rank] p4: an enumeration's promotion to its fixed type is better, over a conversion to double
+enum E : short { e };
+int f(short) { return 1; }
+int f(double) { return 2; }
+int f(...) { return 3; }
+int main() { return f(e); }
+
+### OverRankFixedEnumConstructor | 2 | 13.3.3.2 [over.ics.rank] p4: an enumeration's promotion to its fixed type is better, among constructors
+enum E : short { e };
+struct S { S(int) { v = 1; } S(short) { v = 2; } int v; };
+int main() { S s(e); return s.v; }
+
+### OverRankFixedEnumOwnType | 31 | 13.3.3.1.1 [over.ics.scs] p3: the enumeration itself is exact, over its fixed type
+enum E : int { e };
+int f(int) { return 1; }
+int f(long) { return 2; }
+int f(E) { return 3; }
+int main() { return f(e) * 10 + f((int)e); }
+
+### OverRankFixedEnumUnsigned | 2 | 13.3.3.2 [over.ics.rank] p4: an enumeration's promotion to its fixed type is better, unsigned over int
+enum E : unsigned { e };
+int f(int) { return 1; }
+int f(unsigned) { return 2; }
+int main() { return f(e); }
+
+### OverRankFixedEnumAmbiguousRefused | REFUSED | 13.3.3.2 [over.ics.rank] p4: an enumeration's promotion to its fixed type is better, and worse in the other argument
+enum E : short { e };
+int f(int, int) { return 1; }
+int f(short, long) { return 2; }
+int main() { return f(e, 1); }
+
+### OverRankScopedEnumRefused | REFUSED | 4.5 [conv.prom] p4: a scoped enumeration promotes to nothing
+enum class E : short { e };
+int f(int) { return 1; }
+int f(short) { return 2; }
+int main() { return f(E::e); }
