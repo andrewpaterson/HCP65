@@ -112,6 +112,10 @@ struct SExceptionPoolBlock
 static SExceptionPoolBlock	gasExceptionPool[EXCEPTION_POOL_BLOCKS];
 
 
+//The null pointer to a member function, which is two pointers' size, or to data, which is one's.
+static const unsigned long	gaulNullMember[2] = { 0, 0 };
+
+
 static void	DestroyIfDone(SException* psException);
 
 
@@ -470,8 +474,12 @@ static void* Match(SException* psException, const STypeInfo* psHandler)
 		return psEntry ? (char*)pvObject + psEntry->lOffset : NULL;
 	}
 
-	//nullptr, for a handler of any pointer or pointer to member.
-	if ((uiThrown == TYPE_INFO_KIND_NULL_POINTER) && ((uiHandler == TYPE_INFO_KIND_POINTER) || (uiHandler == TYPE_INFO_KIND_MEMBER_POINTER)))
+	//nullptr, for a handler of any pointer or pointer to member.  One to a member function is wider than a pointer.
+	if ((uiThrown == TYPE_INFO_KIND_NULL_POINTER) && (uiHandler == TYPE_INFO_KIND_MEMBER_POINTER))
+	{
+		return (void*)gaulNullMember;
+	}
+	if ((uiThrown == TYPE_INFO_KIND_NULL_POINTER) && (uiHandler == TYPE_INFO_KIND_POINTER))
 	{
 		psException->pvCaught = NULL;
 		return &psException->pvCaught;

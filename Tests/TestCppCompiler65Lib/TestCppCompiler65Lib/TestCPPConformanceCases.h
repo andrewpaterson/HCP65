@@ -4217,6 +4217,14 @@ static const SConformanceCase gasConformanceExceptions[] =
 		"int main() { try { new (std::nothrow) S; } catch (int) { return d; } return 99; }\n"
 	},
 	{
+		"CatchNullMemberFunction", 3,	//15.3/3
+		"struct S { }; int main() { try { throw nullptr; } catch (int (S::*p)()) { return (p == 0) + 2 * !p; } catch (...) { return 9; } }\n"
+	},
+	{
+		"CatchNullMemberFunctionReference", 3,	//15.3/3
+		"struct S { }; int main() { try { throw nullptr; } catch (int (S::* const & p)()) { return (p == 0) + 2 * !p; } catch (...) { return 9; } }\n"
+	},
+	{
 		"BadCast", 162,	//5.2.7/9
 		"#include <typeinfo>\n"
 		"struct B { virtual ~B() {} }; struct D : B {}; struct E : B {};\n"
