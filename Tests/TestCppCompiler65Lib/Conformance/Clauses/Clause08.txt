@@ -1274,3 +1274,170 @@ int main() { const int k = 5; A a = { k }; return a.r; }
 ### AggregateReferenceRvalueRefused | REFUSED | 8.5.1 [dcl.init.aggr] p2: and an int&& isn't given a variable
 struct A { int&& r; };
 int main() { int k = 5; A a = { k }; return a.r; }
+
+### DclDefaultArgumentUncalledRefused | REFUSED | 8.3.6 [dcl.fct.default] p5: one that can't be converted, of a function nothing calls
+int f(int* p = 5);
+int main() { return 0; }
+
+### DclDefaultArgumentUncalledDefinitionRefused | REFUSED | 8.3.6 [dcl.fct.default] p5: of a definition
+int f(int* p = 5) { return p ? 1 : 0; }
+int main() { return 0; }
+
+### DclDefaultArgumentUncalledMemberRefused | REFUSED | 8.3.6 [dcl.fct.default] p5: of a member function
+struct A { int f(int* p = 5); };
+int main() { return 0; }
+
+### DclDefaultArgumentUncalledConstructorRefused | REFUSED | 8.3.6 [dcl.fct.default] p5: of a constructor
+struct A { A(int* p = 5) { } };
+int main() { return 0; }
+
+### DclDefaultArgumentUncalledBlockRefused | REFUSED | 8.3.6 [dcl.fct.default] p5: of a block's declaration
+int main() { int f(int* p = 5); return 0; }
+
+### DclDefaultArgumentUncalledFriendRefused | REFUSED | 8.3.6 [dcl.fct.default] p5: of a friend
+struct A { friend int f(A*, int* p = 5) { return 1; } };
+int main() { return 0; }
+
+### DclDefaultArgumentUncalledLambdaRefused | REFUSED | 8.3.6 [dcl.fct.default] p5: of a lambda
+auto l = [](int* p = 5) { return 1; };
+int main() { return 0; }
+
+### DclDefaultArgumentUncalledClassRefused | REFUSED | 8.3.6 [dcl.fct.default] p5: no constructor takes it
+struct S { };
+int f(S s = 3);
+int main() { return 0; }
+
+### DclDefaultArgumentUncalledReferenceRefused | REFUSED | 8.3.6 [dcl.fct.default] p5: a reference that isn't const
+int f(int& r = 5);
+int main() { return 0; }
+
+### DclDefaultArgumentUncalledIncompleteRefused | REFUSED | 8.3.6 [dcl.fct.default] p5: a class not defined
+struct I;
+int f(I i = I());
+int main() { return 0; }
+
+### DclDefaultArgumentUncalledFunctionPointerRefused | REFUSED | 8.3.6 [dcl.fct.default] p5: a pointer to a function
+typedef int (*P)(int*);
+int f(P p = 5);
+int main() { return 0; }
+
+### DclDefaultArgumentUncalledEnumRefused | REFUSED | 8.3.6 [dcl.fct.default] p5: a number to an enum
+enum E { X = 4 };
+int f(E e = 4);
+int main() { return 0; }
+
+### DclDefaultArgumentUncalledExplicitRefused | REFUSED | 8.3.6 [dcl.fct.default] p5: an explicit constructor
+struct S { explicit S(int k) : n(k) { } int n; };
+int f(S s = 3);
+int main() { return 0; }
+
+### DclDefaultArgumentUncalledExplicitReferenceRefused | REFUSED | 8.3.6 [dcl.fct.default] p5: an explicit constructor, for a reference
+struct S { explicit S(int k) : n(k) { } int n; };
+int f(const S& s = 3);
+int main() { return 0; }
+
+### DclDefaultArgumentUncalledExplicitConversionRefused | REFUSED | 8.3.6 [dcl.fct.default] p5: an explicit conversion function
+struct A { explicit operator int() const { return 1; } };
+int f(int k = A());
+int main() { return 0; }
+
+### DclDefaultArgumentUncalledListRefused | REFUSED | 8.3.6 [dcl.fct.default] p5: too long a list
+struct P { int x, y; };
+int f(P p = { 1, 2, 3 });
+int main() { return 0; }
+
+### DclDefaultArgumentUncalledPrivateRefused | REFUSED | 8.3.6 [dcl.fct.default] p5: a private constructor
+struct S { private: S(int); friend int g(); };
+int f(S s = S(1));
+int main() { return 0; }
+
+### DclDefaultArgumentUncalledThisRefused | REFUSED | 8.3.6 [dcl.fct.default] p5: this
+struct A { int f(int k = this->n) { return k; } int n; };
+int main() { return 0; }
+
+### DclDefaultArgumentUncalledFieldRefused | REFUSED | 8.3.6 [dcl.fct.default] p5: a member that isn't static
+int f(int (*p)(int*) = 0, int A = 1);
+class C { int n; static int s; public: int g(int k = n); };
+int main() { return 0; }
+
+### DclDefaultArgumentExplicitCalledRefused | REFUSED | 8.3.6 [dcl.fct.default] p5: an explicit constructor, called
+struct S { explicit S(int k) : n(k) { } int n; };
+int f(S s = 3) { return s.n; }
+int main() { return f(); }
+
+### DclDefaultArgumentExplicitTemplateRefused | REFUSED | 8.3.6 [dcl.fct.default] p5: an explicit constructor, of a template called
+struct S { explicit S(int k) : n(k) { } int n; };
+template<class T> int f(T t, S s = 3) { return s.n; }
+int main() { return f(1); }
+
+### DclDefaultArgumentKinds | 11 | 8.3.6 [dcl.fct.default] p5: each converted
+int f(const char* p = "ab", int n = 1.5, const int& r = 7, double d = 2);
+int f(const char* p, int n, const int& r, double d) { return p[1] - 97 + n + r + (int)d; }
+int main() { return f(); }
+
+### DclDefaultArgumentLaterMember | 6 | 8.3.6 [dcl.fct.default] p5: a static member declared later
+struct A { int f(int k = N) { return k; } static const int N = 6; };
+int main() { A a; return a.f(); }
+
+### DclDefaultArgumentLaterFunction | 8 | 8.3.6 [dcl.fct.default] p5: a static member function declared later
+struct A { int f(int k = g()) { return k; } static int g() { return 8; } };
+int main() { A a; return a.f(); }
+
+### DclDefaultArgumentConstructed | 3 | 8.3.6 [dcl.fct.default] p5: a class made by a constructor
+struct S { S(int k) : n(k) { } int n; };
+int f(S s = 3) { return s.n; }
+int main() { return f(); }
+
+### DclDefaultArgumentCopied | 12 | 8.3.6 [dcl.fct.default] p5: copy constructors
+struct S { S(int k) : n(k) { } S(const S& o) : n(o.n + 1) { } int n; };
+int f(S s = 3, S t = S(4), const S& u = 5) { return s.n + t.n + u.n; }
+int main() { return f(); }
+
+### DclDefaultArgumentConverted | 14 | 8.3.6 [dcl.fct.default] p5: conversion functions
+struct A { int k; operator int() const { return k; } };
+A a = { 6 };
+int f(int n = a, const int& r = a, long l = A{ 2 }) { return n + r + (int)l; }
+int main() { return f(); }
+
+### DclDefaultArgumentLists | 5 | 8.3.6 [dcl.fct.default] p5: lists
+struct P { int x, y; };
+int f(P p = { 1, 2 }, const P& q = { 3, 4 }) { return p.x + q.y; } int main() { return f(); }
+
+### DclDefaultArgumentEnums | 10 | 8.3.6 [dcl.fct.default] p5: enums, bool and char
+enum E { X = 4 };
+enum class F { Y = 3 };
+int f(E e = X, F g = F::Y, bool b = 1, char c = 300 - 200) { return e + (int)g + b + c / 50; }
+int main() { return f(); }
+
+### DclDefaultArgumentFunctionOverload | 9 | 8.3.6 [dcl.fct.default] p5: the overload the parameter's type chooses
+int g(int);
+int g(char*);
+int f(int (*p)(int) = g) { return p ? 9 : 0; }
+int g(int k) { return k; }
+int g(char*) { return 2; }
+int main() { return f(); }
+
+### DclDefaultArgumentPrivateMember | 3 | 8.3.6 [dcl.fct.default] p5: a private member
+class A { static const int N = 3; public: int f(int k = N) { return k; } };
+int main() { A a; return a.f(); }
+
+### DclDefaultArgumentLambdaCalled | 6 | 8.3.6 [dcl.fct.default] p5: a lambda called
+int f(int k = [] { return 6; }()) { return k; }
+int main() { return f(); }
+
+### DclDefaultArgumentOwnClass | 11 | 8.3.6 [dcl.fct.default] p5: the class itself
+class C { int n; public: C() : n(0) { } int g(int k = s) { return k; } static int s; int h(int a[] = 0, const C& c = C()) { return a ? 1 : c.n + 2; } };
+int C::s = 9;
+int main() { C c; return c.g() + c.h(); }
+
+### DclDefaultArgumentTemplateUncalled | 1 | 8.3.6 [dcl.fct.default] p5: a function template's, not taken
+template<class T> int f(T t, T* q = 5) { return 1; }
+int main() { int k = 0; return f(1, &k); }
+
+### DclDefaultArgumentMemberTemplateUncalled | 1 | 8.3.6 [dcl.fct.default] p5: a class template's member's, not taken
+template<class T> struct A { int f(T* q = 5) { return 1; } };
+int main() { A<int> a; int k = 0; return a.f(&k); }
+
+### DclDefaultArgumentLocalTemplateUncalled | 2 | 8.3.6 [dcl.fct.default] p5: a local class's and a lambda's in a template, not taken
+template<class T> int F(T t) { struct L { int g(T* p = 5) { return 1; } }; auto l = [](T* q = 5) { return 2; }; int k; return l(&k); }
+int main() { return F(1); }
