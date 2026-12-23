@@ -1336,3 +1336,20 @@ int g = gs + 5;
 int h = 6_i;
 const int k = 7_i;
 int main() { return g + h + k; }
+
+### OverValueAndReferenceOtherArgument | 2 | 13.3.3.2 [over.ics.rank] p3, 13.3.3 [over.match.best] p1: a class by value and by const reference are as good, so another argument decides
+struct S { int v; };
+int f(S s, int i) { return 1; }
+int f(const S& s, char c) { return 2; }
+int main() { S s; return f(s, 'a'); }
+
+### OverValueAndReferenceRefused | REFUSED | 13.3.3.2 [over.ics.rank] p3: f(S) and f(const S&), neither better for an S
+struct S { int v; };
+int f(S s) { return 1; }
+int f(const S& s) { return 2; }
+int main() { S s; return f(s); }
+
+### OverValueAndReferenceScalarRefused | REFUSED | 13.3.3.2 [over.ics.rank] p3: f(int) and f(const int&), neither better for an int
+int f(int i) { return 1; }
+int f(const int& i) { return 2; }
+int main() { int i = 1; return f(i); }

@@ -20934,6 +20934,29 @@ static const SConformanceCase gasConformanceClause13[] =
 		"const int k = 7_i;\n"
 		"int main() { return g + h + k; }\n"
 	},
+	//13.3.3.2 [over.ics.rank] p3, 13.3.3 [over.match.best] p1: a class by value and by const reference are as good, so another argument decides
+	{
+		"OverValueAndReferenceOtherArgument", 2,
+		"struct S { int v; };\n"
+		"int f(S s, int i) { return 1; }\n"
+		"int f(const S& s, char c) { return 2; }\n"
+		"int main() { S s; return f(s, 'a'); }\n"
+	},
+	//13.3.3.2 [over.ics.rank] p3: f(S) and f(const S&), neither better for an S
+	{
+		"OverValueAndReferenceRefused", CONFORMANCE_REFUSED,
+		"struct S { int v; };\n"
+		"int f(S s) { return 1; }\n"
+		"int f(const S& s) { return 2; }\n"
+		"int main() { S s; return f(s); }\n"
+	},
+	//13.3.3.2 [over.ics.rank] p3: f(int) and f(const int&), neither better for an int
+	{
+		"OverValueAndReferenceScalarRefused", CONFORMANCE_REFUSED,
+		"int f(int i) { return 1; }\n"
+		"int f(const int& i) { return 2; }\n"
+		"int main() { int i = 1; return f(i); }\n"
+	},
 	//13.3.3.2 [over.ics.rank] p3: two reference bindings to a function lvalue: binding an lvalue reference is better than binding an rvalue reference
 	{
 		"OverRankFunctionLvalueReference", 1,
@@ -25546,6 +25569,60 @@ static const SConformanceCase gasConformanceClause14[] =
 		"struct B { typedef char Y; };\n"
 		"struct D : A<char*>, B { Y y; };\n"
 		"int main() { return 0; }\n"
+	},
+	//14.5.6.2 [temp.func.order] p2, 13.3.3 [over.match.best] p1: overloaded constructor templates, the most specialised that takes the arguments, one that copies from another instance, and one that isn't explicit in a copy initialisation
+	{
+		"TempOrderConstructors", 122,
+		"struct A { template<class T> A(T t) { v = 1; } template<class T> A(T* t) { v = 2; } int v; };\n"
+		"template<class T> struct B { template<class U> B(U u) { v = 1; } template<class U> B(const B<U>& b) { v = 2; } B() { v = 0; } int v; };\n"
+		"struct C { C() { v = 0; } C(const C& c) { v = 5; } template<class T> C(T t) { v = 1; } template<class T> C(T* t) { v = 2; } int v; };\n"
+		"struct D { template<class T> explicit D(T t) { v = 1; } template<class T> D(T* t) { v = 2; } int v; };\n"
+		"int d(D d) { return d.v; }\n"
+		"int main() { char c = 1; A a(c); A b(&c); B<int> e; B<char> f(e); B<char> g(1); C h; C i(h); C j(&h); return a.v + b.v * 10 + f.v * 10 + g.v + i.v * 10 + j.v * 5 + d(&c) * 5 + 10; }\n"
+	},
+	//14.5.6.2 [temp.func.order] p2, 14.8.2.4 [temp.deduct.partial] p3: overloaded conversion function templates, by the types they convert to, in either order, and a function that isn't a template's first
+	{
+		"TempOrderConversions", 123,
+		"struct A { template<class T> operator T() const { return 1; } template<class T> operator T*() const { static T t = 2; return &t; } };\n"
+		"struct B { template<class T> operator T*() { static T t = 2; return &t; } template<class T> operator T() { return 1; } operator char*() { static char c = 3; return &c; } };\n"
+		"int main() { A a; B b; int i = a; int* p = a; short* q = b; char* r = b; return i * 100 + *p * 10 + *r + (*q - 2); }\n"
+	},
+	//14.5.6.2 [temp.func.order] p2, 13.3.1.2 [over.match.oper] p3: overloaded operator function templates, a class's own among them, and a function that isn't a template's only where it takes the operands as well
+	{
+		"TempOrderOperators", 102,
+		"struct S { int v; };\n"
+		"template<class T> int operator*(T a, S b) { return 1; }\n"
+		"template<class T> int operator*(T* a, S b) { return 2; }\n"
+		"struct R { int v; };\n"
+		"int operator*(long a, R b) { return 3; }\n"
+		"template<class T> int operator*(T a, R b) { return 1; }\n"
+		"struct Q { template<class T> int operator*(T t) { return 1; } template<class T> int operator*(T* t) { return 2; } template<class T> int operator+(T t) const { return 1; } template<class T> int operator+(T t) { return 2; } };\n"
+		"template<class T> S operator-(S a, T b) { a.v -= b; return a; }\n"
+		"template<class T> int operator-(S a, T* b) { return 50; }\n"
+		"S operator-(S a) { a.v = -a.v; return a; }\n"
+		"int main() { S a = { 9 }; R r; Q q; const Q k = Q(); char c = 1; return (c * a) + (&c * a) * 10 + (c * r) + (2L * r) * 5 + (q * c) + (q * &c) * 3 + (q + 1) * 2 + (k + 1) + (a - &c) + (a - 'b').v + 98 - (-(-a)).v - 1 + 18 - 14; }\n"
+	},
+	//14.5.6.2 [temp.func.order] p5, 13.3.3 [over.match.best] p2: two operator templates that take the operands as well, neither more specialised
+	{
+		"TempOrderOperatorAmbiguousRefused", CONFORMANCE_REFUSED,
+		"struct S { }; struct R { };\n"
+		"template<class T> int operator+(T a, R b) { return 1; }\n"
+		"template<class T> int operator+(S a, T b) { return 2; }\n"
+		"int main() { S a; R b; return a + b; }\n"
+	},
+	//14.5.6.2 [temp.func.order] p5, 13.3.3 [over.match.best] p2: two constructor templates that take the arguments as well, neither more specialised
+	{
+		"TempOrderConstructorAmbiguousRefused", CONFORMANCE_REFUSED,
+		"struct A { template<class T> A(T t, int i) { } template<class T> A(int i, T t) { } };\n"
+		"int main() { A a(1, 2); return 0; }\n"
+	},
+	//13.3.3.2 [over.ics.rank] p3, 14.5.6.2 [temp.func.order] p2: a parameter that is a const reference takes an object as well as one that is a value, so the more specialised template is called
+	{
+		"TempOrderValueAndReference", 2,
+		"template<class T> struct W { T t; };\n"
+		"template<class U> int f(U u) { return 1; }\n"
+		"template<class U> int f(const W<U>& w) { return 2; }\n"
+		"int main() { W<int> w; return f(w); }\n"
 	},
 	//14.5.2 [temp.mem] p2: a local class has no member templates
 	{
