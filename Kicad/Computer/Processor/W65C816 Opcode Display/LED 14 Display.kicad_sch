@@ -4756,6 +4756,16 @@
 				(hide yes)
 			)
 		)
+		(property "Contents" "${Contents_ABCDEFGH}"
+			(at 46.355 111.125 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
 		(pin "12"
 			(uuid "fc414014-3931-4521-a9dc-261ec3a97451")
 		)
@@ -5600,6 +5610,16 @@
 				(font
 					(size 1.27 1.27)
 				)
+				(hide yes)
+			)
+		)
+		(property "Contents" "${Contents_JKPNML}"
+			(at 100.965 111.125 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
 				(hide yes)
 			)
 		)

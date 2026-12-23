@@ -6946,6 +6946,26 @@
 				(justify left top)
 			)
 		)
+		(property "Contents_ABCDEFGH" "../../../../OpcodeLED/Output/ABCDEFGH_1.bin"
+			(at 173.99 156.7946 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Contents_JKPNML" "../../../../OpcodeLED/Output/JKPNML_1.bin"
+			(at 173.99 159.3346 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
 		(pin "GND" input
 			(at 173.99 151.13 180)
 			(uuid "cb1c1fde-8446-4153-a94f-bfb8a373aac5")
@@ -7280,6 +7300,26 @@
 				(justify left top)
 			)
 		)
+		(property "Contents_ABCDEFGH" "../../../../OpcodeLED/Output/ABCDEFGH_0.bin"
+			(at 132.08 156.7946 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Contents_JKPNML" "../../../../OpcodeLED/Output/JKPNML_0.bin"
+			(at 132.08 159.3346 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
 		(pin "GND" input
 			(at 132.08 151.13 180)
 			(uuid "07ce645b-7d34-4126-9eb9-3e2e848128cd")
@@ -7450,6 +7490,26 @@
 					(size 1.27 1.27)
 				)
 				(justify left top)
+			)
+		)
+		(property "Contents_ABCDEFGH" "../../../../OpcodeLED/Output/ABCDEFGH_2.bin"
+			(at 215.9 156.7946 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Contents_JKPNML" "../../../../OpcodeLED/Output/JKPNML_2.bin"
+			(at 215.9 159.3346 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
 			)
 		)
 		(pin "GND" input
