@@ -343,3 +343,118 @@ int main() { return C::Make(1).Get(); }
 ### AccessPrivateDestructorRefused | REFUSED | 11 [class.access], 12.4 [class.dtor] p11: an object whose destructor is private isn't made outside the class
 class C { ~C() { } };
 int main() { C c; return 0; }
+
+### AccAddressOfPrivateStaticRefused | REFUSED | 11 [class.access] p4: a private static member function's address is taken outside its class
+class O { static int P() { return 3; } };
+int main()
+{
+	int (*f)() = &O::P;
+	return f();
+}
+
+### AccAddressOfPrivateFunctionRefused | REFUSED | 11 [class.access] p4: a private member function's, for a pointer to member
+class O { int Q() { return 3; } };
+int main()
+{
+	int (O::*f)() = &O::Q;
+	O o;
+	return (o.*f)();
+}
+
+### AccAddressInConstructorListRefused | REFUSED | 11 [class.access] p4: in a constructor's member initialisers
+class O { static int P() { return 3; } };
+struct F
+{
+	int (*f)();
+	F() : f(O::P) {}
+};
+int main()
+{
+	F f;
+	return f.f();
+}
+
+### AccAddressOfPrivateOverloadRefused | REFUSED | 11 [class.access] p4, 13.4 [over.over] p1: the overload the pointer's type chooses is the one that must be reached
+class O
+{
+	static int P(int) { return 3; }
+public:
+	static int P(char) { return 4; }
+};
+int main()
+{
+	int (*f)(int) = &O::P;
+	return f(1);
+}
+
+### AccAddressOfProtectedThroughBaseRefused | REFUSED | 11.4 [class.protected] p1: a pointer to a base's protected member function is formed through the class whose member forms it
+class B { protected: int Q() { return 4; } };
+struct D : B
+{
+	int G() { int (B::*q)() = &B::Q; return (this->*q)(); }
+};
+int main()
+{
+	D d;
+	return d.G();
+}
+
+### AccAddressesTaken | 42 | 11 [class.access] p4, 11.3 [class.friend] p1, 11.4 [class.protected] p1: the addresses of private and protected member functions in a member, a friend function and a friend class, and in a derived class; a public overload's and one a using-declaration makes public, from anywhere
+class O
+{
+	static int P() { return 3; }
+	int Q() { return 4; }
+	static int V(int) { return 1; }
+	friend int F();
+	friend struct Fr;
+public:
+	static int V(char) { return 2; }
+	static int G() { int (*f)() = &O::P; int (O::*q)() = &O::Q; O o; return f() + (o.*q)(); }
+};
+int F() { int (*f)() = &O::P; int (O::*q)() = &O::Q; O o; return f() + (o.*q)(); }
+struct Fr
+{
+	int (*f)() = O::P;
+	int (O::*q)() = &O::Q;
+};
+class B
+{
+protected:
+	static int P() { return 3; }
+	int Q() { return 4; }
+};
+struct D : B
+{
+	using B::P;
+	int G() { int (*f)() = &B::P; int (*g)() = P; int (D::*q)() = &D::Q; return f() + g() + (this->*q)(); }
+};
+int main()
+{
+	Fr r;
+	O o;
+	D d;
+	int (*v)(char) = &O::V;
+	int (*u)() = &D::P;
+	return F() + O::G() + r.f() + (o.*r.q)() + d.G() + v(1) + u() + 6;
+}
+
+### AccPrivateConversionFunctionRefused | REFUSED | 11 [class.access] p4, p6: a private conversion function an initialiser's or an argument's conversion calls
+class C { operator int() { return 3; } };
+int main()
+{
+	C c;
+	int i = c;
+	return i;
+}
+
+### AccPrivateConversionFunctionConditionRefused | REFUSED | 11 [class.access] p6: and a condition's
+class C { operator bool() { return true; } };
+int main()
+{
+	C c;
+	if (c)
+	{
+		return 1;
+	}
+	return 0;
+}

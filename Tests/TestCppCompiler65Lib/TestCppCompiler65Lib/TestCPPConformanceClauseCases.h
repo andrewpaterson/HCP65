@@ -16627,6 +16627,137 @@ static const SConformanceCase gasConformanceClause11[] =
 		"class C { ~C() { } };\n"
 		"int main() { C c; return 0; }\n"
 	},
+	//11 [class.access] p4: a private static member function's address is taken outside its class
+	{
+		"AccAddressOfPrivateStaticRefused", CONFORMANCE_REFUSED,
+		"class O { static int P() { return 3; } };\n"
+		"int main()\n"
+		"{\n"
+		"	int (*f)() = &O::P;\n"
+		"	return f();\n"
+		"}\n"
+	},
+	//11 [class.access] p4: a private member function's, for a pointer to member
+	{
+		"AccAddressOfPrivateFunctionRefused", CONFORMANCE_REFUSED,
+		"class O { int Q() { return 3; } };\n"
+		"int main()\n"
+		"{\n"
+		"	int (O::*f)() = &O::Q;\n"
+		"	O o;\n"
+		"	return (o.*f)();\n"
+		"}\n"
+	},
+	//11 [class.access] p4: in a constructor's member initialisers
+	{
+		"AccAddressInConstructorListRefused", CONFORMANCE_REFUSED,
+		"class O { static int P() { return 3; } };\n"
+		"struct F\n"
+		"{\n"
+		"	int (*f)();\n"
+		"	F() : f(O::P) {}\n"
+		"};\n"
+		"int main()\n"
+		"{\n"
+		"	F f;\n"
+		"	return f.f();\n"
+		"}\n"
+	},
+	//11 [class.access] p4, 13.4 [over.over] p1: the overload the pointer's type chooses is the one that must be reached
+	{
+		"AccAddressOfPrivateOverloadRefused", CONFORMANCE_REFUSED,
+		"class O\n"
+		"{\n"
+		"	static int P(int) { return 3; }\n"
+		"public:\n"
+		"	static int P(char) { return 4; }\n"
+		"};\n"
+		"int main()\n"
+		"{\n"
+		"	int (*f)(int) = &O::P;\n"
+		"	return f(1);\n"
+		"}\n"
+	},
+	//11.4 [class.protected] p1: a pointer to a base's protected member function is formed through the class whose member forms it
+	{
+		"AccAddressOfProtectedThroughBaseRefused", CONFORMANCE_REFUSED,
+		"class B { protected: int Q() { return 4; } };\n"
+		"struct D : B\n"
+		"{\n"
+		"	int G() { int (B::*q)() = &B::Q; return (this->*q)(); }\n"
+		"};\n"
+		"int main()\n"
+		"{\n"
+		"	D d;\n"
+		"	return d.G();\n"
+		"}\n"
+	},
+	//11 [class.access] p4, 11.3 [class.friend] p1, 11.4 [class.protected] p1: the addresses of private and protected member functions in a member, a friend function and a friend class, and in a derived class; a public overload's and one a using-declaration makes public, from anywhere
+	{
+		"AccAddressesTaken", 42,
+		"class O\n"
+		"{\n"
+		"	static int P() { return 3; }\n"
+		"	int Q() { return 4; }\n"
+		"	static int V(int) { return 1; }\n"
+		"	friend int F();\n"
+		"	friend struct Fr;\n"
+		"public:\n"
+		"	static int V(char) { return 2; }\n"
+		"	static int G() { int (*f)() = &O::P; int (O::*q)() = &O::Q; O o; return f() + (o.*q)(); }\n"
+		"};\n"
+		"int F() { int (*f)() = &O::P; int (O::*q)() = &O::Q; O o; return f() + (o.*q)(); }\n"
+		"struct Fr\n"
+		"{\n"
+		"	int (*f)() = O::P;\n"
+		"	int (O::*q)() = &O::Q;\n"
+		"};\n"
+		"class B\n"
+		"{\n"
+		"protected:\n"
+		"	static int P() { return 3; }\n"
+		"	int Q() { return 4; }\n"
+		"};\n"
+		"struct D : B\n"
+		"{\n"
+		"	using B::P;\n"
+		"	int G() { int (*f)() = &B::P; int (*g)() = P; int (D::*q)() = &D::Q; return f() + g() + (this->*q)(); }\n"
+		"};\n"
+		"int main()\n"
+		"{\n"
+		"	Fr r;\n"
+		"	O o;\n"
+		"	D d;\n"
+		"	int (*v)(char) = &O::V;\n"
+		"	int (*u)() = &D::P;\n"
+		"	return F() + O::G() + r.f() + (o.*r.q)() + d.G() + v(1) + u() + 6;\n"
+		"}\n"
+	},
+	//11 [class.access] p4, p6: a private conversion function an initialiser's or an argument's conversion calls
+	{
+		"AccPrivateConversionFunctionRefused", CONFORMANCE_REFUSED,
+		"class C { operator int() { return 3; } };\n"
+		"int main()\n"
+		"{\n"
+		"	C c;\n"
+		"	int i = c;\n"
+		"	return i;\n"
+		"}\n"
+	},
+	//11 [class.access] p6: and a condition's
+	{
+		"AccPrivateConversionFunctionConditionRefused", CONFORMANCE_REFUSED,
+		"class C { operator bool() { return true; } };\n"
+		"int main()\n"
+		"{\n"
+		"	C c;\n"
+		"	if (c)\n"
+		"	{\n"
+		"		return 1;\n"
+		"	}\n"
+		"	return 0;\n"
+		"}\n"
+	},
 	//11 [class.access] p4: access is checked on the function overload resolution chooses, so a public overload is called beside a private one
 	{
 		"AccessOverloadChosen", 3,
@@ -19828,6 +19959,212 @@ static const SConformanceCase gasConformanceClause13[] =
 		"	return s().v + (C::a < C::b);\n"
 		"}\n"
 	},
+	//3.4.1 [basic.lookup.unqual] p7, p8, 9.7 [class.nest] p1: a static member function's name in a nested class is the enclosing class's function, as a value and by its address, chosen by the pointer's type if it is overloaded; a function of the nested class's own hides it
+	{
+		"OverAddressOfEnclosingClassFunction", 63,
+		"struct O\n"
+		"{\n"
+		"	static int P() { return 3; }\n"
+		"	static int V(int) { return 1; }\n"
+		"	static int V(char) { return 2; }\n"
+		"	struct In\n"
+		"	{\n"
+		"		int (*f)() = P;\n"
+		"		int (*g)(char);\n"
+		"		In() : g(V) {}\n"
+		"		int M() { int (*h)(int) = &V; int (*p)() = P; return h(1) * 10 + p(); }\n"
+		"		struct Deep { int (*f)() = P; };\n"
+		"	};\n"
+		"	struct Own { static int P() { return 4; } int (*f)() = P; int (*g)() = O::P; };\n"
+		"};\n"
+		"template<class T> struct A\n"
+		"{\n"
+		"	static int P() { return sizeof(T); }\n"
+		"	struct In { int (*f)() = P; int G() { int (*g)() = &P; return g(); } };\n"
+		"};\n"
+		"int main()\n"
+		"{\n"
+		"	int r = 0;\n"
+		"	O::In i;\n"
+		"	O::In::Deep d;\n"
+		"	O::Own o;\n"
+		"	A<char>::In c;\n"
+		"	A<char[3]>::In a;\n"
+		"	if (i.f() == 3) r += 1;\n"
+		"	if (i.g(1) == 2) r += 2;\n"
+		"	if (i.M() == 13) r += 4;\n"
+		"	if (d.f() == 3) r += 8;\n"
+		"	if (o.f() == 4 && o.g() == 3) r += 16;\n"
+		"	if (c.f() == 1 && a.f() == 3 && a.G() == 3) r += 32;\n"
+		"	return r;\n"
+		"}\n"
+	},
+	//3.4.3.2 [namespace.qual] p1, 13.4 [over.over] p1: ::Ov and N::Ov are the namespace's functions in a class that has an Ov of its own, as values and called
+	{
+		"OverAddressOfQualifiedNamespaceFunction", 84,
+		"int Ov(int) { return 1; }\n"
+		"int Ov(char) { return 2; }\n"
+		"namespace N { int Ov(char) { return 7; } }\n"
+		"struct S\n"
+		"{\n"
+		"	static int Ov(long) { return 5; }\n"
+		"	int (*g)(char);\n"
+		"	int (*n)(char);\n"
+		"	S() : g(::Ov), n(&N::Ov) {}\n"
+		"	int C() { return ::Ov((char)1) + ::Ov(1) * 10; }\n"
+		"};\n"
+		"int main()\n"
+		"{\n"
+		"	S s;\n"
+		"	return s.g(1) + s.n(1) * 10 + s.C();\n"
+		"}\n"
+	},
+	//13.4 [over.over] p1, 12.6.2 [class.base.init] p7: an overloaded function's name given in a constructor's member initialisers is the overload of the type it initialises: a base's and a member's constructor's parameter, a reference, an array's elements, a pointer to member
+	{
+		"OverFunctionNamesInConstructorList", 47,
+		"int V(int a) { return a; }\n"
+		"int V(char a) { return a + 10; }\n"
+		"struct B\n"
+		"{\n"
+		"	int (*f)(char);\n"
+		"	B(int (*p)(char), int i) : f(p) {}\n"
+		"};\n"
+		"struct S : B\n"
+		"{\n"
+		"	B b;\n"
+		"	int (&r)(int);\n"
+		"	int (*a[2])(int);\n"
+		"	int (S::*m)(int);\n"
+		"	int K(int i) { return i * 2; }\n"
+		"	int K(char) { return 1; }\n"
+		"	S() : B(V, 1), b{&V, 2}, r(V), a{V, &V}, m(&S::K) {}\n"
+		"};\n"
+		"int main()\n"
+		"{\n"
+		"	S s;\n"
+		"	return s.f(1) + s.b.f(2) + s.r(3) + s.a[0](4) + s.a[1](5) + (s.*s.m)(6);\n"
+		"}\n"
+	},
+	//13.4 [over.over] p1, 8.5.3 [dcl.init.ref] p5: a reference to a function binds to the overload of its type: a global, a local, a parameter, a result, a member by its default initialiser and in a constructor's list, and a static member function
+	{
+		"OverFunctionReferences", 57,
+		"int V(int a) { return a; }\n"
+		"int V(char a) { return a + 10; }\n"
+		"template<class T> T Id(T t) { return t; }\n"
+		"int G(int (&r)(char)) { return r(1); }\n"
+		"int (&R())(int) { return V; }\n"
+		"int (&g)(int) = V;\n"
+		"int (&t)(int) = Id;\n"
+		"struct S\n"
+		"{\n"
+		"	static int F(int i) { return i; }\n"
+		"	static int F(char) { return 9; }\n"
+		"	int (&r)(char);\n"
+		"	int (&q)(int) = F;\n"
+		"	S() : r(F) {}\n"
+		"};\n"
+		"int main()\n"
+		"{\n"
+		"	int (&l)(int) = (V);\n"
+		"	int (&&u)(char) = V;\n"
+		"	int (&x)(char) = S::F;\n"
+		"	S s;\n"
+		"	return G(V) + R()(2) + g(3) + t(4) + l(5) + u(1) + s.r(1) + s.q(2) + x(1) + 1;\n"
+		"}\n"
+	},
+	//8.5.3 [dcl.init.ref] p4, p5: a reference to a function doesn't bind to a function of another type
+	{
+		"OverFunctionReferenceOtherTypeRefused", CONFORMANCE_REFUSED,
+		"double W(double d) { return d; }\n"
+		"int main()\n"
+		"{\n"
+		"	int (&r)(char) = W;\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//8.5.3 [dcl.init.ref] p4, p5: nor does a member's, in a constructor's list
+	{
+		"OverFunctionReferenceMemberOtherTypeRefused", CONFORMANCE_REFUSED,
+		"double W(double d) { return d; }\n"
+		"struct S\n"
+		"{\n"
+		"	int (&r)(char);\n"
+		"	S() : r(W) {}\n"
+		"};\n"
+		"int main()\n"
+		"{\n"
+		"	S s;\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//6.6.3 [stmt.return] p2, 8.5.3 [dcl.init.ref] p5: nor does a function's result
+	{
+		"OverFunctionReferenceReturnedOtherTypeRefused", CONFORMANCE_REFUSED,
+		"double W(double d) { return d; }\n"
+		"int (&R())(char) { return W; }\n"
+		"int main()\n"
+		"{\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//13.3.3.1.4 [over.ics.ref] p1, 13.4 [over.over] p1: an overloaded function's name given as an argument is the overload of the parameter's type: a reference to a function, lvalue or rvalue, a pointer to one, a pointer to a member function; a class's static functions, qualified by the class or a class derived from it, and a constructor's parameter; the function called is the one that has such a parameter, and a reference & is better than one &&
+	{
+		"OverFunctionNameArguments", 61,
+		"int V(int a) { return a; }\n"
+		"int V(char a) { return a + 10; }\n"
+		"int W(int a) { return a + 20; }\n"
+		"struct B\n"
+		"{\n"
+		"	static int F(int i) { return i; }\n"
+		"	static int F(char) { return 9; }\n"
+		"	int M(int i) { return i; }\n"
+		"	int M(char) { return 7; }\n"
+		"};\n"
+		"struct S : B {};\n"
+		"struct P\n"
+		"{\n"
+		"	int (&r)(int);\n"
+		"	P(int (&p)(int)) : r(p) {}\n"
+		"	int M(int (&p)(char)) { return p(1); }\n"
+		"};\n"
+		"int G(int (&r)(char)) { return r(1); }\n"
+		"int G(int) { return 100; }\n"
+		"int K(int (&&r)(int)) { return r(1); }\n"
+		"int Q(int (*r)(char)) { return r(1); }\n"
+		"int Q(int (*r)(char, int)) { return 100; }\n"
+		"int L(int (B::*m)(char)) { B b; return (b.*m)(1); }\n"
+		"int N(int (&)(int)) { return 1; }\n"
+		"int N(int (&&)(int)) { return 100; }\n"
+		"int main()\n"
+		"{\n"
+		"	P p(V);\n"
+		"	P q(B::F);\n"
+		"	int (*pf)(int) = W;\n"
+		"	int (&&r)(int) = *pf;\n"
+		"	int s = G(V) + G(S::F);\n"
+		"	s += K(V) + K(W) - K(*pf);\n"
+		"	s += Q(S::F) + Q(&B::F);\n"
+		"	s += L(&B::M);\n"
+		"	s += N(V) + N(W);\n"
+		"	s += p.r(1) + q.r(2) + p.M(V) - r(1) + W(1);\n"
+		"	return s - 1;\n"
+		"}\n"
+	},
+	//11 [class.access] p4, 13.4 [over.over] p1: the overload a parameter chooses is the one that must be reached
+	{
+		"OverFunctionReferenceArgumentPrivateRefused", CONFORMANCE_REFUSED,
+		"class O\n"
+		"{\n"
+		"	static int F(int i) { return i; }\n"
+		"public:\n"
+		"	static int F(char) { return 9; }\n"
+		"};\n"
+		"int G(int (&r)(int)) { return r(1); }\n"
+		"int main()\n"
+		"{\n"
+		"	return G(O::F);\n"
+		"}\n"
+	},
 	//13.3.3.2 [over.ics.rank] p3: two reference bindings to a function lvalue: binding an lvalue reference is better than binding an rvalue reference
 	{
 		"OverRankFunctionLvalueReference", 1,
@@ -20474,6 +20811,50 @@ static const SConformanceCase gasConformanceClause14[] =
 		"	W<char> w; W<long>* p = 0;\n"
 		"	if (w.size<long> == sizeof(long) + 1 && p->size<char> == sizeof(long) + 1 && D::size<char> == 2) r += 16;\n"
 		"	return r;\n"
+		"}\n"
+	},
+	//14.1 [temp.param] p4, 7.1.3 [dcl.typedef] p1: a non-type template parameter whose type is a typedef of a pointer, a pointer to a function or a reference, given a function, its address, an object's address and an object, in a class too
+	{
+		"TempPointerParameterTypedef", 16,
+		"int P() { return 3; }\n"
+		"int gi = 2;\n"
+		"typedef int (*PF)();\n"
+		"typedef int* PI;\n"
+		"typedef int& RI;\n"
+		"template<PF F> struct T { static int G() { return F(); } };\n"
+		"template<PI p> int Q() { return *p; }\n"
+		"template<RI r> int R() { return r; }\n"
+		"class O\n"
+		"{\n"
+		"	static int P() { return 3; }\n"
+		"	typedef int (*PF)();\n"
+		"	template<PF F> struct T { static int G() { return F(); } };\n"
+		"public:\n"
+		"	static int G() { return T<P>::G() + T<&O::P>::G(); }\n"
+		"};\n"
+		"int main()\n"
+		"{\n"
+		"	return T<P>::G() + T<&P>::G() + Q<&gi>() + R<gi>() + O::G();\n"
+		"}\n"
+	},
+	//14.8.2.1 [temp.deduct.call] p2, 14.8.2.5 [temp.deduct.type] p8: T (&)(int), R (&)(P) and T (&&)(int) are deduced from a function's type and from what a pointer to one points to, and T& of a function is the function
+	{
+		"TempFunctionReferenceDeduced", 112,
+		"int W(int a) { return a + 20; }\n"
+		"char C(int a) { return a; }\n"
+		"int V(int a) { return a; }\n"
+		"int V(char a) { return a + 10; }\n"
+		"template<class T> int A(T (&r)(int)) { return r(2); }\n"
+		"template<class R, class P> int B(R (&r)(P)) { return r(3); }\n"
+		"template<class T> int E(int (&r)(T), T t) { return r(t); }\n"
+		"template<class F> int G(F& f) { return f(1); }\n"
+		"template<class F> int H(F&& f) { return f(1); }\n"
+		"template<class T> int J(T (&&r)(int)) { return r(2) + sizeof(T); }\n"
+		"template<class T> int I(T (*r)(int)) { return r(2) + sizeof(T); }\n"
+		"int main()\n"
+		"{\n"
+		"	int (*pf)(int) = W;\n"
+		"	return A(W) + A(C) + A(*pf) + B(W) + E(V, 1) + G(W) + H(W) + I(C) + J(C) - 6;\n"
 		"}\n"
 	},
 	//14 [temp] p2: a template is declared at namespace or class scope only

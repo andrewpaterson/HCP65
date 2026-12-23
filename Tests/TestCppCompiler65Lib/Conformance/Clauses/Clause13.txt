@@ -980,3 +980,191 @@ int main()
 	S s;
 	return s().v + (C::a < C::b);
 }
+
+### OverAddressOfEnclosingClassFunction | 63 | 3.4.1 [basic.lookup.unqual] p7, p8, 9.7 [class.nest] p1: a static member function's name in a nested class is the enclosing class's function, as a value and by its address, chosen by the pointer's type if it is overloaded; a function of the nested class's own hides it
+struct O
+{
+	static int P() { return 3; }
+	static int V(int) { return 1; }
+	static int V(char) { return 2; }
+	struct In
+	{
+		int (*f)() = P;
+		int (*g)(char);
+		In() : g(V) {}
+		int M() { int (*h)(int) = &V; int (*p)() = P; return h(1) * 10 + p(); }
+		struct Deep { int (*f)() = P; };
+	};
+	struct Own { static int P() { return 4; } int (*f)() = P; int (*g)() = O::P; };
+};
+template<class T> struct A
+{
+	static int P() { return sizeof(T); }
+	struct In { int (*f)() = P; int G() { int (*g)() = &P; return g(); } };
+};
+int main()
+{
+	int r = 0;
+	O::In i;
+	O::In::Deep d;
+	O::Own o;
+	A<char>::In c;
+	A<char[3]>::In a;
+	if (i.f() == 3) r += 1;
+	if (i.g(1) == 2) r += 2;
+	if (i.M() == 13) r += 4;
+	if (d.f() == 3) r += 8;
+	if (o.f() == 4 && o.g() == 3) r += 16;
+	if (c.f() == 1 && a.f() == 3 && a.G() == 3) r += 32;
+	return r;
+}
+
+### OverAddressOfQualifiedNamespaceFunction | 84 | 3.4.3.2 [namespace.qual] p1, 13.4 [over.over] p1: ::Ov and N::Ov are the namespace's functions in a class that has an Ov of its own, as values and called
+int Ov(int) { return 1; }
+int Ov(char) { return 2; }
+namespace N { int Ov(char) { return 7; } }
+struct S
+{
+	static int Ov(long) { return 5; }
+	int (*g)(char);
+	int (*n)(char);
+	S() : g(::Ov), n(&N::Ov) {}
+	int C() { return ::Ov((char)1) + ::Ov(1) * 10; }
+};
+int main()
+{
+	S s;
+	return s.g(1) + s.n(1) * 10 + s.C();
+}
+
+### OverFunctionNamesInConstructorList | 47 | 13.4 [over.over] p1, 12.6.2 [class.base.init] p7: an overloaded function's name given in a constructor's member initialisers is the overload of the type it initialises: a base's and a member's constructor's parameter, a reference, an array's elements, a pointer to member
+int V(int a) { return a; }
+int V(char a) { return a + 10; }
+struct B
+{
+	int (*f)(char);
+	B(int (*p)(char), int i) : f(p) {}
+};
+struct S : B
+{
+	B b;
+	int (&r)(int);
+	int (*a[2])(int);
+	int (S::*m)(int);
+	int K(int i) { return i * 2; }
+	int K(char) { return 1; }
+	S() : B(V, 1), b{&V, 2}, r(V), a{V, &V}, m(&S::K) {}
+};
+int main()
+{
+	S s;
+	return s.f(1) + s.b.f(2) + s.r(3) + s.a[0](4) + s.a[1](5) + (s.*s.m)(6);
+}
+
+### OverFunctionReferences | 57 | 13.4 [over.over] p1, 8.5.3 [dcl.init.ref] p5: a reference to a function binds to the overload of its type: a global, a local, a parameter, a result, a member by its default initialiser and in a constructor's list, and a static member function
+int V(int a) { return a; }
+int V(char a) { return a + 10; }
+template<class T> T Id(T t) { return t; }
+int G(int (&r)(char)) { return r(1); }
+int (&R())(int) { return V; }
+int (&g)(int) = V;
+int (&t)(int) = Id;
+struct S
+{
+	static int F(int i) { return i; }
+	static int F(char) { return 9; }
+	int (&r)(char);
+	int (&q)(int) = F;
+	S() : r(F) {}
+};
+int main()
+{
+	int (&l)(int) = (V);
+	int (&&u)(char) = V;
+	int (&x)(char) = S::F;
+	S s;
+	return G(V) + R()(2) + g(3) + t(4) + l(5) + u(1) + s.r(1) + s.q(2) + x(1) + 1;
+}
+
+### OverFunctionReferenceOtherTypeRefused | REFUSED | 8.5.3 [dcl.init.ref] p4, p5: a reference to a function doesn't bind to a function of another type
+double W(double d) { return d; }
+int main()
+{
+	int (&r)(char) = W;
+	return 0;
+}
+
+### OverFunctionReferenceMemberOtherTypeRefused | REFUSED | 8.5.3 [dcl.init.ref] p4, p5: nor does a member's, in a constructor's list
+double W(double d) { return d; }
+struct S
+{
+	int (&r)(char);
+	S() : r(W) {}
+};
+int main()
+{
+	S s;
+	return 0;
+}
+
+### OverFunctionReferenceReturnedOtherTypeRefused | REFUSED | 6.6.3 [stmt.return] p2, 8.5.3 [dcl.init.ref] p5: nor does a function's result
+double W(double d) { return d; }
+int (&R())(char) { return W; }
+int main()
+{
+	return 0;
+}
+
+### OverFunctionNameArguments | 61 | 13.3.3.1.4 [over.ics.ref] p1, 13.4 [over.over] p1: an overloaded function's name given as an argument is the overload of the parameter's type: a reference to a function, lvalue or rvalue, a pointer to one, a pointer to a member function; a class's static functions, qualified by the class or a class derived from it, and a constructor's parameter; the function called is the one that has such a parameter, and a reference & is better than one &&
+int V(int a) { return a; }
+int V(char a) { return a + 10; }
+int W(int a) { return a + 20; }
+struct B
+{
+	static int F(int i) { return i; }
+	static int F(char) { return 9; }
+	int M(int i) { return i; }
+	int M(char) { return 7; }
+};
+struct S : B {};
+struct P
+{
+	int (&r)(int);
+	P(int (&p)(int)) : r(p) {}
+	int M(int (&p)(char)) { return p(1); }
+};
+int G(int (&r)(char)) { return r(1); }
+int G(int) { return 100; }
+int K(int (&&r)(int)) { return r(1); }
+int Q(int (*r)(char)) { return r(1); }
+int Q(int (*r)(char, int)) { return 100; }
+int L(int (B::*m)(char)) { B b; return (b.*m)(1); }
+int N(int (&)(int)) { return 1; }
+int N(int (&&)(int)) { return 100; }
+int main()
+{
+	P p(V);
+	P q(B::F);
+	int (*pf)(int) = W;
+	int (&&r)(int) = *pf;
+	int s = G(V) + G(S::F);
+	s += K(V) + K(W) - K(*pf);
+	s += Q(S::F) + Q(&B::F);
+	s += L(&B::M);
+	s += N(V) + N(W);
+	s += p.r(1) + q.r(2) + p.M(V) - r(1) + W(1);
+	return s - 1;
+}
+
+### OverFunctionReferenceArgumentPrivateRefused | REFUSED | 11 [class.access] p4, 13.4 [over.over] p1: the overload a parameter chooses is the one that must be reached
+class O
+{
+	static int F(int i) { return i; }
+public:
+	static int F(char) { return 9; }
+};
+int G(int (&r)(int)) { return r(1); }
+int main()
+{
+	return G(O::F);
+}

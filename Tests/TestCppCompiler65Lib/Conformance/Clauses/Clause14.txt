@@ -509,3 +509,43 @@ int main()
 	if (w.size<long> == sizeof(long) + 1 && p->size<char> == sizeof(long) + 1 && D::size<char> == 2) r += 16;
 	return r;
 }
+
+### TempPointerParameterTypedef | 16 | 14.1 [temp.param] p4, 7.1.3 [dcl.typedef] p1: a non-type template parameter whose type is a typedef of a pointer, a pointer to a function or a reference, given a function, its address, an object's address and an object, in a class too
+int P() { return 3; }
+int gi = 2;
+typedef int (*PF)();
+typedef int* PI;
+typedef int& RI;
+template<PF F> struct T { static int G() { return F(); } };
+template<PI p> int Q() { return *p; }
+template<RI r> int R() { return r; }
+class O
+{
+	static int P() { return 3; }
+	typedef int (*PF)();
+	template<PF F> struct T { static int G() { return F(); } };
+public:
+	static int G() { return T<P>::G() + T<&O::P>::G(); }
+};
+int main()
+{
+	return T<P>::G() + T<&P>::G() + Q<&gi>() + R<gi>() + O::G();
+}
+
+### TempFunctionReferenceDeduced | 112 | 14.8.2.1 [temp.deduct.call] p2, 14.8.2.5 [temp.deduct.type] p8: T (&)(int), R (&)(P) and T (&&)(int) are deduced from a function's type and from what a pointer to one points to, and T& of a function is the function
+int W(int a) { return a + 20; }
+char C(int a) { return a; }
+int V(int a) { return a; }
+int V(char a) { return a + 10; }
+template<class T> int A(T (&r)(int)) { return r(2); }
+template<class R, class P> int B(R (&r)(P)) { return r(3); }
+template<class T> int E(int (&r)(T), T t) { return r(t); }
+template<class F> int G(F& f) { return f(1); }
+template<class F> int H(F&& f) { return f(1); }
+template<class T> int J(T (&&r)(int)) { return r(2) + sizeof(T); }
+template<class T> int I(T (*r)(int)) { return r(2) + sizeof(T); }
+int main()
+{
+	int (*pf)(int) = W;
+	return A(W) + A(C) + A(*pf) + B(W) + E(V, 1) + G(W) + H(W) + I(C) + J(C) - 6;
+}
