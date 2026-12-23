@@ -1997,12 +1997,6 @@ bool CAsm65Linker::Target(size uiObject, SAsm65Relocation* psRelocation, int64* 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Copies every core section, writes its relocated fields, then writes the copies to
-// the output in address order, then builds the lazy units' images.  The objects are
-// not changed.
-//
-//////////////////////////////////////////////////////////////////////////
-//
 // The debug info: the line table (each placed section's source lines at
 // their addresses, then a line of 0, no line, at the end of a section that
 // has any, so code after it isn't taken for its last line; the

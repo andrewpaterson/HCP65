@@ -23,6 +23,7 @@ along with Codaphela CppCompilerLib.  If not, see <http://www.gnu.org/licenses/>
 #include "BaseLib/Chars.h"
 #include "Assembler65Lib/Asm65Object.h"
 #include "Assembler65Lib/Asm65Linker.h"
+#include "Assembler65Lib/Asm65Image.h"
 #include "CppCompilerLib/Project.h"
 #include "CppCompilerLib/CPPTarget.h"
 #include "CppCompilerLib/CPPCompileStatistics.h"
@@ -143,6 +144,7 @@ public:
 	void					SetSeldom(void);
 	void					AddSeldomEntry(const char* szName);
 	void					AddSeldomForbidden(const char* szName);
+	void					SetImage(CAsm65Image* pcImage);
 
 	bool					AddStartUp(void);
 	bool					AddSource(const char* szName, const char* szSource);

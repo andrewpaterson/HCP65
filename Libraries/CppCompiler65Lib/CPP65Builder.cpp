@@ -1193,6 +1193,44 @@ void CCPP65Builder::AddSeldomForbidden(const char* szName)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How pcImage is linked: where its text is, if it says (a boot loader's ROM
+// runs from elsewhere), and the late and seldom code it loads itself.  Not
+// its limit: that is SetLimit's.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCPP65Builder::SetImage(CAsm65Image* pcImage)
+{
+	size	i;
+
+	if (pcImage->GetText() != 0)
+	{
+		SetTextAddress(pcImage->GetText());
+	}
+	if (pcImage->HasLate())
+	{
+		SetLate(pcImage->GetLateStart(), pcImage->GetLateEnd());
+		for (i = 0; i < pcImage->NumLateEntries(); i++)
+		{
+			AddLateEntry(pcImage->GetLateEntry(i));
+		}
+	}
+	if (pcImage->HasSeldom())
+	{
+		SetSeldom();
+		for (i = 0; i < pcImage->NumSeldomEntries(); i++)
+		{
+			AddSeldomEntry(pcImage->GetSeldomEntry(i));
+		}
+		for (i = 0; i < pcImage->NumSeldomForbidden(); i++)
+		{
+			AddSeldomForbidden(pcImage->GetSeldomForbidden(i));
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The lazy units' sectors, to write to the drive from the first sector given to
 // SetLazy.
 //

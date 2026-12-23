@@ -60,7 +60,6 @@ bool CHCP65KernalBuilder::Build(const char* szCommonLibraries, const char* szHCP
 	CFileUtil	cFileUtil;
 	CChars		szProject;
 	bool		bResult;
-	size		i;
 
 	//Built as HCP65-IDE builds the solution: the units in link order (the kernal's Assembler65Lib's Asm65Object.cpp for
 	//the executable format among them), then BaseLib and Libc65's runtime.
@@ -83,30 +82,7 @@ bool CHCP65KernalBuilder::Build(const char* szCommonLibraries, const char* szHCP
 	szProject.Kill();
 
 	mcBuilder.SetLimit(mcImage.GetLimit());
-	if (mcImage.GetText() != 0)
-	{
-		mcBuilder.SetTextAddress(mcImage.GetText());
-	}
-	if (mcImage.HasLate())
-	{
-		mcBuilder.SetLate(mcImage.GetLateStart(), mcImage.GetLateEnd());
-		for (i = 0; i < mcImage.NumLateEntries(); i++)
-		{
-			mcBuilder.AddLateEntry(mcImage.GetLateEntry(i));
-		}
-	}
-	if (mcImage.HasSeldom())
-	{
-		mcBuilder.SetSeldom();
-		for (i = 0; i < mcImage.NumSeldomEntries(); i++)
-		{
-			mcBuilder.AddSeldomEntry(mcImage.GetSeldomEntry(i));
-		}
-		for (i = 0; i < mcImage.NumSeldomForbidden(); i++)
-		{
-			mcBuilder.AddSeldomForbidden(mcImage.GetSeldomForbidden(i));
-		}
-	}
+	mcBuilder.SetImage(&mcImage);
 	mcBuilder.SetNoFloats(true);  //No floats (the projects' HCP65Compile NoFloats).
 	bResult &= mcBuilder.Link();
 	mszErrors.Append(mcBuilder.GetErrors());
