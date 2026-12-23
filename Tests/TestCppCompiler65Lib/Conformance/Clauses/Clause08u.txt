@@ -171,3 +171,113 @@ int main() { return (A()) + 1; }
 ### DclAmbiguityFunctionTypeCallRefused | REFUSED | 8.2 [dcl.ambig.res] p2, 5.4 [expr.cast] p2: and (A())(3) one of (3)
 struct A { int v; A() : v(4) { } A(int i) : v(i) { } int operator()(int i) const { return v + i; } int operator[](int i) const { return v * i; } A operator+() const { return *this; } int operator+(int i) const { return v + i; } int operator*(int i) const { return v * i; } bool operator==(const A& a) const { return v == a.v; } };
 int main() { return (A())(3); }
+
+### DclDefaultArgumentBlock | 5 | 8.3.6 [dcl.fct.default] p4: a block's default argument, for a call in the block
+int f(int a) { return a; }
+int main() { int f(int a = 5); return f(); }
+
+### DclDefaultArgumentTwoBlocks | 75 | 8.3.6 [dcl.fct.default] p4: a block's default argument, two functions' different ones
+int f(int a) { return a; }
+int g() { int f(int a = 5); return f(); }
+int main() { int f(int a = 7); return f() * 10 + g(); }
+
+### DclDefaultArgumentInnerBlock | 75 | 8.3.6 [dcl.fct.default] p4: a block's default argument, an inner block's in it only
+int f(int a) { return a; }
+int main() { int f(int a = 5); int r; { int f(int a = 7); r = f() * 10; } return r + f(); }
+
+### DclDefaultArgumentBlockAndNamespace | 35 | 8.3.6 [dcl.fct.default] p4: a block's default argument, and the namespace's own after it
+int f(int a = 3);
+int f(int a) { return a; }
+int g() { int f(int a = 5); return f(); }
+int main() { return f() * 10 + g(); }
+
+### DclDefaultArgumentNamespaceAfterBlock | 85 | 8.3.6 [dcl.fct.default] p4: a block's default argument, then one the namespace gives
+int f(int a) { return a; }
+int g() { int f(int a = 5); return f(); }
+int f(int a = 8);
+int main() { return f() * 10 + g(); }
+
+### DclDefaultArgumentBlockAdded | 75 | 8.3.6 [dcl.fct.default] p4: a block's default argument, added to by the block's next declaration
+int f(int a, int b) { return a * 10 + b; }
+int main() { int f(int a, int b = 5); int f(int a = 7, int b); return f(); }
+
+### DclDefaultArgumentBlockLoop | 11 | 8.3.6 [dcl.fct.default] p4: a block's default argument, a loop's and an if's
+int f(int a) { return a; }
+int main() { int r = 0; for (int i = 0; i < 2; i++) { int f(int a = 5); r += f(); } if (r) { int f(int a = 1); r += f(); } return r; }
+
+### DclDefaultArgumentBlockTemplate | 6 | 8.3.6 [dcl.fct.default] p4: a block's default argument, in a function template
+int f(int a) { return a; }
+template<class T> int g(T t) { int f(int a = 5); return f() + t; }
+int main() { return g(1); }
+
+### DclDefaultArgumentBlockLambda | 5 | 8.3.6 [dcl.fct.default] p4: a block's default argument, called in a lambda
+int f(int a) { return a; }
+int main() { int f(int a = 5); auto l = [] { return f(); }; return l(); }
+
+### DclDefaultArgumentBlockHidesMember | 6 | 8.3.6 [dcl.fct.default] p4: a block's default argument, of a function that hides the class's
+struct S { int m(); static int f(int a) { return a; } };
+int f(int a) { return a + 1; }
+int S::m() { int f(int a = 5); return f(); }
+int main() { S s; return s.m(); }
+
+### DclDefaultArgumentBlockBeforeDefinition | 5 | 8.3.6 [dcl.fct.default] p4: a block's default argument, of a function defined after it
+int main() { int g(int a = 5); return g(); }
+int g(int a) { return a; }
+
+### DclDefaultArgumentBlockUnevaluated | 6 | 8.3.6 [dcl.fct.default] p4: a block's default argument, in sizeof and decltype
+int f(int a) { return a; }
+int main() { int f(int a = 5); static_assert(sizeof(f()) == sizeof(int), ""); decltype(f()) y = 6; return y; }
+
+### DclDefaultArgumentBlockCalled | 14 | 8.3.6 [dcl.fct.default] p4: a block's default argument, worked out at each call
+int gn;
+int Next() { return ++gn; }
+int f(int a, int b) { return a * 10 + b; }
+int main() { int f(int a, int b = Next()); f(1); return f(1) + gn; }
+
+### DclDefaultArgumentBlockTemporary | 41 | 8.3.6 [dcl.fct.default] p4: a block's default argument, a temporary, destroyed after the call
+struct S { int v; S(int n) : v(n) { } ~S() { gd++; } static int gd; };
+int S::gd;
+int f(const S& a) { return a.v; }
+int main() { int f(const S& a = S(4)); int r = f(); return r * 10 + S::gd; }
+
+### DclDefaultArgumentBlockOverload | 5 | 8.3.6 [dcl.fct.default] p4: a block's default argument, which makes an overload take the call
+int f(int a) { return a; }
+int f(int a, int b) { return a + b; }
+int main() { int f(int a = 5); int f(int a, int b = 3); return f(); }
+
+### DclDefaultArgumentQualifiedCall | 35 | 8.3.6 [dcl.fct.default] p4: a block's default argument, not for a call of ::f
+int f(int a = 3);
+int f(int a) { return a; }
+int main() { int f(int a = 5); return ::f() * 10 + f(); }
+
+### DclFunctionByTypedefInBlock | 4 | 8.3.5 [dcl.fct] p10: a typedef of a function's type declares one in a block
+typedef int F(int);
+int f(int a) { return a; }
+int main() { extern F f; F* p = f; return p(3) + f(1); }
+
+### DclDefaultArgumentAfterBlockRefused | REFUSED | 8.3.6 [dcl.fct.default] p4: a block's default argument, after the block
+int f(int a) { return a; }
+int main() { { int f(int a = 5); } return f(); }
+
+### DclDefaultArgumentOtherFunctionRefused | REFUSED | 8.3.6 [dcl.fct.default] p4: a block's default argument, in another function
+int f(int a) { return a; }
+int g() { int f(int a = 5); return f(); }
+int main() { return f(); }
+
+### DclDefaultArgumentInnerHidesRefused | REFUSED | 8.3.6 [dcl.fct.default] p4: a block's default argument, hidden by an inner block's declaration without one
+int f(int a) { return a; }
+int main() { int f(int a = 5); { int f(int); return f(); } }
+
+### DclDefaultArgumentNamespaceHiddenRefused | REFUSED | 8.3.6 [dcl.fct.default] p4: the namespace's default, hidden by a block's declaration without one
+int f(int a = 3);
+int f(int a) { return a; }
+int main() { int f(int a); return f(); }
+
+### DclDefaultArgumentBlockGapRefused | REFUSED | 8.3.6 [dcl.fct.default] p4: a block's default argument, with a parameter after it only the namespace gave one
+int f(int a, int b = 2);
+int f(int a, int b) { return a * 10 + b; }
+int main() { int f(int a = 4, int b); return 1; }
+
+### DclDefaultArgumentBlockTwiceRefused | REFUSED | 8.3.6 [dcl.fct.default] p4: a block's default argument, given twice in the block
+int f(int a) { return a; }
+int main() { int f(int a = 5); int f(int a = 5); return 0; }
