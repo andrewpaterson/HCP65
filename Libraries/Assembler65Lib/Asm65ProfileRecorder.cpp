@@ -61,6 +61,7 @@ static const char* CopyAsm65MapLine(const char* szLine, char* szDest, size uiSiz
 // profile).
 //
 //////////////////////////////////////////////////////////////////////////
+//noinspection MemberNotInitialised: Count makes them and sets mbCounting, without which nothing is recorded.
 void CAsm65ProfileRecorder::Init(CAsmProfile* pcProfile, const char* szMap, CAsmLineTable* pcLines, const char* szRegisterLetters)
 {
 	SAsmProfileRange*		psFunction;
@@ -209,24 +210,32 @@ void CAsm65ProfileRecorder::Count(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Counts one instruction run (CAsmProfileCounter::Record).
+// Counts one instruction run (CAsmProfileCounter::Record), once Count has
+// been called: the counter is made there.
 //
 //////////////////////////////////////////////////////////////////////////
 void CAsm65ProfileRecorder::Record(SAsmProfileStep* psStep)
 {
-	mcCounter.Record(psStep);
+	if (mbCounting)
+	{
+		mcCounter.Record(psStep);
+	}
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
 // The run counted is over: what was counted is added to the profile.
+// Nothing was if Count wasn't called.
 //
 //////////////////////////////////////////////////////////////////////////
 void CAsm65ProfileRecorder::End(void)
 {
-	mcCounter.End();
-	AddCounts(&mcCounts);
+	if (mbCounting)
+	{
+		mcCounter.End();
+		AddCounts(&mcCounts);
+	}
 }
 
 

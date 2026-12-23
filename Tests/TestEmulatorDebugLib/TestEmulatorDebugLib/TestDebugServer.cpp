@@ -13,6 +13,7 @@
 #include "EmulatorDebugLib/Flat65C64DebugTarget.h"
 #include "EmulatorDebugLib/DebugFormat.h"
 #include "EmulatorDebugLib/DebugProfiler.h"
+#include "EmulatorDebugLib/EmulatorDebugger.h"
 #include "EmulatorDebugLib/W65C816DebugRegisters.h"
 #include "TestLib/Assert.h"
 #include "../../../../CommonLibraries/Tests/TestMicroprocessorLib/TestMicroprocessorLib/Test65C64Context.h"
@@ -2461,12 +2462,68 @@ static void TestDebugServerProfile(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// An emulator run with no debugger ticks and resets one that was never
+// started, and a profiler not counting takes no steps.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestDebugNotStarted(void)
+{
+	CEmulatorDebugger	cDebugger;
+	CDebugProfiler		cProfiler;
+	SAsmProfileStep		sStep;
+
+	cDebugger.Init();
+	AssertFalse(cDebugger.IsEnabled());
+	AssertTrue(cDebugger.Tick(TEST_DEBUG_BUDGET));
+	AssertFalse(cDebugger.IsRunning());
+	AssertFalse(cDebugger.IsAttached());
+	cDebugger.Reset();
+	cDebugger.Kill();
+
+	memset(&sStep, 0, sizeof(SAsmProfileStep));
+	cProfiler.Init();
+	cProfiler.Record(&sStep);
+	AssertFalse(cProfiler.IsCounting());
+	cProfiler.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Given its memory, the target's processor runs in it at once.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestDebugFlat65C64OwnMemory(void)
+{
+	CFlat65C64DebugTarget	cTarget;
+	CTest65C64Context*		pcProgram;
+
+	pcProgram = (CTest65C64Context*)malloc(sizeof(CTest65C64Context));
+	pcProgram->Init(0x1000);
+	pcProgram->Op(Op65RE(C65_ADD, R65_X, 1));
+	pcProgram->Op(Op65RE(C65_ADD, R65_Y, 2));
+
+	cTarget.Init(pcProgram->mauiLow, TEST_65C64_LOW_SIZE);
+	AssertTrue(cTarget.GetMemory() == pcProgram->mauiLow);
+	cTarget.SetProgramAddress(0x1000);
+	AssertSize(2, cTarget.GetMPU()->Run(2));
+	AssertLong(1, cTarget.GetRegisterValue(F64R_X));
+	AssertLong(2, cTarget.GetRegisterValue(F64R_Y));
+	cTarget.Kill();
+	free(pcProgram);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestDebugServer(void)
 {
 	BeginTests();
 
+	TestDebugNotStarted();
+	TestDebugFlat65C64OwnMemory();
 	TestDebugServerHello();
 	TestDebugServerW65C816(TDT_SharedMemory);
 	TestDebugServerW65C816(TDT_Network);

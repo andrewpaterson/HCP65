@@ -187,7 +187,8 @@ emulator's sources are a library that both mains link.
 [The Debugger](../../ide/design/debugger.md) is the protocol and the IDE's side.  The emulator's side is:
 
 - [`CEmulatorDebugger`], shared with the X65C64 Emulator: the channel from the command line (`--debug-shm`,
-  `--debug-tcp`, `--debug-wait`, `--exit-on-detach`, [`EmulatorDebugLib/DebugLaunch.h`]) and the server.
+  `--debug-tcp`, `--debug-wait`, `--exit-on-detach`, [`EmulatorDebugLib/DebugLaunch.h`]) and the server.  With none of
+  them it isn't started, and an emulator may tick and reset it all the same.
   `--debug-watch-log <file>` has the server write a line to the file for each change to the data breakpoints, each
   watched access that ends a run or a step (a data breakpoint's or not) and each stop and continue, as they happen
   ([`CDebugServer::LogWatches`]): where a data breakpoint's stop went missing, it says whether the emulator saw the

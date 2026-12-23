@@ -120,6 +120,9 @@
     <ClCompile Include="TestAsm65Object.cpp">
       <Filter>Source\Linker</Filter>
     </ClCompile>
+    <ClCompile Include="TestAsm65ProfileRecorder.cpp">
+      <Filter>Source\Linker</Filter>
+    </ClCompile>
     <ClCompile Include="TestAsm65Linker.cpp">
       <Filter>Source\Linker</Filter>
     </ClCompile>
