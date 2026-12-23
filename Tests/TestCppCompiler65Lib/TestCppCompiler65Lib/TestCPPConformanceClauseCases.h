@@ -13331,6 +13331,117 @@ static const SConformanceCase gasConformanceClause7[] =
 		"template<class T> enum class A<T>::E : T { x = sizeof(T) + 2 };\n"
 		"int main() { A<char> a; A<char[1]>* p = 0; return a.F() * 12 + (p ? 1 : 0); }\n"
 	},
+	//7.3.3 [namespace.udecl] p3: a base's member class template
+	{
+		"DclUsingMemberTemplate", 2,
+		"struct A { template<class U> struct W { U u; }; };\n"
+		"struct D : A { using A::W; };\n"
+		"int main() { D::W<int> w; w.u = 2; return w.u; }\n"
+	},
+	//7.3.3 [namespace.udecl] p3: a private base's, public in the class
+	{
+		"DclUsingMemberTemplatePrivate", 6,
+		"struct A { template<class U> struct W { U u; }; };\n"
+		"struct D : private A { using A::W; W<char> c; };\n"
+		"int main() { D::W<int> w; w.u = 5; D d; d.c.u = 1; return w.u + d.c.u; }\n"
+	},
+	//7.3.3 [namespace.udecl] p3: through two classes
+	{
+		"DclUsingMemberTemplateTwice", 7,
+		"struct A { template<class U> struct W { U u; }; };\n"
+		"struct D : A { using A::W; };\n"
+		"struct E : D { using D::W; W<int> w; };\n"
+		"int main() { E e; e.w.u = 6; E::W<char> c; c.u = 1; return e.w.u + c.u; }\n"
+	},
+	//7.3.3 [namespace.udecl] p3: named in the class
+	{
+		"DclUsingMemberTemplateInside", 7,
+		"struct A { template<class U> struct W { U u; }; };\n"
+		"struct D : A { using A::W; typedef W<int> I; I i; template<class T> T g(T t) { W<T> w; w.u = t; return w.u; } };\n"
+		"int main() { D d; d.i.u = 3; return d.i.u + d.g(4); }\n"
+	},
+	//7.3.3 [namespace.udecl] p3: of a base that is an instance
+	{
+		"DclUsingMemberTemplateInstance", 9,
+		"template<class T> struct A { template<class U> struct W { U u; T t; }; };\n"
+		"template<class T> struct D : A<T> { using A<T>::W; };\n"
+		"int main() { D<int>::W<char> w; w.t = 9; return w.t; }\n"
+	},
+	//7.3.3 [namespace.udecl] p3: a member alias template
+	{
+		"DclUsingMemberAliasTemplate", 3,
+		"struct A { template<class U> struct W { U u; }; template<class U> using X = W<U*>; };\n"
+		"struct D : A { using A::X; };\n"
+		"int main() { D::X<int> x; int k = 3; x.u = &k; return *x.u; }\n"
+	},
+	//7.3.3 [namespace.udecl] p3: a private base's without one
+	{
+		"DclUsingMemberPrivateTemplateRefused", CONFORMANCE_REFUSED,
+		"struct A { template<class U> struct W { U u; }; };\n"
+		"struct D : private A { };\n"
+		"int main() { D::W<int> w; return 0; }\n"
+	},
+	//7.3.3 [namespace.udecl] p3: using typename of a dependent base's type
+	{
+		"DclUsingMemberTypename", 7,
+		"template<class T> struct A { typedef T V; };\n"
+		"template<class T> struct D : A<T> { using typename A<T>::V; V v; V Get() { return v; } };\n"
+		"int main() { D<int> d; d.v = 7; return d.Get(); }\n"
+	},
+	//7.3.3 [namespace.udecl] p3: named through the instance
+	{
+		"DclUsingMemberTypenameNamed", 8,
+		"template<class T> struct A { typedef T V; };\n"
+		"template<class T> struct D : private A<T> { using typename A<T>::V; };\n"
+		"int main() { D<int>::V v = 8; return v; }\n"
+	},
+	//7.3.3 [namespace.udecl] p3: a member class
+	{
+		"DclUsingMemberTypenameClass", 4,
+		"template<class T> struct A { struct V { T t; }; };\n"
+		"template<class T> struct D : A<T> { using typename A<T>::V; V* p; T g() { V v; v.t = 4; p = &v; return p->t; } };\n"
+		"int main() { D<int> d; return d.g(); }\n"
+	},
+	//7.3.3 [namespace.udecl] p3: a function of each of two bases that are parameters
+	{
+		"DclUsingMemberParameterBases", 12,
+		"struct A { int f(int) { return 1; } };\n"
+		"struct B { int f(char*) { return 2; } };\n"
+		"template<class P, class Q> struct D : P, Q { using P::f; using Q::f; };\n"
+		"int main() { D<A, B> d; return d.f(1) * 10 + d.f((char*)0); }\n"
+	},
+	//7.3.3 [namespace.udecl] p3: private bases'
+	{
+		"DclUsingMemberParameterBasesPrivate", 13,
+		"struct A { int f(int) { return 1; } };\n"
+		"struct B { int f(char*) { return 2; } };\n"
+		"template<class P, class Q> struct D : private P, private Q { using P::f; using Q::f; int g() { return f(1) + f((char*)0); } };\n"
+		"int main() { D<A, B> d; return d.f(1) * 10 + d.g(); }\n"
+	},
+	//7.3.3 [namespace.udecl] p3: beside the class's own
+	{
+		"DclUsingMemberParameterBasesOwn", 102,
+		"struct A { int f(int) { return 1; } };\n"
+		"struct B { int f(char*) { return 2; } };\n"
+		"template<class P, class Q> struct D : P, Q { using P::f; using Q::f; int f(double) { return 3; } };\n"
+		"int main() { D<A, B> d; return d.f(1) * 10 + d.f((char*)0) + d.f(1.5) * 30; }\n"
+	},
+	//7.3.3 [namespace.udecl] p3: two that take the same
+	{
+		"DclUsingMemberParameterBasesSameRefused", CONFORMANCE_REFUSED,
+		"struct A { int f(int) { return 1; } };\n"
+		"struct B { int f(int) { return 2; } };\n"
+		"template<class P, class Q> struct D : P, Q { using P::f; using Q::f; };\n"
+		"int main() { D<A, B> d; return d.f(1); }\n"
+	},
+	//7.3.3 [namespace.udecl] p3: a base without the name
+	{
+		"DclUsingMemberParameterBasesNothingRefused", CONFORMANCE_REFUSED,
+		"struct A { int f(int) { return 1; } };\n"
+		"struct B { int g() { return 2; } };\n"
+		"template<class P, class Q> struct D : P, Q { using P::f; using Q::f; };\n"
+		"int main() { D<A, B> d; return d.f(1); }\n"
+	},
 	//7.3.1.1 [namespace.unnamed] p1, 17.6.4.3.2 [global.names] p1: an unnamed namespace and a namespace named Unnamed0 are two namespaces in one unit, their x and F two of each
 	{
 		"DclUnnamedNamespaceBesideUnnamed0", 7,
