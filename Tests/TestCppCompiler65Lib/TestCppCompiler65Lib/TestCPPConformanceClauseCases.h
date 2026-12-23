@@ -23368,6 +23368,44 @@ static const SConformanceCase gasConformanceClause14[] =
 		"	return F(1, &a) + F(1, &b) + 1;\n"
 		"}\n"
 	},
+	//14.5.1.4 [temp.mem.enum] p1, 7.2 [dcl.enum] p5: a member enumeration defined outside its class template with an underlying type that names the template's parameter, whatever the definition calls it: the parameters are the same by their places
+	{
+		"TempMemberEnumBaseOtherParameterNames", 40,
+		"template<class T, class V> struct A { enum E : T; enum class F : V; E e; F f; };\n"
+		"template<class X, class Y> enum A<X, Y>::E : X { e1 = 3, e2 = e1 + sizeof(X), e3 };\n"
+		"template<class V, class T> enum class A<V, T>::F : T { f1 = sizeof(T), f2 };\n"
+		"int main()\n"
+		"{\n"
+		"	A<char, char> a;\n"
+		"	A<char, long long> b;\n"
+		"	a.e = A<char, char>::e2;\n"
+		"	a.f = A<char, char>::F::f2;\n"
+		"	b.e = A<char, long long>::e3;\n"
+		"	b.f = A<char, long long>::F::f2;\n"
+		"	return a.e + (int)a.f * 2 + b.e + (int)b.f + sizeof(a) + sizeof(a.e) + sizeof(b.f) + 7;\n"
+		"}\n"
+	},
+	//7.2 [dcl.enum] p5: an underlying type that names another parameter than the declaration's, though by the name the declaration has for it
+	{
+		"TempMemberEnumBaseOtherParameterRefused", CONFORMANCE_REFUSED,
+		"template<class T, class V> struct A { enum E : T; };\n"
+		"template<class V, class T> enum A<V, T>::E : T { e1 = 3 };\n"
+		"int main()\n"
+		"{\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//7.2 [dcl.enum] p5: an enumerator's value that the instance's underlying type doesn't hold
+	{
+		"TempMemberEnumBaseTooSmallRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { enum E : T; E e; };\n"
+		"template<class U> enum A<U>::E : U { e1 = 300 };\n"
+		"int main()\n"
+		"{\n"
+		"	A<char> a;\n"
+		"	return 0;\n"
+		"}\n"
+	},
 	//14.5.2 [temp.mem] p2: a local class has no member templates
 	{
 		"TempLocalClassMemberTemplateRefused", CONFORMANCE_REFUSED,

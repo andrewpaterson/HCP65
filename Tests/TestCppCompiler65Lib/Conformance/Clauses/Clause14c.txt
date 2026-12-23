@@ -1123,3 +1123,35 @@ int main()
 	b.v = 2;
 	return F(1, &a) + F(1, &b) + 1;
 }
+
+### TempMemberEnumBaseOtherParameterNames | 40 | 14.5.1.4 [temp.mem.enum] p1, 7.2 [dcl.enum] p5: a member enumeration defined outside its class template with an underlying type that names the template's parameter, whatever the definition calls it: the parameters are the same by their places
+template<class T, class V> struct A { enum E : T; enum class F : V; E e; F f; };
+template<class X, class Y> enum A<X, Y>::E : X { e1 = 3, e2 = e1 + sizeof(X), e3 };
+template<class V, class T> enum class A<V, T>::F : T { f1 = sizeof(T), f2 };
+int main()
+{
+	A<char, char> a;
+	A<char, long long> b;
+	a.e = A<char, char>::e2;
+	a.f = A<char, char>::F::f2;
+	b.e = A<char, long long>::e3;
+	b.f = A<char, long long>::F::f2;
+	return a.e + (int)a.f * 2 + b.e + (int)b.f + sizeof(a) + sizeof(a.e) + sizeof(b.f) + 7;
+}
+
+### TempMemberEnumBaseOtherParameterRefused | REFUSED | 7.2 [dcl.enum] p5: an underlying type that names another parameter than the declaration's, though by the name the declaration has for it
+template<class T, class V> struct A { enum E : T; };
+template<class V, class T> enum A<V, T>::E : T { e1 = 3 };
+int main()
+{
+	return 0;
+}
+
+### TempMemberEnumBaseTooSmallRefused | REFUSED | 7.2 [dcl.enum] p5: an enumerator's value that the instance's underlying type doesn't hold
+template<class T> struct A { enum E : T; E e; };
+template<class U> enum A<U>::E : U { e1 = 300 };
+int main()
+{
+	A<char> a;
+	return 0;
+}
