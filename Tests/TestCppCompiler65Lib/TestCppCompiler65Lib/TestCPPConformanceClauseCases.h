@@ -25468,6 +25468,85 @@ static const SConformanceCase gasConformanceClause14[] =
 		"template<> int A::f(char c, int d) { return 3; }\n"
 		"int main() { return 0; }\n"
 	},
+	//14.7.3 [temp.expl.spec] p5, 10.2 [class.member.lookup] p5: a name alone that only an explicit specialisation declares, which a base is written as or its arguments choose, whatever kind of member it is
+	{
+		"TempInstanceBaseExplicit", 69,
+		"template<class T> struct A { typedef T X; };\n"
+		"template<> struct A<long> { typedef char Y; enum E { e = 5 }; static const int k = 7; int m; int f() { return 9; } struct C { char c[3]; }; template<class U> struct P { U u[2]; }; template<class U> int g(U u) { return sizeof(u); } };\n"
+		"typedef long L;\n"
+		"struct D : A<long> { Y y; E n; C c; P<Y> p; int H() { m = 10; n = e; return sizeof(Y) + n + k + m + f() + sizeof(c) + sizeof(p) + g((Y)1); } };\n"
+		"struct F : A<L> { Y y; int H(); };\n"
+		"int F::H() { m = 11; return sizeof(Y(4)) + e + k + m - f() + sizeof(C) + sizeof(P<Y>) + g(Y(1)) + 10; }\n"
+		"int main() { D d; F f; return d.H() + f.H(); }\n"
+	},
+	//14.5.5.3 [temp.class.spec.mfunc] p1, 10.2 [class.member.lookup] p5: a name alone that only the partial specialisation a base is an instance of declares, in the class, its functions wherever they are defined, a class derived from it, a local class, a class template and a lambda
+	{
+		"TempInstanceBasePartialMembers", 58,
+		"template<class T> struct A { typedef T X; };\n"
+		"template<class T> struct A<T*> { typedef T Y; static const int k = sizeof(T); int m; int f() { return 6; } };\n"
+		"struct D : A<char*> { Y y; int H(); static int s; int a[k + 2]; };\n"
+		"int D::s = k;\n"
+		"int D::H() { m = 2; Y v = 3; return sizeof(Y) + k + m + v + f() + s; }\n"
+		"struct E : D { int G() { Y v = 1; return v + k; } auto L() { return [this](Y a) { Y b = a; return b + k + f(); }; } };\n"
+		"template<class T> struct T1 : A<char*> { T t; int H(); };\n"
+		"template<class T> int T1<T>::H() { return sizeof(Y) + k + sizeof(T); }\n"
+		"int main() { struct O : A<char*> { Y y; int H() { return sizeof(Y) + k; } }; D d; E e; T1<char> t; O o; D::Y q = 4; return d.H() + e.G() + e.L()(3) * 2 + t.H() + o.H() + q + D::k + sizeof(d.a) / sizeof(int) + 9; }\n"
+	},
+	//10.2 [class.member.lookup] p5, 3.4.1 [basic.lookup.unqual] p8: the specialisation's member hides what is declared outside the class; where the one the arguments choose has none, the name is what is declared outside, though another specialisation has it
+	{
+		"TempInstanceBaseSpecialisedHides", 39,
+		"template<class T> struct A { typedef T X; };\n"
+		"template<class T> struct A<T*> { typedef T Y; static const int k = sizeof(T); int m; int f() { return 6; } };\n"
+		"typedef long Y;\n"
+		"const int k = 9;\n"
+		"int f() { return 20; }\n"
+		"struct D : A<char*> { int H() { return sizeof(Y) + k + f(); } };\n"
+		"struct F : A<char> { int H() { return (sizeof(Y) == sizeof(long)) + k + f(); } };\n"
+		"struct G : A<char*> { static const int k = 1; int H() { return k; } };\n"
+		"int main() { D d; F f; G g; return d.H() + f.H() + g.H(); }\n"
+	},
+	//14.6.2 [temp.dep] p3: a specialisation's member isn't found in a base that depends on a parameter, but is in an instance of the class that has it
+	{
+		"TempInstanceBaseDependentSpecialised", 23,
+		"template<class T> struct A { typedef T X; };\n"
+		"template<class T> struct A<T*> { typedef T Y; static const int k = sizeof(T); int m; int f() { return 6; } };\n"
+		"const int k = 20;\n"
+		"template<class T> struct D : A<T*> { int H() { return k; } typename A<T*>::Y y; };\n"
+		"struct E : D<char> { Y z; int J() { return k + sizeof(z); } };\n"
+		"int main() { E e; return e.H() + e.J() + 1; }\n"
+	},
+	//3.4.1 [basic.lookup.unqual] p8, p13: a name alone in a member, defined outside, of a nested class of a class derived from an instance; and a base that is a specialisation's nested class or member template
+	{
+		"TempInstanceBaseNested", 11,
+		"template<class T> struct A { typedef T X; };\n"
+		"template<class T> struct A<T*> { typedef T Y; static const int k = sizeof(T); int m; int f() { return 6; } };\n"
+		"struct D : A<char*> { struct I { Y z; int J(); static int s; }; };\n"
+		"int D::I::J() { return k + sizeof(z) + sizeof(Y); }\n"
+		"int D::I::s = k;\n"
+		"template<class T> struct B { struct C { typedef T X; }; template<class U> struct P { typedef U X; }; };\n"
+		"template<class T> struct B<T*> { struct C { typedef T Y; static const int k = 3; }; };\n"
+		"template<class T> template<class U> struct B<T>::P<U*> { typedef U Z; };\n"
+		"struct F : B<char*>::C { Y y; int H() { return sizeof(Y) + k; } };\n"
+		"struct G : B<int>::P<char*> { Z z; int H() { return sizeof(Z); } };\n"
+		"int main() { D::I i; F f; G g; return i.J() + D::I::s + f.H() + g.H() + 2; }\n"
+	},
+	//10.2 [class.member.lookup] p5: another specialisation's member, which the one a base is of hasn't
+	{
+		"TempInstanceBaseNoSuchMemberRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { typedef T X; };\n"
+		"template<class T> struct A<T*> { typedef T Y; static const int k = sizeof(T); int m; int f() { return 6; } };\n"
+		"struct D : A<char> { Y y; };\n"
+		"int main() { return 0; }\n"
+	},
+	//10.2 [class.member.lookup] p6: a specialisation's member that another base has too
+	{
+		"TempInstanceBaseSpecialisedAmbiguousRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { typedef T X; };\n"
+		"template<class T> struct A<T*> { typedef T Y; static const int k = sizeof(T); int m; int f() { return 6; } };\n"
+		"struct B { typedef char Y; };\n"
+		"struct D : A<char*>, B { Y y; };\n"
+		"int main() { return 0; }\n"
+	},
 	//14.5.2 [temp.mem] p2: a local class has no member templates
 	{
 		"TempLocalClassMemberTemplateRefused", CONFORMANCE_REFUSED,
