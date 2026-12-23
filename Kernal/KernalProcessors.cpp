@@ -1958,8 +1958,8 @@ static void KernalRemoteAnswered(uint8 uiFrom, SKernalMessage* psMessage)
 //
 // MPU0, on the file stack, for KernalStartRemote: reads
 // gszKernalRemotePath into main memory, its path after its bytes and its
-// arguments after that (KERNAL_PROGRAM_PATH_LENGTH on; shorter than
-// KERNAL_COMMAND_LINE_SIZE, as KernalStartRemote checks).
+// arguments after that (KERNAL_PROGRAM_PATH_LENGTH on; both short enough,
+// as KernalStartRemote checks).
 //
 //////////////////////////////////////////////////////////////////////////
 static void KernalReadRemoteJob(void)
@@ -2046,6 +2046,10 @@ uint16 KernalStartRemote(const char* szPath, const char* szArguments, uint8 uiFl
 	if (i == KERNAL_MAX_REMOTE_PROGRAMS)
 	{
 		return KERNAL_PROCESS_NO_PROCESS;
+	}
+	if (strlen(szPath) >= KERNAL_PROGRAM_PATH_LENGTH)
+	{
+		return KERNAL_PROCESS_NOT_FOUND;
 	}
 	if (strlen(szArguments) >= KERNAL_COMMAND_LINE_SIZE)
 	{

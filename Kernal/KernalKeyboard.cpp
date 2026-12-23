@@ -45,8 +45,8 @@ static const SKernalKey	gasKernalKeys[] =
 //The extended keys: what a VT100 sends for them.
 struct SKernalExtendedKey
 {
-	uint8		uiCode;
-	const char*	szChars;
+	uint8	uiCode;
+	char	szChars[KERNAL_KEYBOARD_MAX_CHARS + 1];
 };
 
 
@@ -61,7 +61,7 @@ static const SKernalExtendedKey	gasKernalExtendedKeys[] =
 	{ 0x71, "\x1B[3~" },	//Delete.
 	{ 0x4A, "/" },			//The keypad's.
 	{ 0x5A, "\r" },
-	{ 0, NULL }
+	{ 0, "" }
 };
 
 
@@ -139,7 +139,7 @@ uint8 CKernalKeyboard::Decode(uint8 uiCode, char* szChars)
 
 	if (bExtended)
 	{
-		for (psExtended = gasKernalExtendedKeys; psExtended->szChars; psExtended++)
+		for (psExtended = gasKernalExtendedKeys; psExtended->uiCode; psExtended++)
 		{
 			if (psExtended->uiCode == uiCode)
 			{
