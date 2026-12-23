@@ -406,6 +406,16 @@ class TestInherited(unittest.TestCase):
         self.assertIn('CSquare::Free isn\'t described, and lib is finished', errors[2][2])
         self.assertEqual([], class_pages.finished_errors(self.facts, TEXTS, [], table))
 
+    def test_only_declared(self):
+        #A class nothing defines has nothing to describe: a friend, a forward declaration, one a macro declares.
+        self.assertTrue(class_pages.only_declared('CFree', 'friend class CFree;'))
+        self.assertTrue(class_pages.only_declared('CFree', 'class CFree;'))
+        self.assertTrue(class_pages.only_declared('SThreadName_Window', 'THREAD_NAME(Window);\t//The window\'s thread.'))
+        self.assertFalse(class_pages.only_declared('CFree', 'class CFree'))
+        self.assertFalse(class_pages.only_declared('CFree', 'class CFree : public CKillable'))
+        self.assertFalse(class_pages.only_declared('SPair', 'struct SPair { int i; };'))
+        self.assertFalse(class_pages.only_declared('CFree', ''))
+
 
 class TestClassesPage(unittest.TestCase):
     def test_index(self):

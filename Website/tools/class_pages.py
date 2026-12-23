@@ -423,6 +423,24 @@ def library_of(path):
     return None
 
 
+def only_declared(name, line):
+    """Whether a class's line in a header only names it, so there is nothing to describe: "class CName;", a friend's
+    too, or a macro's declaration, "THREAD_NAME(Window);".  The table gives such a line for a class nothing defines."""
+    if re.search(r'\b(class|struct|union)\s+%s\s*;' % re.escape(name), line):
+        return True
+    return not re.search(r'\b%s\b' % re.escape(name), line) and bool(re.match(r'\s*[A-Z][A-Z0-9_]*\(\w+\);', line))
+
+
+def header_line(path, line):
+    """A line of a header the table names, from 1; empty if it isn't there.  A header may be Latin-1."""
+    try:
+        with open(os.path.join(site_sources.ROOT, path), encoding='utf-8', errors='replace') as file:
+            lines = file.read().splitlines()
+    except FileNotFoundError:
+        return ''
+    return lines[line - 1] if 0 < line <= len(lines) else ''
+
+
 def finished_errors(facts, texts, finished, table):
     """A finished library's (mkdocs.yml's extra.classes_finished) classes without a description, from the symbol
     table's classes its headers declare, and its described classes' members that have no section and inherit none,
@@ -436,7 +454,8 @@ def finished_errors(facts, texts, finished, table):
             continue
         if ':' in fields[0] or '<' in fields[0] or '/Docs/' in fields[2] or library_of(fields[2]) not in finished:
             continue
-        if fields[0] not in facts.classes or facts.classes[fields[0]].base:
+        if ((fields[0] not in facts.classes or facts.classes[fields[0]].base)
+                and not only_declared(fields[0], header_line(fields[2], int(fields[3])))):
             errors.append((fields[2], int(fields[3]), '%s has no description, and %s is finished (mkdocs.yml\'s '
                            'extra.classes_finished): describe it in %s.md' % (fields[0], library_of(fields[2]),
                                                                             os.path.splitext(fields[2])[0])))
