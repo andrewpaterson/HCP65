@@ -22693,6 +22693,75 @@ static const SConformanceCase gasConformanceClause14[] =
 		"	return a.e + b.e + A<char>::e2;\n"
 		"}\n"
 	},
+	//14.1 [temp.param] p10: a default an earlier or a later declaration of a class template gives is its definition's, whatever each calls the parameters
+	{
+		"TempDefaultOfDeclaration", 117,
+		"template<class T> struct B { T t; };\n"
+		"template<class U, class V = short, int N = sizeof(V)> struct P;\n"
+		"template<class A, class C, int M> struct P { int F() { return sizeof(C) * 10 + sizeof(A) + M; } };\n"
+		"template<class U, class V> struct Q;\n"
+		"template<class U, class V = U> struct Q;\n"
+		"template<class U = char, class V> struct Q;\n"
+		"template<class U, class V> struct Q { int F() { return sizeof(V) * 10 + sizeof(U); } };\n"
+		"template<class U, class V> struct R { int F() { return sizeof(V) == sizeof(U*) ? 5 : 6; } };\n"
+		"template<class U, class V = U*> struct R;\n"
+		"template<class U, template<class> class C = B> struct S;\n"
+		"template<class X, template<class> class Y> struct S { Y<X> y; };\n"
+		"template<class T, class U = short> struct E;\n"
+		"E<char>* g;\n"
+		"template<class T, class U> struct E<T*, U> { int F() { return sizeof(U); } };\n"
+		"template<class T, class U> struct E { int F() { return 9; } };\n"
+		"int main() { P<char> p; P<char, char> q; Q<> r; Q<short> s; R<char> t; S<char> u; E<char*> v; E<char> w; u.y.t = 7; g = &w; return p.F() + q.F() + r.F() + s.F() + t.F() + u.y.t + sizeof(u) + v.F() + g->F() + 25; }\n"
+	},
+	//14.1 [temp.param] p10: a function template's too
+	{
+		"TempDefaultOfFunctionDeclaration", 56,
+		"template<class R = char, int N = 3> int f(int);\n"
+		"template<class R, int N> int f(int a) { return sizeof(R) * 10 + N + a; }\n"
+		"template<class R, int N> int g(int a) { return sizeof(R) * 10 + N + a; }\n"
+		"template<class R = char, int N = 4> int g(int);\n"
+		"int main() { return f(1) + f<short>(1) + g(1) + 3; }\n"
+	},
+	//14.1 [temp.param] p9: a member template defined outside its class template has the defaults its class gives, which may name the class's parameters
+	{
+		"TempDefaultOfMemberTemplate", 165,
+		"template<class T> struct A { template<class U, class V = T> struct P; template<class U, int n = sizeof(T)> int F(U u); template<class U, class V = T> static int s; template<class U = char> struct Q; template<class U, class V = T> struct R { V v; }; R<char> r; template<class W> int H() { return sizeof(R<W>); } };\n"
+		"template<class X> template<class U, class V> struct A<X>::P { int F() { return sizeof(V) * 10 + sizeof(U); } };\n"
+		"template<class X> template<class U, int n> int A<X>::F(U u) { return n; }\n"
+		"template<class X> template<class U, class V> int A<X>::s = sizeof(V);\n"
+		"template<class X> template<class U> struct A<X>::Q { int F() { return sizeof(U); } };\n"
+		"template<> template<class U, class V> struct A<unsigned char>::P { int F() { return sizeof(V) + 1; } };\n"
+		"template<class T> int K() { typename A<T>::template R<int> p; return sizeof(p); }\n"
+		"int main() { A<short> a; A<short>::P<char> p; A<char>::P<short> q; A<int>::Q<> t; A<unsigned char>::P<char> u; return p.F() + q.F() * 2 + a.F(1) * 50 + A<short>::s<char> + t.F() + u.F() + sizeof(a.r) + a.H<int>() + K<char>() + 10; }\n"
+	},
+	//14.1 [temp.param] p12: a function template's parameter isn't given its default twice
+	{
+		"TempDefaultOfFunctionRedefinedRefused", CONFORMANCE_REFUSED,
+		"template<class R = char> int f(int);\n"
+		"template<class R = char> int f(int a) { return 1; }\n"
+		"int main() { return 0; }\n"
+	},
+	//14.1 [temp.param] p9: a class template's member defined outside it gives no default, a class template
+	{
+		"TempDefaultOfMemberClassOutsideRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { template<class U> struct P; template<class U> int G(); int F(); };\n"
+		"template<class T> template<class U = int> struct A<T>::P { };\n"
+		"int main() { return 0; }\n"
+	},
+	//14.1 [temp.param] p9: nor a function template
+	{
+		"TempDefaultOfMemberTemplateOutsideRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { template<class U> struct P; template<class U> int G(); int F(); };\n"
+		"template<class T> template<class U = int> int A<T>::G() { return 1; }\n"
+		"int main() { return 0; }\n"
+	},
+	//14.1 [temp.param] p9: nor for its class's parameters
+	{
+		"TempDefaultOfMemberOutsideRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { template<class U> struct P; template<class U> int G(); int F(); };\n"
+		"template<class T = int> int A<T>::F() { return 1; }\n"
+		"int main() { return 0; }\n"
+	},
 	//14.6 [temp.res] p2, p3: a dependent qualified name is a type only when typename says so
 	{
 		"TempResTypenameRequiredRefused", CONFORMANCE_REFUSED,
