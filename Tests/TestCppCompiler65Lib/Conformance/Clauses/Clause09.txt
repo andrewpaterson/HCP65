@@ -1218,3 +1218,81 @@ int main()
 	a.H(Set);
 	return a.F(6, x, r, &p) + b.G(1) + d;
 }
+
+### ClassNestedUndeclaredDefinedOutsideRefused | REFUSED | 9.7 [class.nest] p3: a nested class defined outside a class that doesn't declare it
+struct S { struct X { }; };
+struct S::Y { int v; };
+int main() { return 0; }
+
+### ClassNestedDefinedAgainOutsideRefused | REFUSED | 3.2 [basic.def.odr] p1: and one the class defines
+struct S { struct X { }; };
+struct S::X { int v; };
+int main() { return 0; }
+
+### ClassNestedDefinedTwiceOutsideRefused | REFUSED | 3.2 [basic.def.odr] p1: and one defined outside it twice
+struct S { struct X; };
+struct S::X { int v; };
+struct S::X { int v; };
+int main() { return 0; }
+
+### ClassTemplateNestedUndeclaredRefused | REFUSED | 9.7 [class.nest] p3: and a class template's
+template<class T> struct A { struct X { }; };
+template<class T> struct A<T>::Y { int v; };
+int main() { return 0; }
+
+### ClassTemplateNestedDefinedTwiceRefused | REFUSED | 3.2 [basic.def.odr] p1: and in one
+template<class T> struct A { struct X; };
+template<class T> struct A<T>::X { int v; };
+template<class T> struct A<T>::X { int v; };
+int main() { return 0; }
+
+### ClassPartialSpecialisationNestedUndeclaredRefused | REFUSED | 9.7 [class.nest] p3: and a partial specialisation's, though the class template declares it
+template<class T> struct A { struct X; };
+template<class T> struct A<T*> { };
+template<class T> struct A<T*>::X { int x; };
+int main() { return 0; }
+
+### ClassSpecialisationNestedDefinedTwiceRefused | REFUSED | 3.2 [basic.def.odr] p1: and an explicit specialisation's
+template<class T> struct A { struct X; };
+template<> struct A<long> { struct X { }; };
+struct A<long>::X { int v; };
+int main() { return 0; }
+
+### ClassNestedDefinedOutsideTemplates | 36 | 9.7 [class.nest] p3: 14.5.1.2 [temp.mem.class] p1, 14.5.5.3 [temp.class.spec.mfunc] p1: the nested classes a class template, a partial and an explicit specialisation of it declare, each defined outside
+template<class T> struct A
+{
+	template<class U> struct P;
+	union W;
+	class C;
+	struct X { T t; };
+};
+template<class T> template<class U> struct A<T>::P { T t; U u; };
+template<class T> union A<T>::W { T t; char c; };
+template<class T> class A<T>::C { public: T t; struct K; };
+template<class T> struct A<T>::C::K { T k; };
+template<class T> struct A<T*> { struct X; struct Y; };
+template<class U> struct A<U*>::X { int x; };
+template<class T> struct A<T*>::Y { T y; };
+template<> struct A<long> { struct X; struct Q; };
+struct A<long>::X { int l; };
+struct A<long>::Q { X x; };
+int main()
+{
+	A<int>::X x;
+	A<int>::P<char> p;
+	A<int>::W w;
+	A<int>::C c;
+	A<int>::C::K k;
+	A<int*>::X px;
+	A<int*>::Y py;
+	A<long>::Q q;
+	x.t = 1;
+	p.t = 2;
+	w.t = 3;
+	c.t = 4;
+	k.k = 5;
+	px.x = 6;
+	py.y = 7;
+	q.x.l = 8;
+	return x.t + p.t + w.t + c.t + k.k + px.x + py.y + q.x.l;
+}

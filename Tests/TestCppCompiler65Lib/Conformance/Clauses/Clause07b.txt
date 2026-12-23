@@ -685,3 +685,8 @@ int main()
 	b.v = 2;
 	return (s + 5) + (a - b) + N::F(i, 1);
 }
+
+### DclNamespaceClassUndeclaredRefused | REFUSED | 7.3.1.2 [namespace.memdef] p2: a class defined outside a namespace that doesn't declare it
+namespace N { struct S; }
+struct N::T { int v; };
+int main() { return 0; }

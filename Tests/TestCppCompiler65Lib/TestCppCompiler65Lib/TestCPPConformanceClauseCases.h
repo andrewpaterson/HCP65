@@ -12216,6 +12216,13 @@ static const SConformanceCase gasConformanceClause7[] =
 		"	return (s + 5) + (a - b) + N::F(i, 1);\n"
 		"}\n"
 	},
+	//7.3.1.2 [namespace.memdef] p2: a class defined outside a namespace that doesn't declare it
+	{
+		"DclNamespaceClassUndeclaredRefused", CONFORMANCE_REFUSED,
+		"namespace N { struct S; }\n"
+		"struct N::T { int v; };\n"
+		"int main() { return 0; }\n"
+	},
 	//7.3.1.1 [namespace.unnamed] p1, 17.6.4.3.2 [global.names] p1: an unnamed namespace and a namespace named Unnamed0 are two namespaces in one unit, their x and F two of each
 	{
 		"DclUnnamedNamespaceBesideUnnamed0", 7,
@@ -15449,6 +15456,100 @@ static const SConformanceCase gasConformanceClause9[] =
 		"	x.t = 5;\n"
 		"	a.H(Set);\n"
 		"	return a.F(6, x, r, &p) + b.G(1) + d;\n"
+		"}\n"
+	},
+	//9.7 [class.nest] p3: a nested class defined outside a class that doesn't declare it
+	{
+		"ClassNestedUndeclaredDefinedOutsideRefused", CONFORMANCE_REFUSED,
+		"struct S { struct X { }; };\n"
+		"struct S::Y { int v; };\n"
+		"int main() { return 0; }\n"
+	},
+	//3.2 [basic.def.odr] p1: and one the class defines
+	{
+		"ClassNestedDefinedAgainOutsideRefused", CONFORMANCE_REFUSED,
+		"struct S { struct X { }; };\n"
+		"struct S::X { int v; };\n"
+		"int main() { return 0; }\n"
+	},
+	//3.2 [basic.def.odr] p1: and one defined outside it twice
+	{
+		"ClassNestedDefinedTwiceOutsideRefused", CONFORMANCE_REFUSED,
+		"struct S { struct X; };\n"
+		"struct S::X { int v; };\n"
+		"struct S::X { int v; };\n"
+		"int main() { return 0; }\n"
+	},
+	//9.7 [class.nest] p3: and a class template's
+	{
+		"ClassTemplateNestedUndeclaredRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { struct X { }; };\n"
+		"template<class T> struct A<T>::Y { int v; };\n"
+		"int main() { return 0; }\n"
+	},
+	//3.2 [basic.def.odr] p1: and in one
+	{
+		"ClassTemplateNestedDefinedTwiceRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { struct X; };\n"
+		"template<class T> struct A<T>::X { int v; };\n"
+		"template<class T> struct A<T>::X { int v; };\n"
+		"int main() { return 0; }\n"
+	},
+	//9.7 [class.nest] p3: and a partial specialisation's, though the class template declares it
+	{
+		"ClassPartialSpecialisationNestedUndeclaredRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { struct X; };\n"
+		"template<class T> struct A<T*> { };\n"
+		"template<class T> struct A<T*>::X { int x; };\n"
+		"int main() { return 0; }\n"
+	},
+	//3.2 [basic.def.odr] p1: and an explicit specialisation's
+	{
+		"ClassSpecialisationNestedDefinedTwiceRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { struct X; };\n"
+		"template<> struct A<long> { struct X { }; };\n"
+		"struct A<long>::X { int v; };\n"
+		"int main() { return 0; }\n"
+	},
+	//9.7 [class.nest] p3: 14.5.1.2 [temp.mem.class] p1, 14.5.5.3 [temp.class.spec.mfunc] p1: the nested classes a class template, a partial and an explicit specialisation of it declare, each defined outside
+	{
+		"ClassNestedDefinedOutsideTemplates", 36,
+		"template<class T> struct A\n"
+		"{\n"
+		"	template<class U> struct P;\n"
+		"	union W;\n"
+		"	class C;\n"
+		"	struct X { T t; };\n"
+		"};\n"
+		"template<class T> template<class U> struct A<T>::P { T t; U u; };\n"
+		"template<class T> union A<T>::W { T t; char c; };\n"
+		"template<class T> class A<T>::C { public: T t; struct K; };\n"
+		"template<class T> struct A<T>::C::K { T k; };\n"
+		"template<class T> struct A<T*> { struct X; struct Y; };\n"
+		"template<class U> struct A<U*>::X { int x; };\n"
+		"template<class T> struct A<T*>::Y { T y; };\n"
+		"template<> struct A<long> { struct X; struct Q; };\n"
+		"struct A<long>::X { int l; };\n"
+		"struct A<long>::Q { X x; };\n"
+		"int main()\n"
+		"{\n"
+		"	A<int>::X x;\n"
+		"	A<int>::P<char> p;\n"
+		"	A<int>::W w;\n"
+		"	A<int>::C c;\n"
+		"	A<int>::C::K k;\n"
+		"	A<int*>::X px;\n"
+		"	A<int*>::Y py;\n"
+		"	A<long>::Q q;\n"
+		"	x.t = 1;\n"
+		"	p.t = 2;\n"
+		"	w.t = 3;\n"
+		"	c.t = 4;\n"
+		"	k.k = 5;\n"
+		"	px.x = 6;\n"
+		"	py.y = 7;\n"
+		"	q.x.l = 8;\n"
+		"	return x.t + p.t + w.t + c.t + k.k + px.x + py.y + q.x.l;\n"
 		"}\n"
 	},
 	//9.2 [class.mem] p9: a member array without a bound is incomplete, so it isn't a member, last or not
