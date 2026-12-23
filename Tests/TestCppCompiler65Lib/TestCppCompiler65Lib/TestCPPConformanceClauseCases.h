@@ -18198,6 +18198,69 @@ static const SConformanceCase gasConformanceClause10[] =
 		"	return (a->F() == 9 && c->F() == 9) ? d.F() : 0;\n"
 		"}\n"
 	},
+	//10.3 [class.virtual] p2: a base's virtual function a using-declaration names, called on the object, a pointer and a reference: the final overrider
+	{
+		"DerivedUsingVirtualFinalOverrider", 222,
+		"struct A { virtual int f() { return 1; } };\n"
+		"struct B : virtual A { int f() { return 2; } };\n"
+		"struct C : B, virtual A { using A::f; };\n"
+		"int main() { C c; C* p = &c; C& r = c; return c.f() * 100 + p->f() * 10 + r.f(); }\n"
+	},
+	//10.3 [class.virtual] p2: a base's virtual function a using-declaration names, called by its class's name
+	{
+		"DerivedUsingVirtualQualified", 12,
+		"struct A { virtual int f() { return 1; } };\n"
+		"struct B : virtual A { int f() { return 2; } };\n"
+		"struct C : B, virtual A { using A::f; };\n"
+		"int main() { C c; return c.A::f() * 10 + c.B::f(); }\n"
+	},
+	//10.3 [class.virtual] p2: a base's virtual function a using-declaration names, called in a class derived from it
+	{
+		"DerivedUsingVirtualInherited", 22,
+		"struct A { virtual int f() { return 1; } };\n"
+		"struct B : virtual A { int f() { return 2; } };\n"
+		"struct C : B, virtual A { using A::f; };\n"
+		"struct D : C { int g() { return f(); } };\n"
+		"int main() { D d; return d.g() * 10 + d.f(); }\n"
+	},
+	//10.3 [class.virtual] p2: a base's virtual function a using-declaration names, overridden in the base between
+	{
+		"DerivedUsingVirtualOneBase", 23,
+		"struct A { virtual int f() { return 1; } int g() { return 3; } };\n"
+		"struct B : A { int f() { return 2; } };\n"
+		"struct C : B { using A::f; using A::g; };\n"
+		"int main() { C c; return c.f() * 10 + c.g(); }\n"
+	},
+	//10.3 [class.virtual] p2: a base's virtual function a using-declaration names, with an overload the class overrides
+	{
+		"DerivedUsingVirtualOverload", 25,
+		"struct A { virtual int f() { return 1; } virtual int f(int a) { return a; } };\n"
+		"struct B : A { int f() { return 2; } using A::f; };\n"
+		"int main() { B b; return b.f() * 10 + b.f(5); }\n"
+	},
+	//10.3 [class.virtual] p2: a base's virtual function a using-declaration names, whose overrider reads its own class's member and a virtual base's
+	{
+		"DerivedUsingVirtualBaseThis", 114,
+		"struct A { int v; A() : v(4) { } virtual int f() { return v; } };\n"
+		"struct B : virtual A { int w; B() : w(6) { } int f() { return w + v; } };\n"
+		"struct C : B, virtual A { using A::f; int F() { return f() * 10 + A::f(); } };\n"
+		"int main() { C c; return c.F() + c.f(); }\n"
+	},
+	//10.3 [class.virtual] p2: a base's virtual function a using-declaration names, overridden by nothing
+	{
+		"DerivedUsingVirtualNotOverridden", 1,
+		"struct A { virtual int f() { return 1; } };\n"
+		"struct B : A { using A::f; };\n"
+		"int main() { B b; return b.f(); }\n"
+	},
+	//10.3 [class.virtual] p2: a base's virtual function a using-declaration names, in a class template
+	{
+		"DerivedUsingVirtualTemplate", 2,
+		"struct A { virtual ~A() { } virtual int f() { return 1; } };\n"
+		"template<class T> struct B : T { int f() { return 2; } };\n"
+		"template<class T> struct C : B<T> { using T::f; };\n"
+		"int main() { C<A> c; return c.f(); }\n"
+	},
 };
 
 

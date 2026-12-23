@@ -132,3 +132,50 @@ int main()
 	A* a = c;
 	return (a->F() == 9 && c->F() == 9) ? d.F() : 0;
 }
+
+### DerivedUsingVirtualFinalOverrider | 222 | 10.3 [class.virtual] p2: a base's virtual function a using-declaration names, called on the object, a pointer and a reference: the final overrider
+struct A { virtual int f() { return 1; } };
+struct B : virtual A { int f() { return 2; } };
+struct C : B, virtual A { using A::f; };
+int main() { C c; C* p = &c; C& r = c; return c.f() * 100 + p->f() * 10 + r.f(); }
+
+### DerivedUsingVirtualQualified | 12 | 10.3 [class.virtual] p2: a base's virtual function a using-declaration names, called by its class's name
+struct A { virtual int f() { return 1; } };
+struct B : virtual A { int f() { return 2; } };
+struct C : B, virtual A { using A::f; };
+int main() { C c; return c.A::f() * 10 + c.B::f(); }
+
+### DerivedUsingVirtualInherited | 22 | 10.3 [class.virtual] p2: a base's virtual function a using-declaration names, called in a class derived from it
+struct A { virtual int f() { return 1; } };
+struct B : virtual A { int f() { return 2; } };
+struct C : B, virtual A { using A::f; };
+struct D : C { int g() { return f(); } };
+int main() { D d; return d.g() * 10 + d.f(); }
+
+### DerivedUsingVirtualOneBase | 23 | 10.3 [class.virtual] p2: a base's virtual function a using-declaration names, overridden in the base between
+struct A { virtual int f() { return 1; } int g() { return 3; } };
+struct B : A { int f() { return 2; } };
+struct C : B { using A::f; using A::g; };
+int main() { C c; return c.f() * 10 + c.g(); }
+
+### DerivedUsingVirtualOverload | 25 | 10.3 [class.virtual] p2: a base's virtual function a using-declaration names, with an overload the class overrides
+struct A { virtual int f() { return 1; } virtual int f(int a) { return a; } };
+struct B : A { int f() { return 2; } using A::f; };
+int main() { B b; return b.f() * 10 + b.f(5); }
+
+### DerivedUsingVirtualBaseThis | 114 | 10.3 [class.virtual] p2: a base's virtual function a using-declaration names, whose overrider reads its own class's member and a virtual base's
+struct A { int v; A() : v(4) { } virtual int f() { return v; } };
+struct B : virtual A { int w; B() : w(6) { } int f() { return w + v; } };
+struct C : B, virtual A { using A::f; int F() { return f() * 10 + A::f(); } };
+int main() { C c; return c.F() + c.f(); }
+
+### DerivedUsingVirtualNotOverridden | 1 | 10.3 [class.virtual] p2: a base's virtual function a using-declaration names, overridden by nothing
+struct A { virtual int f() { return 1; } };
+struct B : A { using A::f; };
+int main() { B b; return b.f(); }
+
+### DerivedUsingVirtualTemplate | 2 | 10.3 [class.virtual] p2: a base's virtual function a using-declaration names, in a class template
+struct A { virtual ~A() { } virtual int f() { return 1; } };
+template<class T> struct B : T { int f() { return 2; } };
+template<class T> struct C : B<T> { using T::f; };
+int main() { C<A> c; return c.f(); }
