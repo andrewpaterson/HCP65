@@ -1819,6 +1819,31 @@ void TestCPP65GeneratorExternTemplateProject(void)
 }
 
 
+//////////////////////////////////////////////////////////////////////////
+//
+// A header only declares explicit specialisations (of function templates, a
+// class template's members and member templates): the unit that calls them
+// writes none, and the unit that defines them writes them all, though it
+// calls none.  [temp.expl.spec] 6, 13
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPP65GeneratorSpecialisationProject(void)
+{
+	static const char*	aszUnits[] = { "Input/CPP65/SpecialisationProject/Main.cpp", "Input/CPP65/SpecialisationProject/Specialised.cpp", NULL };
+	STestCPP65Run		sRun;
+	bool				bBuilt;
+
+	bBuilt = TestCPP65BeginProject(&sRun, aszUnits, "", NULL, NULL);
+	AssertTrue(bBuilt);
+	if (bBuilt)
+	{
+		AssertTrue(TestCPP65Run(&sRun, 1000000) < 1000000);
+		AssertInt(1023, (int32)TestCPP65MPU(&sRun)->GetA());
+		TestCPP65End(&sRun);
+	}
+}
+
+
 //The expected values below are worked out by C++ on the host and must follow IEEE 754.
 //Under /fp:fast NaN comparisons (and x != x) are wrong, so the host maths is precise here.
 #ifdef _MSC_VER
@@ -4457,6 +4482,7 @@ void TestCPP65Generator(void)
 	TEST_PART(TestCPP65GeneratorNestedQualifiers());
 	TEST_PART(TestCPP65GeneratorLateMemberDefinitions());
 	TEST_PART(TestCPP65GeneratorExternTemplateProject());
+	TEST_PART(TestCPP65GeneratorSpecialisationProject());
 	TEST_PART(TestCPP65GeneratorFloat());
 	TEST_PART(TestCPP65GeneratorFloatConstexpr());
 	TEST_PART(TestCPP65GeneratorBaseLib());

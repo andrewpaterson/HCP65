@@ -3634,6 +3634,19 @@ void TestCPP816ExternTemplateProject(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// TestCPP65GeneratorSpecialisationProject on the W65C816.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPP816SpecialisationProject(void)
+{
+	static const char*	aszUnits[] = { "Input/CPP65/SpecialisationProject/Main.cpp", "Input/CPP65/SpecialisationProject/Specialised.cpp", NULL };
+
+	AssertInt(1023, TestCPP816RunProject(aszUnits, "", NULL));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A member template overloaded with a plain member of the same name and
 // parameters (CObjects::Get<M>(const char*) and Get(const char*)) calls the
 // plain member from inside the template: a template's arguments that can't be
@@ -7716,6 +7729,7 @@ void TestCPP816(void)
 	TEST_PART(TestCPP816DynamicCastUnits());
 	TEST_PART(TestCPP816StaticConstMembers());
 	TEST_PART(TestCPP816ExternTemplateProject());
+	TEST_PART(TestCPP816SpecialisationProject());
 	TEST_PART(TestCPP816OverloadedFunctionPointers());
 	TEST_PART(TestCPP816MemberTemplateCallsPlainOverload());
 	TEST_PART(TestCPP816VariadicObjectParameters());

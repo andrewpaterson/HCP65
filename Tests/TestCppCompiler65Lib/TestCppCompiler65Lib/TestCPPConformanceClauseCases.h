@@ -27034,6 +27034,163 @@ static const SConformanceCase gasConformanceClause14[] =
 		"template int A::f<int>(int);\n"
 		"int main() { return 0; }\n"
 	},
+	//14.7.3 [temp.expl.spec] p6: an explicit specialisation declared, called, then defined
+	{
+		"TempSpecialisationDeclared", 1,
+		"template<class T> int f(T t) { return 0; }\n"
+		"template<> int f(int);\n"
+		"int main() { return f(1); }\n"
+		"template<> int f(int) { return 1; }\n"
+	},
+	//14.7.3 [temp.expl.spec] p6: with its argument written
+	{
+		"TempSpecialisationDeclaredWritten", 5,
+		"template<class T> int f(T t) { return 0; }\n"
+		"template<> int f<char>(char);\n"
+		"int g() { return f((char)1); }\n"
+		"template<> int f<char>(char t) { return t + 4; }\n"
+		"int main() { return g(); }\n"
+	},
+	//14.7.3 [temp.expl.spec] p6: a class template's member function
+	{
+		"TempSpecialisationDeclaredMember", 5,
+		"template<class T> struct S { int f() { return 0; } };\n"
+		"template<> int S<int>::f();\n"
+		"int h() { S<int> s; return s.f(); }\n"
+		"template<> int S<int>::f() { return 5; }\n"
+		"int main() { return h(); }\n"
+	},
+	//14.7.3 [temp.expl.spec] p6: a class's member template
+	{
+		"TempSpecialisationDeclaredMemberTemplate", 1,
+		"struct S { template<class T> int f(T t) { return 0; } };\n"
+		"template<> int S::f(int);\n"
+		"int g() { S s; return s.f(1); }\n"
+		"template<> int S::f(int) { return 1; }\n"
+		"int main() { return g(); }\n"
+	},
+	//14.7.3 [temp.expl.spec] p6: an instance's member template, beside a call of the template's
+	{
+		"TempSpecialisationDeclaredInstanceTemplate", 20,
+		"template<class T> struct S { template<class U> int f(U u) { return 0; } };\n"
+		"template<> template<> int S<int>::f(char);\n"
+		"int g() { S<int> s; return s.f((char)1) * 10 + s.f(1); }\n"
+		"template<> template<> int S<int>::f(char c) { return c + 1; }\n"
+		"int main() { return g(); }\n"
+	},
+	//14.7.3 [temp.expl.spec] p6: declared twice, of a template only declared so far
+	{
+		"TempSpecialisationDeclaredTwice", 12,
+		"template<class T> int f(T t);\n"
+		"template<> int f(int);\n"
+		"template<> int f(int);\n"
+		"int g() { return f(1) + f(2L); }\n"
+		"template<> int f(int t) { return t + 1; }\n"
+		"template<class T> int f(T t) { return 10; }\n"
+		"int main() { return g(); }\n"
+	},
+	//14.7.3 [temp.expl.spec] p6: an operator template's
+	{
+		"TempSpecialisationDeclaredOperator", 3,
+		"template<class T> T operator+(T t, struct X x);\n"
+		"struct X { int v; };\n"
+		"template<class T> int operator-(T t, X x) { return 0; }\n"
+		"template<> int operator-(int, X);\n"
+		"int g() { X x = { 2 }; return 5 - x; }\n"
+		"template<> int operator-(int i, X x) { return i - x.v; }\n"
+		"int main() { return g(); }\n"
+	},
+	//14.7.3 [temp.expl.spec] p6: declared in a namespace and defined outside it
+	{
+		"TempSpecialisationDeclaredNamespace", 7,
+		"namespace N { template<class T> int f(T t) { return 0; } template<> int f(int); }\n"
+		"int g() { return N::f(1); }\n"
+		"template<> int N::f(int i) { return i + 6; }\n"
+		"int main() { return g(); }\n"
+	},
+	//14.7.3 [temp.expl.spec] p6: an inline one, called by its address
+	{
+		"TempSpecialisationDeclaredAddress", 6,
+		"template<class T> int f(T t) { return 0; }\n"
+		"template<> inline int f(int);\n"
+		"int main() { int (*p)(int) = f; return p(1) + (&f<int>)(2); }\n"
+		"template<> int f(int i) { return i * 2; }\n"
+	},
+	//14.7.3 [temp.expl.spec] p21: the template's default argument
+	{
+		"TempSpecialisationDeclaredDefault", 5,
+		"template<class T> int f(T t, int d = 4) { return 0; }\n"
+		"template<> int f(int, int);\n"
+		"int main() { return f(1); }\n"
+		"template<> int f(int i, int d) { return i + d; }\n"
+	},
+	//14.7.3 [temp.expl.spec] p6: a constexpr one, called for a constant after its definition
+	{
+		"TempSpecialisationDeclaredConstexpr", 3,
+		"template<class T> constexpr int f(T t) { return 0; }\n"
+		"template<> constexpr int f(int);\n"
+		"template<> constexpr int f(int t) { return t + 1; }\n"
+		"int main() { int a[f(2)]; return sizeof(a) / sizeof(int); }\n"
+	},
+	//14.7.3 [temp.expl.spec] p6: a constructor, a destructor, an operator= and a static member
+	{
+		"TempSpecialisationDeclaredSpecial", 44,
+		"template<class T> struct S { int v; S() { v = 1; } ~S() { } S& operator=(const S& s) { v = 0; return *this; } static int s() { return 0; } };\n"
+		"template<> S<int>::S();\n"
+		"template<> S<int>::~S();\n"
+		"template<> S<int>& S<int>::operator=(const S<int>&);\n"
+		"template<> int S<int>::s();\n"
+		"int g;\n"
+		"int h() { { S<int> a, b; a = b; g += a.v * 4; } return S<int>::s() + g; }\n"
+		"template<> S<int>::S() { v = 2; }\n"
+		"template<> S<int>::~S() { g++; }\n"
+		"template<> S<int>& S<int>::operator=(const S<int>& o) { v = o.v + 1; return *this; }\n"
+		"template<> int S<int>::s() { return 30; }\n"
+		"int main() { return h(); }\n"
+	},
+	//14.7.3 [temp.expl.spec] p6: two of f(int*) and f(char*), called before they are defined
+	{
+		"TempSpecialisationDeclaredOverloads", 12,
+		"template<class T> int f(T t) { return 0; }\n"
+		"template<> int f(char*);\n"
+		"template<> int f(int*);\n"
+		"int g() { char c; int i; return f(&c) * 10 + f(&i) + f(1); }\n"
+		"template<> int f(char*) { return 1; }\n"
+		"template<> int f(int*) { return 2; }\n"
+		"int main() { return g(); }\n"
+	},
+	//14.7.3 [temp.expl.spec] p6: one never defined, of an instance not used
+	{
+		"TempSpecialisationDeclaredUnused", 3,
+		"template<class T> struct S { int f() { return 0; } };\n"
+		"template<> int S<int>::f();\n"
+		"int main() { S<char> s; return s.f() + 3; }\n"
+	},
+	//14.7.3 [temp.expl.spec] p6: declared after a call that made the template's instance
+	{
+		"TempSpecialisationDeclaredAfterUseRefused", CONFORMANCE_REFUSED,
+		"template<class T> int f(T t) { return 0; }\n"
+		"int g() { return f(1); }\n"
+		"template<> int f(int);\n"
+		"int main() { return g(); }\n"
+		"template<> int f(int) { return 1; }\n"
+	},
+	//3.2 [basic.def.odr] p1: declared, then defined twice
+	{
+		"TempSpecialisationDeclaredTwiceDefinedRefused", CONFORMANCE_REFUSED,
+		"template<class T> int f(T t) { return 0; }\n"
+		"template<> int f(int);\n"
+		"template<> int f(int) { return 1; }\n"
+		"template<> int f(int) { return 2; }\n"
+		"int main() { return f(1); }\n"
+	},
+	//14.8.2.6 [temp.deduct.decl] p2: a declaration of no template's instance
+	{
+		"TempSpecialisationDeclaredNoneRefused", CONFORMANCE_REFUSED,
+		"template<class T> int f(T t) { return 0; }\n"
+		"template<> long f(int);\n"
+		"int main() { return 0; }\n"
+	},
 };
 
 
