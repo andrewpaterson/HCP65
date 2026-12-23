@@ -268,6 +268,241 @@ time_t mktime(struct tm* psTime) noexcept
 }
 
 
+double difftime(time_t tEnd, time_t tStart) noexcept
+{
+	return (double)(tEnd - tStart);
+}
+
+
+//strftime's text as it is made.
+struct STimeText
+{
+	char*				szDest;
+	size_t				uiMax;
+	size_t				uiLength;		//uiMax once a character hasn't fitted.
+	const struct tm*	psTime;
+};
+
+
+static const char* const	gaszTimeDays[] = { "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" };
+static const char* const	gaszTimeMonths[] = { "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" };
+
+
+static void TimeCharacter(STimeText* psText, char c)
+{
+	if (psText->uiLength < psText->uiMax)
+	{
+		psText->szDest[psText->uiLength] = c;
+		psText->uiLength++;
+	}
+}
+
+
+//Name iIndex of the iNum in aszNames, its first three letters if bShort, or ? if there is none.
+static void TimeName(STimeText* psText, const char* const* aszNames, int iNum, int iIndex, bool bShort)
+{
+	const char*		szName;
+	int				i;
+
+	szName = ((iIndex >= 0) && (iIndex < iNum)) ? aszNames[iIndex] : "?";
+	for (i = 0; szName[i] && (!bShort || (i < 3)); i++)
+	{
+		TimeCharacter(psText, szName[i]);
+	}
+}
+
+
+//iValue in decimal, with cPad before it to make iWidth characters.
+static void TimeNumber(STimeText* psText, int iValue, int iWidth, char cPad)
+{
+	char			acDigits[3 * sizeof(int)];
+	unsigned int	uiValue;
+	int				iDigits;
+
+	uiValue = (unsigned int)iValue;
+	if (iValue < 0)
+	{
+		TimeCharacter(psText, '-');
+		uiValue = 0 - uiValue;
+		iWidth--;
+	}
+	iDigits = 0;
+	do
+	{
+		acDigits[iDigits] = (char)('0' + (int)(uiValue % 10));
+		iDigits++;
+		uiValue /= 10;
+	}
+	while (uiValue != 0);
+	for (; iWidth > iDigits; iWidth--)
+	{
+		TimeCharacter(psText, cPad);
+	}
+	while (iDigits > 0)
+	{
+		iDigits--;
+		TimeCharacter(psText, acDigits[iDigits]);
+	}
+}
+
+
+//The last two digits of iYear, those of the year in its century.
+static int TimeYearOfCentury(int iYear)
+{
+	return iYear - FloorDivide(iYear, 100) * 100;
+}
+
+
+static int TimeDaysInYear(int iYear)
+{
+	return IsLeapYear(iYear) ? 366 : 365;
+}
+
+
+//The ISO 8601 week, 1 to 53, of the time, and in *piYear the year the week is of: the one its Thursday is in.
+static int TimeISOWeek(const struct tm* psTime, int* piYear)
+{
+	int		iThursday;
+	int		iYear;
+
+	iYear = psTime->tm_year + 1900;
+	iThursday = psTime->tm_yday - (psTime->tm_wday + 6) % 7 + 3;		//Its day of the year.
+	if (iThursday < 0)
+	{
+		iYear--;
+		iThursday += TimeDaysInYear(iYear);
+	}
+	else if (iThursday >= TimeDaysInYear(iYear))
+	{
+		iThursday -= TimeDaysInYear(iYear);
+		iYear++;
+	}
+	*piYear = iYear;
+	return iThursday / 7 + 1;
+}
+
+
+//The zone as +hhmm or -hhmm.
+static void TimeZoneText(STimeText* psText)
+{
+	int		iMinutes;
+
+	iMinutes = (int)(TimeZoneSeconds() / 60);
+	TimeCharacter(psText, (iMinutes < 0) ? '-' : '+');
+	iMinutes = (iMinutes < 0) ? -iMinutes : iMinutes;
+	TimeNumber(psText, iMinutes / 60, 2, '0');
+	TimeNumber(psText, iMinutes % 60, 2, '0');
+}
+
+
+//The text of szFormat: strftime's, or what a conversion stands for.
+static void TimeFormat(STimeText* psText, const char* szFormat)
+{
+	const struct tm*	psTime;
+	int					iYear;
+	int					iISOYear;
+	int					iISOWeek;
+
+	psTime = psText->psTime;
+	iYear = psTime->tm_year + 1900;
+	for (; *szFormat; szFormat++)
+	{
+		if (*szFormat != '%')
+		{
+			TimeCharacter(psText, *szFormat);
+			continue;
+		}
+		szFormat++;
+		if ((*szFormat == 'E') || (*szFormat == 'O'))
+		{
+			szFormat++;		//Another way to write it, which the "C" locale hasn't.
+		}
+		switch (*szFormat)
+		{
+		case 'a':	TimeName(psText, gaszTimeDays, 7, psTime->tm_wday, true);				break;
+		case 'A':	TimeName(psText, gaszTimeDays, 7, psTime->tm_wday, false);				break;
+		case 'b':
+		case 'h':	TimeName(psText, gaszTimeMonths, 12, psTime->tm_mon, true);				break;
+		case 'B':	TimeName(psText, gaszTimeMonths, 12, psTime->tm_mon, false);			break;
+		case 'c':	TimeFormat(psText, "%a %b %e %H:%M:%S %Y");								break;
+		case 'C':	TimeNumber(psText, FloorDivide(iYear, 100), 2, '0');					break;
+		case 'd':	TimeNumber(psText, psTime->tm_mday, 2, '0');							break;
+		case 'x':
+		case 'D':	TimeFormat(psText, "%m/%d/%y");											break;
+		case 'e':	TimeNumber(psText, psTime->tm_mday, 2, ' ');							break;
+		case 'F':	TimeFormat(psText, "%Y-%m-%d");											break;
+		case 'H':	TimeNumber(psText, psTime->tm_hour, 2, '0');							break;
+		case 'I':	TimeNumber(psText, (psTime->tm_hour + 11) % 12 + 1, 2, '0');			break;
+		case 'j':	TimeNumber(psText, psTime->tm_yday + 1, 3, '0');						break;
+		case 'm':	TimeNumber(psText, psTime->tm_mon + 1, 2, '0');							break;
+		case 'M':	TimeNumber(psText, psTime->tm_min, 2, '0');								break;
+		case 'n':	TimeCharacter(psText, '\n');											break;
+		case 'p':	TimeFormat(psText, (psTime->tm_hour < 12) ? "AM" : "PM");				break;
+		case 'r':	TimeFormat(psText, "%I:%M:%S %p");										break;
+		case 'R':	TimeFormat(psText, "%H:%M");											break;
+		case 'S':	TimeNumber(psText, psTime->tm_sec, 2, '0');								break;
+		case 't':	TimeCharacter(psText, '\t');											break;
+		case 'X':
+		case 'T':	TimeFormat(psText, "%H:%M:%S");											break;
+		case 'u':	TimeNumber(psText, (psTime->tm_wday + 6) % 7 + 1, 1, '0');				break;
+		case 'U':	TimeNumber(psText, (psTime->tm_yday + 7 - psTime->tm_wday) / 7, 2, '0');	break;
+		case 'w':	TimeNumber(psText, psTime->tm_wday, 1, '0');							break;
+		case 'W':	TimeNumber(psText, (psTime->tm_yday + 7 - (psTime->tm_wday + 6) % 7) / 7, 2, '0');	break;
+		case 'y':	TimeNumber(psText, TimeYearOfCentury(iYear), 2, '0');					break;
+		case 'Y':	TimeNumber(psText, iYear, 1, '0');										break;
+		case 'z':	TimeZoneText(psText);													break;
+		case 'Z':	break;		//The zone has no name.
+		case '%':	TimeCharacter(psText, '%');												break;
+
+		case 'g':
+		case 'G':
+		case 'V':
+			iISOWeek = TimeISOWeek(psTime, &iISOYear);
+			if (*szFormat == 'V')
+			{
+				TimeNumber(psText, iISOWeek, 2, '0');
+			}
+			else if (*szFormat == 'G')
+			{
+				TimeNumber(psText, iISOYear, 1, '0');
+			}
+			else
+			{
+				TimeNumber(psText, TimeYearOfCentury(iISOYear), 2, '0');
+			}
+			break;
+
+		case '\0':
+			return;		//A % at the end.
+
+		default:
+			TimeCharacter(psText, '%');
+			TimeCharacter(psText, *szFormat);
+			break;
+		}
+	}
+}
+
+
+//In the "C" locale.  0 if the text and its 0 are more than uiMax characters: szDest then holds what fitted, with no 0.
+size_t strftime(char* szDest, size_t uiMax, const char* szFormat, const struct tm* psTime) noexcept
+{
+	STimeText	sText;
+
+	sText.szDest = szDest;
+	sText.uiMax = uiMax;
+	sText.uiLength = 0;
+	sText.psTime = psTime;
+	TimeFormat(&sText, szFormat);
+	if (sText.uiLength >= uiMax)
+	{
+		return 0;
+	}
+	szDest[sText.uiLength] = '\0';
+	return sText.uiLength;
+}
+
+
 #if defined(__W65C816__) && !defined(__HCP65_COPROCESSOR__)
 //The BCD uiValue into *piValue: false if it isn't BCD or isn't iMin to iMax.
 static bool TimeFromBCD(unsigned char uiValue, int iMin, int iMax, int* piValue)

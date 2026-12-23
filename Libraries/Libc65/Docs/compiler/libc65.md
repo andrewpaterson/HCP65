@@ -193,7 +193,8 @@ There, a failed [`assert`] aborts (unless `NDEBUG` is defined), which fails the 
 ## Input and output
 
 <!-- tests TestLibc65StdioConsoleInput TestLibc65StdioSetvbuf TestLibc65TimeGmtime
-TestLibc65TimeMktimeNormalise TestLibc65TimeOutOfRange TestLibc65StdioSscanf TestLibc65TimeClockRegisters -->
+TestLibc65TimeMktimeNormalise TestLibc65TimeOutOfRange TestLibc65StdioSscanf TestLibc65TimeClockRegisters
+TestLibc65TimeStrftime TestLibc65TimeStrftimeEdges -->
 
 [`stdout`] and [`stderr`] go to the console device.  Under the HCP65 kernal (the W65C816; Libc65 knows
 it by the kernal's heap block) they go to the kernal's console instead, its standard output, a line at
@@ -280,6 +281,11 @@ kernel.  BaseLib's [`GetDebugTickCount`] and [`GetDebugMicroseconds`] are made f
   wouldn't fit the W65C816's 16 bit `int`, and [`mktime`] gives -1 for one (`#!case TestLibc65TimeOutOfRange`).
 - [`mktime`] brings fields outside their ranges into them and sets `tm_wday` and `tm_yday`
   (`#!case TestLibc65TimeMktimeNormalise`).
+
+[`strftime`] has every conversion of C's, in the "C" locale: `%c` is `Thu Jan  1 00:00:00 1970`, `%x` `01/01/70`, and
+`%E` and `%O` change nothing (`#!case TestLibc65TimeStrftime`).  `%z` is the kernel's zone, `+0200`, and `%Z` is
+nothing, as the zone has no name.  A text that doesn't fit gives 0 (`#!case TestLibc65TimeStrftimeEdges`).
+[`difftime`] is the seconds between two times, a `double`.
 
 ## Floating point
 

@@ -1,3 +1,5 @@
+#include <string.h>
+#include <time.h>
 #include "BaseLib/Chars.h"
 #include "TestLib/Assert.h"
 #include "TestLibc65Context.h"
@@ -445,6 +447,168 @@ void TestLibc65TimeClockRegisters(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// strftime gives what the host's does for every conversion but the zone's,
+// round the ends of years, where the ISO week's year isn't the date's, and
+// for noon and midnight.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestLibc65TimeStrftime(void)
+{
+	static const char*	aszUnits[] = { "time.cpp", NULL };
+	static const char*	aszFormats[] =
+	{
+		"%a|%A|%b|%B|%h|%c|%C|%d|%D|%e|%F",
+		"%g|%G|%V|%u|%U|%w|%W|%j|%y|%Y",
+		"%H|%I|%m|%M|%n|%p|%r|%R|%S|%t|%T|%x|%X|%%",
+		"%Ey %Od, plain",
+	};
+	static const int64	aiTimes[] =
+	{
+		0,				//1970-01-01, a Thursday: week 1
+		43200,			//Noon
+		46799,
+		951782400,		//2000-02-29
+		946684799,		//1999-12-31, a Friday: week 52
+		946684800,		//2000-01-01, a Saturday: week 52 of 1999
+		978307199,		//2000-12-31, a Sunday: week 52, day 366
+		978307200,		//2001-01-01, a Monday: week 1
+		1230768000,		//2009-01-01, a Thursday: week 1
+		1262304000,		//2010-01-01, a Friday: week 53 of 2009
+		1230681600,		//2008-12-31, a Wednesday: week 1 of 2009
+		1356998399,		//2012-12-31, a Monday: week 1 of 2013
+		1483228800,		//2017-01-01, a Sunday: week 52 of 2016
+		1766500000,
+		253402300799LL,	//9999-12-31 23:59:59
+	};
+	STestLibc65Run		sRun;
+	STestLibc65Time		sExpected;
+	CChars				szSource;
+	struct tm			sTime;
+	char				szExpected[256];
+	const char*			szActual;
+	size				uiTimes;
+	size				uiFormats;
+	size				uiLength;
+	size				i;
+	size				j;
+
+	uiTimes = sizeof(aiTimes) / sizeof(int64);
+	uiFormats = sizeof(aszFormats) / sizeof(const char*);
+	szSource.Init("#include <time.h>\ntime_t gaTimes[] = {");
+	for (i = 0; i < uiTimes; i++)
+	{
+		szSource.Append(' ')->Append(aiTimes[i])->Append("LL,");
+	}
+	szSource.Append(" };\nconst char* gaszFormats[] = {");
+	for (j = 0; j < uiFormats; j++)
+	{
+		szSource.Append(" \"")->Append(aszFormats[j])->Append("\",");
+	}
+	szSource.Append(" };\nint main()\n{\n	long* p = (long*)0x100000;\n	char* sz = (char*)0x108000;\n");
+	szSource.Append("	for (int i = 0; i < ")->Append((int)uiTimes)->Append("; i++)\n");
+	szSource.Append("		for (int j = 0; j < ")->Append((int)uiFormats)->Append("; j++)\n");
+	szSource.Append(
+		"		{\n"
+		"			*p++ = (long)strftime(sz, 256, gaszFormats[j], gmtime(&gaTimes[i]));\n"
+		"			sz += 256;\n"
+		"		}\n"
+		"	return 0;\n"
+		"}\n");
+
+	AssertTrue(TestLibc65Begin(&sRun, aszUnits, "", szSource.Text()));
+	AssertTrue(TestLibc65Run(&sRun, 40000000));
+
+	for (i = 0; i < uiTimes; i++)
+	{
+		TestLibc65ExpectedTime(&sExpected, aiTimes[i]);
+		memset(&sTime, 0, sizeof(struct tm));
+		sTime.tm_sec = sExpected.iSec;
+		sTime.tm_min = sExpected.iMin;
+		sTime.tm_hour = sExpected.iHour;
+		sTime.tm_mday = sExpected.iMDay;
+		sTime.tm_mon = sExpected.iMon;
+		sTime.tm_year = sExpected.iYear;
+		sTime.tm_wday = sExpected.iWDay;
+		sTime.tm_yday = sExpected.iYDay;
+		for (j = 0; j < uiFormats; j++)
+		{
+			uiLength = strftime(szExpected, 256, aszFormats[j], &sTime);
+			AssertTrue(uiLength > 0);
+			szActual = TestLibc65Bytes(&sRun, (uint32)((i * uiFormats + j) * 256));
+			AssertInt((int32)uiLength, TestLibc65Result(&sRun, i * uiFormats + j));
+			AssertString(szExpected, szActual);
+		}
+	}
+
+	TestLibc65End(&sRun);
+	szSource.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// strftime's edges: a text that just fits with its 0, and one that doesn't,
+// which gives 0 and writes no further; no room at all; an empty text; names
+// for a day and month there aren't; a year before 0; a conversion there
+// isn't; a % at the end; the zone, which is UTC here.  difftime is the
+// seconds between two times, past 32 bits and below 0.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestLibc65TimeStrftimeEdges(void)
+{
+	static const char*	aszUnits[] = { "time.cpp", "softfloat65C64.asm", "softfloat.cpp", "string.cpp", "string65C64.asm", NULL };
+	STestLibc65Run		sRun;
+
+	AssertTrue(TestLibc65Begin(&sRun, aszUnits, "",
+		"#include <time.h>\n"
+		"int main()\n"
+		"{\n"
+		"	long* p = (long*)0x100000;\n"
+		"	char* sz = (char*)0x108000;\n"
+		"	struct tm s;\n"
+		"	time_t t;\n"
+		"	t = 0;\n"
+		"	s = *gmtime(&t);\n"
+		"	for (int i = 0; i < 256; i++) sz[i] = '#';\n"
+		"	*p++ = (long)strftime(sz, 11, \"%Y-%m-%d\", &s);\n"
+		"	*p++ = (long)strftime(sz + 32, 10, \"%Y-%m-%d\", &s);\n"
+		"	*p++ = (long)strftime(sz + 64, 0, \"%Y\", &s);\n"
+		"	*p++ = (long)strftime(sz + 80, 16, \"\", &s);\n"
+		"	*p++ = (long)strftime(sz + 96, 32, \"%q %z%Z %\", &s);\n"
+		"	s.tm_wday = 7;\n"
+		"	s.tm_mon = -1;\n"
+		"	s.tm_year = -1905;\n"
+		"	*p++ = (long)strftime(sz + 128, 32, \"%a %B %Y %C %y\", &s);\n"
+		"	*p++ = (long)difftime(5, 2);\n"
+		"	*p++ = (long)difftime(2, 5);\n"
+		"	*p++ = (long)(difftime(5000000000LL, 1) / 1000.0);\n"
+		"	return 0;\n"
+		"}\n"));
+	AssertTrue(TestLibc65Run(&sRun, 20000000));
+
+	AssertInt(10, TestLibc65Result(&sRun, 0));
+	AssertString("1970-01-01", TestLibc65Bytes(&sRun, 0));
+	AssertInt('#', *TestLibc65Bytes(&sRun, 11));
+	AssertInt(0, TestLibc65Result(&sRun, 1));
+	AssertInt('#', *TestLibc65Bytes(&sRun, 42));
+	AssertInt(0, TestLibc65Result(&sRun, 2));
+	AssertInt('#', *TestLibc65Bytes(&sRun, 64));
+	AssertInt(0, TestLibc65Result(&sRun, 3));
+	AssertString("", TestLibc65Bytes(&sRun, 80));
+	AssertInt(9, TestLibc65Result(&sRun, 4));
+	AssertString("%q +0000 ", TestLibc65Bytes(&sRun, 96));
+	AssertInt(12, TestLibc65Result(&sRun, 5));
+	AssertString("? ? -5 -1 95", TestLibc65Bytes(&sRun, 128));
+	AssertInt(3, TestLibc65Result(&sRun, 6));
+	AssertInt(-3, TestLibc65Result(&sRun, 7));
+	AssertInt(4999999, TestLibc65Result(&sRun, 8));
+
+	TestLibc65End(&sRun);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestLibc65Time(void)
@@ -455,6 +619,8 @@ void TestLibc65Time(void)
 	TestLibc65TimeMktimeNormalise();
 	TestLibc65TimeOutOfRange();
 	TestLibc65TimeClockRegisters();
+	TestLibc65TimeStrftime();
+	TestLibc65TimeStrftimeEdges();
 
 	TestStatistics();
 }
