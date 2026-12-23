@@ -3622,6 +3622,179 @@ static const SConformanceCase gasConformanceClause4[] =
 		"struct E { explicit operator int() const { return 7; } };\n"
 		"int main() { E e; int i = {e}; return i; }\n"
 	},
+	//4.2 [conv.array] p1, 5.2.2 [expr.call] p10: a function that returns int (&)[3], subscripted, dereferenced and given to an int*
+	{
+		"ConvArrayReturned", 18,
+		"int g[3] = { 1, 2, 3 };\n"
+		"int (&F())[3] { return g; }\n"
+		"int main() { F()[1] = 7; int* p = F(); 2[F()] += 4; return F()[1] + *F() + p[2] + sizeof(F()) / sizeof(int); }\n"
+	},
+	//4.2 [conv.array] p1, 5.2.2 [expr.call] p10: a member function's and an operator function's array, const and not, passed on as a const int*
+	{
+		"ConvArrayReturnedMembers", 68,
+		"struct S { int v[3]; int (&operator+(int i))[3] { return v; } int (&Get())[3] { return v; } const int (&Get() const)[3] { return v; } };\n"
+		"int G(const int* p) { return p[0]; }\n"
+		"int main() { S a = { { 3, 4, 5 } }; const S c = { { 7, 8, 9 } }; int (&r)[3] = a + 1; r[2]++; int* p = a + 1; (a + 1)[0] = 2; return p[1] * 10 + a.v[2] + G(a + 1) + G(c.Get()) + a.Get()[1] + *(c.Get() + 2); }\n"
+	},
+	//4.2 [conv.array] p1, 5.2.2 [expr.call] p10: of two dimensions, a row, and bound to a T (&)[N]
+	{
+		"ConvArrayReturnedRows", 102,
+		"int m[2][3] = { { 1, 2, 3 }, { 4, 5, 6 } };\n"
+		"int (&F())[2][3] { return m; }\n"
+		"int (&R(int i))[3] { return m[i]; }\n"
+		"template<class T, unsigned N> unsigned Count(T (&a)[N]) { return N; }\n"
+		"int main() { int (*p)[3] = F(); F()[1][2] = 9; return p[1][2] * 10 + R(1)[0] + Count(F()) + Count(R(0)) + Count(F()[0]); }\n"
+	},
+	//4.2 [conv.array] p1, 5.2.9 [expr.static.cast] p2: a cast to a reference to an array
+	{
+		"ConvArrayCast", 6,
+		"int g[3] = { 1, 2, 3 };\n"
+		"int main() { int* p = static_cast<int (&)[3]>(g); int (&r)[3] = (int (&)[3])g; return static_cast<int (&)[3]>(g)[1] + p[2] + r[0]; }\n"
+	},
+	//4.2 [conv.array] p1, 5.2.2 [expr.call] p10: an A&& of an array
+	{
+		"ConvArrayReturnedXvalue", 8,
+		"typedef int A[3];\n"
+		"A g = { 1, 2, 3 };\n"
+		"A&& F() { return static_cast<A&&>(g); }\n"
+		"int main() { const int* p = F(); return p[1] + F()[2] + sizeof(F()) / sizeof(int); }\n"
+	},
+	//4.2 [conv.array] p1, 5.2.2 [expr.call] p10: const char (&)[4], in a range for, a condition and a comparison
+	{
+		"ConvArrayReturnedText", 9,
+		"const char (&F())[4] { return \"abc\"; }\n"
+		"int Len(const char* p) { int n = 0; while (*p++) n++; return n; }\n"
+		"int main() { const char* p = F(); int n = 0; for (char c : F()) n += c ? 1 : 0; return Len(F()) + (p[1] == F()[1]) + (F() ? 1 : 0) + n + (F() == p); }\n"
+	},
+	//4.2 [conv.array] p1, 5.2.2 [expr.call] p10: of objects: [1].Get() and ->
+	{
+		"ConvArrayReturnedObjects", 65,
+		"struct T { int v; T(int i) : v(i) { } int Get() { return v; } };\n"
+		"T g[2] = { 5, 6 };\n"
+		"T (&F())[2] { return g; }\n"
+		"int main() { return F()[1].Get() * 10 + F()->v; }\n"
+	},
+	//4.2 [conv.array] p1, 5.2.2 [expr.call] p10: of const objects with a destructor
+	{
+		"ConvArrayReturnedConstObjects", 73,
+		"struct T { int v; T(int i = 1) : v(i) { } ~T() { } };\n"
+		"T g[2];\n"
+		"const T (&F())[2] { return g; }\n"
+		"int Sum(const T* p, int n) { int s = 0; while (n--) s += p[n].v; return s; }\n"
+		"int main() { const T& r = F()[0]; const T* p = F(); const T* e = F() + 2; g[1].v = 6; return Sum(F(), 2) * 10 + r.v + (int)(e - p); }\n"
+	},
+	//4.2 [conv.array] p1, 5.2.2 [expr.call] p10: auto is a pointer, auto& and decltype(auto) a reference, and pointers are taken from each other
+	{
+		"ConvArrayReturnedDeduced", 13,
+		"int g[3] = { 1, 2, 3 };\n"
+		"int (&F())[3] { return g; }\n"
+		"int main() { auto p = F(); auto& r = F(); decltype(auto) d = F(); p++; r[0] = 5; return *p + sizeof(p) / sizeof(int*) + sizeof(r) / sizeof(int) + d[0] + (F() + 2 - F()); }\n"
+	},
+	//4.2 [conv.array] p1, 5.2.2 [expr.call] p10: as a bool, by ?:, as a void* and passed to ...
+	{
+		"ConvArrayReturnedConditions", 10,
+		"int g[3] = { 1, 2, 3 };\n"
+		"int (&F())[3] { return g; }\n"
+		"int H(...) { return 4; }\n"
+		"int V(int n, ...) { return n; }\n"
+		"int main() { bool b = F(); int n = !F(); if (F()) n += 2; const int* p = true ? F() : (int*)0; void* v = F(); return n + b + p[1] + V(3, F()) + (v == g) + (F() + 1 == g + 1) + (F() != p); }\n"
+	},
+	//4.2 [conv.array] p1, 5.2.2 [expr.call] p10: by operator[], *, () and ->*
+	{
+		"ConvArrayReturnedOperators", 21,
+		"struct S { int v[2]; int (&operator[](int))[2] { return v; } int (&operator*())[2] { return v; } int (&operator()(int))[2] { return v; } int (&operator->*(int))[2] { return v; } };\n"
+		"int main() { S s = { { 3, 4 } }; int* p = s[0]; int* q = *s; return s[9][1] + (*s)[0] + s(1)[1] + (s->*1)[0] + *p + q[1]; }\n"
+	},
+	//4.2 [conv.array] p1, 12.3.2 [class.conv.fct] p1: a conversion function to a reference to an array
+	{
+		"ConvArrayReturnedConversion", 9,
+		"int g[3] = { 1, 2, 3 };\n"
+		"struct S { typedef int (&R)[3]; operator R() const { return g; } };\n"
+		"int N(int (&a)[3]) { return a[2]; }\n"
+		"int main() { S s; int* p = s; int (&r)[3] = s; return s[1] + p[2] + r[0] + N(s); }\n"
+	},
+	//4.2 [conv.array] p1, 5.2.2 [expr.call] p10: by function templates
+	{
+		"ConvArrayReturnedTemplates", 28,
+		"template<class T, unsigned N> T (&Same(T (&a)[N]))[N] { return a; }\n"
+		"template<class T> auto Get(T& t) -> T& { return t; }\n"
+		"int main() { int a[4] = { 1, 2, 3, 4 }; int n = 0; for (int& i : Same(a)) { i++; n += i; } int* p = Get(a); return n + Same(a)[3] + Get(a)[0] + p[1] + *(Same(a) + 2); }\n"
+	},
+	//4.2 [conv.array] p1, 5.2.2 [expr.call] p10: by ?:, a comma and a lambda, and its address
+	{
+		"ConvArrayReturnedChoices", 19,
+		"int g[3] = { 1, 2, 3 };\n"
+		"int (&F())[3] { return g; }\n"
+		"int (&H())[3] { g[0] = 8; return g; }\n"
+		"int main() { int i = 1; int* p = i ? F() : H(); int (&r)[3] = i ? F() : H(); auto l = []() -> int (&)[3] { return g; }; return p[0] + r[1] + l()[2] + (F(), H())[0] + *&F()[1] + (*&F())[2]; }\n"
+	},
+	//4.2 [conv.array] p1, 5.2.2 [expr.call] p10: of long and of pointers, whose elements are changed
+	{
+		"ConvArrayReturnedElements", 21,
+		"long g[2] = { 70000, 5 };\n"
+		"long (&F())[2] { return g; }\n"
+		"const char* n[2] = { \"ab\", \"cd\" };\n"
+		"const char* (&S())[2] { return n; }\n"
+		"int main() { long l = F()[0] - 69990; F()[1]++; --F()[1]; F()[1] <<= 1; return (int)l + (int)F()[1] + S()[1][0] - S()[0][1]; }\n"
+	},
+	//4.2 [conv.array] p1, 5.2.2 [expr.call] p10: an int*&& and an int* const& bind to the pointer made
+	{
+		"ConvArrayReturnedBinds", 5,
+		"int g[3] = { 1, 2, 3 };\n"
+		"int (&F())[3] { return g; }\n"
+		"int main() { int*&& r = F(); int* const& c = F(); return r[1] + c[2]; }\n"
+	},
+	//4.2 [conv.array] p1, 5.2.2 [expr.call] p10: chooses f(int*) over f(const int*), deduces T as a pointer and const T& as the array
+	{
+		"ConvArrayReturnedOverloads", 38,
+		"int g[3] = { 1, 2, 3 };\n"
+		"int (&F())[3] { return g; }\n"
+		"int f(int*) { return 1; }\n"
+		"int f(const int*) { return 2; }\n"
+		"template<class T> int t(T) { return sizeof(T) == sizeof(int*) ? 3 : 4; }\n"
+		"template<class T> int u(const T&) { return sizeof(T) / sizeof(int); }\n"
+		"int main() { long a = reinterpret_cast<long>(F()) == reinterpret_cast<long>(g); return f(F()) + t(F()) * 10 + u(F()) * 2 + a; }\n"
+	},
+	//4.2 [conv.array] p1, 5.2.2 [expr.call] p10: a constexpr function's array in constants
+	{
+		"ConvArrayReturnedConstant", 22,
+		"constexpr int g[3] = { 1, 2, 3 };\n"
+		"constexpr const int (&F())[3] { return g; }\n"
+		"int a[F()[1]];\n"
+		"static_assert(F()[2] == 3 && *F() == 1, \"\");\n"
+		"constexpr const int* p = F();\n"
+		"int main() { return sizeof(a) / sizeof(int) * 10 + p[1]; }\n"
+	},
+	//4.3 [conv.func] p1, 5.2.2 [expr.call] p10: a function that returns a reference to a function, called and pointed to
+	{
+		"ConvFunctionReturned", 28,
+		"typedef int F(int);\n"
+		"int G(int i) { return i + 1; }\n"
+		"F& R() { return G; }\n"
+		"struct S { F& operator+(int) { return G; } F& Get() { return G; } };\n"
+		"int main() { int (*p)(int) = R(); S s; F* q = s + 1; return R()(1) + p(2) + (s + 1)(3) + s.Get()(4) + (*R())(5) + q(6) + (R() == G); }\n"
+	},
+	//5.17 [expr.ass] p1: an array a function returns by reference isn't assigned
+	{
+		"ConvArrayReturnedAssignedRefused", CONFORMANCE_REFUSED,
+		"int g[3];\n"
+		"int (&F())[3] { return g; }\n"
+		"int main() { F() = g; return 0; }\n"
+	},
+	//5.3.2 [expr.pre.incr] p1: nor incremented: the pointer made is a prvalue
+	{
+		"ConvArrayReturnedIncrementRefused", CONFORMANCE_REFUSED,
+		"int g[3] = { 1, 2, 3 };\n"
+		"int (&F())[3] { return g; }\n"
+		"int main() { ++F(); return 0; }\n"
+	},
+	//8.5.3 [dcl.init.ref] p5: an int*& doesn't bind to the pointer made of it
+	{
+		"ConvArrayReturnedPointerBoundRefused", CONFORMANCE_REFUSED,
+		"int g[3] = { 1, 2, 3 };\n"
+		"int (&F())[3] { return g; }\n"
+		"int main() { int*& r = F(); return 0; }\n"
+	},
 	//4.5 [conv.prom] p3, p5: an enumeration and a bit-field promote to the first of int and unsigned int that holds all their values, and a bit-field neither holds isn't promoted
 	{
 		"ConvPromotionWidths", 63,
