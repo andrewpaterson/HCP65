@@ -30332,6 +30332,66 @@ static const SConformanceCase gasConformanceClause14[] =
 		"	return F(p) == 2 && G(p) == 2 && G(q) == 2 && G(&g) == 2 && H(q) == 2 && M(m) == 5 && c.F(g) == 2 && V<int (*)()>::v == 2 && V<char (*)(void)>::v == 2 ? 1 : 0;\n"
 		"}\n"
 	},
+	//14.5.6.1 [temp.over.link] p5, p6, 8.3.5 [dcl.fct] p5: const inside a parameter's type is part of it, wherever it is written
+	{
+		"TempFunctionTemplatesToldApartByConst", 1,
+		"template<class T> struct P { T t; };\n"
+		"template<class M> int F(int (M::*)() const) { return 4; }\n"
+		"template<class M> int F(int (M::*)()) { return 5; }\n"
+		"struct B { int T() const { return 1; } int U() { return 1; } };\n"
+		"template<class T> int G(P<const T>&) { return 1; }\n"
+		"template<class T> int G(const P<T>&) { return 2; }\n"
+		"template<class T> int H(void (*)(const T&)) { return 1; }\n"
+		"template<class T> int H(void (*)(T&)) { return 2; }\n"
+		"template<class T> int K(T* const&) { return 1; }\n"
+		"template<class T> int K(T*&) { return 2; }\n"
+		"void a(const int&) { }\n"
+		"void b(int&) { }\n"
+		"int main()\n"
+		"{\n"
+		"	P<const int> c = { 1 }; const P<int> d = { 1 }; int i = 0; int* p = &i; int* const q = &i;\n"
+		"	return F(&B::T) == 4 && F(&B::U) == 5 && G(c) == 1 && G(d) == 2 && H(a) == 1 && H(b) == 2 && K(p) == 2 && K(q) == 1 ? 1 : 0;\n"
+		"}\n"
+	},
+	//14.5.1.1 [temp.mem.func] p1, 14.5.6.1 [temp.over.link] p5: a class template's members defined outside it
+	{
+		"TempMemberFunctionsToldApartByConst", 1212,
+		"template<class T> struct P { T t; };\n"
+		"template<class T> struct C { int G(const P<T>&); int G(P<const T>&); int H(void (*)(const T&)); int H(void (*)(T&)); };\n"
+		"template<class T> int C<T>::G(P<const T>&) { return 1; }\n"
+		"template<class T> int C<T>::G(const P<T>&) { return 2; }\n"
+		"template<class T> int C<T>::H(void (*)(T&)) { return 2; }\n"
+		"template<class T> int C<T>::H(void (*)(const T&)) { return 1; }\n"
+		"void a(const int&) { }\n"
+		"void b(int&) { }\n"
+		"int main() { C<int> c; P<const int> p = { 1 }; const P<int> q = { 1 }; return c.G(p) * 1000 + c.G(q) * 100 + c.H(a) * 10 + c.H(b); }\n"
+	},
+	//14.5.6.1 [temp.over.link] p5, 8.3.5 [dcl.fct] p4, p5: declared and defined with the same parameter types written another way
+	{
+		"TempFunctionTemplateRedeclaredParameterForms", 28,
+		"template<class T> struct P { T t; };\n"
+		"template<class T> int A(T a[], int f(T));\n"
+		"template<class T> int B(T a[][3]);\n"
+		"template<class T> int C(T* const a[]);\n"
+		"template<class T> int D(void (*f)(const T&), int (*g)(void));\n"
+		"template<class T> int E(const P<T*> p, int (*)(int x));\n"
+		"template<class R> int F(R (*)(int*));\n"
+		"void a(const int&) { }\n"
+		"int b() { return 1; }\n"
+		"int c(int) { return 1; }\n"
+		"char d(int*) { return 1; }\n"
+		"int main()\n"
+		"{\n"
+		"	int x[2][3]; int* const y[1] = { 0 }; P<int*> p = { 0 };\n"
+		"	return A(x[0], c) + B(x) + C(y) + D(a, b) + E(p, c) + F(d);\n"
+		"}\n"
+		"template<class T> int A(T* a, int (*f)(T)) { return 1; }\n"
+		"template<class T> int B(T (*a)[3]) { return 2; }\n"
+		"template<class T> int C(T* const* a) { return 3; }\n"
+		"template<class T> int D(void (*)(T const&), int (*)()) { return 4; }\n"
+		"template<class T> int E(P<T*> p, int (*)(int)) { return 5; }\n"
+		"template<class R> int F(R (*const f)(int*)) { return 13; }\n"
+	},
 	//14.5.2 [temp.mem] p2: a local class has no member templates
 	{
 		"TempLocalClassMemberTemplateRefused", CONFORMANCE_REFUSED,

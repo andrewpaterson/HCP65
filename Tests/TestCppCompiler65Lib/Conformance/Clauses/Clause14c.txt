@@ -2384,3 +2384,57 @@ int main()
 	short (*p)(int) = g; short (*const q)(int) = g; int S::* m = &S::i; C<int> c;
 	return F(p) == 2 && G(p) == 2 && G(q) == 2 && G(&g) == 2 && H(q) == 2 && M(m) == 5 && c.F(g) == 2 && V<int (*)()>::v == 2 && V<char (*)(void)>::v == 2 ? 1 : 0;
 }
+
+### TempFunctionTemplatesToldApartByConst | 1 | 14.5.6.1 [temp.over.link] p5, p6, 8.3.5 [dcl.fct] p5: const inside a parameter's type is part of it, wherever it is written
+template<class T> struct P { T t; };
+template<class M> int F(int (M::*)() const) { return 4; }
+template<class M> int F(int (M::*)()) { return 5; }
+struct B { int T() const { return 1; } int U() { return 1; } };
+template<class T> int G(P<const T>&) { return 1; }
+template<class T> int G(const P<T>&) { return 2; }
+template<class T> int H(void (*)(const T&)) { return 1; }
+template<class T> int H(void (*)(T&)) { return 2; }
+template<class T> int K(T* const&) { return 1; }
+template<class T> int K(T*&) { return 2; }
+void a(const int&) { }
+void b(int&) { }
+int main()
+{
+	P<const int> c = { 1 }; const P<int> d = { 1 }; int i = 0; int* p = &i; int* const q = &i;
+	return F(&B::T) == 4 && F(&B::U) == 5 && G(c) == 1 && G(d) == 2 && H(a) == 1 && H(b) == 2 && K(p) == 2 && K(q) == 1 ? 1 : 0;
+}
+
+### TempMemberFunctionsToldApartByConst | 1212 | 14.5.1.1 [temp.mem.func] p1, 14.5.6.1 [temp.over.link] p5: a class template's members defined outside it
+template<class T> struct P { T t; };
+template<class T> struct C { int G(const P<T>&); int G(P<const T>&); int H(void (*)(const T&)); int H(void (*)(T&)); };
+template<class T> int C<T>::G(P<const T>&) { return 1; }
+template<class T> int C<T>::G(const P<T>&) { return 2; }
+template<class T> int C<T>::H(void (*)(T&)) { return 2; }
+template<class T> int C<T>::H(void (*)(const T&)) { return 1; }
+void a(const int&) { }
+void b(int&) { }
+int main() { C<int> c; P<const int> p = { 1 }; const P<int> q = { 1 }; return c.G(p) * 1000 + c.G(q) * 100 + c.H(a) * 10 + c.H(b); }
+
+### TempFunctionTemplateRedeclaredParameterForms | 28 | 14.5.6.1 [temp.over.link] p5, 8.3.5 [dcl.fct] p4, p5: declared and defined with the same parameter types written another way
+template<class T> struct P { T t; };
+template<class T> int A(T a[], int f(T));
+template<class T> int B(T a[][3]);
+template<class T> int C(T* const a[]);
+template<class T> int D(void (*f)(const T&), int (*g)(void));
+template<class T> int E(const P<T*> p, int (*)(int x));
+template<class R> int F(R (*)(int*));
+void a(const int&) { }
+int b() { return 1; }
+int c(int) { return 1; }
+char d(int*) { return 1; }
+int main()
+{
+	int x[2][3]; int* const y[1] = { 0 }; P<int*> p = { 0 };
+	return A(x[0], c) + B(x) + C(y) + D(a, b) + E(p, c) + F(d);
+}
+template<class T> int A(T* a, int (*f)(T)) { return 1; }
+template<class T> int B(T (*a)[3]) { return 2; }
+template<class T> int C(T* const* a) { return 3; }
+template<class T> int D(void (*)(T const&), int (*)()) { return 4; }
+template<class T> int E(P<T*> p, int (*)(int)) { return 5; }
+template<class R> int F(R (*const f)(int*)) { return 13; }
