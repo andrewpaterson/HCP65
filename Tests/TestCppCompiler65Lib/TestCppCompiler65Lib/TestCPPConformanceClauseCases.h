@@ -27502,6 +27502,326 @@ static const SConformanceCase gasConformanceClause14[] =
 		"template<class T> struct S<T, typename V<typename T::type>::type> { static const int v = 2; };\n"
 		"int main() { return S<A>::v * 10 + S<B>::v; }\n"
 	},
+	//14.8.2 [temp.deduct] p8: a private type named in a parameter is a substitution failure
+	{
+		"TempAccessParameter", 2,
+		"class A { struct P { }; };\n"
+		"template<class T> int f(typename T::P* p) { return 1; }\n"
+		"template<class T> int f(...) { return 2; }\n"
+		"int main() { return f<A>(0); }\n"
+	},
+	//14.8.2 [temp.deduct] p8: a private static member in sizeof
+	{
+		"TempAccessSizeof", 2,
+		"class A { static int s; };\n"
+		"template<class T> int f(char (*)[sizeof(T::s)]) { return 1; }\n"
+		"template<class T> int f(...) { return 2; }\n"
+		"int main() { return f<A>(0); }\n"
+	},
+	//14.8.2 [temp.deduct] p8: a private constant in an array's bound and a template's argument
+	{
+		"TempAccessArrayBound", 222,
+		"class A { static const int n = 3; };\n"
+		"struct B { static const int n = 3; };\n"
+		"template<class T> int f(char (*)[T::n]) { return 1; }\n"
+		"template<class T> int f(...) { return 2; }\n"
+		"template<int N> struct I { };\n"
+		"template<class T> int g(I<T::n>*) { return 1; }\n"
+		"template<class T> int g(...) { return 2; }\n"
+		"int main() { return f<A>(0) * 100 + g<A>(0) * 10 + f<B>(0) + g<B>(0); }\n"
+	},
+	//14.8.2 [temp.deduct] p8: a private member function in decltype
+	{
+		"TempAccessDecltypeCall", 53,
+		"class A { int F() { return 1; } public: int G() { return 2; } };\n"
+		"template<class T> auto f(T t) -> decltype(t.F()) { return 1; }\n"
+		"template<class T> long f(...) { return 2; }\n"
+		"template<class T> auto g(T t) -> decltype(t.G()) { return 3; }\n"
+		"int g(...) { return 4; }\n"
+		"struct B { };\n"
+		"int f(A a, int = 0) { return 5; }\n"
+		"int main() { A a; return f(a) * 10 + g(a); }\n"
+	},
+	//14.8.2 [temp.deduct] p8: decltype(T::F()) and decltype(T::s)
+	{
+		"TempAccessDecltypeStatic", 22,
+		"class A { static int F() { return 1; } static int s; };\n"
+		"template<class T> auto f(int) -> decltype(T::F()) { return 1; }\n"
+		"template<class T> long f(...) { return 2; }\n"
+		"template<class T> auto g(int) -> decltype(T::s) { return 1; }\n"
+		"template<class T> long g(...) { return 2; }\n"
+		"int main() { return f<A>(0) * 10 + g<A>(0); }\n"
+	},
+	//14.8.2 [temp.deduct] p8: the same call twice, and in sizeof
+	{
+		"TempAccessRepeated", 8,
+		"class A { static int F() { return 1; } static int s; };\n"
+		"template<class T> auto f(int) -> decltype(T::F()) { return 1; }\n"
+		"template<class T> long f(...) { return 2; }\n"
+		"int main() { return f<A>(0) + f<A>(0) + (sizeof(f<A>(0)) == sizeof(long)) * 4; }\n"
+	},
+	//14.8.2 [temp.deduct] p8: two overloads, one naming a private type
+	{
+		"TempAccessOverloads", 2,
+		"class A { typedef int V; public: typedef int W; };\n"
+		"template<class T> int f(typename T::V) { return 1; }\n"
+		"template<class T> int f(typename T::W, ...) { return 2; }\n"
+		"int main() { return f<A>(0); }\n"
+	},
+	//14.8.2 [temp.deduct] p8: a private enum
+	{
+		"TempAccessEnum", 2,
+		"class A { enum E { K }; };\n"
+		"template<class T> int f(typename T::E* p) { return 1; }\n"
+		"template<class T> int f(...) { return 2; }\n"
+		"int main() { return f<A>(0); }\n"
+	},
+	//14.8.2 [temp.deduct] p8: a private member class template
+	{
+		"TempAccessClassTemplate", 2,
+		"class A { template<class U> struct P { }; };\n"
+		"template<class T> int f(typename T::template P<int>* p) { return 1; }\n"
+		"template<class T> int f(...) { return 2; }\n"
+		"int main() { return f<A>(0); }\n"
+	},
+	//14.8.2 [temp.deduct] p8: a trait that asks for T::type: private, public, missing and a friend's
+	{
+		"TempAccessDetection", 10,
+		"template<class T> struct Has { template<class U> static char T1(typename U::type*); template<class U> static long T1(...); static const bool value = sizeof(T1<T>(0)) == 1; };\n"
+		"class A { typedef int type; };\n"
+		"struct B { typedef int type; };\n"
+		"struct C { };\n"
+		"class D { typedef int type; friend struct Has<D>; };\n"
+		"int main() { return Has<A>::value + Has<B>::value * 2 + Has<C>::value * 4 + Has<D>::value * 8; }\n"
+	},
+	//14.8.2 [temp.deduct] p8: a private default constructor
+	{
+		"TempAccessConstructor", 2,
+		"template<class T> struct Def { template<class U, class = decltype(U())> static char T1(int); template<class U> static long T1(...); static const bool value = sizeof(T1<T>(0)) == 1; };\n"
+		"class A { A(); };\n"
+		"struct B { };\n"
+		"struct C { C(int); };\n"
+		"int main() { return Def<A>::value + Def<B>::value * 2 + Def<C>::value * 4; }\n"
+	},
+	//14.8.2 [temp.deduct] p8: a private copy constructor
+	{
+		"TempAccessCopyConstructor", 2,
+		"template<class T> struct Cp { template<class U, class = decltype(U(*(const U*)0))> static char T1(int); template<class U> static long T1(...); static const bool value = sizeof(T1<T>(0)) == 1; };\n"
+		"class A { A(const A&); };\n"
+		"struct B { };\n"
+		"struct C { C(const C&) = delete; };\n"
+		"int main() { return Cp<A>::value + Cp<B>::value * 2 + Cp<C>::value * 4; }\n"
+	},
+	//14.8.2 [temp.deduct] p8: a partial specialisation naming a private type
+	{
+		"TempAccessPartialSpecialisation", 12,
+		"template<class T> struct V { typedef void type; };\n"
+		"class A { typedef int type; };\n"
+		"struct B { typedef int type; };\n"
+		"template<class T, class = void> struct S { static const int v = 1; };\n"
+		"template<class T> struct S<T, typename V<typename T::type>::type> { static const int v = 2; };\n"
+		"int main() { return S<A>::v * 10 + S<B>::v; }\n"
+	},
+	//14.8.2 [temp.deduct] p8: in a template parameter's default, and in what the function returns
+	{
+		"TempAccessDefaultArgument", 22,
+		"struct Any { template<class T> Any(const T&) { } };\n"
+		"class A { typedef int V; };\n"
+		"template<class T, class U = typename T::V> int f(T) { return 1; }\n"
+		"int f(Any) { return 2; }\n"
+		"template<class T> typename T::V g(T) { return 1; }\n"
+		"int g(Any) { return 2; }\n"
+		"int main() { return f(A()) * 10 + g(A()); }\n"
+	},
+	//14.8.2 [temp.deduct] p8: a private constant in a template parameter's default
+	{
+		"TempAccessDefaultConstant", 21,
+		"class A { static const int k = 4; };\n"
+		"struct B { static const int k = 4; };\n"
+		"template<class T, int N = T::k> int f(int) { return 1; }\n"
+		"template<class T> int f(...) { return 2; }\n"
+		"int main() { return f<A>(0) * 10 + f<B>(0); }\n"
+	},
+	//14.8.2 [temp.deduct] p8: a constructor template's parameter
+	{
+		"TempAccessConstructorTemplate", 21,
+		"struct Any { template<class T> Any(const T&) { } };\n"
+		"class A { typedef int V; };\n"
+		"struct B { typedef int V; };\n"
+		"template<class T> struct S { template<class U> S(U, typename U::V = 0) : n(1) { } S(Any) : n(2) { } int n; };\n"
+		"int main() { S<int> a((A())); S<int> b((B())); return a.n * 10 + b.n; }\n"
+	},
+	//14.8.2 [temp.deduct] p8: through an alias template
+	{
+		"TempAccessAlias", 21,
+		"template<class T> using V = typename T::type;\n"
+		"class A { typedef int type; };\n"
+		"struct B { typedef int type; };\n"
+		"template<class T> int f(V<T>) { return 1; }\n"
+		"template<class T> int f(...) { return 2; }\n"
+		"int main() { return f<A>(0) * 10 + f<B>(0); }\n"
+	},
+	//14.8.2 [temp.deduct] p8: a private base's type
+	{
+		"TempAccessPrivateBase", 21,
+		"struct Base { typedef int V; };\n"
+		"class D : Base { };\n"
+		"class E : public Base { };\n"
+		"template<class T> int f(typename T::V) { return 1; }\n"
+		"template<class T> int f(...) { return 2; }\n"
+		"int main() { return f<D>(0) * 10 + f<E>(0); }\n"
+	},
+	//7.3.3 [namespace.udecl] p18: and one a using-declaration makes public, or private
+	{
+		"TempAccessUsingDeclaration", 12,
+		"struct Base { typedef int V; };\n"
+		"class D : Base { public: using Base::V; };\n"
+		"class E : public Base { using Base::V; };\n"
+		"template<class T> int f(typename T::V) { return 1; }\n"
+		"template<class T> int f(...) { return 2; }\n"
+		"int main() { return f<D>(0) * 10 + f<E>(0); }\n"
+	},
+	//11.3 [class.friend] p1: a template that is a friend may name it
+	{
+		"TempAccessFriendTemplate", 1,
+		"class A { struct P { }; template<class T> friend int f(typename T::P* p); };\n"
+		"template<class T> int f(typename T::P* p) { return 1; }\n"
+		"template<class T> int f(...) { return 2; }\n"
+		"int main() { return f<A>(0); }\n"
+	},
+	//11.3 [class.friend] p1: a friend template's return type
+	{
+		"TempAccessFriendReturn", 14,
+		"struct Any { template<class T> Any(const T&) { } };\n"
+		"class A { typedef int V; template<class T> friend typename T::V g(T); };\n"
+		"template<class T> typename T::V g(T) { return 1; }\n"
+		"int g(Any) { return 2; }\n"
+		"template<class T> typename T::V h(T) { return 3; }\n"
+		"int h(Any) { return 4; }\n"
+		"int main() { return g(A()) * 10 + h(A()); }\n"
+	},
+	//11 [class.access] p6: a member template names its class's private type, and not another's
+	{
+		"TempAccessMemberTemplate", 12,
+		"class A { typedef int V; public: template<class T> static int f(typename T::V) { return 1; } template<class T> static int f(...) { return 2; } };\n"
+		"class B { typedef int V; };\n"
+		"int main() { return A::f<A>(0) * 10 + A::f<B>(0); }\n"
+	},
+	//11.4 [class.protected] p1: a protected type, from a derived class's member template and from outside
+	{
+		"TempAccessProtected", 112,
+		"class A { protected: struct P { }; };\n"
+		"struct B : A { template<class T> static int f(typename T::P*) { return 1; } template<class T> static int f(...) { return 2; } };\n"
+		"template<class T> int g(typename T::P*) { return 1; }\n"
+		"template<class T> int g(...) { return 2; }\n"
+		"int main() { return B::f<A>(0) * 10 + g<B>(0) + B::f<B>(0) * 100; }\n"
+	},
+	//11 [class.access] p6: what names the member is the template, not the member function that calls it
+	{
+		"TempAccessCaller", 22,
+		"struct Any { template<class T> Any(const T&) { } };\n"
+		"class A { typedef int V; public: static int M(); };\n"
+		"template<class T> auto f(T t) -> typename T::V { return 1; }\n"
+		"int f(Any) { return 2; }\n"
+		"struct Q { static int R(); };\n"
+		"class C { typedef int V; friend struct Q; };\n"
+		"int A::M() { return f(A()); }\n"
+		"int Q::R() { return f(C()); }\n"
+		"int main() { return A::M() * 10 + Q::R(); }\n"
+	},
+	//11 [class.access] p6: nor for a template parameter's default
+	{
+		"TempAccessCallerDefault", 2,
+		"struct Any { template<class T> Any(const T&) { } };\n"
+		"class A { typedef int V; public: static int M(); };\n"
+		"template<class T, class U = typename T::V> int f(T) { return 1; }\n"
+		"int f(Any) { return 2; }\n"
+		"int A::M() { return f(A()); }\n"
+		"int main() { return A::M(); }\n"
+	},
+	//11 [class.access] p4: an object of a private type is passed, whose members are public
+	{
+		"TempAccessUnnamedType", 4,
+		"class A { struct P { typedef int V; }; public: static P Make() { return P(); } };\n"
+		"template<class T> int f(T t, typename T::V v) { return v; }\n"
+		"int main() { return f(A::Make(), 4); }\n"
+	},
+	//5.1.1 [expr.prim.general] p13: decltype(T::m) of a member that isn't static, in a template's declaration
+	{
+		"TempDecltypeMember", 13,
+		"struct A { int m; static int s; };\n"
+		"template<class T> auto g(int) -> decltype(T::m) { return 1; }\n"
+		"template<class T> long g(...) { return 2; }\n"
+		"template<class T> auto h(int) -> decltype(T::s) { return 3; }\n"
+		"template<class T> long h(...) { return 4; }\n"
+		"int main() { return g<A>(0) * 10 + h<A>(0); }\n"
+	},
+	//5.1.1 [expr.prim.general] p13: T::m + 1, and a class with no m
+	{
+		"TempDecltypeMemberMissing", 12,
+		"struct A { int f(); int m; };\n"
+		"template<class T> auto g(int) -> decltype(T::m + 1) { return 1; }\n"
+		"template<class T> long g(...) { return 2; }\n"
+		"struct C { };\n"
+		"int main() { return g<A>(0) * 10 + g<C>(0); }\n"
+	},
+	//11.3 [class.friend] p1: a friend class template's instance names a private constant
+	{
+		"TempAccessFriendInstance", 8,
+		"class A { static const int k = 4; template<class T> friend struct S; };\n"
+		"template<class T> struct S { int a[T::k]; static const int v = T::k; };\n"
+		"int main() { return sizeof(S<A>) / sizeof(int) + S<A>::v; }\n"
+	},
+	//14.8.2 [temp.deduct] p8: with no other function the call is refused
+	{
+		"TempAccessNoOtherRefused", CONFORMANCE_REFUSED,
+		"class A { typedef int V; };\n"
+		"template<class T> int f(typename T::V) { return 1; }\n"
+		"int main() { return f<A>(0); }\n"
+	},
+	//14.8.2 [temp.deduct] p8: a return type's private type, with no other function
+	{
+		"TempAccessReturnRefused", CONFORMANCE_REFUSED,
+		"class A { typedef int V; };\n"
+		"template<class T> typename T::V g(T) { return 1; }\n"
+		"int main() { return g(A()); }\n"
+	},
+	//14.8.2 [temp.deduct] p8: the address of an instance that names a private type
+	{
+		"TempAccessAddressRefused", CONFORMANCE_REFUSED,
+		"class A { typedef int V; };\n"
+		"template<class T> int f(typename T::V) { return 1; }\n"
+		"int main() { int (*p)(int) = f<A>; return 1; }\n"
+	},
+	//14.8.2 [temp.deduct] p8: an explicit instantiation that names one
+	{
+		"TempAccessInstantiationRefused", CONFORMANCE_REFUSED,
+		"class A { typedef int V; };\n"
+		"template<class T> int f(typename T::V) { return 1; }\n"
+		"template int f<A>(int);\n"
+		"int main() { return 1; }\n"
+	},
+	//11 [class.access] p4: a class template's instance whose member's type is private
+	{
+		"TempAccessInstanceMemberRefused", CONFORMANCE_REFUSED,
+		"class A { struct P { }; };\n"
+		"template<class T> struct S { typename T::P x; };\n"
+		"int main() { S<A> s; return 1; }\n"
+	},
+	//11 [class.access] p4: whose constant is a private one
+	{
+		"TempAccessInstanceConstantRefused", CONFORMANCE_REFUSED,
+		"class A { static const int k = 4; };\n"
+		"template<class T> struct S { static const int v = T::k; };\n"
+		"int main() { return S<A>::v; }\n"
+	},
+	//11 [class.access] p4: decltype(T::m) of a private one in a function's body
+	{
+		"TempAccessDecltypeMemberRefused", CONFORMANCE_REFUSED,
+		"class A { int m; };\n"
+		"template<class T> int f() { decltype(T::m) x = 4; return x; }\n"
+		"int main() { return f<A>(); }\n"
+	},
 };
 
 
