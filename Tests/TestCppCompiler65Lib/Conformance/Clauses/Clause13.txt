@@ -1887,3 +1887,25 @@ struct D : A { void V() { } void W() { } void W(int) { } };
 struct X { void T() { } void T(int) { } };
 int F(void (A::*)()) { return 2; }
 int main() { return F(&D::W); }
+
+### OverRankConstructorTemplateOfItsClass | 75 | 13.3.3.1 [over.best.ics] p4: a pointer isn't converted to the class for a constructor template that takes the class
+template<class T> struct V { T* q; };
+struct U {
+	int* p;
+	explicit U(int* q) { p = q; }
+	template<class D = int> U(U&& r) { p = r.p; }
+	template<class T> U(const V<T>& v) { p = v.q; }
+};
+int F(U u) { return *u.p; }
+int main() { int i = 7; int j = 5; U u(&i); V<int> v; v.q = &j; return *u.p * 10 + F(v); }
+
+### OverRankConstructorTemplateTwoClassesRefused | REFUSED | 13.3.3.1 [over.best.ics] p4: only one constructor converts an argument, a template's too
+template<class T> struct V { T* q; };
+struct W { int* p; W(int* q) { p = q; } };
+struct U {
+	int* p;
+	template<class D = int> U(W w) { p = w.p; }
+	template<class T> U(const V<T>& v) { p = v.q; }
+};
+int F(U u) { return *u.p; }
+int main() { int i = 7; return F(&i); }

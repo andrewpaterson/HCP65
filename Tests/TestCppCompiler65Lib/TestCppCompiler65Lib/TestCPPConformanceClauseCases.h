@@ -25530,6 +25530,32 @@ static const SConformanceCase gasConformanceClause13[] =
 		"int F(void (A::*)()) { return 2; }\n"
 		"int main() { return F(&D::W); }\n"
 	},
+	//13.3.3.1 [over.best.ics] p4: a pointer isn't converted to the class for a constructor template that takes the class
+	{
+		"OverRankConstructorTemplateOfItsClass", 75,
+		"template<class T> struct V { T* q; };\n"
+		"struct U {\n"
+		"	int* p;\n"
+		"	explicit U(int* q) { p = q; }\n"
+		"	template<class D = int> U(U&& r) { p = r.p; }\n"
+		"	template<class T> U(const V<T>& v) { p = v.q; }\n"
+		"};\n"
+		"int F(U u) { return *u.p; }\n"
+		"int main() { int i = 7; int j = 5; U u(&i); V<int> v; v.q = &j; return *u.p * 10 + F(v); }\n"
+	},
+	//13.3.3.1 [over.best.ics] p4: only one constructor converts an argument, a template's too
+	{
+		"OverRankConstructorTemplateTwoClassesRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct V { T* q; };\n"
+		"struct W { int* p; W(int* q) { p = q; } };\n"
+		"struct U {\n"
+		"	int* p;\n"
+		"	template<class D = int> U(W w) { p = w.p; }\n"
+		"	template<class T> U(const V<T>& v) { p = v.q; }\n"
+		"};\n"
+		"int F(U u) { return *u.p; }\n"
+		"int main() { int i = 7; return F(&i); }\n"
+	},
 	//13.3.3.2 [over.ics.rank] p3: two reference bindings to a function lvalue: binding an lvalue reference is better than binding an rvalue reference
 	{
 		"OverRankFunctionLvalueReference", 1,
