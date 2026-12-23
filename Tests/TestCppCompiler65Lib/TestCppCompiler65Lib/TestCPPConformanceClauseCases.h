@@ -21087,6 +21087,148 @@ static const SConformanceCase gasConformanceClause13[] =
 		"int operator&&(const T&, const T&) { return 1; }\n"
 		"int main() { S a, b; return a && b; }\n"
 	},
+	//5.2.2 [expr.call] p10, 13.3.1.2 [over.match.oper] p2: what an operator function returns by reference is an lvalue: assigned, stepped, bound and its address taken
+	{
+		"OverOperatorReturnsReference", 27,
+		"struct S { int v; int& operator+(int i) { return v; } const int& operator*(int i) { return v; } };\n"
+		"void F(int& r) { r += 20; }\n"
+		"int main() { S a = { 3 }; int& r = a + 1; r++; int* p = &(a + 1); *p += 2; F(a + 1); const int& c = a * 1; a + 1 = c + 1; return a.v; }\n"
+	},
+	//5.2.2 [expr.call] p10, 13.3.1.2 [over.match.oper] p2: a unary operator's reference to a number, assigned, stepped, in a condition and one of two lvalues
+	{
+		"OverOperatorReturnsReferenceUnary", 56,
+		"struct S { int v; int& operator-() { return v; } };\n"
+		"int main() { S a = { 3 }; int n = 0; for (-a = 0; -a < 5; ++-a) n += -a; int x = true ? -a : n; (n > 3 ? -a : n) = 40; return n + x + a.v + (sizeof(-a) == sizeof(int)); }\n"
+	},
+	//5.2.2 [expr.call] p10, 13.3.1.2 [over.match.oper] p2: an operator!, & and && that return a reference to a number
+	{
+		"OverOperatorReturnsReferenceLogical", 20,
+		"struct S { int v; };\n"
+		"int& operator!(S& a) { return a.v; }\n"
+		"int& operator&(S& a) { return a.v; }\n"
+		"int& operator&&(S& a, S& b) { return b.v; }\n"
+		"int main() { S a = { 3 }, b = { 4 }; !a += 10; &b = 6; (a && b)++; return a.v + b.v; }\n"
+	},
+	//5.2.2 [expr.call] p10, 13.3.1.2 [over.match.oper] p2: references to a double and to a long
+	{
+		"OverOperatorReturnsReferenceTypes", 107,
+		"struct S { double d; double& operator~() { return d; } long l; long& operator%(int) { return l; } };\n"
+		"int main() { S a = { 1.5, 70000 }; ~a *= 4; ++(a % 1); (a % 1) -= 69000; return (int)~a + (int)(a % 1 - 900); }\n"
+	},
+	//5.2.2 [expr.call] p10, 13.3.1.2 [over.match.oper] p2: references to a function and to a pointer to one
+	{
+		"OverOperatorReturnsReferenceFunctions", 18,
+		"int G(int i) { return i * 2; }\n"
+		"struct S { int (&operator+(int i))(int) { return G; } int (*p)(int); int (*&operator-())(int) { return p; } };\n"
+		"int main() { S a; -a = G; return (a + 1)(4) + (-a)(5); }\n"
+	},
+	//5.2.2 [expr.call] p10, 13.3.1.2 [over.match.oper] p2: an operator function's int&& is an xvalue, bound by an int&&
+	{
+		"OverOperatorReturnsXvalue", 71,
+		"struct S { int v; int&& operator+(int i) { return static_cast<int&&>(v); } };\n"
+		"int F(int&&) { return 1; }\n"
+		"int F(int&) { return 2; }\n"
+		"int main() { S a = { 3 }; int&& r = a + 1; r = 7; return a.v * 10 + F(a + 1); }\n"
+	},
+	//5.2.2 [expr.call] p10, 13.3.1.2 [over.match.oper] p2: an operator=, += or ++ that returns a reference to a number
+	{
+		"OverOperatorAssignmentReturnsReference", 32,
+		"struct S { int v; int& operator+=(int i) { v += i; return v; } int& operator=(int i) { v = i; return v; } int& operator++() { v++; return v; } int operator++(int) { return v++; } };\n"
+		"int main() { S a = { 3 }; (a += 2) += 10; (a = 5) *= 3; ++a *= 2; return a.v; }\n"
+	},
+	//13.5.2 [over.ass] p1, 13.3.1.2 [over.match.oper] p2: a compound assignment operator that isn't a member, a template's, and one whose left operand is a number
+	{
+		"OverOperatorCompoundNonMember", 45,
+		"struct S { int v; };\n"
+		"S& operator+=(S& a, int i) { a.v += i; return a; }\n"
+		"int& operator-=(S& a, int i) { a.v -= i; return a.v; }\n"
+		"template<class T> S& operator*=(S& a, T t) { a.v *= t; return a; }\n"
+		"int& operator<<=(int& i, const S& s) { i = s.v; return i; }\n"
+		"int main() { S a = { 3 }; (a += 2) += 10; (a -= 5)++; a *= 2; int i = 0; (i <<= a) += 1; return a.v + i; }\n"
+	},
+	//13.3.1.2 [over.match.oper] p3: the class's operator+= and those that aren't members are candidates together
+	{
+		"OverOperatorCompoundMemberOrNot", 13,
+		"struct S { int v; S& operator+=(int i) { v += i; return *this; } };\n"
+		"S& operator+=(S& a, const char* p) { a.v += *p; return a; }\n"
+		"S& operator+=(S& a, int* p) { a.v += *p; return a; }\n"
+		"int main() { S a = { 3 }; int n = 4; a += &n; a += 1; a += \"\\x05\"; return a.v; }\n"
+	},
+	//13.3.1.2 [over.match.oper] p2: an enum's operator|= and ^=, and a scoped one's operator++
+	{
+		"OverOperatorEnumCompound", 73,
+		"enum F { X = 1, Y = 2, Z = 4 };\n"
+		"F operator|(F a, F b) { return (F)((int)a | (int)b); }\n"
+		"F& operator|=(F& a, F b) { a = a | b; return a; }\n"
+		"enum class G : unsigned char { P = 1, Q = 2 };\n"
+		"G& operator^=(G& a, G b) { a = (G)((int)a ^ (int)b); return a; }\n"
+		"G& operator++(G& g) { g = (G)((int)g + 1); return g; }\n"
+		"int main() { F f = X; (f |= Y) |= Z; G g = G::P; (g ^= G::Q) ^= G::P; ++g; return f * 10 + (int)g; }\n"
+	},
+	//13.3.1.2 [over.match.oper] p2: an operator+= of an enum and a number, on either side
+	{
+		"OverOperatorEnumCompoundNumber", 48,
+		"enum F { X = 1, Y = 2 };\n"
+		"int& operator+=(int& i, F b) { i += (int)b * 10; return i; }\n"
+		"int operator+=(F& a, int i) { a = (F)(a + i); return a * 10; }\n"
+		"int main() { F f = X; int i = 5; int r = f += 1; (i += Y)++; return r + i + f; }\n"
+	},
+	//13.5.7 [over.inc] p1: an enum's operator++ and --, before and after
+	{
+		"OverOperatorEnumIncrement", 33,
+		"enum E { A, B, C };\n"
+		"E& operator++(E& e) { e = (E)(e + 1); return e; }\n"
+		"E operator++(E& e, int) { E o = e; ++e; return o; }\n"
+		"E& operator--(E& e) { e = (E)(e - 1); return e; }\n"
+		"int main() { E e = A; ++e; E o = e++; int n = 0; for (E i = A; i != C; ++i) n++; --e; ++(++e); return e * 10 + o + n; }\n"
+	},
+	//13.3.1.2 [over.match.oper] p2, 5.5 [expr.mptr.oper] p2: an operator->* that returns a reference to a number, and one that returns an object that is called
+	{
+		"OverOperatorArrowStarReturns", 19,
+		"struct M { int x; };\n"
+		"struct P { M* p; int& operator->*(int M::* m) const { return p->*m; } };\n"
+		"struct Q { M* p; struct C { int v; int operator()(int i) { return v + i; } }; C operator->*(int M::* m) const { C c = { p->*m }; return c; } };\n"
+		"int main() { M m = { 6 }; P p = { &m }; Q q = { &m }; p->*&M::x += 2; return p->*&M::x + (q->*&M::x)(3); }\n"
+	},
+	//2.14.8 [lex.ext] p2, 5.2.2 [expr.call] p10: a literal operator that returns a reference
+	{
+		"OverLiteralReturnsReference", 7,
+		"unsigned long long operator\"\" _k(unsigned long long);\n"
+		"int g = 4;\n"
+		"int& operator\"\" _r(unsigned long long i) { return g; }\n"
+		"int main() { 5_r += 3; return g; }\n"
+	},
+	//5.17 [expr.ass] p1: what an operator function returns by value is no lvalue
+	{
+		"OverOperatorReturnsValueAssignRefused", CONFORMANCE_REFUSED,
+		"struct S { int v; int operator-() { return v; } };\n"
+		"int main() { S a = { 3 }; -a = 4; return a.v; }\n"
+	},
+	//5.17 [expr.ass] p1: a const int& an operator function returns can't be assigned
+	{
+		"OverOperatorReturnsConstAssignRefused", CONFORMANCE_REFUSED,
+		"struct S { int v; const int& operator*(int i) { return v; } };\n"
+		"int main() { S a = { 3 }; a * 1 = 4; return a.v; }\n"
+	},
+	//5.17 [expr.ass] p1: an operator++(int) that returns a value gives no lvalue
+	{
+		"OverOperatorPostfixValueAssignRefused", CONFORMANCE_REFUSED,
+		"struct S { int v; int operator++(int) { return v++; } };\n"
+		"int main() { S a = { 3 }; a++ = 4; return a.v; }\n"
+	},
+	//13.5.7 [over.inc] p1: e++ of an enum with only the operator++ before it
+	{
+		"OverOperatorEnumPostfixRefused", CONFORMANCE_REFUSED,
+		"enum E { A = 1 };\n"
+		"E& operator++(E& e) { return e; }\n"
+		"int main() { E e = A; e++; return e; }\n"
+	},
+	//13.3.2 [over.match.viable] p3: no operator+= takes the right operand
+	{
+		"OverOperatorCompoundArgumentRefused", CONFORMANCE_REFUSED,
+		"struct S { int v; S& operator+=(int i) { v += i; return *this; } };\n"
+		"int main() { S a = { 3 }; a += \"x\"; return 0; }\n"
+	},
 	//13.3.3.2 [over.ics.rank] p3: two reference bindings to a function lvalue: binding an lvalue reference is better than binding an rvalue reference
 	{
 		"OverRankFunctionLvalueReference", 1,
