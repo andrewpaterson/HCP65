@@ -4274,6 +4274,36 @@ static const SConformanceCase gasConformanceExceptions[] =
 		"void h() { _Exit(4); } struct S { ~S() noexcept(false) { throw 1; } }; int main() { std::set_terminate(h); static S s; return 1; }\n"
 	},
 	{
+		"UncaughtExceptionInTerminate", 6,	//15.3/9, 15.5.3
+		"#include <stdlib.h>\n"
+		"#include <exception>\n"
+		"void h() { _Exit(std::uncaught_exception() ? 5 : 6); } int main() { std::set_terminate(h); throw 1; }\n"
+	},
+	{
+		"UncaughtExceptionLeavesNoexcept", 6,	//15.5.3
+		"#include <stdlib.h>\n"
+		"#include <exception>\n"
+		"void h() { _Exit(std::uncaught_exception() ? 5 : 6); } void f() noexcept { throw 1; } int main() { std::set_terminate(h); try { f(); } catch (int) { } }\n"
+	},
+	{
+		"UncaughtExceptionTerminateCalled", 5,	//15.5.3: called by a destructor run for unwinding
+		"#include <stdlib.h>\n"
+		"#include <exception>\n"
+		"void h() { _Exit(std::uncaught_exception() ? 5 : 6); } struct S { ~S() { std::terminate(); } }; int main() { std::set_terminate(h); try { S s; throw 1; } catch (int) { } }\n"
+	},
+	{
+		"TerminateHandlerRethrows", 6,	//15.3/9
+		"#include <stdlib.h>\n"
+		"#include <exception>\n"
+		"void h() { try { throw; } catch (int k) { _Exit(k + 5); } } int main() { std::set_terminate(h); throw 1; }\n"
+	},
+	{
+		"TerminateHandlerCurrentException", 11,	//18.8.5/9
+		"#include <stdlib.h>\n"
+		"#include <exception>\n"
+		"void h() { _Exit((std::current_exception() != nullptr) * 10 + 1); } int main() { std::set_terminate(h); throw 1; }\n"
+	},
+	{
 		"BadCast", 162,	//5.2.7/9
 		"#include <typeinfo>\n"
 		"struct B { virtual ~B() {} }; struct D : B {}; struct E : B {};\n"

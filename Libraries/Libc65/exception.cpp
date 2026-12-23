@@ -131,7 +131,8 @@ static void* ObjectOf(SException* psException)
 }
 
 
-extern "C" void __Terminate(void) noexcept
+//std::terminate: the terminate handler, which may not return.  [terminate]
+static void Terminate(void) noexcept
 {
 	std::terminate_handler	pfHandler;
 
@@ -146,6 +147,19 @@ extern "C" void __Terminate(void) noexcept
 }
 
 
+//Where an exception has no handler, or would leave a noexcept function or a destructor run for another.  It is being
+//handled while the terminate handler runs: std::uncaught_exception is false and std::current_exception gives it.
+//[except.handle] 9, [except.uncaught]
+extern "C" void __Terminate(void) noexcept
+{
+	if (gsExceptions.psInFlight)
+	{
+		__BeginCatch();
+	}
+	Terminate();
+}
+
+
 //A function's throw(A, B) list doesn't allow the exception leaving it: the exception is being handled (the compiler
 //began its catch) and the unexpected handler is called.  What the handler throws goes on, to be checked against the
 //list again; one that returns is terminate.  [except.unexpected]
@@ -155,7 +169,7 @@ extern "C" void __Unexpected(void)
 	{
 		gsExceptionsShared.pfUnexpected();
 	}
-	__Terminate();
+	Terminate();
 }
 
 
@@ -254,7 +268,7 @@ extern "C" void* __AllocateException(size_t uiBytes) noexcept
 			}
 		}
 	}
-	__Terminate();
+	Terminate();
 	return NULL;
 }
 
@@ -569,7 +583,7 @@ extern "C" void* __BeginCatch(void) noexcept
 	psException = gsExceptions.psInFlight;
 	if (!psException)
 	{
-		__Terminate();
+		Terminate();
 		return NULL;
 	}
 	gsExceptions.psInFlight = psException->psNextInFlight;
@@ -596,7 +610,7 @@ extern "C" void __EndCatch(void) noexcept
 	psException = gsExceptions.psHandled;
 	if (!psException)
 	{
-		__Terminate();
+		Terminate();
 		return;
 	}
 	psException->uiHandlers--;
@@ -626,7 +640,7 @@ extern "C" void __Rethrow(void) noexcept
 	gsExceptions.psPending = NULL;
 	if (!psException || psException->bInFlight)
 	{
-		__Terminate();
+		Terminate();
 		return;
 	}
 	psException->bInFlight = true;
@@ -675,7 +689,7 @@ namespace std
 
 	void terminate(void) noexcept
 	{
-		__Terminate();
+		Terminate();
 		abort();
 	}
 
@@ -714,13 +728,13 @@ namespace std
 	{
 		if (!cException.Object())
 		{
-			__Terminate();
+			Terminate();
 		}
 #ifdef __cpp_exceptions
 		gsExceptions.psPending = ExceptionOf(cException.Object());
 		throw;
 #else
-		__Terminate();
+		Terminate();
 		abort();
 #endif // __cpp_exceptions
 	}
