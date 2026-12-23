@@ -24781,6 +24781,195 @@ static const SConformanceCase gasConformanceClause14[] =
 		"template int F<int>(int), G<int>(int);\n"
 		"int main() { return 0; }\n"
 	},
+	//14.7.3 [temp.expl.spec] p1: a class template's member class is explicitly specialised for one instance, whose own it is
+	{
+		"TempMemberClassSpecialised", 243,
+		"template<class T> struct A { struct X { int v; int H() { return 1; } }; struct Y : X { int G() { return X::H(); } }; int F(X x) { return x.v; } int K() { Y y; return y.G(); } };\n"
+		"template<> struct A<int>::X { int v; int w; int H(); };\n"
+		"int A<int>::X::H() { return w + 4; }\n"
+		"struct D : A<int> { X x; int L() { x.w = 1; return x.H(); } };\n"
+		"int main() { A<int>::X x; x.v = 3; x.w = 2; A<char>::X y; A<int> a; A<char> b; D d; return (x.H() * 2 + y.H() + a.F(x)) * 10 + (sizeof(A<int>::X) == 2 * sizeof(int) ? 50 : 0) + b.K() + d.L() * 5 + 7; }\n"
+	},
+	//14.7.3 [temp.expl.spec] p1: so is a class in a member class, and one named through a typedef of the instance
+	{
+		"TempMemberClassSpecialisedNested", 91,
+		"template<class T> struct A { struct B { struct C { int F() { return 1; } }; int G() { C c; return c.F(); } }; struct X { int v; }; int H(X x) { return x.v; } };\n"
+		"typedef A<int> AI;\n"
+		"template<> struct A<int>::B::C { int F() { return 4; } };\n"
+		"template<> struct AI::X { int v; int w; };\n"
+		"int main() { A<int>::B::C c; A<int>::B b; A<char>::B d; AI a; AI::X x; x.v = 3; x.w = 1; return c.F() * 10 + b.G() * 10 + d.G() + a.H(x) * 3 + x.w; }\n"
+	},
+	//14.7.3 [temp.expl.spec] p16: a member class template is explicitly specialised for one instance and one argument, its members defined with no template<>
+	{
+		"TempMemberClassTemplateSpecialised", 168,
+		"template<class T> struct A { template<class U> struct P { int F() { return 1; } }; };\n"
+		"template<> template<> struct A<int>::P<char> { int F(); char c; };\n"
+		"int A<int>::P<char>::F() { return 8; }\n"
+		"template<> template<> struct A<short>::P<char> { long F(); };\n"
+		"long A<short>::P<char>::F() { return 7; }\n"
+		"int main() { A<int>::P<char> p; A<short>::P<char> q; A<int>::P<int> r; A<char>::P<char> s; return p.F() * 10 + q.F() * 10 + (r.F() + s.F()) * 8 + sizeof(p) + 1; }\n"
+	},
+	//14.7.3 [temp.expl.spec] p16: a member class template that stays a template is one instance's own, and the class template's partial specialisations aren't its (14.5.5.3 p2)
+	{
+		"TempMemberTemplateOfInstance", 213,
+		"template<class T> struct A { template<class U> struct P { int F() { return 1; } }; template<class U> struct P<U*> { int F() { return 2; } }; };\n"
+		"template<> template<class U> struct A<short>::P { int F(); U u; };\n"
+		"template<> template<class U> int A<short>::P<U>::F() { return 3; }\n"
+		"typedef A<int> AI;\n"
+		"template<> template<class U> struct AI::P { int F() { return 4; } };\n"
+		"template<> template<class U> struct AI::P<U*> { int F() { return 5; } };\n"
+		"template<> template<> struct AI::P<char> { int F() { return 6; } };\n"
+		"int main() { A<short>::P<char> p; A<short>::P<char*> q; A<char>::P<int*> r; A<char>::P<int> s; AI::P<int> t; AI::P<int*> u; AI::P<char> v; return (p.F() * q.F() + r.F() * 2 + s.F()) * 10 + t.F() + u.F() * 7 + v.F() * 2 + 22; }\n"
+	},
+	//14.7.3 [temp.expl.spec] p16: so are a member function template and a static data member template, defined in the class template or outside it, and named through a typedef
+	{
+		"TempMemberTemplateFunctionOfInstance", 155,
+		"template<class T> struct A { template<class U> int F(U u) { return 1; } template<class U> int F(U* u) { return 2; } template<class U> static int G(U u); template<class U> static int k; };\n"
+		"typedef A<short> AS;\n"
+		"template<> template<class U> int A<short>::F(U u) { return 6; }\n"
+		"template<> template<class U> int AS::G(U u) { return 7; }\n"
+		"template<> template<class U> int A<short>::k = 5;\n"
+		"template<class T> template<class U> int A<T>::G(U u) { return 8; }\n"
+		"template<class T> template<class U> int A<T>::k = 9;\n"
+		"int main() { A<short> b; A<char> c; int i; return b.F(1) * 10 + b.F(&i) + c.F(1) + A<short>::G(1) + A<char>::G(2) + A<short>::k<int> * 10 + A<char>::k<int> * 3; }\n"
+	},
+	//14.5.5 [temp.class.spec] p5: a member class template is partially specialised in its class or outside it, by the class's parameters too
+	{
+		"TempMemberTemplatePartialSpecialisation", 221,
+		"template<class T> struct A { template<class U, class V> struct P { enum { k = 1 }; }; template<class V> struct P<T, V> { enum { k = 2 }; }; template<class V> struct P<V, V> { enum { k = 3 }; }; template<class U> struct Q { int F() { return 1; } }; };\n"
+		"template<class T> template<class U> struct A<T>::Q<U*> { int F() { return sizeof(T) + 3; } };\n"
+		"template<class T> template<class U> struct A<T>::Q<U&> { int F(); };\n"
+		"template<class T> template<class U> int A<T>::Q<U&>::F() { return 6; }\n"
+		"struct B { template<class U> struct R { int F() { return 1; } }; };\n"
+		"template<> struct B::R<char> { int F() { return 5; } };\n"
+		"template<class U> struct B::R<U*> { int F(); };\n"
+		"template<class U> int B::R<U*>::F() { return 7; }\n"
+		"int main() { A<char>::Q<int*> p; A<char>::Q<int> q; A<char>::Q<int&> r; B::R<int*> s; B::R<int> t; B::R<char> u; return A<char>::P<int, long>::k * 100 + A<char>::P<char, int>::k * 10 + A<char>::P<int, int>::k + p.F() * 10 + q.F() + r.F() * 5 + s.F() * 3 + t.F() + u.F(); }\n"
+	},
+	//14.5.2 [temp.mem] p1: the members of a member class template are defined outside with the parameters of each template they are in, named as the definition likes
+	{
+		"TempMemberTemplateMembersOutside", 250,
+		"int g = 0;\n"
+		"template<class T> struct A { template<class U> struct P { U u; P(U v); ~P(); int F() const; static int s; struct I { int J(); static int n; }; template<class V> int M(V v); template<class V> int M(V* v); bool operator==(const P& o) const; operator int() const; }; };\n"
+		"template<class X> template<class Y> A<X>::P<Y>::P(Y v) : u(v) { }\n"
+		"template<class X> template<class Y> A<X>::P<Y>::~P() { g += sizeof(X); }\n"
+		"template<class X> template<class Y> int A<X>::P<Y>::F() const { return sizeof(X) * 10 + sizeof(Y) + s; }\n"
+		"template<class X> template<class Y> int A<X>::P<Y>::s = sizeof(X) + 2;\n"
+		"template<class X> template<class Y> int A<X>::P<Y>::I::J() { return n + 1; }\n"
+		"template<class X> template<class Y> int A<X>::P<Y>::I::n = sizeof(Y) * 3;\n"
+		"template<class X> template<class Y> template<class Z> int A<X>::P<Y>::M(Z v) { return sizeof(Z) * 2; }\n"
+		"template<class X> template<class Y> template<class Z> int A<X>::P<Y>::M(Z* v) { return 20 + sizeof(Y); }\n"
+		"template<class X> template<class Y> bool A<X>::P<Y>::operator==(const P& o) const { return u == o.u; }\n"
+		"template<class X> template<class Y> A<X>::P<Y>::operator int() const { return u; }\n"
+		"template<> template<> int A<short>::P<short>::F() const { return 90; }\n"
+		"int main() { int r; { A<short>::P<char> p(3); A<short>::P<char> q(4); A<short>::P<short> t(1); A<short>::P<char>::I i; char c; r = p.F() + i.J() + p.M(c) + p.M(&c) + (p == q) + (p == p) * 2 + (int)q + t.F() * 1; } return r + g + 96; }\n"
+	},
+	//14.5.2 [temp.mem] p1: so are those of a template in a member template, of one in a member class, of one in a partial specialisation or in a namespace, and of a class that is no template
+	{
+		"TempMemberTemplateMembersOutsideNested", 148,
+		"template<class T> struct A { template<class U> struct P { template<class V> struct Q { int F(); static int s; }; }; struct X { static int n; template<class U> struct R { int F(); static int s; }; }; };\n"
+		"template<class T> template<class U> template<class V> int A<T>::P<U>::Q<V>::F() { return sizeof(T) * 4 + sizeof(U) * 2 + sizeof(V); }\n"
+		"template<class T> template<class U> template<class V> int A<T>::P<U>::Q<V>::s = sizeof(U);\n"
+		"template<class T> int A<T>::X::n = sizeof(T) + 1;\n"
+		"template<class T> template<class U> int A<T>::X::R<U>::F() { return s + sizeof(T); }\n"
+		"template<class T> template<class U> int A<T>::X::R<U>::s = sizeof(U) * 3;\n"
+		"template<class T> struct A<T*> { struct X { static int n; }; template<class U> struct P { static int s; int F(); }; };\n"
+		"template<class T> int A<T*>::X::n = sizeof(T);\n"
+		"template<class T> template<class U> int A<T*>::P<U>::s = sizeof(U) * 3;\n"
+		"template<class T> template<class U> int A<T*>::P<U>::F() { return sizeof(T) * 10; }\n"
+		"namespace N { struct B { template<class U> struct P { static int s; int F(); }; }; }\n"
+		"template<class U> int N::B::P<U>::s = 4;\n"
+		"template<class U> int N::B::P<U>::F() { return s + sizeof(U); }\n"
+		"int main() { A<char>::P<short>::Q<char> q; A<short>::X::R<char> r; A<char*>::P<short> p; N::B::P<char> b; return q.F() + q.s + r.F() + A<char>::X::n + p.F() + p.s + A<short*>::X::n + b.F() * 22 + 2; }\n"
+	},
+	//14.5.2 [temp.mem] p1: a member class template declared in its class is defined outside it after its class and pointers to its instances are used
+	{
+		"TempMemberTemplateDefinedAfterUse", 12,
+		"template<class T> struct A { template<class U> struct P; P<int>* p; template<class U> struct R; template<class U> struct R { U u; }; R<T> r; };\n"
+		"A<char> a;\n"
+		"template<class T> template<class U> struct A<T>::P { int F() { return sizeof(T) + 2; } };\n"
+		"int main() { A<char>::P<int> p; a.p = &p; a.r.u = 9; return a.p->F() + a.r.u; }\n"
+	},
+	//14.7.3 [temp.expl.spec] p5: a member template of an explicit specialisation is defined outside it with its own parameters alone, and its members too
+	{
+		"TempSpecialisedClassTemplatesOutside", 66,
+		"template<class T> struct A { };\n"
+		"template<> struct A<int> { template<class U> struct P; template<class U> int F(U u); template<class U> static int k; };\n"
+		"typedef A<int> AI;\n"
+		"template<class U> struct A<int>::P { static int s; struct I { int J(); }; int G(); };\n"
+		"template<class U> int A<int>::P<U>::s = sizeof(U);\n"
+		"template<class U> int A<int>::P<U>::I::J() { return 7; }\n"
+		"template<class U> int AI::P<U>::G() { return s; }\n"
+		"template<class U> int A<int>::F(U u) { return u + 1; }\n"
+		"template<class U> int A<int>::k = 5;\n"
+		"template<> int A<int>::F(char c) { return 9; }\n"
+		"template<> struct A<int>::P<char> { int G() { return 8; } };\n"
+		"int main() { A<int> a; A<int>::P<short> p; A<int>::P<short>::I i; A<int>::P<char> q; return a.F(2) * 5 + a.F((char)2) + p.G() * 10 + i.J() + q.G() + A<int>::k<char> + 2; }\n"
+	},
+	//14.5.2 [temp.mem] p1: a member template of a class is defined outside it through a typedef
+	{
+		"TempMemberTemplateThroughTypedef", 43,
+		"struct S { template<class U> int G(U u); template<class U> struct P; };\n"
+		"typedef S Y;\n"
+		"template<class U> int Y::G(U u) { return 4; }\n"
+		"template<class U> struct Y::P { int v; int F(); };\n"
+		"template<class U> int Y::P<U>::F() { return v; }\n"
+		"int main() { S s; S::P<int> p; p.v = 3; return s.G(1) * 10 + p.F(); }\n"
+	},
+	//14.7.3 [temp.expl.spec] p5: a member class is explicitly specialised once for an instance
+	{
+		"TempMemberClassSpecialisedTwiceRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { struct X { int v; }; template<class U> struct P { int F(); }; };\n"
+		"template<> struct A<int>::X { int w; };\n"
+		"template<> struct A<int>::X { int z; };\n"
+		"int main() { return 0; }\n"
+	},
+	//14.7.3 [temp.expl.spec] p6: and before a use that makes the instance's
+	{
+		"TempMemberClassSpecialisedAfterUseRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { struct X { int v; }; X x; };\n"
+		"A<int> a;\n"
+		"template<> struct A<int>::X { int w; };\n"
+		"int main() { return 0; }\n"
+	},
+	//14.7.3 [temp.expl.spec] p1: a class template declares the member class an instance's specialises
+	{
+		"TempMemberClassSpecialisedNotDeclaredRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { struct X { int v; }; template<class U> struct P { int F(); }; };\n"
+		"template<> struct A<int>::Y { int w; };\n"
+		"int main() { return 0; }\n"
+	},
+	//14.7.3 [temp.expl.spec] p1: a class's own member class isn't explicitly specialised
+	{
+		"TempMemberClassSpecialisedNoTemplateRefused", CONFORMANCE_REFUSED,
+		"struct B { struct X; };\n"
+		"template<> struct B::X { };\n"
+		"int main() { return 0; }\n"
+	},
+	//14.7.3 [temp.expl.spec] p16: a member template is explicitly specialised for an instance of its class template, not for all of them
+	{
+		"TempHeadAfterParametersRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { struct X { int v; }; template<class U> struct P { int F(); }; };\n"
+		"template<class T> template<> struct A<T>::P<char> { };\n"
+		"int main() { return 0; }\n"
+	},
+	//14.7.3 [temp.expl.spec] p16: a member of an instance's member template is its own once the template is specialised for the instance
+	{
+		"TempHeadOfInstancesTemplateMemberRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { struct X { int v; }; template<class U> struct P { int F(); }; };\n"
+		"template<> template<class U> int A<int>::P<U>::F() { return 1; }\n"
+		"int main() { return 0; }\n"
+	},
+	//14.5.2 [temp.mem] p1: each overload of a member function template takes its own definition outside the class, whatever that calls the template parameters
+	{
+		"TempMemberTemplateOverloadsOutside", 163,
+		"template<class T> struct A { template<class V> int M(V v); template<class V> int M(V* v); template<class V> int M(T t, V v); template<class V> int M(V v, T t); };\n"
+		"template<class X> template<class Z> int A<X>::M(Z* v) { return 20; }\n"
+		"template<class X> template<class Z> int A<X>::M(Z v) { return 3; }\n"
+		"template<class X> template<class Z> int A<X>::M(Z v, X x) { return 40; }\n"
+		"template<class X> template<class Z> int A<X>::M(X x, Z v) { return 100; }\n"
+		"int main() { A<char> a; int i; return a.M(1) + a.M(&i) + a.M('a', 1) + a.M(1, 'a'); }\n"
+	},
 	//14.5.2 [temp.mem] p2: a local class has no member templates
 	{
 		"TempLocalClassMemberTemplateRefused", CONFORMANCE_REFUSED,
