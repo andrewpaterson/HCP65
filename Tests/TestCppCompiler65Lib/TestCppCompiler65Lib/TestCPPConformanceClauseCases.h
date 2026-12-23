@@ -23406,6 +23406,71 @@ static const SConformanceCase gasConformanceClause14[] =
 		"	return 0;\n"
 		"}\n"
 	},
+	//14.5.3 [temp.variadic] p4, 14.8.2.5 [temp.deduct.type] p10: a pack expanded in a function type's parameters, in a typedef, a member, a local, a function's result and a parameter, and deduced from a function's, a function reference's and a member function's parameters, none among them, with the rest of the arguments
+	{
+		"TempPackInFunctionType", 65,
+		"int Z(int, char c) { return c; }\n"
+		"int O() { return 3; }\n"
+		"long L(char a, int b, char c) { return a + b + c; }\n"
+		"struct S\n"
+		"{\n"
+		"	int m;\n"
+		"	int M(char c, int i) { return m + c * i; }\n"
+		"	int N() const { return m; }\n"
+		"};\n"
+		"template<class... P> struct A\n"
+		"{\n"
+		"	typedef int (*F)(P...);\n"
+		"	F f;\n"
+		"	int (*g)(P...);\n"
+		"	static int K(int (*h)(P...)) { return sizeof...(P); }\n"
+		"};\n"
+		"template<class... P> int G(P... p) { int (*g)(P...) = Z; return g(p...); }\n"
+		"template<class... P> int (*R(P... p))(P...) { return Z; }\n"
+		"template<class R, class... P> int D(R (*r)(P...)) { return sizeof...(P); }\n"
+		"template<class R, class... P> R C(R (*r)(P...), P... p) { return r(p...); }\n"
+		"template<class R, class... P> R F(R (&r)(P...), P... p) { return r(p...); }\n"
+		"template<class R, class A, class... P> int H(R (*r)(A, P...)) { return sizeof(A) * 10 + sizeof...(P); }\n"
+		"template<class T, class R, class... P> R M(T* t, R (T::*m)(P...), P... p) { return (t->*m)(p...); }\n"
+		"template<class T, class R, class... P> R N(const T* t, R (T::*m)(P...) const) { return (t->*m)(); }\n"
+		"template<class... P> int E(int (*a)(P...), int (*b)(P...)) { return sizeof...(P); }\n"
+		"int main()\n"
+		"{\n"
+		"	int r = 0;\n"
+		"	S s;\n"
+		"	s.m = 2;\n"
+		"	A<int, char> a;\n"
+		"	a.f = Z;\n"
+		"	a.g = Z;\n"
+		"	r += a.f(1, 2) + a.g(1, 3) + A<int, char>::K(Z);\n"
+		"	r += G(1, (char)3) + R(1, (char)2)(3, 4) + D<int, int, char>(Z);\n"
+		"	r += D(Z) + D(O) + D(&L);\n"
+		"	r += C(Z, 1, (char)5) + C(O) + F(L, (char)1, 2, (char)3);\n"
+		"	r += H(L) + M(&s, &S::M, (char)3, 4) + N(&s, &S::N) + E(Z, Z);\n"
+		"	return r;\n"
+		"}\n"
+	},
+	//14.8.2.5 [temp.deduct.type] p2: a pack deduced as two lists of types, from a function's parameters and from the arguments after it
+	{
+		"TempPackInFunctionTypeConflictRefused", CONFORMANCE_REFUSED,
+		"int Z(int, char c) { return c; }\n"
+		"template<class R, class... P> R C(R (*r)(P...), P... p) { return r(p...); }\n"
+		"int main()\n"
+		"{\n"
+		"	return C(Z, 1, 5);\n"
+		"}\n"
+	},
+	//14.8.2.5 [temp.deduct.type] p2: and from two functions' parameters
+	{
+		"TempPackInFunctionTypesConflictRefused", CONFORMANCE_REFUSED,
+		"int Z(int, char c) { return c; }\n"
+		"int Y(int) { return 1; }\n"
+		"template<class... P> int E(int (*a)(P...), int (*b)(P...)) { return sizeof...(P); }\n"
+		"int main()\n"
+		"{\n"
+		"	return E(Z, Y);\n"
+		"}\n"
+	},
 	//14.5.2 [temp.mem] p2: a local class has no member templates
 	{
 		"TempLocalClassMemberTemplateRefused", CONFORMANCE_REFUSED,

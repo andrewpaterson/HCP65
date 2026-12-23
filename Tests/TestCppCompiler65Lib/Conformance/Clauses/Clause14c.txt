@@ -1155,3 +1155,62 @@ int main()
 	A<char> a;
 	return 0;
 }
+
+### TempPackInFunctionType | 65 | 14.5.3 [temp.variadic] p4, 14.8.2.5 [temp.deduct.type] p10: a pack expanded in a function type's parameters, in a typedef, a member, a local, a function's result and a parameter, and deduced from a function's, a function reference's and a member function's parameters, none among them, with the rest of the arguments
+int Z(int, char c) { return c; }
+int O() { return 3; }
+long L(char a, int b, char c) { return a + b + c; }
+struct S
+{
+	int m;
+	int M(char c, int i) { return m + c * i; }
+	int N() const { return m; }
+};
+template<class... P> struct A
+{
+	typedef int (*F)(P...);
+	F f;
+	int (*g)(P...);
+	static int K(int (*h)(P...)) { return sizeof...(P); }
+};
+template<class... P> int G(P... p) { int (*g)(P...) = Z; return g(p...); }
+template<class... P> int (*R(P... p))(P...) { return Z; }
+template<class R, class... P> int D(R (*r)(P...)) { return sizeof...(P); }
+template<class R, class... P> R C(R (*r)(P...), P... p) { return r(p...); }
+template<class R, class... P> R F(R (&r)(P...), P... p) { return r(p...); }
+template<class R, class A, class... P> int H(R (*r)(A, P...)) { return sizeof(A) * 10 + sizeof...(P); }
+template<class T, class R, class... P> R M(T* t, R (T::*m)(P...), P... p) { return (t->*m)(p...); }
+template<class T, class R, class... P> R N(const T* t, R (T::*m)(P...) const) { return (t->*m)(); }
+template<class... P> int E(int (*a)(P...), int (*b)(P...)) { return sizeof...(P); }
+int main()
+{
+	int r = 0;
+	S s;
+	s.m = 2;
+	A<int, char> a;
+	a.f = Z;
+	a.g = Z;
+	r += a.f(1, 2) + a.g(1, 3) + A<int, char>::K(Z);
+	r += G(1, (char)3) + R(1, (char)2)(3, 4) + D<int, int, char>(Z);
+	r += D(Z) + D(O) + D(&L);
+	r += C(Z, 1, (char)5) + C(O) + F(L, (char)1, 2, (char)3);
+	r += H(L) + M(&s, &S::M, (char)3, 4) + N(&s, &S::N) + E(Z, Z);
+	return r;
+}
+
+### TempPackInFunctionTypeConflictRefused | REFUSED | 14.8.2.5 [temp.deduct.type] p2: a pack deduced as two lists of types, from a function's parameters and from the arguments after it
+int Z(int, char c) { return c; }
+template<class R, class... P> R C(R (*r)(P...), P... p) { return r(p...); }
+int main()
+{
+	return C(Z, 1, 5);
+}
+
+### TempPackInFunctionTypesConflictRefused | REFUSED | 14.8.2.5 [temp.deduct.type] p2: and from two functions' parameters
+int Z(int, char c) { return c; }
+int Y(int) { return 1; }
+template<class... P> int E(int (*a)(P...), int (*b)(P...)) { return sizeof...(P); }
+int main()
+{
+	return E(Z, Y);
+}
