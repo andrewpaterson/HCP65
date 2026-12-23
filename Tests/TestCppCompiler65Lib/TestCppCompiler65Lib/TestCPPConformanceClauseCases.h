@@ -12253,6 +12253,13 @@ static const SConformanceCase gasConformanceClause7[] =
 		"enum class F { a = 3 };\n"
 		"int main() { return (int)E::a + (int)F::a; }\n"
 	},
+	//7.2 [dcl.enum] p3, 14.6 [temp.res] p8: a member function of a class template names an enumerator of its scoped enumeration, defined after it
+	{
+		"DclEnumScopedDefinedAfterTemplate", 36,
+		"template<class T> struct A { enum class E : T; int F() { return (int)E::x; } };\n"
+		"template<class T> enum class A<T>::E : T { x = sizeof(T) + 2 };\n"
+		"int main() { A<char> a; A<char[1]>* p = 0; return a.F() * 12 + (p ? 1 : 0); }\n"
+	},
 	//7.3.1.1 [namespace.unnamed] p1, 17.6.4.3.2 [global.names] p1: an unnamed namespace and a namespace named Unnamed0 are two namespaces in one unit, their x and F two of each
 	{
 		"DclUnnamedNamespaceBesideUnnamed0", 7,
@@ -24499,6 +24506,106 @@ static const SConformanceCase gasConformanceClause14[] =
 		"template<class T> struct A { enum E : int; };\n"
 		"template<> enum A<int>::E : int { e1 = 7 } x;\n"
 		"int main() { return 0; }\n"
+	},
+	//14.7.1 [temp.inst] p1, 10.2 [class.member.lookup] p5: a member typedef of a base that is an instance, named alone, is that instance's type: in the class, its functions in and outside it, a class derived from it, a local class and a lambda
+	{
+		"TempInstanceBaseTypedef", 44,
+		"template<class T> struct A { typedef T X; };\n"
+		"struct D : A<char> { X y; int F(X x = sizeof(X)) { X z = x; return sizeof(z) + sizeof(X) + z; } X G(X x); static X s; };\n"
+		"char D::s = sizeof(X) + 3;\n"
+		"A<char>::X D::G(X x) { X y[5]; return sizeof(y) + x; }\n"
+		"struct E : D\n"
+		"{\n"
+		"	int H(void)\n"
+		"	{\n"
+		"		struct L { X l; };\n"
+		"		auto g = [](X x) -> X { X w = x; return w + sizeof(X); };\n"
+		"		return sizeof(L) * 10 + g(4);\n"
+		"	}\n"
+		"};\n"
+		"int main() { E e; return e.F() + e.G(3) + D::s + e.H() + (sizeof(D) == 1 ? 14 : 0); }\n"
+	},
+	//14.7.1 [temp.inst] p1, 10.2 [class.member.lookup] p5: so is a member enumeration, whose enumerators are named alone or through it
+	{
+		"TempInstanceBaseEnum", 25,
+		"template<class T> struct A { enum E : T { e1 = sizeof(T) }; enum class S : T { x = sizeof(T) + 1 }; };\n"
+		"struct D : A<char>\n"
+		"{\n"
+		"	E m;\n"
+		"	S s;\n"
+		"	E F(E e) { E x = e; m = x; return m; }\n"
+		"	int G(void) { s = S::x; return sizeof(E) + sizeof(m) + (int)E::e1 + (int)s + (int)S::x + sizeof(S) + e1; }\n"
+		"};\n"
+		"int f(A<char>::E) { return 1; }\n"
+		"int f(int) { return 2; }\n"
+		"int main() { D d; return f(d.F(D::e1)) * 16 + d.G(); }\n"
+	},
+	//14.7.1 [temp.inst] p1, 10.2 [class.member.lookup] p5: a nested class, and a member class template, alias template or variable template with its own arguments
+	{
+		"TempInstanceBaseClass", 34,
+		"template<class T> struct A\n"
+		"{\n"
+		"	struct N { T v; T Get() { return v; } };\n"
+		"	template<class U> struct P { T t; U u; };\n"
+		"	template<class U> using Q = P<U>;\n"
+		"	template<class U> static const int z = sizeof(T) * 10 + sizeof(U);\n"
+		"	template<class U> static int H(U u) { return sizeof(T) + sizeof(U); }\n"
+		"};\n"
+		"struct D : A<char>\n"
+		"{\n"
+		"	N n;\n"
+		"	P<char> p;\n"
+		"	Q<char> q;\n"
+		"	int F(void) { N m; m.v = 3; n = m; return n.Get() + sizeof(N) + sizeof(p) * 2 + sizeof(q) + sizeof(P<char[3]>); }\n"
+		"	int G(void) { return z<char[5]> + H((char)1); }\n"
+		"};\n"
+		"int main() { D d; return d.F() + d.G() + 3; }\n"
+	},
+	//14.7.1 [temp.inst] p1, 10.2 [class.member.lookup] p5: a static member, whose variable is that instance's, and a constant in an array bound
+	{
+		"TempInstanceBaseStatic", 91,
+		"template<class T> struct A { static T s; static const int k = sizeof(T); T f; static int G() { return sizeof(T); } };\n"
+		"template<class T> T A<T>::s = 5;\n"
+		"struct D : A<char> { int v[k]; int F() { return sizeof(s) + s + k + G() + sizeof(f); } };\n"
+		"int main() { D d; A<short>::s = 7; return d.F() * 10 + sizeof(d.v) / sizeof(int); }\n"
+	},
+	//14.7.1 [temp.inst] p1, 10.2 [class.member.lookup] p5: in a class template a base that is the same instance for every argument is looked in, one that depends on a parameter isn't
+	{
+		"TempInstanceBaseInTemplate", 26,
+		"typedef char X[4];\n"
+		"template<class T> struct A { typedef T X; };\n"
+		"template<class U> struct C : A<char> { X x; int F() { return sizeof(X) * 10 + sizeof(U); } };\n"
+		"template<class U> struct D : A<U> { int F() { return sizeof(X); } };\n"
+		"template<> struct C<short> : A<char[9]> { int F() { return sizeof(X); } };\n"
+		"int main() { C<char> c; C<short> s; D<char> d; return c.F() + s.F() + d.F() + (int)sizeof(C<int>::X) + 1; }\n"
+	},
+	//14.7.1 [temp.inst] p1, 10.2 [class.member.lookup] p5: the base may be an instance's nested class
+	{
+		"TempInstanceBaseMemberClass", 3,
+		"template<class T> struct A { struct N { typedef T X; T v; }; };\n"
+		"struct D : A<char>::N { X y; int F() { return sizeof(X) + sizeof(*this); } };\n"
+		"int main() { D d; return d.F(); }\n"
+	},
+	//14.5.5 [temp.class.spec], 10.2 [class.member.lookup] p5: the base may be a partial specialisation's instance, whose member of the name it is
+	{
+		"TempInstanceBasePartial", 12,
+		"template<class T, class U> struct A { typedef T X; };\n"
+		"template<class U> struct A<U*, U> { typedef U X; };\n"
+		"struct D : A<char*, char> { X x; int F() { return sizeof(X) * 10 + sizeof(x); } };\n"
+		"int main() { D d; return d.F() + (int)sizeof(D); }\n"
+	},
+	//10.2 [class.member.lookup] p6: a name that two instances of one class template each have as a base is ambiguous, though the template declares it once
+	{
+		"TempInstanceBasesAmbiguousRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { typedef T X; };\n"
+		"struct G : A<char>, A<short> { int F() { return sizeof(X); } };\n"
+		"int main() { G g; return g.F(); }\n"
+	},
+	//14.5.2 [temp.mem] p1: a member alias template named through an instance sees the instance's arguments
+	{
+		"TempAliasMemberOfInstance", 25,
+		"template<class T> struct A { template<class U> struct P { T t; U u; }; template<class U> using Q = P<U>; template<class U> using R = T; };\n"
+		"int main() { A<char>::Q<char> q; A<char[5]>::R<int> r; return sizeof(q) * 10 + sizeof(r); }\n"
 	},
 	//14.5.2 [temp.mem] p2: a local class has no member templates
 	{

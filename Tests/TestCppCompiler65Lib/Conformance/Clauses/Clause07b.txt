@@ -712,3 +712,8 @@ enum class E : int { a = 5 };
 enum class F : int;
 enum class F { a = 3 };
 int main() { return (int)E::a + (int)F::a; }
+
+### DclEnumScopedDefinedAfterTemplate | 36 | 7.2 [dcl.enum] p3, 14.6 [temp.res] p8: a member function of a class template names an enumerator of its scoped enumeration, defined after it
+template<class T> struct A { enum class E : T; int F() { return (int)E::x; } };
+template<class T> enum class A<T>::E : T { x = sizeof(T) + 2 };
+int main() { A<char> a; A<char[1]>* p = 0; return a.F() * 12 + (p ? 1 : 0); }
