@@ -10518,6 +10518,62 @@ static const SConformanceCase gasConformanceClause5[] =
 		"struct S { private: ~S() { } };\n"
 		"int main() { S (*p)[2] = 0; delete[] p; return 0; }\n"
 	},
+	//5.19 [expr.const] p2: a constexpr function takes by value an empty class
+	{
+		"ConstantEmptyClassByValue", 4,
+		"struct E { };\n"
+		"constexpr int G(E e) { return 4; }\n"
+		"int main() { static_assert(G(E()) == 4, \"\"); return G(E()); }\n"
+	},
+	//5.19 [expr.const] p2: a constexpr function takes by value an empty class that chooses the overload
+	{
+		"ConstantEmptyClassChooses", 12,
+		"struct T { typedef int type; };\n"
+		"struct F { };\n"
+		"constexpr int G(T, int a) { return a; }\n"
+		"constexpr int G(F, int a) { return a + 10; }\n"
+		"int main() { static_assert(G(T(), 2) == 2, \"\"); static_assert(G(F{}, 2) == 12, \"\"); return G(T(), 1) + G(F(), 1); }\n"
+	},
+	//5.19 [expr.const] p2: a constexpr function takes by value an empty class, whose static constant it reads
+	{
+		"ConstantEmptyClassStaticMember", 3,
+		"struct A { static const int k = 3; };\n"
+		"constexpr A c{};\n"
+		"constexpr int F(A a) { return a.k; }\n"
+		"int main() { static_assert(F(c) == 3, \"\"); int a[F(A())]; return sizeof(a) / sizeof(int); }\n"
+	},
+	//5.19 [expr.const] p2: a constexpr function takes by value an empty class another gives
+	{
+		"ConstantEmptyClassReturned", 4,
+		"struct E { };\n"
+		"constexpr E M() { return E(); }\n"
+		"constexpr int G(E e) { return 4; }\n"
+		"int main() { static_assert(G(M()) == 4, \"\"); return G(M()); }\n"
+	},
+	//5.19 [expr.const] p2: a constexpr function takes by value a class with empty members, and copies it
+	{
+		"ConstantEmptyMemberByValue", 7,
+		"struct E { };\n"
+		"struct P { E e; int v; E f; char c; };\n"
+		"constexpr P M(int v) { return P{E(), v, E(), 1}; }\n"
+		"constexpr int H(P p) { P q = p; return q.v + q.c; }\n"
+		"int main() { constexpr P p = M(4); static_assert(H(p) == 5, \"\"); return H(M(6)); }\n"
+	},
+	//5.19 [expr.const] p2: a constexpr function takes by value a union made by its smaller member
+	{
+		"ConstantUnionByValue", 5,
+		"union U { char c; long i; };\n"
+		"constexpr int H(U u) { return u.c; }\n"
+		"constexpr U M() { return U{5}; }\n"
+		"int main() { static_assert(H(U{5}) == 5, \"\"); constexpr U u = M(); static_assert(u.c == 5, \"\"); return H(U{5}); }\n"
+	},
+	//5.19 [expr.const] p2: a local with no value read
+	{
+		"ConstantUninitialisedReadRefused", CONFORMANCE_REFUSED,
+		"constexpr int F(bool b) { int x; return x; }\n"
+		"constexpr int k = F(true);\n"
+		"int main() { return k; }\n"
+	},
 };
 
 

@@ -95,3 +95,45 @@ int main() { S (*p)[2] = new S[3][2]; return 0; }
 ### DeleteArrayOfArraysPrivateDestructorRefused | REFUSED | 5.3.5 [expr.delete] p10: delete[] of an array of arrays of a class whose destructor is private
 struct S { private: ~S() { } };
 int main() { S (*p)[2] = 0; delete[] p; return 0; }
+
+### ConstantEmptyClassByValue | 4 | 5.19 [expr.const] p2: a constexpr function takes by value an empty class
+struct E { };
+constexpr int G(E e) { return 4; }
+int main() { static_assert(G(E()) == 4, ""); return G(E()); }
+
+### ConstantEmptyClassChooses | 12 | 5.19 [expr.const] p2: a constexpr function takes by value an empty class that chooses the overload
+struct T { typedef int type; };
+struct F { };
+constexpr int G(T, int a) { return a; }
+constexpr int G(F, int a) { return a + 10; }
+int main() { static_assert(G(T(), 2) == 2, ""); static_assert(G(F{}, 2) == 12, ""); return G(T(), 1) + G(F(), 1); }
+
+### ConstantEmptyClassStaticMember | 3 | 5.19 [expr.const] p2: a constexpr function takes by value an empty class, whose static constant it reads
+struct A { static const int k = 3; };
+constexpr A c{};
+constexpr int F(A a) { return a.k; }
+int main() { static_assert(F(c) == 3, ""); int a[F(A())]; return sizeof(a) / sizeof(int); }
+
+### ConstantEmptyClassReturned | 4 | 5.19 [expr.const] p2: a constexpr function takes by value an empty class another gives
+struct E { };
+constexpr E M() { return E(); }
+constexpr int G(E e) { return 4; }
+int main() { static_assert(G(M()) == 4, ""); return G(M()); }
+
+### ConstantEmptyMemberByValue | 7 | 5.19 [expr.const] p2: a constexpr function takes by value a class with empty members, and copies it
+struct E { };
+struct P { E e; int v; E f; char c; };
+constexpr P M(int v) { return P{E(), v, E(), 1}; }
+constexpr int H(P p) { P q = p; return q.v + q.c; }
+int main() { constexpr P p = M(4); static_assert(H(p) == 5, ""); return H(M(6)); }
+
+### ConstantUnionByValue | 5 | 5.19 [expr.const] p2: a constexpr function takes by value a union made by its smaller member
+union U { char c; long i; };
+constexpr int H(U u) { return u.c; }
+constexpr U M() { return U{5}; }
+int main() { static_assert(H(U{5}) == 5, ""); constexpr U u = M(); static_assert(u.c == 5, ""); return H(U{5}); }
+
+### ConstantUninitialisedReadRefused | REFUSED | 5.19 [expr.const] p2: a local with no value read
+constexpr int F(bool b) { int x; return x; }
+constexpr int k = F(true);
+int main() { return k; }
