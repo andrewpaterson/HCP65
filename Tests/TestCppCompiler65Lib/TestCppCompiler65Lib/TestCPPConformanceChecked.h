@@ -35,7 +35,7 @@ static const SConformanceChecked gasConformanceChecked[] =
 	{ "Stage10",
 		"" },
 	{ "Exceptions",
-		"PointerDefaultMemberInitialiserLooserRefused(M) " },
+		"" },
 	{ "Clause2",
 		"" },
 	{ "Clause3",

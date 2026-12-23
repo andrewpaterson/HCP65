@@ -702,3 +702,187 @@ int main()
 {
 	return K(7);
 }
+
+### ClassDefaultInitialiserCheckedRefused | REFUSED | 9.2 [class.mem] p4, p5, 8.5 [dcl.init] p17: a default member initialiser is checked where it is written, though nothing makes an object of the class
+struct S { int* p = 1.5; };
+int main()
+{
+	return 0;
+}
+
+### ClassDefaultInitialiserNotUsedByConstructorRefused | REFUSED | 9.2 [class.mem] p5, 12.6.2 [class.base.init] p9: and though the class's only constructor names the member, so never uses it
+struct S
+{
+	int* p = 1.5;
+	S() : p(0) {}
+};
+int main()
+{
+	S s;
+	return 0;
+}
+
+### ClassDefaultInitialiserNarrowingRefused | REFUSED | 9.2 [class.mem] p5, 8.5.4 [dcl.init.list] p3: one in braces doesn't narrow
+struct S { char c{1.5}; };
+int main()
+{
+	return 0;
+}
+
+### ClassDefaultInitialiserExplicitRefused | REFUSED | 9.2 [class.mem] p5, 12.3.1 [class.conv.ctor] p2: = value doesn't use an explicit constructor
+struct X { explicit X(int) {} };
+struct S { X x = 1; };
+int main()
+{
+	return 0;
+}
+
+### ClassDefaultInitialiserPrivateRefused | REFUSED | 9.2 [class.mem] p5, 11 [class.access] p1: it names a base's private member no more than a member function could
+struct B { private: int z = 1; };
+struct T : B { int a = z; };
+int main()
+{
+	return 0;
+}
+
+### ClassDefaultInitialiserNestedRefused | REFUSED | 9.2 [class.mem] p5, 9.7 [class.nest] p1: a nested class's is checked
+struct O { struct In { int* p = 1.5; }; };
+int main()
+{
+	return 0;
+}
+
+### ClassDefaultInitialiserUnionRefused | REFUSED | 9.5 [class.union] p8: and a union's
+union U { int a; char* p = 1.5; };
+int main()
+{
+	return 0;
+}
+
+### ClassDefaultInitialiserLocalClassRefused | REFUSED | 9.8 [class.local] p1, 9.2 [class.mem] p5: a local class's is checked though the class is never used
+int main()
+{
+	struct L { int* p = 1.5; };
+	return 0;
+}
+
+### ClassDefaultInitialiserLocalUsesAutomaticRefused | REFUSED | 9.8 [class.local] p1: and it can't use an automatic variable of the function the class is in
+int main()
+{
+	int n = 3;
+	struct L { int v = n; };
+	return 0;
+}
+
+### ClassDefaultInitialiserInstanceRefused | REFUSED | 14.7.1 [temp.inst] p1, 12.6.2 [class.base.init] p8: a class template's instance's is made where a constructor uses it, the default constructor the compiler writes here
+template<class T> struct S { T* p = 1.5; };
+int main()
+{
+	S<int> s;
+	return 0;
+}
+
+### ClassDefaultInitialiserInstanceConstructorRefused | REFUSED | 14.7.1 [temp.inst] p1, 12.6.2 [class.base.init] p8: and a constructor that is written and doesn't name the member
+template<class T> struct S
+{
+	T* p = 1.5;
+	S() {}
+};
+int main()
+{
+	S<int> s;
+	return 0;
+}
+
+### ClassDefaultInitialisersTaken | 63 | 9.2 [class.mem] p5, 5.1.1 [expr.prim.general] p4, 14.7.1 [temp.inst] p1: default member initialisers that are right: they name a base's protected members, the class's private ones, member functions declared after them and this, in an aggregate filled in another class's member function too; lists, references, classes, strings, a lambda and a pointer to member; a local class's name the function's static local and enumerator; an instance's that no constructor uses isn't made
+struct B
+{
+protected:
+	int k = 2;
+	int P() { return 1; }
+};
+struct D : B
+{
+	int a = k + P();
+	D() {}
+};
+class C
+{
+	int a = 3;
+	int F() const { return 4; }
+public:
+	int b = a + F();
+	int c = G() + a;
+	int G() { return 5; }
+	C* self = this;
+};
+struct A
+{
+	int b = F();
+	int c = b + G(2);
+private:
+	int F() { return 4; }
+	static int G(int x) { return x; }
+};
+struct T
+{
+	static A Make() { A a{}; return a; }
+	int M() { A a{}; return a.b + a.c; }
+};
+int g = 4;
+struct M
+{
+	int v;
+	M(int a) : v(a) {}
+};
+struct X { explicit X(int) {} };
+struct V
+{
+	int a[2] = {1, 2};
+	int& r = g;
+	M m = M(3);
+	M n{5};
+	M o = 6;
+	X x{1};
+	const char* s = "ab";
+	char t[3] = "xy";
+	int l = [] { return 3; }();
+	int z = sizeof(l);
+	int V::* pm = &V::l;
+};
+template<class U> struct I
+{
+	U* p = 1.5;
+	int v = 3;
+	I() : p(0) {}
+};
+template<class U> struct J
+{
+	U* p = 1.5;
+	int v = 4;
+};
+int main()
+{
+	static int st = 5;
+	enum { e = 2 };
+	struct L
+	{
+		int v = st + e;
+		int w = sizeof(st);
+	};
+	int r = 0;
+	D d;
+	if (d.a == 3) r += 1;
+	C c;
+	if (c.b == 7 && c.c == 8 && c.self == &c) r += 2;
+	T t;
+	if (T::Make().c == 6 && t.M() == 10) r += 4;
+	V v;
+	if (v.a[0] + v.a[1] + v.r + v.m.v + v.n.v + v.o.v == 21 && v.s[1] == 'b' && v.t[1] == 'y' && v.l == 3 && v.z == sizeof(int) && v.*(v.pm) == 3) r += 8;
+	L l;
+	if (l.v == 7 && l.w == sizeof(int)) r += 16;
+	I<int> i;
+	J<int>* j = 0;
+	if (i.v == 3 && j == 0 && sizeof(J<char>) > 0) r += 32;
+	return r;
+}

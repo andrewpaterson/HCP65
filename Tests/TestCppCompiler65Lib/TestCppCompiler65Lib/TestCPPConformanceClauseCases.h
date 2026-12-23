@@ -14548,6 +14548,214 @@ static const SConformanceCase gasConformanceClause9[] =
 		"	return K(7);\n"
 		"}\n"
 	},
+	//9.2 [class.mem] p4, p5, 8.5 [dcl.init] p17: a default member initialiser is checked where it is written, though nothing makes an object of the class
+	{
+		"ClassDefaultInitialiserCheckedRefused", CONFORMANCE_REFUSED,
+		"struct S { int* p = 1.5; };\n"
+		"int main()\n"
+		"{\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//9.2 [class.mem] p5, 12.6.2 [class.base.init] p9: and though the class's only constructor names the member, so never uses it
+	{
+		"ClassDefaultInitialiserNotUsedByConstructorRefused", CONFORMANCE_REFUSED,
+		"struct S\n"
+		"{\n"
+		"	int* p = 1.5;\n"
+		"	S() : p(0) {}\n"
+		"};\n"
+		"int main()\n"
+		"{\n"
+		"	S s;\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//9.2 [class.mem] p5, 8.5.4 [dcl.init.list] p3: one in braces doesn't narrow
+	{
+		"ClassDefaultInitialiserNarrowingRefused", CONFORMANCE_REFUSED,
+		"struct S { char c{1.5}; };\n"
+		"int main()\n"
+		"{\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//9.2 [class.mem] p5, 12.3.1 [class.conv.ctor] p2: = value doesn't use an explicit constructor
+	{
+		"ClassDefaultInitialiserExplicitRefused", CONFORMANCE_REFUSED,
+		"struct X { explicit X(int) {} };\n"
+		"struct S { X x = 1; };\n"
+		"int main()\n"
+		"{\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//9.2 [class.mem] p5, 11 [class.access] p1: it names a base's private member no more than a member function could
+	{
+		"ClassDefaultInitialiserPrivateRefused", CONFORMANCE_REFUSED,
+		"struct B { private: int z = 1; };\n"
+		"struct T : B { int a = z; };\n"
+		"int main()\n"
+		"{\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//9.2 [class.mem] p5, 9.7 [class.nest] p1: a nested class's is checked
+	{
+		"ClassDefaultInitialiserNestedRefused", CONFORMANCE_REFUSED,
+		"struct O { struct In { int* p = 1.5; }; };\n"
+		"int main()\n"
+		"{\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//9.5 [class.union] p8: and a union's
+	{
+		"ClassDefaultInitialiserUnionRefused", CONFORMANCE_REFUSED,
+		"union U { int a; char* p = 1.5; };\n"
+		"int main()\n"
+		"{\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//9.8 [class.local] p1, 9.2 [class.mem] p5: a local class's is checked though the class is never used
+	{
+		"ClassDefaultInitialiserLocalClassRefused", CONFORMANCE_REFUSED,
+		"int main()\n"
+		"{\n"
+		"	struct L { int* p = 1.5; };\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//9.8 [class.local] p1: and it can't use an automatic variable of the function the class is in
+	{
+		"ClassDefaultInitialiserLocalUsesAutomaticRefused", CONFORMANCE_REFUSED,
+		"int main()\n"
+		"{\n"
+		"	int n = 3;\n"
+		"	struct L { int v = n; };\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//14.7.1 [temp.inst] p1, 12.6.2 [class.base.init] p8: a class template's instance's is made where a constructor uses it, the default constructor the compiler writes here
+	{
+		"ClassDefaultInitialiserInstanceRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct S { T* p = 1.5; };\n"
+		"int main()\n"
+		"{\n"
+		"	S<int> s;\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//14.7.1 [temp.inst] p1, 12.6.2 [class.base.init] p8: and a constructor that is written and doesn't name the member
+	{
+		"ClassDefaultInitialiserInstanceConstructorRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct S\n"
+		"{\n"
+		"	T* p = 1.5;\n"
+		"	S() {}\n"
+		"};\n"
+		"int main()\n"
+		"{\n"
+		"	S<int> s;\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//9.2 [class.mem] p5, 5.1.1 [expr.prim.general] p4, 14.7.1 [temp.inst] p1: default member initialisers that are right: they name a base's protected members, the class's private ones, member functions declared after them and this, in an aggregate filled in another class's member function too; lists, references, classes, strings, a lambda and a pointer to member; a local class's name the function's static local and enumerator; an instance's that no constructor uses isn't made
+	{
+		"ClassDefaultInitialisersTaken", 63,
+		"struct B\n"
+		"{\n"
+		"protected:\n"
+		"	int k = 2;\n"
+		"	int P() { return 1; }\n"
+		"};\n"
+		"struct D : B\n"
+		"{\n"
+		"	int a = k + P();\n"
+		"	D() {}\n"
+		"};\n"
+		"class C\n"
+		"{\n"
+		"	int a = 3;\n"
+		"	int F() const { return 4; }\n"
+		"public:\n"
+		"	int b = a + F();\n"
+		"	int c = G() + a;\n"
+		"	int G() { return 5; }\n"
+		"	C* self = this;\n"
+		"};\n"
+		"struct A\n"
+		"{\n"
+		"	int b = F();\n"
+		"	int c = b + G(2);\n"
+		"private:\n"
+		"	int F() { return 4; }\n"
+		"	static int G(int x) { return x; }\n"
+		"};\n"
+		"struct T\n"
+		"{\n"
+		"	static A Make() { A a{}; return a; }\n"
+		"	int M() { A a{}; return a.b + a.c; }\n"
+		"};\n"
+		"int g = 4;\n"
+		"struct M\n"
+		"{\n"
+		"	int v;\n"
+		"	M(int a) : v(a) {}\n"
+		"};\n"
+		"struct X { explicit X(int) {} };\n"
+		"struct V\n"
+		"{\n"
+		"	int a[2] = {1, 2};\n"
+		"	int& r = g;\n"
+		"	M m = M(3);\n"
+		"	M n{5};\n"
+		"	M o = 6;\n"
+		"	X x{1};\n"
+		"	const char* s = \"ab\";\n"
+		"	char t[3] = \"xy\";\n"
+		"	int l = [] { return 3; }();\n"
+		"	int z = sizeof(l);\n"
+		"	int V::* pm = &V::l;\n"
+		"};\n"
+		"template<class U> struct I\n"
+		"{\n"
+		"	U* p = 1.5;\n"
+		"	int v = 3;\n"
+		"	I() : p(0) {}\n"
+		"};\n"
+		"template<class U> struct J\n"
+		"{\n"
+		"	U* p = 1.5;\n"
+		"	int v = 4;\n"
+		"};\n"
+		"int main()\n"
+		"{\n"
+		"	static int st = 5;\n"
+		"	enum { e = 2 };\n"
+		"	struct L\n"
+		"	{\n"
+		"		int v = st + e;\n"
+		"		int w = sizeof(st);\n"
+		"	};\n"
+		"	int r = 0;\n"
+		"	D d;\n"
+		"	if (d.a == 3) r += 1;\n"
+		"	C c;\n"
+		"	if (c.b == 7 && c.c == 8 && c.self == &c) r += 2;\n"
+		"	T t;\n"
+		"	if (T::Make().c == 6 && t.M() == 10) r += 4;\n"
+		"	V v;\n"
+		"	if (v.a[0] + v.a[1] + v.r + v.m.v + v.n.v + v.o.v == 21 && v.s[1] == 'b' && v.t[1] == 'y' && v.l == 3 && v.z == sizeof(int) && v.*(v.pm) == 3) r += 8;\n"
+		"	L l;\n"
+		"	if (l.v == 7 && l.w == sizeof(int)) r += 16;\n"
+		"	I<int> i;\n"
+		"	J<int>* j = 0;\n"
+		"	if (i.v == 3 && j == 0 && sizeof(J<char>) > 0) r += 32;\n"
+		"	return r;\n"
+		"}\n"
+	},
 	//9.2 [class.mem] p9: a member array without a bound is incomplete, so it isn't a member, last or not
 	{
 		"ClassMemberFlexibleArrayRefused", CONFORMANCE_REFUSED,
