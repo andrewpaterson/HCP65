@@ -1834,3 +1834,32 @@ struct R { void* p; R(O* q) { p = q; } R(int) { p = this; } };
 struct T { T(R) { } };
 int F(T) { return 3; }
 int main() { return F(nullptr); }
+
+### OverRankZeroEnumerator | 22 | 4.10 [conv.ptr] p1, 13.3.3.2 [over.ics.rank]: an enumerator whose value is 0 is no null pointer constant, so only the number's overload takes it
+int F(const char*) { return 1; }
+int F(long) { return 2; }
+enum E { A, B };
+int main() { return F(A) * 10 + F(B); }
+
+### OverRankZeroConstant | 222 | 4.10 [conv.ptr] p1: nor is a const int, an expression or false
+int F(const char*) { return 1; }
+int F(long) { return 2; }
+const int z = 0;
+int main() { return F(z) * 100 + F(1 - 1) * 10 + F(false); }
+
+### OverRankZeroMember | 232 | 4.10 [conv.ptr] p1, 4.11 [conv.mem] p1: a member function's overloads, a default argument beside, and a pointer to a member
+struct C { int G(unsigned short, const char* = 0, bool = false) { return 1; } int G(unsigned short, long long) { return 2; } int H(int C::*) { return 1; } int H(long) { return 3; } };
+enum { A };
+int main() { C c; int i = 5; return c.G(A, i) * 100 + c.H(A) * 10 + c.G(A, A); }
+
+### OverRankZeroToClass | 211 | 13.3.3.1.2 [over.ics.user] p1: a class whose constructor takes a pointer takes 0, and not an enumerator
+struct S { S(const char*) { } };
+int F(S) { return 1; }
+int F(...) { return 2; }
+enum { A };
+int main() { return F(A) * 100 + F(0) * 10 + F(0L); }
+
+### OverRankZeroLiteralAmbiguousRefused | REFUSED | 4.10 [conv.ptr] p1, 13.3.3.2 [over.ics.rank]: the literal 0 is one, so a pointer and a long are as good as each other
+int F(const char*) { return 1; }
+int F(long) { return 2; }
+int main() { return F(0); }

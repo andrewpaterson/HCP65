@@ -25461,6 +25461,45 @@ static const SConformanceCase gasConformanceClause13[] =
 		"int F(T) { return 3; }\n"
 		"int main() { return F(nullptr); }\n"
 	},
+	//4.10 [conv.ptr] p1, 13.3.3.2 [over.ics.rank]: an enumerator whose value is 0 is no null pointer constant, so only the number's overload takes it
+	{
+		"OverRankZeroEnumerator", 22,
+		"int F(const char*) { return 1; }\n"
+		"int F(long) { return 2; }\n"
+		"enum E { A, B };\n"
+		"int main() { return F(A) * 10 + F(B); }\n"
+	},
+	//4.10 [conv.ptr] p1: nor is a const int, an expression or false
+	{
+		"OverRankZeroConstant", 222,
+		"int F(const char*) { return 1; }\n"
+		"int F(long) { return 2; }\n"
+		"const int z = 0;\n"
+		"int main() { return F(z) * 100 + F(1 - 1) * 10 + F(false); }\n"
+	},
+	//4.10 [conv.ptr] p1, 4.11 [conv.mem] p1: a member function's overloads, a default argument beside, and a pointer to a member
+	{
+		"OverRankZeroMember", 232,
+		"struct C { int G(unsigned short, const char* = 0, bool = false) { return 1; } int G(unsigned short, long long) { return 2; } int H(int C::*) { return 1; } int H(long) { return 3; } };\n"
+		"enum { A };\n"
+		"int main() { C c; int i = 5; return c.G(A, i) * 100 + c.H(A) * 10 + c.G(A, A); }\n"
+	},
+	//13.3.3.1.2 [over.ics.user] p1: a class whose constructor takes a pointer takes 0, and not an enumerator
+	{
+		"OverRankZeroToClass", 211,
+		"struct S { S(const char*) { } };\n"
+		"int F(S) { return 1; }\n"
+		"int F(...) { return 2; }\n"
+		"enum { A };\n"
+		"int main() { return F(A) * 100 + F(0) * 10 + F(0L); }\n"
+	},
+	//4.10 [conv.ptr] p1, 13.3.3.2 [over.ics.rank]: the literal 0 is one, so a pointer and a long are as good as each other
+	{
+		"OverRankZeroLiteralAmbiguousRefused", CONFORMANCE_REFUSED,
+		"int F(const char*) { return 1; }\n"
+		"int F(long) { return 2; }\n"
+		"int main() { return F(0); }\n"
+	},
 	//13.3.3.2 [over.ics.rank] p3: two reference bindings to a function lvalue: binding an lvalue reference is better than binding an rvalue reference
 	{
 		"OverRankFunctionLvalueReference", 1,
