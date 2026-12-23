@@ -250,6 +250,7 @@ nav:
           - Collection Types: libraries/baselib/collections.md
           - Memory: libraries/baselib/memory.md
           - Numbers and Lines: libraries/baselib/numbers-and-lines.md
+          - Strings and Text: libraries/baselib/strings.md
           - Text Editing and Undo: libraries/baselib/text-editing.md
           - Geometry: libraries/baselib/geometry.md
           - Parsers and Markup: libraries/baselib/parsers-and-markup.md
