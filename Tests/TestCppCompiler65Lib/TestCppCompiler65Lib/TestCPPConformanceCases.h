@@ -4174,6 +4174,49 @@ static const SConformanceCase gasConformanceExceptions[] =
 		"int main() { try { T t{F(1), (throw 1, F(2))}; } catch (int) { return n; } return 0; }\n"
 	},
 	{
+		"PlacementDeleteReference", 11,	//5.3.4/20
+		"#include <stddef.h>\n"
+		"int d; alignas(8) char buf[64]; struct S { int k; S(int a = 1) { k = a; if (a) throw a; } }; void* operator new(size_t, int& r) { r++; return buf; } void operator delete(void*, int& r) { r += 10; } int main() { int x = 0; try { new (x) S; } catch (int) { return x; } return 99; }\n"
+	},
+	{
+		"PlacementDeleteConstReference", 104,	//5.3.4/20
+		"#include <stddef.h>\n"
+		"int d; alignas(8) char buf[64]; struct S { int k; S(int a = 1) { k = a; if (a) throw a; } }; void* operator new(size_t, const int& r) { return buf; } void operator delete(void* p, const int& r) { d = r + (p == buf) * 100; } int main() { int x = 4; try { new (x) S; } catch (int) { return d; } return 99; }\n"
+	},
+	{
+		"PlacementDeleteReferenceTemporary", 43,	//5.3.4/20: the temporary lives to the end of the full expression
+		"#include <stddef.h>\n"
+		"int d; alignas(8) char buf[64]; struct S { int k; S(int a = 1) { k = a; if (a) throw a; } }; struct T { int v; ~T() { d = d * 10 + v; } }; void* operator new(size_t, const T& r) { return buf; } void operator delete(void* p, const T& r) { d = d * 10 + r.v + 1; } int main() { try { new (T{3}) S; } catch (int) { return d; } return 99; }\n"
+	},
+	{
+		"PlacementDeleteClassReference", 6,	//5.3.4/20
+		"#include <stddef.h>\n"
+		"int d; alignas(8) char buf[64]; struct S { int k; S(int a = 1) { k = a; if (a) throw a; } }; struct C : S { static void* operator new(size_t, long& r) { return buf; } static void operator delete(void* p, long& r) { r = 6; } }; int main() { long x = 0; try { new (x) C; } catch (int) { return (int)x; } return 99; }\n"
+	},
+	{
+		"PlacementDeleteReferenceOnce", 51,	//5.3.4/20: the argument is worked out once
+		"#include <stddef.h>\n"
+		"int d; alignas(8) char buf[64]; struct S { int k; S(int a = 1) { k = a; if (a) throw a; } }; int c; int& Next() { c++; return d; } void* operator new(size_t, int& r) { return buf; } void operator delete(void* p, int& r) { r = 5; } int main() { try { new (Next()) S; } catch (int) { return d * 10 + c; } return 99; }\n"
+	},
+	{
+		"PlacementDeleteBaseReference", 18,	//5.3.4/20
+		"#include <stddef.h>\n"
+		"int d; alignas(8) char buf[64]; struct S { int k; S(int a = 1) { k = a; if (a) throw a; } }; struct A { int a; }; struct B { int b; }; struct D : A, B {}; void* operator new(size_t, B& r) { return buf; } void operator delete(void* p, B& r) { r.b = 8; } int main() { D x; x.a = 1; x.b = 2; try { new (x) S; } catch (int) { return x.a * 10 + x.b; } return 99; }\n"
+	},
+	{
+		"PlacementDeleteArrayReference", 4,	//5.3.4/20
+		"#include <stddef.h>\n"
+		"int d; alignas(8) char buf[64]; struct S { int k; S(int a = 1) { k = a; if (a) throw a; } }; void* operator new[](size_t, int& r) { return buf; } void operator delete[](void* p, int& r) { r += 3; } int main() { int x = 1; try { new (x) S[2]; } catch (int) { return x; } return 99; }\n"
+	},
+	{
+		"PlacementDeleteNothrow", 5,	//5.3.4/20, 18.6.1.1
+		"#include <new>\n"
+		"#include <stddef.h>\n"
+		"int d; struct S { S() { throw 1; } };\n"
+		"void* operator new(size_t, const std::nothrow_t&) noexcept { static long a[4]; return a; } void operator delete(void*, const std::nothrow_t&) noexcept { d = 5; }\n"
+		"int main() { try { new (std::nothrow) S; } catch (int) { return d; } return 99; }\n"
+	},
+	{
 		"BadCast", 162,	//5.2.7/9
 		"#include <typeinfo>\n"
 		"struct B { virtual ~B() {} }; struct D : B {}; struct E : B {};\n"
