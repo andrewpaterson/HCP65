@@ -15739,6 +15739,98 @@ static const SConformanceCase gasConformanceClause8[] =
 		"std::initializer_list<A> g = { { 1, 2 }, { 3, 4 } };\n"
 		"int main() { Use(3); return g.begin()[1].r * 10 + g.begin()[0].r; }\n"
 	},
+	//8.5.3 [dcl.init.ref], 6.7 [stmt.dcl] p4: a reference that is a static local, to a global
+	{
+		"DclStaticReference", 6,
+		"int g = 4;\n"
+		"int f() { static int& r = g; r++; return g; }\n"
+		"int main() { f(); return f(); }\n"
+	},
+	//8.5.3 [dcl.init.ref], 6.7 [stmt.dcl] p4: a reference that is a static local, to a number
+	{
+		"DclStaticReferenceNumber", 5,
+		"int f() { static const int& r = 5; return r; }\n"
+		"int main() { f(); return f(); }\n"
+	},
+	//8.5.3 [dcl.init.ref], 6.7 [stmt.dcl] p4: a reference that is a static local, to a temporary object
+	{
+		"DclStaticReferenceObject", 6,
+		"struct S { int v; S(int a) : v(a) { } };\n"
+		"int f() { static const S& r = S(6); return r.v; }\n"
+		"int main() { f(); return f(); }\n"
+	},
+	//8.5.3 [dcl.init.ref], 6.7 [stmt.dcl] p4: a reference that is a static local, to a temporary made from a list
+	{
+		"DclStaticReferenceAggregate", 56,
+		"struct P { int x, y; };\n"
+		"int f() { static const P& s = { 5, 6 }; return s.x * 10 + s.y; }\n"
+		"int main() { f(); return f(); }\n"
+	},
+	//8.5.3 [dcl.init.ref], 6.7 [stmt.dcl] p4: a reference that is a static local, whose temporary lives until the program ends
+	{
+		"DclStaticReferenceDestroyed", 61,
+		"int n = 0;\n"
+		"struct S { int v; S(int a) : v(a) { n++; } ~S() { n--; } };\n"
+		"int f() { static const S& r = 6; return r.v; }\n"
+		"int main() { f(); return f() * 10 + n; }\n"
+	},
+	//8.5.3 [dcl.init.ref], 6.7 [stmt.dcl] p4: a reference that is a static local, &&
+	{
+		"DclStaticReferenceRvalue", 7,
+		"struct P { int x, y; };\n"
+		"int f() { static P&& s = { 5, 6 }; s.x++; return s.x; }\n"
+		"int main() { f(); return f(); }\n"
+	},
+	//8.5.3 [dcl.init.ref], 6.7 [stmt.dcl] p4: a reference that is a static local, bound the first time only
+	{
+		"DclStaticReferenceOnce", 3,
+		"int f(int i) { static const long& r = i; return (int)r; }\n"
+		"int main() { f(3); return f(5); }\n"
+	},
+	//8.5.3 [dcl.init.ref], 6.7 [stmt.dcl] p4: a reference that is a static local, to what a function returns
+	{
+		"DclStaticReferenceCall", 12,
+		"int g[3] = { 1, 2, 3 };\n"
+		"int& Pick() { return g[1]; }\n"
+		"int f() { static int& r = Pick(); r += 5; return g[1]; }\n"
+		"int main() { f(); return f(); }\n"
+	},
+	//8.5.3 [dcl.init.ref], 6.7 [stmt.dcl] p4: a reference that is a static local, to a function
+	{
+		"DclStaticReferenceFunction", 5,
+		"int F(int a) { return a + 1; }\n"
+		"int f() { static int (&r)(int) = F; return r(4); }\n"
+		"int main() { f(); return f(); }\n"
+	},
+	//8.5.3 [dcl.init.ref], 6.7 [stmt.dcl] p4: a reference that is a static local, to an array
+	{
+		"DclStaticReferenceArray", 4,
+		"int g[3] = { 1, 2, 3 };\n"
+		"int f() { static int (&r)[3] = g; r[1]++; return g[1]; }\n"
+		"int main() { f(); return f(); }\n"
+	},
+	//8.5.3 [dcl.init.ref], 6.7 [stmt.dcl] p4: a reference that is a static local, in a template's instance and an inline function
+	{
+		"DclStaticReferenceTemplate", 67,
+		"int g = 4;\n"
+		"template<class T> T f() { static T& r = g; r++; return g; }\n"
+		"inline int h() { static int& r = g; r++; return g; }\n"
+		"int main() { f<int>(); return f<int>() * 10 + h(); }\n"
+	},
+	//8.5.3 [dcl.init.ref], 6.7 [stmt.dcl] p4: a reference that is a static local, thread_local
+	{
+		"DclStaticReferenceThread", 6,
+		"int g = 4;\n"
+		"int f() { static thread_local int& r = g; r++; return g; }\n"
+		"int main() { f(); return f(); }\n"
+	},
+	//8.5.3 [dcl.init.ref], 6.7 [stmt.dcl] p4: a reference that is a static local, named in a lambda
+	{
+		"DclStaticReferenceLambda", 6,
+		"int g = 4;\n"
+		"int f() { static int& r = g; auto l = [] { return ++r; }; l(); return g; }\n"
+		"int main() { f(); return f(); }\n"
+	},
 	//8.3.4 [dcl.array] p1: a member array's bound is greater than zero too
 	{
 		"DclMemberArrayZeroBoundRefused", CONFORMANCE_REFUSED,
