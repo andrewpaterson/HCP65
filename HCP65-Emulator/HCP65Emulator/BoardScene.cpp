@@ -517,7 +517,7 @@ bool CBoardSceneDraw::Render(void)
 	if (mbDirty)
 	{
 		mcTarget.Clear(muiBackground);
-		mpFrame->Extract(&mcRasteriser, BOARD_SCENE_WIDTH);
+		mpFrame->Extract(&mcRasteriser, BOARD_SCENE_WIDTH, miHeight);
 		sFill.Init(SRasterUnit::FromFloat(BOARD_SCENE_FILL_X), SRasterUnit::FromFloat(BOARD_SCENE_FILL_Y), SRasterUnit::FromFloat(BOARD_SCENE_FILL_Z));
 		mcRasteriser.GetLights()->AddDirectional(&sFill, BOARD_SCENE_FILL_AMOUNT, true);
 		if (!mbFitted)
