@@ -15948,6 +15948,96 @@ static const SConformanceCase gasConformanceClause8[] =
 		"int f() { static int& r = g; auto l = [] { return ++r; }; l(); return g; }\n"
 		"int main() { f(); return f(); }\n"
 	},
+	//8.3.4 [dcl.array] p1: a bound that isn't above 0 in a typedef nothing uses, at namespace scope
+	{
+		"DclTypedefBoundRefused", CONFORMANCE_REFUSED,
+		"typedef int A[0 - 1];\n"
+		"int main() { return 0; }\n"
+	},
+	//8.3.4 [dcl.array] p1: a bound that isn't above 0 in a typedef nothing uses, an alias's
+	{
+		"DclTypedefBoundAliasRefused", CONFORMANCE_REFUSED,
+		"using B = int[-1];\n"
+		"int main() { return 0; }\n"
+	},
+	//8.3.4 [dcl.array] p1: a bound that isn't above 0 in a typedef nothing uses, a class's alias's
+	{
+		"DclTypedefBoundMemberAliasRefused", CONFORMANCE_REFUSED,
+		"struct S { using B = int[-1]; };\n"
+		"int main() { return 0; }\n"
+	},
+	//8.3.4 [dcl.array] p1: a bound that isn't above 0 in a typedef nothing uses, a class's, an array of arrays
+	{
+		"DclTypedefBoundMemberRefused", CONFORMANCE_REFUSED,
+		"struct S { typedef int B[2][-1]; };\n"
+		"int main() { return 0; }\n"
+	},
+	//8.3.4 [dcl.array] p1: a bound that isn't above 0 in a typedef nothing uses, a function's
+	{
+		"DclTypedefBoundLocalRefused", CONFORMANCE_REFUSED,
+		"int main() { typedef char C[-1]; return 0; }\n"
+	},
+	//8.3.4 [dcl.array] p1: a bound that isn't above 0 in a typedef nothing uses, a function's alias's
+	{
+		"DclTypedefBoundLocalAliasRefused", CONFORMANCE_REFUSED,
+		"int main() { using B = int[-1]; return 0; }\n"
+	},
+	//8.3.4 [dcl.array] p1: a bound that isn't above 0 in a typedef nothing uses, a pointer to an array's
+	{
+		"DclTypedefBoundPointerRefused", CONFORMANCE_REFUSED,
+		"typedef int (*P)[-1];\n"
+		"int main() { return 0; }\n"
+	},
+	//8.3.4 [dcl.array] p1: a bound that isn't above 0 in a typedef nothing uses, the size of the class it is in
+	{
+		"DclTypedefBoundOwnSizeRefused", CONFORMANCE_REFUSED,
+		"struct A { int n; typedef char C[sizeof(A)]; };\n"
+		"int main() { return 0; }\n"
+	},
+	//8.3.4 [dcl.array] p1: a bound that isn't a constant in a typedef nothing uses
+	{
+		"DclTypedefBoundNotConstantRefused", CONFORMANCE_REFUSED,
+		"int n;\n"
+		"typedef int A[n];\n"
+		"int main() { return 0; }\n"
+	},
+	//8.3.4 [dcl.array] p1: an array's typedef, an alias, one of unknown bound and one of a class not yet defined
+	{
+		"DclTypedefBoundKinds", 11,
+		"typedef int A[3];\n"
+		"using B = int[4];\n"
+		"typedef int C[];\n"
+		"struct S;\n"
+		"typedef S D[2];\n"
+		"struct S { int x, y; };\n"
+		"int main() { return sizeof(A) / sizeof(int) + sizeof(B) / sizeof(int) + sizeof(D) / sizeof(int); }\n"
+	},
+	//8.3.4 [dcl.array] p1: a class template's typedef's bound of its parameter
+	{
+		"DclTypedefBoundTemplate", 3,
+		"template<class T> struct S { typedef int B[sizeof(T) - 1]; T t; };\n"
+		"int main() { S<long> s = { 3 }; return s.t; }\n"
+	},
+	//8.3.4 [dcl.array] p1: a function template's
+	{
+		"DclTypedefBoundLocalTemplate", 7,
+		"template<class T> int F() { typedef int B[sizeof(T)]; B b = { 7 }; return b[0]; }\n"
+		"int main() { return F<char>(); }\n"
+	},
+	//8.3.4 [dcl.array] p1: typedefs of an array of the class they are in, and of a pointer to it
+	{
+		"DclTypedefBoundOwnClass", 2,
+		"struct A { int n; typedef A* P; typedef A R[2]; typedef char C[sizeof(int)]; };\n"
+		"int main() { return sizeof(A::R) / sizeof(int); }\n"
+	},
+	//8.3.4 [dcl.array] p1: a pointer and a reference to an array
+	{
+		"DclTypedefBoundPointerAndReference", 3,
+		"constexpr int N = 3;\n"
+		"typedef int (*P)[N];\n"
+		"typedef int (&R)[N + 1];\n"
+		"int main() { int a[3] = { 1, 2, 3 }; P p = &a; return (*p)[2]; }\n"
+	},
 	//8.3.4 [dcl.array] p1: a member array's bound is greater than zero too
 	{
 		"DclMemberArrayZeroBoundRefused", CONFORMANCE_REFUSED,

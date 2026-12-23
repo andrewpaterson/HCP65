@@ -1581,3 +1581,65 @@ int main() { f(); return f(); }
 int g = 4;
 int f() { static int& r = g; auto l = [] { return ++r; }; l(); return g; }
 int main() { f(); return f(); }
+
+### DclTypedefBoundRefused | REFUSED | 8.3.4 [dcl.array] p1: a bound that isn't above 0 in a typedef nothing uses, at namespace scope
+typedef int A[0 - 1];
+int main() { return 0; }
+
+### DclTypedefBoundAliasRefused | REFUSED | 8.3.4 [dcl.array] p1: a bound that isn't above 0 in a typedef nothing uses, an alias's
+using B = int[-1];
+int main() { return 0; }
+
+### DclTypedefBoundMemberAliasRefused | REFUSED | 8.3.4 [dcl.array] p1: a bound that isn't above 0 in a typedef nothing uses, a class's alias's
+struct S { using B = int[-1]; };
+int main() { return 0; }
+
+### DclTypedefBoundMemberRefused | REFUSED | 8.3.4 [dcl.array] p1: a bound that isn't above 0 in a typedef nothing uses, a class's, an array of arrays
+struct S { typedef int B[2][-1]; };
+int main() { return 0; }
+
+### DclTypedefBoundLocalRefused | REFUSED | 8.3.4 [dcl.array] p1: a bound that isn't above 0 in a typedef nothing uses, a function's
+int main() { typedef char C[-1]; return 0; }
+
+### DclTypedefBoundLocalAliasRefused | REFUSED | 8.3.4 [dcl.array] p1: a bound that isn't above 0 in a typedef nothing uses, a function's alias's
+int main() { using B = int[-1]; return 0; }
+
+### DclTypedefBoundPointerRefused | REFUSED | 8.3.4 [dcl.array] p1: a bound that isn't above 0 in a typedef nothing uses, a pointer to an array's
+typedef int (*P)[-1];
+int main() { return 0; }
+
+### DclTypedefBoundOwnSizeRefused | REFUSED | 8.3.4 [dcl.array] p1: a bound that isn't above 0 in a typedef nothing uses, the size of the class it is in
+struct A { int n; typedef char C[sizeof(A)]; };
+int main() { return 0; }
+
+### DclTypedefBoundNotConstantRefused | REFUSED | 8.3.4 [dcl.array] p1: a bound that isn't a constant in a typedef nothing uses
+int n;
+typedef int A[n];
+int main() { return 0; }
+
+### DclTypedefBoundKinds | 11 | 8.3.4 [dcl.array] p1: an array's typedef, an alias, one of unknown bound and one of a class not yet defined
+typedef int A[3];
+using B = int[4];
+typedef int C[];
+struct S;
+typedef S D[2];
+struct S { int x, y; };
+int main() { return sizeof(A) / sizeof(int) + sizeof(B) / sizeof(int) + sizeof(D) / sizeof(int); }
+
+### DclTypedefBoundTemplate | 3 | 8.3.4 [dcl.array] p1: a class template's typedef's bound of its parameter
+template<class T> struct S { typedef int B[sizeof(T) - 1]; T t; };
+int main() { S<long> s = { 3 }; return s.t; }
+
+### DclTypedefBoundLocalTemplate | 7 | 8.3.4 [dcl.array] p1: a function template's
+template<class T> int F() { typedef int B[sizeof(T)]; B b = { 7 }; return b[0]; }
+int main() { return F<char>(); }
+
+### DclTypedefBoundOwnClass | 2 | 8.3.4 [dcl.array] p1: typedefs of an array of the class they are in, and of a pointer to it
+struct A { int n; typedef A* P; typedef A R[2]; typedef char C[sizeof(int)]; };
+int main() { return sizeof(A::R) / sizeof(int); }
+
+### DclTypedefBoundPointerAndReference | 3 | 8.3.4 [dcl.array] p1: a pointer and a reference to an array
+constexpr int N = 3;
+typedef int (*P)[N];
+typedef int (&R)[N + 1];
+int main() { int a[3] = { 1, 2, 3 }; P p = &a; return (*p)[2]; }
