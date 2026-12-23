@@ -571,6 +571,61 @@ void TestAsm65LinkerLibraryFile(void)
 }
 
 
+//A file in memory that holds only so many bytes: a write past them fails.
+class CTestAsm65FullFile : public CMemoryFile
+{
+public:
+	lsize	muiMaximum;
+
+	lsize Write(const void* pvBuffer, lsize iSize, lsize iCount) override
+	{
+		if ((lsize)Tell() + iSize * iCount > muiMaximum)
+		{
+			return 0;
+		}
+		return CMemoryFile::Write(pvBuffer, iSize, iCount);
+	}
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A library is written only if all of it is, the names at its end too.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestAsm65LinkerLibraryFileFull(void)
+{
+	CAsm65Library		cLibrary;
+	CTestAsm65FullFile	cFile;
+	lsize				uiSize;
+	lsize				ui;
+
+	cLibrary.Init("maths");
+	TestAsm65AssembleObject(cLibrary.AddObject("next"),
+		"next:\n"
+		"	add A, 1\n"
+		"	ret\n");
+
+	cFile.Init();
+	cFile.mbBasicFileMustFree = false;
+	cFile.muiMaximum = MAX_LSIZE;
+	AssertTrue(cLibrary.Write(&cFile));
+	uiSize = cFile.GetBufferSize();
+	cFile.Kill();
+
+	for (ui = 0; ui < uiSize; ui += 7)
+	{
+		cFile.Init();
+		cFile.mbBasicFileMustFree = false;
+		cFile.muiMaximum = uiSize - 1 - ui;
+		AssertFalse(cLibrary.Write(&cFile));
+		AssertFalse(cFile.IsOpen());
+		cFile.Kill();
+	}
+	cLibrary.Kill();
+}
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // Undefined and twice defined names, overlapping sections and the limit.  With
@@ -2208,6 +2263,7 @@ void TestAsm65Linker(void)
 	TestAsm65LinkerInitFini();
 	TestAsm65LinkerLibrary();
 	TestAsm65LinkerLibraryFile();
+	TestAsm65LinkerLibraryFileFull();
 	TestAsm65LinkerErrors();
 	TestAsm65LinkerRemoveUnused();
 	TestAsm65LinkerRemoveUnusedLibrary();

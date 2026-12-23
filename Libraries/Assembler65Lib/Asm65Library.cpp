@@ -169,6 +169,7 @@ bool CAsm65Library::Write(CAbstractFile* pcFile)
 		SafeKill(pcMemoryFile);
 	}
 
+	bResult &= cPackFiles.Close();
 	cPackFiles.Kill();
 	return bResult;
 }
