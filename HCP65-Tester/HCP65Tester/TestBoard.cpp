@@ -1,4 +1,5 @@
 #include "TestBoard.h"
+#include "BaseLib/DebugOutput.h"
 #include "BaseLib/LogString.h"
 
 
@@ -62,6 +63,65 @@ void GenerateBoardTestWrite(CBoardPins* pcBoard, size uiStep, size uiOffset)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether every pin was read as it was written.  Those that weren't are
+// printed.  Pin by pin, not by GetBus: the board can have 64 pins and a
+// bus's value has 32 bits.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CheckTestBoard(CBoardPins* pcBoard)
+{
+	CChars	sz;
+	size	i;
+	bool	bSame;
+
+	bSame = true;
+	sz.Init("Test board pins read back wrongly:");
+	for (i = 1; i <= pcBoard->NumPins(); i++)
+	{
+		if (pcBoard->Get(i) != pcBoard->GetWrite(i))
+		{
+			bSame = false;
+			sz.Append(" ");
+			sz.Append(i);
+			sz.Append(pcBoard->GetWrite(i) ? " (wrote 1)" : " (wrote 0)");
+		}
+	}
+	if (!bSame)
+	{
+		sz.AppendNewLine();
+		EngineOutput(sz.Text());
+	}
+	sz.Kill();
+	return bSame;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The board's pins read, and compared with what was written.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool ReadTestBoard(CUART* pcUART, CBoardPins* pcBoard)
+{
+	CChars	szResult;
+	bool	bResult;
+
+	szResult.Init();
+	bResult = pcUART->Send("RR", &szResult);
+	if (bResult)
+	{
+		pcBoard->UpdateRead(&szResult);
+		bResult = CheckTestBoard(pcBoard);
+	}
+	szResult.Kill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One pattern written to the board and read back twice: false if it can't
+// be sent, or either read isn't what was written.
 //
 //////////////////////////////////////////////////////////////////////////
 bool TestTestBoard(CUART* pcUART, CBoardPins* pcBoard, size uiStep, size uiOffset)
@@ -69,48 +129,16 @@ bool TestTestBoard(CUART* pcUART, CBoardPins* pcBoard, size uiStep, size uiOffse
 	CChars	szResult;
 	CChars	szWriteCommand;
 	bool	bResult;
-	uint32	uiValueRead1;
-	uint32	uiValueRead2;
-	uint32	uiValueWrite;
 
 	GenerateBoardTestWrite(pcBoard, uiStep, uiOffset);
 
 	szWriteCommand.Init();
 	pcBoard->GenerateWrite(&szWriteCommand);
-	uiValueWrite = pcBoard->GetBusWrite("Board");
 	szResult.Init();
 	bResult = pcUART->Send(szWriteCommand.Text(), &szResult);
-	szWriteCommand.AppendNewLine();
+	szResult.Kill();
 	szWriteCommand.Kill();
-	if (!bResult)
-	{
-		szResult.Kill();
-		return false;
-	}
-	szResult.Kill();
-	
-	szResult.Init();
-	bResult = pcUART->Send("RR", &szResult);
-	if (!bResult)
-	{
-		szResult.Kill();
-		return false;
-	}
-	pcBoard->UpdateRead(&szResult);
-	uiValueRead1 = pcBoard->GetBus("Board");
-	szResult.Kill();
-
-	szResult.Init();
-	bResult = pcUART->Send("RR", &szResult);
-	if (!bResult)
-	{
-		szResult.Kill();
-		return false;
-	}
-	pcBoard->UpdateRead(&szResult);
-	uiValueRead2 = pcBoard->GetBus("Board");
-	szResult.Kill();
-	return true;
+	return bResult && ReadTestBoard(pcUART, pcBoard) && ReadTestBoard(pcUART, pcBoard);
 }
 
 
@@ -153,7 +181,6 @@ bool TestTestBoard(CUART* pcUART, CBoardPins* pcBoard)
 	//TestTestBoard(pcUART, pcBoard, 1);
 	//TestTestBoard(pcUART, pcBoard, 2);
 	//TestTestBoard(pcUART, pcBoard, 4);
-	TestTestBoard(pcUART, pcBoard, 8);
-	return true;
+	return TestTestBoard(pcUART, pcBoard, 8);
 }
 

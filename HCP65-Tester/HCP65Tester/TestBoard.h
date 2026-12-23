@@ -6,6 +6,7 @@
 
 
 void SetupTestBoard(CBoardPins* pcBoard, size uiNumPins);
+bool CheckTestBoard(CBoardPins* pcBoard);
 bool TestTestBoard(CUART* pcUART, CBoardPins* pcBoard);
 
 
