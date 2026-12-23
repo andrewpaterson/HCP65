@@ -1563,3 +1563,113 @@ int main() { E e = A; e++; return e; }
 ### OverOperatorCompoundArgumentRefused | REFUSED | 13.3.2 [over.match.viable] p3: no operator+= takes the right operand
 struct S { int v; S& operator+=(int i) { v += i; return *this; } };
 int main() { S a = { 3 }; a += "x"; return 0; }
+
+### OverAddressWritten | 2 | 13.4 [over.over] p2: f<char> with f(T) and f(T*), for a pointer to a function
+template<class T> int f(T t) { return 1; }
+template<class T> int f(T* t) { return 2; }
+int main() { int (*q)(char*) = f<char>; char c; return q(&c); }
+
+### OverAddressWrittenTargets | 58 | 13.4 [over.over] p2: &f<char> and f<char> initialised, assigned and passed
+template<class T> int f(T t) { return 1; }
+template<class T> int f(T* t) { return 2; }
+int G(int (*p)(char*)) { char c; return p(&c); }
+int H(int (*p)(char)) { return p(3); }
+int main() { int (*a)(char) = &f<char>; int (*b)(char*) = &f<char*>; int (*c)(char*); c = f<char>; char x; return a(1) + b(&x) * 10 + c(&x) * 2 + G(f<char>) * 20 + H(f<char>) * 3; }
+
+### OverAddressWrittenPlaces | 31 | 13.4 [over.over] p2: returned, in a constructor's list, a global and an array's elements
+template<class T> int f(T t) { return 1; }
+template<class T> int f(T* t) { return 2; }
+typedef int (*P)(char*);
+P G() { return f<char>; }
+struct S { P p; S() : p(f<char>) { } };
+P g = f<char>;
+P a[2] = { f<char>, &f<char*> };
+int main() { char c; S s; return G()(&c) + s.p(&c) * 2 + g(&c) * 4 + a[0](&c) * 8 + a[1](&c); }
+
+### OverAddressWrittenCasts | 23 | 13.4 [over.over] p2: cast by static_cast and by a C cast
+template<class T> int f(T t) { return 1; }
+template<class T> int f(T* t) { return 2; }
+int main() { char c; return static_cast<int (*)(char*)>(f<char>)(&c) * 10 + ((int (*)(char))&f<char>)(c) + (*static_cast<int (*)(char*)>(&f<char>))(&c); }
+
+### OverAddressWrittenMembers | 101 | 13.4 [over.over] p2: a class's member templates, static and not
+struct S { template<class T> int f(T t) { return 1; } template<class T> int f(T* t) { return 2; } template<class T> static int s(T t) { return 3; } template<class T> static int s(T* t) { return 4; } };
+int main() { int (S::*p)(char*) = &S::f<char>; int (S::*q)(char) = &S::f<char>; int (*r)(char*) = &S::s<char>; int (*t)(char) = S::s<char>; S s; char c; return (s.*p)(&c) + (s.*q)(c) * 10 + r(&c) * 20 + t(c) * 3; }
+
+### OverAddressWrittenSomeDeduced | 98 | 13.4 [over.over] p2: the first argument written and the others deduced from the type
+template<class T> int f(T t) { return 1; }
+template<class T, class U> int f(T t, U u) { return 2; }
+template<class T, class U> int f(U u) { return 3; }
+int main() { int (*p)(char, int) = f<char>; int (*q)(char) = f<char>; int (*r)(int) = f<char>; int (*s)(char, long) = f<char, long>; return p(1, 2) + q(1) * 10 + r(1) * 20 + s(1, 2) * 3; }
+
+### OverAddressWrittenMoreSpecialised | 32 | 13.4 [over.over] p4: the instance of the more specialised template
+template<class T> int f(T t) { return 1; }
+template<class T> int f(T* t) { return 2; }
+template<class T> int f(const T* t) { return 3; }
+int main() { const char* c = 0; int (*q)(const char*) = f<char>; int (*r)(char*) = f<char>; return q(c) * 10 + r(0); }
+
+### OverAddressWrittenValue | 47 | 13.4 [over.over] p2: f<4> of an int parameter
+template<int N> int f(int (&a)[N]) { return N; }
+template<int N> int f(int a) { return a + N; }
+typedef int (&R)[4];
+int main() { int (*p)(R) = f<4>; int (*q)(int) = f<4>; int a[4]; return p(a) * 10 + q(3); }
+
+### OverAddressWrittenArgument | 22 | 14.3.2 [temp.arg.nontype] p1, 13.4 [over.over] p1: f<char> as a template's argument
+template<class T> int f(T t) { return 1; }
+template<class T> int f(T* t) { return 2; }
+template<int (*P)(char*)> struct A { static const int v = 1; int F() { char c; return P(&c); } };
+int main() { A<f<char> > a; A<&f<char> > b; return a.F() * 10 + b.F(); }
+
+### OverAddressWrittenArgumentKinds | 37 | 14.3.2 [temp.arg.nontype] p1, 14.4 [temp.type] p1: f<char>, &f<char> and f are one argument, and a reference parameter takes it
+template<class T> int f(T t) { return 7; }
+template<int (&P)(char)> struct A { int F() { return P(1); } };
+template<class X, class Y> struct Same { enum { V = 0 }; };
+template<class X> struct Same<X, X> { enum { V = 1 }; };
+template<int (*P)(char)> struct B {};
+int main() { A<f<char> > a; return a.F() + Same<B<f<char> >, B<&f<char> > >::V * 10 + Same<B<f>, B<&f<char> > >::V * 20; }
+
+### OverAddressWrittenArgumentMember | 18 | 14.3.2 [temp.arg.nontype] p1: a class's static member template's instance
+struct S { template<class T> static int f(T t) { return 9; } };
+template<int (*P)(char)> struct A { int F() { return P(1); } };
+int main() { A<S::f<char> > a; A<&S::f<char> > b; return a.F() + b.F(); }
+
+### OverAddressWrittenArgumentDependent | 12 | 14.3.2 [temp.arg.nontype] p1: f<T> for an int (*)(T)
+template<class T> int f(T t) { return sizeof(T); }
+template<class T, int (*P)(T)> struct A { int F() { return P(1); } };
+template<class T> struct W { A<T, f<T> > a; };
+int main() { W<char> w; W<short> v; return w.a.F() * 10 + v.a.F(); }
+
+### OverAddressWrittenSpecialised | 78 | 13.4 [over.over] p2, 14.7.3 [temp.expl.spec] p1: an explicit specialisation, by a pointer and a reference
+template<class T> int f(T t) { return 1; }
+template<class T> int f(T* t) { return 2; }
+template<> int f<char>(char* t) { return 7; }
+int main() { int (*q)(char*) = f<char>; int (&r)(char*) = f<char>; char c; return q(&c) * 10 + r(&c) + (q == &r); }
+
+### OverAddressWrittenNamespace | 21 | 13.4 [over.over] p2: N::f<char>, whose templates return different types
+namespace N { template<class T> int f(T t) { return 1; } template<class T> long f(T* t) { return 2; } }
+int main() { long (*q)(char*) = N::f<char>; int (*r)(char*) = N::f<char*>; char c; return (int)q(&c) * 10 + r(&c); }
+
+### OverAddressWrittenNotViable | 1 | 13.4 [over.over] p2, 14.8.2 [temp.deduct] p8: a template with no such instance is left out
+template<class T> int f(T t) { return 1; }
+template<class T> typename T::X f(T* t) { return 2; }
+int main() { int (*q)(char) = f<char>; return q(1); }
+
+### OverAddressWrittenDependent | 22 | 13.4 [over.over] p2: f<T> in a class template's member
+template<class T> int f(T t) { return 1; }
+template<class T> int f(T* t) { return 2; }
+template<class T> struct H { static int G() { int (*q)(T*) = f<T>; T t; return q(&t); } };
+int main() { return H<char>::G() * 10 + H<int*>::G(); }
+
+### OverAddressWrittenNoMatchRefused | REFUSED | 13.4 [over.over] p2: no instance f<char> takes a char**
+template<class T> int f(T t) { return 1; }
+template<class T> int f(T* t) { return 2; }
+int main() { int (*q)(char**) = f<char>; return 0; }
+
+### OverAddressWrittenNoTargetRefused | REFUSED | 13.4 [over.over] p1: auto p = f<char> of two templates
+template<class T> int f(T t) { return 1; }
+template<class T> int f(T* t) { return 2; }
+int main() { auto p = f<char>; return 0; }
+
+### OverAddressWrittenArgumentRefused | REFUSED | 14.3.2 [temp.arg.nontype] p5: f<short> for an int (*)(char)
+template<class T> int f(T t) { return 7; }
+template<int (*P)(char)> struct A { };
+int main() { A<f<short> > a; return 0; }
