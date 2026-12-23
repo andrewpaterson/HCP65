@@ -6,3 +6,105 @@ int main() { return (x == 1) + (Unnamed0::x == 2) * 2 + (Unnamed0::F(1) - F(1) =
 extern "C" int F(int a) { return a + 1; }
 int F() { return 10; }
 int main() { return (F(1) == 2) + (F() == 10) * 2; }
+
+### DclUsingDeclarationTypes | 4 | 7.3.3 [namespace.udecl] p3: a private base's enum and its enumerator, named in the class that brings them
+struct A { enum E { K = 4 }; };
+struct D : private A { using A::E; using A::K; };
+int main() { D::E e = D::K; return e; }
+
+### DclUsingDeclarationClass | 1 | 7.3.3 [namespace.udecl] p3: a private base's member class
+struct A { struct N { int n; }; };
+struct D : private A { using A::N; };
+int main() { D::N n; n.n = 1; return n.n; }
+
+### DclUsingDeclarationStatic | 4 | 7.3.3 [namespace.udecl] p3: a private base's static member
+struct A { static int s; };
+int A::s = 4;
+struct D : private A { using A::s; };
+int main() { return D::s; }
+
+### DclUsingDeclarationThroughBase | 4 | 7.3.3 [namespace.udecl] p3: a base's base's member
+struct A { int v; };
+struct B : A { };
+struct D : B { using B::v; };
+int main() { D d; d.v = 4; return d.v; }
+
+### DclUsingDeclarationAnonymousUnion | 3 | 7.3.3 [namespace.udecl] p3: an anonymous union's member
+struct A { union { int u; char c; }; };
+struct D : A { using A::u; };
+int main() { D d; d.u = 3; return d.u; }
+
+### DclUsingDeclarationAssignment | 1 | 7.3.3 [namespace.udecl] p3: an operator= the base has implicitly
+struct A { };
+struct D : A { using A::operator=; };
+int main() { return 1; }
+
+### DclUsingDeclarationInstance | 3 | 7.3.3 [namespace.udecl] p3: a dependent base's, in an instance that has it
+template<class T> struct A { int v; };
+template<> struct A<char> { int w; };
+template<class T> struct D : A<T> { using A<T>::v; };
+int main() { D<int> d; d.v = 3; return d.v; }
+
+### DclUsingDeclarationUnusedInstance | 1 | 7.3.3 [namespace.udecl] p3: one that hasn't, in an instance not completed
+template<class T> struct D : T { using T::nothing; };
+struct A { };
+int main() { D<A>* p = 0; return 1; }
+
+### DclUsingDeclarationBothBases | 12 | 7.3.3 [namespace.udecl] p3: a function of the base and one of its base
+struct A { int f(int) { return 1; } };
+struct B : A { int f(char*) { return 2; } };
+struct D : B { using A::f; using B::f; };
+int main() { D d; char c; return d.f(1) * 10 + d.f(&c); }
+
+### DclUsingDeclarationNothingRefused | REFUSED | 7.3.3 [namespace.udecl] p3: a name the base hasn't
+struct A { int v; };
+struct D : A { using A::nothing; };
+int main() { return 0; }
+
+### DclUsingDeclarationNothingInstanceRefused | REFUSED | 7.3.3 [namespace.udecl] p3: a base that is an instance
+template<class T> struct A { int v; };
+struct D : A<int> { using A<int>::nothing; };
+int main() { return 0; }
+
+### DclUsingDeclarationNothingSpecialisedRefused | REFUSED | 7.3.3 [namespace.udecl] p3: a name only the class template of a specialisation has
+template<class T> struct A { int v; };
+template<> struct A<char> { int w; };
+struct D : A<char> { using A<char>::v; };
+int main() { return 0; }
+
+### DclUsingDeclarationNothingDependentRefused | REFUSED | 7.3.3 [namespace.udecl] p3: a dependent base's, in an instance that hasn't it
+template<class T> struct A { int v; };
+template<> struct A<char> { int w; };
+template<class T> struct D : A<T> { using A<T>::v; };
+int main() { D<char> d; return 0; }
+
+### DclUsingDeclarationNothingParameterRefused | REFUSED | 7.3.3 [namespace.udecl] p3: a template parameter's, in an instance that hasn't it
+template<class T> struct D : T { using T::nothing; };
+struct A { };
+int main() { return sizeof(D<A>) > 0; }
+
+### DclUsingDeclarationNoConversionRefused | REFUSED | 7.3.3 [namespace.udecl] p3: a conversion function the base hasn't
+struct A { };
+struct D : A { using A::operator int; };
+int main() { return 1; }
+
+### DclUsingDeclarationNoOperatorRefused | REFUSED | 7.3.3 [namespace.udecl] p3: an operator it hasn't
+struct A { };
+struct D : A { using A::operator+; };
+int main() { return 1; }
+
+### DclUsingDeclarationDestructorRefused | REFUSED | 7.3.3 [namespace.udecl] p4: a destructor
+struct A { ~A() { } };
+struct D : A { using A::~A; };
+int main() { return 1; }
+
+### DclUsingDeclarationMemberTwiceRefused | REFUSED | 7.3.3 [namespace.udecl] p10: the same member twice in a class
+struct A { int f(int) { return 1; } };
+struct D : A { using A::f; using A::f; };
+int main() { return 0; }
+
+### DclUsingDeclarationVariableTwiceRefused | REFUSED | 7.3.3 [namespace.udecl] p10: a variable twice, through two bases
+struct A { int v; };
+struct B : A { };
+struct D : B { using B::v; using A::v; };
+int main() { return 0; }

@@ -12958,6 +12958,146 @@ static const SConformanceCase gasConformanceClause7[] =
 		"int F() { return 10; }\n"
 		"int main() { return (F(1) == 2) + (F() == 10) * 2; }\n"
 	},
+	//7.3.3 [namespace.udecl] p3: a private base's enum and its enumerator, named in the class that brings them
+	{
+		"DclUsingDeclarationTypes", 4,
+		"struct A { enum E { K = 4 }; };\n"
+		"struct D : private A { using A::E; using A::K; };\n"
+		"int main() { D::E e = D::K; return e; }\n"
+	},
+	//7.3.3 [namespace.udecl] p3: a private base's member class
+	{
+		"DclUsingDeclarationClass", 1,
+		"struct A { struct N { int n; }; };\n"
+		"struct D : private A { using A::N; };\n"
+		"int main() { D::N n; n.n = 1; return n.n; }\n"
+	},
+	//7.3.3 [namespace.udecl] p3: a private base's static member
+	{
+		"DclUsingDeclarationStatic", 4,
+		"struct A { static int s; };\n"
+		"int A::s = 4;\n"
+		"struct D : private A { using A::s; };\n"
+		"int main() { return D::s; }\n"
+	},
+	//7.3.3 [namespace.udecl] p3: a base's base's member
+	{
+		"DclUsingDeclarationThroughBase", 4,
+		"struct A { int v; };\n"
+		"struct B : A { };\n"
+		"struct D : B { using B::v; };\n"
+		"int main() { D d; d.v = 4; return d.v; }\n"
+	},
+	//7.3.3 [namespace.udecl] p3: an anonymous union's member
+	{
+		"DclUsingDeclarationAnonymousUnion", 3,
+		"struct A { union { int u; char c; }; };\n"
+		"struct D : A { using A::u; };\n"
+		"int main() { D d; d.u = 3; return d.u; }\n"
+	},
+	//7.3.3 [namespace.udecl] p3: an operator= the base has implicitly
+	{
+		"DclUsingDeclarationAssignment", 1,
+		"struct A { };\n"
+		"struct D : A { using A::operator=; };\n"
+		"int main() { return 1; }\n"
+	},
+	//7.3.3 [namespace.udecl] p3: a dependent base's, in an instance that has it
+	{
+		"DclUsingDeclarationInstance", 3,
+		"template<class T> struct A { int v; };\n"
+		"template<> struct A<char> { int w; };\n"
+		"template<class T> struct D : A<T> { using A<T>::v; };\n"
+		"int main() { D<int> d; d.v = 3; return d.v; }\n"
+	},
+	//7.3.3 [namespace.udecl] p3: one that hasn't, in an instance not completed
+	{
+		"DclUsingDeclarationUnusedInstance", 1,
+		"template<class T> struct D : T { using T::nothing; };\n"
+		"struct A { };\n"
+		"int main() { D<A>* p = 0; return 1; }\n"
+	},
+	//7.3.3 [namespace.udecl] p3: a function of the base and one of its base
+	{
+		"DclUsingDeclarationBothBases", 12,
+		"struct A { int f(int) { return 1; } };\n"
+		"struct B : A { int f(char*) { return 2; } };\n"
+		"struct D : B { using A::f; using B::f; };\n"
+		"int main() { D d; char c; return d.f(1) * 10 + d.f(&c); }\n"
+	},
+	//7.3.3 [namespace.udecl] p3: a name the base hasn't
+	{
+		"DclUsingDeclarationNothingRefused", CONFORMANCE_REFUSED,
+		"struct A { int v; };\n"
+		"struct D : A { using A::nothing; };\n"
+		"int main() { return 0; }\n"
+	},
+	//7.3.3 [namespace.udecl] p3: a base that is an instance
+	{
+		"DclUsingDeclarationNothingInstanceRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { int v; };\n"
+		"struct D : A<int> { using A<int>::nothing; };\n"
+		"int main() { return 0; }\n"
+	},
+	//7.3.3 [namespace.udecl] p3: a name only the class template of a specialisation has
+	{
+		"DclUsingDeclarationNothingSpecialisedRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { int v; };\n"
+		"template<> struct A<char> { int w; };\n"
+		"struct D : A<char> { using A<char>::v; };\n"
+		"int main() { return 0; }\n"
+	},
+	//7.3.3 [namespace.udecl] p3: a dependent base's, in an instance that hasn't it
+	{
+		"DclUsingDeclarationNothingDependentRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { int v; };\n"
+		"template<> struct A<char> { int w; };\n"
+		"template<class T> struct D : A<T> { using A<T>::v; };\n"
+		"int main() { D<char> d; return 0; }\n"
+	},
+	//7.3.3 [namespace.udecl] p3: a template parameter's, in an instance that hasn't it
+	{
+		"DclUsingDeclarationNothingParameterRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct D : T { using T::nothing; };\n"
+		"struct A { };\n"
+		"int main() { return sizeof(D<A>) > 0; }\n"
+	},
+	//7.3.3 [namespace.udecl] p3: a conversion function the base hasn't
+	{
+		"DclUsingDeclarationNoConversionRefused", CONFORMANCE_REFUSED,
+		"struct A { };\n"
+		"struct D : A { using A::operator int; };\n"
+		"int main() { return 1; }\n"
+	},
+	//7.3.3 [namespace.udecl] p3: an operator it hasn't
+	{
+		"DclUsingDeclarationNoOperatorRefused", CONFORMANCE_REFUSED,
+		"struct A { };\n"
+		"struct D : A { using A::operator+; };\n"
+		"int main() { return 1; }\n"
+	},
+	//7.3.3 [namespace.udecl] p4: a destructor
+	{
+		"DclUsingDeclarationDestructorRefused", CONFORMANCE_REFUSED,
+		"struct A { ~A() { } };\n"
+		"struct D : A { using A::~A; };\n"
+		"int main() { return 1; }\n"
+	},
+	//7.3.3 [namespace.udecl] p10: the same member twice in a class
+	{
+		"DclUsingDeclarationMemberTwiceRefused", CONFORMANCE_REFUSED,
+		"struct A { int f(int) { return 1; } };\n"
+		"struct D : A { using A::f; using A::f; };\n"
+		"int main() { return 0; }\n"
+	},
+	//7.3.3 [namespace.udecl] p10: a variable twice, through two bases
+	{
+		"DclUsingDeclarationVariableTwiceRefused", CONFORMANCE_REFUSED,
+		"struct A { int v; };\n"
+		"struct B : A { };\n"
+		"struct D : B { using B::v; using A::v; };\n"
+		"int main() { return 0; }\n"
+	},
 };
 
 
