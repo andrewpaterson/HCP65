@@ -191,7 +191,7 @@ A scaled blit costs about 15,000 processor cycles and about 300 more a row, plus
 cycles a pixel.  Without a Graphics Board a scaled or mirrored blit is [`KERNAL_DEVICE_NOT_FOUND`]: a
 program that may run without one draws something else when it gets that.
 
-## The boards
+## Boards
 
 | Board | What it does for sprites |
 |---|---|
@@ -200,7 +200,7 @@ program that may run without one draws something else when it gets that.
 | Graphics Board (`GRAPHICS.DRV`) | Scaled and mirrored image blits, a copy a row; with no Blitter Board, the plain copies too. |
 
 A program doesn't open either board: the kernel uses them for its blits when their drivers are
-loaded ([The Blitter Board](screen.md#the-blitter-board), [The Graphics Board](screen.md#the-graphics-board)).
+loaded ([Blitter Board](screen.md#blitter-board), [Graphics Board](screen.md#graphics-board)).
 What is drawn is the same with or without them.
 
 ## `sprites`

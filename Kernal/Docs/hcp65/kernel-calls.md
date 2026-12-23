@@ -203,7 +203,7 @@ while the first is making it waits until it is made
 ([Objects at Run Time](../compiler/reference/objects.md#static-local-guards)).
 
 A program that starts threads defines `__HCP65_THREADS__`
-([Building Programs](../compiler/building.md#the-projects-hcp65-settings)), so Libc65's [`malloc`], stdio and the
+([Building Programs](../compiler/building.md#projects-hcp65-settings)), so Libc65's [`malloc`], stdio and the
 rest lock what the threads share ([Libc65](../compiler/libc65.md#threads)).  BaseLib's [`CNativeThread`] asks for
 3KB (`KERNAL_THREADS_STACK_SIZE`) unless its `Start` is given a size.
 
@@ -220,10 +220,10 @@ the timer for up to a whole turn more ([`KERNAL_PROGRAM_TURN_TICKS`], 5 ticks), 
 atomic against the program's other threads, as they are against interrupts; a thread that leaves I set longer is
 switched away from anyway, so the machine's other programs still run.
 
-## The time
+## Time
 
 The mainboard's real time clock keeps the date and time in UTC, on its battery
-([Kernal](design/kernal.md#the-real-time-clock)).
+([Kernal](design/kernal.md#real-time-clock)).
 
 | Call | What it does |
 |---|---|
@@ -266,7 +266,7 @@ Reading a whole file at once wants the memory for it: [`KernalFileSize`], then [
 a time.  The last seven calls are system calls (`COP 13`, [`SKernalSystemCall`]).
 
 [`KernalLoadMathTables()`] is a system call too: the kernel loads the
-[maths tables](runtime/w65c816.md#the-maths-tables) from `\OS\Math` to `$FB0000`, where every process
+[maths tables](runtime/w65c816.md#maths-tables) from `\OS\Math` to `$FB0000`, where every process
 has them, unless it has loaded them since it started.  A program linked with them (`UserMathTables.asm`)
 calls it as it starts, before its globals are made, and goes on if it fails; INIT calls it to say why.
 The kernel flushes the volumes after each call that changes a card, so what a call wrote is on the
@@ -330,9 +330,9 @@ Mainboard Full a board on another processor is opened with that processor's numb
 high byte ([`KERNAL_DEVICE_ON`]), and the handle has it too.
 
 Every program has the console's two handles, 0 for what is typed and 1 for text, without opening
-them ([Console and Shell](console.md#the-console)).
+them ([Console and Shell](console.md#console)).
 
-## The screen
+## Screen
 
 The picture the computer shows, which the kernel draws on the Video Board: setting a mode; the
 frames; palettes; writing and reading pixels; blits of SFTs and images; images' handles; and the

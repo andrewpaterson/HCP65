@@ -6,7 +6,7 @@ Push values onto a stack and pull them off.  The stack is S, or any of A, B, V, 
 replace the W65C816's `pha`, `phx`, `phy`, `phd`, `php`, `pea`, `pei`, `per`, `pla`, `plx`, `ply`,
 `pld` and `plp`.
 
-## The stack
+## Stack
 
 The stack grows down.  Pushing n bytes stores them, little endian, at S-n+1 to S, and then
 subtracts n from S.  Pulling n bytes adds n to S, then reads S-n+1 to S.  After reset S is

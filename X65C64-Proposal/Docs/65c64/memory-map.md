@@ -15,7 +15,7 @@ and the stack pointer's starting value.
 | `0000:0000`–`0000:FFFF` | The first 64KB, reached by the one word [offset addressing modes](operands.md#address-offset) |
 | `0000:0000`–`00FF:FFFF` | The on-chip SRAM (proposal only) |
 
-## The first 64KB
+## First 64KB
 
 An address below `0001:0000` fits in one operand word in place of two, through the
 [offset](operands.md#address-offset) addressing modes.  It is the 65C64's zero page: a
@@ -31,7 +31,7 @@ was meant to leave it behind altogether, with V and W in its place: full width r
 an offset is added to, `[offs + V]`.
 
 But the offset modes take any register, and one of the registers is the
-[zero register](registers.md#the-zero-register).  `[offs + zero]`, written `[offs]`, is the
+[zero register](registers.md#zero-register).  `[offs + zero]`, written `[offs]`, is the
 fixed address `0000:offs`, so indexing with the zero register accidentally brought the 6502's
 zero page back: a fixed area at the bottom of memory that is a word shorter to reach than the
 rest, 64KB in place of 256 bytes.
@@ -53,13 +53,13 @@ It turned out to be just what the C++ compiler needed.  The 65C64 has few regist
 The compiler gives each value the cheapest home it can: a register, then a pseudo register,
 then the frame (see [65C64 Code](../compiler/65c64.md#register-allocation)).
 
-## The stack
+## Stack
 
 S is `0001:FFFF` after reset, so by default the stack is the second 64KB, growing down
 towards `0001:0000`.  A program can move S anywhere, and any other register can be used as a
 stack pointer too (see [`psh` and `pul`](instructions/stack.md)).
 
-## The vectors
+## Vectors
 
 The top 4KB, `FFFF:F000` to `FFFF:FFFF`, holds 1024 vectors of four bytes each.  A system
 needs memory there: usually ROM, since the reset vector must be there at power on.  See

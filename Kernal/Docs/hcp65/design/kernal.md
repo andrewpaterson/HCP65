@@ -33,7 +33,7 @@ Both images are built by `hcp65build` from their solutions, as their projects' `
 OS.SYS is the bytes from `$00FF00` to the end of bank 3, 196,864 bytes at most; the kernal's code and data have banks
 1 to 3, 192KB.  Its bss follows, then the drivers it loads, then its heap in bank 6.
 
-### The late code, OS2.SYS
+### Late code, OS2.SYS
 
 By 2026-12-03 the Release kernal was 193,712 bytes and the Debug one no longer fitted (197,458).  So code that runs
 only once the SD card is mounted is late code, `\OS\OS2.SYS`.  `main` loads it into MPU RAM's bank 7 at `$070000`,
@@ -45,7 +45,7 @@ code](../../65c64/linking.md#late-code)).  The late entries (`HCP65Kernal.vcxpro
 code and data and OS2.SYS 61,433, and a Debug one 136,923 and 61,434.  [`KernalLate`] is `noinline`: inlined into
 `main`, everything would be early.
 
-### The seldom code, OS3.SYS
+### Seldom code, OS3.SYS
 
 Since 2026-12-11 the code the kernal seldom runs is a third file, `\OS\OS3.SYS`, in main memory
 ([boot.md](../boot.md#os3sys), `SeldomCodePlan.txt`), which runs as fast as MPU RAM and so must be fitted.  The
@@ -142,7 +142,7 @@ error.  It is also built without the maths tables (`MathTables="false"`), so its
 main memory, which matters while the SD Card Board's DMA has it
 ([Interrupts](interrupts.md#main-memory-contention)).  The kernal loads the tables into main memory the first time a
 program linked with them starts (its `UserStart` asks, [`KernalLoadMathTables`]), and INIT asks too ([Libc65
-Design](../../compiler/design/libc65.md#the-maths-tables-and-the-runtime)).  A program that can't have them goes on:
+Design](../../compiler/design/libc65.md#maths-tables-and-runtime)).  A program that can't have them goes on:
 it has whatever memory holds there.
 
 What else keeps it small:
@@ -171,9 +171,9 @@ This replaced a Debug Port board on 2026-11-08, freeing a socket.
 [`KernalStartUp`] is the part both images run: it clears the status, sets up the system allocator, scans the
 sockets' device ROMs ([`KernalScanDevices`], [`SKernalDeviceROM`]), gives the memory boards their main memory
 windows ([`KernalInitMainMemory`]), measures the processor's clock and starts the NMI timer
-([`KernalInitInterrupts`], [below](#the-processors-clock)), starts the built in drivers
+([`KernalInitInterrupts`], [below](#processors-clock)), starts the built in drivers
 and mounts the first SD card with a FAT volume.  Each step that works says so in the status, so a start up that
-stops says where ([The status](../boot.md#the-status)).  The only built in driver is the SD Card Board's,
+stops says where ([Status](../boot.md#status)).  The only built in driver is the SD Card Board's,
 [`CKernalSDCardBoard`], for up to two boards: the boot loader needs it before any file can be read.
 
 The kernal's `main` then loads the other boards' drivers from the card, starts the console and the screen, reads
@@ -181,7 +181,7 @@ The kernal's `main` then loads the other boards' drivers from the card, starts t
 peaks in the status for the tests.  The boot loader instead puts every board back in reset and stops the interrupts
 ([`KernalStopDrivers`], [`KernalStopInterrupts`]) before it copies OS.SYS's vectors over its own and jumps.
 
-### The processor's clock
+### Processor's clock
 
 The kernal doesn't assume the processor's clock: it measures it against the 32.768kHz timer each time it starts,
 on every processor.  So the same OS.SYS runs at whatever the board's oscillator is set to (20MHz, or the emulator's
@@ -384,7 +384,7 @@ program's parent on MPU0 waits for that as for a process of its own ([`KernalWai
 - It cost 3.4KB of the kernal's room (2026-12-10), 12.4KB left: MPU0's start and wait, the satellite's start and
   reaping, and the file job that reads the program.
 
-### The boards that copy
+### Boards that copy
 
 The Blitter and Graphics Boards are one pool on Mainboard Full, whichever processor's sockets they are in and
 whichever processor the program is on ([`KernalCopyShare.h`]).  Each board copies in its own processor's slot of main
@@ -455,7 +455,7 @@ A process's life:
 
 [`KernalRunExecutable`] (the execute call, and the start up program) is a create and a wait.
 
-### The scheduler
+### Scheduler
 
 Kernel mode is never preempted.  A process is switched away from only on its way back to user mode, or when a kernel
 call sleeps:
@@ -698,7 +698,7 @@ registers, and both are exported when drivers call it directly.  [`CKernalDriver
 because a driver's vtables hold the ones it doesn't override.  The table's length is worked out by the assembler, so
 adding an entry is enough.
 
-## The file system
+## File system
 
 Every card is a volume, BaseLib's [`CFatVolume`].  The system card's, [`gcKernalVolume`], is the first card that
 mounts, out of the four sockets of the first SD Card Board, as the boot loader finds it; its root is the root of
@@ -828,7 +828,7 @@ an open file reaches the card when it is flushed or closed.
   call, as a process run during another's call does: the call's registers are kept, and an interrupt while it runs is
   dispatched below the call on the kernal's stack.
 
-## The screen and sprites
+## Screen and sprites
 
 The screen is the kernal's ([`CKernalScreen`]), not a board a program opens: the kernal holds the Video Board as
 the console does, and a program that sets a mode has the picture until it sets text again or ends.  Draws are the
@@ -909,10 +909,10 @@ steps: about 300 cycles a row beside the board's, where a routine of their own t
 In the Sprites demo Maki's frames stay SFT blits: without a Blitter Board her transparent frame was 455,000 cycles as
 an image and 144,000 as an SFT (2026-11-22).  With a Graphics Board she is drawn scaled and mirrored from an image.
 
-## The real time clock
+## Real time clock
 
 The mainboard's Clock Device (MPU0's device 2) is a BQ4802 real time clock on a battery, at device 2's offsets with A4
-set ([Hardware](hardware.md#the-clock-device)); `ClockPlan.txt` is the plan.  It holds UTC, which only the
+set ([Hardware](hardware.md#clock-device)); `ClockPlan.txt` is the plan.  It holds UTC, which only the
 shell's `date` sets; the zone is the kernel's.  [`KernalClockInit`], called by `main` once the start up has scanned
 the devices, finds it by what device 2 reads when the scan found nothing there: it has no device ROM, and its control,
 flags and enables registers' unused top bits read 0 where an empty bus reads `$FF`.  It puts it in 24 hour mode with
@@ -920,7 +920,7 @@ no daylight saving and no interrupts, never writes the time, and records in the 
 and whether its battery was good.  Only MPU0 has it: a satellite's programs' calls are carried to MPU0 as
 [`KernalGiveConsole`]'s are.
 
-[`KernalClockCall`] does the programs' time and zone calls ([Kernel Calls](../kernel-calls.md#the-time)).  It only
+[`KernalClockCall`] does the programs' time and zone calls ([Kernel Calls](../kernel-calls.md#time)).  It only
 moves the clock's eight time registers, as BCD, with UTI holding them still while they are read or written; the chip
 counts on from what was written as UTI clears.  Whether they are a date, and the sums between them and a [`time_t`],
 are Libc65's ([`__TimeKernalGet`], [`__TimeKernalSet`]), in the program.

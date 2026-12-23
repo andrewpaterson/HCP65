@@ -127,7 +127,7 @@ operands:
 	brae (c, z), 8		; a compound left operand: the two flags to compare
 ```
 
-### The program counter
+### Program counter
 
 C is the program counter as an instruction runs: the address of the next instruction.  It is
 never assembled as a value, because a value fixed at assembly time would be wrong once code is

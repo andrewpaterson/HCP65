@@ -123,7 +123,7 @@ loaded whole, and only the units a run calls are loaded (`#!case TestCPP65Genera
 `KeepUnusedObjects` is on [Compile Options](options.md#unused-objects).  What the start-up does with
 `init`, `fini` and `bss` is on [Start-up and Exit](startup.md).
 
-### The two processors
+### Two processors
 
 The W65C816's start-up clears the bss, so a global with no initialiser takes no room in the
 program: it is `.space`.  The 65C64's start-up clears nothing, so there such a global is in `data`
@@ -364,7 +364,7 @@ function.
 A local array initialised by a string is filled by code, and no string literal is written:
 `char sz[256] = "x";` stores the `x` and zeroes the rest at once (`#!case TestCPP816SharedTables`).
 
-## The W65C816's tables
+## W65C816's tables
 
 <!-- tests TestCPP816SharedTables -->
 

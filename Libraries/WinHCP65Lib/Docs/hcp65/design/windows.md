@@ -4,7 +4,7 @@ WinHCP65Lib is WindowLib's back end for the HCP65 itself: a program built for th
 [`CWinHCP65WindowFactory`] and a [`CWinHCP65Input`] where a Windows program makes WinGdiLib's and a Linux one
 X11Lib's, and its windows, components and dialogs are WindowLib's own, unchanged
 ([Backends](../../libraries/windowlib/backends.md)).  The picture is the Video Board's, 320 by 240 with direct
-colour; the keys are the PS2 Board's, and the pointer is the kernal's ([The pointer](../screen.md#the-pointer)).  It
+colour; the keys are the PS2 Board's, and the pointer is the kernal's ([Pointer](../screen.md#pointer)).  It
 was built for the DRG viewer.
 
 ## What it is built from
@@ -69,7 +69,7 @@ first, into the back buffer ([`CWinHCP65Screen::DrawImage`]), black first where 
 then flips at the next vertical blank and waits for it.  The Video Board writes palette 0's number beside every
 pixel.  The area drawn is what changed and what changed last time (the back buffer is two frames old).  The pointer
 isn't drawn here: the kernal draws it in the frame shown, as the mouse moves, and puts it in each frame a flip shows,
-so no frame the windows are drawn into has it ([The pointer is drawn](kernal.md#the-screen-and-sprites)).  The Video
+so no frame the windows are drawn into has it ([The pointer is drawn](kernal.md#screen-and-sprites)).  The Video
 Board has no sprites.  The pointer was once an image the factory blitted over the back buffer at each show, so it
 moved only when the windows showed something, once a scene's frame in DRGView, and lagged a flip behind; the kernal
 draws it in the frame shown at every vertical blank instead.
@@ -89,7 +89,7 @@ each with six entries between the background and the text.  [`CWinHCP65Colours::
 much covered by the one over the other; for a pair the palette hasn't it is the text or the background, whichever is
 more of the pixel: hard edges.
 
-### The theme's images
+### Theme's images
 
 Drawing the Jewel dark theme's images on the machine took 56 seconds, so they are made on the host and read from the
 card.  [`WinHCP65WriteTheme`] takes a theme made as WindowLib makes it everywhere and writes every cel of its button
@@ -127,7 +127,7 @@ changed has only that drawn, with what the last show drew, as the frame drawn in
 ([`CWinHCP65Screen::Begin`]).  It is one rectangle.  A frame is shown from the view's top left at its own size, over
 black if it is smaller.  There are [`WIN_HCP65_MAX_VIEWS`] views at most.
 
-### The font
+### Font
 
 SupportLib's font is three files, two of them text and one a PNG, and took 26 seconds to read on the machine: the PNG
 inflated and unfiltered, the glyphs and their cels parsed.  The host reads those and writes one file

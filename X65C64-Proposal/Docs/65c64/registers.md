@@ -20,7 +20,7 @@ C, the program counter, is the address of the next instruction while an instruct
 can't be used as an ordinary operand.  It can only be pushed, and written as `C + offset` or
 `C - offset` in a branch target.
 
-## The zero register
+## Zero register
 
 Register code 0 is the zero register.  It reads as 0, and as an address register it adds
 nothing.  The assembler uses it for the value 0 (`cpy A, 0`) and for addresses without a

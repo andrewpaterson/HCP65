@@ -118,7 +118,7 @@ def Compiler(szLang):
 def Ours(szExe, szTestDir, szFile, szInclude, iSteps, szTargets=None, aszSwitches=(), fTimeout=RUNNER_TIMEOUT):
 	#TestCppCompiler65Lib's TEST_CPP_DIFFERENTIAL on szFile, run in szTestDir: each target's JSON line, with its checksum,
 	#and the part it was in last ([target, 'compiling' or 'running'], None if it said none), which says where a process
-	#stopped after fTimeout s was.  aszSwitches: triage's environment variables (README.md's "The runner"), each set to 1.
+	#stopped after fTimeout s was.  aszSwitches: triage's environment variables (README.md's "Runner"), each set to 1.
 	dEnv = dict(os.environ, TEST_CPP_DIFFERENTIAL=szFile, TEST_CPP_DIFFERENTIAL_INCLUDE=szInclude, TEST_CPP_DIFFERENTIAL_STEPS=str(iSteps), BASELIB_BREAK='0')
 	with open(szFile, encoding='latin-1') as f:
 		if EXCEPTIONS.search(f.read()):

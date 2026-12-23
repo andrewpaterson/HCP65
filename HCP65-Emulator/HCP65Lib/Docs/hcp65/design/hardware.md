@@ -57,7 +57,7 @@ opcode fetch, so its pulls come from the stack it is returning to.
 
 ## How HCP65Lib models it
 
-### The processor and its memory
+### Processor and its memory
 
 [`CHCP65`] is built on a [`CFastW65C816`] (MicroprocessorLib's instruction level W65C816), with the processor
 board's memory, its registers, the main memory channel, a debug port and twenty device slots.  The processor's
@@ -89,8 +89,8 @@ channel slot 1 ([`CHCP65MemoryChannel`]); the rest are plugged in from a mainboa
 | On-board registers | [`CHCP65Registers`] | The NMI timer counts the 32.768kHz crystal once the Native Latch is set.  NMI State's mask is set by every vector pull and cleared by every RTI ([`CHCP65::EnterInterrupt`], [`CHCP65::LeaveInterrupt`]); the timer is brought up to a vector pull first, so an edge in the interrupt's cycles before it is taken after it, as the processor does. |
 | Main memory channel | [`CHCP65MemoryChannel`] | Latches nothing resets; the emulator's start with every socket in window 0, the real ones with anything. |
 | Memory Board | [`CHCP65MemoryBoard`] | Two 2MB chips, kept through resets. |
-| SD Card Board | [`CHCP65SDCard`] | [Below](#the-sd-card-board). |
-| Sound Board | [`CHCP65Audio`] | [Below](#the-sound-board). |
+| SD Card Board | [`CHCP65SDCard`] | [Below](#sd-card-board). |
+| Sound Board | [`CHCP65Audio`] | [Below](#sound-board). |
 | UART Board | [`CHCP65UARTBoard`], [`CHCP65UART`] | Two TL16C550Ds on their own 1.8432MHz oscillators; the far end is the host, or a [`CHCP65Terminal`]. |
 | VIA Board | [`CHCP65VIABoard`], [`CHCP65VIA`] | Up to eight W65C22S, two per optional breakout; PHI2 is half the CPU clock (VIA Control's clock holds aren't emulated). |
 | PS2 Board | [`CHCP65PS2Board`], [`CHCP65PS2Port`] | Two ports, the line protocol in microseconds; [`CHCP65PS2Keyboard`] is an MF2 keyboard on scan code set 2, [`CHCP65PS2Mouse`] a mouse of three buttons and a wheel. |
@@ -98,8 +98,8 @@ channel slot 1 ([`CHCP65MemoryChannel`]); the rest are plugged in from a mainboa
 | Video Board | [`CHCP65VideoBoard`] | Works a line at a time; its memory windows are private. |
 | Blitter Board | [`CHCP65BlitterBoard`] | Copies in main memory as the bus master, 2 processor cycles a byte. |
 | Graphics Board | [`CHCP65GraphicsBoard`] | A Blitter Board that reads each byte through an offset table. |
-| Coprocessor Board | [`CHCP65CoprocessorBoard`] | [Below](#the-coprocessor-board). |
-| Clock Device | [`CHCP65ClockDevice`] | MPU0's device 2 on Mainboard Small and Full, made by the mainboard: [below](#the-clock-device). |
+| Coprocessor Board | [`CHCP65CoprocessorBoard`] | [Below](#coprocessor-board). |
+| Clock Device | [`CHCP65ClockDevice`] | MPU0's device 2 on Mainboard Small and Full, made by the mainboard: [below](#clock-device). |
 
 Each board makes its own device ROM with DeviceRomLib's [`CDeviceROM`], as the real board's image would be, so the
 kernal finds and drives it as it would a real one.  TestHCP65Lib checks each board's ROM against what
@@ -190,7 +190,7 @@ A Small Device's register 0, D0, asks for MPU0's attention, which is MPU0's devi
 Neither board has a device ROM: they decode A0-A4 alone, so the registers repeat every 32 bytes.  The Processor Reset
 Device beside the Full Device (its offset 8 resets the machine) isn't emulated, on either mainboard.
 
-### The Clock Device
+### Clock Device
 
 The Clock Device board is MPU0's device 2 on both mainboards.  It is a BQ4802LY real time clock with a battery, at
 the offsets with A4 set (its 16 registers repeat every 32 bytes).  Beside it, at A4 clear, is the Status Device, a
@@ -227,7 +227,7 @@ enough to show races between processors on main memory, not the order of cycles 
 held in reset or stopped by STP lets the time pass ([`CHCP65::Idle`]).  A breakpoint, a physical watch or a stop in
 one processor ends the machine's run ([`CHCP65Machine::GetStoppedProcessor`]).
 
-### The SD Card Board
+### SD Card Board
 
 The board runs its cards in **4 bit mode**, the SD bus with DAT0 to DAT3, not SPI and not 1 bit (2026-11-05): a sector
 moves as nybbles on the four lines.  The kernal's driver (`Kernal/KernalSDCard.cpp`, ACMD6
@@ -259,7 +259,7 @@ the DMA address, storing a byte every two SD clocks.  The small mainboard runs t
 only needed above that.  High speed would also need a faster clock and the read latch moved off the rising edge (item
 10 of the faults file).
 
-### The Sound Board
+### Sound Board
 
 [`CHCP65Audio`] is the board as corrected on 2026-10-31: RAM A plays on the left and RAM B on the right through the 8
 bit stereo DAC, the interrupt is latched until cleared, and enabling the board loads the counter from Start.  Each
@@ -267,7 +267,7 @@ tick of the sample clock (the crystal divided by 1, 2, 4 or 8) writes a frame to
 unsigned 8 bit left and right pairs, in a buffer under a lock (64K frames, the oldest dropped when it is full) for the
 host to play on its own thread; [Emulator](emulator.md#sound) plays them.
 
-### The Coprocessor Board
+### Coprocessor Board
 
 [`CHCP65CoprocessorBoard`] is the Coprocessor Board as it is meant to work, with its faults fixed
 (`Kernal/CoprocessorPlan.txt`): up to four W65C816s, each a [`CFastW65C816`] in its own 1MB.  Its registers are

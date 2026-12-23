@@ -68,9 +68,9 @@ labels.
 | 4 | [PeepholeTransfers](#peepholetransfers) | `tax` ... `txy` as `tay`. |
 | 5 | [PeepholeBranches](#peepholebranches) | The shared branch passes and the W65C816's own branch rules. |
 | 6 | [PeepholeRegisters](#peepholeregisters-and-peepholeflowregisters) | A load of what A, X or Y holds, in straight-line code. |
-| 7 | [RemoveUnreadStores](#the-dead-store-passes) | Stores to a word nothing in the function reads. |
-| 8 | [RemoveDeadStores](#the-dead-store-passes) | A store written over before it is read, a load loaded over. |
-| 9 | [RemoveFlowDeadStores](#the-dead-store-passes) | A store no way on from it reads, across branches. |
+| 7 | [RemoveUnreadStores](#dead-store-passes) | Stores to a word nothing in the function reads. |
+| 8 | [RemoveDeadStores](#dead-store-passes) | A store written over before it is read, a load loaded over. |
+| 9 | [RemoveFlowDeadStores](#dead-store-passes) | A store no way on from it reads, across branches. |
 | 10 | RemoveDeadStoresAfter | RemoveDeadStores again, only if pass 9 took anything out. |
 | 11 | [PeepholeFlowRegisters](#peepholeregisters-and-peepholeflowregisters) | A load of what a register holds, across labels. |
 
@@ -116,7 +116,7 @@ before:                     after:
 ```
 
 A already holds `[D + 8]`, and the `and` set N and Z from A.  If nothing else reads `[D + 8]`, the
-[dead store passes](#the-dead-store-passes) take its store out later.
+[dead store passes](#dead-store-passes) take its store out later.
 
 ### PeepholeMasks
 
@@ -209,7 +209,7 @@ L5:                         L5:
 	                             and nothing between changes it)
 ```
 
-### The dead store passes
+### Dead store passes
 
 <!-- tests TestIR816BackendRemoveUnreadStores TestIR816BackendRemoveDeadStores
 TestIR816BackendRemoveFlowDeadStores -->

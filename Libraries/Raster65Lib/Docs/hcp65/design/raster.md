@@ -24,7 +24,7 @@ The C runs on the PC as well ([`CRaster65Mesh::Load`] puts the tables where it r
 tests compare.  `Raster65Band.asm` is written by `Raster65Band.py`, which unrolls
 the spans; `Raster65Geometry.asm`, `Raster65Bin.asm` and `Raster65Clear.asm` are by hand.
 
-## The split between the coprocessors
+## Split between the coprocessors
 
 Geometry coprocessors hold the meshes and write the screen's triangles by band; pixel coprocessors hold the textures
 and fill.  Each coprocessor has its own 1MB, so a table is where the stage that reads it runs: the geometry program
@@ -35,13 +35,13 @@ resident (HCP65/Coprocessor's job loop): `Raster65GeometryMain.cpp` and `Raster6
 depth reciprocals; the reciprocals and the light tables) and points the job block at the tables the host writes, so
 the host finds them without the programs' symbols.
 
-The rows the mesh covers are a band for each pixel coprocessor ([The bin](#the-bin)).  A pixel program draws its
+The rows the mesh covers are a band for each pixel coprocessor ([Bin](#bin)).  A pixel program draws its
 band into a band of colours and depths, cleared first, and leaves the colours for the host as the two planes of a WinHCP65Lib view's frame
 ([`CWinHCP65View::SetFrame`]): the pixels' low bytes, the indices, and their high bytes, the palette numbers.  The band
 writes both bytes as it draws a pixel, which costs the busiest band about 0.13M cycles; splitting a band of colour
 words afterwards, in C, cost 2.1M.
 
-## The vertex stage
+## Vertex stage
 
 A vertex's position is kept as three bytes from the centre of each bone that moves it (an item), so a bone's matrix
 is nine bytes and each product is one read of the maths tables' `MathMult`: there is no multiply on the W65C816 to
@@ -61,7 +61,7 @@ The stage's rules:
 - **The turntable** turns about the middle of the posed bounds, which fit nine tenths of the screen however the mesh
   is turned; the farthest point is 24,000 view units away, so every depth fits 16 bits.
 
-## The bin
+## Bin
 
 A triangle is drawn only when every corner is on the screen and between 256 and 32,767 view units away, and it faces
 the eye (its area, with y down, is negative).  There is no clipping: a triangle with a corner off the screen is left
@@ -100,7 +100,7 @@ maths tables.  One pass over the triangles drawn makes the three lists.  The geo
 alone ([`RASTER65_GEOMETRY_BIN`]), which the test gives triangles made at random, small, large and over the screen's
 edges, and the most a mesh may have.
 
-## The band
+## Band
 
 A band's depths and colours are cleared before it is drawn, 1,280 bytes for a whole row, so only what must be is:
 its depths in the columns the mesh covers, and its colours there and where the coprocessor's last band was

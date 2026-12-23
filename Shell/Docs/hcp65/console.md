@@ -4,7 +4,7 @@ Once the kernel has started ([Starting Up](boot.md)), a card without `\OS\STARTU
 `\OS\INIT.EXE`.  It has the kernel load the maths tables, then runs the shell, `\OS\SHELL.EXE`, and runs it again
 whenever it exits, so there is always a command line.
 
-## The console
+## Console
 
 Every program has two standard handles, which it doesn't open and can't close:
 
@@ -69,7 +69,7 @@ pixels, in Latin-1 order.  It is made from Terminus Font (SIL Open Font License)
   program reads or waits for what is typed, not while text is written.  The shell sends its output
   a line at a time.
 
-## The shell
+## Shell
 
 The shell prompts with the current directory and a `$` (`/ $` at first) and reads a line.  Backspace takes
 back the last character and Ctrl-C drops the line.  The commands have their Linux names, and

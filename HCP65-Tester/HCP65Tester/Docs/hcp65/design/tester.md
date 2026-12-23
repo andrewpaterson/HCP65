@@ -31,7 +31,7 @@ A reply to a read is hex, the high nybble first, which `CBoardPins::UpdateRead` 
 The test board's loop writes patterns of alternating blocks of ones and zeroes (8 pins wide, at every phase) and
 reads them back twice.
 
-## The window
+## Window
 
 `CTesterApp` ([`TesterApp.h`]) is a rooted application object that owns the window, as the emulator's is:
 "HCP65 Board Tester", 1280 by 800, in the dark Jewel theme's panel colour.  It has no components: its tick

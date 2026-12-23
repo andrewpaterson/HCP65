@@ -19,7 +19,7 @@ holds.
 | f, g, n, v, z, c | Clear |
 | Interrupt depth | 1: kernel mode |
 
-## The interrupts
+## Interrupts
 
 | Interrupt | Pin | Triggered by | Disabled by | W65C816 |
 |---|---|---|---|---|

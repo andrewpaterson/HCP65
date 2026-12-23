@@ -3,7 +3,7 @@
 How long each instruction is and how many clock cycles it takes.  The numbers on this page were
 measured by running the instructions on the simulator.
 
-## The rules
+## Rules
 
 Opcodes and operand words are 16 bits.  An instruction is:
 

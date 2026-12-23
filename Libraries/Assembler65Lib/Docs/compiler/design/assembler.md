@@ -15,7 +15,7 @@ Three files beside the code hold the rules:
 - [`W65C816Names.txt`]: the finished plan that named everything W65C816-specific W65C816, with the items it left
   open (the compiler back end's names still spelt `816`, among them).
 
-## The toolchain
+## Toolchain
 
 One toolchain builds for both processors, in five places:
 
@@ -37,7 +37,7 @@ A build never leaves memory until its program is written:
 3. [`CCPPProgramLinker`] adds the objects in order (the start up first), Libc65, the runtime and the maths tables as
    [`CAsm65Library`]s, sets the linker up and links ([`CCPPProgramLinker::LinkObjects`]).  It holds them as
    AssemblerLib's interfaces, which the 65's implement, the target making the linker and the libraries
-   ([AssemblerLib](assemblerlib.md#the-interfaces)).
+   ([AssemblerLib](assemblerlib.md#interfaces)).
 4. [`CHCP65Build`] makes the configuration's [`CAsm65Image`], [`CAsm65Executable`], [`CAsm65Module`] or
    [`CAsm65Coprocessor`] from the link and writes it, with the debug info beside it.
 
@@ -57,7 +57,7 @@ itself, with a prefix per unit to keep their labels apart; shared text it had al
 up on at the end.  A linker in Assembler65Lib replaced that, and the generator then wrote one object per unit; the
 W65C816's assemblers wrote the same objects from 2026-10-25.
 
-## The assemblers
+## Assemblers
 
 ### One base, two processors
 
@@ -187,7 +187,7 @@ Two things are for the HCP65 kernal, which reads executables and modules with th
 A [`CAsm65Library`] owns its objects.  The linker links a library's object only when it defines a name something
 needs; objects added directly are always linked.
 
-## The linker
+## Linker
 
 [`CAsm65Linker::Link`] is called once, after the objects, libraries and settings are given.  In order:
 
@@ -327,11 +327,11 @@ either ([`Asm65Attributes.h`]); `Limit` on each is the highest address the linke
   type is kept once however many units describe it, by its key.
 
 A module's debug info is moved to where its loader put it ([`CAsmDebugInfo::Move`]).  The directives and what a
-debugger reads from them are in [Debug Records](../reference/debug.md#the-directives) and
+debugger reads from them are in [Debug Records](../reference/debug.md#directives) and
 [Debugging](../../ide/debugging.md); the records are still being extended by the debugger's plans in HCP65-IDE
 ([`HCP65IDE/DebuggerPlan.txt`] and those beside it).
 
-## The rest of the library
+## Rest of the library
 
 Assembler65Lib also holds what runs and checks assembled programs, used by the tests, the emulators and the
 debugger:

@@ -23,13 +23,13 @@ int32					aiValues[SQUARES_COUNT];
 uint16					uiCount;
 -->
 
-A [Coprocessor Board](devices.md#the-coprocessor-board) has up to four W65C816s, each with 1MB of
+A [Coprocessor Board](devices.md#coprocessor-board_1) has up to four W65C816s, each with 1MB of
 its own.  A coprocessor runs a **coprocessor program**: a program built for it alone, which a program
 on the main processor (its **host**) loads from the SD card, gives jobs and collects the results of.
 HCP65/Coprocessor, in `HCP65/Coprocessor`, is what a coprocessor program is built on, as a program on
 the main processor is built on HCP65/User.
 
-## The program
+## Program
 
 A coprocessor program's project lists, in this order:
 
@@ -56,7 +56,7 @@ a call to one doesn't link, and the link names the unit that made it.
 | `$0B:0000` to `$0E:FFFF` | The maths tables, when it uses them (the heap then ends at `$0A:FFFF`). |
 | `$0F:FFFF` | Reading or writing it tells the main processor (`CoprocDone`). |
 
-## The job block
+## Job block
 
 The program and its host share a header that declares the **job block**: a struct that starts with a
 [`SCoprocJobHeader`], then the job's inputs and results.  Both are built by the same compiler for the
@@ -82,7 +82,7 @@ A pointer in the job block, to memory of the coprocessor's, is a [`CCoprocPointe
 is a `T*`, and in the host a coprocessor address the host reads through
 ([`CCoprocessor::Read`] with its `GetAddress`).  It is four bytes on both sides.
 
-## The job loop
+## Job loop
 
 The program defines the job block as the global `CoprocJob`, `extern "C"` so the header finds it, and
 sets its ID, version and size in its initialiser.  Its `main` is a loop: `CoprocWaitForJob` waits
@@ -123,7 +123,7 @@ writes the first job after that.  If `main` returns, or the program calls [`exit
 has ended: the host loads it again.  An interrupt it has no handler for (a `BRK`, say) fails the job
 with [`COPROCESSOR_JOB_TRAPPED`].
 
-## The host
+## Host
 
 The host has a coprocessor allocated with HCP65/User's [`CCoprocessor`] (it links `UserCoprocessor.cpp`) and
 loads the program.  [`CCoprocessor::Allocate`] gives it one nobody is using, or as many as it has an array for, or
@@ -168,7 +168,7 @@ Instead of reading the results, the host can map the stopped coprocessor's memor
 Each coprocessor has its own [`CCoprocessor`]; several run side by side when each is started before
 any is finished.  Closing it, or the host ending, resets the coprocessor.
 
-## The maths tables
+## Maths tables
 
 A coprocessor program's multiplies and its `float` and `double` read Garth Wilson's maths tables, as a
 host's do.  A program that uses them is built with them and lists `CoprocMathTables.asm`, which gives

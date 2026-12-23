@@ -56,15 +56,15 @@ The signals the simulator has, with their W65C816 equivalents:
 | Interrupt Vector | Out | Low when an interrupt's vector is being read | VPB |
 | Cycle Clock | In | The processor clock | PHI2 |
 | Reset | In | Low holds the processor in [reset](interrupts.md#reset) | RESB |
-| E Interrupt 0–3 | In | A falling edge is an [edge interrupt](interrupts.md#the-interrupts) | NMIB (0) |
-| Level Interrupt | In | Low is a [level interrupt](interrupts.md#the-interrupts) | IRQB |
+| E Interrupt 0–3 | In | A falling edge is an [edge interrupt](interrupts.md#interrupts) | NMIB (0) |
+| Level Interrupt | In | Low is a [level interrupt](interrupts.md#interrupts) | IRQB |
 
 A cycle starts when the clock falls, and the processor puts out the address and the control
 signals.  For a write it drives the data only while the clock is high, the second half of the
 cycle, and lets it go when the clock falls at the end.  A read's data is taken when the clock
 falls at the end of the cycle.
 
-## The proposal's other pins
+## Proposal's other pins
 
 The full proposal is a 144 pin package.  Besides the signals above it has:
 

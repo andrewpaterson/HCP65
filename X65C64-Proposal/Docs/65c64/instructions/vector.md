@@ -24,7 +24,7 @@ and of [V] written.
 | n | D is negative |
 
 The *pre* forms (`vpcpy`, `vpand`, `vpor` and `vpxor`) set n and z from the original [V], before
-it's written, as the [block pre forms](block.md#the-pre-forms) do.
+it's written, as the [block pre forms](block.md#pre-forms) do.
 
 ## Forms
 

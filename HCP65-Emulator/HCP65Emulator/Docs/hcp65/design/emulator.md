@@ -22,7 +22,7 @@ built as WindowInputTester is, and the machine, the library HCP65Lib.
 | RasterLib, RasterRenderLib, RenderLib | CommonLibraries | The Board Configuration dialog's picture of the mainboard. |
 | DeviceRomLib | `HCP65/Libraries` | [`CDeviceROM`]: each emulated board's device ROM; [`CDeviceROMSchematic`] reads one from a schematic, with KicadLib, for TestHCP65Lib. |
 
-## The program
+## Program
 
 [`CHCP65EmulatorApp`] is one rooted object that owns the HCP65, its mainboard, the debugger, the runner and the
 window.  Each platform has a small `main` that makes the native factories and calls [`HCP65EmulatorRun`]:
@@ -125,7 +125,7 @@ The window redraws only what changed; `HCP65_EMULATOR_VERIFY_REDRAW` checks each
 `HCP65_EMULATOR_TRACE` prints how far the HCP65 has got each second, and `HCP65_EMULATOR_SECONDS` closes the window
 after that many seconds (no use when someone wants to listen).
 
-### The mouse and the pointer
+### Mouse and pointer
 
 A mouse ([`CHCP65PS2Mouse`]) is in port 2 of the first PS2 Board: while there is a picture the mouse moves as far as
 the host's pointer does in it ([`CHCP65PS2Mouse::Point`], [`CEmulatorScreenDraw::PicturePoint`]; outside the picture
@@ -174,7 +174,7 @@ the small mainboard being built runs at about 12.5MHz.  On 2026-10-31 it played 
 25MHz on Linux in real time; that it keeps up is what TestHCP65Lib's Boot test at `TEST_HCP65_CLOCK=25000000` is
 meant to check ([below](#testhcp65lib)).
 
-## The reference build
+## Reference build
 
 `HCP65EmulatorRef` is the emulator on WinRefLib's reference screen: drawn into memory, nothing on a display, no
 sound, and no input from outside.  It is to the emulator what `HCP65IDERef` is to the IDE: the IDE's debugger
@@ -182,7 +182,7 @@ checks start it (`HCP65_IDE_EMULATOR` names it) and debug programs in it.  It ta
 `HCP65_EMULATOR_*` variables and runs from the same folder.  Only the Linux CMake build makes it: there the
 emulator's sources are a library that both mains link.
 
-## The debugger's end
+## Debugger's end
 
 [Debugger](../../ide/design/debugger.md) is the protocol and the IDE's side.  The emulator's side is:
 

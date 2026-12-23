@@ -22,7 +22,7 @@ every program.
 
 Libc65 and the runtime are linked as libraries: only the units a program needs are linked.
 
-## The linker's symbols
+## Linker's symbols
 
 The linker places sections by kind (`text`, `rodata`, `init`, `fini`, `tinit`, `data`, `bss` then
 `tdata`) and defines `__<kind>_start` and `__<kind>_end` for each kind, and `__end` after the last.
@@ -30,7 +30,7 @@ The start up uses them to clear the bss and walk the init and fini tables.  `tin
 routines that make a thread's `thread_local` objects, and `tdata` the `thread_local` data, which is
 zeros as bss is.
 
-## The W65C816
+## W65C816
 
 With a bank size ([`CAsm65Linker::SetBankSize`], `$10000` for the W65C816):
 

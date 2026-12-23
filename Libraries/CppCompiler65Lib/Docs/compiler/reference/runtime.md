@@ -64,7 +64,7 @@ as in `(unsigned char)(a * b)`; otherwise C++'s promotions make it 16 bits on th
 multiply or divide by a constant may become shifts and adds, or a multiply, before it gets here
 ([Optimiser](../optimiser.md)).
 
-## The W65C816's integer routines
+## W65C816's integer routines
 
 ### How they are called
 
@@ -152,7 +152,7 @@ products, where `R816_Mul32` of two negative values is ten
 With the maths tables (the default), an 8 bit multiply reads its product from MathMult in line,
 and a 16 bit multiply inside a loop is `R816_Mul16`'s code in line, saving the call; outside a
 loop the shorter call is kept.  Without them (`MathTables` `false`,
-[Compile Options](options.md#the-maths-tables)) the code reads no table: an 8 bit multiply calls
+[Compile Options](options.md#maths-tables)) the code reads no table: an 8 bit multiply calls
 `R816_Mul16` and nothing names MathMult (`#!case TestIR816BackendMathSafe`, which runs the back
 end's arithmetic tests that way).  The routines are the same, called the same way, in both math
 files ([Which file holds each](#which-file-holds-each)).
@@ -288,7 +288,7 @@ its high byte.
 
 MathMult and MathInvertHigh are Garth Wilson's tables.  They aren't in the program: they must be
 in memory when the code runs.  An HCP65 program finds the kernal's; a program for anything else
-links Libc65's copy ([The maths tables](../../hcp65/runtime/w65c816.md#the-maths-tables)).
+links Libc65's copy ([Maths tables](../../hcp65/runtime/w65c816.md#maths-tables)).
 
 ### Which file holds each
 
@@ -303,7 +303,7 @@ of the other two, chosen by [`CCPP65Builder::SetMathTables`] (the `MathTables` o
 
 `R816_Mul64` calls `R816_UMulWide32` and `R816_Mul32`, so it reads MathMult exactly when they do.
 
-## The 65C64's signed divides
+## 65C64's signed divides
 
 <!-- tests TestCPPCallsSignedDivideRoutines -->
 
@@ -520,7 +520,7 @@ reference values for angles of more quarter turns than the W65C816's 16 bit `int
 
 ## Routines on other pages
 
-The exception routines are on [Exception Unwinding](unwinding.md#the-runtimes-routines),
+The exception routines are on [Exception Unwinding](unwinding.md#runtimes-routines),
 `dynamic_cast`'s and the other routines for objects on
 [Objects at Run Time](objects.md#routines-the-compiler-writes), and the start-up's on
 [Start-up and Exit](startup.md).

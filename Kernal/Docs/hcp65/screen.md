@@ -24,7 +24,7 @@ again each time it is read or written, and once it has it lets the UART's port g
 ([`CKernalConsole::RetakeKeyboard`]).  Only one program has the picture at a time: another gets
 [`KERNAL_DEVICE_IN_USE`], and a call that needs a mode before one is set gets [`KERNAL_DEVICE_NOT_OPEN`].
 
-## The pointer
+## Pointer
 
 The pointer is the mouse in the PS2 Board's port 2, read by the kernal for the program with the
 picture.  The kernal reads it as it moves, so nothing is lost while the program is busy drawing.
@@ -132,7 +132,7 @@ every frame, 60 a second.  Escape ends it.
 
 The board's 128 palettes are the kernel's to give.
 
-- Palette 0 ([`KERNAL_SCREEN_WINDOW_PALETTE`]) is the [window palette](#the-window-palette).  It is
+- Palette 0 ([`KERNAL_SCREEN_WINDOW_PALETTE`]) is the [window palette](#window-palette).  It is
   loaded at each mode.  Any program draws with it and none changes it.
 - [`KernalScreenRequestPalette`] gives the program a palette of its own: the lowest free number, from
   1.  Only then can it change the palette's colours: [`KernalScreenSetColours`] is
@@ -147,7 +147,7 @@ The board's 128 palettes are the kernel's to give.
 [`KERNAL_SCREEN_NO_PALETTE`] leaves pixels the number they have.  [`KernalScreenWriteNumbers`] and
 [`KernalScreenReadNumbers`] write and read the numbers themselves, whatever is set.
 
-### The window palette
+### Window palette
 
 Palette 0 holds what windows and their components are drawn in, so that every program's windows
 look alike and none spends a palette on them.  `HCP65VideoBoard.h` has its layout:
@@ -313,7 +313,7 @@ draws each pixel twice, half the size every other one.  [`KERNAL_BLIT_MIRROR_X`]
 to left and [`KERNAL_BLIT_MIRROR_Y`] bottom to top, scaled or not.  Clipping is as for any blit;
 spans aren't used.  A transparent image's 0s aren't drawn.
 
-They are the [Graphics Board](#the-graphics-board)'s: without one (or its driver) the blit is
+They are the [Graphics Board](#graphics-board)'s: without one (or its driver) the blit is
 [`KERNAL_DEVICE_NOT_FOUND`].  On Mainboard Full it may be any processor's, and with more than one they
 share the rows.  Each drawn row inside the clip rectangle is one copy, from the image row
 nearest it, through the board's offsets for the drawn width.  The driver writes the offsets only
@@ -349,7 +349,7 @@ work when there is one:
 | | Graphics Board | Blitter Board only | Neither |
 |---|---|---|---|
 | A fill | The board's: every byte is read from one source byte, through offsets that are all 0. | The board copies a line of the value. | The processor copies a line of the value. |
-| A copy | The board's, as a [plain copy](#the-graphics-board) (the Blitter Board's, if both are there). | The board's. | The processor's. |
+| A copy | The board's, as a [plain copy](#graphics-board) (the Blitter Board's, if both are there). | The board's. | The processor's. |
 
 One of a fill's copies is at most 1,024 bytes; rows of the picture's whole width are filled as one
 run.
@@ -362,7 +362,7 @@ that fits in a job is MPU0's.  A plain copy of 512 bytes or more is shared as we
 and a shorter one is always MPU0's, as giving it away takes as long ([`KERNAL_COPY_SHARE_LEAST`]).  With three
 boards a whole picture is drawn in about three fifths of the time.  There is nothing for a program to do.
 
-## The Video Board's driver
+## Video Board's driver
 
 The kernel draws through the Video Board's driver (`\OS\Drivers\VIDEO.DRV`, `HCP65/Drivers/VideoBoard`),
 and `HCP65VideoBoard.h` has its units and controls for a program that opens the board itself.
@@ -380,7 +380,7 @@ and `HCP65VideoBoard.h` has its units and controls for a program that opens the 
 TestHCP65Lib's kernal tests run it with neither copying board (`Video`) and with both (`Blitter`).
 The `LowBanks` test's program, `LowBanksTest`, draws images with a Graphics Board alone.
 
-## The Blitter Board
+## Blitter Board
 
 The board copies bytes from one place in main memory to another, as the main bus's master: a read
 then a write for each, two processor cycles a byte.  The processor mustn't touch main memory until
@@ -404,7 +404,7 @@ order, lowest first.
 
 The emulator's board is the board as it is meant to work; the schematic as drawn has faults.
 
-## The Graphics Board
+## Graphics Board
 
 The Graphics Board is a Blitter Board whose source bytes needn't be in order, for drawing a sprite
 stretched, shrunk or backwards.  The destination steps a byte at a time as the Blitter Board's does,

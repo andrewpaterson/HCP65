@@ -36,7 +36,7 @@ Processor Small Device, through which each interrupts MPU0 ([`CHCP65Mainboard::G
 Device 2, on both mainboards, is the Clock Device: a BQ4802 real time clock on a battery.  Its 16 registers (BCD)
 are at the offsets with A4 set (`$10` to `$1F`, repeated every 32 bytes).  Beside it, at the offsets with A4 clear,
 is the Status Device's display, which is only written.  It has no device ROM: the kernel finds it by its registers'
-unused bits ([Kernal](design/kernal.md#the-real-time-clock)).
+unused bits ([Kernal](design/kernal.md#real-time-clock)).
 
 The other device boards (VIA, UART, PS/2, SD card, SNES controller, LCD, sound, video, graphics, blitter,
 coprocessor) can go in any socket with a slot as big as they need.  On Mainboard Full, MPU1's and MPU2's sockets have
@@ -160,12 +160,12 @@ What each does with the main bus:
 - The SD Card Board drives it to copy sectors to and from main memory (DMA).
 - The Blitter Board and the Graphics Board drive it to copy in main memory.  On Mainboard Full each processor's
   boards copy in its own slot of the bus's clock, so one for each processor can copy at once, and the kernel shares
-  large copies between them ([Kernal](design/kernal.md#the-boards-that-copy)).
+  large copies between them ([Kernal](design/kernal.md#boards-that-copy)).
 - The Memory Board is 4MB of main memory, through windows A and B.  It has no driver: the kernel sets its window.
 - The Coprocessor Board's windows are private: the coprocessors' own 4MB.
 - The Video Board's windows are private: its video memory.
 
-### The boards' registers
+### Boards' registers
 
 Each board's registers, from its description: offsets in its slot, and names as its schematic's nets name them (or
 as its description, written by hand, does).  The LCD and SNES Board's and the Memory Board's descriptions list none.
@@ -300,7 +300,7 @@ events, keeps the place.  A packet says up to 255 each way, and a mouse sends up
 A packet that says it overflowed is dropped, and a byte that can't start a packet is skipped, so
 the packets are found again after bytes are lost.
 
-### The LCD and SNES Board
+### LCD and SNES Board
 
 The board has a 16 by 2 character display and two SNES controller ports.  Its driver, `LCD.DRV`,
 sets the display up as it loads (on, no cursor, blank).  Its units are the display and the two
@@ -328,7 +328,7 @@ mappings are kept in `SNESMappings.xml` beside the emulator (Arrows, WASD and Nu
 A controller's keys are typed on the keyboard too, so a program reading the controller sees them on
 the console's input as well.
 
-### The Coprocessor Board
+### Coprocessor Board
 
 The board has up to four W65C816s at 36MHz, each with 1MB of memory of its own, for work that takes
 a lot of processing (matrices, say).  Its driver, `COPROC.DRV`, stops every coprocessor and holds it
@@ -491,7 +491,7 @@ for programs' heaps.  No more than four boards with windows are expected.
 
 Of the banks they make, from `$200000` up:
 
-- The kernel keeps four for the [maths tables](runtime/w65c816.md#the-maths-tables).
+- The kernel keeps four for the [maths tables](runtime/w65c816.md#maths-tables).
 - The kernel's main memory heap takes banks from the top of main memory down as it needs them.  The
   heap is what the SD Card Board's DMA must reach, and where a driver keeps what is too big for MPU
   RAM (the Video Board's driver's font).

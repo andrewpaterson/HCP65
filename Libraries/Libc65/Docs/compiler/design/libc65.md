@@ -100,10 +100,10 @@ Cycles a call after the last round (2026-10-31, TestLibc65's averages, about 350
 | Float divide | 2055 | 1826 |
 
 The compiler calls the frame operand entries (`name.dp`), which take the operands' places in the caller's frame in X
-and Y ([W65C816 Back End Design](w65c816.md#the-runtimes-conventions)).  Tried and not taken: a float square root by
+and Y ([W65C816 Back End Design](w65c816.md#runtimes-conventions)).  Tried and not taken: a float square root by
 Newton steps (no better than the bit loop), and [`fmod`] a byte at a time.
 
-## The string routines
+## String routines
 
 The string functions are optimised assembly, as the soft float is.
 
@@ -146,7 +146,7 @@ word 16 bytes at a time with no frame; otherwise it stores the first byte and mo
 The same files have BaseLib's [`MemSwp`] and its bit array finders ([`FindFirstSetBit`] ...), which share their
 tables and code.
 
-## The maths tables and the runtime
+## Maths tables and runtime
 
 On 2026-10-29 17 of Garth Wilson's 16 bit maths tables (Intel HEX, 2112KB in all) were added to `MathTables`,
 to speed up the W65C816's multiplies and divides.  Their formats, checked against every entry:
@@ -196,7 +196,7 @@ call; the 16 and 32 bit divides take unrolled steps chosen by the divisor; a 16 
 lookup in place.  TestStandardLib65 on the W65C816 went from 31.340G to 31.121G and TestBaseLib65 from 19.735G to
 19.503G.  `TEST_IR816_RUNTIME_CYCLES=1` makes TestIR816BackendRuntimeRoutines print each routine's cycles.
 
-## The heap
+## Heap
 
 [`malloc`] is BaseLib's [`CTrueMallocator`] on the 65C64 and [`CBankMallocator`] over it on the W65C816.  Both are in
 BaseLib and use nothing else from it, so [`stdlib.cpp`] includes [`BaseLib/TrueMallocator.h`] and a program

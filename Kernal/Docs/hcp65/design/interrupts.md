@@ -81,7 +81,7 @@ it.  So the handler, still with A and D only and nothing on the stack:
 
 On a satellite Break 2 is MPU0's signal to look at its message queues ([`KernalProcessors.h`]), and at its
 ring of copies if it has a board that makes them.  The handler makes the copies itself
-([`KernalNmiCopies.asm`], [The boards that copy](kernal.md#the-boards-that-copy)), once no source is latched:
+([`KernalNmiCopies.asm`], [Boards that copy](kernal.md#boards-that-copy)), once no source is latched:
 
 - Break 2 is cleared before anything is looked at, so a signal that comes while the handler looks isn't lost.
 - It works from a direct page of its own, at `$C140`, and puts nothing on the stack.  A tick or a signal while its
@@ -100,7 +100,7 @@ kernel mode.  Before it jumps to OS.SYS it puts every board back in reset, which
 ([`KernalStopDrivers`]), then sets I and turns the timer's NMI off ([`KernalStopInterrupts`]), so nothing
 interrupts while the vectors are replaced.
 
-## The dispatch
+## Dispatch
 
 The dispatch, `_KernalIrqDispatch` in [`KernalInterrupts.asm`], is assembly (2026-11-05), so no multiply or
 divide can creep in from the compiler and it stays small; the handlers it calls are C++.  It reads
@@ -122,13 +122,13 @@ A driver registers through [`CKernalDriver::SetInterrupt`] and overrides [`CKern
 **Trusted handlers.**  A trusted handler never touches main memory: no process memory, no heap, no multiply or
 divide.  It may run while [`gbKernalMainBusBusy`] says a DMA has the bus.  The Video Board's is the one exception: to
 move the pointer it touches the frames and the kernal's main memory the pointer's image is kept in, but only when
-[`gbKernalMainBusBusy`] says the bus is free, and it passes the blank over otherwise ([The screen and
-sprites](kernal.md#the-screen-and-sprites)).  An untrusted handler is put off: the dispatch quietens its board
+[`gbKernalMainBusBusy`] says the bus is free, and it passes the blank over otherwise ([Screen and
+sprites](kernal.md#screen-and-sprites)).  An untrusted handler is put off: the dispatch quietens its board
 itself, through the Flags register in its slot, so deferring needs no driver code, and
 [`KernalRunPendingInterrupts`] calls it once the read is over; the handler turns its board's interrupt back on.
 Nothing spins in the dispatch while the bus is busy.
 
-**No seldom code.**  An interrupt handler, trusted or not, never calls [seldom code](kernal.md#the-seldom-code-os3sys).
+**No seldom code.**  An interrupt handler, trusted or not, never calls [seldom code](kernal.md#seldom-code-os3sys).
 That code runs from main memory, which the processor can't reach while a DMA has the bus, and an interrupt may come
 in the middle of one.  The linker checks it: the dispatch, the kernal's handlers and the exports a driver may call
 from its handler are named in `HCP65Kernal.vcxproj`'s `SeldomForbidden`, and the link fails if anything they reach is
@@ -150,12 +150,12 @@ the caller's test of its flag and the `wai` isn't missed; the `cli` then lets it
 wakes it too, so a wait can time out: callers loop on their flag and [`KernalTicks`].  [`CKernalDriver::WaitFor`]
 is that loop for drivers, and a kernel call that waits for a board, a key or the vertical blank sleeps in it: it
 sleeps with [`KernalSleepForInterrupt`], so other processes run meanwhile, and the scheduler `wai`s only when none
-can ([The scheduler](kernal.md#the-scheduler)).
+can ([Scheduler](kernal.md#scheduler)).
 
 Processes run with interrupts on (2026-11-05): they start with `P = $30`, so a board interrupts while a program
 runs.  A kernel call starts with I set, because `COP` sets it.
 
-## The SD Card Board
+## SD Card Board
 
 [`CKernalSDCard::ReadSectors`] writes the DMA address and counts, turns on the board's interrupt and sends CMD17 or
 CMD18.  For each block it sets [`gbKernalMainBusBusy`], writes Read Start and waits for the board's interrupt,

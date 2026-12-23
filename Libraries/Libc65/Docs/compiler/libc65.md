@@ -174,7 +174,7 @@ start (HCP65/Coprocessor's start up gives it to [`malloc`]), and `000F:0000` up 
 
 ### On a coprocessor
 
-A coprocessor program may use the compiler's runtime; [`string.h`](#headers); [`math.h`](#the-maths-library); and
+A coprocessor program may use the compiler's runtime; [`string.h`](#headers); [`math.h`](#maths-library); and
 [`malloc`], [`free`] and the rest of the heap.
 
 Its multiplies and its `float` and `double` read the maths tables as a program's do.  A program that uses them is
@@ -257,7 +257,7 @@ the order they were registered or made, then the destructors of globals made in 
 is `_Exit(EXIT_FAILURE)`.
 
 In a program under the HCP65 kernel [`time`] is the mainboard's real time clock's, UTC, and [`localtime`] adds the
-kernel's zone and [`mktime`] takes it away ([kernel calls](../hcp65/kernel-calls.md#the-time)).  Elsewhere (a bare
+kernel's zone and [`mktime`] takes it away ([kernel calls](../hcp65/kernel-calls.md#time)).  Elsewhere (a bare
 machine, the simulator, a coprocessor) [`time`] is 0 and the zone is 0.
 
 The kernel moves only the clock's BCD registers.  The sums, and whether the registers are a date (1980-01-01 if they
@@ -330,7 +330,7 @@ faster than the compiled C++.  On the W65C816 the compiler calls `softfloatW65C8
 operand* entries: the operands stay in the caller's frame and their places are passed in X and Y, so
 nothing is pushed or removed.
 
-## The maths library
+## Maths library
 
 <!-- tests TestLibc65SoftFloatMath TestLibc65SoftFloatMathFloatForms TestLibc65SoftFloatMathMinMax TestLibc65SoftFloatMathClassify -->
 
@@ -400,7 +400,7 @@ returns, over a thousand times, and neither is ever wrong on either processor
 ## Threads
 
 A program the HCP65 kernal runs can start threads ([`KernalStartThread`]).  Built with the threads
-define, `__HCP65_THREADS__` ([Building Programs](building.md#the-projects-hcp65-settings) says how
+define, `__HCP65_THREADS__` ([Building Programs](building.md#projects-hcp65-settings) says how
 a program asks for it), Libc65 is safe to call from all of them at once:
 
 - [`errno`] and the exceptions' own state (what is in flight and what is being handled, so

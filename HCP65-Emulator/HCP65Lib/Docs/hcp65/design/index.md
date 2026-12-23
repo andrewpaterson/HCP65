@@ -18,6 +18,6 @@ Elsewhere:
 - [Libc65 Design](../../compiler/design/libc65.md): the C library and the W65C816 runtime the kernal and programs
   link, the maths tables the kernal loads, and BaseLib's FAT code in W65C816 assembly.
 - [Debugger](../../ide/design/debugger.md): the IDE's debugger and its protocol, whose emulator end is on
-  [Emulator](emulator.md#the-debuggers-end).
+  [Emulator](emulator.md#debuggers-end).
 - The 65C64, the 64 bit processor the HCP65 project proposes: its [architecture](../../65c64/index.md) and its
   [emulator](../../65c64/emulator.md), MicroprocessorLib's simulators.  It has no computer of its own yet.

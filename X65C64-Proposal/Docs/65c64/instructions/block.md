@@ -27,7 +27,7 @@ The element width is R's width (32 bits for S, V and W).
 | z | D is 0 |
 | n | D is negative |
 
-## The pre forms
+## Pre forms
 
 The *pre* forms (`bpcpy`, `bpand`, `bpor` and `bpxor`) set n and z from the element as it was
 read, before it's changed.  So their stop condition sees the original value.  `bpand` with $7F

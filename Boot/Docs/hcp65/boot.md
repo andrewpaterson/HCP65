@@ -8,7 +8,7 @@ kernel, its drivers and the programs it runs) is on the SD card.
 ROM boot loader  ->  \OS\OS.SYS  ->  \OS\OS2.SYS, \OS\OS3.SYS  ->  the start up program  (\OS\STARTUP.TXT names it)
 ```
 
-## The boot loader
+## Boot loader
 
 The boot loader is the MPU ROM (`HCP65/Boot`).  It is linked to run from MPU RAM banks 4 and 5,
 out of the kernel's way, and the ROM image has it at the same offsets.
@@ -108,7 +108,7 @@ The lines after the first are settings, one a line; a line the kernel doesn't kn
 
 | Setting | Read by | What it does |
 |---|---|---|
-| `console uart` | The kernel | The console's text goes to the UART Board's TTL port as well as the Video Board ([The console](console.md#the-console)).  Off without it. |
+| `console uart` | The kernel | The console's text goes to the UART Board's TTL port as well as the Video Board ([Console](console.md#console)).  Off without it. |
 | `run` *path* *argument* | `INIT.EXE` | Once the maths tables are loaded, `INIT.EXE` runs that program (as process `$FE`, its argument 0 if none is given) in place of the shell, and exits with its exit code, as a test suite run from the IDE does.  A program that uses the tables can also be the file's program: the first program linked with them has the kernel load them as it starts ([`KernalLoadMathTables`]). |
 
 ```text
@@ -156,7 +156,7 @@ How the three kernels then share the machine is on [Kernal](design/kernal.md#on-
 | Bank 6 | The heap | The kernel's heap |
 | Bank 7 | | The remap table |
 
-## The status
+## Status
 
 Both stages keep what they found in one block at `$00C000` ([`SKernalStatus`] in
 `Kernal/Kernal.h`), which tests and debuggers read.  Each clears it as it starts, so a reader

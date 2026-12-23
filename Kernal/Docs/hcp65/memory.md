@@ -14,7 +14,7 @@ physical banks, each one of:
 | Kind | What |
 |---|---|
 | Absent | No chip answers it.  Physical bank 0 is always taken as absent: a remap entry of 0 means "not mapped". |
-| Tables | The four banks of the [maths tables](runtime/w65c816.md#the-maths-tables), which every process shares. |
+| Tables | The four banks of the [maths tables](runtime/w65c816.md#maths-tables), which every process shares. |
 | The kernel's heap | Banks the kernel's main memory heap has taken. |
 | For processes | The rest: each either given to a process or free. |
 | Low | Window 0's lower 2MB, banks `$01`–`$1F`, with a memory board there: only ever a program's heap ([below](#low-banks)). |
@@ -66,7 +66,7 @@ and from low banks through the bounce buffer ([`KernalUserToBounce`]): a run of 
 at a time, a run-coded image's codes 64 bytes at a time, and a scaled image's row whole, so a row
 of an image drawn scaled from low banks can't be wider than 32KB.
 
-## The kernel's memory
+## Kernel's memory
 
 The kernel has two heaps.
 
@@ -106,7 +106,7 @@ programs' heaps start where they always did; the heap block says where.  A progr
 leave no room before the tables for its `UserHeapSize` is [`KERNAL_RESULT_NO_MEMORY`].
 Banks aren't cleared before a process has them; a program's start up clears its own `bss`.
 
-### The heap
+### Heap
 
 Libc65's [`malloc`] (on the W65C816, BaseLib's [`CBankMallocator`]) runs the heap inside the program.
 Every bank of the heap is a region of its own, so no block crosses a bank.  Small blocks come from
