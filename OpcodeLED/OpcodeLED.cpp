@@ -54,50 +54,6 @@ uint16 GetPattern(char c)
 
 
 ////////////////////////////////////////////////////////////////////////
-uint8 ConvertASCIICharToABCDEFGH(char c)
-{
-	uint16	uiPattern;
-	uint8	ui;
-
-	if (c >= 32)
-	{
-		uiPattern = GetPattern(c);
-		ui = (uint8)uiPattern;
-		return ui;
-	}
-	else
-	{
-		return 0;
-	}
-}
-
-
-////////////////////////////////////////////////////////////////////////
-
-
-////////////////////////////////////////////////////////////////////////
-uint8 ConvertASCIICharToJKPNML(char c)
-{
-	uint16	uiPattern;
-	uint8	ui;
-
-	if (c >= 32)
-	{
-		uiPattern = GetPattern(c);
-		ui = (uint8)(uiPattern >> 8);
-		return ui;
-	}
-	else
-	{
-		return 0;
-	}
-}
-
-
-////////////////////////////////////////////////////////////////////////
-
-
-////////////////////////////////////////////////////////////////////////
 int __cdecl main(void)
 {
 	_CrtSetBreakAlloc(0);
@@ -108,6 +64,7 @@ int __cdecl main(void)
 	char		szTemp[4];
 	size		j;
 	char		c;
+	uint16		uiPattern;
 	uint8		uiJKPNML;
 	uint8		uiABCDEFGH;
 	CChars		sz;
@@ -141,8 +98,9 @@ int __cdecl main(void)
 		for (j = 0; j < 3; j++)
 		{
 			c = szTemp[j];
-			uiABCDEFGH = ConvertASCIICharToABCDEFGH(c);
-			uiJKPNML = ConvertASCIICharToJKPNML(c);
+			uiPattern = GetPattern(c);
+			uiABCDEFGH = (uint8)uiPattern;
+			uiJKPNML = (uint8)(uiPattern >> 8);
 
 			uiLength = sz.Length();
 			sz.Append(uiJKPNML, 2);
@@ -174,6 +132,7 @@ int __cdecl main(void)
 		szFileName.Append(".bin");
 		cFile.Init(apuiABCDEFGHMemory[j], uiROMSize);
 		cFile.Write(szFileName.Text());
+		cFile.Kill();
 		szFileName.Kill();
 
 		szFileName.Init("Output/JKPNML_");
@@ -181,6 +140,7 @@ int __cdecl main(void)
 		szFileName.Append(".bin");
 		cFile.Init(apuiJKPNMLMemory[j], uiROMSize);
 		cFile.Write(szFileName.Text());
+		cFile.Kill();
 		szFileName.Kill();
 
 		free(apuiABCDEFGHMemory[j]);
