@@ -13568,6 +13568,53 @@ static const SConformanceCase gasConformanceClause7[] =
 		"template<class P, class Q> struct D : P, Q { using P::f; using Q::f; };\n"
 		"int main() { D<A, B> d; return d.f(1); }\n"
 	},
+	//7 [dcl.dcl] p6: a local class's static_assert that is false
+	{
+		"DclStaticAssertLocalClassRefused", CONFORMANCE_REFUSED,
+		"int main() { struct A { int n; static_assert(false, \"\"); }; return 0; }\n"
+	},
+	//7 [dcl.dcl] p6: a local class's static_assert of a class nested in it
+	{
+		"DclStaticAssertLocalClassNestedRefused", CONFORMANCE_REFUSED,
+		"int main() { struct A { struct B { static_assert(false, \"\"); }; }; return 0; }\n"
+	},
+	//7 [dcl.dcl] p6: a local class's static_assert in a lambda
+	{
+		"DclStaticAssertLocalClassLambdaRefused", CONFORMANCE_REFUSED,
+		"int main() { auto l = [] { struct A { static_assert(false, \"\"); }; return 1; }; return l(); }\n"
+	},
+	//7 [dcl.dcl] p6: a local class's static_assert in a function template's instance
+	{
+		"DclStaticAssertLocalClassTemplateRefused", CONFORMANCE_REFUSED,
+		"template<class T> int F() { struct A { static_assert(sizeof(T) == 1, \"\"); }; return 1; }\n"
+		"int main() { return F<long>(); }\n"
+	},
+	//7 [dcl.dcl] p6: a local class's static_assert with sizeof of the class itself
+	{
+		"DclStaticAssertLocalClassSizeofRefused", CONFORMANCE_REFUSED,
+		"int main() { struct A { int n; static_assert(sizeof(A) == sizeof(int), \"\"); }; return 0; }\n"
+	},
+	//7 [dcl.dcl] p6: a local class's static_assert that is true
+	{
+		"DclStaticAssertLocalClass", 3,
+		"int main() { struct A { static_assert(sizeof(int) >= 2, \"\"); int n; }; A a = { 3 }; return a.n; }\n"
+	},
+	//7 [dcl.dcl] p6: a local class's static_assert in its function's body, where the class is complete
+	{
+		"DclStaticAssertLocalClassBody", 3,
+		"int main() { struct A { static constexpr int f() { return 3; } int g() { static_assert(f() == 3, \"\"); return f(); } }; A a; return a.g(); }\n"
+	},
+	//7 [dcl.dcl] p6: a local class's static_assert in a function template's instance, true
+	{
+		"DclStaticAssertLocalClassTemplate", 5,
+		"template<class T> int F() { struct A { static_assert(sizeof(T) == 1, \"\"); T t; }; A a = { 5 }; return a.t; }\n"
+		"int main() { return F<char>(); }\n"
+	},
+	//7 [dcl.dcl] p6: a local class's static_assert of its own enumerator
+	{
+		"DclStaticAssertLocalClassEnumerator", 4,
+		"int main() { struct A { enum { E = 4 }; static_assert(E == 4, \"\"); int a[E]; }; return sizeof(A) / sizeof(int); }\n"
+	},
 	//7.3.1.1 [namespace.unnamed] p1, 17.6.4.3.2 [global.names] p1: an unnamed namespace and a namespace named Unnamed0 are two namespaces in one unit, their x and F two of each
 	{
 		"DclUnnamedNamespaceBesideUnnamed0", 7,

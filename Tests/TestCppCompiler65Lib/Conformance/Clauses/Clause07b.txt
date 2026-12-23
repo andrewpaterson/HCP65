@@ -798,3 +798,32 @@ struct A { int f(int) { return 1; } };
 struct B { int g() { return 2; } };
 template<class P, class Q> struct D : P, Q { using P::f; using Q::f; };
 int main() { D<A, B> d; return d.f(1); }
+
+### DclStaticAssertLocalClassRefused | REFUSED | 7 [dcl.dcl] p6: a local class's static_assert that is false
+int main() { struct A { int n; static_assert(false, ""); }; return 0; }
+
+### DclStaticAssertLocalClassNestedRefused | REFUSED | 7 [dcl.dcl] p6: a local class's static_assert of a class nested in it
+int main() { struct A { struct B { static_assert(false, ""); }; }; return 0; }
+
+### DclStaticAssertLocalClassLambdaRefused | REFUSED | 7 [dcl.dcl] p6: a local class's static_assert in a lambda
+int main() { auto l = [] { struct A { static_assert(false, ""); }; return 1; }; return l(); }
+
+### DclStaticAssertLocalClassTemplateRefused | REFUSED | 7 [dcl.dcl] p6: a local class's static_assert in a function template's instance
+template<class T> int F() { struct A { static_assert(sizeof(T) == 1, ""); }; return 1; }
+int main() { return F<long>(); }
+
+### DclStaticAssertLocalClassSizeofRefused | REFUSED | 7 [dcl.dcl] p6: a local class's static_assert with sizeof of the class itself
+int main() { struct A { int n; static_assert(sizeof(A) == sizeof(int), ""); }; return 0; }
+
+### DclStaticAssertLocalClass | 3 | 7 [dcl.dcl] p6: a local class's static_assert that is true
+int main() { struct A { static_assert(sizeof(int) >= 2, ""); int n; }; A a = { 3 }; return a.n; }
+
+### DclStaticAssertLocalClassBody | 3 | 7 [dcl.dcl] p6: a local class's static_assert in its function's body, where the class is complete
+int main() { struct A { static constexpr int f() { return 3; } int g() { static_assert(f() == 3, ""); return f(); } }; A a; return a.g(); }
+
+### DclStaticAssertLocalClassTemplate | 5 | 7 [dcl.dcl] p6: a local class's static_assert in a function template's instance, true
+template<class T> int F() { struct A { static_assert(sizeof(T) == 1, ""); T t; }; A a = { 5 }; return a.t; }
+int main() { return F<char>(); }
+
+### DclStaticAssertLocalClassEnumerator | 4 | 7 [dcl.dcl] p6: a local class's static_assert of its own enumerator
+int main() { struct A { enum { E = 4 }; static_assert(E == 4, ""); int a[E]; }; return sizeof(A) / sizeof(int); }
