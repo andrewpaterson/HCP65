@@ -18214,6 +18214,61 @@ static const SConformanceCase gasConformanceClause9[] =
 		"struct A { int n; static_assert(sizeof(A*) == sizeof(int*) && sizeof(A&(*)()) == sizeof(int*), \"\"); static_assert(sizeof(n) == sizeof(int), \"\"); };\n"
 		"int main() { return 1; }\n"
 	},
+	//3.2 [basic.def.odr] p3: what a static constexpr member without a definition holds, an object's member
+	{
+		"ClassStaticConstexprUndefinedMember", 3,
+		"struct B { int x, y; };\n"
+		"struct A { static constexpr B b = { 3, 4 }; };\n"
+		"int main() { return A::b.x; }\n"
+	},
+	//3.2 [basic.def.odr] p3: what a static constexpr member without a definition holds, through this and an object
+	{
+		"ClassStaticConstexprUndefinedMemberOfMember", 7,
+		"struct B { int x, y; };\n"
+		"struct C { B b; };\n"
+		"struct A { static constexpr C c = { { 3, 4 } }; int f() const { return c.b.y; } };\n"
+		"int main() { A a; return a.f() + a.c.b.x; }\n"
+	},
+	//3.2 [basic.def.odr] p3: what a static constexpr member without a definition holds, a class template's
+	{
+		"ClassStaticConstexprUndefinedTemplate", 4,
+		"struct B { int x, y; };\n"
+		"template<class T> struct A { static constexpr B b = { 3, 4 }; };\n"
+		"int main() { return A<int>::b.y; }\n"
+	},
+	//3.2 [basic.def.odr] p3: what a static constexpr member without a definition holds, an array's element
+	{
+		"ClassStaticConstexprUndefinedElement", 4,
+		"struct A { static constexpr int k[2] = { 3, 4 }; };\n"
+		"int main() { return A::k[1]; }\n"
+	},
+	//3.2 [basic.def.odr] p3: what a static constexpr member without a definition holds, a constexpr member function's result
+	{
+		"ClassStaticConstexprUndefinedCall", 7,
+		"struct B { int x; constexpr int Get() const { return x; } };\n"
+		"struct A { static constexpr B b = { 7 }; };\n"
+		"int main() { constexpr int n = A::b.Get(); return n; }\n"
+	},
+	//3.2 [basic.def.odr] p3: what a static constexpr member without a definition holds, a double and a string
+	{
+		"ClassStaticConstexprUndefinedKinds", 6,
+		"struct B { double d; const char* s; };\n"
+		"struct A { static constexpr B b = { 2.5, \"ab\" }; };\n"
+		"int main() { return (int)(A::b.d * 2) + A::b.s[1] - 97; }\n"
+	},
+	//3.2 [basic.def.odr] p3: what a static constexpr member without a definition holds, through another member that points to it
+	{
+		"ClassStaticConstexprUndefinedPointer", 4,
+		"struct A { static constexpr int k[2] = { 3, 4 }; static constexpr const int* p = k; };\n"
+		"int main() { return A::p[1]; }\n"
+	},
+	//9.4.2 [class.static.data] p3: one that is defined too, its element by a variable index
+	{
+		"ClassStaticConstexprDefinedToo", 4,
+		"struct A { static constexpr int k[2] = { 3, 4 }; };\n"
+		"constexpr int A::k[2];\n"
+		"int main() { int i = 1; return A::k[i]; }\n"
+	},
 	//9.2 [class.mem] p9: a member array without a bound is incomplete, so it isn't a member, last or not
 	{
 		"ClassMemberFlexibleArrayRefused", CONFORMANCE_REFUSED,

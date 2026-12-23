@@ -1455,3 +1455,42 @@ int main() { return 0; }
 ### ClassIncompleteUses | 1 | 9.2 [class.mem] p2: a pointer to the class, and a member's size, in its static_assert
 struct A { int n; static_assert(sizeof(A*) == sizeof(int*) && sizeof(A&(*)()) == sizeof(int*), ""); static_assert(sizeof(n) == sizeof(int), ""); };
 int main() { return 1; }
+
+### ClassStaticConstexprUndefinedMember | 3 | 3.2 [basic.def.odr] p3: what a static constexpr member without a definition holds, an object's member
+struct B { int x, y; };
+struct A { static constexpr B b = { 3, 4 }; };
+int main() { return A::b.x; }
+
+### ClassStaticConstexprUndefinedMemberOfMember | 7 | 3.2 [basic.def.odr] p3: what a static constexpr member without a definition holds, through this and an object
+struct B { int x, y; };
+struct C { B b; };
+struct A { static constexpr C c = { { 3, 4 } }; int f() const { return c.b.y; } };
+int main() { A a; return a.f() + a.c.b.x; }
+
+### ClassStaticConstexprUndefinedTemplate | 4 | 3.2 [basic.def.odr] p3: what a static constexpr member without a definition holds, a class template's
+struct B { int x, y; };
+template<class T> struct A { static constexpr B b = { 3, 4 }; };
+int main() { return A<int>::b.y; }
+
+### ClassStaticConstexprUndefinedElement | 4 | 3.2 [basic.def.odr] p3: what a static constexpr member without a definition holds, an array's element
+struct A { static constexpr int k[2] = { 3, 4 }; };
+int main() { return A::k[1]; }
+
+### ClassStaticConstexprUndefinedCall | 7 | 3.2 [basic.def.odr] p3: what a static constexpr member without a definition holds, a constexpr member function's result
+struct B { int x; constexpr int Get() const { return x; } };
+struct A { static constexpr B b = { 7 }; };
+int main() { constexpr int n = A::b.Get(); return n; }
+
+### ClassStaticConstexprUndefinedKinds | 6 | 3.2 [basic.def.odr] p3: what a static constexpr member without a definition holds, a double and a string
+struct B { double d; const char* s; };
+struct A { static constexpr B b = { 2.5, "ab" }; };
+int main() { return (int)(A::b.d * 2) + A::b.s[1] - 97; }
+
+### ClassStaticConstexprUndefinedPointer | 4 | 3.2 [basic.def.odr] p3: what a static constexpr member without a definition holds, through another member that points to it
+struct A { static constexpr int k[2] = { 3, 4 }; static constexpr const int* p = k; };
+int main() { return A::p[1]; }
+
+### ClassStaticConstexprDefinedToo | 4 | 9.4.2 [class.static.data] p3: one that is defined too, its element by a variable index
+struct A { static constexpr int k[2] = { 3, 4 }; };
+constexpr int A::k[2];
+int main() { int i = 1; return A::k[i]; }
