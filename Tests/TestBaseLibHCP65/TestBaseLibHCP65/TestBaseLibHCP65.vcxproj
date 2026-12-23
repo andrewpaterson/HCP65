@@ -148,6 +148,7 @@
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestDataMemory.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestDataTypesIO.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestEscapeCodes.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestDamagedFiles.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFileIO.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFloat32Vec2.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFloat32Bounds.cpp" />

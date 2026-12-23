@@ -453,6 +453,9 @@
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestIndexTreeObject.cpp">
       <Filter>Source\Data\Index</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestDamagedFiles.cpp">
+      <Filter>Source\File\IO</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFileIO.cpp">
       <Filter>Source\File\IO</Filter>
     </ClCompile>
