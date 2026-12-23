@@ -1088,6 +1088,7 @@ double tan(double x) noexcept
 {
 	double	y0;
 	double	y1;
+	int		iQuadrant;
 
 	if (fabs(x) <= PIO4)
 	{
@@ -1101,7 +1102,10 @@ double tan(double x) noexcept
 	{
 		return (x != x) ? x + x : InvalidNaN();
 	}
-	return TanKernel(y0, y1, (Reduce(x, &y0, &y1) & 1) != 0);
+
+	//Reduce sets y0 and y1, so it is called before the call that takes them: arguments have no order of their own.
+	iQuadrant = Reduce(x, &y0, &y1);
+	return TanKernel(y0, y1, (iQuadrant & 1) != 0);
 }
 
 
