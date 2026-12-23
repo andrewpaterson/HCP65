@@ -30254,6 +30254,84 @@ static const SConformanceCase gasConformanceClause14[] =
 		"template<class U> int f(const W<U>& w) { return 2; }\n"
 		"int main() { W<int> w; return f(w); }\n"
 	},
+	//14.8.2.1 [temp.deduct.call] p6: an overloaded function's name for a parameter is the one overload it can be deduced from
+	{
+		"TempDeductionOverloadSet", 2452,
+		"struct S { template<class O, class M> int Add(int, O*, void (M::*)(void)) { return 1; } template<class O, class M> int Add(int, O*, bool (M::*)(void)) { return 2; } };\n"
+		"struct B { bool T(unsigned) { return true; } bool T() { return true; } int X() { S s; return s.Add(0, this, &B::T); } };\n"
+		"template<class M> int F(bool (M::*)()) { return 4; }\n"
+		"template<class M> int F(bool (M::*)(int)) { return 5; }\n"
+		"struct C { bool T(char*) { return true; } bool T(int) { return true; } };\n"
+		"template<class R> int G(R (*)(int)) { return sizeof(R); }\n"
+		"short g(int) { return 1; }\n"
+		"long long g(char*) { return 1; }\n"
+		"int main() { B b; return b.X() * 1000 + F(&B::T) * 100 + F(&C::T) * 10 + G(g); }\n"
+	},
+	//14.8.2.1 [temp.deduct.call] p6, 13.4 [over.over] p1: a static member function among the overloads, and a class's own name for them
+	{
+		"TempDeductionOverloadSetStatic", 3324,
+		"struct B { static int T(int) { return 3; } int T() { return 1; } };\n"
+		"template<class R> int F(R (*f)(int)) { return f(1); }\n"
+		"int H(int (*f)(int)) { return f(1); }\n"
+		"struct S { static int G(int) { return 1; } static int G(char*) { return 2; } int H() { return F(G); } template<class R> static int F(R (*f)(char*)) { return f(0); } };\n"
+		"int main() { S s; return F(&B::T) * 1000 + H(&B::T) * 100 + s.H() * 10 + S::F(&S::G) * 2; }\n"
+	},
+	//14.8.2.1 [temp.deduct.call] p6: with two overloads it can be deduced from there is no deduction
+	{
+		"TempDeductionOverloadSetRefused", CONFORMANCE_REFUSED,
+		"template<class R, class A> int F(R (*)(A)) { return 1; }\n"
+		"short g(int) { return 1; }\n"
+		"long long g(char*) { return 1; }\n"
+		"int main() { return F(g); }\n"
+	},
+	//14.8.2.1 [temp.deduct.call] p3, 14.8.2.5 [temp.deduct.type] p8: T is deduced through a reference to a pointer
+	{
+		"TempDeductionReferenceToPointer", 21361,
+		"template<class T> struct P { T t; };\n"
+		"template<class T> void Swap(T*& a, T*& b) { T* t = a; a = b; b = t; }\n"
+		"template<class T> int F(T* const& p) { return sizeof(T); }\n"
+		"template<class T> int F(T*&& p, int) { return sizeof(T); }\n"
+		"template<class T> int G(P<T>*& p) { p++; return sizeof(T); }\n"
+		"template<class T> int H(P<T>** p) { return sizeof(T); }\n"
+		"int main()\n"
+		"{\n"
+		"	int i = 1, j = 2; int* p = &i; int* q = &j; short s = 0; P<short> a[2]; P<short>* r = a;\n"
+		"	Swap(p, q);\n"
+		"	return (*p * 10 + *q) * 1000 + (G(r) + (r - a)) * 100 + (F(&s) + F(&s, 1) + H(&r)) * 10 + F(p) / sizeof(int);\n"
+		"}\n"
+	},
+	//14.5.6.2 [temp.func.order] p4: T*& is more specialised than T&, and const T*& than T*&
+	{
+		"TempDeductionReferenceToPointerChosen", 123,
+		"template<class T> int F(T&) { return 1; }\n"
+		"template<class T> int F(T*&) { return 2; }\n"
+		"template<class T> int F(const T*&) { return 3; }\n"
+		"int main() { int i = 0; int* p = &i; const int* q = &i; return F(i) * 100 + F(p) * 10 + F(q); }\n"
+	},
+	//14.8.2.1 [temp.deduct.call] p2: an array isn't its first element's pointer for a parameter that is a reference
+	{
+		"TempDeductionReferenceToPointerRefused", CONFORMANCE_REFUSED,
+		"template<class T> int F(T* const&) { return 1; }\n"
+		"int main() { int a[3]; return F(a); }\n"
+	},
+	//14.8.2.5 [temp.deduct.type] p8, 14.8.2.1 [temp.deduct.call] p2, p4: a reference to a pointer to a function or a member, one that is const, (void), and a class's own parameter
+	{
+		"TempDeductionPointerForms", 1,
+		"struct S { int i; };\n"
+		"template<class R> int F(R (*&)(int)) { return sizeof(R); }\n"
+		"template<class R> int G(R (*const&)(int)) { return sizeof(R); }\n"
+		"template<class R> int H(R (*)(int)) { return sizeof(R); }\n"
+		"template<class T> int M(T S::*&) { return sizeof(T) / sizeof(int) + 4; }\n"
+		"template<class X> struct C { template<class R> int F(R (*)(X)) { return sizeof(R); } };\n"
+		"template<class R> struct V { static const int v = 1; };\n"
+		"template<class R> struct V<R (*)(void)> { static const int v = 2; };\n"
+		"short g(int) { return 1; }\n"
+		"int main()\n"
+		"{\n"
+		"	short (*p)(int) = g; short (*const q)(int) = g; int S::* m = &S::i; C<int> c;\n"
+		"	return F(p) == 2 && G(p) == 2 && G(q) == 2 && G(&g) == 2 && H(q) == 2 && M(m) == 5 && c.F(g) == 2 && V<int (*)()>::v == 2 && V<char (*)(void)>::v == 2 ? 1 : 0;\n"
+		"}\n"
+	},
 	//14.5.2 [temp.mem] p2: a local class has no member templates
 	{
 		"TempLocalClassMemberTemplateRefused", CONFORMANCE_REFUSED,

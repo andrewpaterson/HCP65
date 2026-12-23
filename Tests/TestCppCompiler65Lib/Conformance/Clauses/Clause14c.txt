@@ -2320,3 +2320,67 @@ template<class T> struct W { T t; };
 template<class U> int f(U u) { return 1; }
 template<class U> int f(const W<U>& w) { return 2; }
 int main() { W<int> w; return f(w); }
+
+### TempDeductionOverloadSet | 2452 | 14.8.2.1 [temp.deduct.call] p6: an overloaded function's name for a parameter is the one overload it can be deduced from
+struct S { template<class O, class M> int Add(int, O*, void (M::*)(void)) { return 1; } template<class O, class M> int Add(int, O*, bool (M::*)(void)) { return 2; } };
+struct B { bool T(unsigned) { return true; } bool T() { return true; } int X() { S s; return s.Add(0, this, &B::T); } };
+template<class M> int F(bool (M::*)()) { return 4; }
+template<class M> int F(bool (M::*)(int)) { return 5; }
+struct C { bool T(char*) { return true; } bool T(int) { return true; } };
+template<class R> int G(R (*)(int)) { return sizeof(R); }
+short g(int) { return 1; }
+long long g(char*) { return 1; }
+int main() { B b; return b.X() * 1000 + F(&B::T) * 100 + F(&C::T) * 10 + G(g); }
+
+### TempDeductionOverloadSetStatic | 3324 | 14.8.2.1 [temp.deduct.call] p6, 13.4 [over.over] p1: a static member function among the overloads, and a class's own name for them
+struct B { static int T(int) { return 3; } int T() { return 1; } };
+template<class R> int F(R (*f)(int)) { return f(1); }
+int H(int (*f)(int)) { return f(1); }
+struct S { static int G(int) { return 1; } static int G(char*) { return 2; } int H() { return F(G); } template<class R> static int F(R (*f)(char*)) { return f(0); } };
+int main() { S s; return F(&B::T) * 1000 + H(&B::T) * 100 + s.H() * 10 + S::F(&S::G) * 2; }
+
+### TempDeductionOverloadSetRefused | REFUSED | 14.8.2.1 [temp.deduct.call] p6: with two overloads it can be deduced from there is no deduction
+template<class R, class A> int F(R (*)(A)) { return 1; }
+short g(int) { return 1; }
+long long g(char*) { return 1; }
+int main() { return F(g); }
+
+### TempDeductionReferenceToPointer | 21361 | 14.8.2.1 [temp.deduct.call] p3, 14.8.2.5 [temp.deduct.type] p8: T is deduced through a reference to a pointer
+template<class T> struct P { T t; };
+template<class T> void Swap(T*& a, T*& b) { T* t = a; a = b; b = t; }
+template<class T> int F(T* const& p) { return sizeof(T); }
+template<class T> int F(T*&& p, int) { return sizeof(T); }
+template<class T> int G(P<T>*& p) { p++; return sizeof(T); }
+template<class T> int H(P<T>** p) { return sizeof(T); }
+int main()
+{
+	int i = 1, j = 2; int* p = &i; int* q = &j; short s = 0; P<short> a[2]; P<short>* r = a;
+	Swap(p, q);
+	return (*p * 10 + *q) * 1000 + (G(r) + (r - a)) * 100 + (F(&s) + F(&s, 1) + H(&r)) * 10 + F(p) / sizeof(int);
+}
+
+### TempDeductionReferenceToPointerChosen | 123 | 14.5.6.2 [temp.func.order] p4: T*& is more specialised than T&, and const T*& than T*&
+template<class T> int F(T&) { return 1; }
+template<class T> int F(T*&) { return 2; }
+template<class T> int F(const T*&) { return 3; }
+int main() { int i = 0; int* p = &i; const int* q = &i; return F(i) * 100 + F(p) * 10 + F(q); }
+
+### TempDeductionReferenceToPointerRefused | REFUSED | 14.8.2.1 [temp.deduct.call] p2: an array isn't its first element's pointer for a parameter that is a reference
+template<class T> int F(T* const&) { return 1; }
+int main() { int a[3]; return F(a); }
+
+### TempDeductionPointerForms | 1 | 14.8.2.5 [temp.deduct.type] p8, 14.8.2.1 [temp.deduct.call] p2, p4: a reference to a pointer to a function or a member, one that is const, (void), and a class's own parameter
+struct S { int i; };
+template<class R> int F(R (*&)(int)) { return sizeof(R); }
+template<class R> int G(R (*const&)(int)) { return sizeof(R); }
+template<class R> int H(R (*)(int)) { return sizeof(R); }
+template<class T> int M(T S::*&) { return sizeof(T) / sizeof(int) + 4; }
+template<class X> struct C { template<class R> int F(R (*)(X)) { return sizeof(R); } };
+template<class R> struct V { static const int v = 1; };
+template<class R> struct V<R (*)(void)> { static const int v = 2; };
+short g(int) { return 1; }
+int main()
+{
+	short (*p)(int) = g; short (*const q)(int) = g; int S::* m = &S::i; C<int> c;
+	return F(p) == 2 && G(p) == 2 && G(q) == 2 && G(&g) == 2 && H(q) == 2 && M(m) == 5 && c.F(g) == 2 && V<int (*)()>::v == 2 && V<char (*)(void)>::v == 2 ? 1 : 0;
+}
