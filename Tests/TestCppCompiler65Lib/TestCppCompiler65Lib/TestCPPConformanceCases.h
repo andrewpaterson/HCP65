@@ -4149,6 +4149,25 @@ static const SConformanceCase gasConformanceExceptions[] =
 		"int main() { volatile int n = -1; try { int* p = new int[n]; return p ? 1 : 2; } catch (std::bad_array_new_length&) { return 161; } catch (...) { return 3; } }\n"
 	},
 	{
+		"NewNegativeCharCount", 23,	//5.3.4/7: g++ and clang throw std::bad_alloc for the negative count
+		"#include <new>\n"
+		"int G(int n) { try { char* p = new char[n]; delete[] p; } catch (std::bad_array_new_length&) { return 2; } catch (std::bad_alloc&) { return 1; } return 3; }\n"
+		"int main() { return G(-1) * 10 + G(1); }\n"
+	},
+	{
+		"NewArrayOfArraysNegativeCount", 23,	//5.3.4/7: as NewNegativeCharCount
+		"#include <new>\n"
+		"struct S { S() { } ~S() { } };\n"
+		"int G(int n) { try { S (*p)[2] = new S[n][2]; delete[] p; } catch (std::bad_array_new_length&) { return 2; } catch (std::bad_alloc&) { return 1; } return 3; }\n"
+		"int main() { return G(-1) * 10 + G(1); }\n"
+	},
+	{
+		"NewArrayOfArraysConstructorThrows", 11,	//5.3.4/20
+		"int gn; int gd; int gthrow;\n"
+		"struct S { int v; S() { if (++gn == gthrow) throw 7; v = gn; } ~S() { gd = gd * 10 + v; } };\n"
+		"int main() { gthrow = 4; int r = 0; try { S (*p)[2] = new S[3][2]; r = 100; delete[] p; } catch (int e) { r = e; } return gd == 321 ? r + gn : 0; }\n"
+	},
+	{
 		"BadCast", 162,	//5.2.7/9
 		"#include <typeinfo>\n"
 		"struct B { virtual ~B() {} }; struct D : B {}; struct E : B {};\n"

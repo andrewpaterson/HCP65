@@ -10400,6 +10400,124 @@ static const SConformanceCase gasConformanceClause5[] =
 		"	return (Lambda(1) == 2) + (iSum == 404) * 2;\n"
 		"}\n"
 	},
+	//5.3.4 [expr.new] p17: new T[n][m] of a class, each element made and destroyed
+	{
+		"NewArrayOfArraysMade", 72,
+		"int n;\n"
+		"struct S { S() { n++; } ~S() { n += 10; } };\n"
+		"int main() { S (*p)[2] = new S[3][2]; int r = n; delete[] p; return r + n; }\n"
+	},
+	//5.3.4 [expr.new] p17: new T[n][m] of a class, made first to last and destroyed last to first
+	{
+		"NewArrayOfArraysOrder", 209,
+		"int g;\n"
+		"char gs[200];\n"
+		"int gl;\n"
+		"void L(char c, int n) { gs[gl++] = c; gs[gl++] = (char)(48 + n); }\n"
+		"struct S { int v; S() : v(g++) { L(67, v); } ~S() { L(68, v); } };\n"
+		"int main() { int n = 2; S (*p)[2] = new S[n][2]; int r = p[1][0].v * 10 + p[1][1].v; delete[] p; r += (gs[8] == 68) * 100 + (gs[9] == 51) * 50 + (gs[15] == 48) * 20 + gl; return r; }\n"
+	},
+	//5.3.4 [expr.new] p17: new T[n][m] of a class, of three bounds
+	{
+		"NewArrayOfArraysThreeBounds", 48,
+		"int n;\n"
+		"struct S { int v; S() : v(3) { n++; } };\n"
+		"int main() { int c = 3; S (*p)[2][2] = new S[c][2][2]; int r = 0; for (int i = 0; i < c; i++) for (int j = 0; j < 2; j++) for (int k = 0; k < 2; k++) r += p[i][j][k].v; delete[] p; return r + n; }\n"
+	},
+	//5.3.4 [expr.new] p5: a typedef of an array of a class, alone and with a bound
+	{
+		"NewArrayOfTypedefArray", 12,
+		"int n;\n"
+		"struct S { ~S() { n++; } };\n"
+		"typedef S A[4];\n"
+		"int main() { S* p = new A; delete[] p; A* q = new A[2]; delete[] q; return n; }\n"
+	},
+	//5.3.4 [expr.new] p17: new T[n][m] of a class, made by a constructor with a default argument
+	{
+		"NewArrayOfArraysDefaultArgument", 8,
+		"struct S { int v; S(int a = 4) : v(a) { } };\n"
+		"int main() { S (*p)[2] = new S[2][2](); int r = p[0][0].v + p[1][1].v; delete[] p; return r; }\n"
+	},
+	//5.3.4 [expr.new] p17: new T[n][m] of a class, with () zeroed where it has no constructor
+	{
+		"NewArrayOfArraysZeroed", 1,
+		"struct P { int a, b; };\n"
+		"int main() { char* junk = new char[64]; for (int i = 0; i < 64; i++) junk[i] = 7; delete[] junk; P (*p)[2] = new P[3][2](); int r = 0; for (int i = 0; i < 3; i++) for (int j = 0; j < 2; j++) r += p[i][j].a + p[i][j].b; delete[] p; P* q = new P[4](); for (int i = 0; i < 4; i++) r += q[i].a + q[i].b; delete[] q; return r + 1; }\n"
+	},
+	//5.3.4 [expr.new] p17: new T[n][m] of a class, by its own operator new[] and operator delete[]
+	{
+		"NewArrayOfArraysClassOperators", 162,
+		"#include <stddef.h>\n"
+		"#include <stdlib.h>\n"
+		"int n, d;\n"
+		"size_t gb;\n"
+		"struct S { int v; S() { n++; } ~S() { d++; } static void* operator new[](size_t b) { gb = b; return malloc(b); } static void operator delete[](void* p) { n += 100; free(p); } };\n"
+		"int main() { S (*p)[2] = new S[3][2]; bool k = gb >= 6 * sizeof(S) && gb <= 6 * sizeof(S) + 8; delete[] p; return n + d + (k ? 50 : 0); }\n"
+	},
+	//5.3.4 [expr.new] p17: new T[n][m] of a class, its operator delete[] given the size asked for
+	{
+		"NewArrayOfArraysSizedDelete", 1,
+		"#include <stddef.h>\n"
+		"#include <stdlib.h>\n"
+		"size_t gb, gd;\n"
+		"struct S { int v; static void* operator new[](size_t b) { gb = b; return malloc(b); } static void operator delete[](void* p, size_t b) { gd = b; free(p); } };\n"
+		"int main() { S (*p)[2] = new S[3][2]; delete[] p; return gb == gd && gd >= 6 * sizeof(S); }\n"
+	},
+	//5.3.4 [expr.new] p17: new T[n][m] of a class, a first bound of 0, and delete[] of null
+	{
+		"NewArrayOfArraysNone", 0,
+		"int n;\n"
+		"struct S { int v; S() : v(1) { n++; } ~S() { n += 10; } };\n"
+		"int main() { int c = 0; S (*p)[2] = new S[c][2]; delete[] p; p = 0; delete[] p; return n; }\n"
+	},
+	//5.3.4 [expr.new] p17: new T[n][m] of a class, whose members are arrays of a class
+	{
+		"NewArrayOfArraysMembers", 88,
+		"int n;\n"
+		"struct M { M() { n++; } ~M() { n += 10; } };\n"
+		"struct S { M m[2]; };\n"
+		"int main() { S (*p)[2] = new S[2][2]; delete[] p; return n; }\n"
+	},
+	//5.3.4 [expr.new] p17: new T[n][m] of a class, in a function template
+	{
+		"NewArrayOfArraysTemplate", 66,
+		"int n;\n"
+		"struct S { S() { n++; } ~S() { n += 10; } };\n"
+		"template<class T, int K> int F(int c) { T (*p)[K] = new T[c][K]; delete[] p; return n; }\n"
+		"int main() { return F<S, 3>(2); }\n"
+	},
+	//5.3.4 [expr.new] p17: new T[n][m] of a class, aligned to 8
+	{
+		"NewArrayOfArraysAligned", 147,
+		"int n;\n"
+		"struct alignas(8) S { double v; S() : v(1.5) { n++; } ~S() { n += 10; } };\n"
+		"int main() { S (*p)[2] = new S[2][2]; double r = p[1][1].v; bool a = ((unsigned long)&p[0][0] & 7) == 0; delete[] p; return (int)(r * 2) + n + (a ? 100 : 0); }\n"
+	},
+	//5.3.4 [expr.new] p17: new T[n][m] of a class, with virtual functions
+	{
+		"NewArrayOfArraysVirtual", 24,
+		"int n;\n"
+		"struct V { virtual ~V() { n++; } int v; V() : v(2) { } virtual int F() { return v; } };\n"
+		"int main() { V (*p)[2] = new V[2][2]; int r = p[1][1].F(); delete[] p; return r * 10 + n; }\n"
+	},
+	//5.3.4 [expr.new] p17: new T[n][m] of a class, without a default constructor
+	{
+		"NewArrayOfArraysNoDefaultRefused", CONFORMANCE_REFUSED,
+		"struct S { S(int); };\n"
+		"int main() { S (*p)[2] = new S[3][2]; return 0; }\n"
+	},
+	//5.3.4 [expr.new] p19: new T[n] names T's destructor, here private
+	{
+		"NewArrayPrivateDestructorRefused", CONFORMANCE_REFUSED,
+		"struct S { S() { } private: ~S() { } };\n"
+		"int main() { S (*p)[2] = new S[3][2]; return 0; }\n"
+	},
+	//5.3.5 [expr.delete] p10: delete[] of an array of arrays of a class whose destructor is private
+	{
+		"DeleteArrayOfArraysPrivateDestructorRefused", CONFORMANCE_REFUSED,
+		"struct S { private: ~S() { } };\n"
+		"int main() { S (*p)[2] = 0; delete[] p; return 0; }\n"
+	},
 };
 
 

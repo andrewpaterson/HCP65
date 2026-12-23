@@ -9,3 +9,89 @@ int main()
 	int iSum = Unnamed0()(1) + Unnamed1()(1) + Unnamed2()(1) + Unnamed3()(1);
 	return (Lambda(1) == 2) + (iSum == 404) * 2;
 }
+
+### NewArrayOfArraysMade | 72 | 5.3.4 [expr.new] p17: new T[n][m] of a class, each element made and destroyed
+int n;
+struct S { S() { n++; } ~S() { n += 10; } };
+int main() { S (*p)[2] = new S[3][2]; int r = n; delete[] p; return r + n; }
+
+### NewArrayOfArraysOrder | 209 | 5.3.4 [expr.new] p17: new T[n][m] of a class, made first to last and destroyed last to first
+int g;
+char gs[200];
+int gl;
+void L(char c, int n) { gs[gl++] = c; gs[gl++] = (char)(48 + n); }
+struct S { int v; S() : v(g++) { L(67, v); } ~S() { L(68, v); } };
+int main() { int n = 2; S (*p)[2] = new S[n][2]; int r = p[1][0].v * 10 + p[1][1].v; delete[] p; r += (gs[8] == 68) * 100 + (gs[9] == 51) * 50 + (gs[15] == 48) * 20 + gl; return r; }
+
+### NewArrayOfArraysThreeBounds | 48 | 5.3.4 [expr.new] p17: new T[n][m] of a class, of three bounds
+int n;
+struct S { int v; S() : v(3) { n++; } };
+int main() { int c = 3; S (*p)[2][2] = new S[c][2][2]; int r = 0; for (int i = 0; i < c; i++) for (int j = 0; j < 2; j++) for (int k = 0; k < 2; k++) r += p[i][j][k].v; delete[] p; return r + n; }
+
+### NewArrayOfTypedefArray | 12 | 5.3.4 [expr.new] p5: a typedef of an array of a class, alone and with a bound
+int n;
+struct S { ~S() { n++; } };
+typedef S A[4];
+int main() { S* p = new A; delete[] p; A* q = new A[2]; delete[] q; return n; }
+
+### NewArrayOfArraysDefaultArgument | 8 | 5.3.4 [expr.new] p17: new T[n][m] of a class, made by a constructor with a default argument
+struct S { int v; S(int a = 4) : v(a) { } };
+int main() { S (*p)[2] = new S[2][2](); int r = p[0][0].v + p[1][1].v; delete[] p; return r; }
+
+### NewArrayOfArraysZeroed | 1 | 5.3.4 [expr.new] p17: new T[n][m] of a class, with () zeroed where it has no constructor
+struct P { int a, b; };
+int main() { char* junk = new char[64]; for (int i = 0; i < 64; i++) junk[i] = 7; delete[] junk; P (*p)[2] = new P[3][2](); int r = 0; for (int i = 0; i < 3; i++) for (int j = 0; j < 2; j++) r += p[i][j].a + p[i][j].b; delete[] p; P* q = new P[4](); for (int i = 0; i < 4; i++) r += q[i].a + q[i].b; delete[] q; return r + 1; }
+
+### NewArrayOfArraysClassOperators | 162 | 5.3.4 [expr.new] p17: new T[n][m] of a class, by its own operator new[] and operator delete[]
+#include <stddef.h>
+#include <stdlib.h>
+int n, d;
+size_t gb;
+struct S { int v; S() { n++; } ~S() { d++; } static void* operator new[](size_t b) { gb = b; return malloc(b); } static void operator delete[](void* p) { n += 100; free(p); } };
+int main() { S (*p)[2] = new S[3][2]; bool k = gb >= 6 * sizeof(S) && gb <= 6 * sizeof(S) + 8; delete[] p; return n + d + (k ? 50 : 0); }
+
+### NewArrayOfArraysSizedDelete | 1 | 5.3.4 [expr.new] p17: new T[n][m] of a class, its operator delete[] given the size asked for
+#include <stddef.h>
+#include <stdlib.h>
+size_t gb, gd;
+struct S { int v; static void* operator new[](size_t b) { gb = b; return malloc(b); } static void operator delete[](void* p, size_t b) { gd = b; free(p); } };
+int main() { S (*p)[2] = new S[3][2]; delete[] p; return gb == gd && gd >= 6 * sizeof(S); }
+
+### NewArrayOfArraysNone | 0 | 5.3.4 [expr.new] p17: new T[n][m] of a class, a first bound of 0, and delete[] of null
+int n;
+struct S { int v; S() : v(1) { n++; } ~S() { n += 10; } };
+int main() { int c = 0; S (*p)[2] = new S[c][2]; delete[] p; p = 0; delete[] p; return n; }
+
+### NewArrayOfArraysMembers | 88 | 5.3.4 [expr.new] p17: new T[n][m] of a class, whose members are arrays of a class
+int n;
+struct M { M() { n++; } ~M() { n += 10; } };
+struct S { M m[2]; };
+int main() { S (*p)[2] = new S[2][2]; delete[] p; return n; }
+
+### NewArrayOfArraysTemplate | 66 | 5.3.4 [expr.new] p17: new T[n][m] of a class, in a function template
+int n;
+struct S { S() { n++; } ~S() { n += 10; } };
+template<class T, int K> int F(int c) { T (*p)[K] = new T[c][K]; delete[] p; return n; }
+int main() { return F<S, 3>(2); }
+
+### NewArrayOfArraysAligned | 147 | 5.3.4 [expr.new] p17: new T[n][m] of a class, aligned to 8
+int n;
+struct alignas(8) S { double v; S() : v(1.5) { n++; } ~S() { n += 10; } };
+int main() { S (*p)[2] = new S[2][2]; double r = p[1][1].v; bool a = ((unsigned long)&p[0][0] & 7) == 0; delete[] p; return (int)(r * 2) + n + (a ? 100 : 0); }
+
+### NewArrayOfArraysVirtual | 24 | 5.3.4 [expr.new] p17: new T[n][m] of a class, with virtual functions
+int n;
+struct V { virtual ~V() { n++; } int v; V() : v(2) { } virtual int F() { return v; } };
+int main() { V (*p)[2] = new V[2][2]; int r = p[1][1].F(); delete[] p; return r * 10 + n; }
+
+### NewArrayOfArraysNoDefaultRefused | REFUSED | 5.3.4 [expr.new] p17: new T[n][m] of a class, without a default constructor
+struct S { S(int); };
+int main() { S (*p)[2] = new S[3][2]; return 0; }
+
+### NewArrayPrivateDestructorRefused | REFUSED | 5.3.4 [expr.new] p19: new T[n] names T's destructor, here private
+struct S { S() { } private: ~S() { } };
+int main() { S (*p)[2] = new S[3][2]; return 0; }
+
+### DeleteArrayOfArraysPrivateDestructorRefused | REFUSED | 5.3.5 [expr.delete] p10: delete[] of an array of arrays of a class whose destructor is private
+struct S { private: ~S() { } };
+int main() { S (*p)[2] = 0; delete[] p; return 0; }
