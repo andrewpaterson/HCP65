@@ -856,3 +856,39 @@ int main() { int& r = const_cast<int&>(5); return r; }
 struct B { int b; };
 struct D : B { };
 int main() { D d; const D* p = &d; B* q = const_cast<B*>(p); return q ? 1 : 2; }
+
+### SubscriptXvalueArrayAssignedRefused | REFUSED | 5.2.1 [expr.sub] p1: an element of an array that is an xvalue is an xvalue
+struct S { int a[2]; };
+int main() { S s = { { 1, 2 } }; static_cast<S&&>(s).a[1] = 5; return s.a[1]; }
+
+### SubscriptXvalueArrayRowAssignedRefused | REFUSED | 5.2.1 [expr.sub] p1: an element of a row of an xvalue array
+struct S { int a[2][2]; };
+int main() { S s = { { { 1, 2 }, { 3, 4 } } }; static_cast<S&&>(s).a[1][0] = 9; return s.a[1][0]; }
+
+### SubscriptXvalueArrayBoundRefused | REFUSED | 5.2.1 [expr.sub] p1: an int& doesn't bind to an element of an xvalue array
+struct S { int a[2]; };
+int main() { S s = { { 1, 2 } }; int& r = static_cast<S&&>(s).a[1]; r = 5; return s.a[1]; }
+
+### SubscriptXvalueArrayAddressRefused | REFUSED | 5.2.1 [expr.sub] p1, 5.3.1 [expr.unary.op] p3: an element of an xvalue array has no address to take
+struct S { int a[2]; };
+int main() { S s = { { 1, 2 } }; int* p = &static_cast<S&&>(s).a[1]; return *p; }
+
+### SubscriptXvalueArrayOverload | 21 | 5.2.1 [expr.sub] p1: an element of an xvalue array chooses f(int&&), of an lvalue f(int&)
+struct S { int a[2]; };
+int f(int&) { return 1; }
+int f(int&&) { return 2; }
+int main() { S s = { { 1, 2 } }; return f(static_cast<S&&>(s).a[1]) * 10 + f(s.a[0]); }
+
+### SubscriptTemporaryArray | 34 | 5.2.1 [expr.sub] p1: a const int& and a value read from a temporary's array
+struct S { int a[2]; };
+S Make() { S s = { { 3, 4 } }; return s; }
+int main() { const int& r = Make().a[1]; int i = Make().a[0]; return i * 10 + r; }
+
+### SubscriptXvaluePointer | 79 | 5.2.1 [expr.sub] p1: by a pointer member of an xvalue, and by * of a row, an lvalue
+struct S { int a[2][2]; int* p; };
+int main() { int v[2] = { 1, 2 }; S s = { { { 1, 2 }, { 3, 4 } }, v }; static_cast<S&&>(s).p[1] = 7; *static_cast<S&&>(s).a[1] = 9; return v[1] * 10 + s.a[1][0]; }
+
+### PostIncrementXvalueRefused | REFUSED | 5.2.6 [expr.post.incr] p1: the operand is an lvalue, and a call that returns int&& is an xvalue
+int g = 3;
+int&& F() { return static_cast<int&&>(g); }
+int main() { F()--; return g; }

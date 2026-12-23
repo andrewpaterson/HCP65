@@ -695,3 +695,95 @@ int main()
 	if (y == 2 && (x = 5, x += 1, x * 2) == 12 && (true ? x++, x : 0) == 7) r += 128;
 	return r;
 }
+
+### AssignXvalueCallRefused | REFUSED | 5.17 [expr.ass] p1, 3.10 [basic.lval] p1: the left operand is an lvalue, and a call that returns int&& is an xvalue
+int g = 3;
+int&& F() { return static_cast<int&&>(g); }
+int main() { F() = 4; return g; }
+
+### AssignXvalueCompoundRefused | REFUSED | 5.17 [expr.ass] p1, 3.10 [basic.lval] p1: += of what a call returns as int&&
+int g = 3;
+int&& F() { return static_cast<int&&>(g); }
+int main() { F() += 4; return g; }
+
+### AssignXvalueCastRefused | REFUSED | 5.17 [expr.ass] p1, 3.10 [basic.lval] p1: = of a cast to int&&
+int g = 3;
+int main() { static_cast<int&&>(g) = 4; return g; }
+
+### AssignXvalueOperatorRefused | REFUSED | 5.17 [expr.ass] p1, 3.10 [basic.lval] p1: = of what an operator function returns as int&&
+struct S { int v; int&& operator+(int i) { return static_cast<int&&>(v); } };
+int main() { S a = { 3 }; a + 1 = 4; return a.v; }
+
+### AssignXvalueMemberRefused | REFUSED | 5.17 [expr.ass] p1, 3.10 [basic.lval] p1: a member of an xvalue is an xvalue
+struct S { int v; };
+S gs = { 3 };
+S&& F() { return static_cast<S&&>(gs); }
+int main() { F().v = 4; return gs.v; }
+
+### AssignPrvalueMemberRefused | REFUSED | 5.17 [expr.ass] p1, 3.10 [basic.lval] p1: a member of a prvalue is an xvalue
+struct S { int v; };
+int main() { S().v = 4; return 0; }
+
+### AssignXvalueBitFieldRefused | REFUSED | 5.17 [expr.ass] p1, 3.10 [basic.lval] p1: a bit-field of an xvalue
+struct S { int b : 3; int v; };
+int main() { S s = { 1, 2 }; static_cast<S&&>(s).b = 2; return s.b; }
+
+### AssignXvalueMemberPointerRefused | REFUSED | 5.17 [expr.ass] p1, 3.10 [basic.lval] p1: .* of an xvalue is an xvalue
+struct S { int v; };
+int main() { S s = { 3 }; int S::* p = &S::v; (static_cast<S&&>(s).*p) = 4; return s.v; }
+
+### AssignXvalueCommaRefused | REFUSED | 5.17 [expr.ass] p1, 3.10 [basic.lval] p1: a comma's category is its right operand's
+int g = 3;
+int main() { (true, static_cast<int&&>(g)) = 4; return g; }
+
+### AssignXvalueConditionalRefused | REFUSED | 5.17 [expr.ass] p1, 3.10 [basic.lval] p1: ?: of two xvalues is an xvalue
+int g = 3, h = 4;
+int main() { (g ? static_cast<int&&>(g) : static_cast<int&&>(h)) = 4; return g; }
+
+### AssignXvalueEnumRefused | REFUSED | 5.17 [expr.ass] p1, 3.10 [basic.lval] p1: an enum's value
+enum E { A, B };
+E g = A;
+E&& F() { return static_cast<E&&>(g); }
+int main() { F() = B; return g; }
+
+### AssignXvaluePointerRefused | REFUSED | 5.17 [expr.ass] p1, 3.10 [basic.lval] p1: += of a pointer
+int v[2] = { 1, 2 };
+int* g = v;
+int*&& F() { return static_cast<int*&&>(g); }
+int main() { F() += 1; return *g; }
+
+### AssignXvalueTemplateRefused | REFUSED | 5.17 [expr.ass] p1, 3.10 [basic.lval] p1: what a function template returns as T&&
+template<class T> T&& Mv(T& t) { return static_cast<T&&>(t); }
+int main() { int i = 3; Mv(i) = 4; return i; }
+
+### AssignXvalueClass | 10 | 5.17 [expr.ass] p4, 13.5.3 [over.ass] p1: a class's =, += and ++ are its functions, called on an xvalue too
+struct S { int v; S& operator=(int i) { v = i; return *this; } S& operator++() { v++; return *this; } S& operator+=(int i) { v += i; return *this; } };
+S g;
+S&& F() { return static_cast<S&&>(g); }
+int main() { F() = 4; ++F(); F() += 5; return g.v; }
+
+### AssignThroughXvalue | 45 | 5.17 [expr.ass] p1, 3.10 [basic.lval] p1: a reference member of an xvalue is an lvalue, and so is an element by a pointer
+struct S { int a[2]; int& r; };
+int g;
+int main() { S s = { { 1, 2 }, g }; static_cast<S&&>(s).r = 4; int* p = s.a; p[1] = 5; return g * 10 + s.a[1]; }
+
+### AssignThroughXvaluePointer | 73 | 5.17 [expr.ass] p1, 3.10 [basic.lval] p1: * and [] of a pointer that is an xvalue are lvalues
+int v[2] = { 1, 2 };
+int* g = v;
+int*&& F() { return static_cast<int*&&>(g); }
+int main() { *F() = 7; F()[1] = 3; return v[0] * 10 + v[1]; }
+
+### AssignNamedRvalueReference | 6 | 5.17 [expr.ass] p1, 3.10 [basic.lval] p1: a named int&& is an lvalue
+int main() { int i = 3; int&& r = static_cast<int&&>(i); (r) = 4; ++r; r += 2; int&& q = static_cast<int&&>(r); q--; return i; }
+
+### AssignForwardedLvalue | 5 | 5.17 [expr.ass] p1, 3.10 [basic.lval] p1: T&& of an lvalue is int&, which is assigned
+template<class T> T&& Fwd(T&& t) { return static_cast<T&&>(t); }
+int main() { int i = 3; Fwd(i) = 4; Fwd(i)++; return i; }
+
+### AssignXvalueNotViable | 21 | 14.8.2 [temp.deduct] p8: a decltype that assigns an xvalue takes the template out of the overloads
+int g = 3;
+int&& F() { return static_cast<int&&>(g); }
+int& G() { return g; }
+template<class T> auto Has(T f) -> decltype(f() = 4, 1) { return 1; }
+int Has(...) { return 2; }
+int main() { return Has(F) * 10 + Has(G); }

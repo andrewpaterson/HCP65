@@ -1217,3 +1217,10 @@ int main() {
 	int (*p)(const char*) = f; int (*q)(char*) = f; int (S::*r)(const char&) = &S::m; char c = 1; S s;
 	return p(&c) * 10 + q(&c) + g(h) * 10 + A<int (char&)>::v + A<int (const char&)>::v * 2 + (s.*r)(c) + own(c) + 18;
 }
+
+### DclReferenceXvalueRefused | REFUSED | 8.5.3 [dcl.init.ref] p5: an int& doesn't bind to a cast to int&&
+int main() { int g = 1; int& r = static_cast<int&&>(g); return r; }
+
+### DclReferenceXvalueMemberRefused | REFUSED | 8.5.3 [dcl.init.ref] p5: an int& doesn't bind to a member of an xvalue
+struct S { int v; };
+int main() { S s = { 1 }; int& r = static_cast<S&&>(s).v; return r; }

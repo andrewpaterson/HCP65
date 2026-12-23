@@ -779,3 +779,19 @@ int main() { T t = { 1 }; int S::* pm = &S::m; return t.*pm; }
 struct B { int b; };
 struct D : B { int d; };
 int main() { B b = { 1 }; int D::* pm = &D::d; return b.*pm; }
+
+### PreIncrementXvalueRefused | REFUSED | 5.3.2 [expr.pre.incr] p1: the operand is an lvalue, and a call that returns int&& is an xvalue
+int g = 3;
+int&& F() { return static_cast<int&&>(g); }
+int main() { ++F(); return g; }
+
+### UnaryAddressOfXvalueRefused | REFUSED | 5.3.1 [expr.unary.op] p3: the operand of & is an lvalue, and a call that returns int&& is an xvalue
+int g = 3;
+int&& F() { return static_cast<int&&>(g); }
+int main() { int* p = &F(); return *p; }
+
+### UnaryAddressOfXvalueFunction | 1 | 5.3.1 [expr.unary.op] p3, 5.2.2 [expr.call] p10: a call that returns a function's && is an lvalue
+typedef void F();
+void G() { }
+F&& R() { return static_cast<F&&>(G); }
+int main() { F* p = &R(); p(); return p == G; }

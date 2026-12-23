@@ -5371,6 +5371,58 @@ static const SConformanceCase gasConformanceClause5[] =
 		"struct D : B { };\n"
 		"int main() { D d; const D* p = &d; B* q = const_cast<B*>(p); return q ? 1 : 2; }\n"
 	},
+	//5.2.1 [expr.sub] p1: an element of an array that is an xvalue is an xvalue
+	{
+		"SubscriptXvalueArrayAssignedRefused", CONFORMANCE_REFUSED,
+		"struct S { int a[2]; };\n"
+		"int main() { S s = { { 1, 2 } }; static_cast<S&&>(s).a[1] = 5; return s.a[1]; }\n"
+	},
+	//5.2.1 [expr.sub] p1: an element of a row of an xvalue array
+	{
+		"SubscriptXvalueArrayRowAssignedRefused", CONFORMANCE_REFUSED,
+		"struct S { int a[2][2]; };\n"
+		"int main() { S s = { { { 1, 2 }, { 3, 4 } } }; static_cast<S&&>(s).a[1][0] = 9; return s.a[1][0]; }\n"
+	},
+	//5.2.1 [expr.sub] p1: an int& doesn't bind to an element of an xvalue array
+	{
+		"SubscriptXvalueArrayBoundRefused", CONFORMANCE_REFUSED,
+		"struct S { int a[2]; };\n"
+		"int main() { S s = { { 1, 2 } }; int& r = static_cast<S&&>(s).a[1]; r = 5; return s.a[1]; }\n"
+	},
+	//5.2.1 [expr.sub] p1, 5.3.1 [expr.unary.op] p3: an element of an xvalue array has no address to take
+	{
+		"SubscriptXvalueArrayAddressRefused", CONFORMANCE_REFUSED,
+		"struct S { int a[2]; };\n"
+		"int main() { S s = { { 1, 2 } }; int* p = &static_cast<S&&>(s).a[1]; return *p; }\n"
+	},
+	//5.2.1 [expr.sub] p1: an element of an xvalue array chooses f(int&&), of an lvalue f(int&)
+	{
+		"SubscriptXvalueArrayOverload", 21,
+		"struct S { int a[2]; };\n"
+		"int f(int&) { return 1; }\n"
+		"int f(int&&) { return 2; }\n"
+		"int main() { S s = { { 1, 2 } }; return f(static_cast<S&&>(s).a[1]) * 10 + f(s.a[0]); }\n"
+	},
+	//5.2.1 [expr.sub] p1: a const int& and a value read from a temporary's array
+	{
+		"SubscriptTemporaryArray", 34,
+		"struct S { int a[2]; };\n"
+		"S Make() { S s = { { 3, 4 } }; return s; }\n"
+		"int main() { const int& r = Make().a[1]; int i = Make().a[0]; return i * 10 + r; }\n"
+	},
+	//5.2.1 [expr.sub] p1: by a pointer member of an xvalue, and by * of a row, an lvalue
+	{
+		"SubscriptXvaluePointer", 79,
+		"struct S { int a[2][2]; int* p; };\n"
+		"int main() { int v[2] = { 1, 2 }; S s = { { { 1, 2 }, { 3, 4 } }, v }; static_cast<S&&>(s).p[1] = 7; *static_cast<S&&>(s).a[1] = 9; return v[1] * 10 + s.a[1][0]; }\n"
+	},
+	//5.2.6 [expr.post.incr] p1: the operand is an lvalue, and a call that returns int&& is an xvalue
+	{
+		"PostIncrementXvalueRefused", CONFORMANCE_REFUSED,
+		"int g = 3;\n"
+		"int&& F() { return static_cast<int&&>(g); }\n"
+		"int main() { F()--; return g; }\n"
+	},
 	//5.3.1 [expr.unary.op] p1: indirection
 	{
 		"UnaryIndirection", 63,
@@ -6660,6 +6712,28 @@ static const SConformanceCase gasConformanceClause5[] =
 		"struct D : B { int d; };\n"
 		"int main() { B b = { 1 }; int D::* pm = &D::d; return b.*pm; }\n"
 	},
+	//5.3.2 [expr.pre.incr] p1: the operand is an lvalue, and a call that returns int&& is an xvalue
+	{
+		"PreIncrementXvalueRefused", CONFORMANCE_REFUSED,
+		"int g = 3;\n"
+		"int&& F() { return static_cast<int&&>(g); }\n"
+		"int main() { ++F(); return g; }\n"
+	},
+	//5.3.1 [expr.unary.op] p3: the operand of & is an lvalue, and a call that returns int&& is an xvalue
+	{
+		"UnaryAddressOfXvalueRefused", CONFORMANCE_REFUSED,
+		"int g = 3;\n"
+		"int&& F() { return static_cast<int&&>(g); }\n"
+		"int main() { int* p = &F(); return *p; }\n"
+	},
+	//5.3.1 [expr.unary.op] p3, 5.2.2 [expr.call] p10: a call that returns a function's && is an lvalue
+	{
+		"UnaryAddressOfXvalueFunction", 1,
+		"typedef void F();\n"
+		"void G() { }\n"
+		"F&& R() { return static_cast<F&&>(G); }\n"
+		"int main() { F* p = &R(); p(); return p == G; }\n"
+	},
 	//5.6 [expr.mul]: multiplicative operators
 	{
 		"MultiplicativeIntegers", 255,
@@ -7560,6 +7634,136 @@ static const SConformanceCase gasConformanceClause5[] =
 		"	if (y == 2 && (x = 5, x += 1, x * 2) == 12 && (true ? x++, x : 0) == 7) r += 128;\n"
 		"	return r;\n"
 		"}\n"
+	},
+	//5.17 [expr.ass] p1, 3.10 [basic.lval] p1: the left operand is an lvalue, and a call that returns int&& is an xvalue
+	{
+		"AssignXvalueCallRefused", CONFORMANCE_REFUSED,
+		"int g = 3;\n"
+		"int&& F() { return static_cast<int&&>(g); }\n"
+		"int main() { F() = 4; return g; }\n"
+	},
+	//5.17 [expr.ass] p1, 3.10 [basic.lval] p1: += of what a call returns as int&&
+	{
+		"AssignXvalueCompoundRefused", CONFORMANCE_REFUSED,
+		"int g = 3;\n"
+		"int&& F() { return static_cast<int&&>(g); }\n"
+		"int main() { F() += 4; return g; }\n"
+	},
+	//5.17 [expr.ass] p1, 3.10 [basic.lval] p1: = of a cast to int&&
+	{
+		"AssignXvalueCastRefused", CONFORMANCE_REFUSED,
+		"int g = 3;\n"
+		"int main() { static_cast<int&&>(g) = 4; return g; }\n"
+	},
+	//5.17 [expr.ass] p1, 3.10 [basic.lval] p1: = of what an operator function returns as int&&
+	{
+		"AssignXvalueOperatorRefused", CONFORMANCE_REFUSED,
+		"struct S { int v; int&& operator+(int i) { return static_cast<int&&>(v); } };\n"
+		"int main() { S a = { 3 }; a + 1 = 4; return a.v; }\n"
+	},
+	//5.17 [expr.ass] p1, 3.10 [basic.lval] p1: a member of an xvalue is an xvalue
+	{
+		"AssignXvalueMemberRefused", CONFORMANCE_REFUSED,
+		"struct S { int v; };\n"
+		"S gs = { 3 };\n"
+		"S&& F() { return static_cast<S&&>(gs); }\n"
+		"int main() { F().v = 4; return gs.v; }\n"
+	},
+	//5.17 [expr.ass] p1, 3.10 [basic.lval] p1: a member of a prvalue is an xvalue
+	{
+		"AssignPrvalueMemberRefused", CONFORMANCE_REFUSED,
+		"struct S { int v; };\n"
+		"int main() { S().v = 4; return 0; }\n"
+	},
+	//5.17 [expr.ass] p1, 3.10 [basic.lval] p1: a bit-field of an xvalue
+	{
+		"AssignXvalueBitFieldRefused", CONFORMANCE_REFUSED,
+		"struct S { int b : 3; int v; };\n"
+		"int main() { S s = { 1, 2 }; static_cast<S&&>(s).b = 2; return s.b; }\n"
+	},
+	//5.17 [expr.ass] p1, 3.10 [basic.lval] p1: .* of an xvalue is an xvalue
+	{
+		"AssignXvalueMemberPointerRefused", CONFORMANCE_REFUSED,
+		"struct S { int v; };\n"
+		"int main() { S s = { 3 }; int S::* p = &S::v; (static_cast<S&&>(s).*p) = 4; return s.v; }\n"
+	},
+	//5.17 [expr.ass] p1, 3.10 [basic.lval] p1: a comma's category is its right operand's
+	{
+		"AssignXvalueCommaRefused", CONFORMANCE_REFUSED,
+		"int g = 3;\n"
+		"int main() { (true, static_cast<int&&>(g)) = 4; return g; }\n"
+	},
+	//5.17 [expr.ass] p1, 3.10 [basic.lval] p1: ?: of two xvalues is an xvalue
+	{
+		"AssignXvalueConditionalRefused", CONFORMANCE_REFUSED,
+		"int g = 3, h = 4;\n"
+		"int main() { (g ? static_cast<int&&>(g) : static_cast<int&&>(h)) = 4; return g; }\n"
+	},
+	//5.17 [expr.ass] p1, 3.10 [basic.lval] p1: an enum's value
+	{
+		"AssignXvalueEnumRefused", CONFORMANCE_REFUSED,
+		"enum E { A, B };\n"
+		"E g = A;\n"
+		"E&& F() { return static_cast<E&&>(g); }\n"
+		"int main() { F() = B; return g; }\n"
+	},
+	//5.17 [expr.ass] p1, 3.10 [basic.lval] p1: += of a pointer
+	{
+		"AssignXvaluePointerRefused", CONFORMANCE_REFUSED,
+		"int v[2] = { 1, 2 };\n"
+		"int* g = v;\n"
+		"int*&& F() { return static_cast<int*&&>(g); }\n"
+		"int main() { F() += 1; return *g; }\n"
+	},
+	//5.17 [expr.ass] p1, 3.10 [basic.lval] p1: what a function template returns as T&&
+	{
+		"AssignXvalueTemplateRefused", CONFORMANCE_REFUSED,
+		"template<class T> T&& Mv(T& t) { return static_cast<T&&>(t); }\n"
+		"int main() { int i = 3; Mv(i) = 4; return i; }\n"
+	},
+	//5.17 [expr.ass] p4, 13.5.3 [over.ass] p1: a class's =, += and ++ are its functions, called on an xvalue too
+	{
+		"AssignXvalueClass", 10,
+		"struct S { int v; S& operator=(int i) { v = i; return *this; } S& operator++() { v++; return *this; } S& operator+=(int i) { v += i; return *this; } };\n"
+		"S g;\n"
+		"S&& F() { return static_cast<S&&>(g); }\n"
+		"int main() { F() = 4; ++F(); F() += 5; return g.v; }\n"
+	},
+	//5.17 [expr.ass] p1, 3.10 [basic.lval] p1: a reference member of an xvalue is an lvalue, and so is an element by a pointer
+	{
+		"AssignThroughXvalue", 45,
+		"struct S { int a[2]; int& r; };\n"
+		"int g;\n"
+		"int main() { S s = { { 1, 2 }, g }; static_cast<S&&>(s).r = 4; int* p = s.a; p[1] = 5; return g * 10 + s.a[1]; }\n"
+	},
+	//5.17 [expr.ass] p1, 3.10 [basic.lval] p1: * and [] of a pointer that is an xvalue are lvalues
+	{
+		"AssignThroughXvaluePointer", 73,
+		"int v[2] = { 1, 2 };\n"
+		"int* g = v;\n"
+		"int*&& F() { return static_cast<int*&&>(g); }\n"
+		"int main() { *F() = 7; F()[1] = 3; return v[0] * 10 + v[1]; }\n"
+	},
+	//5.17 [expr.ass] p1, 3.10 [basic.lval] p1: a named int&& is an lvalue
+	{
+		"AssignNamedRvalueReference", 6,
+		"int main() { int i = 3; int&& r = static_cast<int&&>(i); (r) = 4; ++r; r += 2; int&& q = static_cast<int&&>(r); q--; return i; }\n"
+	},
+	//5.17 [expr.ass] p1, 3.10 [basic.lval] p1: T&& of an lvalue is int&, which is assigned
+	{
+		"AssignForwardedLvalue", 5,
+		"template<class T> T&& Fwd(T&& t) { return static_cast<T&&>(t); }\n"
+		"int main() { int i = 3; Fwd(i) = 4; Fwd(i)++; return i; }\n"
+	},
+	//14.8.2 [temp.deduct] p8: a decltype that assigns an xvalue takes the template out of the overloads
+	{
+		"AssignXvalueNotViable", 21,
+		"int g = 3;\n"
+		"int&& F() { return static_cast<int&&>(g); }\n"
+		"int& G() { return g; }\n"
+		"template<class T> auto Has(T f) -> decltype(f() = 4, 1) { return 1; }\n"
+		"int Has(...) { return 2; }\n"
+		"int main() { return Has(F) * 10 + Has(G); }\n"
 	},
 	//5.19 [expr.const] p3: where an integral constant expression is required
 	{
@@ -14195,6 +14399,17 @@ static const SConformanceCase gasConformanceClause8[] =
 		"	int (*p)(const char*) = f; int (*q)(char*) = f; int (S::*r)(const char&) = &S::m; char c = 1; S s;\n"
 		"	return p(&c) * 10 + q(&c) + g(h) * 10 + A<int (char&)>::v + A<int (const char&)>::v * 2 + (s.*r)(c) + own(c) + 18;\n"
 		"}\n"
+	},
+	//8.5.3 [dcl.init.ref] p5: an int& doesn't bind to a cast to int&&
+	{
+		"DclReferenceXvalueRefused", CONFORMANCE_REFUSED,
+		"int main() { int g = 1; int& r = static_cast<int&&>(g); return r; }\n"
+	},
+	//8.5.3 [dcl.init.ref] p5: an int& doesn't bind to a member of an xvalue
+	{
+		"DclReferenceXvalueMemberRefused", CONFORMANCE_REFUSED,
+		"struct S { int v; };\n"
+		"int main() { S s = { 1 }; int& r = static_cast<S&&>(s).v; return r; }\n"
 	},
 	//8.3.4 [dcl.array] p1: a member array's bound is greater than zero too
 	{
