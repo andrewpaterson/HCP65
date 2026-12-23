@@ -544,7 +544,7 @@
       </Subcircuit>
       <Plug name="" x="30" y="-8" rotation="East" board1="Processor Board" connector1="J5" board2="Mainboard Small" connector2="MPU0" left="-6.2999999999999998" top="-1.3" right="6.2999999999999998" bottom="1.3"/>
       <Plug name="" x="30" y="8" rotation="East" board1="Processor Board" connector1="J1" board2="Mainboard Small" connector2="MPD0" left="-6.2999999999999998" top="-1.3" right="6.2999999999999998" bottom="1.3"/>
-      <Plug name="" x="-27" y="0" rotation="East" board1="Memory Board" connector1="J1" board2="Mainboard Small" connector2="DEV17" left="-6.5499999999999998" top="-1.3" right="6.5499999999999998" bottom="1.3"/>
+      <Plug name="" x="-27" y="0" rotation="East" board1="Memory Board" connector1="J1" board2="Mainboard Small" connector2="DEV18" left="-6.5499999999999998" top="-1.3" right="6.5499999999999998" bottom="1.3"/>
       <Plug name="" x="0" y="24" rotation="East" board1="Video Board - Signals" connector1="J5" board2="Mainboard Small" connector2="DEV16" left="-6.7000000000000002" top="-1.3" right="6.7000000000000002" bottom="1.3"/>
       <Plug name="" x="39" y="94" rotation="East" board1="Video Board - Signals" connector1="J1" board2="Video Board - Memory" connector2="J1" left="-6.7999999999999998" top="-1.3" right="6.7999999999999998" bottom="1.3"/>
       <Plug name="" x="39" y="100" rotation="East" board1="Video Board - Signals" connector1="J2" board2="Video Board - Memory" connector2="J2" left="-6.7999999999999998" top="-1.3" right="6.7999999999999998" bottom="1.3"/>
