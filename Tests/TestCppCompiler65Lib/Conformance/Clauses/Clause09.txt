@@ -1526,3 +1526,17 @@ int main() { return A::q->x; }
 int n = 3;
 struct A { static constexpr int& r = n; static constexpr double d = 2.5; };
 int main() { return A::r; }
+
+### ClassMemberTypeSizeofBoundRefused | REFUSED | 9.2 [class.mem] p9, 5.3.3 [expr.sizeof] p1: a class only sizeof uses, with an array member's bound below 0
+struct B { int a[-1]; };
+int F(B* b);
+int main() { return sizeof(B) > 3; }
+
+### ClassMemberTypeSizeofUndeclaredRefused | REFUSED | 9.2 [class.mem] p9, 5.3.3 [expr.sizeof] p1: a class only sizeof uses, with a member of a type that isn't declared
+struct B { Nope n; };
+int main() { return sizeof(B) > 3; }
+
+### ClassMemberTypeSizeofIncompleteRefused | REFUSED | 9.2 [class.mem] p9, 5.3.3 [expr.sizeof] p1: a class only sizeof uses, with a member of a class that isn't defined
+struct T;
+struct B { T n; };
+int main() { return sizeof(B) > 3; }

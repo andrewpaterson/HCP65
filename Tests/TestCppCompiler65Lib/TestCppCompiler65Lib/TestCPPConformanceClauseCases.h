@@ -18513,6 +18513,26 @@ static const SConformanceCase gasConformanceClause9[] =
 		"struct A { static constexpr int& r = n; static constexpr double d = 2.5; };\n"
 		"int main() { return A::r; }\n"
 	},
+	//9.2 [class.mem] p9, 5.3.3 [expr.sizeof] p1: a class only sizeof uses, with an array member's bound below 0
+	{
+		"ClassMemberTypeSizeofBoundRefused", CONFORMANCE_REFUSED,
+		"struct B { int a[-1]; };\n"
+		"int F(B* b);\n"
+		"int main() { return sizeof(B) > 3; }\n"
+	},
+	//9.2 [class.mem] p9, 5.3.3 [expr.sizeof] p1: a class only sizeof uses, with a member of a type that isn't declared
+	{
+		"ClassMemberTypeSizeofUndeclaredRefused", CONFORMANCE_REFUSED,
+		"struct B { Nope n; };\n"
+		"int main() { return sizeof(B) > 3; }\n"
+	},
+	//9.2 [class.mem] p9, 5.3.3 [expr.sizeof] p1: a class only sizeof uses, with a member of a class that isn't defined
+	{
+		"ClassMemberTypeSizeofIncompleteRefused", CONFORMANCE_REFUSED,
+		"struct T;\n"
+		"struct B { T n; };\n"
+		"int main() { return sizeof(B) > 3; }\n"
+	},
 	//9.2 [class.mem] p9: a member array without a bound is incomplete, so it isn't a member, last or not
 	{
 		"ClassMemberFlexibleArrayRefused", CONFORMANCE_REFUSED,
