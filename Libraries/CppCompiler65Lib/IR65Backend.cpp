@@ -1183,6 +1183,7 @@ void CIR65Backend::FramePrologue(CIR65Code* pcCode, SIR65Frame* psFrame)
 void CIR65Written::Init(void)
 {
 	CIRWrittenFunction::Init();
+	msFrame.Init();
 	mbPrologue = false;
 	miPrologueLines = 0;
 }

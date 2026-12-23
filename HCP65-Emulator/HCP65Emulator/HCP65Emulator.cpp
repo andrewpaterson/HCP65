@@ -93,6 +93,7 @@ void CHCP65EmulatorApp::Init(void)
 	mbMachine = false;
 	mcMainboard.Init();
 	mcMainboard.SetClockStart((int64)time(NULL));	//The Clock Device starts at the host's time.
+	mcDebugTarget.Init(&mcHCP65);
 	mcDebugger.Init();
 	mcRunner.Init(&mcHCP65, &mcDebugger);
 	mcKeyboard.Init();
@@ -228,7 +229,6 @@ bool CHCP65EmulatorApp::Setup(CNativeWindowFactory* pcNativeFactory, CNativeSoun
 		mcHCP65.Reset();
 	}
 
-	mcDebugTarget.Init(&mcHCP65);
 	mcDebugTarget.SetMachine(mbMachine ? &mcMachine : NULL);
 	if (mbValid && mcDebugger.IsEnabled())
 	{

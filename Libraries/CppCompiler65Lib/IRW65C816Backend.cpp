@@ -49,6 +49,7 @@ void CIRW65C816Backend::Init(CIRModule* pcModule, int* piLabels, CScratchPadAllo
 	mcCalls.Init(this);
 	mcFusion.Init(this);
 	mcFolds.Init(this);
+	mcRuntime.Init(this);
 	mpcTemporariesOf = NULL;
 	masCopies.Init(CIRW65C816Backend::GetScratch());
 	masCopySteps.Init(CIRW65C816Backend::GetScratch());
@@ -61,6 +62,7 @@ void CIRW65C816Backend::Init(CIRModule* pcModule, int* piLabels, CScratchPadAllo
 	mbUnmasked = false;
 	masArguments.Init(CIRW65C816Backend::GetScratch());
 	msFrame.Init(0, false);
+	miBlock = -1;
 	miFused = 0;
 	mpsWritten = NULL;
 	mpsDivided = NULL;
@@ -88,6 +90,7 @@ void CIRW65C816Backend::Kill(void)
 	maiParameters.Kill();
 	masCopySteps.Kill();
 	masCopies.Kill();
+	mcRuntime.Kill();
 	mcFolds.Kill();
 	mcFusion.Kill();
 	mcCalls.Kill();
@@ -665,6 +668,8 @@ CIRWrittenFunction* CIRW65C816Backend::TakeWritten(void)
 void CIRW65C816Written::Init(void)
 {
 	CIRWrittenFunction::Init();
+	msFrame.Init(0, false);
+	memset(mauiPlaceBytes, 0, sizeof(mauiPlaceBytes));
 	memset(&msFacts, 0, sizeof(msFacts));
 	msFacts.iPrologue = -1;
 	msFacts.iDescribeBody = -1;

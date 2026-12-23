@@ -8,6 +8,7 @@
 void CUART::Init(char* szCOMName)
 {
 	mszCOMName.Init(szCOMName);
+	mhSerial = INVALID_HANDLE_VALUE;
 }
 
 
@@ -39,7 +40,12 @@ bool CUART::Open(void)
 //////////////////////////////////////////////////////////////////////////
 bool CUART::Close(void)
 {
+	if (!IsWindowsCOMPortSuccess(mhSerial))
+	{
+		return false;
+	}
 	CloseWindowsCOMPort(mhSerial);
+	mhSerial = INVALID_HANDLE_VALUE;
 	return true;
 }
 
