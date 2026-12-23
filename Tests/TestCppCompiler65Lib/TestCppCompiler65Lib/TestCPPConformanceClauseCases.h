@@ -10747,6 +10747,76 @@ static const SConformanceCase gasConformanceClause5[] =
 		"struct P { int x, y; };\n"
 		"int main() { static const P p = { 3, 4 }; static_assert(p.x == 3, \"\"); return p.y; }\n"
 	},
+	//5.19 [expr.const] p2: a function of the class being defined has no body yet in its static_assert
+	{
+		"ConstantMemberFunctionStaticAssertRefused", CONFORMANCE_REFUSED,
+		"struct B { static constexpr int f() { return 3; } static_assert(f() == 3, \"\"); };\n"
+		"int main() { return 0; }\n"
+	},
+	//5.19 [expr.const] p2: a function of the class being defined has no body yet in a static member's initialiser
+	{
+		"ConstantMemberFunctionStaticMemberRefused", CONFORMANCE_REFUSED,
+		"struct B { static constexpr int f() { return 3; } static constexpr int k = f(); };\n"
+		"int main() { return B::k; }\n"
+	},
+	//5.19 [expr.const] p2: a function of the class being defined has no body yet in an array member's bound
+	{
+		"ConstantMemberFunctionBoundRefused", CONFORMANCE_REFUSED,
+		"struct B { static constexpr int f() { return 3; } int a[f()]; };\n"
+		"int main() { return sizeof(B) / sizeof(int); }\n"
+	},
+	//5.19 [expr.const] p2: a function of the class being defined has no body yet in a nested class's enumerator
+	{
+		"ConstantMemberFunctionNestedRefused", CONFORMANCE_REFUSED,
+		"struct A { static constexpr int f() { return 3; } struct B { enum { E = f() }; }; };\n"
+		"int main() { return A::B::E; }\n"
+	},
+	//5.19 [expr.const] p2: a function of a class is called in a constant of another class's definition
+	{
+		"ConstantMemberFunctionOtherClass", 3,
+		"struct B { static constexpr int f() { return 3; } };\n"
+		"struct A { static_assert(B::f() == 3, \"\"); static constexpr int k = B::f(); int a[B::f()]; };\n"
+		"int main() { return sizeof(A) / sizeof(int); }\n"
+	},
+	//5.19 [expr.const] p2: a function of a class is called in a constant in its functions' bodies and after it
+	{
+		"ConstantMemberFunctionBodies", 36,
+		"struct A { int n; static constexpr int f() { return 3; } int m = f(); int g(int a = f()) { static_assert(f() == 3, \"\"); int x[f()]; return a + sizeof(x) / sizeof(int); } };\n"
+		"static_assert(A::f() == 3 && sizeof(A) == 2 * sizeof(int), \"\");\n"
+		"int main() { A a; return a.m * 10 + a.g(); }\n"
+	},
+	//5.19 [expr.const] p2: a function of a class is called in a constant of a class template's
+	{
+		"ConstantMemberFunctionTemplate", 3,
+		"template<class T> struct B { static constexpr int f() { return 3; } static constexpr int k = f(); int a[k]; };\n"
+		"int main() { return sizeof(B<int>) / sizeof(int); }\n"
+	},
+	//5.19 [expr.const] p2: a function of a class is called in a constant of a class template's static_assert
+	{
+		"ConstantMemberFunctionTemplateStaticAssert", 1,
+		"template<class T> struct A { static constexpr int f() { return 3; } static_assert(f() == 3, \"\"); };\n"
+		"int main() { A<int> a; return 1; }\n"
+	},
+	//5.19 [expr.const] p2: a function of a class is called in a constant of a class nested in a class template
+	{
+		"ConstantMemberFunctionTemplateNested", 3,
+		"template<class T> struct A { struct B { static constexpr int f() { return 3; } static constexpr int k = f(); int a[k]; }; };\n"
+		"int main() { return sizeof(A<int>::B) / sizeof(int); }\n"
+	},
+	//5.19 [expr.const] p2: a function of a class is called in a constant of a class template, a nested class's constructor
+	{
+		"ConstantMemberFunctionTemplateConstructor", 3,
+		"template<class T> struct A { struct P { int x; constexpr P(int a) : x(a) { } }; static constexpr P p = P(3); };\n"
+		"int main() { constexpr int k = A<int>::p.x; return k; }\n"
+	},
+	//5.19 [expr.const] p2: a function of a class is called in a constant after its definition outside the class
+	{
+		"ConstantMemberFunctionLater", 2,
+		"struct A { A* p; int n; static constexpr int f(); static constexpr int k = 2; };\n"
+		"constexpr int A::f() { return k; }\n"
+		"static_assert(A::f() == 2, \"\");\n"
+		"int main() { return A::f(); }\n"
+	},
 };
 
 
@@ -18033,6 +18103,116 @@ static const SConformanceCase gasConformanceClause9[] =
 		"struct A { static int k[2]; static_assert(k[1] == 4, \"\"); };\n"
 		"int A::k[2] = { 3, 4 };\n"
 		"int main() { return 0; }\n"
+	},
+	//9.2 [class.mem] p2: a class is complete after its }, not in its static_assert, sizeof
+	{
+		"ClassIncompleteInStaticAssertRefused", CONFORMANCE_REFUSED,
+		"struct A { int n; static_assert(sizeof(A) == sizeof(int), \"\"); };\n"
+		"int main() { return 0; }\n"
+	},
+	//9.2 [class.mem] p2: a class is complete after its }, not in an enumerator
+	{
+		"ClassIncompleteInEnumeratorRefused", CONFORMANCE_REFUSED,
+		"struct A { int n; enum { E = sizeof(A) }; };\n"
+		"int main() { return A::E; }\n"
+	},
+	//9.2 [class.mem] p2: a class is complete after its }, not in a static member's initialiser
+	{
+		"ClassIncompleteInStaticMemberRefused", CONFORMANCE_REFUSED,
+		"struct A { int n; static constexpr int k = sizeof(A); };\n"
+		"int main() { return A::k; }\n"
+	},
+	//9.2 [class.mem] p2: a class is complete after its }, not in a nested class's static_assert
+	{
+		"ClassIncompleteInNestedRefused", CONFORMANCE_REFUSED,
+		"struct A { int n; struct B { static_assert(sizeof(A) == sizeof(int), \"\"); }; };\n"
+		"int main() { return 0; }\n"
+	},
+	//9.2 [class.mem] p2: a class is complete after its }, not in its static_assert, alignof
+	{
+		"ClassIncompleteInAlignofRefused", CONFORMANCE_REFUSED,
+		"struct A { int n; static_assert(alignof(A) == alignof(int), \"\"); };\n"
+		"int main() { return 0; }\n"
+	},
+	//9.2 [class.mem] p2: a class is complete after its }, not in its static_assert, a type trait
+	{
+		"ClassIncompleteInTraitRefused", CONFORMANCE_REFUSED,
+		"struct A { int n; static_assert(!__is_polymorphic(A), \"\"); };\n"
+		"int main() { return 0; }\n"
+	},
+	//9.2 [class.mem] p2: a class is complete after its }, not in an array member's bound
+	{
+		"ClassIncompleteInBoundRefused", CONFORMANCE_REFUSED,
+		"struct A { int n; int a[sizeof(A)]; };\n"
+		"int main() { return 0; }\n"
+	},
+	//9.2 [class.mem] p2: a class is complete after its }, not in a bit-field's width
+	{
+		"ClassIncompleteInBitFieldRefused", CONFORMANCE_REFUSED,
+		"struct A { int n : sizeof(A); };\n"
+		"int main() { return 0; }\n"
+	},
+	//9.2 [class.mem] p2: a class is complete after its }, not in a class template's static_assert
+	{
+		"ClassIncompleteInTemplateRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { int n; static_assert(sizeof(A) == sizeof(int), \"\"); };\n"
+		"int main() { A<int> a; return 0; }\n"
+	},
+	//9.2 [class.mem] p2: a class is complete in its functions' bodies, default arguments and default member initialisers
+	{
+		"ClassCompleteInBodies", 24,
+		"struct A { int n; int Size() { return sizeof(A) / sizeof(int); } int f(int s = sizeof(A)) { return s / sizeof(int); } int m = sizeof(A) / sizeof(int); };\n"
+		"int main() { A a; return a.Size() * 10 + a.f() + a.m; }\n"
+	},
+	//9.2 [class.mem] p2: a class is complete in a nested class's function's body, as a nested class is after its }
+	{
+		"ClassCompleteInNestedBody", 1,
+		"struct A { int n; struct B { int x, y; }; static_assert(sizeof(B) == 2 * sizeof(int), \"\"); struct C { int f() { return sizeof(A) / sizeof(int); } }; };\n"
+		"int main() { A::C c; return c.f(); }\n"
+	},
+	//9.2 [class.mem] p2: a class is complete in an exception specification
+	{
+		"ClassCompleteInNoexcept", 1,
+		"struct A { int n; void f() noexcept(sizeof(A) == sizeof(int)); };\n"
+		"int main() { A a; return noexcept(a.f()); }\n"
+	},
+	//9.2 [class.mem] p2: a class is complete in exception specifications, a nested class's too
+	{
+		"ClassCompleteInNoexceptKinds", 3,
+		"struct A { int n; void f() noexcept(sizeof(A) == 1); void g() noexcept(sizeof(A) == sizeof(int)); struct B { void h() noexcept(sizeof(A) == sizeof(int)); }; };\n"
+		"int main() { A a; A::B b; return noexcept(a.f()) * 4 + noexcept(a.g()) * 2 + noexcept(b.h()); }\n"
+	},
+	//9.2 [class.mem] p2: a class is complete in a class template's exception specifications
+	{
+		"ClassCompleteInNoexceptTemplate", 1,
+		"template<class T> struct A { T n; void f() noexcept(sizeof(A) == 1); void g() noexcept(noexcept(f()) || sizeof(A) == sizeof(T)); };\n"
+		"int main() { A<int> a; return noexcept(a.f()) * 2 + noexcept(a.g()); }\n"
+	},
+	//9.2 [class.mem] p2: a class is complete in a constructor's and a destructor's
+	{
+		"ClassCompleteInNoexceptConstructor", 2,
+		"struct A { int n; A() noexcept(sizeof(A) == 1) : n(1) { } ~A() noexcept(sizeof(A) == 1) { } };\n"
+		"int main() { return noexcept(A()) + 2; }\n"
+	},
+	//15.4 [except.spec] p5, p1: one that is false only when the class is complete, overriding noexcept
+	{
+		"ClassIncompleteNoexceptOverrideRefused", CONFORMANCE_REFUSED,
+		"struct B { virtual void f() noexcept; virtual ~B() { } };\n"
+		"struct A : B { int n; void f() noexcept(sizeof(A) == 1) { } };\n"
+		"int main() { return 0; }\n"
+	},
+	//15.4 [except.spec] p5, p1: one that isn't a constant
+	{
+		"ClassIncompleteNoexceptNotConstantRefused", CONFORMANCE_REFUSED,
+		"int k;\n"
+		"struct A { int n; void f() noexcept(k); };\n"
+		"int main() { return 0; }\n"
+	},
+	//9.2 [class.mem] p2: a pointer to the class, and a member's size, in its static_assert
+	{
+		"ClassIncompleteUses", 1,
+		"struct A { int n; static_assert(sizeof(A*) == sizeof(int*) && sizeof(A&(*)()) == sizeof(int*), \"\"); static_assert(sizeof(n) == sizeof(int), \"\"); };\n"
+		"int main() { return 1; }\n"
 	},
 	//9.2 [class.mem] p9: a member array without a bound is incomplete, so it isn't a member, last or not
 	{

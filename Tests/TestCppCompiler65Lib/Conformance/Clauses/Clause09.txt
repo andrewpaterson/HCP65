@@ -1381,3 +1381,77 @@ int main() { return 0; }
 struct A { static int k[2]; static_assert(k[1] == 4, ""); };
 int A::k[2] = { 3, 4 };
 int main() { return 0; }
+
+### ClassIncompleteInStaticAssertRefused | REFUSED | 9.2 [class.mem] p2: a class is complete after its }, not in its static_assert, sizeof
+struct A { int n; static_assert(sizeof(A) == sizeof(int), ""); };
+int main() { return 0; }
+
+### ClassIncompleteInEnumeratorRefused | REFUSED | 9.2 [class.mem] p2: a class is complete after its }, not in an enumerator
+struct A { int n; enum { E = sizeof(A) }; };
+int main() { return A::E; }
+
+### ClassIncompleteInStaticMemberRefused | REFUSED | 9.2 [class.mem] p2: a class is complete after its }, not in a static member's initialiser
+struct A { int n; static constexpr int k = sizeof(A); };
+int main() { return A::k; }
+
+### ClassIncompleteInNestedRefused | REFUSED | 9.2 [class.mem] p2: a class is complete after its }, not in a nested class's static_assert
+struct A { int n; struct B { static_assert(sizeof(A) == sizeof(int), ""); }; };
+int main() { return 0; }
+
+### ClassIncompleteInAlignofRefused | REFUSED | 9.2 [class.mem] p2: a class is complete after its }, not in its static_assert, alignof
+struct A { int n; static_assert(alignof(A) == alignof(int), ""); };
+int main() { return 0; }
+
+### ClassIncompleteInTraitRefused | REFUSED | 9.2 [class.mem] p2: a class is complete after its }, not in its static_assert, a type trait
+struct A { int n; static_assert(!__is_polymorphic(A), ""); };
+int main() { return 0; }
+
+### ClassIncompleteInBoundRefused | REFUSED | 9.2 [class.mem] p2: a class is complete after its }, not in an array member's bound
+struct A { int n; int a[sizeof(A)]; };
+int main() { return 0; }
+
+### ClassIncompleteInBitFieldRefused | REFUSED | 9.2 [class.mem] p2: a class is complete after its }, not in a bit-field's width
+struct A { int n : sizeof(A); };
+int main() { return 0; }
+
+### ClassIncompleteInTemplateRefused | REFUSED | 9.2 [class.mem] p2: a class is complete after its }, not in a class template's static_assert
+template<class T> struct A { int n; static_assert(sizeof(A) == sizeof(int), ""); };
+int main() { A<int> a; return 0; }
+
+### ClassCompleteInBodies | 24 | 9.2 [class.mem] p2: a class is complete in its functions' bodies, default arguments and default member initialisers
+struct A { int n; int Size() { return sizeof(A) / sizeof(int); } int f(int s = sizeof(A)) { return s / sizeof(int); } int m = sizeof(A) / sizeof(int); };
+int main() { A a; return a.Size() * 10 + a.f() + a.m; }
+
+### ClassCompleteInNestedBody | 1 | 9.2 [class.mem] p2: a class is complete in a nested class's function's body, as a nested class is after its }
+struct A { int n; struct B { int x, y; }; static_assert(sizeof(B) == 2 * sizeof(int), ""); struct C { int f() { return sizeof(A) / sizeof(int); } }; };
+int main() { A::C c; return c.f(); }
+
+### ClassCompleteInNoexcept | 1 | 9.2 [class.mem] p2: a class is complete in an exception specification
+struct A { int n; void f() noexcept(sizeof(A) == sizeof(int)); };
+int main() { A a; return noexcept(a.f()); }
+
+### ClassCompleteInNoexceptKinds | 3 | 9.2 [class.mem] p2: a class is complete in exception specifications, a nested class's too
+struct A { int n; void f() noexcept(sizeof(A) == 1); void g() noexcept(sizeof(A) == sizeof(int)); struct B { void h() noexcept(sizeof(A) == sizeof(int)); }; };
+int main() { A a; A::B b; return noexcept(a.f()) * 4 + noexcept(a.g()) * 2 + noexcept(b.h()); }
+
+### ClassCompleteInNoexceptTemplate | 1 | 9.2 [class.mem] p2: a class is complete in a class template's exception specifications
+template<class T> struct A { T n; void f() noexcept(sizeof(A) == 1); void g() noexcept(noexcept(f()) || sizeof(A) == sizeof(T)); };
+int main() { A<int> a; return noexcept(a.f()) * 2 + noexcept(a.g()); }
+
+### ClassCompleteInNoexceptConstructor | 2 | 9.2 [class.mem] p2: a class is complete in a constructor's and a destructor's
+struct A { int n; A() noexcept(sizeof(A) == 1) : n(1) { } ~A() noexcept(sizeof(A) == 1) { } };
+int main() { return noexcept(A()) + 2; }
+
+### ClassIncompleteNoexceptOverrideRefused | REFUSED | 15.4 [except.spec] p5, p1: one that is false only when the class is complete, overriding noexcept
+struct B { virtual void f() noexcept; virtual ~B() { } };
+struct A : B { int n; void f() noexcept(sizeof(A) == 1) { } };
+int main() { return 0; }
+
+### ClassIncompleteNoexceptNotConstantRefused | REFUSED | 15.4 [except.spec] p5, p1: one that isn't a constant
+int k;
+struct A { int n; void f() noexcept(k); };
+int main() { return 0; }
+
+### ClassIncompleteUses | 1 | 9.2 [class.mem] p2: a pointer to the class, and a member's size, in its static_assert
+struct A { int n; static_assert(sizeof(A*) == sizeof(int*) && sizeof(A&(*)()) == sizeof(int*), ""); static_assert(sizeof(n) == sizeof(int), ""); };
+int main() { return 1; }

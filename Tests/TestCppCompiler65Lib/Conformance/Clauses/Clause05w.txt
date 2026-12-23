@@ -262,3 +262,51 @@ int main() { static constexpr P p = { 3, 4 }; auto f = [] { static_assert(p.y ==
 ### ConstantStaticLocalNotConstexprRefused | REFUSED | 5.19 [expr.const] p2: a static constexpr local is read in a constant, a const object that isn't constexpr
 struct P { int x, y; };
 int main() { static const P p = { 3, 4 }; static_assert(p.x == 3, ""); return p.y; }
+
+### ConstantMemberFunctionStaticAssertRefused | REFUSED | 5.19 [expr.const] p2: a function of the class being defined has no body yet in its static_assert
+struct B { static constexpr int f() { return 3; } static_assert(f() == 3, ""); };
+int main() { return 0; }
+
+### ConstantMemberFunctionStaticMemberRefused | REFUSED | 5.19 [expr.const] p2: a function of the class being defined has no body yet in a static member's initialiser
+struct B { static constexpr int f() { return 3; } static constexpr int k = f(); };
+int main() { return B::k; }
+
+### ConstantMemberFunctionBoundRefused | REFUSED | 5.19 [expr.const] p2: a function of the class being defined has no body yet in an array member's bound
+struct B { static constexpr int f() { return 3; } int a[f()]; };
+int main() { return sizeof(B) / sizeof(int); }
+
+### ConstantMemberFunctionNestedRefused | REFUSED | 5.19 [expr.const] p2: a function of the class being defined has no body yet in a nested class's enumerator
+struct A { static constexpr int f() { return 3; } struct B { enum { E = f() }; }; };
+int main() { return A::B::E; }
+
+### ConstantMemberFunctionOtherClass | 3 | 5.19 [expr.const] p2: a function of a class is called in a constant of another class's definition
+struct B { static constexpr int f() { return 3; } };
+struct A { static_assert(B::f() == 3, ""); static constexpr int k = B::f(); int a[B::f()]; };
+int main() { return sizeof(A) / sizeof(int); }
+
+### ConstantMemberFunctionBodies | 36 | 5.19 [expr.const] p2: a function of a class is called in a constant in its functions' bodies and after it
+struct A { int n; static constexpr int f() { return 3; } int m = f(); int g(int a = f()) { static_assert(f() == 3, ""); int x[f()]; return a + sizeof(x) / sizeof(int); } };
+static_assert(A::f() == 3 && sizeof(A) == 2 * sizeof(int), "");
+int main() { A a; return a.m * 10 + a.g(); }
+
+### ConstantMemberFunctionTemplate | 3 | 5.19 [expr.const] p2: a function of a class is called in a constant of a class template's
+template<class T> struct B { static constexpr int f() { return 3; } static constexpr int k = f(); int a[k]; };
+int main() { return sizeof(B<int>) / sizeof(int); }
+
+### ConstantMemberFunctionTemplateStaticAssert | 1 | 5.19 [expr.const] p2: a function of a class is called in a constant of a class template's static_assert
+template<class T> struct A { static constexpr int f() { return 3; } static_assert(f() == 3, ""); };
+int main() { A<int> a; return 1; }
+
+### ConstantMemberFunctionTemplateNested | 3 | 5.19 [expr.const] p2: a function of a class is called in a constant of a class nested in a class template
+template<class T> struct A { struct B { static constexpr int f() { return 3; } static constexpr int k = f(); int a[k]; }; };
+int main() { return sizeof(A<int>::B) / sizeof(int); }
+
+### ConstantMemberFunctionTemplateConstructor | 3 | 5.19 [expr.const] p2: a function of a class is called in a constant of a class template, a nested class's constructor
+template<class T> struct A { struct P { int x; constexpr P(int a) : x(a) { } }; static constexpr P p = P(3); };
+int main() { constexpr int k = A<int>::p.x; return k; }
+
+### ConstantMemberFunctionLater | 2 | 5.19 [expr.const] p2: a function of a class is called in a constant after its definition outside the class
+struct A { A* p; int n; static constexpr int f(); static constexpr int k = 2; };
+constexpr int A::f() { return k; }
+static_assert(A::f() == 2, "");
+int main() { return A::f(); }
