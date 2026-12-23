@@ -4225,6 +4225,31 @@ static const SConformanceCase gasConformanceExceptions[] =
 		"struct S { }; int main() { try { throw nullptr; } catch (int (S::* const & p)()) { return (p == 0) + 2 * !p; } catch (...) { return 9; } }\n"
 	},
 	{
+		"DynamicSpecPack", 30,	//15.4/17
+		"template<class... T> struct A { static void f(int k) throw(T...) { if (k == 1) throw 1; if (k == 2) throw 'c'; } };\n"
+		"int main() { int r = noexcept(A<int, char>::f(1)); try { A<int, char>::f(1); } catch (int) { r += 10; } try { A<int, char>::f(2); } catch (char) { r += 20; } return r; }\n"
+	},
+	{
+		"DynamicSpecPackPattern", 4,	//15.4/17
+		"template<class... T> void f() throw(T*...) { static int k; throw &k; } int main() { try { f<char, int>(); } catch (int*) { return 4; } return 1; }\n"
+	},
+	{
+		"DynamicSpecPackAndType", 4,	//15.4/17
+		"template<class... T> void f() throw(T..., char) { throw 'c'; } int main() { try { f<int, long>(); } catch (char) { return 4; } return 1; }\n"
+	},
+	{
+		"DynamicSpecPackUnexpected", 7,	//15.4/17
+		"#include <exception>\n"
+		"#include <stdlib.h>\n"
+		"void u() { exit(7); } template<class... T> void f() throw(T...) { throw 1; } int main() { std::set_unexpected(u); try { f<char, long>(); } catch (int) { return 4; } return 1; }\n"
+	},
+	{
+		"DynamicSpecPackEmpty", 7,	//15.4/17: clang agrees, g++ takes it for no specification at all
+		"#include <exception>\n"
+		"#include <stdlib.h>\n"
+		"void u() { exit(7); } template<class... T> void f() throw(T...) { throw 1; } int main() { std::set_unexpected(u); try { f<>(); } catch (int) { return 4; } return 1; }\n"
+	},
+	{
 		"BadCast", 162,	//5.2.7/9
 		"#include <typeinfo>\n"
 		"struct B { virtual ~B() {} }; struct D : B {}; struct E : B {};\n"
