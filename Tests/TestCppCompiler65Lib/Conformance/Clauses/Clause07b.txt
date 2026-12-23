@@ -574,3 +574,81 @@ int main()
 {
 	return 0;
 }
+
+### DclDecltypeOfMemberCall | 255 | 7.1.6.2 [dcl.type.simple] p4, 3.3.7 [basic.scope.class] p1: decltype of a call of the class's own member function in a member's declaration, of those declared so far: a static one, overloaded, inherited, a template's, one through a pointer to the class, and in a trailing return type
+struct B
+{
+	static char Q(int);
+	static long long Q(char);
+};
+struct S : B
+{
+	char M(int);
+	long long M(long);
+	S* p;
+	decltype(p->M(1)) a;
+	decltype(((S*)0)->M(1L)) b;
+	decltype(Q(1)) c;
+	decltype(B::Q('a')) d;
+	template<class T> static T H(T);
+	decltype(H((short)1)) e;
+	decltype(H<char>(1)) f;
+	auto G() -> decltype(M(1)) { return 1; }
+	auto N() -> decltype(this->M(1L)) { return 1; }
+	enum { K = sizeof(Q(1)) };
+	char z[sizeof(Q('a'))];
+};
+template<class T> struct A
+{
+	static T F(T);
+	static int F(T*);
+	decltype(F(T())) f;
+};
+int main()
+{
+	int r = 0;
+	S s;
+	if (sizeof(s.a) == 1 && sizeof(s.b) == 8) r += 1;
+	if (sizeof(s.c) == 1 && sizeof(s.d) == 8) r += 2;
+	if (sizeof(s.e) == 2 && sizeof(s.f) == 1) r += 4;
+	if (sizeof(s.G()) == 1) r += 8;
+	if (sizeof(s.N()) == 8) r += 16;
+	if (S::K == 1) r += 32;
+	if (sizeof(s.z) == 8) r += 64;
+	A<char> a;
+	if (sizeof(a.f) == 1) r += 128;
+	return r;
+}
+
+### DclDecltypeOfMemberCallNoObjectRefused | REFUSED | 5.1.1 [expr.prim.general] p13, 13.3.1.1.1 [over.call.func] p3: a member function that isn't static has no object there
+struct S
+{
+	char F(int);
+	decltype(F(1)) f;
+};
+int main()
+{
+	return 0;
+}
+
+### DclDecltypeOfLaterMemberCallRefused | REFUSED | 3.3.7 [basic.scope.class] p1: nor is a function declared later found
+struct S
+{
+	decltype(F(1)) f;
+	static char F(int);
+};
+int main()
+{
+	return 0;
+}
+
+### DclDecltypeOfMemberCallDefaultRefused | REFUSED | 9.2 [class.mem] p2: a default argument isn't there to use until the class is complete
+struct S
+{
+	static char F(char* = 0);
+	decltype(F()) f;
+};
+int main()
+{
+	return 0;
+}

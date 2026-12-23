@@ -12091,6 +12091,92 @@ static const SConformanceCase gasConformanceClause7[] =
 		"	return 0;\n"
 		"}\n"
 	},
+	//7.1.6.2 [dcl.type.simple] p4, 3.3.7 [basic.scope.class] p1: decltype of a call of the class's own member function in a member's declaration, of those declared so far: a static one, overloaded, inherited, a template's, one through a pointer to the class, and in a trailing return type
+	{
+		"DclDecltypeOfMemberCall", 255,
+		"struct B\n"
+		"{\n"
+		"	static char Q(int);\n"
+		"	static long long Q(char);\n"
+		"};\n"
+		"struct S : B\n"
+		"{\n"
+		"	char M(int);\n"
+		"	long long M(long);\n"
+		"	S* p;\n"
+		"	decltype(p->M(1)) a;\n"
+		"	decltype(((S*)0)->M(1L)) b;\n"
+		"	decltype(Q(1)) c;\n"
+		"	decltype(B::Q('a')) d;\n"
+		"	template<class T> static T H(T);\n"
+		"	decltype(H((short)1)) e;\n"
+		"	decltype(H<char>(1)) f;\n"
+		"	auto G() -> decltype(M(1)) { return 1; }\n"
+		"	auto N() -> decltype(this->M(1L)) { return 1; }\n"
+		"	enum { K = sizeof(Q(1)) };\n"
+		"	char z[sizeof(Q('a'))];\n"
+		"};\n"
+		"template<class T> struct A\n"
+		"{\n"
+		"	static T F(T);\n"
+		"	static int F(T*);\n"
+		"	decltype(F(T())) f;\n"
+		"};\n"
+		"int main()\n"
+		"{\n"
+		"	int r = 0;\n"
+		"	S s;\n"
+		"	if (sizeof(s.a) == 1 && sizeof(s.b) == 8) r += 1;\n"
+		"	if (sizeof(s.c) == 1 && sizeof(s.d) == 8) r += 2;\n"
+		"	if (sizeof(s.e) == 2 && sizeof(s.f) == 1) r += 4;\n"
+		"	if (sizeof(s.G()) == 1) r += 8;\n"
+		"	if (sizeof(s.N()) == 8) r += 16;\n"
+		"	if (S::K == 1) r += 32;\n"
+		"	if (sizeof(s.z) == 8) r += 64;\n"
+		"	A<char> a;\n"
+		"	if (sizeof(a.f) == 1) r += 128;\n"
+		"	return r;\n"
+		"}\n"
+	},
+	//5.1.1 [expr.prim.general] p13, 13.3.1.1.1 [over.call.func] p3: a member function that isn't static has no object there
+	{
+		"DclDecltypeOfMemberCallNoObjectRefused", CONFORMANCE_REFUSED,
+		"struct S\n"
+		"{\n"
+		"	char F(int);\n"
+		"	decltype(F(1)) f;\n"
+		"};\n"
+		"int main()\n"
+		"{\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//3.3.7 [basic.scope.class] p1: nor is a function declared later found
+	{
+		"DclDecltypeOfLaterMemberCallRefused", CONFORMANCE_REFUSED,
+		"struct S\n"
+		"{\n"
+		"	decltype(F(1)) f;\n"
+		"	static char F(int);\n"
+		"};\n"
+		"int main()\n"
+		"{\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//9.2 [class.mem] p2: a default argument isn't there to use until the class is complete
+	{
+		"DclDecltypeOfMemberCallDefaultRefused", CONFORMANCE_REFUSED,
+		"struct S\n"
+		"{\n"
+		"	static char F(char* = 0);\n"
+		"	decltype(F()) f;\n"
+		"};\n"
+		"int main()\n"
+		"{\n"
+		"	return 0;\n"
+		"}\n"
+	},
 	//7.3.1.1 [namespace.unnamed] p1, 17.6.4.3.2 [global.names] p1: an unnamed namespace and a namespace named Unnamed0 are two namespaces in one unit, their x and F two of each
 	{
 		"DclUnnamedNamespaceBesideUnnamed0", 7,
