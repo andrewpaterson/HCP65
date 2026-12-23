@@ -809,3 +809,264 @@ int main()
 	if (E((char)1) == 1 && E(1L) == 2) r += 8;
 	return r;
 }
+
+### TempSpecialisationMemberType | 127 | 14.5.5.3 [temp.class.spec.mfunc] p1, 14.7.3 [temp.expl.spec] p4, 14.6 [temp.res] p3: a member type that only a partial or an explicit specialisation declares is a type where it is named through an instance, without typename: a local's, a global's, a parameter's and a member's type, in sizeof, a cast and a temporary, through a typedef of the instance, and each instance's own where two specialisations declare the name
+template<class T> struct A { };
+template<class T> struct A<T*>
+{
+	struct In
+	{
+		int G() { return 1; }
+	};
+	typedef int I;
+	enum E { e = 4 };
+	static int S() { return 2; }
+};
+template<> struct A<long>
+{
+	typedef char C;
+	struct N { int v; };
+	struct In
+	{
+		int G() { return 20; }
+		char c[3];
+	};
+	typedef long I;
+	enum E { e = 9, f };
+};
+template<bool B, class T> struct EI { };
+template<class T> struct EI<true, T> { typedef T type; };
+template<class U> struct P;
+template<class U> struct P<U*>
+{
+	typedef U type;
+	struct Q { int v; };
+};
+template<class U> struct P<U**> { typedef char type; };
+A<int*>::I g = 6;
+A<long>::N gn;
+A<int*>::I F(A<int*>::I a, A<long>::C c) { return a + c; }
+struct M
+{
+	A<char*>::In in;
+	EI<true, short>::type s;
+};
+typedef A<char*> AP;
+int main()
+{
+	int r = 0;
+	A<char*>::In i;
+	EI<true, int>::type x = 3;
+	if (i.G() == 1 && x == 3 && sizeof(EI<true, char>::type) == 1 && A<char*>::In().G() == 1) r += 1;
+	A<long>::C c = 5;
+	A<long>::N n;
+	n.v = 2;
+	if (c + n.v + sizeof(A<long>::C) == 8) r += 2;
+	M m;
+	m.s = 1;
+	if (g + F(1, 2) + m.in.G() + m.s == 11 && sizeof(gn) == sizeof(int)) r += 4;
+	AP::In ti;
+	AP::I tk = 2;
+	if (ti.G() + tk == 3) r += 8;
+	int v = (A<char*>::I)3.7;
+	A<char*>::I* p = &v;
+	const A<long>::C k = 1;
+	if (v + *p + k + static_cast<A<int*>::I>(2.5) == 9) r += 16;
+	A<long>::In li;
+	A<long>::I lk = 3;
+	A<long>::E le = A<long>::f;
+	A<char*>::E pe = A<char*>::e;
+	if (li.G() == 20 && sizeof(li) == 3 && sizeof(lk) == sizeof(long) && le == 10 && pe == 4) r += 32;
+	P<int*>::type a = 2;
+	P<int**>::type b = 3;
+	P<long*>::Q q;
+	q.v = 1;
+	if (a + b + q.v == 6 && sizeof(a) == sizeof(int) && sizeof(b) == 1) r += 64;
+	return r;
+}
+
+### TempSpecialisationMemberTypeInTemplate | 11 | 14.6 [temp.res] p3, p5, 14.5.5.3 [temp.class.spec.mfunc] p1: in a template too, where the instance doesn't depend on a template parameter; one that does is named with typename, as a type and as a temporary's
+template<class T> struct A { };
+template<class T> struct A<T*>
+{
+	struct In
+	{
+		int G() { return 1; }
+	};
+	typedef int I;
+	enum E { e = 4 };
+	static int S() { return 2; }
+};
+template<> struct A<long>
+{
+	typedef char C;
+	struct N { int v; };
+	struct In
+	{
+		int G() { return 20; }
+		char c[3];
+	};
+	typedef long I;
+	enum E { e = 9, f };
+};
+template<bool B, class T> struct EI { };
+template<class T> struct EI<true, T> { typedef T type; };
+template<class U> int F(U u)
+{
+	A<char*>::In i;
+	typename A<U*>::In j;
+	return i.G() + j.G() + sizeof(typename EI<true, U>::type) + typename A<U*>::In().G();
+}
+template<class U> struct W
+{
+	typename A<U*>::In in;
+	A<char*>::In fixed;
+	EI<true, int>::type k = 2;
+};
+int main()
+{
+	W<int> w;
+	return F(2) - sizeof(int) + F((char)1) + w.in.G() + w.fixed.G() + w.k;
+}
+
+### TempSpecialisationMemberTypeMissingRefused | REFUSED | 14.5.5.3 [temp.class.spec.mfunc] p1, 3.4.3.1 [class.qual] p1: the instance the arguments choose has the member, or the name is no type: the class template's own instance hasn't the partial specialisation's class
+template<class T> struct A { };
+template<class T> struct A<T*>
+{
+	struct In
+	{
+		int G() { return 1; }
+	};
+	typedef int I;
+	enum E { e = 4 };
+	static int S() { return 2; }
+};
+template<> struct A<long>
+{
+	typedef char C;
+	struct N { int v; };
+	struct In
+	{
+		int G() { return 20; }
+		char c[3];
+	};
+	typedef long I;
+	enum E { e = 9, f };
+};
+template<bool B, class T> struct EI { };
+template<class T> struct EI<true, T> { typedef T type; };
+int main()
+{
+	A<int>::In i;
+	return 0;
+}
+
+### TempSpecialisationMemberTypedefMissingRefused | REFUSED | 14.5.5.3 [temp.class.spec.mfunc] p1, 3.4.3.1 [class.qual] p1: nor its typedef
+template<class T> struct A { };
+template<class T> struct A<T*>
+{
+	struct In
+	{
+		int G() { return 1; }
+	};
+	typedef int I;
+	enum E { e = 4 };
+	static int S() { return 2; }
+};
+template<> struct A<long>
+{
+	typedef char C;
+	struct N { int v; };
+	struct In
+	{
+		int G() { return 20; }
+		char c[3];
+	};
+	typedef long I;
+	enum E { e = 9, f };
+};
+template<bool B, class T> struct EI { };
+template<class T> struct EI<true, T> { typedef T type; };
+int main()
+{
+	A<int>::I k = 0;
+	return k;
+}
+
+### TempSpecialisationMemberEnumMissingRefused | REFUSED | 14.5.5.3 [temp.class.spec.mfunc] p1, 3.4.3.1 [class.qual] p1: nor its enumeration
+template<class T> struct A { };
+template<class T> struct A<T*>
+{
+	struct In
+	{
+		int G() { return 1; }
+	};
+	typedef int I;
+	enum E { e = 4 };
+	static int S() { return 2; }
+};
+template<> struct A<long>
+{
+	typedef char C;
+	struct N { int v; };
+	struct In
+	{
+		int G() { return 20; }
+		char c[3];
+	};
+	typedef long I;
+	enum E { e = 9, f };
+};
+template<bool B, class T> struct EI { };
+template<class T> struct EI<true, T> { typedef T type; };
+int main()
+{
+	A<int>::E e;
+	return 0;
+}
+
+### TempExplicitSpecialisationLacksMemberClassRefused | REFUSED | 14.7.3 [temp.expl.spec] p4, 3.4.3.1 [class.qual] p1: an explicit specialisation has the members it declares, not the class template's: a member class
+template<class U> struct B
+{
+	struct In { int v; };
+	typedef int I;
+};
+template<> struct B<long> { };
+int main()
+{
+	B<long>::In i;
+	return 0;
+}
+
+### TempExplicitSpecialisationLacksMemberTypedefRefused | REFUSED | 14.7.3 [temp.expl.spec] p4, 3.4.3.1 [class.qual] p1: and a member typedef
+template<class U> struct B
+{
+	struct In { int v; };
+	typedef int I;
+};
+template<> struct B<long> { };
+int main()
+{
+	B<long>::I i = 0;
+	return i;
+}
+
+### TempTypenameConstructsObject | 18 | 5.2.3 [expr.type.conv] p1, p2, 14.6 [temp.res] p3: typename T::X(), typename T::X(a) and typename T::X{a} make objects of the type: the empty parentheses are the object's initialiser, not a function declarator
+struct K
+{
+	struct X
+	{
+		int v = 3;
+		int G() { return 5; }
+		X() {}
+		X(int a) : v(a) {}
+	};
+};
+template<class T> int F()
+{
+	return typename T::X().G() + typename T::X().v + typename T::X(4).v + typename T::X{6}.v;
+}
+int main()
+{
+	return F<K>();
+}
