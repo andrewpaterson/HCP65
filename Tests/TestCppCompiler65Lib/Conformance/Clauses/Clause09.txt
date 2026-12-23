@@ -1296,3 +1296,88 @@ int main()
 	q.x.l = 8;
 	return x.t + p.t + w.t + c.t + k.k + px.x + py.y + q.x.l;
 }
+
+### ClassStaticConstantUsedArray | 3 | 9.4.2 [class.static.data] p3: a class's own static_assert names an element of its array
+struct A { static constexpr int k[2] = { 3, 4 }; static_assert(k[1] == 4, ""); };
+constexpr int A::k[2];
+int main() { return A::k[0]; }
+
+### ClassStaticConstantUsedArrayFalseRefused | REFUSED | 9.4.2 [class.static.data] p3: a class's own static_assert names one that is false
+struct A { static constexpr int k[2] = { 3, 4 }; static_assert(k[1] == 5, ""); };
+int main() { return 0; }
+
+### ClassStaticConstantUsedPointer | 7 | 9.4.2 [class.static.data] p3: a class's own static_assert names what its pointer points to
+struct A { static constexpr const char* p = "ab"; static_assert(p[1] == 98, ""); };
+int main() { return A::p[0] - 90; }
+
+### ClassStaticConstantUsedObject | 3 | 9.4.2 [class.static.data] p3: a class's own static_assert names a member of its object
+struct B { int x, y; };
+struct A { static constexpr B b = { 3, 4 }; static_assert(b.y == 4, ""); };
+constexpr B A::b;
+int main() { return A::b.x; }
+
+### ClassStaticConstantUsedObjectCall | 5 | 9.4.2 [class.static.data] p3: a class's own static_assert names a member function of its object's class
+struct P { int x; constexpr int Get() const { return x; } };
+struct A { static constexpr P p = { 5 }; static_assert(p.Get() == 5, ""); static_assert(p.x == 6 - 1, ""); };
+constexpr P A::p;
+int main() { return A::p.x; }
+
+### ClassStaticConstantUsedTemplate | 3 | 9.4.2 [class.static.data] p3: a class's own static_assert names a class template's
+template<class T> struct A { static constexpr T k[2] = { 3, 4 }; static_assert(k[1] == 4, ""); enum { E = k[0] }; };
+int main() { return A<int>::E; }
+
+### ClassStaticConstantUsedNested | 4 | 9.4.2 [class.static.data] p3: a class's own static_assert names a nested class's
+struct A { struct B { static constexpr int k[2] = { 3, 4 }; static_assert(k[1] == 4, ""); enum { E = k[1] }; }; static_assert(B::k[0] == 3, ""); };
+int main() { return A::B::E; }
+
+### ClassStaticConstantUsedRows | 4 | 9.4.2 [class.static.data] p3: a class's own static_assert names an array of arrays
+struct A { static constexpr int k[2][2] = { { 1, 2 }, { 3, 4 } }; static_assert(k[1][0] == 3, ""); };
+constexpr int A::k[2][2];
+int main() { return A::k[1][1]; }
+
+### ClassStaticConstantUsedBase | 4 | 9.4.2 [class.static.data] p3: a class's own static_assert names a base's array
+struct B { static constexpr int k[2] = { 3, 4 }; };
+struct A : B { static_assert(k[1] == 4, ""); int a[k[1]]; };
+int main() { return sizeof(A) / sizeof(int); }
+
+### ClassStaticConstantUsedString | 7 | 9.4.2 [class.static.data] p3: a class's own static_assert names a string
+struct A { static constexpr char s[] = "abc"; static_assert(sizeof(s) == 4 && s[2] == 99, ""); enum { E = s[0] - 90 }; };
+int main() { return A::E; }
+
+### ClassStaticConstantUsedSum | 7 | 9.4.2 [class.static.data] p3: a class's own static_assert names a constant made of the elements
+struct A { static constexpr int k[2] = { 3, 4 }; static constexpr int s = k[0] + k[1]; static_assert(s == 7, ""); };
+int main() { return A::s; }
+
+### ClassStaticConstantUsedEnumerator | 43 | 9.4.2 [class.static.data] p3: a class's own static_assert names an enumerator and an array's bound
+struct A { static constexpr int k[2] = { 3, 4 }; enum { E = k[1] }; int a[k[0]]; };
+int main() { return A::E * 10 + sizeof(A) / sizeof(int); }
+
+### ClassStaticConstantUsedBitField | 9 | 9.4.2 [class.static.data] p3: a class's own static_assert names a bit-field's width
+struct A { static constexpr int k[2] = { 3, 4 }; int b : k[1]; enum E { X = k[0], Y }; };
+int main() { A a; a.b = 5; return a.b + A::Y; }
+
+### ClassStaticConstantUsedQualified | 3 | 9.4.2 [class.static.data] p3: a class's own static_assert names named by its class
+struct A { static constexpr int k[2] = { 3, 4 }; static_assert(A::k[1] == 4, ""); int a[A::k[0]]; };
+int main() { return sizeof(A) / sizeof(int); }
+
+### ClassStaticConstantUsedArgument | 3 | 9.4.2 [class.static.data] p3: a class's own static_assert names a template's argument
+struct A { static constexpr int k[2] = { 3, 4 }; template<int N> struct I { enum { V = N }; }; static_assert(I<k[1]>::V == 4, ""); };
+int main() { return A::I<A::k[0]>::V; }
+
+### ClassStaticConstantUsedVirtual | 3 | 9.4.2 [class.static.data] p3: a class's own static_assert names of a class with a vtable and a destructor
+struct A { virtual ~A() { } static constexpr int k[2] = { 3, 4 }; static_assert(k[1] == 4, ""); A* p; A(const A&); A() { } int f() const { return k[0]; } };
+constexpr int A::k[2];
+int main() { A a; return a.f(); }
+
+### ClassStaticConstantUsedLaterRefused | REFUSED | 9.4.2 [class.static.data] p3: a class's own static_assert names a member declared after it
+struct A { static_assert(k[1] == 4, ""); static constexpr int k[2] = { 3, 4 }; };
+int main() { return 0; }
+
+### ClassStaticConstantUsedNotStaticRefused | REFUSED | 9.4.2 [class.static.data] p3: a class's own static_assert names a member that isn't static
+struct A { int m[2]; static_assert(m[1] == 4, ""); };
+int main() { return 0; }
+
+### ClassStaticConstantUsedNotConstantRefused | REFUSED | 9.4.2 [class.static.data] p3: a class's own static_assert names a member that is no constant
+struct A { static int k[2]; static_assert(k[1] == 4, ""); };
+int A::k[2] = { 3, 4 };
+int main() { return 0; }

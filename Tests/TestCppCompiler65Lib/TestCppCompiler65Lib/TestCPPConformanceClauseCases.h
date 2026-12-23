@@ -17663,6 +17663,129 @@ static const SConformanceCase gasConformanceClause9[] =
 		"	return x.t + p.t + w.t + c.t + k.k + px.x + py.y + q.x.l;\n"
 		"}\n"
 	},
+	//9.4.2 [class.static.data] p3: a class's own static_assert names an element of its array
+	{
+		"ClassStaticConstantUsedArray", 3,
+		"struct A { static constexpr int k[2] = { 3, 4 }; static_assert(k[1] == 4, \"\"); };\n"
+		"constexpr int A::k[2];\n"
+		"int main() { return A::k[0]; }\n"
+	},
+	//9.4.2 [class.static.data] p3: a class's own static_assert names one that is false
+	{
+		"ClassStaticConstantUsedArrayFalseRefused", CONFORMANCE_REFUSED,
+		"struct A { static constexpr int k[2] = { 3, 4 }; static_assert(k[1] == 5, \"\"); };\n"
+		"int main() { return 0; }\n"
+	},
+	//9.4.2 [class.static.data] p3: a class's own static_assert names what its pointer points to
+	{
+		"ClassStaticConstantUsedPointer", 7,
+		"struct A { static constexpr const char* p = \"ab\"; static_assert(p[1] == 98, \"\"); };\n"
+		"int main() { return A::p[0] - 90; }\n"
+	},
+	//9.4.2 [class.static.data] p3: a class's own static_assert names a member of its object
+	{
+		"ClassStaticConstantUsedObject", 3,
+		"struct B { int x, y; };\n"
+		"struct A { static constexpr B b = { 3, 4 }; static_assert(b.y == 4, \"\"); };\n"
+		"constexpr B A::b;\n"
+		"int main() { return A::b.x; }\n"
+	},
+	//9.4.2 [class.static.data] p3: a class's own static_assert names a member function of its object's class
+	{
+		"ClassStaticConstantUsedObjectCall", 5,
+		"struct P { int x; constexpr int Get() const { return x; } };\n"
+		"struct A { static constexpr P p = { 5 }; static_assert(p.Get() == 5, \"\"); static_assert(p.x == 6 - 1, \"\"); };\n"
+		"constexpr P A::p;\n"
+		"int main() { return A::p.x; }\n"
+	},
+	//9.4.2 [class.static.data] p3: a class's own static_assert names a class template's
+	{
+		"ClassStaticConstantUsedTemplate", 3,
+		"template<class T> struct A { static constexpr T k[2] = { 3, 4 }; static_assert(k[1] == 4, \"\"); enum { E = k[0] }; };\n"
+		"int main() { return A<int>::E; }\n"
+	},
+	//9.4.2 [class.static.data] p3: a class's own static_assert names a nested class's
+	{
+		"ClassStaticConstantUsedNested", 4,
+		"struct A { struct B { static constexpr int k[2] = { 3, 4 }; static_assert(k[1] == 4, \"\"); enum { E = k[1] }; }; static_assert(B::k[0] == 3, \"\"); };\n"
+		"int main() { return A::B::E; }\n"
+	},
+	//9.4.2 [class.static.data] p3: a class's own static_assert names an array of arrays
+	{
+		"ClassStaticConstantUsedRows", 4,
+		"struct A { static constexpr int k[2][2] = { { 1, 2 }, { 3, 4 } }; static_assert(k[1][0] == 3, \"\"); };\n"
+		"constexpr int A::k[2][2];\n"
+		"int main() { return A::k[1][1]; }\n"
+	},
+	//9.4.2 [class.static.data] p3: a class's own static_assert names a base's array
+	{
+		"ClassStaticConstantUsedBase", 4,
+		"struct B { static constexpr int k[2] = { 3, 4 }; };\n"
+		"struct A : B { static_assert(k[1] == 4, \"\"); int a[k[1]]; };\n"
+		"int main() { return sizeof(A) / sizeof(int); }\n"
+	},
+	//9.4.2 [class.static.data] p3: a class's own static_assert names a string
+	{
+		"ClassStaticConstantUsedString", 7,
+		"struct A { static constexpr char s[] = \"abc\"; static_assert(sizeof(s) == 4 && s[2] == 99, \"\"); enum { E = s[0] - 90 }; };\n"
+		"int main() { return A::E; }\n"
+	},
+	//9.4.2 [class.static.data] p3: a class's own static_assert names a constant made of the elements
+	{
+		"ClassStaticConstantUsedSum", 7,
+		"struct A { static constexpr int k[2] = { 3, 4 }; static constexpr int s = k[0] + k[1]; static_assert(s == 7, \"\"); };\n"
+		"int main() { return A::s; }\n"
+	},
+	//9.4.2 [class.static.data] p3: a class's own static_assert names an enumerator and an array's bound
+	{
+		"ClassStaticConstantUsedEnumerator", 43,
+		"struct A { static constexpr int k[2] = { 3, 4 }; enum { E = k[1] }; int a[k[0]]; };\n"
+		"int main() { return A::E * 10 + sizeof(A) / sizeof(int); }\n"
+	},
+	//9.4.2 [class.static.data] p3: a class's own static_assert names a bit-field's width
+	{
+		"ClassStaticConstantUsedBitField", 9,
+		"struct A { static constexpr int k[2] = { 3, 4 }; int b : k[1]; enum E { X = k[0], Y }; };\n"
+		"int main() { A a; a.b = 5; return a.b + A::Y; }\n"
+	},
+	//9.4.2 [class.static.data] p3: a class's own static_assert names named by its class
+	{
+		"ClassStaticConstantUsedQualified", 3,
+		"struct A { static constexpr int k[2] = { 3, 4 }; static_assert(A::k[1] == 4, \"\"); int a[A::k[0]]; };\n"
+		"int main() { return sizeof(A) / sizeof(int); }\n"
+	},
+	//9.4.2 [class.static.data] p3: a class's own static_assert names a template's argument
+	{
+		"ClassStaticConstantUsedArgument", 3,
+		"struct A { static constexpr int k[2] = { 3, 4 }; template<int N> struct I { enum { V = N }; }; static_assert(I<k[1]>::V == 4, \"\"); };\n"
+		"int main() { return A::I<A::k[0]>::V; }\n"
+	},
+	//9.4.2 [class.static.data] p3: a class's own static_assert names of a class with a vtable and a destructor
+	{
+		"ClassStaticConstantUsedVirtual", 3,
+		"struct A { virtual ~A() { } static constexpr int k[2] = { 3, 4 }; static_assert(k[1] == 4, \"\"); A* p; A(const A&); A() { } int f() const { return k[0]; } };\n"
+		"constexpr int A::k[2];\n"
+		"int main() { A a; return a.f(); }\n"
+	},
+	//9.4.2 [class.static.data] p3: a class's own static_assert names a member declared after it
+	{
+		"ClassStaticConstantUsedLaterRefused", CONFORMANCE_REFUSED,
+		"struct A { static_assert(k[1] == 4, \"\"); static constexpr int k[2] = { 3, 4 }; };\n"
+		"int main() { return 0; }\n"
+	},
+	//9.4.2 [class.static.data] p3: a class's own static_assert names a member that isn't static
+	{
+		"ClassStaticConstantUsedNotStaticRefused", CONFORMANCE_REFUSED,
+		"struct A { int m[2]; static_assert(m[1] == 4, \"\"); };\n"
+		"int main() { return 0; }\n"
+	},
+	//9.4.2 [class.static.data] p3: a class's own static_assert names a member that is no constant
+	{
+		"ClassStaticConstantUsedNotConstantRefused", CONFORMANCE_REFUSED,
+		"struct A { static int k[2]; static_assert(k[1] == 4, \"\"); };\n"
+		"int A::k[2] = { 3, 4 };\n"
+		"int main() { return 0; }\n"
+	},
 	//9.2 [class.mem] p9: a member array without a bound is incomplete, so it isn't a member, last or not
 	{
 		"ClassMemberFlexibleArrayRefused", CONFORMANCE_REFUSED,
