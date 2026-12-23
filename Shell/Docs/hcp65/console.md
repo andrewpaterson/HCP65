@@ -1,4 +1,4 @@
-# The Console and the Shell
+# Console and Shell
 
 Once the kernel has started ([Starting Up](boot.md)), a card without `\OS\STARTUP.TXT` runs
 `\OS\INIT.EXE`.  It has the kernel load the maths tables, then runs the shell, `\OS\SHELL.EXE`, and runs it again

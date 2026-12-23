@@ -1,7 +1,7 @@
 # HCP65 Emulator
 
 The HCP65 emulator runs an HCP65 machine on a PC: its mainboard and boards are read from a machine description, an
-XML file.  How it is built is on [The Emulator](design/emulator.md).
+XML file.  How it is built is on [Emulator](design/emulator.md).
 
 ## Mainboard Full
 

@@ -3,7 +3,7 @@
 The HCP65's boards tell the processor they have finished with IRQ, and the kernal sends each interrupt to the
 board's driver, so no driver polls a board to learn that a block has arrived or a buffer has room.  The hardware
 is in [On-board Registers](../registers.md) and [Interrupts from user
-mode](../memory-map.md#interrupts-from-user-mode); the rest of the kernal is in [The Kernal](kernal.md).
+mode](../memory-map.md#interrupts-from-user-mode); the rest of the kernal is in [Kernal](kernal.md).
 
 The dispatch was planned in [`KernalInterrupts.txt`] on 2026-11-05, so that the SD Card Board's end of a block
 signals by IRQ rather than being polled, and every step of it was built on 2026-11-06.  The plan is folded into this

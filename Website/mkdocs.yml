@@ -86,8 +86,8 @@ nav:
       - Devices and Main Memory: hcp65/devices.md
       - Coprocessor Programs: hcp65/coprocessors.md
       - Starting Up: hcp65/boot.md
-      - The Console and the Shell: hcp65/console.md
-      - The Screen: hcp65/screen.md
+      - Console and Shell: hcp65/console.md
+      - Screen: hcp65/screen.md
       - Sprites: hcp65/sprites.md
       - Drivers and Runtime:
           - hcp65/runtime/index.md
@@ -95,11 +95,11 @@ nav:
       - Emulator: hcp65/emulator.md
       - Design:
           - hcp65/design/index.md
-          - The Hardware: hcp65/design/hardware.md
-          - The Kernal: hcp65/design/kernal.md
+          - Hardware: hcp65/design/hardware.md
+          - Kernal: hcp65/design/kernal.md
           - Interrupts: hcp65/design/interrupts.md
-          - The Emulator: hcp65/design/emulator.md
-          - The Board Tester: hcp65/design/tester.md
+          - Emulator: hcp65/design/emulator.md
+          - Board Tester: hcp65/design/tester.md
           - Windows: hcp65/design/windows.md
           - Drawing a Mesh: hcp65/design/raster.md
   - HCP65 C++ Compiler:
@@ -160,13 +160,13 @@ nav:
           - Assembler and Linker: compiler/design/assembler.md
           - AssemblerLib: compiler/design/assemblerlib.md
           - Libc65: compiler/design/libc65.md
-          - The 65 Test Suites: compiler/design/test-suites.md
+          - 65 Test Suites: compiler/design/test-suites.md
           - Differential Testing: compiler/design/differential.md
   - HCP65 IDE:
       - ide/index.md
       - Building and Running the IDE: ide/building-the-ide.md
       - Solutions and Workspaces: ide/solutions.md
-      - The Editor: ide/editor.md
+      - Editor: ide/editor.md
       - Finding Your Way: ide/navigation.md
       - Building and Running: ide/building.md
       - Analysing a Solution: ide/analysis.md
@@ -191,21 +191,21 @@ nav:
           - Converting: ide/refactoring/convert.md
           - Templates: ide/refactoring/templates.md
           - "#includes": ide/refactoring/includes.md
-      - The Claude Tab: ide/claude-tab.md
+      - Claude Tab: ide/claude-tab.md
       - Settings and Keys: ide/settings.md
       - Checking the IDE: ide/checks.md
       - Design:
           - ide/design/index.md
           - Architecture: ide/design/architecture.md
-          - The Code Model: ide/design/code-model.md
+          - Code Model: ide/design/code-model.md
           - Refactoring: ide/design/refactoring.md
           - Navigation: ide/design/navigation.md
           - Editing: ide/design/editing.md
-          - The Debugger: ide/design/debugger.md
+          - Debugger: ide/design/debugger.md
           - Git: ide/design/git.md
           - Files Changed Outside the IDE: ide/design/external-changes.md
           - Analysis: ide/design/analysis.md
-          - The IDE Checks: ide/design/checks.md
+          - IDE Checks: ide/design/checks.md
   - 65C64 Microprocessor Proposal:
       - 65c64/index.md
       - Registers: 65c64/registers.md
@@ -258,15 +258,15 @@ nav:
           - Errors and Logging: libraries/baselib/errors.md
           - Files: libraries/baselib/files.md
           - Chunk and Pack Files: libraries/baselib/pack-files.md
-          - The FAT File System: libraries/baselib/fat.md
-          - The Codabase: libraries/baselib/codabase.md
+          - FAT File System: libraries/baselib/fat.md
+          - Codabase: libraries/baselib/codabase.md
           - Threads, Timers and Sockets: libraries/baselib/threads.md
       - StandardLib:
           - libraries/standardlib/index.md
           - Objects: libraries/standardlib/objects.md
           - Weak References: libraries/standardlib/weak-references.md
           - Objects and Threads: libraries/standardlib/threads.md
-          - The Evolver: libraries/standardlib/evolver.md
+          - Evolver: libraries/standardlib/evolver.md
           - Text Diff: libraries/standardlib/text-diff.md
           - Deflate and PNG: libraries/standardlib/compression.md
       - WindowLib:
@@ -274,9 +274,9 @@ nav:
           - Layout: libraries/windowlib/layout.md
           - Components: libraries/windowlib/components.md
           - Docking: libraries/windowlib/docking.md
-          - The Text Area: libraries/windowlib/text-area.md
-          - The Diff View: libraries/windowlib/diff-view.md
-          - The Rich View: libraries/windowlib/rich-view.md
+          - Text Area: libraries/windowlib/text-area.md
+          - Diff View: libraries/windowlib/diff-view.md
+          - Rich View: libraries/windowlib/rich-view.md
           - Drawing and Speed: libraries/windowlib/drawing.md
           - Input, Focus, Keys and the Clipboard: libraries/windowlib/input.md
           - Backends: libraries/windowlib/backends.md
@@ -297,12 +297,12 @@ nav:
       - GerberLib: libraries/gerberlib/index.md
       - MicroprocessorLib:
           - libraries/microprocessorlib/index.md
-          - The Processor Simulators: libraries/microprocessorlib/simulators.md
+          - Processor Simulators: libraries/microprocessorlib/simulators.md
           - Logic Simulation: libraries/microprocessorlib/logic.md
   - LogiCim:
       - logicim/index.md
       - Design: logicim/design.md
-      - The Application: logicim/app.md
+      - Application: logicim/app.md
   - HCP65-Sculpt:
       - sculpt/index.md
       - Design: sculpt/design.md

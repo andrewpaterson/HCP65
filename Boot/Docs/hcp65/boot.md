@@ -101,7 +101,7 @@ Arguments 128 bytes long or more aren't cut: the program isn't run, and the boot
 ```
 
 Without the file the kernel runs `\OS\INIT.EXE` with no arguments, which has the maths tables loaded and
-keeps the shell running ([The Console and the Shell](console.md)).  The program runs as process `$FF` in user mode.
+keeps the shell running ([Console and Shell](console.md)).  The program runs as process `$FF` in user mode.
 
 The lines after the first are settings, one a line; a line the kernel doesn't know is ignored, and
 `INIT.EXE` reads them too:
@@ -142,7 +142,7 @@ NMI timer, but has no SD card or main memory of its own to set up.  It says it i
 block, and its state is 15.  MPU0 waits up to two seconds for each, then holds one that didn't
 answer (a Processor Board that isn't fitted) in reset again, clears the block's magic and goes on;
 its status's `uiProcessors` has a bit for each processor that is up (1 on the Small Mainboard).
-How the three kernels then share the machine is on [The Kernal](design/kernal.md#on-mainboard-full).
+How the three kernels then share the machine is on [Kernal](design/kernal.md#on-mainboard-full).
 
 ## Memory while starting
 

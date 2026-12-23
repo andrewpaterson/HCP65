@@ -1,4 +1,4 @@
-# The Board Tester
+# Board Tester
 
 HCP65Tester tests the HCP65's real boards, one at a time, before they go into the computer.  It runs on a PC and
 drives a tester board over a serial port: the tester powers the board under test, drives some of its connector's

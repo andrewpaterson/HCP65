@@ -1,9 +1,9 @@
-# The Kernal
+# Kernal
 
 The kernal is the HCP65's operating system: it brings up the boards, reads the SD card, loads and runs programs,
 answers their kernel calls and owns the screen.  The user pages say what it does: [Starting Up](../boot.md),
-[Kernel Calls](../kernel-calls.md), [Memory Management](../memory.md), [The Screen](../screen.md),
-[Sprites](../sprites.md) and [The Console and the Shell](../console.md); the hardware it drives is in [Memory
+[Kernel Calls](../kernel-calls.md), [Memory Management](../memory.md), [Screen](../screen.md),
+[Sprites](../sprites.md) and [Console and Shell](../console.md); the hardware it drives is in [Memory
 Map](../memory-map.md), [On-board Registers](../registers.md) and [Devices and Main Memory](../devices.md).  This
 page says how it is built and why.  Its interrupts have their own page, [Interrupts](interrupts.md).  The FAT code
 it reads the card with, the compiler's runtime and the heap are Libc65's and BaseLib's ([Libc65
@@ -912,7 +912,7 @@ an image and 144,000 as an SFT (2026-11-22).  With a Graphics Board she is drawn
 ## The real time clock
 
 The mainboard's Clock Device (MPU0's device 2) is a BQ4802 real time clock on a battery, at device 2's offsets with A4
-set ([The Hardware](hardware.md#the-clock-device)); `ClockPlan.txt` is the plan.  It holds UTC, which only the
+set ([Hardware](hardware.md#the-clock-device)); `ClockPlan.txt` is the plan.  It holds UTC, which only the
 shell's `date` sets; the zone is the kernel's.  [`KernalClockInit`], called by `main` once the start up has scanned
 the devices, finds it by what device 2 reads when the scan found nothing there: it has no device ROM, and its control,
 flags and enables registers' unused top bits read 0 where an empty bus reads `$FF`.  It puts it in 24 hour mode with

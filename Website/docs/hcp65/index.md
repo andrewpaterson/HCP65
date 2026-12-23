@@ -1,4 +1,4 @@
-# The HCP65, a Modern Home Computer
+# HCP65, a Modern Home Computer
 
 The HCP65 computer, built around the W65C816.
 
@@ -19,9 +19,9 @@ registers.  Everything else (memory boards, video, sound, storage, input) plugs 
   is built, and how a program on the main processor loads it and gives it jobs.
 - [Starting Up](boot.md) - the boot loader in the ROM, the kernel it loads from the SD card
   (`\OS\OS.SYS`) and the start up program that `\OS\STARTUP.TXT` names.
-- [The Console and the Shell](console.md) - the standard handles, text on the Video Board, the
+- [Console and Shell](console.md) - the standard handles, text on the Video Board, the
   keyboard, and the shell's commands.
-- [The Screen](screen.md) - a program's picture: modes, frames, palettes, blits, images, scaling,
+- [Screen](screen.md) - a program's picture: modes, frames, palettes, blits, images, scaling,
   and the Blitter and Graphics Boards.
 - [Sprites](sprites.md) - drawing moving pictures: from PNGs to palettised SFTs, SFT and image
   blits, drawing each frame, spans and scaling.

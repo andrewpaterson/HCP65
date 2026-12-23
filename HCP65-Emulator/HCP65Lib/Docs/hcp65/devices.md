@@ -36,7 +36,7 @@ Processor Small Device, through which each interrupts MPU0 ([`CHCP65Mainboard::G
 Device 2, on both mainboards, is the Clock Device: a BQ4802 real time clock on a battery.  Its 16 registers (BCD)
 are at the offsets with A4 set (`$10` to `$1F`, repeated every 32 bytes).  Beside it, at the offsets with A4 clear,
 is the Status Device's display, which is only written.  It has no device ROM: the kernel finds it by its registers'
-unused bits ([The Kernal](design/kernal.md#the-real-time-clock)).
+unused bits ([Kernal](design/kernal.md#the-real-time-clock)).
 
 The other device boards (VIA, UART, PS/2, SD card, SNES controller, LCD, sound, video, graphics, blitter,
 coprocessor) can go in any socket with a slot as big as they need.  On Mainboard Full, MPU1's and MPU2's sockets have
@@ -160,7 +160,7 @@ What each does with the main bus:
 - The SD Card Board drives it to copy sectors to and from main memory (DMA).
 - The Blitter Board and the Graphics Board drive it to copy in main memory.  On Mainboard Full each processor's
   boards copy in its own slot of the bus's clock, so one for each processor can copy at once, and the kernel shares
-  large copies between them ([The Kernal](design/kernal.md#the-boards-that-copy)).
+  large copies between them ([Kernal](design/kernal.md#the-boards-that-copy)).
 - The Memory Board is 4MB of main memory, through windows A and B.  It has no driver: the kernel sets its window.
 - The Coprocessor Board's windows are private: the coprocessors' own 4MB.
 - The Video Board's windows are private: its video memory.

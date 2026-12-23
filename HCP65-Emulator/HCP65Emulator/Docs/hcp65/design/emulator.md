@@ -1,8 +1,8 @@
-# The Emulator
+# Emulator
 
 [HCP65 Emulator](../emulator.md) is the user page.  This page says how the emulator program is put together: the
 window, the thread the HCP65 runs on, sound, the reference build, the debugger's end of the connection, and the test
-suite that builds what it boots.  How the boards themselves are modelled is on [The Hardware](hardware.md).
+suite that builds what it boots.  How the boards themselves are modelled is on [Hardware](hardware.md).
 
 ## What it is built from
 
@@ -11,7 +11,7 @@ built as WindowInputTester is, and the machine, the library HCP65Lib.
 
 | Part | Where | Gives the emulator |
 |---|---|---|
-| HCP65Lib | `HCP65-Emulator/HCP65Lib` | The machine: [`CHCP65`], its boards, [`CHCP65Mainboard`], [`CHCP65DebugTarget`] ([The Hardware](hardware.md)). |
+| HCP65Lib | `HCP65-Emulator/HCP65Lib` | The machine: [`CHCP65`], its boards, [`CHCP65Mainboard`], [`CHCP65DebugTarget`] ([Hardware](hardware.md)). |
 | HCP65Emulator | `HCP65-Emulator/HCP65Emulator` | The program: [`CHCP65EmulatorApp`], its window, input, sound and dialogs. |
 | MicroprocessorLib | CommonLibraries | [`CFastW65C816`], the instruction level W65C816. |
 | WindowLib | CommonLibraries | The window, its components and dialogs, and the sound mixer. |
@@ -184,7 +184,7 @@ emulator's sources are a library that both mains link.
 
 ## The debugger's end
 
-[The Debugger](../../ide/design/debugger.md) is the protocol and the IDE's side.  The emulator's side is:
+[Debugger](../../ide/design/debugger.md) is the protocol and the IDE's side.  The emulator's side is:
 
 - [`CEmulatorDebugger`], shared with the X65C64 Emulator: the channel from the command line (`--debug-shm`,
   `--debug-tcp`, `--debug-wait`, `--exit-on-detach`, [`EmulatorDebugLib/DebugLaunch.h`]) and the server.  With none of
@@ -211,7 +211,7 @@ emulator's sources are a library that both mains link.
   device address reads `$FF` and a write stops at it.  User mode's memory is read through the remap table of the
   process the processor board names, so a stop in a kernal call can read its caller's stack.
 - The processes and modules come from the kernal itself: it tells [`CHCP65DebugPort`] of each process it starts and
-  ends and each driver it loads, with `WDM` ([The Hardware](hardware.md#debugging-aids)).  While a debugger
+  ends and each driver it loads, with `WDM` ([Hardware](hardware.md#debugging-aids)).  While a debugger
   watches, a process started stops the run before its first instruction, and a driver loaded before any of its code
   runs, so the debugger can bind their breakpoints first.
 - The kernal's copier (which moves a program's memory in low banks, [Low banks](../memory.md#low-banks)) runs in

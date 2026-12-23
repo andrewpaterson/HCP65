@@ -1,4 +1,4 @@
-# The Screen
+# Screen
 
 The screen is the picture the computer shows.  It belongs to the kernal, which draws it on the
 Video Board.  A program asks the kernal for it with the screen calls in `HCP65User.h`, and doesn't

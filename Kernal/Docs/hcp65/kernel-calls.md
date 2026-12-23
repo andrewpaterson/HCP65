@@ -114,7 +114,7 @@ The device and screen calls return a `KERNAL_DEVICE_*`:
 
 A program is an executable on the SD card, made by the linker
 ([Building Programs](../compiler/building.md)).  The first is the start up program
-([Starting Up](boot.md)); the shell runs the rest ([The Console and the Shell](console.md)).
+([Starting Up](boot.md)); the shell runs the rest ([Console and Shell](console.md)).
 
 | Call | What it does |
 |---|---|
@@ -166,7 +166,7 @@ given the console ([`KernalGiveConsole`]); what it writes is dropped unless it w
 [`KERNAL_START_SHARE`].  A program that ends before the programs it started leaves them running, now the kernel's
 (their parent 0 in [`KernalNextProgram`]'s list), and they are forgotten as they end.  When the start up program ends,
 every program does.
-The shell's `&`, `jobs`, `fg` and `kill` use these calls ([The Console and the Shell](console.md)).
+The shell's `&`, `jobs`, `fg` and `kill` use these calls ([Console and Shell](console.md)).
 
 The kernel loads the executable into banks of the new process's own, maps its heap, writes its
 command line in its bank `$FF`, and starts it at `UserStart` in user mode.  When it
@@ -223,7 +223,7 @@ switched away from anyway, so the machine's other programs still run.
 ## The time
 
 The mainboard's real time clock keeps the date and time in UTC, on its battery
-([The Kernal](design/kernal.md#the-real-time-clock)).
+([Kernal](design/kernal.md#the-real-time-clock)).
 
 | Call | What it does |
 |---|---|
@@ -234,7 +234,7 @@ The mainboard's real time clock keeps the date and time in UTC, on its battery
 
 Libc65's [`time`] is [`KernalGetTime`]'s time, and its [`localtime`] adds the zone and [`mktime`] takes it away
 ([The C Library](../compiler/libc65.md#input-and-output)).  A program on MPU1 or MPU2 reaches MPU0's clock, its calls
-carried there.  The shell's `date` shows and sets them ([The Console and the Shell](console.md)).
+carried there.  The shell's `date` shows and sets them ([Console and Shell](console.md)).
 
 ## Files
 
@@ -330,13 +330,13 @@ Mainboard Full a board on another processor is opened with that processor's numb
 high byte ([`KERNAL_DEVICE_ON`]), and the handle has it too.
 
 Every program has the console's two handles, 0 for what is typed and 1 for text, without opening
-them ([The Console and the Shell](console.md#the-console)).
+them ([Console and Shell](console.md#the-console)).
 
 ## The screen
 
 The picture the computer shows, which the kernel draws on the Video Board: setting a mode; the
 frames; palettes; writing and reading pixels; blits of SFTs and images; images' handles; and the
-mouse pointer ([The Screen](screen.md)).  [Sprites](sprites.md) is how to draw a moving picture with them.
+mouse pointer ([Screen](screen.md)).  [Sprites](sprites.md) is how to draw a moving picture with them.
 
 HCP65/User's `HCP65SFT.h` has what isn't a call but works with them: finding an image or a palette in
 an SFT container, the palette of the colours an SFT pixel is, a palette's hash, and making an image

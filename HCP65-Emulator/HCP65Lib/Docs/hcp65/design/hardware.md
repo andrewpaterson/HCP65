@@ -1,8 +1,8 @@
-# The Hardware
+# Hardware
 
 [Memory Map](../memory-map.md), [On-board Registers](../registers.md) and [Devices and Main Memory](../devices.md)
 say what the HCP65's hardware does.  This page says where that description came from, how HCP65Lib models the
-boards, and what it leaves out.  The program that runs the model is on [The Emulator](emulator.md).
+boards, and what it leaves out.  The program that runs the model is on [Emulator](emulator.md).
 
 ## Where the description comes from
 
@@ -265,7 +265,7 @@ only needed above that.  High speed would also need a faster clock and the read 
 bit stereo DAC, the interrupt is latched until cleared, and enabling the board loads the counter from Start.  Each
 tick of the sample clock (the crystal divided by 1, 2, 4 or 8) writes a frame to the DAC.  The frames are kept,
 unsigned 8 bit left and right pairs, in a buffer under a lock (64K frames, the oldest dropped when it is full) for the
-host to play on its own thread; [The Emulator](emulator.md#sound) plays them.
+host to play on its own thread; [Emulator](emulator.md#sound) plays them.
 
 ### The Coprocessor Board
 
