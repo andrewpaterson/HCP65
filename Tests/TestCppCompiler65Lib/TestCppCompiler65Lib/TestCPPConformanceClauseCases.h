@@ -11510,6 +11510,76 @@ static const SConformanceCase gasConformanceClause6[] =
 		"	return F(2);\n"
 		"}\n"
 	},
+	//6.6.4 [stmt.goto] p1: a goto back, in a template
+	{
+		"StmtGotoForwardAndBack", 10,
+		"template<class T> int f(T t) { again: if (t < 5) { t++; goto again; } return t; }\n"
+		"int main() { return f(1) + f(2L); }\n"
+	},
+	//6.6.4 [stmt.goto] p1: a goto forwards out of two loops
+	{
+		"StmtGotoOutOfLoops", 22,
+		"int main() { int r = 0; for (int i = 0; i < 9; i++) { for (int j = 0; j < 9; j++) { r++; if (j == 3 && i == 2) goto done; } } done: return r; }\n"
+	},
+	//6.6.4 [stmt.goto] p1: a goto into a block
+	{
+		"StmtGotoIntoBlock", 4,
+		"int main() { goto in; { in: return 4; } }\n"
+	},
+	//6.6.4 [stmt.goto] p1: a lambda's own label
+	{
+		"StmtGotoInLambda", 3,
+		"int main() { auto l = [] { goto in; in: return 3; }; return l(); }\n"
+	},
+	//6.6.4 [stmt.goto] p1: a goto to a label the function hasn't, named nowhere
+	{
+		"StmtGotoNoLabelRefused", CONFORMANCE_REFUSED,
+		"int main() { goto nowhere; return 1; }\n"
+	},
+	//6.6.4 [stmt.goto] p1: a goto to a label the function hasn't, in a statement never reached
+	{
+		"StmtGotoNoLabelNotReachedRefused", CONFORMANCE_REFUSED,
+		"int main() { if (0) { goto nowhere; } return 1; }\n"
+	},
+	//6.6.4 [stmt.goto] p1: a goto to a label the function hasn't, in an inline function nothing calls
+	{
+		"StmtGotoNoLabelInlineRefused", CONFORMANCE_REFUSED,
+		"inline int f() { goto nowhere; return 1; }\n"
+		"int main() { return 0; }\n"
+	},
+	//6.6.4 [stmt.goto] p1: a goto to a label the function hasn't, in a member function
+	{
+		"StmtGotoNoLabelMemberRefused", CONFORMANCE_REFUSED,
+		"struct S { int f() { goto x; return 1; } };\n"
+		"int main() { return 0; }\n"
+	},
+	//6.6.4 [stmt.goto] p1: a goto to a label the function hasn't, in a function template
+	{
+		"StmtGotoNoLabelTemplateRefused", CONFORMANCE_REFUSED,
+		"template<class T> int f(T t) { goto nowhere; return t; }\n"
+		"int main() { return f(1); }\n"
+	},
+	//6.6.4 [stmt.goto] p1: a goto to a label the function hasn't, but another function has
+	{
+		"StmtGotoOtherFunctionRefused", CONFORMANCE_REFUSED,
+		"int f() { x: return 1; }\n"
+		"int main() { goto x; }\n"
+	},
+	//6.6.4 [stmt.goto] p1: a goto to a label the function hasn't, but the function around the lambda has
+	{
+		"StmtGotoOutOfLambdaRefused", CONFORMANCE_REFUSED,
+		"int main() { out: auto l = [] { goto out; }; return 0; }\n"
+	},
+	//6.6.4 [stmt.goto] p1: a goto to a label the function hasn't, but a lambda in it has
+	{
+		"StmtGotoIntoLambdaRefused", CONFORMANCE_REFUSED,
+		"int main() { goto x; auto l = [] { x: return 1; }; return l(); }\n"
+	},
+	//6.6.4 [stmt.goto] p1: a goto to a label the function hasn't, but a local class's function has
+	{
+		"StmtGotoIntoLocalClassRefused", CONFORMANCE_REFUSED,
+		"int main() { struct L { int f() { x: return 1; } }; goto x; }\n"
+	},
 };
 
 

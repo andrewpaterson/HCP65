@@ -78,3 +78,47 @@ int main()
 {
 	return F(2);
 }
+
+### StmtGotoForwardAndBack | 10 | 6.6.4 [stmt.goto] p1: a goto back, in a template
+template<class T> int f(T t) { again: if (t < 5) { t++; goto again; } return t; }
+int main() { return f(1) + f(2L); }
+
+### StmtGotoOutOfLoops | 22 | 6.6.4 [stmt.goto] p1: a goto forwards out of two loops
+int main() { int r = 0; for (int i = 0; i < 9; i++) { for (int j = 0; j < 9; j++) { r++; if (j == 3 && i == 2) goto done; } } done: return r; }
+
+### StmtGotoIntoBlock | 4 | 6.6.4 [stmt.goto] p1: a goto into a block
+int main() { goto in; { in: return 4; } }
+
+### StmtGotoInLambda | 3 | 6.6.4 [stmt.goto] p1: a lambda's own label
+int main() { auto l = [] { goto in; in: return 3; }; return l(); }
+
+### StmtGotoNoLabelRefused | REFUSED | 6.6.4 [stmt.goto] p1: a goto to a label the function hasn't, named nowhere
+int main() { goto nowhere; return 1; }
+
+### StmtGotoNoLabelNotReachedRefused | REFUSED | 6.6.4 [stmt.goto] p1: a goto to a label the function hasn't, in a statement never reached
+int main() { if (0) { goto nowhere; } return 1; }
+
+### StmtGotoNoLabelInlineRefused | REFUSED | 6.6.4 [stmt.goto] p1: a goto to a label the function hasn't, in an inline function nothing calls
+inline int f() { goto nowhere; return 1; }
+int main() { return 0; }
+
+### StmtGotoNoLabelMemberRefused | REFUSED | 6.6.4 [stmt.goto] p1: a goto to a label the function hasn't, in a member function
+struct S { int f() { goto x; return 1; } };
+int main() { return 0; }
+
+### StmtGotoNoLabelTemplateRefused | REFUSED | 6.6.4 [stmt.goto] p1: a goto to a label the function hasn't, in a function template
+template<class T> int f(T t) { goto nowhere; return t; }
+int main() { return f(1); }
+
+### StmtGotoOtherFunctionRefused | REFUSED | 6.6.4 [stmt.goto] p1: a goto to a label the function hasn't, but another function has
+int f() { x: return 1; }
+int main() { goto x; }
+
+### StmtGotoOutOfLambdaRefused | REFUSED | 6.6.4 [stmt.goto] p1: a goto to a label the function hasn't, but the function around the lambda has
+int main() { out: auto l = [] { goto out; }; return 0; }
+
+### StmtGotoIntoLambdaRefused | REFUSED | 6.6.4 [stmt.goto] p1: a goto to a label the function hasn't, but a lambda in it has
+int main() { goto x; auto l = [] { x: return 1; }; return l(); }
+
+### StmtGotoIntoLocalClassRefused | REFUSED | 6.6.4 [stmt.goto] p1: a goto to a label the function hasn't, but a local class's function has
+int main() { struct L { int f() { x: return 1; } }; goto x; }
