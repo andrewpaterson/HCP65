@@ -20957,6 +20957,136 @@ static const SConformanceCase gasConformanceClause13[] =
 		"int f(const int& i) { return 2; }\n"
 		"int main() { int i = 1; return f(i); }\n"
 	},
+	//13.3.1.2 [over.match.oper] p2, p3: && and || of objects call the class's own operator function or one that isn't a member, both operands worked out, though the class converts to bool; the value is what it returns
+	{
+		"OverLogicalOperators", 76,
+		"int g;\n"
+		"struct S { int v; int operator&&(const S& b) const { return v * 10 + b.v; } operator bool() const { g++; return false; } };\n"
+		"struct T { int v; };\n"
+		"int operator||(const T& a, const T& b) { return a.v + b.v; }\n"
+		"S Make(int i) { g += 100; S s; s.v = i; return s; }\n"
+		"int main() { S a = Make(1), b = Make(2); T t = { 3 }, u = { 4 }; int r = a && b; return r + (Make(0) && Make(3)) + g / 100 * 10 + (t || u) * 3; }\n"
+	},
+	//13.3.1.2 [over.match.oper] p2, p3: an operator&&, operator! or operator& may return an object, or a reference to one
+	{
+		"OverLogicalObjects", 111,
+		"struct R { int v; R(int i) : v(i) { } ~R() { } };\n"
+		"struct S { int v; R operator&&(const S& b) const { return R(v + b.v); } S& operator||(S& b) { b.v++; return b; } };\n"
+		"R operator!(const S& a) { return R(a.v); }\n"
+		"R operator&(const S& a) { return R(a.v * 2); }\n"
+		"int main() { S a = { 3 }, b = { 4 }; R r = a && b; R n = !a; R p = &a; (a || b).v += 5; S& s = a || b; s.v *= 2; return r.v * 10 + n.v + p.v + (!a).v + (&a).v + b.v + 1; }\n"
+	},
+	//13.3.1.2 [over.match.oper] p2, p3: 6.4 [stmt.select] p4: what an operator function returns, a number or an object that converts to bool, is a condition
+	{
+		"OverLogicalConditions", 127,
+		"struct B { bool b; operator bool() const { return b; } };\n"
+		"struct S { int v; int operator&&(const S& b) const { return v - b.v; } };\n"
+		"struct T { };\n"
+		"B operator&&(const T&, const T&) { B b = { true }; return b; }\n"
+		"B operator==(const T&, const T&) { B b = { true }; return b; }\n"
+		"B operator!(const T&) { B b = { true }; return b; }\n"
+		"int main() { S a = { 3 }, b = { 3 }, c = { 1 }; T t, u; int r = 0; if (a && b) r = 100; if (a && c) r |= 1; while (c && a) { c.v++; r |= 2; } r |= (a && c) ? 100 : 4; if (t && u) r |= 8; if (t == u) r |= 16; if (!t) r |= 32; if ((t == u) && !t) r |= 64; if (!(t == u)) r = 0; return r; }\n"
+	},
+	//13.3.1.2 [over.match.oper] p2, p3: 5.14 [expr.log.and] p1: && and || of objects no operator function takes are the built-in ones, which work out the right operand only where it decides
+	{
+		"OverLogicalBuiltin", 33,
+		"int g;\n"
+		"bool F(bool b) { g++; return b; }\n"
+		"struct S { bool b; operator bool() const { g += 10; return b; } };\n"
+		"struct E { int v; explicit operator bool() const { return v; } };\n"
+		"struct T { };\n"
+		"int operator&&(const T&, const T&) { return 9; }\n"
+		"int main() { S t = { true }, f = { false }; E a = { 1 }, b = { 0 }; T x; bool r = (f && F(true)) || (t || F(true)) || F(false); return g + r + (a && b) + (a || b) * 2 + (x && x) + (a && 1); }\n"
+	},
+	//13.3.1.2 [over.match.oper] p2, p3: operator&& templates, an operand converted to bool, and enums' operator||
+	{
+		"OverLogicalTemplates", 70,
+		"struct S { int v; };\n"
+		"template<class T> int operator&&(const S& a, T b) { return a.v + b; }\n"
+		"template<class T> int operator&&(const S& a, T* b) { return *b * 2; }\n"
+		"struct U { int v; };\n"
+		"int operator&&(U a, bool b) { return a.v + b; }\n"
+		"int operator&&(bool b, U a) { return a.v * 2 + b; }\n"
+		"enum E { A = 1, B = 2 };\n"
+		"int operator||(E a, E b) { return a * 10 + b; }\n"
+		"int main() { S a = { 3 }; U u = { 3 }; int i = 20; return (a && 4) + (a && &i) + (u && i) + ((i > 2) && u) + (A || B); }\n"
+	},
+	//5.3.7 [expr.unary.noexcept] p3: noexcept looks at the operator&&, operator|| and operator& called
+	{
+		"OverLogicalNoexcept", 29,
+		"struct S { };\n"
+		"int operator&&(const S&, const S&) noexcept { return 1; }\n"
+		"int operator||(const S&, const S&) { return 1; }\n"
+		"char operator&(S&) noexcept { return 1; }\n"
+		"int main() { S a, b; return noexcept(a && b) + noexcept(a || b) * 2 + noexcept(&a) * 4 + sizeof(&a) * 8 + sizeof(a || b) / sizeof(int) * 16; }\n"
+	},
+	//13.3.1.2 [over.match.oper] p2, p3: & of an object calls an operator& that isn't a member, of a namespace, a temporary, an element, an enum or a global's initialiser among them; the class's own is taken by an object it can be called for
+	{
+		"OverAddressOperator", 90,
+		"namespace N { struct S { int v; }; int operator&(const S& s) { return s.v + 1; } }\n"
+		"N::S gs = { 9 };\n"
+		"int gi = &gs;\n"
+		"N::S Make() { N::S s = { 6 }; return s; }\n"
+		"enum E { A = 1, B = 2 };\n"
+		"int operator&(E& a) { return a + 40; }\n"
+		"struct I { int v; int operator&() { return 3; } };\n"
+		"int operator&(const I& i) { return 4; }\n"
+		"int main() { N::S a[2] = { { 1 }, { 2 } }; N::S (*p)[2] = &a; E e = B; I i = { 1 }; const I c = { 2 }; return gi + &(*p)[1] + &(a[0]) + &Make() + &e + &i * 10 - &c - 0; }\n"
+	},
+	//13.3.1.2 [over.match.oper] p2, p3: p9: & is the built-in one for a class that has only the operator& of two operands, of a class only declared and of a member's name
+	{
+		"OverAddressOperatorBuiltin", 68,
+		"struct S { int v; int operator&(int i) const { return v + i; } };\n"
+		"struct T { int v; };\n"
+		"int operator&(const T& a, const T& b) { return 5; }\n"
+		"struct I;\n"
+		"extern I gi;\n"
+		"I* F() { return &gi; }\n"
+		"struct I { int v; };\n"
+		"I gi;\n"
+		"struct R { int v; };\n"
+		"struct M { int v; static int st; int m; R r; int f() { return 6; } };\n"
+		"int M::st = 5;\n"
+		"int operator&(M& s) { return s.v; }\n"
+		"int operator&(R& r) { return 30; }\n"
+		"int main() { S s = { 9 }; S* p = &s; T t = { 1 }; T* q = &t; F()->v = 2; M m = { 9, 4, { 7 } }; int M::* pm = &M::m; R M::* pr = &M::r; int* ps = &M::st; int (M::*pf)() = &M::f; int* pv = &m.v; return p->v + (s & 3) + q->v + (t & t) + gi.v + &m + m.*pm + (m.*pr).v + *ps + (m.*pf)() + *pv - (&m.r == 30); }\n"
+	},
+	//13.3.1.2 [over.match.oper] p2, p3: a comparison's value is what its operator function returns, a number or an object
+	{
+		"OverComparisonValue", 137,
+		"struct R { int v; ~R() { } };\n"
+		"struct S { int v; };\n"
+		"int operator==(const S& a, const S& b) { return a.v + b.v; }\n"
+		"int operator<(S a, int b) { return a.v * b; }\n"
+		"R operator<(const S& a, const S& b) { R r = { a.v + b.v }; return r; }\n"
+		"int main() { S a = { 3 }, b = { 4 }; int r = a == b; R p = a < b; return r * 10 + (a < 15) + p.v + (a < b).v * 2 + 1; }\n"
+	},
+	//13.3.3 [over.match.best] p2: a class's operator&& and one that is no class's, that take the operands as well
+	{
+		"OverLogicalAmbiguousRefused", CONFORMANCE_REFUSED,
+		"struct S { int operator&&(int) const { return 1; } };\n"
+		"int operator&&(const S&, int) { return 2; }\n"
+		"int main() { S a; return a && 1; }\n"
+	},
+	//13.3.3 [over.match.best] p2: two operator& that take the object as well
+	{
+		"OverAddressOperatorAmbiguousRefused", CONFORMANCE_REFUSED,
+		"struct A { };\n"
+		"struct B : A { };\n"
+		"struct C : A { };\n"
+		"struct D : B, C { };\n"
+		"int operator&(const B&) { return 1; }\n"
+		"int operator&(const C&) { return 2; }\n"
+		"int main() { D d; return &d; }\n"
+	},
+	//13.3.1.2 [over.match.oper] p9, 5.14 [expr.log.and] p1: an operator&& of another class doesn't take the objects, which have no conversion to bool
+	{
+		"OverLogicalOtherClassRefused", CONFORMANCE_REFUSED,
+		"struct S { };\n"
+		"struct T { };\n"
+		"int operator&&(const T&, const T&) { return 1; }\n"
+		"int main() { S a, b; return a && b; }\n"
+	},
 	//13.3.3.2 [over.ics.rank] p3: two reference bindings to a function lvalue: binding an lvalue reference is better than binding an rvalue reference
 	{
 		"OverRankFunctionLvalueReference", 1,
