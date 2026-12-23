@@ -36,3 +36,91 @@ template<int (*F)()> int Counter() { static int n = 0; return ++n; }
 template<class T, class U> struct Same { static const int value = 0; };
 template<class T> struct Same<T, T> { static const int value = 1; };
 int main() { K<Fn>::Count(); Counter<Fn>(); return Same<K<Fn>, K<&Fn> >::value + (K<&Fn>::Count() == 2) * 2 + (Counter<&Fn>() == 2) * 4; }
+
+### TempExplicitInstantiationMembers | 18 | 14.7.2 [temp.explicit] p3: a class's member templates, static and not, their arguments written or deduced
+struct A { int v; template<class T> int f(T t) { return v + t; } template<class T> static int s(T t) { return sizeof(T); } template<class T> struct I { T t; int G() { return t; } }; };
+template int A::f(char);
+template int A::f<long>(long);
+template int A::s<char>(char);
+template struct A::I<int>;
+int main() { A a = { 3 }; A::I<int> i = { 4 }; return a.f((char)2) + a.f(5L) + A::s('a') + i.G(); }
+
+### TempExplicitInstantiationMembersOutside | 12 | 14.7.2 [temp.explicit] p3: member templates defined outside the class, const and static, and an extern one
+struct A { template<class T> T f(T t) const; template<class T, class U> static U g(T t); };
+template<class T> T A::f(T t) const { return t + 1; }
+template<class T, class U> U A::g(T t) { return t + 2; }
+template int A::f<int>(int) const;
+template long A::g<char, long>(char);
+extern template char A::f<char>(char) const;
+template char A::f<char>(char) const;
+int main() { A a; return a.f(1) + (int)A::g<char, long>(3) + a.f((char)4); }
+
+### TempExplicitInstantiationMembersSpecial | 4 | 14.7.2 [temp.explicit] p3: a constructor template, an operator function's and a conversion function's
+struct A { template<class T> A(T t) { v = sizeof(T); } int v; template<class T> int operator+(T t) { return v + t; } template<class T> operator T() { return v; } };
+template A::A(char);
+template int A::operator+(int);
+template A::operator long();
+int main() { A a('a'); return a + 3; }
+
+### TempExplicitInstantiationMembersNested | 21 | 14.7.2 [temp.explicit] p3: of a namespace's class and of a class in it
+namespace N { struct A { template<class T> int f(T t); struct B { template<class T> int g(T t) { return 2; } }; }; }
+template<class T> int N::A::f(T t) { return 1; }
+template int N::A::f<int>(int);
+template int N::A::B::g(char);
+int main() { N::A a; N::A::B b; return a.f(1) + b.g(1) * 10; }
+
+### TempExplicitInstantiationMembersInstance | 37 | 14.7.2 [temp.explicit] p3: of a class template's instance
+template<class C> struct S { C c; template<class T> int f(T t) { return sizeof(T) + sizeof(C); } int g() { return 5; } };
+template int S<char>::f<short>(short);
+template int S<char>::f(char);
+template int S<short>::g();
+int main() { S<char> s; S<short> t; return s.f((short)1) * 10 + s.f((char)1) + t.g(); }
+
+### TempExplicitInstantiationMembersOverloads | 21 | 14.7.2 [temp.explicit] p3: f(T) and f(T*): the more specialised one of the type
+struct A { template<class T> int f(T t) { return 1; } template<class T> int f(T* t) { return 2; } };
+template int A::f(char*);
+template int A::f<char*>(char*);
+int main() { A a; char c; return a.f(&c) * 10 + a.f<char*>(&c); }
+
+### TempExplicitInstantiationMembersPrivate | 2 | 14.7.2 [temp.explicit] p12: a private member template
+struct A { private: template<class T> int f(T t) { return 1; } template<class T> operator T() { return 1; } public: int G() { return f(1) + operator int(); } };
+template int A::f<int>(int);
+int main() { A a; return a.G(); }
+
+### TempExplicitInstantiationMembersVariable | 3 | 14.7.2 [temp.explicit] p3: beside a class's static data member template
+struct A { template<class T> static T v; template<class T> int f(T t) { return v<T>; } };
+template<class T> T A::v = 3;
+template int A::v<int>;
+template int A::f(int);
+int main() { A a; return a.f(1); }
+
+### TempExplicitInstantiationMembersNoneRefused | REFUSED | 14.7.2 [temp.explicit] p3: the class has no such template
+struct A { template<class T> int f(T t) { return 1; } };
+template int A::g<int>(int);
+int main() { return 0; }
+
+### TempExplicitInstantiationMembersTypeRefused | REFUSED | 14.7.2 [temp.explicit] p3: the template has no such instance
+struct A { template<class T> int f(T t) { return 1; } };
+template int A::f<int>(long);
+int main() { return 0; }
+
+### TempExplicitInstantiationMembersResultRefused | REFUSED | 14.7.2 [temp.explicit] p3: nor one that returns long
+struct A { template<class T> int f(T t) { return 1; } };
+template long A::f<int>(int);
+int main() { return 0; }
+
+### TempExplicitInstantiationMembersConstRefused | REFUSED | 14.7.2 [temp.explicit] p3: nor one that isn't const
+struct A { template<class T> int f(T t) const { return 1; } };
+template int A::f<int>(int);
+int main() { return 0; }
+
+### TempExplicitInstantiationMembersPlainRefused | REFUSED | 14.7.2 [temp.explicit] p3: a member function that isn't a template's
+struct A { int f(int i) { return i; } };
+template int A::f(int);
+int main() { return 0; }
+
+### TempExplicitInstantiationMembersTwiceRefused | REFUSED | 14.7 [temp.spec] p5: an instance is explicitly instantiated once
+struct A { template<class T> int f(T t) { return 1; } };
+template int A::f<int>(int);
+template int A::f<int>(int);
+int main() { return 0; }

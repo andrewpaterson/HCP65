@@ -20048,6 +20048,93 @@ static const SConformanceCase gasConformanceClause12[] =
 		"	return a.v + b.v + c.v;\n"
 		"}\n"
 	},
+	//12.3.2 [class.conv.fct] p1, 14.5.2 [temp.mem] p5: a.operator int() of a conversion function template
+	{
+		"SpecialConversionTemplateNamed", 1,
+		"struct A { template<class T> int f(T t) { return 1; } template<class T> operator T() { return 1; } };\n"
+		"template int A::f<int>(int);\n"
+		"int main() { A a; return a.operator int(); }\n"
+	},
+	//12.3.2 [class.conv.fct] p1, 14.5.2 [temp.mem] p5: on a const object, and of operator T*() the more specialised
+	{
+		"SpecialConversionTemplateNamedTypes", 83,
+		"struct A { int v; template<class T> operator T() const { return (T)v; } template<class T> operator T*() { return (T*)0; } };\n"
+		"int main() { const A c = { 7 }; A a = { 5 }; return c.operator int() * 10 + a.operator char() + (a.operator int*() == 0) + (int)c.operator long(); }\n"
+	},
+	//12.3.2 [class.conv.fct] p1, 14.5.2 [temp.mem] p5: a function to the type is taken before the template
+	{
+		"SpecialConversionTemplateNamedFunction", 15,
+		"struct A { int v; operator int() { return 1; } template<class T> operator T() { return (T)v; } };\n"
+		"int main() { A a = { 5 }; return a.operator int() * 10 + a.operator char(); }\n"
+	},
+	//12.3.2 [class.conv.fct] p1, 14.5.2 [temp.mem] p5: on this, through a pointer, a base's and A::operator int()
+	{
+		"SpecialConversionTemplateNamedPlaces", 109,
+		"struct A { int v; template<class T> operator T() { return (T)v; } int F() { return operator int() + this->operator char(); } };\n"
+		"struct B : A { int G() { return A::operator int(); } };\n"
+		"int main() { A a = { 5 }; B b; b.v = 2; A* p = &a; return a.F() * 10 + b.G() + p->operator int() + b.operator int(); }\n"
+	},
+	//12.3.2 [class.conv.fct] p1, 14.5.2 [temp.mem] p5: an explicit one, and operator int&() of operator T&()
+	{
+		"SpecialConversionTemplateNamedReferences", 34,
+		"struct A { template<class T> explicit operator T() const { return 3; } template<class T> operator T&() { static T t = 4; return t; } };\n"
+		"int main() { const A a; A b; return a.operator int() * 10 + b.operator int&(); }\n"
+	},
+	//12.3.2 [class.conv.fct] p1, 14.5.2 [temp.mem] p5: to a type of the template it is called in
+	{
+		"SpecialConversionTemplateNamedDependent", 4,
+		"template<class C> struct S { template<class T> operator T() { return (T)sizeof(C); } };\n"
+		"template<class C> int G(S<C> s) { return s.operator C() + s.operator long(); }\n"
+		"int main() { S<short> s; return G(s); }\n"
+	},
+	//12.3.2 [class.conv.fct] p1: a.operator char() of a class with operator int() only
+	{
+		"SpecialConversionNamedOtherRefused", CONFORMANCE_REFUSED,
+		"struct A { operator int() { return 1; } };\n"
+		"int main() { A a; return a.operator char(); }\n"
+	},
+	//12.3.2 [class.conv.fct] p1, 14.5.2 [temp.mem] p5: operator T*() has no instance to int
+	{
+		"SpecialConversionTemplateNamedNoneRefused", CONFORMANCE_REFUSED,
+		"struct A { template<class T> operator T*() { return 0; } };\n"
+		"int main() { A a; return a.operator int(); }\n"
+	},
+	//9.3.2 [class.this] p4: a conversion function template that isn't const, on a const object
+	{
+		"SpecialConversionTemplateNamedConstRefused", CONFORMANCE_REFUSED,
+		"struct A { template<class T> operator T() { return 3; } };\n"
+		"int main() { const A a = A(); return a.operator int(); }\n"
+	},
+	//12.3.2 [class.conv.fct] p1, 13.3.1 [over.match.funcs] p4: a.operator int() of two, for a const object the const one
+	{
+		"SpecialConversionNamedConst", 21,
+		"struct A { operator int() { return 1; } operator int() const { return 2; } };\n"
+		"int main() { const A a = A(); A b; return a.operator int() * 10 + b.operator int(); }\n"
+	},
+	//12.3.2 [class.conv.fct] p1, 13.3.1 [over.match.funcs] p4: one that isn't const, on a const object
+	{
+		"SpecialConversionNamedConstRefused", CONFORMANCE_REFUSED,
+		"struct A { operator int() { return 1; } };\n"
+		"int main() { const A a = A(); return a.operator int(); }\n"
+	},
+	//12.3.2 [class.conv.fct] p1, 13.3.1 [over.match.funcs] p4: of two templates, for a const object the const one
+	{
+		"SpecialConversionTemplateNamedConst", 21,
+		"struct A { template<class T> operator T() { return 1; } template<class T> operator T() const { return 2; } };\n"
+		"int main() { const A a = A(); A b; return a.operator int() * 10 + b.operator int(); }\n"
+	},
+	//12.3.2 [class.conv.fct] p1, 13.3.1 [over.match.funcs] p4: a const one and a volatile one
+	{
+		"SpecialConversionNamedVolatile", 32,
+		"struct A { operator int() const { return 1; } operator int() volatile { return 2; } };\n"
+		"int main() { const A a = A(); volatile A b; const A* p = &a; return a.operator int() * 10 + b.operator int() + p->operator int() * 20; }\n"
+	},
+	//12.3.2 [class.conv.fct] p1, 13.3.1 [over.match.funcs] p4: one for an lvalue and one for an rvalue
+	{
+		"SpecialConversionNamedReference", 12,
+		"struct A { operator int() & { return 1; } operator int() && { return 2; } };\n"
+		"int main() { A a; return a.operator int() * 10 + A().operator int(); }\n"
+	},
 };
 
 
@@ -22071,6 +22158,18 @@ static const SConformanceCase gasConformanceClause13[] =
 		"template<class T> int f(T t) { return 7; }\n"
 		"template<int (*P)(char)> struct A { };\n"
 		"int main() { A<f<short> > a; return 0; }\n"
+	},
+	//14.8.2.2 [temp.deduct.funcaddr] p1: T is deduced from what the type returns
+	{
+		"OverAddressResultDeduced", 54,
+		"template<class T> T f(int i) { return (T)sizeof(T) + i; }\n"
+		"int main() { short (*p)(int) = f; char (*q)(int) = f; return p(3) * 10 + q(3); }\n"
+	},
+	//14.8.2.2 [temp.deduct.funcaddr] p1: a member template's too
+	{
+		"OverAddressResultDeducedMembers", 54,
+		"struct S { template<class T> T f(int i) { return (T)sizeof(T) + i; } template<class T> static T g(int i) { return (T)sizeof(T) + i; } };\n"
+		"int main() { short (S::*p)(int) = &S::f; char (*q)(int) = S::g; S s; return (s.*p)(3) * 10 + q(3); }\n"
 	},
 	//13.3.3.2 [over.ics.rank] p3: two reference bindings to a function lvalue: binding an lvalue reference is better than binding an rvalue reference
 	{
@@ -26818,6 +26917,122 @@ static const SConformanceCase gasConformanceClause14[] =
 		"template<class T, class U> struct Same { static const int value = 0; };\n"
 		"template<class T> struct Same<T, T> { static const int value = 1; };\n"
 		"int main() { K<Fn>::Count(); Counter<Fn>(); return Same<K<Fn>, K<&Fn> >::value + (K<&Fn>::Count() == 2) * 2 + (Counter<&Fn>() == 2) * 4; }\n"
+	},
+	//14.7.2 [temp.explicit] p3: a class's member templates, static and not, their arguments written or deduced
+	{
+		"TempExplicitInstantiationMembers", 18,
+		"struct A { int v; template<class T> int f(T t) { return v + t; } template<class T> static int s(T t) { return sizeof(T); } template<class T> struct I { T t; int G() { return t; } }; };\n"
+		"template int A::f(char);\n"
+		"template int A::f<long>(long);\n"
+		"template int A::s<char>(char);\n"
+		"template struct A::I<int>;\n"
+		"int main() { A a = { 3 }; A::I<int> i = { 4 }; return a.f((char)2) + a.f(5L) + A::s('a') + i.G(); }\n"
+	},
+	//14.7.2 [temp.explicit] p3: member templates defined outside the class, const and static, and an extern one
+	{
+		"TempExplicitInstantiationMembersOutside", 12,
+		"struct A { template<class T> T f(T t) const; template<class T, class U> static U g(T t); };\n"
+		"template<class T> T A::f(T t) const { return t + 1; }\n"
+		"template<class T, class U> U A::g(T t) { return t + 2; }\n"
+		"template int A::f<int>(int) const;\n"
+		"template long A::g<char, long>(char);\n"
+		"extern template char A::f<char>(char) const;\n"
+		"template char A::f<char>(char) const;\n"
+		"int main() { A a; return a.f(1) + (int)A::g<char, long>(3) + a.f((char)4); }\n"
+	},
+	//14.7.2 [temp.explicit] p3: a constructor template, an operator function's and a conversion function's
+	{
+		"TempExplicitInstantiationMembersSpecial", 4,
+		"struct A { template<class T> A(T t) { v = sizeof(T); } int v; template<class T> int operator+(T t) { return v + t; } template<class T> operator T() { return v; } };\n"
+		"template A::A(char);\n"
+		"template int A::operator+(int);\n"
+		"template A::operator long();\n"
+		"int main() { A a('a'); return a + 3; }\n"
+	},
+	//14.7.2 [temp.explicit] p3: of a namespace's class and of a class in it
+	{
+		"TempExplicitInstantiationMembersNested", 21,
+		"namespace N { struct A { template<class T> int f(T t); struct B { template<class T> int g(T t) { return 2; } }; }; }\n"
+		"template<class T> int N::A::f(T t) { return 1; }\n"
+		"template int N::A::f<int>(int);\n"
+		"template int N::A::B::g(char);\n"
+		"int main() { N::A a; N::A::B b; return a.f(1) + b.g(1) * 10; }\n"
+	},
+	//14.7.2 [temp.explicit] p3: of a class template's instance
+	{
+		"TempExplicitInstantiationMembersInstance", 37,
+		"template<class C> struct S { C c; template<class T> int f(T t) { return sizeof(T) + sizeof(C); } int g() { return 5; } };\n"
+		"template int S<char>::f<short>(short);\n"
+		"template int S<char>::f(char);\n"
+		"template int S<short>::g();\n"
+		"int main() { S<char> s; S<short> t; return s.f((short)1) * 10 + s.f((char)1) + t.g(); }\n"
+	},
+	//14.7.2 [temp.explicit] p3: f(T) and f(T*): the more specialised one of the type
+	{
+		"TempExplicitInstantiationMembersOverloads", 21,
+		"struct A { template<class T> int f(T t) { return 1; } template<class T> int f(T* t) { return 2; } };\n"
+		"template int A::f(char*);\n"
+		"template int A::f<char*>(char*);\n"
+		"int main() { A a; char c; return a.f(&c) * 10 + a.f<char*>(&c); }\n"
+	},
+	//14.7.2 [temp.explicit] p12: a private member template
+	{
+		"TempExplicitInstantiationMembersPrivate", 2,
+		"struct A { private: template<class T> int f(T t) { return 1; } template<class T> operator T() { return 1; } public: int G() { return f(1) + operator int(); } };\n"
+		"template int A::f<int>(int);\n"
+		"int main() { A a; return a.G(); }\n"
+	},
+	//14.7.2 [temp.explicit] p3: beside a class's static data member template
+	{
+		"TempExplicitInstantiationMembersVariable", 3,
+		"struct A { template<class T> static T v; template<class T> int f(T t) { return v<T>; } };\n"
+		"template<class T> T A::v = 3;\n"
+		"template int A::v<int>;\n"
+		"template int A::f(int);\n"
+		"int main() { A a; return a.f(1); }\n"
+	},
+	//14.7.2 [temp.explicit] p3: the class has no such template
+	{
+		"TempExplicitInstantiationMembersNoneRefused", CONFORMANCE_REFUSED,
+		"struct A { template<class T> int f(T t) { return 1; } };\n"
+		"template int A::g<int>(int);\n"
+		"int main() { return 0; }\n"
+	},
+	//14.7.2 [temp.explicit] p3: the template has no such instance
+	{
+		"TempExplicitInstantiationMembersTypeRefused", CONFORMANCE_REFUSED,
+		"struct A { template<class T> int f(T t) { return 1; } };\n"
+		"template int A::f<int>(long);\n"
+		"int main() { return 0; }\n"
+	},
+	//14.7.2 [temp.explicit] p3: nor one that returns long
+	{
+		"TempExplicitInstantiationMembersResultRefused", CONFORMANCE_REFUSED,
+		"struct A { template<class T> int f(T t) { return 1; } };\n"
+		"template long A::f<int>(int);\n"
+		"int main() { return 0; }\n"
+	},
+	//14.7.2 [temp.explicit] p3: nor one that isn't const
+	{
+		"TempExplicitInstantiationMembersConstRefused", CONFORMANCE_REFUSED,
+		"struct A { template<class T> int f(T t) const { return 1; } };\n"
+		"template int A::f<int>(int);\n"
+		"int main() { return 0; }\n"
+	},
+	//14.7.2 [temp.explicit] p3: a member function that isn't a template's
+	{
+		"TempExplicitInstantiationMembersPlainRefused", CONFORMANCE_REFUSED,
+		"struct A { int f(int i) { return i; } };\n"
+		"template int A::f(int);\n"
+		"int main() { return 0; }\n"
+	},
+	//14.7 [temp.spec] p5: an instance is explicitly instantiated once
+	{
+		"TempExplicitInstantiationMembersTwiceRefused", CONFORMANCE_REFUSED,
+		"struct A { template<class T> int f(T t) { return 1; } };\n"
+		"template int A::f<int>(int);\n"
+		"template int A::f<int>(int);\n"
+		"int main() { return 0; }\n"
 	},
 };
 

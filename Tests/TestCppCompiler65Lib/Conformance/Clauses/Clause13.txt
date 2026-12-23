@@ -1673,3 +1673,11 @@ int main() { auto p = f<char>; return 0; }
 template<class T> int f(T t) { return 7; }
 template<int (*P)(char)> struct A { };
 int main() { A<f<short> > a; return 0; }
+
+### OverAddressResultDeduced | 54 | 14.8.2.2 [temp.deduct.funcaddr] p1: T is deduced from what the type returns
+template<class T> T f(int i) { return (T)sizeof(T) + i; }
+int main() { short (*p)(int) = f; char (*q)(int) = f; return p(3) * 10 + q(3); }
+
+### OverAddressResultDeducedMembers | 54 | 14.8.2.2 [temp.deduct.funcaddr] p1: a member template's too
+struct S { template<class T> T f(int i) { return (T)sizeof(T) + i; } template<class T> static T g(int i) { return (T)sizeof(T) + i; } };
+int main() { short (S::*p)(int) = &S::f; char (*q)(int) = S::g; S s; return (s.*p)(3) * 10 + q(3); }

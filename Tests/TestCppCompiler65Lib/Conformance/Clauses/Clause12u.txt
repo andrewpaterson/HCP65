@@ -139,3 +139,62 @@ int main()
 	Z c = Z();
 	return a.v + b.v + c.v;
 }
+
+### SpecialConversionTemplateNamed | 1 | 12.3.2 [class.conv.fct] p1, 14.5.2 [temp.mem] p5: a.operator int() of a conversion function template
+struct A { template<class T> int f(T t) { return 1; } template<class T> operator T() { return 1; } };
+template int A::f<int>(int);
+int main() { A a; return a.operator int(); }
+
+### SpecialConversionTemplateNamedTypes | 83 | 12.3.2 [class.conv.fct] p1, 14.5.2 [temp.mem] p5: on a const object, and of operator T*() the more specialised
+struct A { int v; template<class T> operator T() const { return (T)v; } template<class T> operator T*() { return (T*)0; } };
+int main() { const A c = { 7 }; A a = { 5 }; return c.operator int() * 10 + a.operator char() + (a.operator int*() == 0) + (int)c.operator long(); }
+
+### SpecialConversionTemplateNamedFunction | 15 | 12.3.2 [class.conv.fct] p1, 14.5.2 [temp.mem] p5: a function to the type is taken before the template
+struct A { int v; operator int() { return 1; } template<class T> operator T() { return (T)v; } };
+int main() { A a = { 5 }; return a.operator int() * 10 + a.operator char(); }
+
+### SpecialConversionTemplateNamedPlaces | 109 | 12.3.2 [class.conv.fct] p1, 14.5.2 [temp.mem] p5: on this, through a pointer, a base's and A::operator int()
+struct A { int v; template<class T> operator T() { return (T)v; } int F() { return operator int() + this->operator char(); } };
+struct B : A { int G() { return A::operator int(); } };
+int main() { A a = { 5 }; B b; b.v = 2; A* p = &a; return a.F() * 10 + b.G() + p->operator int() + b.operator int(); }
+
+### SpecialConversionTemplateNamedReferences | 34 | 12.3.2 [class.conv.fct] p1, 14.5.2 [temp.mem] p5: an explicit one, and operator int&() of operator T&()
+struct A { template<class T> explicit operator T() const { return 3; } template<class T> operator T&() { static T t = 4; return t; } };
+int main() { const A a; A b; return a.operator int() * 10 + b.operator int&(); }
+
+### SpecialConversionTemplateNamedDependent | 4 | 12.3.2 [class.conv.fct] p1, 14.5.2 [temp.mem] p5: to a type of the template it is called in
+template<class C> struct S { template<class T> operator T() { return (T)sizeof(C); } };
+template<class C> int G(S<C> s) { return s.operator C() + s.operator long(); }
+int main() { S<short> s; return G(s); }
+
+### SpecialConversionNamedOtherRefused | REFUSED | 12.3.2 [class.conv.fct] p1: a.operator char() of a class with operator int() only
+struct A { operator int() { return 1; } };
+int main() { A a; return a.operator char(); }
+
+### SpecialConversionTemplateNamedNoneRefused | REFUSED | 12.3.2 [class.conv.fct] p1, 14.5.2 [temp.mem] p5: operator T*() has no instance to int
+struct A { template<class T> operator T*() { return 0; } };
+int main() { A a; return a.operator int(); }
+
+### SpecialConversionTemplateNamedConstRefused | REFUSED | 9.3.2 [class.this] p4: a conversion function template that isn't const, on a const object
+struct A { template<class T> operator T() { return 3; } };
+int main() { const A a = A(); return a.operator int(); }
+
+### SpecialConversionNamedConst | 21 | 12.3.2 [class.conv.fct] p1, 13.3.1 [over.match.funcs] p4: a.operator int() of two, for a const object the const one
+struct A { operator int() { return 1; } operator int() const { return 2; } };
+int main() { const A a = A(); A b; return a.operator int() * 10 + b.operator int(); }
+
+### SpecialConversionNamedConstRefused | REFUSED | 12.3.2 [class.conv.fct] p1, 13.3.1 [over.match.funcs] p4: one that isn't const, on a const object
+struct A { operator int() { return 1; } };
+int main() { const A a = A(); return a.operator int(); }
+
+### SpecialConversionTemplateNamedConst | 21 | 12.3.2 [class.conv.fct] p1, 13.3.1 [over.match.funcs] p4: of two templates, for a const object the const one
+struct A { template<class T> operator T() { return 1; } template<class T> operator T() const { return 2; } };
+int main() { const A a = A(); A b; return a.operator int() * 10 + b.operator int(); }
+
+### SpecialConversionNamedVolatile | 32 | 12.3.2 [class.conv.fct] p1, 13.3.1 [over.match.funcs] p4: a const one and a volatile one
+struct A { operator int() const { return 1; } operator int() volatile { return 2; } };
+int main() { const A a = A(); volatile A b; const A* p = &a; return a.operator int() * 10 + b.operator int() + p->operator int() * 20; }
+
+### SpecialConversionNamedReference | 12 | 12.3.2 [class.conv.fct] p1, 13.3.1 [over.match.funcs] p4: one for an lvalue and one for an rvalue
+struct A { operator int() & { return 1; } operator int() && { return 2; } };
+int main() { A a; return a.operator int() * 10 + A().operator int(); }
