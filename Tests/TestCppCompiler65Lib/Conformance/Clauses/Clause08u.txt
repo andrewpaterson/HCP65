@@ -123,3 +123,51 @@ int main()
 	if (giGone == 21) r += 32;
 	return r;
 }
+
+### DclAmbiguityValueInBrackets | 4 | 8.2 [dcl.ambig.res] p2, 5.4 [expr.cast] p2: (A()) with no operand after it is a value, the argument of an object
+struct A { int v; A() : v(4) { } };
+struct S { int n; S(A a) : n(a.v) { } };
+int main() { S a((A())); return a.n; }
+
+### DclAmbiguityValueInBracketsArgument | 4 | 8.2 [dcl.ambig.res] p2, 5.4 [expr.cast] p2: a call's argument
+struct A { int v; A() : v(4) { } };
+int f(A a) { return a.v; }
+int main() { return f((A())); }
+
+### DclAmbiguityValueInBracketsInitialiser | 4 | 8.2 [dcl.ambig.res] p2, 5.4 [expr.cast] p2: an initialiser
+struct A { int v; A() : v(4) { } };
+int main() { A a = (A()); return a.v; }
+
+### DclAmbiguityValueInBracketsTemplate | 4 | 8.2 [dcl.ambig.res] p2, 5.4 [expr.cast] p2: an instance's, A<int>()
+template<class T> struct A { int v; A() : v(4) { } };
+template<class T> struct S { int n; S(A<T> a) : n(a.v) { } };
+int main() { S<int> a((A<int>())); return a.n; }
+
+### DclAmbiguityValueInBracketsMember | 12 | 8.2 [dcl.ambig.res] p2, 5.4 [expr.cast] p2: . and [] after it take it as an object
+struct A { int v; A() : v(4) { } A(int i) : v(i) { } int operator()(int i) const { return v + i; } int operator[](int i) const { return v * i; } A operator+() const { return *this; } int operator+(int i) const { return v + i; } int operator*(int i) const { return v * i; } bool operator==(const A& a) const { return v == a.v; } };
+int main() { return (A()).v + (A())[2]; }
+
+### DclAmbiguityValueInBracketsOperator | 5 | 8.2 [dcl.ambig.res] p2, 5.4 [expr.cast] p2: before == and ?
+struct A { int v; A() : v(4) { } A(int i) : v(i) { } int operator()(int i) const { return v + i; } int operator[](int i) const { return v * i; } A operator+() const { return *this; } int operator+(int i) const { return v + i; } int operator*(int i) const { return v * i; } bool operator==(const A& a) const { return v == a.v; } };
+int main() { return ((A()) == A()) + ((A()).v > 3 ? (A()).v : 0); }
+
+### DclAmbiguityValueInBracketsList | 11 | 8.2 [dcl.ambig.res] p2, 5.4 [expr.cast] p2: in a list, as a statement and cast to void
+struct A { int v; A() : v(4) { } A(int i) : v(i) { } int operator()(int i) const { return v + i; } int operator[](int i) const { return v * i; } A operator+() const { return *this; } int operator+(int i) const { return v + i; } int operator*(int i) const { return v * i; } bool operator==(const A& a) const { return v == a.v; } };
+int main() { A a[2] = { (A()), (A(7)) }; (A()); (void)(A()); return a[0].v + a[1].v; }
+
+### DclAmbiguityValueInBracketsScalar | 3 | 8.2 [dcl.ambig.res] p2, 5.4 [expr.cast] p2: (int()) before a comma
+struct A { int v; A() : v(4) { } A(int i) : v(i) { } int operator()(int i) const { return v + i; } int operator[](int i) const { return v * i; } A operator+() const { return *this; } int operator+(int i) const { return v + i; } int operator*(int i) const { return v * i; } bool operator==(const A& a) const { return v == a.v; } };
+int main() { int x = 5; x = (int()), x += 3; return x; }
+
+### DclAmbiguityFunctionTypeCast | 12 | 8.2 [dcl.ambig.res] p2, 5.4 [expr.cast] p2: a cast to a reference or a pointer to a function
+struct A { int v; A() : v(4) { } A(int i) : v(i) { } int operator()(int i) const { return v + i; } int operator[](int i) const { return v * i; } A operator+() const { return *this; } int operator+(int i) const { return v + i; } int operator*(int i) const { return v * i; } bool operator==(const A& a) const { return v == a.v; } };
+int g() { return 6; }
+int main() { typedef int F(); F& f = (F&)g; int (*p)() = (int (*)())g; return f() + p(); }
+
+### DclAmbiguityFunctionTypeCastRefused | REFUSED | 8.2 [dcl.ambig.res] p2, 5.4 [expr.cast] p2: (A()) + 1 is a cast of +1 to a function's type
+struct A { int v; A() : v(4) { } A(int i) : v(i) { } int operator()(int i) const { return v + i; } int operator[](int i) const { return v * i; } A operator+() const { return *this; } int operator+(int i) const { return v + i; } int operator*(int i) const { return v * i; } bool operator==(const A& a) const { return v == a.v; } };
+int main() { return (A()) + 1; }
+
+### DclAmbiguityFunctionTypeCallRefused | REFUSED | 8.2 [dcl.ambig.res] p2, 5.4 [expr.cast] p2: and (A())(3) one of (3)
+struct A { int v; A() : v(4) { } A(int i) : v(i) { } int operator()(int i) const { return v + i; } int operator[](int i) const { return v * i; } A operator+() const { return *this; } int operator+(int i) const { return v + i; } int operator*(int i) const { return v * i; } bool operator==(const A& a) const { return v == a.v; } };
+int main() { return (A())(3); }
