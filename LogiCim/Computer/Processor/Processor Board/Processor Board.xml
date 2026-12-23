@@ -22,7 +22,7 @@
     <Include file="../W65C816 Latch/W65C816 Latch.xml"/>
     <Include file="../W65C816 Opcode Display/W65C816 Opcode Display.xml"/>
     <Include file="../W65C816 Power/W65C816 Power.xml"/>
-    <Schematic file="../../../../Kicad/Computer/Processor/Processor Board/Processor Board.kicad_sch" madeWith="1" contents="1544786860494302061" converted="-2931734179970420741" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Processor/Processor Board/Processor Board.kicad_sch" madeWith="2" contents="1544786860494302061" converted="-2931734179970420741" pinsPlaced="false">
       <Connector reference="J2" pins="8">
         <ConnectorPin number="1" x="167.64000000000001" y="397.50999999999999"/>
         <ConnectorPin number="2" x="167.64000000000001" y="400.05000000000001"/>

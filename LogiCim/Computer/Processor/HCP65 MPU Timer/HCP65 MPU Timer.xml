@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 MPU Timer/HCP65 MPU Timer.kicad_sch" madeWith="1" contents="3018153141686570758" converted="6607193065674153054" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 MPU Timer/HCP65 MPU Timer.kicad_sch" madeWith="2" contents="3018153141686570758" converted="6607193065674153054" pinsPlaced="true">
       <Connector reference="J2" pins="32">
         <ConnectorPin number="1" x="39.370000000000005" y="106.68000000000001"/>
         <ConnectorPin number="2" x="39.370000000000005" y="109.22000000000001"/>

@@ -17,7 +17,7 @@
     <Include file="../SDRAM Clock/SDRAM Clock.xml"/>
     <Include file="../SDRAM Conditions/SDRAM Conditions.xml"/>
     <Include file="../SDRAM Data Path/SDRAM Data Path.xml"/>
-    <Schematic file="../../../../Kicad/Computer/SDRAM/SDRAM Board/SDRAM Board.kicad_sch" madeWith="1" contents="3488244059122258036" converted="6676363591335031160" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/SDRAM/SDRAM Board/SDRAM Board.kicad_sch" madeWith="2" contents="3488244059122258036" converted="6676363591335031160" pinsPlaced="false">
       <Connector reference="J1" pins="98">
         <ConnectorPin number="A1" x="60.960000000000001" y="50.799999999999997"/>
         <ConnectorPin number="A2" x="60.960000000000001" y="53.339999999999996"/>

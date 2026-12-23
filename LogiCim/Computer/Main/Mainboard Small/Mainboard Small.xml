@@ -9,7 +9,7 @@
     <Include file="../Processor Reset Device/Processor Reset Device.xml"/>
     <Include file="../Status Device/Status Device.xml"/>
     <Include file="../Triple MPU Clock Generator/Triple MPU Clock Generator.xml"/>
-    <Schematic file="../../../../Kicad/Computer/Main/Mainboard Small/Mainboard Small.kicad_sch" madeWith="1" contents="6284516649058871949" converted="3993158833198730558" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Main/Mainboard Small/Mainboard Small.kicad_sch" madeWith="2" contents="6284516649058871949" converted="-7959112940177649391" pinsPlaced="false">
       <Connector reference="J3" pins="3">
         <ConnectorPin number="INNER" x="314.95999999999998" y="309.88"/>
         <ConnectorPin number="SHL1" x="281.94" y="308.61000000000001"/>
@@ -59,6 +59,7 @@
           <Pin name="J1-16" alignment="left" anchour="negative" weight="16"/>
         </Pins>
       </Subcircuit>
+      <Subcircuit name="IC7" x="308" y="288" rotation="East" schematicSymbol="4386a225-3357-4e58-a930-4aa801986667" type="MAX6816EUS+T" comment="MAX6816EUS+T" left="-9" top="-3" right="9" bottom="3" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2"/>
       <Pin name="18V Switched" x="318" y="310" rotation="East" schematicSymbol="45895e53-e267-42d4-bc03-448373510e6a" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J1 2"/>
       <Pin name="5V LED" x="318" y="315" rotation="East" schematicSymbol="45895e53-e267-42d4-bc03-448373510e6a" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="4" inverting="false" clockNotch="false" connectorPins="J1 4"/>
       <Pin name="~{Reset Switch}" x="318" y="320" rotation="East" schematicSymbol="45895e53-e267-42d4-bc03-448373510e6a" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="6" inverting="false" clockNotch="false" connectorPins="J1 6"/>
@@ -464,7 +465,6 @@
       <PositivePower name="18V" x="233" y="222" rotation="West" riseTime="1000000" rail="18V" voltage="18"/>
       <PositivePower name="3.3V" x="44" y="285" rotation="East" riseTime="1000000" voltage="3.29999995"/>
       <Regulator name="IC1" x="241" y="222" rotation="East" schematicSymbol="2a25baeb-2d21-4685-80c4-54b92905380b" riseTime="1000000" rail="12V" voltage="12" dropout="2" part="L7812ACD2T-TR"/>
-      <Regulator name="IC7" x="308" y="289" rotation="East" schematicSymbol="4386a225-3357-4e58-a930-4aa801986667" riseTime="1000000" rail="~{NMI2}" voltage="2" dropout="1" part="MAX6816EUS+T"/>
       <Regulator name="IC3" x="225" y="194" rotation="East" schematicSymbol="f01bd135-5e8c-4a0f-b3fb-a8d9c5ac2af3" riseTime="1000000" rail="5V" voltage="5" dropout="1.10000002" part="LD1117S50C"/>
       <Tunnel name="18V Socket" x="251" y="244" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="6.7250000000000005" bottom="0.65000000000000002"/>
       <Tunnel name="DD0" x="103" y="152" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
@@ -494,7 +494,7 @@
       <Tunnel name="GND" x="39" y="158" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="39" y="176" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="39" y="194" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="GND" x="308" y="291" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="298" y="287" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="133" y="-15" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="133" y="1" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="133" y="15" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
@@ -536,10 +536,11 @@
       <Tunnel name="GND" x="246" y="153" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="~{Enable} DEV2" x="246" y="149" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.8035714285714288" bottom="0.82857142857142851"/>
       <Tunnel name="5V" x="255" y="194" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="5V" x="318" y="287" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="~{NMI1}" x="147" y="257" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="3.7035714285714287" bottom="0.82857142857142851"/>
       <Tunnel name="~{NMI1}" x="211" y="-13" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.7035714285714287" bottom="0.82857142857142851"/>
       <Tunnel name="~{NMI2}" x="211" y="-11" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.7035714285714287" bottom="0.82857142857142851"/>
-      <Tunnel name="~{NMI2}" x="312" y="289" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="3.7035714285714287" bottom="0.82857142857142851"/>
+      <Tunnel name="~{NMI2}" x="318" y="289" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="3.7035714285714287" bottom="0.82857142857142851"/>
       <Tunnel name="18V Switched" x="206" y="221" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="8.0250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="18V Switched" x="318" y="310" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="8.0250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="~{Main}17" x="39" y="114" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.8035714285714288" bottom="0.82857142857142851"/>
@@ -1307,6 +1308,7 @@
       <Trace x0="236" y0="220" x1="231" y1="220"/>
       <Trace x0="236" y0="222" x1="236" y1="220"/>
       <Trace x0="237" y0="222" x1="236" y1="222"/>
+      <Trace x0="292" y0="289" x1="298" y1="289"/>
       <Trace x0="292" y0="8" x1="300" y1="8"/>
       <Trace x0="221" y0="194" x1="211" y1="194"/>
       <Trace x0="238" y0="228" x1="238" y1="232"/>
@@ -1315,7 +1317,6 @@
       <Trace x0="234" y0="225" x1="241" y1="225"/>
       <Trace x0="234" y0="228" x1="234" y1="225"/>
       <Trace x0="147" y0="257" x1="136" y1="257"/>
-      <Trace x0="304" y0="289" x1="292" y1="289"/>
       <Trace x0="286" y0="4" x1="300" y1="4"/>
       <Trace x0="286" y0="10" x1="300" y1="10"/>
       <Trace x0="225" y0="200" x1="225" y1="196"/>
@@ -1458,6 +1459,12 @@
       <Pin name="C2" x="0" y="3" rotation="East" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="hexadecimal" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="1" inverting="false" clockNotch="false"/>
       <Pin name="N1" x="0" y="6" rotation="East" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="hexadecimal" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false"/>
       <Pin name="N2" x="0" y="9" rotation="East" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="hexadecimal" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="1" inverting="false" clockNotch="false"/>
+    </Circuit>
+    <Circuit type="MAX6816EUS+T">
+      <Pin name="GND" x="0" y="0" rotation="East" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="hexadecimal" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false"/>
+      <Pin name="IN" x="0" y="3" rotation="East" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="hexadecimal" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="1" inverting="false" clockNotch="false"/>
+      <Pin name="OUT" x="0" y="6" rotation="East" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="hexadecimal" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="1" inverting="false" clockNotch="false"/>
+      <Pin name="VCC" x="0" y="9" rotation="East" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="hexadecimal" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false"/>
     </Circuit>
     <Circuit type="GPTS203211B">
       <Pin name="1" x="0" y="0" rotation="East" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="hexadecimal" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false"/>

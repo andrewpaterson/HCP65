@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/SD Card/SD Card Micro Socket/SD Card Micro Socket.kicad_sch" madeWith="1" contents="-3214818368469325668" converted="2716081347570434156" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/SD Card/SD Card Micro Socket/SD Card Micro Socket.kicad_sch" madeWith="2" contents="-3214818368469325668" converted="2716081347570434156" pinsPlaced="true">
       <Connector reference="J1" pins="24">
         <ConnectorPin number="1" x="40.640000000000001" y="44.450000000000003"/>
         <ConnectorPin number="2" x="40.640000000000001" y="46.990000000000002"/>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Processor/W65C816 Power/W65C816 Power.kicad_sch" madeWith="1" contents="2455506996693544489" converted="-901191056643735139" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Processor/W65C816 Power/W65C816 Power.kicad_sch" madeWith="2" contents="2455506996693544489" converted="-901191056643735139" pinsPlaced="true">
       <Connector reference="J2" pins="12">
         <ConnectorPin number="1" x="46.989999999999995" y="53.340000000000003"/>
         <ConnectorPin number="2" x="46.989999999999995" y="55.880000000000003"/>

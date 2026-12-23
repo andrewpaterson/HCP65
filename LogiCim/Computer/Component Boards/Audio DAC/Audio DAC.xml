@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Audio DAC/Audio DAC.kicad_sch" madeWith="1" contents="-3079362417126690198" converted="6459394285217453265" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Audio DAC/Audio DAC.kicad_sch" madeWith="2" contents="-3079362417126690198" converted="6459394285217453265" pinsPlaced="true">
       <Connector reference="J1" pins="32">
         <ConnectorPin number="1" x="34.290000000000006" y="78.739999999999995"/>
         <ConnectorPin number="2" x="34.290000000000006" y="81.280000000000001"/>

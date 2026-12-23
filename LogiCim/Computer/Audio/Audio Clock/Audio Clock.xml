@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Audio/Audio Clock/Audio Clock.kicad_sch" madeWith="1" contents="-3814381936164828132" converted="-2184656958536302149" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Audio/Audio Clock/Audio Clock.kicad_sch" madeWith="2" contents="-3814381936164828132" converted="-2184656958536302149" pinsPlaced="true">
       <Connector reference="J2" pins="32">
         <ConnectorPin number="1" x="35.560000000000002" y="66.040000000000006"/>
         <ConnectorPin number="2" x="35.560000000000002" y="68.580000000000013"/>

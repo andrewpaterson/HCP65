@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits powerUp="Random" powerUpSeed="1">
-    <Schematic file="../../../../Kicad/Computer/Main/Clock Push Button/Clock Push Button.kicad_sch" madeWith="1" contents="9051679285804414911" converted="-7056786820126709907" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Main/Clock Push Button/Clock Push Button.kicad_sch" madeWith="2" contents="9051679285804414911" converted="1909404901571380666" pinsPlaced="false">
       <Connector reference="J2" pins="3">
         <ConnectorPin number="1" x="111.76000000000001" y="30.480000000000004"/>
         <ConnectorPin number="2" x="111.76000000000001" y="33.020000000000003"/>
@@ -19,27 +19,34 @@
       <Pin name="~{Reset}" x="64" y="24" rotation="West" schematicSymbol="438ef4db-20ac-42e2-8e52-b92b5d5c9068" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="1" inverting="false" clockNotch="false" connectorPins="J1 1"/>
       <Pin name="J1-2" x="64" y="29" rotation="West" schematicSymbol="438ef4db-20ac-42e2-8e52-b92b5d5c9068" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J1 2"/>
       <DTypeFlipFlop name="IC3" x="97" y="49" rotation="East" schematicSymbol="79d096d8-2685-460f-9f4e-ca24ab7c89b5" family="LVC" explicitPowerPorts="false" vccRail="3.3V" gndRail="GND"/>
+      <Subcircuit name="IC2" x="64" y="45" rotation="East" schematicSymbol="9a98ef03-c483-46e1-9ae0-d32a6b295f48" type="MAX6816EUS+T" comment="MAX6816EUS+T" left="-9" top="-3" right="9" bottom="3" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2"/>
       <Subcircuit name="S2" x="39" y="47" rotation="East" schematicSymbol="f8b97f3e-acae-4884-b575-0552771dc709" type="DTS-62N-V" comment="DTS-62N-V" left="-7" top="-3" right="7" bottom="3" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2"/>
       <PositivePower name="3.3V" x="93" y="24" rotation="West" riseTime="1000000" rail="3.3V" voltage="3.29999995"/>
       <Ground name="GND" x="80" y="65" rotation="West" rail="GND"/>
-      <Regulator name="IC2" x="64" y="46" rotation="East" schematicSymbol="9a98ef03-c483-46e1-9ae0-d32a6b295f48" riseTime="1000000" rail="Net-(IC2-Pad3)" voltage="2" dropout="1" part="MAX6816EUS+T"/>
       <Tunnel name="CLK" x="112" y="51" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
       <Tunnel name="CLK" x="88" y="31" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
       <Tunnel name="3.3V" x="93" y="48" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="3.3V" x="74" y="44" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="3.3V" x="31" y="46" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="GND" x="64" y="48" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="54" y="44" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="~{Reset}" x="64" y="24" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}" x="93" y="52" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
+      <Trace x0="47" y0="46" x1="54" y1="46"/>
       <Trace x0="107" y0="51" x1="112" y1="51"/>
       <Trace x0="107" y0="50" x1="107" y1="51"/>
       <Trace x0="101" y0="50" x1="107" y1="50"/>
-      <Trace x0="60" y0="46" x1="47" y1="46"/>
       <Trace x0="87" y0="50" x1="94" y1="50"/>
       <Trace x0="87" y0="54" x1="87" y1="50"/>
       <Trace x0="107" y0="54" x1="87" y1="54"/>
       <Trace x0="107" y0="51" x1="107" y1="54"/>
       <Trace x0="112" y0="51" x1="107" y1="51"/>
-      <Trace x0="68" y0="46" x1="94" y1="46"/>
+      <Trace x0="74" y0="46" x1="94" y1="46"/>
+    </Circuit>
+    <Circuit type="MAX6816EUS+T">
+      <Pin name="GND" x="0" y="0" rotation="East" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="hexadecimal" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false"/>
+      <Pin name="IN" x="0" y="3" rotation="East" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="hexadecimal" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="1" inverting="false" clockNotch="false"/>
+      <Pin name="VCC" x="0" y="6" rotation="East" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="hexadecimal" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false"/>
+      <Pin name="OUT" x="0" y="9" rotation="East" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="hexadecimal" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="1" inverting="false" clockNotch="false"/>
     </Circuit>
     <Circuit type="DTS-62N-V">
       <Pin name="C1" x="0" y="0" rotation="East" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="hexadecimal" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false"/>

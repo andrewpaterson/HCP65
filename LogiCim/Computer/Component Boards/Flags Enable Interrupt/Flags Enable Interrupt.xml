@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Flags Enable Interrupt/Flags Enable Interrupt.kicad_sch" madeWith="1" contents="3760252216888424693" converted="-581005384515353975" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Flags Enable Interrupt/Flags Enable Interrupt.kicad_sch" madeWith="2" contents="3760252216888424693" converted="-581005384515353975" pinsPlaced="true">
       <Connector reference="J1" pins="32">
         <ConnectorPin number="1" x="33.019999999999996" y="147.31999999999999"/>
         <ConnectorPin number="2" x="33.019999999999996" y="149.85999999999999"/>

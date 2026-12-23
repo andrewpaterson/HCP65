@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/LCD/LCD Display/LCD Display.kicad_sch" madeWith="1" contents="881159452834217786" converted="-82474800808007719" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/LCD/LCD Display/LCD Display.kicad_sch" madeWith="2" contents="881159452834217786" converted="-8329773966007667741" pinsPlaced="true">
       <Connector reference="J1" pins="32">
         <ConnectorPin number="1" x="52.069999999999993" y="97.790000000000006"/>
         <ConnectorPin number="2" x="52.069999999999993" y="100.33000000000001"/>
@@ -71,6 +71,7 @@
       <Pin name="J1-18" x="57" y="147" rotation="East" schematicSymbol="35d3a97d-d49e-435e-8c86-e729710eb44b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="18" inverting="false" clockNotch="false" connectorPins="J1 18"/>
       <Logic74Unit name="IC14" x="133" y="49" rotation="East" schematicSymbol="52e9040d-01e2-4fbc-a335-4d12e15396b8" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="04" unit="A" pinSpacing="2"/>
       <Logic74Package name="IC11" x="157" y="90" rotation="East" schematicSymbol="5ae18734-a33a-4fe0-8342-e828862a2a81" family="ABT" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="245" pinSpacing="2" pinLayout="OE=R0,DIR=R2,B7=R4,B6=R6,B5=R8,B4=R10,B3=R12,B2=R14,B1=R16,B0=R18,A7=L4,A6=L6,A5=L8,A4=L10,A3=L12,A2=L14,A1=L16,A0=L18"/>
+      <Subcircuit name="VR1" x="231" y="114" rotation="East" schematicSymbol="628b621f-1da5-4b6c-9f71-71fd5fdf7d4c" type="3306K-1-103" comment="3306K-1-103" left="-8" top="-3" right="8" bottom="3" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2"/>
       <Logic74Package name="IC13" x="121" y="102" rotation="East" schematicSymbol="71ae69e0-60b7-4da9-92e0-caf93b66f0df" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="16373" pinSpacing="2" pinLayout="1OE=L0,1LE=L2,1D7=L4,1D6=L6,1D5=L8,1D4=L10,1D3=L12,1D2=L14,1D1=L16,1D0=L18,1Q7=R4,1Q6=R6,1Q5=R8,1Q4=R10,1Q3=R12,1Q2=R14,1Q1=R16,1Q0=R18"/>
       <Logic74Unit name="IC14" x="133" y="63" rotation="East" schematicSymbol="73d39365-4a33-4563-96de-9c81e5626024" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="04" unit="E" pinSpacing="2"/>
       <Logic74Package name="IC20" x="165" y="155" rotation="East" schematicSymbol="87501db1-71e7-49cc-ae50-1c3d19f17db8" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="573" pinSpacing="2" pinLayout="OE=L0,LE=L2,D7=L4,D6=L6,D5=L8,D4=L10,D3=L12,D2=L14,D1=L16,D0=L18,Q7=R4,Q6=R6,Q5=R8,Q4=R10,Q3=R12,Q2=R14,Q1=R16,Q0=R18"/>
@@ -84,13 +85,12 @@
       <Logic74Unit name="IC14" x="226" y="41" rotation="East" schematicSymbol="ee8bed3c-a25f-458d-820a-142450305f42" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="04" unit="B" pinSpacing="2"/>
       <PositivePower name="5V" x="217" y="149" rotation="East" riseTime="1000000" rail="5V" voltage="5"/>
       <Ground name="GND" x="247" y="111" rotation="East" rail="GND"/>
-      <Regulator name="VR1" x="231" y="114" rotation="East" schematicSymbol="628b621f-1da5-4b6c-9f71-71fd5fdf7d4c" riseTime="1000000" rail="V_{0}" voltage="5" dropout="1" part="3306K-1-103"/>
       <Regulator name="IC2" x="234" y="149" rotation="East" schematicSymbol="96303faf-c5d8-4da9-9453-ce36a4f99bbe" riseTime="200000" rail="3.3V" voltage="3.29999995" dropout="0.300000012" part="AP7365-33WG-7"/>
       <Tunnel name="5V" x="223" y="149" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="5V" x="252" y="113" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="5V" x="163" y="82" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="5V" x="162" y="84" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
-      <Tunnel name="5V" x="227" y="114" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="5V" x="222" y="115" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="5V" x="270" y="39" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="D7" x="186" y="165" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="D7" x="41" y="152" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
@@ -106,7 +106,7 @@
       <Tunnel name="GND" x="162" y="90" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="162" y="92" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="162" y="94" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="GND" x="231" y="116" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="222" y="113" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="115" y="82" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="116" y="86" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="116" y="88" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
@@ -243,6 +243,8 @@
       <Trace x0="284" y0="40" x1="277" y1="40"/>
       <Trace x0="132" y0="136" x1="164" y1="136"/>
       <Trace x0="83" y0="98" x1="116" y1="98"/>
+      <Trace x0="244" y0="113" x1="240" y1="113"/>
+      <Trace x0="244" y0="75" x1="244" y1="113"/>
       <Trace x0="240" y0="77" x1="240" y1="75"/>
       <Trace x0="243" y0="77" x1="240" y1="77"/>
       <Trace x0="243" y0="109" x1="243" y1="77"/>
@@ -250,20 +252,23 @@
       <Trace x0="248" y0="111" x1="248" y1="109"/>
       <Trace x0="247" y0="111" x1="248" y1="111"/>
       <Trace x0="88" y0="49" x1="132" y1="49"/>
-      <Trace x0="254" y0="108" x1="243" y1="108"/>
-      <Trace x0="254" y0="109" x1="254" y1="108"/>
+      <Trace x0="254" y0="110" x1="248" y1="110"/>
+      <Trace x0="254" y0="109" x1="254" y1="110"/>
       <Trace x0="253" y0="109" x1="254" y1="109"/>
       <Trace x0="242" y0="78" x1="242" y1="75"/>
       <Trace x0="238" y0="78" x1="242" y1="78"/>
-      <Trace x0="238" y0="114" x1="238" y1="78"/>
-      <Trace x0="253" y0="114" x1="238" y1="114"/>
+      <Trace x0="238" y0="110" x1="238" y1="78"/>
+      <Trace x0="242" y0="110" x1="238" y1="110"/>
+      <Trace x0="242" y0="114" x1="242" y1="110"/>
+      <Trace x0="253" y0="114" x1="242" y1="114"/>
       <Trace x0="253" y0="113" x1="253" y1="114"/>
       <Trace x0="252" y0="113" x1="253" y1="113"/>
-      <Trace x0="244" y0="79" x1="244" y1="75"/>
-      <Trace x0="237" y0="79" x1="244" y1="79"/>
-      <Trace x0="237" y0="114" x1="237" y1="79"/>
-      <Trace x0="235" y0="114" x1="237" y1="114"/>
       <Trace x0="186" y0="49" x1="135" y1="49"/>
+    </Circuit>
+    <Circuit type="3306K-1-103">
+      <Pin name="GND" x="0" y="0" rotation="East" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="hexadecimal" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false"/>
+      <Pin name="VIN" x="0" y="3" rotation="East" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="hexadecimal" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="1" inverting="false" clockNotch="false"/>
+      <Pin name="VOUT" x="0" y="6" rotation="East" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="hexadecimal" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false"/>
     </Circuit>
     <Circuit type="NMTC-S16205DRGHS-07">
       <Pin name="GND" x="0" y="0" rotation="East" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="hexadecimal" left="-2" top="-1" right="0" bottom="1" alignment="top" anchour="negative" weight="15" inverting="false" clockNotch="false"/>

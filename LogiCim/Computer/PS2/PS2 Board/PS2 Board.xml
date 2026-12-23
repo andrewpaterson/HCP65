@@ -10,7 +10,7 @@
     <Include file="../../Component Boards/State Reader 8bit/State Reader 8bit.xml"/>
     <Include file="../PS2 FIFO/PS2 FIFO.xml"/>
     <Include file="../PS2 Timing/PS2 Timing.xml"/>
-    <Schematic file="../../../../Kicad/Computer/PS2/PS2 Board/PS2 Board.kicad_sch" madeWith="1" contents="-3037298581013340152" converted="966173248828402251" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/PS2/PS2 Board/PS2 Board.kicad_sch" madeWith="2" contents="-3037298581013340152" converted="966173248828402251" pinsPlaced="false">
       <Connector reference="J1" pins="98">
         <ConnectorPin number="B1" x="38.100000000000001" y="30.48"/>
         <ConnectorPin number="B2" x="38.100000000000001" y="33.020000000000003"/>

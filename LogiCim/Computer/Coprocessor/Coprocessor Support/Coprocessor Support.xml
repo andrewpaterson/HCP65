@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Coprocessor/Coprocessor Support/Coprocessor Support.kicad_sch" madeWith="1" contents="-6144566209605007246" converted="-2895686659284310761" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Coprocessor/Coprocessor Support/Coprocessor Support.kicad_sch" madeWith="2" contents="-6144566209605007246" converted="-2895686659284310761" pinsPlaced="true">
       <Connector reference="J7" pins="32">
         <ConnectorPin number="1" x="160.02000000000001" y="45.719999999999999"/>
         <ConnectorPin number="2" x="160.02000000000001" y="48.259999999999998"/>

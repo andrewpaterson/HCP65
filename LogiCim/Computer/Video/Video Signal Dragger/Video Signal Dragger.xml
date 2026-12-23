@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Video/Video Signal Dragger/Video Signal Dragger.kicad_sch" madeWith="1" contents="1626415927138321465" converted="-1892878920531090128" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Video/Video Signal Dragger/Video Signal Dragger.kicad_sch" madeWith="2" contents="1626415927138321465" converted="-1892878920531090128" pinsPlaced="true">
       <Connector reference="J2" pins="40">
         <ConnectorPin number="1" x="46.989999999999995" y="60.960000000000001"/>
         <ConnectorPin number="2" x="46.989999999999995" y="63.5"/>
