@@ -65,6 +65,14 @@ class TestParse(unittest.TestCase):
         self.assertEqual({'CTileGrid-out.svg'}, facts.diagrams)
         self.assertEqual([('/root/Lib/Gone.md', 1, 'its header declares no class the solutions index.')], errors)
 
+    def test_helper_of_helper(self):
+        #A helper of a helper, listed before it, is on the page its main class is on, in its description and library.
+        facts, errors = class_pages.parse('helper\tSTileEdge\tSTile\tLib/Maps.h\t5\n' + FACTS)
+        self.assertEqual(('Lib/Maps.md', 'lib'), (facts.classes['STileEdge'].description, facts.classes['STileEdge'].library))
+        self.assertEqual(('Lib/Maps.md', 'lib'), (facts.classes['STile'].description, facts.classes['STile'].library))
+        self.assertEqual(['STileEdge', 'STile'], [found.key for found in facts.helpers_of('CTileGrid')])
+        self.assertEqual({'lib'}, set(class_pages.coverage(facts, {'Lib/Maps.md': DESCRIPTION})))
+
     def test_member_names(self):
         found = class_pages.Class('C', 'h', 1)
         self.assertEqual('Place', found.member_name('bool Place(int x, int y)', 'function'))

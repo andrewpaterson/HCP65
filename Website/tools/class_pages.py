@@ -311,9 +311,17 @@ def parse(text):
                 errors.append((match.group(1), int(match.group(2)), match.group(3)))
     for key in facts.order:
         found = facts.classes[key]
-        if found.main is not None and found.main in facts.classes:
-            found.description = facts.classes[found.main].description
-            found.library = facts.classes[found.main].library
+        #A helper's main class may be a helper itself, listed after it: its main is made the one with the page, which
+        #lays it out and which links to it name.
+        main = found
+        seen = set()
+        while main.main in facts.classes and main.key not in seen:
+            seen.add(main.key)
+            main = facts.classes[main.main]
+        if main is not found:
+            found.main = main.key
+            found.description = main.description
+            found.library = main.library
     return facts, errors
 
 
