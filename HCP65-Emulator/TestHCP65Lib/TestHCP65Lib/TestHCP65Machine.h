@@ -4,8 +4,8 @@
 #include "HCP65Lib/HCP65MemoryBoard.h"
 
 
-//The HCP65's clock in the machine and board tests.
-#define TEST_HCP65_CLOCK_RATE	10000000
+//The HCP65's clock in the machine and board tests; the kernal's run at TestHCP65Kernal.h's TEST_HCP65_CLOCK_RATE.
+#define TEST_HCP65_MACHINE_CLOCK_RATE	10000000
 
 
 //The machine tests' helpers (TestHCP65Machine.cpp), which the boards' tests use too.

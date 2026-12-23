@@ -14,7 +14,7 @@ void TestHCP65MemoryFill(void)
 	CHCP65MemoryBoard	cMemory;
 	uint8*				puiBank;
 
-	cHCP65.Init(TEST_HCP65_CLOCK_RATE);
+	cHCP65.Init(TEST_HCP65_MACHINE_CLOCK_RATE);
 	TestHCP65AddMemory(&cHCP65, &cMemory);
 	puiBank = TestHCP65Main(&cHCP65, 0x300000);
 	cHCP65.Reset();
@@ -52,7 +52,7 @@ void TestHCP65MemoryBoardChannel(void)
 	CHCP65MemoryBoard	cV;
 	CHCP65MemoryBoard	cX;
 
-	cHCP65.Init(TEST_HCP65_CLOCK_RATE);
+	cHCP65.Init(TEST_HCP65_MACHINE_CLOCK_RATE);
 	cV.Init();
 	cX.Init();
 	AssertFalse(cHCP65.SetDevice(HCP65_MEMORY_CHANNEL_SLOT, &cV));

@@ -373,7 +373,7 @@ void TestHCP65VIAInterrupt(void)
 		0xAF, 0x04, 0x84, 0x11,		//lda $118404 (AB's T1C-L, clearing the flag)
 		0xDB };						//stp
 
-	cHCP65.Init(TEST_HCP65_CLOCK_RATE);
+	cHCP65.Init(TEST_HCP65_MACHINE_CLOCK_RATE);
 	TestHCP65AddMemory(&cHCP65, &cMemory);
 	cVIA.Init();
 	AssertTrue(cHCP65.SetDevice(3, &cVIA));
@@ -394,7 +394,7 @@ void TestHCP65VIAInterrupt(void)
 	AssertTrue(cHCP65.IsStopped());
 	AssertInt(0x01, *TestHCP65Main(&cHCP65, 0x200010));
 	AssertInt(0xC0, *TestHCP65Main(&cHCP65, 0x200011));
-	uiDue = cHCP65.CycleOfDeviceTick(cHCP65.DeviceTick(uiWriteCycle, TEST_HCP65_CLOCK_RATE / 2) + 100 + 2, TEST_HCP65_CLOCK_RATE / 2);
+	uiDue = cHCP65.CycleOfDeviceTick(cHCP65.DeviceTick(uiWriteCycle, TEST_HCP65_MACHINE_CLOCK_RATE / 2) + 100 + 2, TEST_HCP65_MACHINE_CLOCK_RATE / 2);
 	AssertTrue(cHCP65.NumCycles() >= uiDue);
 	AssertTrue(cHCP65.NumCycles() < uiDue + 60);
 	AssertFalse(cVIA.IsInterrupting());

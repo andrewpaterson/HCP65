@@ -28,7 +28,7 @@ void TestHCP65GraphicsBoard(void)
 		0x18, 0xFB,					//8000 clc  xce
 		0x80, 0xFE };				//8002 bra $8002
 
-	cHCP65.Init(TEST_HCP65_CLOCK_RATE);
+	cHCP65.Init(TEST_HCP65_MACHINE_CLOCK_RATE);
 	TestHCP65AddMemory(&cHCP65, &cMemory);
 	cGraphics.Init();
 	AssertTrue(cHCP65.SetDevice(16, &cGraphics));

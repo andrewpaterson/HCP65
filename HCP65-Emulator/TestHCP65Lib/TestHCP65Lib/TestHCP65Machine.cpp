@@ -121,7 +121,7 @@ void TestHCP65BootAndUserMode(void)
 		0x8D, 0x34, 0x12,			//sta $1234
 		0x00, 0x00 };				//brk
 
-	cHCP65.Init(TEST_HCP65_CLOCK_RATE);
+	cHCP65.Init(TEST_HCP65_MACHINE_CLOCK_RATE);
 	puiROM = cHCP65.GetMPUROM();
 	puiRAM = cHCP65.GetMPURAM();
 	TestHCP65AddMemory(&cHCP65, &cMemory);
@@ -202,7 +202,7 @@ void TestHCP65Timer(void)
 	uint8*	puiRAM;
 	uint64	uiDue;
 
-	cHCP65.Init(TEST_HCP65_CLOCK_RATE);
+	cHCP65.Init(TEST_HCP65_MACHINE_CLOCK_RATE);
 	puiRAM = TestHCP65WaitingKernal(&cHCP65, 0x8200, 0x8300);
 	puiRAM[0x8300] = 0xDB;
 	cHCP65.Reset();
@@ -286,7 +286,7 @@ void TestHCP65NMIMask(void)
 		0x02, 0x00,					//8014 cop #0
 		0x80, 0xF6 };				//8016 bra $800E
 
-	cHCP65.Init(TEST_HCP65_CLOCK_RATE);
+	cHCP65.Init(TEST_HCP65_MACHINE_CLOCK_RATE);
 	TestHCP65Program(&cHCP65, auiOne, sizeof(auiOne));
 	puiRAM = cHCP65.GetMPURAM();
 	TestHCP65Put(puiRAM, 0x8200, auiCopSpin, sizeof(auiCopSpin));
@@ -363,7 +363,7 @@ void TestHCP65Bank0Claim(void)
 		0x8D, 0x34, 0x12,			//8023 sta $1234	MPU RAM.
 		0xDB };						//8026 stp
 
-	cHCP65.Init(TEST_HCP65_CLOCK_RATE);
+	cHCP65.Init(TEST_HCP65_MACHINE_CLOCK_RATE);
 	TestHCP65AddMemory(&cHCP65, &cMemory);
 	TestHCP65Program(&cHCP65, auiKernal, sizeof(auiKernal));
 	puiRAM = cHCP65.GetMPURAM();
@@ -441,7 +441,7 @@ void TestHCP65Contention(void)
 		0x8F, 0x00, 0x00, 0x20,		//800A sta $200000
 		0x80, 0xFE };				//800E bra $800E
 
-	cHCP65.Init(TEST_HCP65_CLOCK_RATE);
+	cHCP65.Init(TEST_HCP65_MACHINE_CLOCK_RATE);
 	TestHCP65AddMemory(&cHCP65, &cMemory);
 	TestHCP65Program(&cHCP65, auiKernal, sizeof(auiKernal));
 	puiRAM = cHCP65.GetMPURAM();
@@ -510,8 +510,8 @@ void TestHCP65SharedMainMemory(void)
 		0x8D, 0x00, 0x83,			//800C sta $8300
 		0x80, 0xFE };				//800F bra $800F
 
-	cFirst.Init(TEST_HCP65_CLOCK_RATE);
-	cSecond.Init(TEST_HCP65_CLOCK_RATE);
+	cFirst.Init(TEST_HCP65_MACHINE_CLOCK_RATE);
+	cSecond.Init(TEST_HCP65_MACHINE_CLOCK_RATE);
 	TestHCP65AddMemory(&cFirst, &cMemory);
 	AssertNull(cSecond.MainMemoryAt(0x200000));
 
@@ -1501,7 +1501,7 @@ void TestHCP65MainboardChangeBoards(void)
 		"</Processor></Mainboard>", 0);
 
 	//--card's image is in card socket 0: it isn't in the description, so it won't be written.
-	cHCP65.Init(TEST_HCP65_CLOCK_RATE);
+	cHCP65.Init(TEST_HCP65_MACHINE_CLOCK_RATE);
 	cMainboard.Init();
 	cMainboard.SetCard("Output" _FS_ "MainboardCard.img");
 	AssertTrue(cMainboard.Read("Output" _FS_ "Mainboard.xml", &szError));
@@ -1658,7 +1658,7 @@ static void TestHCP65MainboardClockRate(void)
 	AssertTrue(cMainboard.Read("Output" _FS_ "MainboardClockRate.xml", &szError));
 	AssertString("", szError.Text());
 	AssertInt(12500000, (int)cMainboard.GetClockRate());
-	cHCP65.Init(TEST_HCP65_CLOCK_RATE);
+	cHCP65.Init(TEST_HCP65_MACHINE_CLOCK_RATE);
 	AssertTrue(cMainboard.PlugIn(&cHCP65));
 	AssertLong(12500000, (int64)cHCP65.GetClockRate());
 	AssertTrue(cMainboard.Write("Output" _FS_ "MainboardClockRateWritten.xml", &szError));
@@ -1673,9 +1673,9 @@ static void TestHCP65MainboardClockRate(void)
 	cMainboard.Init();
 	AssertTrue(cMainboard.Read("Output" _FS_ "MainboardClockRate.xml", &szError));
 	AssertInt(0, (int)cMainboard.GetClockRate());
-	cHCP65.Init(TEST_HCP65_CLOCK_RATE);
+	cHCP65.Init(TEST_HCP65_MACHINE_CLOCK_RATE);
 	AssertTrue(cMainboard.PlugIn(&cHCP65));
-	AssertLong(TEST_HCP65_CLOCK_RATE, (int64)cHCP65.GetClockRate());
+	AssertLong(TEST_HCP65_MACHINE_CLOCK_RATE, (int64)cHCP65.GetClockRate());
 	AssertTrue(cMainboard.Write("Output" _FS_ "MainboardClockRateWritten.xml", &szError));
 	cText.Init();
 	AssertTrue(cText.Read("Output" _FS_ "MainboardClockRateWritten.xml"));
@@ -1781,7 +1781,7 @@ void TestHCP65MainboardFull(void)
 	cMain.Init();
 	for (i = 0; i < HCP65_MAINBOARD_MAX_PROCESSORS; i++)
 	{
-		acHCP65[i].Init(TEST_HCP65_CLOCK_RATE);
+		acHCP65[i].Init(TEST_HCP65_MACHINE_CLOCK_RATE);
 		AssertTrue(cMain.AddProcessor(&acHCP65[i]));
 		acHCP65[i].SetMainMemory(&cMain);
 	}
@@ -1961,7 +1961,7 @@ void TestHCP65ProcessorDevices(void)
 	cMain.Init();
 	for (i = 0; i < HCP65_MAINBOARD_MAX_PROCESSORS; i++)
 	{
-		acHCP65[i].Init(TEST_HCP65_CLOCK_RATE);
+		acHCP65[i].Init(TEST_HCP65_MACHINE_CLOCK_RATE);
 		AssertTrue(cMain.AddProcessor(&acHCP65[i]));
 		acHCP65[i].SetMainMemory(&cMain);
 	}
@@ -2098,7 +2098,7 @@ void TestHCP65MachineInterleave(void)
 	cMachine.Init();
 	for (i = 0; i < HCP65_MAINBOARD_MAX_PROCESSORS; i++)
 	{
-		acHCP65[i].Init(TEST_HCP65_CLOCK_RATE);
+		acHCP65[i].Init(TEST_HCP65_MACHINE_CLOCK_RATE);
 	}
 	TestHCP65AddMemory(&acHCP65[0], &cMemory);
 	TestHCP65Program(&acHCP65[0], auiCount, sizeof(auiCount));
@@ -2239,7 +2239,7 @@ static void TestHCP65MainboardFullRun(const char* szInterleave)
 	cMachine.SetBurst(cMainboard.GetBurst());
 	for (i = 0; i < HCP65_MAINBOARD_MAX_PROCESSORS; i++)
 	{
-		acHCP65[i].Init(TEST_HCP65_CLOCK_RATE);
+		acHCP65[i].Init(TEST_HCP65_MACHINE_CLOCK_RATE);
 		TestHCP65Program(&acHCP65[i], auiProgram, sizeof(auiProgram));
 		puiROM = acHCP65[i].GetMPUROM();	//NMI: $8100, a stp; RAM is at 0 after the xce.
 		puiRAM = acHCP65[i].GetMPURAM();

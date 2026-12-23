@@ -15,7 +15,6 @@
 #include "HCP65CoprocessorBuilder.h"
 #include "TestHCP65Coprocessor.h"
 #include "TestHCP65Kernal.h"
-#undef TEST_HCP65_CLOCK_RATE		//These tests run at the machine tests' clock (TestHCP65Machine.h's), not the kernal's.
 #include "TestHCP65Machine.h"
 
 
@@ -37,7 +36,7 @@ void TestCoprocessorMachine(CHCP65* pcHCP65, CHCP65MemoryBoard* pcMemory, CHCP65
 {
 	static const uint8	auiLoop[] = { 0x80, 0xFE };		//BRA *
 
-	pcHCP65->Init(TEST_HCP65_CLOCK_RATE);
+	pcHCP65->Init(TEST_HCP65_MACHINE_CLOCK_RATE);
 	TestHCP65AddMemory(pcHCP65, pcMemory);
 	pcBoard->Init(iFitted);
 	AssertTrue(pcHCP65->SetDevice(TEST_COPROCESSOR_SLOT, pcBoard));
@@ -288,7 +287,7 @@ void TestHCP65CoprocessorClock(void)
 	cHCP65.Run(100000);
 	cHCP65.Read(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_STATE_LOW);
 	uiCycles = cBoard.GetMPU(1)->NumCycles();
-	uiExpected = (cHCP65.NumCycles() - uiStart) * HCP65_COPROCESSOR_CLOCK_RATE / TEST_HCP65_CLOCK_RATE;
+	uiExpected = (cHCP65.NumCycles() - uiStart) * HCP65_COPROCESSOR_CLOCK_RATE / TEST_HCP65_MACHINE_CLOCK_RATE;
 	AssertTrue(uiCycles + 8 >= uiExpected);
 	AssertTrue(uiCycles <= uiExpected + 8);
 
@@ -321,7 +320,7 @@ void TestHCP65CoprocessorClock(void)
 		cHCP65.Run(100);
 	}
 	AssertTrue(cHCP65.IsDeviceInterrupting(TEST_COPROCESSOR_SLOT));
-	AssertTrue(cHCP65.NumCycles() - uiStart < 1300ULL * TEST_HCP65_CLOCK_RATE / HCP65_COPROCESSOR_CLOCK_RATE + HCP65_COPROCESSOR_QUANTUM + 100);
+	AssertTrue(cHCP65.NumCycles() - uiStart < 1300ULL * TEST_HCP65_MACHINE_CLOCK_RATE / HCP65_COPROCESSOR_CLOCK_RATE + HCP65_COPROCESSOR_QUANTUM + 100);
 	AssertInt(0x01, cHCP65.Read(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_STATE_LOW));
 
 	cHCP65.Kill();
@@ -429,8 +428,8 @@ void TestHCP65CoprocessorFour(void)
 		AssertTrue((cBoard.GetMemory(i)[0x52000] != 0) || (cBoard.GetMemory(i)[0x52001] != 0));
 	}
 	uiCoprocessorCycles -= uiStartCycles;
-	AssertTrue(uiCoprocessorCycles + 64 >= uiCPUCycles * 4 * HCP65_COPROCESSOR_CLOCK_RATE / TEST_HCP65_CLOCK_RATE);
-	printf("Coprocessors: 4 at 36MHz ran %llu cycles beside %llu of a 10MHz CPU's (%.3fs of the machine) in %lldms\n", (unsigned long long)uiCoprocessorCycles, (unsigned long long)uiCPUCycles, (double)uiCPUCycles / TEST_HCP65_CLOCK_RATE, (long long)iMillis);
+	AssertTrue(uiCoprocessorCycles + 64 >= uiCPUCycles * 4 * HCP65_COPROCESSOR_CLOCK_RATE / TEST_HCP65_MACHINE_CLOCK_RATE);
+	printf("Coprocessors: 4 at 36MHz ran %llu cycles beside %llu of a 10MHz CPU's (%.3fs of the machine) in %lldms\n", (unsigned long long)uiCoprocessorCycles, (unsigned long long)uiCPUCycles, (double)uiCPUCycles / TEST_HCP65_MACHINE_CLOCK_RATE, (long long)iMillis);
 
 	cHCP65.Kill();
 	cBoard.Kill();
@@ -461,7 +460,7 @@ void TestHCP65CoprocessorMachineFile(void)
 		"<Board Socket=\"3\" Type=\"Coprocessor Board\" Coprocessors=\"2\" ClockRate=\"30000000\"/>"
 		"<Board Socket=\"4\" Type=\"Coprocessor Board\"/>"
 		"</Processor></Mainboard>", 0);
-	cHCP65.Init(TEST_HCP65_CLOCK_RATE);
+	cHCP65.Init(TEST_HCP65_MACHINE_CLOCK_RATE);
 	cMainboard.Init();
 	AssertTrue(cMainboard.Read("Output" _FS_ "Coprocessor.xml", &szError));
 	AssertString("", szError.Text());

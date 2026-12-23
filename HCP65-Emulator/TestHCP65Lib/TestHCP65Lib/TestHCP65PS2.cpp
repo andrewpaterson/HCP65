@@ -708,7 +708,7 @@ void TestHCP65PS2Interrupt(void)
 		0x8F, 0x01, 0x84, 0x11,		//sta $118401 (clears port 1's waiting)
 		0xDB };						//stp
 
-	cHCP65.Init(TEST_HCP65_CLOCK_RATE);
+	cHCP65.Init(TEST_HCP65_MACHINE_CLOCK_RATE);
 	TestHCP65AddMemory(&cHCP65, &cMemory);
 	cPS2.Init();
 	AssertTrue(cHCP65.SetDevice(3, &cPS2));

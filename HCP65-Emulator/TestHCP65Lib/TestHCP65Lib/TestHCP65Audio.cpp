@@ -29,7 +29,7 @@ void TestHCP65AudioBoard(void)
 		0x8F, 0x11, 0x00, 0x20,		//sta $200011
 		0xDB };						//stp
 
-	cHCP65.Init(TEST_HCP65_CLOCK_RATE);
+	cHCP65.Init(TEST_HCP65_MACHINE_CLOCK_RATE);
 	TestHCP65AddMemory(&cHCP65, &cMemory);
 	cAudio.Init();
 	AssertFalse(cHCP65.SetDevice(3, &cAudio));
@@ -115,7 +115,7 @@ void TestHCP65AudioFromProgram(void)
 		0x58,									//cli
 		0xCB, 0x80, 0xFD };						//wai  bra -3
 
-	cHCP65.Init(TEST_HCP65_CLOCK_RATE);
+	cHCP65.Init(TEST_HCP65_MACHINE_CLOCK_RATE);
 	cAudio.Init();
 	cHCP65.SetDevice(17, &cAudio);
 	TestHCP65Program(&cHCP65, auiProgram, sizeof(auiProgram));

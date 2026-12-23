@@ -1,8 +1,7 @@
-Status: in progress 2026-12-22 — Parts R, V, W and K built (W20's rectangles 2026-12-13, question 1); Part S built;
+Status: finished 2026-12-23 — Parts R, V, W and K built (W20's rectangles 2026-12-13, question 1); Part S built;
 Part T built; Parts L and O built; ThreadsPlan.txt finished 2026-12-15 (E1's fault
 fixed 2026-12-14, E1a); questions 1 and 2 answered; K16 built 2026-12-20; the second order done
-2026-12-23 (G1's interrupts.md, QD2, QF5, QF4, FastSDWritesPlan.txt, QF2)
-Next: Part Y (Y1 to Y5), then Part X: the user gave the go to check and fix both, 2026-12-23; paused, no code changed
+2026-12-23 (G1's interrupts.md, QD2, QF5, QF4, FastSDWritesPlan.txt, QF2); Parts Y and X done 2026-12-23
 
 HCP65 clean-up 1: the code of the DRGView, clock and seldom code plans - plan
 =============================================================================
@@ -563,15 +562,18 @@ step is asked at once.
 Part Y: the kernal's and FAT code's findings from the analyser's review
 -----------------------------------------------------------------------
 
-The user, 2026-12-23: check each and fix what is real, with a test, then Part X.  Read against the code 2026-12-23,
-paused before any change.  Nothing reaches any of them today; each is one change away from going wrong.
-  Y1  CFatFile::Close after Init without an Open frees the cache's pointers, which nothing has set.  Init to clear
-      them, in FatFile.cpp and FatFileW65C816.asm; a test natively and on both 65s.
-  Y2  CFatImage::MakeFolders, which is public, doesn't check that the image is open, as the others do.
-  Y3  KernalStartRemote checks its arguments' length but not szPath's (KERNAL_PROGRAM_PATH_LENGTH).
+The user, 2026-12-23: check each and fix what is real, with a test, then Part X.  Done 2026-12-23.
+Nothing reached any of them; each was one change away from going wrong.
+  Y1  CFatFile::Close after Init without an Open frees the cache's pointers, which nothing had set.  Init clears
+      them, in FatFile.cpp and FatFileW65C816.asm (TestFat32CloseNeverOpened, natively and on both 65s).
+  Y2  CFatImage::MakeFolders doesn't check that the image is open.  Nothing to do: it is protected, and both its
+      callers check.
+  Y3  KernalStartRemote checked its arguments' length but not szPath's: now KERNAL_PROCESS_NOT_FOUND from
+      KERNAL_PROGRAM_PATH_LENGTH.  No test: its one caller's path is always shorter.
   Y4  KernalDeviceCalls.cpp copies a device ROM's name and manufacturer by strcpy between two constants that are only
-      equal by chance, both 64: a static_assert.
-  Y5  KernalKeyboard.cpp's extended keys must be KERNAL_KEYBOARD_MAX_CHARS characters at most, and nothing checks it.
+      equal by chance, both 64: static_asserts.
+  Y5  KernalKeyboard.cpp's extended keys must be KERNAL_KEYBOARD_MAX_CHARS characters at most, and nothing checked it:
+      the table holds arrays of that size, so a longer one doesn't compile.
 Nothing to do: CFatClusterCache::SetCachedSector and SetDirtySector (their callers keep the index in range), and
 CKernalConsole::VideoText's unused result.
 
@@ -579,19 +581,25 @@ CKernalConsole::VideoText's unused result.
 Part X: found in others' code
 -----------------------------
 
-The user gave the go to check each and fix it, 2026-12-23.  None checked or changed yet.
+The user gave the go to check each and fix it, 2026-12-23.  Done 2026-12-23: X3 to X8 fixed (X5's macros had gone
+already), X9 and X11 found fixed already, X1, X2 and X10 left, each with its reason.
 
 X1  WindowLib: CNativeCanvas::BeginPixels lends out its index image.
+    Left: a canvas lends an image in its own colour format (backends.md), and the HCP65's is palette indices.
 X2  CBitReader keeps 256 bytes on the stack.
+    Left: it is the buffer that made reading files quick (DRGViewPlan.txt), and is the reader's owner's to place.
 X3  BaseLib's ChunkFileIndex.cpp: g++ warns of a memset overflowing its target (stringop-overflow, Release).
+    SChunkIndex::Init sets its padding instead.  The warning isn't given when the file is compiled alone, before or after.
 X4  Libc65's time.h declares difftime and strftime, and nothing defines them: a program using them fails to link.
+    Both written (time.cpp; TestLibc65TimeStrftime, TestLibc65TimeStrftimeEdges).
 X5  BaseLib's FatTime.cpp: FAT_DECODE_DATE and FAT_DECODE_TIME are wrong and unused; lines commented out.
 X6  TestHCP65Lib's TEST_HCP65_CLOCK_RATE has two values in two files, one of them the processor's rate: that one
-    renamed.
+    renamed, TEST_HCP65_MACHINE_CLOCK_RATE.
 X7  HCP65KernalBuilder and HCP65Build each copy a configuration's image settings: one CCPP65Builder::SetImage.
 X8  Asm65Linker.cpp: a comment about Relocate left where the code it described has gone.
 X9  CCPP65IRFrontEnd::IsWeak only wraps another call.
 X10 The kernal's calls that take a path each find its volume with the same few lines (about nine times).
+    Left: the finding is KernalPathVolume already; what is repeated is each call's test for NULL, with its own result.
 X11 TestSupportLib's TestVectorPath.cpp lines 194 to 196 (VectorEllipseArcPoints, CommonLibraries' StrokePlan.txt
     step 5a, b1e6b539b) compare the arc's end points with == against cos and sin worked out in the test: under MSVC's
     /fp:fast (Common.props) they differ in the last bits, so Release x64 fails 3 (seen 2026-12-12).  A tolerance.

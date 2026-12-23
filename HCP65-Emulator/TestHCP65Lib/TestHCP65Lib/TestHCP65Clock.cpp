@@ -396,7 +396,7 @@ void TestHCP65ClockMainboard(void)
 	TestHCP65WriteFile("Output" _FS_ "MainboardClock.xml", "<Mainboard Type=\"Any\"/>", 0);
 	cMainboard.Init();
 	AssertTrue(cMainboard.Read("Output" _FS_ "MainboardClock.xml", &szError));
-	cHCP65.Init(TEST_HCP65_CLOCK_RATE);
+	cHCP65.Init(TEST_HCP65_MACHINE_CLOCK_RATE);
 	AssertTrue(cMainboard.PlugIn(&cHCP65));
 	AssertNull(cHCP65.GetDevice(HCP65_CLOCK_DEVICE_SOCKET));
 	cHCP65.Kill();
@@ -405,14 +405,14 @@ void TestHCP65ClockMainboard(void)
 	TestHCP65WriteFile("Output" _FS_ "MainboardClock.xml", "<Mainboard Type=\"Small\"><Clock Start=\"2026-12-11T14:35:02\"/></Mainboard>", 0);
 	cMainboard.Init();
 	AssertTrue(cMainboard.Read("Output" _FS_ "MainboardClock.xml", &szError));
-	cHCP65.Init(TEST_HCP65_CLOCK_RATE);
+	cHCP65.Init(TEST_HCP65_MACHINE_CLOCK_RATE);
 	TestHCP65Program(&cHCP65, auiReadSeconds, sizeof(auiReadSeconds));
 	AssertTrue(cMainboard.PlugIn(&cHCP65));
 	AssertTrue(cMainboard.GetClockDevice() == cHCP65.GetDevice(HCP65_CLOCK_DEVICE_SOCKET));
 	cHCP65.Reset();
 	cHCP65.Run(1000);
 	AssertIntHex(0x02, cHCP65.GetMPURAM()[0x8300]);
-	cHCP65.Run(TEST_HCP65_CLOCK_RATE * 3);
+	cHCP65.Run(TEST_HCP65_MACHINE_CLOCK_RATE * 3);
 	AssertIntHex(0x05, cHCP65.GetMPURAM()[0x8300]);
 	cHCP65.Kill();
 	cMainboard.Kill();

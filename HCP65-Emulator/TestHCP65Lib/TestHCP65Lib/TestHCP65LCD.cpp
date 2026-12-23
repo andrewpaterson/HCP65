@@ -96,7 +96,7 @@ void TestHCP65LCDBoard(void)
 	static const uint8 auiW[HCP65_LCD_CHARACTER_HEIGHT] = { 0x11, 0x11, 0x11, 0x15, 0x15, 0x15, 0x0A, 0x00 };
 	static const uint8 auiOwn[HCP65_LCD_CHARACTER_HEIGHT] = { 0x1F, 0x11, 0x0A, 0x04, 0x0A, 0x11, 0x1F, 0x15 };
 
-	cHCP65.Init(TEST_HCP65_CLOCK_RATE);
+	cHCP65.Init(TEST_HCP65_MACHINE_CLOCK_RATE);
 	TestHCP65AddMemory(&cHCP65, &cMemory);
 	cLCD.Init();
 	AssertTrue(cHCP65.SetDevice(3, &cLCD));
@@ -112,7 +112,7 @@ void TestHCP65LCDBoard(void)
 
 	//Busy with its own reset for 10ms after power on, then off, one line and blank.
 	AssertTrue(TestHCP65LCDStatus(&cLCD) & 0x80);
-	cHCP65.Run(TEST_HCP65_CLOCK_RATE / 50);
+	cHCP65.Run(TEST_HCP65_MACHINE_CLOCK_RATE / 50);
 	AssertInt(0x00, TestHCP65LCDStatus(&cLCD));
 	cLCD.GetPicture(&sPicture, cHCP65.NumCycles());
 	AssertFalse(sPicture.bOn);
@@ -124,7 +124,7 @@ void TestHCP65LCDBoard(void)
 	cLCD.Write(HCP65_LCD_REGISTERS + HCP65_LCD_COMMAND_E, 0x01);
 	cLCD.Read(HCP65_LCD_REGISTERS + HCP65_LCD_COMMAND);
 	TestHCP65LCDWait(&cHCP65, &cLCD);
-	AssertTrue(cHCP65.NumCycles() - uiCycle >= (uint64)TEST_HCP65_CLOCK_RATE * 153 / 100000);
+	AssertTrue(cHCP65.NumCycles() - uiCycle >= (uint64)TEST_HCP65_MACHINE_CLOCK_RATE * 153 / 100000);
 	TestHCP65LCDSend(&cHCP65, &cLCD, false, 0x06);
 
 	//Text on both lines.
@@ -220,7 +220,7 @@ void TestHCP65LCDBoard(void)
 	TestHCP65LCDSend(&cHCP65, &cLCD, false, 0x0F);
 	cLCD.GetPicture(&sPicture, 0);
 	AssertInt(0x1F, sPicture.aauiDots[0][5][0]);
-	cLCD.GetPicture(&sPicture, (uint64)TEST_HCP65_CLOCK_RATE * 4096 / 10000);
+	cLCD.GetPicture(&sPicture, (uint64)TEST_HCP65_MACHINE_CLOCK_RATE * 4096 / 10000);
 	AssertInt(0x00, sPicture.aauiDots[0][5][0]);
 	TestHCP65LCDSend(&cHCP65, &cLCD, false, 0x0C);
 
@@ -237,17 +237,17 @@ void TestHCP65LCDBoard(void)
 	//busy flag isn't polled between halves; this waits instead).  0x38 in two halves goes back to eight bit.
 	cLCD.Write(HCP65_LCD_REGISTERS + HCP65_LCD_COMMAND_E, 0x28);
 	cLCD.Read(HCP65_LCD_REGISTERS + HCP65_LCD_COMMAND);
-	cHCP65.Run(TEST_HCP65_CLOCK_RATE / 10000);
+	cHCP65.Run(TEST_HCP65_MACHINE_CLOCK_RATE / 10000);
 	cLCD.Write(HCP65_LCD_REGISTERS + HCP65_LCD_COMMAND_E, 0x80);
 	cLCD.Read(HCP65_LCD_REGISTERS + HCP65_LCD_COMMAND);
 	cLCD.Write(HCP65_LCD_REGISTERS + HCP65_LCD_COMMAND_E, 0x00);
 	cLCD.Read(HCP65_LCD_REGISTERS + HCP65_LCD_COMMAND);
-	cHCP65.Run(TEST_HCP65_CLOCK_RATE / 10000);
+	cHCP65.Run(TEST_HCP65_MACHINE_CLOCK_RATE / 10000);
 	cLCD.Write(HCP65_LCD_REGISTERS + HCP65_LCD_DATA_E, 0x50);
 	cLCD.Read(HCP65_LCD_REGISTERS + HCP65_LCD_DATA);
 	cLCD.Write(HCP65_LCD_REGISTERS + HCP65_LCD_DATA_E, 0xA0);
 	cLCD.Read(HCP65_LCD_REGISTERS + HCP65_LCD_DATA);
-	cHCP65.Run(TEST_HCP65_CLOCK_RATE / 10000);
+	cHCP65.Run(TEST_HCP65_MACHINE_CLOCK_RATE / 10000);
 	AssertInt('Z', cLCD.GetDDRAM(0x00));
 	AssertLong(1, (int64)cLCD.NumIgnored());
 	cLCD.Read(HCP65_LCD_REGISTERS + HCP65_LCD_STATUS);
