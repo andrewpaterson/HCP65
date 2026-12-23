@@ -183,6 +183,7 @@ nav:
           - Introduce: ide/refactoring/introduce.md
           - Inline: ide/refactoring/inline.md
           - Extract: ide/refactoring/extract.md
+          - Merge Duplicates: ide/refactoring/merge-duplicates.md
           - Declarations and Definitions: ide/refactoring/definitions.md
           - Moving Members: ide/refactoring/members.md
           - Moving to Other Files: ide/refactoring/move.md
