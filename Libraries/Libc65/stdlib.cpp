@@ -1016,8 +1016,9 @@ int atexit(void (*fFunction)(void)) noexcept
 }
 
 
-//Each node on the list, last pushed first, taken off before its function is called (which may push more).
-static void RunExitList(SExitNode** ppsList)
+//Each node on the list, last pushed first, taken off before its function is called (which may push more).  An exception
+//that leaves one is std::terminate.  [support.start.term] 8, 12
+static void RunExitList(SExitNode** ppsList) noexcept
 {
 	SExitNode*	psNode;
 

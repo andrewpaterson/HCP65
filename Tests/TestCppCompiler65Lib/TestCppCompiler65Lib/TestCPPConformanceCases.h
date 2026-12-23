@@ -4250,6 +4250,30 @@ static const SConformanceCase gasConformanceExceptions[] =
 		"void u() { exit(7); } template<class... T> void f() throw(T...) { throw 1; } int main() { std::set_unexpected(u); try { f<>(); } catch (int) { return 4; } return 1; }\n"
 	},
 	{
+		"AtExitThrowsTerminates", 4,	//18.5/8
+		"#include <stdlib.h>\n"
+		"#include <exception>\n"
+		"void h() { _Exit(4); } void f() { throw 1; } int main() { std::set_terminate(h); atexit(f); return 1; }\n"
+	},
+	{
+		"AtExitCatchesItsOwn", 6,	//18.5/8
+		"#include <stdlib.h>\n"
+		"#include <exception>\n"
+		"int n; void f() { try { throw 1; } catch (int) { n++; } } void g() { _Exit(n + 5); } int main() { atexit(g); atexit(f); return 1; }\n"
+	},
+	{
+		"AtQuickExitThrowsTerminates", 4,	//18.5/12
+		"#include <stdlib.h>\n"
+		"#include <exception>\n"
+		"void h() { _Exit(4); } void f() { throw 1; } int main() { std::set_terminate(h); at_quick_exit(f); quick_exit(1); }\n"
+	},
+	{
+		"StaticDestructorThrowsTerminates", 4,	//15.5.1/1
+		"#include <stdlib.h>\n"
+		"#include <exception>\n"
+		"void h() { _Exit(4); } struct S { ~S() noexcept(false) { throw 1; } }; int main() { std::set_terminate(h); static S s; return 1; }\n"
+	},
+	{
 		"BadCast", 162,	//5.2.7/9
 		"#include <typeinfo>\n"
 		"struct B { virtual ~B() {} }; struct D : B {}; struct E : B {};\n"
