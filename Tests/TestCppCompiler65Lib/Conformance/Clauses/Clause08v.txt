@@ -8,3 +8,107 @@ int main()
 	}
 	return s;
 }
+
+### DclListOrderVariable | 132 | 8.5.4 [dcl.init.list] p4: a list's elements are worked out in order, a variable's
+int n;
+int F(int a) { n = n * 10 + a; return a; }
+struct T { int a; T(int x, int y) { a = x * 10 + y; } T(int x, int y, int z) { a = x + y + z; } };
+int main() { T t{F(1), F(2)}; return n * 10 + t.a; }
+
+### DclListOrderCopy | 129 | 8.5.4 [dcl.init.list] p4: a list's elements are worked out in order, T t = { ... }
+int n;
+int F(int a) { n = n * 10 + a; return a; }
+struct T { int a; T(int x, int y) { a = x * 10 + y; } T(int x, int y, int z) { a = x + y + z; } };
+int main() { T t = {F(1), F(2), F(3)}; return n + t.a; }
+
+### DclListOrderTemporary | 132 | 8.5.4 [dcl.init.list] p4: a list's elements are worked out in order, T{ ... }
+int n;
+int F(int a) { n = n * 10 + a; return a; }
+struct T { int a; T(int x, int y) { a = x * 10 + y; } T(int x, int y, int z) { a = x + y + z; } };
+int main() { int r = T{F(1), F(2)}.a; return n * 10 + r; }
+
+### DclListOrderMembers | 134 | 8.5.4 [dcl.init.list] p4: a list's elements are worked out in order, a constructor's member initialisers
+int n;
+int F(int a) { n = n * 10 + a; return a; }
+struct T { int a; T(int x, int y) { a = x * 10 + y; } T(int x, int y, int z) { a = x + y + z; } };
+struct M { T t; T u; M() : t{F(1), F(2)}, u{F(3), F(4)} { } };
+int main() { M m; return (n == 1234) * 100 + m.u.a; }
+
+### DclListOrderReturn | 132 | 8.5.4 [dcl.init.list] p4: a list's elements are worked out in order, a return's
+int n;
+int F(int a) { n = n * 10 + a; return a; }
+struct T { int a; T(int x, int y) { a = x * 10 + y; } T(int x, int y, int z) { a = x + y + z; } };
+T G() { return {F(1), F(2)}; }
+int main() { T t = G(); return n * 10 + t.a; }
+
+### DclListOrderArgument | 132 | 8.5.4 [dcl.init.list] p4: a list's elements are worked out in order, an argument's
+int n;
+int F(int a) { n = n * 10 + a; return a; }
+struct T { int a; T(int x, int y) { a = x * 10 + y; } T(int x, int y, int z) { a = x + y + z; } };
+int G(T t) { return t.a; }
+int main() { int r = G({F(1), F(2)}); return n * 10 + r; }
+
+### DclListOrderBase | 132 | 8.5.4 [dcl.init.list] p4: a list's elements are worked out in order, a base's
+int n;
+int F(int a) { n = n * 10 + a; return a; }
+struct T { int a; T(int x, int y) { a = x * 10 + y; } T(int x, int y, int z) { a = x + y + z; } };
+struct D : T { D() : T{F(1), F(2)} { } };
+int main() { D d; return n * 10 + d.a; }
+
+### DclListOrderArray | 134 | 8.5.4 [dcl.init.list] p4: a list's elements are worked out in order, each element's of an array
+int n;
+int F(int a) { n = n * 10 + a; return a; }
+struct T { int a; T(int x, int y) { a = x * 10 + y; } T(int x, int y, int z) { a = x + y + z; } };
+int main() { T t[2] = {{F(1), F(2)}, {F(3), F(4)}}; return (n == 1234) * 100 + t[1].a; }
+
+### DclListOrderVariadic | 124 | 8.5.4 [dcl.init.list] p4: a list's elements are worked out in order, a constructor's with ...
+int n;
+int F(int a) { n = n * 10 + a; return a; }
+struct T { int a; T(int x, int y) { a = x * 10 + y; } T(int x, int y, int z) { a = x + y + z; } };
+struct V { int r; V(int a, ...) { r = a; } };
+int main() { V v{F(1), F(2), F(3)}; return n + v.r; }
+
+### DclListOrderObjects | 103 | 8.5.4 [dcl.init.list] p4: a list's elements are worked out in order, objects, destroyed the last first
+int n;
+int F(int a) { n = n * 10 + a; return a; }
+struct T { int a; T(int x, int y) { a = x * 10 + y; } T(int x, int y, int z) { a = x + y + z; } };
+struct S { int v; S(int a) : v(a) { n = n * 10 + a; } S(const S& o) : v(o.v) { n = n * 10 + 5; } ~S() { n = n * 10 + 9; } };
+struct P { int a; P(const S& x, const S& y) { a = x.v + y.v; } };
+int main() { P p{S(1), S(2)}; return (n == 1299) * 100 + p.a; }
+
+### DclListOrderPack | 129 | 8.5.4 [dcl.init.list] p4: a list's elements are worked out in order, a pack's
+int n;
+int F(int a) { n = n * 10 + a; return a; }
+struct T { int a; T(int x, int y) { a = x * 10 + y; } T(int x, int y, int z) { a = x + y + z; } };
+template<class... A> T Make(A... a) { return T{F(a)...}; }
+int main() { T t = Make(1, 2, 3); return n + t.a; }
+
+### DclListOrderConverted | 112 | 8.5.4 [dcl.init.list] p4: a list's elements are worked out in order, each converted to its parameter
+int n;
+int F(int a) { n = n * 10 + a; return a; }
+struct T { int a; T(int x, int y) { a = x * 10 + y; } T(int x, int y, int z) { a = x + y + z; } };
+struct W { int a; W(long x, char y, double z) { a = (int)x + y + (int)z; } };
+int main() { W w{F(1), 'a', (double)F(2)}; return n + w.a; }
+
+### DclListOrderInAggregate | 138 | 8.5.4 [dcl.init.list] p4: a list's elements are worked out in order, a list in an aggregate's
+int n;
+int F(int a) { n = n * 10 + a; return a; }
+struct T { int a; T(int x, int y) { a = x * 10 + y; } T(int x, int y, int z) { a = x + y + z; } };
+struct U { T t; int k; };
+int main() { U u{{F(1), F(2)}, F(3)}; return n + u.t.a + u.k; }
+
+### DclListOrderNested | 113 | 8.5.4 [dcl.init.list] p4: a list's elements are worked out in order, a list in what works out another's element
+long n;
+int F(int a) { n = n * 10 + a; return a; }
+struct T { int a; T(int x, int y) { a = x * 10 + y; } T(int x, int y, int z) { a = x + y + z; } };
+int Q(int k) { return F(T{F(k), F(k + 1)}.a / 10); }
+int main() { T t{Q(1), Q(3)}; return (n == 121343) * 100 + t.a; }
+
+### DclListOrderStatic | 146 | 8.5.4 [dcl.init.list] p4: a list's elements are worked out in order, a static member's and a global's
+int n;
+int F(int a) { n = n * 10 + a; return a; }
+struct T { int a; T(int x, int y) { a = x * 10 + y; } T(int x, int y, int z) { a = x + y + z; } };
+struct C { static T s; };
+T C::s{F(1), F(2)};
+T g = {F(3), F(4)};
+int main() { return (n == 1234) * 100 + g.a + C::s.a; }

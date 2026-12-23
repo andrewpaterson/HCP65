@@ -15237,6 +15237,140 @@ static const SConformanceCase gasConformanceClause8[] =
 		"	return s;\n"
 		"}\n"
 	},
+	//8.5.4 [dcl.init.list] p4: a list's elements are worked out in order, a variable's
+	{
+		"DclListOrderVariable", 132,
+		"int n;\n"
+		"int F(int a) { n = n * 10 + a; return a; }\n"
+		"struct T { int a; T(int x, int y) { a = x * 10 + y; } T(int x, int y, int z) { a = x + y + z; } };\n"
+		"int main() { T t{F(1), F(2)}; return n * 10 + t.a; }\n"
+	},
+	//8.5.4 [dcl.init.list] p4: a list's elements are worked out in order, T t = { ... }
+	{
+		"DclListOrderCopy", 129,
+		"int n;\n"
+		"int F(int a) { n = n * 10 + a; return a; }\n"
+		"struct T { int a; T(int x, int y) { a = x * 10 + y; } T(int x, int y, int z) { a = x + y + z; } };\n"
+		"int main() { T t = {F(1), F(2), F(3)}; return n + t.a; }\n"
+	},
+	//8.5.4 [dcl.init.list] p4: a list's elements are worked out in order, T{ ... }
+	{
+		"DclListOrderTemporary", 132,
+		"int n;\n"
+		"int F(int a) { n = n * 10 + a; return a; }\n"
+		"struct T { int a; T(int x, int y) { a = x * 10 + y; } T(int x, int y, int z) { a = x + y + z; } };\n"
+		"int main() { int r = T{F(1), F(2)}.a; return n * 10 + r; }\n"
+	},
+	//8.5.4 [dcl.init.list] p4: a list's elements are worked out in order, a constructor's member initialisers
+	{
+		"DclListOrderMembers", 134,
+		"int n;\n"
+		"int F(int a) { n = n * 10 + a; return a; }\n"
+		"struct T { int a; T(int x, int y) { a = x * 10 + y; } T(int x, int y, int z) { a = x + y + z; } };\n"
+		"struct M { T t; T u; M() : t{F(1), F(2)}, u{F(3), F(4)} { } };\n"
+		"int main() { M m; return (n == 1234) * 100 + m.u.a; }\n"
+	},
+	//8.5.4 [dcl.init.list] p4: a list's elements are worked out in order, a return's
+	{
+		"DclListOrderReturn", 132,
+		"int n;\n"
+		"int F(int a) { n = n * 10 + a; return a; }\n"
+		"struct T { int a; T(int x, int y) { a = x * 10 + y; } T(int x, int y, int z) { a = x + y + z; } };\n"
+		"T G() { return {F(1), F(2)}; }\n"
+		"int main() { T t = G(); return n * 10 + t.a; }\n"
+	},
+	//8.5.4 [dcl.init.list] p4: a list's elements are worked out in order, an argument's
+	{
+		"DclListOrderArgument", 132,
+		"int n;\n"
+		"int F(int a) { n = n * 10 + a; return a; }\n"
+		"struct T { int a; T(int x, int y) { a = x * 10 + y; } T(int x, int y, int z) { a = x + y + z; } };\n"
+		"int G(T t) { return t.a; }\n"
+		"int main() { int r = G({F(1), F(2)}); return n * 10 + r; }\n"
+	},
+	//8.5.4 [dcl.init.list] p4: a list's elements are worked out in order, a base's
+	{
+		"DclListOrderBase", 132,
+		"int n;\n"
+		"int F(int a) { n = n * 10 + a; return a; }\n"
+		"struct T { int a; T(int x, int y) { a = x * 10 + y; } T(int x, int y, int z) { a = x + y + z; } };\n"
+		"struct D : T { D() : T{F(1), F(2)} { } };\n"
+		"int main() { D d; return n * 10 + d.a; }\n"
+	},
+	//8.5.4 [dcl.init.list] p4: a list's elements are worked out in order, each element's of an array
+	{
+		"DclListOrderArray", 134,
+		"int n;\n"
+		"int F(int a) { n = n * 10 + a; return a; }\n"
+		"struct T { int a; T(int x, int y) { a = x * 10 + y; } T(int x, int y, int z) { a = x + y + z; } };\n"
+		"int main() { T t[2] = {{F(1), F(2)}, {F(3), F(4)}}; return (n == 1234) * 100 + t[1].a; }\n"
+	},
+	//8.5.4 [dcl.init.list] p4: a list's elements are worked out in order, a constructor's with ...
+	{
+		"DclListOrderVariadic", 124,
+		"int n;\n"
+		"int F(int a) { n = n * 10 + a; return a; }\n"
+		"struct T { int a; T(int x, int y) { a = x * 10 + y; } T(int x, int y, int z) { a = x + y + z; } };\n"
+		"struct V { int r; V(int a, ...) { r = a; } };\n"
+		"int main() { V v{F(1), F(2), F(3)}; return n + v.r; }\n"
+	},
+	//8.5.4 [dcl.init.list] p4: a list's elements are worked out in order, objects, destroyed the last first
+	{
+		"DclListOrderObjects", 103,
+		"int n;\n"
+		"int F(int a) { n = n * 10 + a; return a; }\n"
+		"struct T { int a; T(int x, int y) { a = x * 10 + y; } T(int x, int y, int z) { a = x + y + z; } };\n"
+		"struct S { int v; S(int a) : v(a) { n = n * 10 + a; } S(const S& o) : v(o.v) { n = n * 10 + 5; } ~S() { n = n * 10 + 9; } };\n"
+		"struct P { int a; P(const S& x, const S& y) { a = x.v + y.v; } };\n"
+		"int main() { P p{S(1), S(2)}; return (n == 1299) * 100 + p.a; }\n"
+	},
+	//8.5.4 [dcl.init.list] p4: a list's elements are worked out in order, a pack's
+	{
+		"DclListOrderPack", 129,
+		"int n;\n"
+		"int F(int a) { n = n * 10 + a; return a; }\n"
+		"struct T { int a; T(int x, int y) { a = x * 10 + y; } T(int x, int y, int z) { a = x + y + z; } };\n"
+		"template<class... A> T Make(A... a) { return T{F(a)...}; }\n"
+		"int main() { T t = Make(1, 2, 3); return n + t.a; }\n"
+	},
+	//8.5.4 [dcl.init.list] p4: a list's elements are worked out in order, each converted to its parameter
+	{
+		"DclListOrderConverted", 112,
+		"int n;\n"
+		"int F(int a) { n = n * 10 + a; return a; }\n"
+		"struct T { int a; T(int x, int y) { a = x * 10 + y; } T(int x, int y, int z) { a = x + y + z; } };\n"
+		"struct W { int a; W(long x, char y, double z) { a = (int)x + y + (int)z; } };\n"
+		"int main() { W w{F(1), 'a', (double)F(2)}; return n + w.a; }\n"
+	},
+	//8.5.4 [dcl.init.list] p4: a list's elements are worked out in order, a list in an aggregate's
+	{
+		"DclListOrderInAggregate", 138,
+		"int n;\n"
+		"int F(int a) { n = n * 10 + a; return a; }\n"
+		"struct T { int a; T(int x, int y) { a = x * 10 + y; } T(int x, int y, int z) { a = x + y + z; } };\n"
+		"struct U { T t; int k; };\n"
+		"int main() { U u{{F(1), F(2)}, F(3)}; return n + u.t.a + u.k; }\n"
+	},
+	//8.5.4 [dcl.init.list] p4: a list's elements are worked out in order, a list in what works out another's element
+	{
+		"DclListOrderNested", 113,
+		"long n;\n"
+		"int F(int a) { n = n * 10 + a; return a; }\n"
+		"struct T { int a; T(int x, int y) { a = x * 10 + y; } T(int x, int y, int z) { a = x + y + z; } };\n"
+		"int Q(int k) { return F(T{F(k), F(k + 1)}.a / 10); }\n"
+		"int main() { T t{Q(1), Q(3)}; return (n == 121343) * 100 + t.a; }\n"
+	},
+	//8.5.4 [dcl.init.list] p4: a list's elements are worked out in order, a static member's and a global's
+	{
+		"DclListOrderStatic", 146,
+		"int n;\n"
+		"int F(int a) { n = n * 10 + a; return a; }\n"
+		"struct T { int a; T(int x, int y) { a = x * 10 + y; } T(int x, int y, int z) { a = x + y + z; } };\n"
+		"struct C { static T s; };\n"
+		"T C::s{F(1), F(2)};\n"
+		"T g = {F(3), F(4)};\n"
+		"int main() { return (n == 1234) * 100 + g.a + C::s.a; }\n"
+	},
 };
 
 

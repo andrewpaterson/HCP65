@@ -4168,6 +4168,12 @@ static const SConformanceCase gasConformanceExceptions[] =
 		"int main() { gthrow = 4; int r = 0; try { S (*p)[2] = new S[3][2]; r = 100; delete[] p; } catch (int e) { r = e; } return gd == 321 ? r + gn : 0; }\n"
 	},
 	{
+		"ListElementThrows", 1,	//8.5.4/4
+		"int n; int F(int a) { n = n * 10 + a; return a; }\n"
+		"struct T { int a; T(int x, int y) { a = x * 10 + y; } };\n"
+		"int main() { try { T t{F(1), (throw 1, F(2))}; } catch (int) { return n; } return 0; }\n"
+	},
+	{
 		"BadCast", 162,	//5.2.7/9
 		"#include <typeinfo>\n"
 		"struct B { virtual ~B() {} }; struct D : B {}; struct E : B {};\n"
