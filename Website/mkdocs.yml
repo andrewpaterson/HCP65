@@ -424,4 +424,5 @@ extra:
   # declare has a description and every member of each is described (its own ### section, or the one it inherits);
   # one that isn't fails the build.  A library's name is its folder's, in lower case.  Elsewhere what is left is
   # listed by python3 tools/class_pages.py -left.
-  classes_finished: []
+  classes_finished:
+    - baselib
