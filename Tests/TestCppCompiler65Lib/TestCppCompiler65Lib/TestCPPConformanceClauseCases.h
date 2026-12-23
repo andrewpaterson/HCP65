@@ -12438,6 +12438,32 @@ static const SConformanceCase gasConformanceClause7[] =
 		"constexpr F y = F::P | F::Q;\n"
 		"int main() { return x * 10 + int(y) + C + D; }\n"
 	},
+	//7.1.2 [dcl.fct.spec] p4: a string literal of an inline function is one object
+	{
+		"InlineStringLiteral", 35,
+		"inline const char* Name() { return \"xy\"; }\n"
+		"const char* Other() { return \"xy\"; }\n"
+		"int main() { return (Name() == Name()) * 10 + Name()[1] - 'a' + (Other()[0] == 'x'); }\n"
+	},
+	//7.1.2 [dcl.fct.spec] p4: a string literal of a function template's instance
+	{
+		"InstanceStringLiteral", 12,
+		"template<class T> const char* Name(T t) { return t ? \"yes\" : \"no\"; }\n"
+		"int main() { return Name(1)[0] - Name(0L)[0] + (Name(1) == Name(2)); }\n"
+	},
+	//7.1.2 [dcl.fct.spec] p4: a string literal of a constexpr function, in a constant and in the program
+	{
+		"ConstexprStringLiteral", 101,
+		"constexpr const char* N() { return \"abc\"; }\n"
+		"constexpr const char* p = N();\n"
+		"int main() { return (p == N()) * 100 + p[1] - 'a'; }\n"
+	},
+	//7.1.2 [dcl.fct.spec] p4: a string literal of a member function, with a zero in it and a wide one
+	{
+		"MemberStringLiteral", 67,
+		"struct A { const char* Get() const { return \"q\\0r\"; } const wchar_t* Wide() const { return L\"w\"; } };\n"
+		"int main() { A a; return a.Get()[2] - 'a' + (a.Wide()[0] == L'w') * 50; }\n"
+	},
 	//7.2 [dcl.enum] p5, p7, 4.5 [conv.prom] p4: an enum's underlying type, fixed or big enough for its values; a fixed one's values promoted
 	{
 		"DclEnumUnderlyingType", 15,
@@ -20287,6 +20313,74 @@ static const SConformanceCase gasConformanceClause12[] =
 		"	if (gDestroyed == 12) r += 8;\n"
 		"	return r;\n"
 		"}\n"
+	},
+	//12.1 [class.ctor] p4: __has_trivial_constructor: one = default in its class is trivial, one with a body is not
+	{
+		"TrivialConstructorDefaulted", 115,
+		"#define T(n, ...) + (__has_trivial_constructor(__VA_ARGS__) ? n : 0)\n"
+		"struct A { };\n"
+		"struct B { B() = default; };\n"
+		"struct C { C() { } };\n"
+		"struct D { D(int); };\n"
+		"struct E { E() = default; E(int); int k; };\n"
+		"int main() { return 0 T(1, A) T(2, B) T(4, C) T(8, D) T(16, E) T(32, int) T(64, B[3]); }\n"
+	},
+	//12.1 [class.ctor] p4: __has_trivial_constructor: a virtual function, a default member initialiser, bases and members
+	{
+		"TrivialConstructorParts", 20,
+		"#define T(n, ...) + (__has_trivial_constructor(__VA_ARGS__) ? n : 0)\n"
+		"struct B { B() = default; };\n"
+		"struct V { V() = default; virtual int f(); };\n"
+		"struct I { I() = default; int k = 1; };\n"
+		"struct M { M() = default; B b[2]; };\n"
+		"struct N { N() = default; I i; };\n"
+		"struct X : B { };\n"
+		"struct Y : I { Y() = default; };\n"
+		"struct Z : virtual B { };\n"
+		"int main() { return 0 T(1, V) T(2, I) T(4, M) T(8, N) T(16, X) T(32, Y) T(64, Z); }\n"
+	},
+	//12.1 [class.ctor] p4: __has_trivial_constructor: one = default after its class is user-provided
+	{
+		"TrivialConstructorDefaultedAfter", 20,
+		"#define T(n, ...) + (__has_trivial_constructor(__VA_ARGS__) ? n : 0)\n"
+		"struct O { O(); };\n"
+		"O::O() = default;\n"
+		"struct P { P(int = 1); };\n"
+		"template<class U> struct Q { Q() = default; U u; };\n"
+		"struct C { C() { } };\n"
+		"struct S { ~S() { } };\n"
+		"int main() { return 0 T(1, O) T(2, P) T(4, Q<int>) T(8, Q<C>) T(16, S); }\n"
+	},
+	//12.1 [class.ctor] p4: __has_trivial_constructor: class templates', and one that is private
+	{
+		"TrivialConstructorInstances", 14,
+		"#define T(n, ...) + (__has_trivial_constructor(__VA_ARGS__) ? n : 0)\n"
+		"template<class T> struct Q { Q(); T t; };\n"
+		"template<class T> Q<T>::Q() = default;\n"
+		"template<class T> struct R { R() = default; R(const R&); T t; };\n"
+		"struct S { S() = default; S(const S&) { } int k; };\n"
+		"struct U { private: U() = default; int k; };\n"
+		"int main() { return 0 T(1, Q<int>) T(2, R<int>) T(4, S) T(8, R<S>); }\n"
+	},
+	//9 [class] p6, p10: a class with a constructor = default is trivial, and a POD
+	{
+		"TrivialClassDefaulted", 53,
+		"struct B { B() = default; int k; };\n"
+		"struct C { C() { } };\n"
+		"struct E { E() = default; E(int); int k; };\n"
+		"struct D { D(int); };\n"
+		"struct F { int k = 1; };\n"
+		"int main() { return __is_trivial(B) + 2 * __is_trivial(C) + 4 * __is_trivial(E) + 8 * __is_trivial(D) + 16 * __is_pod(B) + 32 * __is_pod(E) + 64 * __is_pod(F); }\n"
+	},
+	//9 [class] p6: a deleted default constructor is a trivial one
+	{
+		"TrivialClassDeleted", 127,
+		"struct R { int& r; };\n"
+		"struct K { const int k; };\n"
+		"struct L { L() = delete; };\n"
+		"struct M { M() = delete; M(int); };\n"
+		"struct N { L l; };\n"
+		"int main() { return __is_trivial(R) + 2 * __is_trivial(K) + 4 * __is_trivial(L) + 8 * __is_trivial(M) + 16 * __is_trivial(N) + 32 * __is_pod(L) + 64 * __has_trivial_constructor(N); }\n"
 	},
 	//12.6 [class.init] p3, 8.5.1 [dcl.init.aggr] p7: an array's objects made in order, by the constructors their initialisers choose and the default one for the rest
 	{

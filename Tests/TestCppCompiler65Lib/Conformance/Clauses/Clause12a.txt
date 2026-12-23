@@ -371,3 +371,59 @@ int main()
 	if (gDestroyed == 12) r += 8;
 	return r;
 }
+
+### TrivialConstructorDefaulted | 115 | 12.1 [class.ctor] p4: __has_trivial_constructor: one = default in its class is trivial, one with a body is not
+#define T(n, ...) + (__has_trivial_constructor(__VA_ARGS__) ? n : 0)
+struct A { };
+struct B { B() = default; };
+struct C { C() { } };
+struct D { D(int); };
+struct E { E() = default; E(int); int k; };
+int main() { return 0 T(1, A) T(2, B) T(4, C) T(8, D) T(16, E) T(32, int) T(64, B[3]); }
+
+### TrivialConstructorParts | 20 | 12.1 [class.ctor] p4: __has_trivial_constructor: a virtual function, a default member initialiser, bases and members
+#define T(n, ...) + (__has_trivial_constructor(__VA_ARGS__) ? n : 0)
+struct B { B() = default; };
+struct V { V() = default; virtual int f(); };
+struct I { I() = default; int k = 1; };
+struct M { M() = default; B b[2]; };
+struct N { N() = default; I i; };
+struct X : B { };
+struct Y : I { Y() = default; };
+struct Z : virtual B { };
+int main() { return 0 T(1, V) T(2, I) T(4, M) T(8, N) T(16, X) T(32, Y) T(64, Z); }
+
+### TrivialConstructorDefaultedAfter | 20 | 12.1 [class.ctor] p4: __has_trivial_constructor: one = default after its class is user-provided
+#define T(n, ...) + (__has_trivial_constructor(__VA_ARGS__) ? n : 0)
+struct O { O(); };
+O::O() = default;
+struct P { P(int = 1); };
+template<class U> struct Q { Q() = default; U u; };
+struct C { C() { } };
+struct S { ~S() { } };
+int main() { return 0 T(1, O) T(2, P) T(4, Q<int>) T(8, Q<C>) T(16, S); }
+
+### TrivialConstructorInstances | 14 | 12.1 [class.ctor] p4: __has_trivial_constructor: class templates', and one that is private
+#define T(n, ...) + (__has_trivial_constructor(__VA_ARGS__) ? n : 0)
+template<class T> struct Q { Q(); T t; };
+template<class T> Q<T>::Q() = default;
+template<class T> struct R { R() = default; R(const R&); T t; };
+struct S { S() = default; S(const S&) { } int k; };
+struct U { private: U() = default; int k; };
+int main() { return 0 T(1, Q<int>) T(2, R<int>) T(4, S) T(8, R<S>); }
+
+### TrivialClassDefaulted | 53 | 9 [class] p6, p10: a class with a constructor = default is trivial, and a POD
+struct B { B() = default; int k; };
+struct C { C() { } };
+struct E { E() = default; E(int); int k; };
+struct D { D(int); };
+struct F { int k = 1; };
+int main() { return __is_trivial(B) + 2 * __is_trivial(C) + 4 * __is_trivial(E) + 8 * __is_trivial(D) + 16 * __is_pod(B) + 32 * __is_pod(E) + 64 * __is_pod(F); }
+
+### TrivialClassDeleted | 127 | 9 [class] p6: a deleted default constructor is a trivial one
+struct R { int& r; };
+struct K { const int k; };
+struct L { L() = delete; };
+struct M { M() = delete; M(int); };
+struct N { L l; };
+int main() { return __is_trivial(R) + 2 * __is_trivial(K) + 4 * __is_trivial(L) + 8 * __is_trivial(M) + 16 * __is_trivial(N) + 32 * __is_pod(L) + 64 * __has_trivial_constructor(N); }

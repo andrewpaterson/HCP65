@@ -880,6 +880,63 @@ void TestCPPBasicTypedefNameAcrossUnits(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A string literal of an inline function is one object in the program
+// ([dcl.fct.spec] 4): of a template's instance, a member function defined
+// in its class and a constexpr function too, where each unit's call is
+// replaced by the function's body.  A unit's own function's is its own, and
+// one with the bytes of a shared one doesn't take its place.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPPBasicStringLiteralsAcrossUnits(void)
+{
+	CCPPTarget*	apcTargets[] = { TestCPPTarget65C64(), TestCPPTargetW65C816() };
+	size		i;
+
+	static const char* szFirst =
+		"inline const char* Name() { return \"name\"; }\n"
+		"template<class T> const char* Of(T) { return \"of\"; }\n"
+		"struct S { const wchar_t* Wide() const { return L\"wide\"; } };\n"
+		"constexpr const char* Constant() { return \"constant\"; }\n"
+		"static const char* Own() { return \"own\"; }\n"
+		"extern const char* gszConstant;\n"
+		"bool Same(const char*, const char*, const wchar_t*, const char*);\n"
+		"const char* OwnThere();\n"
+		"const char* NameHere() { return \"name\"; }\n"
+		"int main()\n"
+		"{\n"
+		"	S s;\n"
+		"	int r = 0;\n"
+		"	if (Same(Name(), Of(1), s.Wide(), Constant())) r += 1;\n"
+		"	if (gszConstant == Constant()) r += 2;\n"
+		"	if (Own()[2] == 'n' && OwnThere()[2] == 'r') r += 4;\n"
+		"	if (NameHere()[3] == 'e' && Name()[4] == 0) r += 8;\n"
+		"	return r;\n"
+		"}\n";
+	static const char* szSecond =
+		"inline const char* Name() { return \"name\"; }\n"
+		"template<class T> const char* Of(T) { return \"of\"; }\n"
+		"struct S { const wchar_t* Wide() const { return L\"wide\"; } };\n"
+		"constexpr const char* Constant() { return \"constant\"; }\n"
+		"static const char* Own() { return \"other\" + 2 - 2; }\n"
+		"const char* gszFirst = \"first\";\n"
+		"extern constexpr const char* gszConstantHere = Constant();\n"
+		"const char* gszConstant = Constant();\n"
+		"const char* OwnThere() { return Own() + 2; }\n"
+		"bool Same(const char* szName, const char* szOf, const wchar_t* szWide, const char* szConstant)\n"
+		"{\n"
+		"	S s;\n"
+		"	return (szName == Name()) && (szOf == Of(2)) && (szWide == s.Wide()) && (szConstant == gszConstantHere);\n"
+		"}\n";
+
+	for (i = 0; i < 2; i++)
+	{
+		AssertInt(15, TestBasicRun(apcTargets[i], szFirst, szSecond));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A pointer hidden in an integer (XORed and XORed back) reaches its object:
 // pointer safety is relaxed.  A pointer whose storage was deallocated keeps
 // its bits, and is copied and compared as before.
@@ -1638,6 +1695,7 @@ void TestCPPBasicAndConversions(void)
 	TestCPPBasicLinkageAcrossUnits();
 	TestCPPBasicUnnamedNamespaceAcrossUnits();
 	TestCPPBasicTypedefNameAcrossUnits();
+	TestCPPBasicStringLiteralsAcrossUnits();
 	TestCPPBasicInvalidPointerValues();
 	TestCPPConvIntegralByProcessor();
 	TestCPPConvFloatRounding();

@@ -189,6 +189,7 @@ otherwise:
 | A static local of a function only this unit writes (`S0_n`, its guard `G0_n`) | local |
 | A static local of an inline function or a template's instance | `.global` |
 | A string literal (`Str0`) | local |
+| A string literal of a function that units share (`Str_` and a hash of its bytes) | `.global` |
 | A unit's `R_Initialise` and `R_Finalise` routines | local |
 | Everything units share ([below](#what-units-share)) | `.global` |
 | A place in a function's code (`L1`) | local |
@@ -232,6 +233,7 @@ program.  These are shared:
 - the special members the compiler writes for a class (`_D__0`, `_D__1`, `_D__opDeleting`);
 - the static locals of a shared function, with their guards and exit nodes, and the closures of
   the lambdas in it, with their static locals and their conversions to function pointers;
+- the string literals of a shared function ([String literals](#string-literals));
 - vtables, VTTs and construction vtables, type infos and their names
   ([Objects at Run Time](objects.md));
 - thunks, and the routines the compiler writes (`R_Pure`, `R_BadCast`, `R_RecursiveInit`,
@@ -340,7 +342,9 @@ removes isn't made or destroyed either ([Start-up and Exit](startup.md#unused-ob
 <!-- tests TestCPP816MergedStrings TestCPPOutputStringLiterals -->
 
 A string literal is a `rodata` section of its own with a label local to the unit, `Str` and a
-number, holding its bytes and its terminating zero as one `.byte` line.  A wide literal's
+number, holding its bytes and its terminating zero as one `.byte` line.  One of a function that
+units share is `.global` and COMDAT, as the function is, and its label is `Str_` and 32 hexadecimal
+digits, a hash of its bytes.  A wide literal's
 characters are little-endian and so is its zero: `u"hi"` is `.byte 104, 0, 105, 0, 0, 0` and
 `L"w"` (`wchar_t` is 2 bytes) `.byte 119, 0, 0, 0` (`#!case TestCPPOutputStringLiterals`).
 
@@ -357,9 +361,13 @@ Str0:
 Bytes that differ only after a zero are another string: `"a\0b"` and `"a"` are two.  A literal is
 never made the tail of another.  Different units have their own strings, local to each and not
 COMDAT, so two units' `"merged"` are at two addresses (`#!case TestCPPOutputStringLiterals`):
-whether distinct literals are distinct objects is the implementation's to say ([lex.string] p12).  A
-string in an inline function is one address from every unit, as the program has one copy of the
-function.
+whether distinct literals are distinct objects is the implementation's to say ([lex.string] p12).
+
+A string literal of an inline function, of a template's instance or of a member function defined in
+its class is one object in the program ([dcl.fct.spec] p4), so the units share it as they do the
+function.  It is so where the function's body is put in place of a call, which leaves the literal
+used and the function not.  Its label is made of its bytes, so equal ones of any shared functions
+are one string; a unit's own literal with the same bytes stays `Str` and a number.
 
 A local array initialised by a string is filled by code, and no string literal is written:
 `char sz[256] = "x";` stores the `x` and zeroes the rest at once (`#!case TestCPP816SharedTables`).

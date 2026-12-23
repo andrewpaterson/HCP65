@@ -525,3 +525,21 @@ enum class F : char { P = 1, Q = 2 };
 constexpr F operator|(F a, F b) { return F(char(a) | char(b)); }
 constexpr F y = F::P | F::Q;
 int main() { return x * 10 + int(y) + C + D; }
+
+### InlineStringLiteral | 35 | 7.1.2 [dcl.fct.spec] p4: a string literal of an inline function is one object
+inline const char* Name() { return "xy"; }
+const char* Other() { return "xy"; }
+int main() { return (Name() == Name()) * 10 + Name()[1] - 'a' + (Other()[0] == 'x'); }
+
+### InstanceStringLiteral | 12 | 7.1.2 [dcl.fct.spec] p4: a string literal of a function template's instance
+template<class T> const char* Name(T t) { return t ? "yes" : "no"; }
+int main() { return Name(1)[0] - Name(0L)[0] + (Name(1) == Name(2)); }
+
+### ConstexprStringLiteral | 101 | 7.1.2 [dcl.fct.spec] p4: a string literal of a constexpr function, in a constant and in the program
+constexpr const char* N() { return "abc"; }
+constexpr const char* p = N();
+int main() { return (p == N()) * 100 + p[1] - 'a'; }
+
+### MemberStringLiteral | 67 | 7.1.2 [dcl.fct.spec] p4: a string literal of a member function, with a zero in it and a wide one
+struct A { const char* Get() const { return "q\0r"; } const wchar_t* Wide() const { return L"w"; } };
+int main() { A a; return a.Get()[2] - 'a' + (a.Wide()[0] == L'w') * 50; }
