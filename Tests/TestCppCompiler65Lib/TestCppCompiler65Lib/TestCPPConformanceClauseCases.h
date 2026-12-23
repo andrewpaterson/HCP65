@@ -21852,6 +21852,65 @@ static const SConformanceCase gasConformanceClause12[] =
 		"struct M { E e[2]; M() { n = n * 10 + 3; } };\n"
 		"int main() { M m; return n == 1291293; }\n"
 	},
+	//12.1 [class.ctor]: an object's data beside its class's vtable, a global made by D()
+	{
+		"ObjectBesideVtable", 2,
+		"struct D { virtual int F() const { return 2; } };\n"
+		"D g = D();\n"
+		"int main() { const D& r = g; return r.F(); }\n"
+	},
+	//12.1 [class.ctor]: an object's data beside its class's vtable, made by a constexpr constructor
+	{
+		"ObjectBesideVtableConstexpr", 5,
+		"struct D { int k; constexpr D(int i) : k(i) { } virtual int F() const { return k; } };\n"
+		"D g = D(2);\n"
+		"D h(3);\n"
+		"int main() { const D* r = &g; const D* s = &h; return r->F() + s->F(); }\n"
+	},
+	//12.1 [class.ctor]: an object's data beside its class's vtable, with a default member initialiser, and an array
+	{
+		"ObjectBesideVtableInitialised", 8,
+		"struct D { int k = 4; virtual int F() const { return k; } };\n"
+		"D g = D();\n"
+		"D a[2] = { D(), D() };\n"
+		"int main() { const D* r = &g; const D* s = &a[1]; return r->F() + s->F(); }\n"
+	},
+	//12.1 [class.ctor]: an object's data beside its class's vtable, a temporary in a constant, and a member
+	{
+		"ObjectBesideVtableConstant", 29,
+		"struct D { int k; constexpr D(int i) : k(i) { } virtual int F() const { return k; } };\n"
+		"constexpr int Of(const D& d) { return d.k; }\n"
+		"int Z() { return 4; }\n"
+		"int a[2] = { Of(D(2)), Z() };\n"
+		"struct E { int v; D d; };\n"
+		"E e = { Z(), D(5) };\n"
+		"int main() { const D& d = e.d; return a[0] * 10 + a[1] + d.F(); }\n"
+	},
+	//12.1 [class.ctor]: an object's data beside its class's vtable, a static local
+	{
+		"ObjectBesideVtableStaticLocal", 4,
+		"struct D { int k; constexpr D(int i) : k(i) { } virtual int F() const { return k; } };\n"
+		"int f() { static D d = D(2); const D& r = d; return r.F(); }\n"
+		"int main() { return f() + f(); }\n"
+	},
+	//12.1 [class.ctor]: an object's data beside its class's vtable, a const one, and the data after it
+	{
+		"ObjectBesideVtableConst", 25,
+		"struct D { int k; constexpr D(int i) : k(i) { } virtual int F() const { return k; } };\n"
+		"D const g = D(2);\n"
+		"D* const p = const_cast<D*>(&g);\n"
+		"int h = 5;\n"
+		"int main() { return p->F() * 10 + h; }\n"
+	},
+	//12.1 [class.ctor]: an object's data beside its class's vtable, an array partly made at run time
+	{
+		"ObjectBesideVtableRunTime", 45,
+		"struct D { int k; constexpr D(int i) : k(i) { } virtual int F() const { return k; } };\n"
+		"int Z() { return 4; }\n"
+		"D g = D(Z());\n"
+		"D i[2] = { D(1), D(Z()) };\n"
+		"int main() { const D& r = g; const D* s = i; return r.F() * 10 + s[0].F() + s[1].F(); }\n"
+	},
 	//14.5.2 [temp.mem] p5, p8, 12.3.2 [class.conv.fct] p1: a conversion function template converts to each type asked for, deduced from it
 	{
 		"SpecialConversionFunctionTemplate", 15,

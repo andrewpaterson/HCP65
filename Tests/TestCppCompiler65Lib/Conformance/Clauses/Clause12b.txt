@@ -818,3 +818,48 @@ struct S { int v; S(int a) : v(a) { n = n * 10 + v; } S(const S& o) : v(o.v) { n
 struct E { E(const S& t = S(1)) { n = n * 10 + 2; } };
 struct M { E e[2]; M() { n = n * 10 + 3; } };
 int main() { M m; return n == 1291293; }
+
+### ObjectBesideVtable | 2 | 12.1 [class.ctor]: an object's data beside its class's vtable, a global made by D()
+struct D { virtual int F() const { return 2; } };
+D g = D();
+int main() { const D& r = g; return r.F(); }
+
+### ObjectBesideVtableConstexpr | 5 | 12.1 [class.ctor]: an object's data beside its class's vtable, made by a constexpr constructor
+struct D { int k; constexpr D(int i) : k(i) { } virtual int F() const { return k; } };
+D g = D(2);
+D h(3);
+int main() { const D* r = &g; const D* s = &h; return r->F() + s->F(); }
+
+### ObjectBesideVtableInitialised | 8 | 12.1 [class.ctor]: an object's data beside its class's vtable, with a default member initialiser, and an array
+struct D { int k = 4; virtual int F() const { return k; } };
+D g = D();
+D a[2] = { D(), D() };
+int main() { const D* r = &g; const D* s = &a[1]; return r->F() + s->F(); }
+
+### ObjectBesideVtableConstant | 29 | 12.1 [class.ctor]: an object's data beside its class's vtable, a temporary in a constant, and a member
+struct D { int k; constexpr D(int i) : k(i) { } virtual int F() const { return k; } };
+constexpr int Of(const D& d) { return d.k; }
+int Z() { return 4; }
+int a[2] = { Of(D(2)), Z() };
+struct E { int v; D d; };
+E e = { Z(), D(5) };
+int main() { const D& d = e.d; return a[0] * 10 + a[1] + d.F(); }
+
+### ObjectBesideVtableStaticLocal | 4 | 12.1 [class.ctor]: an object's data beside its class's vtable, a static local
+struct D { int k; constexpr D(int i) : k(i) { } virtual int F() const { return k; } };
+int f() { static D d = D(2); const D& r = d; return r.F(); }
+int main() { return f() + f(); }
+
+### ObjectBesideVtableConst | 25 | 12.1 [class.ctor]: an object's data beside its class's vtable, a const one, and the data after it
+struct D { int k; constexpr D(int i) : k(i) { } virtual int F() const { return k; } };
+D const g = D(2);
+D* const p = const_cast<D*>(&g);
+int h = 5;
+int main() { return p->F() * 10 + h; }
+
+### ObjectBesideVtableRunTime | 45 | 12.1 [class.ctor]: an object's data beside its class's vtable, an array partly made at run time
+struct D { int k; constexpr D(int i) : k(i) { } virtual int F() const { return k; } };
+int Z() { return 4; }
+D g = D(Z());
+D i[2] = { D(1), D(Z()) };
+int main() { const D& r = g; const D* s = i; return r.F() * 10 + s[0].F() + s[1].F(); }
