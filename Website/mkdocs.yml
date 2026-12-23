@@ -260,7 +260,7 @@ nav:
           - Chunk and Pack Files: libraries/baselib/pack-files.md
           - The FAT File System: libraries/baselib/fat.md
           - The Codabase: libraries/baselib/codabase.md
-          - Threads and the Platform: libraries/baselib/platform.md
+          - Threads, Timers and Sockets: libraries/baselib/threads.md
       - StandardLib:
           - libraries/standardlib/index.md
           - Objects: libraries/standardlib/objects.md
