@@ -2518,6 +2518,158 @@ static const SConformanceCase gasConformanceClause3[] =
 		"	return 0;\n"
 		"}\n"
 	},
+	//3.4.1 [basic.lookup.unqual] p1, p8: a member function's body, a constructor's list, a field's initialiser and a default argument call the function declared before them, not a better one after
+	{
+		"LookupLaterFunctionNotFound", 25,
+		"int f(long) { return 1; }\n"
+		"int D(int i = f(1)) { return i; }\n"
+		"struct S { int F() { return f(1); } int m; S() : m(f(1)) { } int d = f(1); };\n"
+		"int g = f(1);\n"
+		"int f(int) { return 9; }\n"
+		"int main() { S s; return D() + s.F() * 2 + s.m * 4 + s.d * 7 + g * 11; }\n"
+	},
+	//3.4.1 [basic.lookup.unqual] p1, p8: the same with an enum's operator, declared after the class: the built-in one is used
+	{
+		"LookupLaterOperatorNotFound", 69,
+		"enum E { A = 1, B = 2 };\n"
+		"struct S { int F() { return A | B; } int m; S() : m(A | B) { } int d = A | B; static int G(int i = A | B) { return i; } };\n"
+		"int operator|(E a, E b) { return 9; }\n"
+		"int main() { S s; return s.F() + s.m * 4 + s.d * 7 + S::G() * 11; }\n"
+	},
+	//3.4.1 [basic.lookup.unqual] p1, p8: a default argument of a class that converts to int, with an operator+ declared after the function
+	{
+		"LookupLaterOperatorDefaultArgument", 39,
+		"struct X { int v; operator int() const { return 2; } };\n"
+		"int F(X x, int i = X() + 1) { return i; }\n"
+		"int operator+(X, int) { return 9; }\n"
+		"int main() { return F(X()) * 10 + (X() + 1); }\n"
+	},
+	//3.4.1 [basic.lookup.unqual] p1, p8: function templates declared after the class
+	{
+		"LookupLaterTemplateNotFound", 73,
+		"template<class T> int f(T t) { return 1; }\n"
+		"struct S { int F() { return f((int*)0); } int G(int i = f((int*)0)) { return i; } };\n"
+		"template<class T> int f(T* t) { return 9; }\n"
+		"int f(int*) { return 7; }\n"
+		"int main() { S s; return s.F() + s.G() * 2 + f((int*)0) * 10; }\n"
+	},
+	//3.4.1 [basic.lookup.unqual] p1, p8: operator templates declared after the class
+	{
+		"LookupLaterOperatorTemplateNotFound", 91,
+		"struct X { int v; };\n"
+		"template<class T> int operator+(X x, T t) { return 1; }\n"
+		"struct S { int F() { X x; return x + (int*)0; } };\n"
+		"template<class T> int operator+(X x, T* t) { return 9; }\n"
+		"int main() { S s; X x; return s.F() + (x + (int*)0) * 10; }\n"
+	},
+	//3.4.2 [basic.lookup.argdep] p3, p4: the arguments' namespace is searched for what is declared before the default argument
+	{
+		"LookupLaterArgumentDependent", 19,
+		"struct X { int v; };\n"
+		"int f(X, long) { return 1; }\n"
+		"int D(int i = f(X(), 1)) { return i; }\n"
+		"int f(X, int) { return 9; }\n"
+		"int main() { return D() * 10 + f(X(), 1); }\n"
+	},
+	//3.4.3 [basic.lookup.qual] p1: N::f and a function of the arguments' namespace, from a member function's body before N is opened again
+	{
+		"LookupLaterQualified", 12,
+		"namespace N { struct X { }; int f(X, long) { return 1; } int f(long) { return 2; } }\n"
+		"struct S { int F() { return f(N::X(), 1); } int G() { return N::f(1); } };\n"
+		"namespace N { int f(X, int) { return 9; } int f(int) { return 8; } }\n"
+		"int main() { S s; return s.F() * 10 + s.G(); }\n"
+	},
+	//3.4.1 [basic.lookup.unqual] p1, p8: a function declared before the class and defined after a better one
+	{
+		"LookupLaterDefinition", 19,
+		"int f(long);\n"
+		"struct S { int F() { return f(1); } };\n"
+		"int f(int) { return 9; }\n"
+		"int f(long) { return 1; }\n"
+		"int main() { S s; return s.F() * 10 + f(1); }\n"
+	},
+	//3.4.1 [basic.lookup.unqual] p1, p8: a function template declared before the class and defined after another
+	{
+		"LookupLaterTemplateDefinition", 91,
+		"template<class T> int f(T* t);\n"
+		"struct S { int F() { return f((int*)0); } };\n"
+		"template<class T> int f(T t) { return 1; }\n"
+		"template<class T> int f(T* t) { return 9; }\n"
+		"int main() { S s; return s.F() * 10 + f(1); }\n"
+	},
+	//3.4.1 [basic.lookup.unqual] p1, p8: a lambda's body and default argument
+	{
+		"LookupLaterLambda", 12,
+		"int f(long) { return 1; }\n"
+		"auto l = [](int i) { return f(i); };\n"
+		"struct S { int F() { auto k = [](int i = f(1)) { return i + f(2); }; return k(); } };\n"
+		"int f(int) { return 9; }\n"
+		"int main() { S s; return l(1) * 10 + s.F(); }\n"
+	},
+	//3.4.1 [basic.lookup.unqual] p1, p8: a member function defined outside its class, and an address taken after both functions
+	{
+		"LookupLaterAddress", 19,
+		"struct X { };\n"
+		"int f(X, long) { return 1; }\n"
+		"typedef int (*P)(X, int);\n"
+		"struct S { int F(); };\n"
+		"int S::F() { X x; return f(x, 1); }\n"
+		"int f(X, int) { return 9; }\n"
+		"int main() { S s; return s.F() * 10 + ((P)f)(X(), 1); }\n"
+	},
+	//9.2 [class.mem] p2: friends defined further on in the class, and in a nested one, are found in its functions' bodies and default arguments
+	{
+		"LookupFriendsLaterInClass", 66,
+		"struct S { int F() { return g(*this, 1); } int H(int i = g(S(), 1)) { return i; } friend int g(S, long) { return 1; } friend int g(S, int) { return 5; } struct N { int F() { return g(S(), 1); } friend int h(N, int) { return 6; } }; int K() { return h(N(), 1); } };\n"
+		"int g(S, int, int = 0);\n"
+		"int main() { S s; S::N n; return s.F() * 10 + s.H() + n.F() + s.K(); }\n"
+	},
+	//9.2 [class.mem] p2, 14.5.4 [temp.friend] p1: a class template's friends defined further on
+	{
+		"LookupFriendsLaterInTemplate", 5,
+		"template<class T> struct S { friend int g(S, long) { return 1; } int F() { return g(*this, 1); } friend int g(S, int) { return 5; } };\n"
+		"int main() { S<int> s; return s.F(); }\n"
+	},
+	//9.2 [class.mem] p2: an enum's operator that is a friend defined further on
+	{
+		"LookupFriendOperatorLaterInClass", 99,
+		"struct S { enum E { A = 1, B = 2 }; int F() { return A | B; } friend int operator|(E a, E b) { return 9; } int d = A | B; };\n"
+		"int main() { S s; return s.F() * 10 + s.d; }\n"
+	},
+	//14.6.3 [temp.nondep] p1, 14.6.4.2 [temp.dep.candidate] p1: a class template's functions call what is declared before it for an int
+	{
+		"LookupLaterClassTemplate", 12,
+		"int f(long) { return 1; }\n"
+		"template<class T> struct S { int F() { return f(1); } int G(T t) { return f(t); } int d = f(1); };\n"
+		"int f(int) { return 9; }\n"
+		"int main() { S<int> s; return s.F() * 10 + s.G(1) + s.d; }\n"
+	},
+	//14.6.4.2 [temp.dep.candidate] p1: a function template's instance finds by its arguments' namespaces what is declared after the template
+	{
+		"LookupLaterInstanceArguments", 95,
+		"struct X { int v; };\n"
+		"template<class T> int T1(T t) { return f(t, 1); }\n"
+		"int f(X, long) { return 1; }\n"
+		"int f(X, int) { return 9; }\n"
+		"template<class T> int T2(T t) { return t | 1; }\n"
+		"int operator|(X, int) { return 5; }\n"
+		"int main() { return T1(X()) * 10 + T2(X()); }\n"
+	},
+	//14.6.4.2 [temp.dep.candidate] p1: and not an operator declared after it in a namespace that isn't the arguments'
+	{
+		"LookupLaterInstanceOtherNamespace", 3,
+		"namespace N { struct X { operator int() const { return 2; } }; }\n"
+		"template<class T> int T2(T t) { return t | 1; }\n"
+		"int operator|(N::X, int) { return 9; }\n"
+		"int main() { return T2(N::X()); }\n"
+	},
+	//3.4.1 [basic.lookup.unqual] p1, p8: a member function's body that calls a function only declared after the class
+	{
+		"LookupLaterOnlyRefused", CONFORMANCE_REFUSED,
+		"struct S { int F() { return f(1); } };\n"
+		"int f(int) { return 9; }\n"
+		"int main() { S s; return s.F(); }\n"
+	},
 	//3.4.2 [basic.lookup.argdep] p3: a variable found by ordinary lookup stops argument-dependent lookup, so a call of a variable that isn't callable finds no function in the argument's namespace
 	{
 		"BasicADLStoppedByVariableRefused", CONFORMANCE_REFUSED,
