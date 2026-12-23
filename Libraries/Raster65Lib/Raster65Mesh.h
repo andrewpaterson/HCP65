@@ -120,7 +120,7 @@ protected:
 bool	Raster65BakeBones(CInstanceMesh* pcInstanceMesh, CRaster65Mesh* pcMesh, SRaster65BakedBone* pasBones);
 
 //The time of the animation's first track's key nearest fTime, fTime if it has none: a pose baked there is its keys,
-//with nothing blended (DRGViewPlan G6 (b)).
+//with nothing blended.
 float32	Raster65NearestKeyTime(CSceneAnimation* pcAnimation, float32 fTime);
 
 //A view looking at the turntable turned by fAngle (radians, about the vertical), lit from the light's usual place.

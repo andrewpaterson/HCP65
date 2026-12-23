@@ -219,11 +219,10 @@ static uint16 KernalMathTablesCall(void)
 //
 // The maths tables loaded (KernalMathTablesCall, which needs no process),
 // on the file stack, from anywhere in the kernal: MPU0 does it for a
-// satellite (C13).  And copied to puiDest (KERNAL_NUM_TABLE_BANKS banks,
-// as a process sees them from $FB0000), loaded from the card first if they
+// satellite.  And copied to puiDest (KERNAL_NUM_TABLE_BANKS banks, as a
+// process sees them from $FB0000), loaded from the card first if they
 // weren't.  The Coprocessor Board's driver gives a coprocessor
-// program that uses them its own copy (CoprocessorPlan.txt C4).  A
-// KERNAL_RESULT_*.
+// program that uses them its own copy.  A KERNAL_RESULT_*.
 //
 //////////////////////////////////////////////////////////////////////////
 static uint16	guiKernalTablesResult;		//KernalCopyMathTables's, from KernalMathTablesJob.

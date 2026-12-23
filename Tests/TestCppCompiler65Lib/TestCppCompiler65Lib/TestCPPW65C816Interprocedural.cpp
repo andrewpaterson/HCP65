@@ -442,8 +442,8 @@ static void TestCPP816ReadListing(CChars* pszDest, const char* szDirectory, cons
 //////////////////////////////////////////////////////////////////////////
 #define TEST_CPP816_ARRAY_LAYERS_NOT_DONE	0
 
-//With exceptions on (ExceptionsPlan.txt stage 9): what the tests after calls cost the layers.  A forwarder to a function
-//of another unit is a tested call, not a jump, when the option is on, and so is one through a member it adjusts to.
+//With exceptions on: what the tests after calls cost the layers.  A forwarder to a function of another unit is a tested
+//call, not a jump, when the option is on, and so is one through a member it adjusts to.
 #define TEST_CPP816_ARRAY_LAYERS_EXCEPTIONS_NOT_DONE	(8191 & ~512)	//All but GrowTo, which calls the work itself (7679).
 
 static int TestCPP816ArrayLayersWith(bool bExceptions)

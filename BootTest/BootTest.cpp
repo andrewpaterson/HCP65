@@ -374,7 +374,7 @@ uint16 BootCheckCanaries(void)
 // HCP65/User's CCoprocessor and COPROC.DRV: one job of SQUARES_COUNT values,
 // each squared in place.  0 if it did, or there is no Coprocessor Board
 // (the boot card is run on machines without one), otherwise the step
-// that went wrong (CoprocessorPlan.txt B8).
+// that went wrong.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 BootCheckCoprocessor(void)

@@ -410,10 +410,10 @@ uint16 CKernalCoprocessorBoard::Run(uint16 uiUnit)
 //
 // COPROCESSOR_BOARD_MAP: the stopped coprocessor's 1MB, 16 of the
 // window's banks, mapped into the process that has it open
-// (KernalMapDeviceBanks, CoprocessorPlan.txt B6); *puiAddress is where.
-// Mapped already, where it is.  KERNAL_DRIVER_IN_USE while it runs,
-// KERNAL_DRIVER_FAILED if the process has no room for it.  The kernal
-// (KERNAL_DRIVER_KERNAL_OWNER) is given its kernel address.
+// (KernalMapDeviceBanks); *puiAddress is where.  Mapped already, where it
+// is.  KERNAL_DRIVER_IN_USE while it runs, KERNAL_DRIVER_FAILED if the
+// process has no room for it.  The kernal (KERNAL_DRIVER_KERNAL_OWNER) is
+// given its kernel address.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CKernalCoprocessorBoard::Map(uint16 uiUnit, uint32* puiAddress)

@@ -9,14 +9,14 @@
 //code is what only KernalLate, KernalCopCall and KernalLoadSeldom lead to (HCP65Kernal.vcxproj's LateEntries,
 //CAsm65Linker::SetLate), linked to run in MPU RAM's bank 7 below the remap table's pages: OS.SYS can't be bigger, as
 //the ROM's boot loader runs from banks 4 and 5.  Then it loads its seldom code, \OS\OS3.SYS, into main memory (KernalLoadSeldom): what only the
-//seldom entries lead to (HCP65Kernal.vcxproj's SeldomEntries, CAsm65Linker::SetSeldom, Kernal/SeldomCodePlan.txt),
+//seldom entries lead to (HCP65Kernal.vcxproj's SeldomEntries, CAsm65Linker::SetSeldom),
 //a module the rest calls through trampolines the loader fills (KernalFixSeldom).
 //Design page: Docs/hcp65/design/kernal.md
 //Never inlined: the kernal's one way of saying it, on any declaration of the function (the compiler takes it from any,
 //as GCC does).  BaseLib's NO_INLINE is nothing under the 65 compilers (Define.h's __LIBC65__); the kernal needs it
 //where a function's locals, inlined, would sit on every process's kernal stack (KernalScheduler.h), where a static
-//helper with several callers would be copied into each (the kernal's room, MultiprocessingPlan.txt Q18), and on the
-//late and seldom entries, which the linker must find called, not inlined into what is loaded first.
+//helper with several callers would be copied into each (the kernal is short of room), and on the late and seldom entries,
+//which the linker must find called, not inlined into what is loaded first.
 #define KERNAL_NO_INLINE				__attribute__((noinline))
 
 #define KERNAL_OS_FILE					"\\OS\\OS.SYS"

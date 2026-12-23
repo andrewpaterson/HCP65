@@ -7,11 +7,10 @@
 #include "KernalProcess.h"
 
 
-//Every SD card is a volume (Kernal/SeldomCodePlan.txt E).  The system card, the one the kernal was booted from, is
-//gcKernalVolume and its root is \.  Each other card is a directory of the root: \SDn for the card in socket n of the
-//first SD Card Board, \SDb.n for socket n of board b (from 1).  Its volume is mounted the first time a path reaches it,
-//and stays mounted until KernalUnmount takes it down (so the card can be taken out).  A card's volume and its caches
-//are on the kernal's heap.
+//Every SD card is a volume.  The system card, the one the kernal was booted from, is gcKernalVolume and its root is \.
+//Each other card is a directory of the root: \SDn for the card in socket n of the first SD Card Board, \SDb.n for socket
+//n of board b (from 1).  Its volume is mounted the first time a path reaches it, and stays mounted until KernalUnmount
+//takes it down (so the card can be taken out).  A card's volume and its caches are on the kernal's heap.
 #define KERNAL_NUM_CARD_VOLUMES		(KERNAL_SD_MAX_BOARDS * KERNAL_SD_NUM_SOCKETS)
 #define KERNAL_CARD_NAME_LENGTH					KERNAL_VOLUME_NAME_LENGTH		//"SDb.n" and its end, as SKernalVolumeInfo has it.
 #define KERNAL_CARD(uiBoard, uiSocket)			((uint16)(((uiBoard) << 2) | (uiSocket)))		//A card's number is its board times

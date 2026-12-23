@@ -32,9 +32,9 @@
 //
 //SetCopyToUART (STARTUP.TXT's "console uart" line, Kernal.cpp; off by default) sends what is written to the Video
 //Board's text to the UART Board's TTL port as well, as a terminal there is sent it, so what ran the HCP65 can read a
-//program's output (the emulator prints what that port sends: HCP65-IDE's TestBaseLibOnHCP65Plan.txt T3).  Off by
-//default because the text would then wait on the UART.  With no Video Board the output is the UART's already.  Finish
-//sends what is queued for the UART before the kernal stops taking interrupts (the start up program has ended).
+//program's output (the emulator prints what that port sends).  Off by default because the text would then wait on the
+//UART.  With no Video Board the output is the UART's already.  Finish sends what is queued for the UART before the kernal
+//stops taking interrupts (the start up program has ended).
 class CKernalConsole
 {
 protected:

@@ -841,8 +841,7 @@ void TestCPPExtensionsAttributes(void)
 // after the first (Later), the function is called, not inlined, and weak
 // (Weak, and WeakDefined on its definition only).
 // One that says neither (Plain) is inlined, so the calls aren't kept for
-// another reason (the HCP65's kernal says noinline in its headers:
-// Kernal/SeldomCodePlan.txt C3).
+// another reason (the HCP65's kernal says noinline in its headers).
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCPPExtensionsAttributesAnyDeclaration(void)

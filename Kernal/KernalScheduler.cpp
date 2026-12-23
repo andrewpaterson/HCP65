@@ -25,9 +25,9 @@
 #define KERNAL_NEW_FRAME_SIZE		7
 #define KERNAL_NEW_STATUS			0x04		//16 bit registers, interrupts disabled.
 
-//A thread's stack (ThreadsPlan.txt T1, T3): its room in its program's bank 0, from KERNAL_USER_STACK_CANARY up, first fit,
-//a multiple of 256 bytes; the program's main stack keeps $EFFF down to above the highest room, and a room is made only
-//if the main stack keeps KERNAL_THREAD_MAIN_ROOM bytes below where it is now.
+//A thread's stack: its room in its program's bank 0, from KERNAL_USER_STACK_CANARY up, first fit, a multiple of 256
+//bytes; the program's main stack keeps $EFFF down to above the highest room, and a room is made only if the main stack
+//keeps KERNAL_THREAD_MAIN_ROOM bytes below where it is now.
 #define KERNAL_THREAD_MIN_STACK		0x100
 #define KERNAL_THREAD_MAX_STACK		0xE000
 #define KERNAL_THREAD_MAIN_ROOM		0x400
@@ -44,10 +44,10 @@ struct SKernalGate
 };
 
 
-//A slot: a schedulable context, with its kernal stack (ThreadsPlan.txt T2).  A program's main slot is the one its ID
-//names, and keeps what is the program's: its parent, KERNAL_PROCESS_BACKGROUND, _SHARE and _ORPHAN, and its result
-//and exit code once it has ended.  Every slot of a program has uiProgram, the main slot's ID, whose remap page the
-//switch loads; until threads (Part B2) a program has only its main slot.
+//A slot: a schedulable context, with its kernal stack.  A program's main slot is the one its ID names, and keeps what is
+//the program's: its parent, KERNAL_PROCESS_BACKGROUND, _SHARE and _ORPHAN, and its result and exit code once it has
+//ended.  Every slot of a program has uiProgram, the main slot's ID, whose remap page the switch loads; until threads
+//(Part B2) a program has only its main slot.
 struct SKernalProcessEntry
 {
 	SKernalCallState	sState;				//Its call's state while another runs.
@@ -300,8 +300,7 @@ static bool KernalIsSlotLive(SKernalProcessEntry* psEntry)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether uiProcess is a program that hasn't ended (not a thread's slot:
-// ThreadsPlan.txt T2).
+// Whether uiProcess is a program that hasn't ended (not a thread's slot).
 //
 //////////////////////////////////////////////////////////////////////////
 KERNAL_NO_INLINE bool KernalIsLive(uint8 uiProcess)
@@ -350,9 +349,9 @@ KERNAL_NO_INLINE static uint8* KernalStackBottom(uint8 uiIndex)
 //////////////////////////////////////////////////////////////////////////
 //
 // Tells the debug port where the slot table is and how a slot is laid out,
-// so a debugger can show the programs' threads (ThreadsPlan.txt F1).  Once,
-// as the late code starts (KernalLate).  A seldom entry: OS.SYS and the
-// late code have no room for it.
+// so a debugger can show the programs' threads.  Once, as the late code
+// starts (KernalLate).  A seldom entry: OS.SYS and the late code have no
+// room for it.
 //
 //////////////////////////////////////////////////////////////////////////
 extern "C" KERNAL_NO_INLINE void KernalDebugSlotTable(void)
@@ -822,11 +821,11 @@ bool KernalIsEndAsked(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether the running process's code had I set (ThreadsPlan.txt T5), and
-// has at every look since it was first seen so for less than a whole turn:
-// the ticks are counted from that look, not from the turn's start, so a
-// process whose turn ran on in a kernal call is held too.  A look, or a
-// kernal call (KernalCallSeen), that finds I clear starts the count again.
+// Whether the running process's code had I set, and has at every look
+// since it was first seen so for less than a whole turn: the ticks are
+// counted from that look, not from the turn's start, so a process whose
+// turn ran on in a kernal call is held too.  A look, or a kernal call
+// (KernalCallSeen), that finds I clear starts the count again.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool KernalIsHeld(void)
@@ -868,8 +867,8 @@ void KernalCallSeen(bool bInterruptsOff)
 // and IRQ handler, with the processor in user mode: switches to another
 // process if the turn is over, or an interrupt has woken the foreground
 // process; but not, until a whole turn more is over from the first look
-// that found it, from code that had I set (KernalIsHeld; ThreadsPlan.txt
-// T5: atomic against its program's other threads, as Libc65's <atomic>
+// that found it, from code that had I set (KernalIsHeld: atomic against its program's
+// other threads, as Libc65's <atomic>
 // is, yet unable to stop the machine's other programs for longer).  Never
 // while the copier runs.  First, on Mainboard Full, MPU0
 // serves what the satellites sent (KernalServeMessages).  A process that has been asked
@@ -899,7 +898,7 @@ extern "C" void KernalPreemptCheck(void)
 	uiBoost = KERNAL_NUM_ENTRIES;
 	if (!bHeld && (guiKernalForeground != KernalRunningProgram()) && (guiKernalForeground <= 0xFF) && KernalIsLive((uint8)guiKernalForeground))
 	{
-		//The foreground program's slot an interrupt has woken (a program's slots: ThreadsPlan.txt T2).
+		//The foreground program's slot an interrupt has woken: it or one of its threads'.
 		for (uiIndex = 0; uiIndex < KERNAL_NUM_PROCESS_PAGES; uiIndex++)
 		{
 			psForeground = &gasKernalProcesses[uiIndex];
@@ -941,7 +940,7 @@ extern "C" void KernalPreemptCheck(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // Whether the running slot is the last of its program's that hasn't
-// ended (ThreadsPlan.txt T2): the program ends with it.
+// ended: the program ends with it.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool KernalIsLastSlot(void)
@@ -1134,8 +1133,8 @@ static void KernalProcessEnded(uint16 uiResult, uint16 uiExitCode)
 		}
 	}
 
-	//The foreground goes back to who gave it (KernalForegroundEnded).  Children are orphans (MultiprocessingPlan.txt
-	//A6): no one is left to take their results, so the kernal frees an ended one now and a running one as it ends;
+	//The foreground goes back to who gave it (KernalForegroundEnded).  Children are orphans: no one is left to take their
+	//results, so the kernal frees an ended one now and a running one as it ends;
 	//until then they run on, the kernal's.
 	if (KernalProcessorNumber() == 0)
 	{
@@ -2044,8 +2043,8 @@ void KernalYield(void) noexcept
 //
 // COP KERNAL_CALL_THREAD from a program: the thread call's block at
 // uiAddress (HCP65User.h's SKernalThreadCall).  On the slot's own kernal
-// stack, as a wait sleeps.  A seldom entry (SeldomCodePlan.txt Q8: a
-// program starts and waits for threads seldom).
+// stack, as a wait sleeps.  A seldom entry (a program starts and waits
+// for threads seldom).
 //
 //////////////////////////////////////////////////////////////////////////
 extern "C" uint16 KernalCallThread(uint32 uiAddress)
@@ -2098,11 +2097,11 @@ extern "C" uint16 KernalCallThread(uint32 uiAddress)
 // Sleeps the running slot until another of its program's calls
 // KernalWakeAddress on uiAddress, for up to uiTicks (KERNAL_WAIT_FOREVER:
 // no limit), but only if the word at uiAddress in the program's memory
-// holds uiValue (ThreadsPlan.txt T4): read here, where nothing else runs
-// between the look and the sleep, so no wake is lost.  A word in a low
-// bank is read through the copier.  KERNAL_PROCESS_NONE if it was woken
-// or the word didn't hold uiValue, KERNAL_PROCESS_RUNNING if the time ran
-// out, KERNAL_PROCESS_ENDED if the slot was asked to end,
+// holds uiValue: read here, where nothing else runs between the look and
+// the sleep, so no wake is lost.  A word in a low bank is read through
+// the copier.  KERNAL_PROCESS_NONE if it was woken or the word didn't
+// hold uiValue, KERNAL_PROCESS_RUNNING if the time ran out,
+// KERNAL_PROCESS_ENDED if the slot was asked to end,
 // KERNAL_PROCESS_BAD_ADDRESS if the word isn't the program's.
 //
 //////////////////////////////////////////////////////////////////////////

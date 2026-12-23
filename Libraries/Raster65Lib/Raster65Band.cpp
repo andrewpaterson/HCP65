@@ -386,7 +386,7 @@ void Raster65Band(void)
 // a step, 16 times that; and the light tables, a level (0 to 31) by a
 // texel's 5 bit channel giving the channel lit, in its place in a direct
 // colour pixel: red in bits 0 to 4, green 5 to 9, blue (28 levels) plus 4
-// in 10 to 14 (DRGViewPlan A1).
+// in 10 to 14.
 //
 //////////////////////////////////////////////////////////////////////////
 void Raster65MakePixelTables(void)

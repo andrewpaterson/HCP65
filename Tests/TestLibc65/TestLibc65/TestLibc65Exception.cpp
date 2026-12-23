@@ -2,8 +2,8 @@
 #include "TestLibc65Context.h"
 
 
-//What every program here starts with: the runtime's routines called as the compiler will call them (it can't compile a
-//throw yet: CommonLibraries CppCompilerLib/ExceptionsPlan.txt stage 4), with typeid for the type infos.
+//What every program here starts with: the runtime's routines called by hand, as the compiler calls them for a throw and a
+//catch, with typeid for the type infos.
 #define TEST_LIBC65_EXCEPTION_PRELUDE \
 	"#include <exception>\n" \
 	"#include <typeinfo>\n" \

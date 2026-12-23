@@ -8,7 +8,7 @@
 
 
 //The spreadsheet's instructions as a plain text table, made from its Instructions sheet by the website's build
-//(HCP65/Website/tools/instruction_tables.py, DocsPlan.txt C3).
+//(HCP65/Website/tools/instruction_tables.py).
 #define TEST_ASM65_SPREADSHEET_INSTRUCTIONS	".." _FS_ ".." _FS_ ".." _FS_ "X65C64-Proposal" _FS_ "Generated" _FS_ "Instructions.txt"
 
 //The hardware register instructions are in the spreadsheet but aren't simulated yet (the website's instruction index
@@ -203,8 +203,8 @@ void TestAsm65C64SpreadsheetSimulator(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The assembler and the simulator against the spreadsheet (DocsPlan.txt
-// C4): the code follows the spreadsheet too.
+// The assembler and the simulator against the spreadsheet: the code
+// follows the spreadsheet too.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestAsm65C64Spreadsheet(void)

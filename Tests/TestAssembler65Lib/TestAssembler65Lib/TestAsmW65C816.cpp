@@ -1143,7 +1143,7 @@ void TestAsmW65C816SeldomErrors(void)
 	cObject.Kill();
 	szSource.Kill();
 
-	//The forbidden root reaches seldom code through a late entry (HCP65CleanupPlan1 L11).
+	//The forbidden root reaches seldom code through a late entry.
 	szSource.Init(".section text.Start, keep\njsl Late\nstp\n.section text.Irq, keep\n.global Irq\nIrq:\njsl Late\nrti\n"
 				  ".section text.Late\n.global Late\nLate:\njsl Rare\nrtl\n.section text.Rare\n.global Rare\nRare:\nrtl\n");
 	AssertFalse(TestAsmW65C816LinkSeldom(&cLinker, &cObject, szSource.Text(), "Irq", true, true));
@@ -1162,7 +1162,7 @@ void TestAsmW65C816SeldomErrors(void)
 	cObject.Kill();
 	szSource.Kill();
 
-	//A value too big for its field in seldom code says so as the core's does (HCP65CleanupPlan1 L5).
+	//A value too big for its field in seldom code says so as the core's does.
 	szSource.Init(".section text.Start, keep\njsl Late\njsl Rare\nstp\n.section data.gValue, keep\ngValue:\n.word 0\n"
 				  ".section text.Rare\n.global Rare\nRare:\nrtl\n.byte gValue\n");
 	szSource.Append(szLate);
@@ -1173,7 +1173,7 @@ void TestAsmW65C816SeldomErrors(void)
 	cObject.Kill();
 	szSource.Kill();
 
-	//Data only Rare reads points at rodata, which points at more: neither is seldom (HCP65CleanupPlan1 L1).
+	//Data only Rare reads points at rodata, which points at more: neither is seldom.
 	szSource.Init(".section text.Start, keep\njsl Late\njsl Rare\nstp\n.section text.Rare\n.global Rare\nRare:\nlda [gNames]:24\nrtl\n"
 				  ".section data.gNames\ngNames:\n.long Name\n.section rodata.Name\nName:\n.long Text\n.section rodata.Text\nText:\n.word 7\n");
 	szSource.Append(szLate);
@@ -1190,7 +1190,7 @@ void TestAsmW65C816SeldomErrors(void)
 	TestAsmW65C816SeldomRefused(0);
 	TestAsmW65C816SeldomRefused(1);
 
-	//No banks, as on the 65C64 (HCP65CleanupPlan1 L2).
+	//No banks, as on the 65C64.
 	cObject.Init("program");
 	cAssembler.Init();
 	AssertTrue(cAssembler.AssembleObject(gszTestAsmW65C816Seldom, &cObject));
@@ -1211,7 +1211,7 @@ void TestAsmW65C816SeldomErrors(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // Seldom code with no entries is empty: no trampolines, a module of no
-// bytes, and the program as without it (HCP65CleanupPlan1 L11).
+// bytes, and the program as without it.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestAsmW65C816SeldomEmpty(void)
@@ -1255,8 +1255,7 @@ void TestAsmW65C816SeldomEmpty(void)
 //
 // A late entry and a seldom entry each match their register entries too
 // (Name.ax, which a direct call uses): code reached only through Late.ax
-// is late, and Rare.ax is seldom: its address is its trampoline
-// (HCP65CleanupPlan1 L3).
+// is late, and Rare.ax is seldom: its address is its trampoline.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestAsmW65C816EntryForms(void)

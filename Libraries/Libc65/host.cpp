@@ -1,6 +1,6 @@
 //The host file device for the 65C64, in C++ for the 65C64 generator.  The arguments are stored, then the
 //command; the result is ready as soon as the command is stored.  Under the HCP65 kernal the files are the SD card's
-//instead, through its file and system calls (HCP65-IDE's TestBaseLibOnHCP65Plan.txt T4).
+//instead, through its file and system calls.
 #include <string.h>
 #include <host.h>
 #include <libc65lock.h>

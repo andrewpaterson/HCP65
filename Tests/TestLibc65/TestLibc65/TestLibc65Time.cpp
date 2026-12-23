@@ -345,14 +345,14 @@ void TestLibc65TimeOutOfRange(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The W65C816's clock sums at their edges (HCP65CleanupPlan1 T12):
-// __TimeFromRegisters refuses registers that aren't BCD, the 31st of a 30
-// day month, the 29th of February 2100, 1999 and 2200 (giving 1980-01-01,
-// the time with no clock), and takes the 29th of February 2000, the
-// clock's first second and its last, 2199-12-31 23:59:59;
-// __TimeKernalSet refuses the second before the first and after the last
-// before it asks the kernal (there is none, so the clock's own are "no
-// clock").  On the 65C64 the program writes what the W65C816 gives.
+// The W65C816's clock sums at their edges: __TimeFromRegisters refuses
+// registers that aren't BCD, the 31st of a 30 day month, the 29th of
+// February 2100, 1999 and 2200 (giving 1980-01-01, the time with no
+// clock), and takes the 29th of February 2000, the clock's first second
+// and its last, 2199-12-31 23:59:59; __TimeKernalSet refuses the second
+// before the first and after the last before it asks the kernal (there is
+// none, so the clock's own are "no clock").  On the 65C64 the program
+// writes what the W65C816 gives.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestLibc65TimeClockRegisters(void)

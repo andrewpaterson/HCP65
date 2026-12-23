@@ -1,10 +1,10 @@
-//Libc65's locks (Kernal/ThreadsPlan.txt T7, D1 and question 10).  In a program with threads (__HCP65_THREADS__, which
-//hcp65build gives every unit of a program whose own project defines it, Libc65's too) malloc and free, the exceptions'
-//pool, stdio, atexit and host.cpp each hold one of these around what the program's threads share, and errno and the
-//exceptions' own state are each thread's (LIBC65_THREAD).  A lock is taken with interrupts held off, which the kernal
-//doesn't switch threads in, and a thread finding it held by another sleeps on it (the kernal's wait on an address);
-//the thread holding it may take it again, as stdio's functions call each other (stdlibW65C816.asm's __Libc65Lock).
-//Without threads (the 65C64, the kernal, Boot, the coprocessors and programs that don't ask) they are nothing.
+//Libc65's locks.  In a program with threads (__HCP65_THREADS__, which hcp65build gives every unit of a program whose own
+//project defines it, Libc65's too) malloc and free, the exceptions' pool, stdio, atexit and host.cpp each hold one of
+//these around what the program's threads share, and errno and the exceptions' own state are each thread's
+//(LIBC65_THREAD).  A lock is taken with interrupts held off, which the kernal doesn't switch threads in, and a thread
+//finding it held by another sleeps on it (the kernal's wait on an address); the thread holding it may take it again, as
+//stdio's functions call each other (stdlibW65C816.asm's __Libc65Lock).  Without threads (the 65C64, the kernal, Boot, the
+//coprocessors and programs that don't ask) they are nothing.
 #ifndef __LIBC65_LOCK_H__
 #define __LIBC65_LOCK_H__
 #include <stdint.h>

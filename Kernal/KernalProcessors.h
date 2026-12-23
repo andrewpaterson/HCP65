@@ -7,11 +7,10 @@
 #include "Kernal.h"
 
 
-//Mainboard Full's three processors (MultiprocessingPlan.txt part C).  Every Processor Board has the same ROM and runs the
-//same OS.SYS: MPU0 as the master, MPU1 and MPU2 as satellites, each told which it is by NMI State's D6 and D7 (the
-//mainboard's straps; 0 on the Small Mainboard).  MPU0's device 7 is the Processor Full Device, which holds MPU1 and MPU2
-//in reset until MPU0 releases them (HCP65Lib/Docs/hcp65/hardware.md); it has no device ROM, so MPU0 finds it by probing
-//(KernalIsMainboardFull, Q20).
+//Mainboard Full's three processors.  Every Processor Board has the same ROM and runs the same OS.SYS: MPU0 as the master,
+//MPU1 and MPU2 as satellites, each told which it is by NMI State's D6 and D7 (the mainboard's straps; 0 on the Small
+//Mainboard).  MPU0's device 7 is the Processor Full Device, which holds MPU1 and MPU2 in reset until MPU0 releases them
+//(HCP65Lib/Docs/hcp65/hardware.md); it has no device ROM, so MPU0 finds it by probing (KernalIsMainboardFull, Q20).
 //
 //A satellite can't read the SD card, so MPU0 puts OS.SYS and OS2.SYS in main memory as the boot block before it releases
 //them, at a fixed place (Q14): the start of the first memory board's window that kernel mode reaches, the tables' first

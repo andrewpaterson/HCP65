@@ -144,8 +144,7 @@ static void TestRaster65DrawFrame(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The frame as a picture, its direct colour pixels (DRGViewPlan A1) as
-// 8 bit channels.
+// The frame as a picture, its direct colour pixels as 8 bit channels.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool TestRaster65WriteFrame(const char* szFile)
@@ -265,8 +264,8 @@ bool TestRaster65DrawGoober(float32 fMakeWalk, float32 fPoseWalk, float32 fAngle
 //
 // The mesh's texture planes are its material's diffuse image, each byte
 // made 5 bits, read here through an accessor a texel at a time as
-// MakeTexture did before it read rows (DRGViewPlan G6 (d)).  The small
-// Goober's image is 256 by 256 RGB bytes, so it needs no resampling.
+// MakeTexture did before it read rows.  The small Goober's image is 256
+// by 256 RGB bytes, so it needs no resampling.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestRaster65CheckTexture(CInstanceMesh* pcInstanceMesh, CRaster65Mesh* pcMesh)
@@ -1225,17 +1224,16 @@ static void TestRaster65CheckBins(CHCP65* pcHCP65, CHCP65CoprocessorBoard* pcBoa
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The small Goober's frame drawn on the Coprocessor Board (DRGViewPlan
-// F2): the geometry program on coprocessor 0, the pixel program on 1, 2
-// and 3, their tables made by them the same as the PC's, the mesh's
-// written by the test.  The geometry, by the assembly and by the C, gives
-// the PC's screen vertices and bands; the bands, copied to the pixel
-// coprocessors and drawn by the assembly and by the C side by side, the
-// PC's pixels in their two planes.  The cycles each takes are printed.
-// The bin is then run alone (TestRaster65CheckBins).  A command neither
-// program knows, a frame with no runs, a band with more rows than it can
-// have, one past the screen's end and one with columns that aren't on it
-// fail.
+// The small Goober's frame drawn on the Coprocessor Board: the geometry
+// program on coprocessor 0, the pixel program on 1, 2 and 3, their tables
+// made by them the same as the PC's, the mesh's written by the test.  The
+// geometry, by the assembly and by the C, gives the PC's screen vertices
+// and bands; the bands, copied to the pixel coprocessors and drawn by the
+// assembly and by the C side by side, the PC's pixels in their two
+// planes.  The cycles each takes are printed.  The bin is then run alone
+// (TestRaster65CheckBins).  A command neither program knows, a frame with
+// no runs, a band with more rows than it can have, one past the screen's
+// end and one with columns that aren't on it fail.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestRaster65Coprocessor(void)

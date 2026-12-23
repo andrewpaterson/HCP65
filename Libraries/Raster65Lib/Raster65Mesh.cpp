@@ -196,10 +196,9 @@ static int32 Raster65ByteChannel(CChannels* pcChannels, size iChannel)
 //
 // An image whose red, green and blue are whole bytes is read a row at a
 // time from its pixels, each byte made 5 bits by a table, and the planes
-// written through their data (DRGViewPlan G6 (d): a texel through an
-// accessor, a multiply and a divide a channel and a plane's SetValue were
-// 106M cycles on the W65C816).  Any other through an accessor, a texel at
-// a time.
+// written through their data (a texel through an accessor, a multiply and
+// a divide a channel and a plane's SetValue were 106M cycles on the
+// W65C816).  Any other through an accessor, a texel at a time.
 //
 // False, with mszError, if there isn't the memory for the planes.
 //
@@ -719,8 +718,8 @@ static bool Raster65Palette(CInstanceMesh* pcInstanceMesh, CRaster65Mesh* pcMesh
 // fTime, or fTime.  CConnectionAnimation::GetMatrix gives a key itself at
 // its time, so a pose there decomposes, blends and composes nothing: the
 // walk's tracks are keyed together at 60 a second, so it is at most 1/120
-// of a second from fTime, which can't be seen (DRGViewPlan G6 (b)).  A
-// track keyed at other times blends as before.
+// of a second from fTime, which can't be seen.  A track keyed at other
+// times blends as before.
 //
 //////////////////////////////////////////////////////////////////////////
 float32 Raster65NearestKeyTime(CSceneAnimation* pcAnimation, float32 fTime)

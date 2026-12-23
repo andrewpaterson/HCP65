@@ -1009,7 +1009,7 @@ static const SConformanceCase gasConformanceStage3[] =
 };
 
 
-//Stage 4: constexpr (ConstexprPlan.txt).
+//Stage 4: constexpr.
 static const SConformanceCase gasConformanceStage4[] =
 {
 	{
@@ -2931,13 +2931,13 @@ static const SConformanceCase gasConformanceStage10[] =
 };
 
 
-//Exceptions (CppCompilerLib/ExceptionsPlan.txt): throw, try and catch, what an exception destroys on its way, function-try-
-//blocks, std::terminate and std::unexpected, exception specifications, and what the language and its support library
-//throw.  They are compiled with exceptions on (CCPPCompileOptions::mbExceptions).  Each case has the paragraph of N4140 it
-//is from.  Values are 1 to 255, so that a host whose programs return a byte can say them too: they were found with the
-//Microsoft compiler (Conformance/hostcheck.py) and with g++ -std=c++14 (Conformance/gcccheck.sh), and a case that sees
-//std::terminate or std::unexpected called gives them a handler that ends the program with _Exit(value).  Every case is
-//what the standard says and what at least one of the two does; where one differs:
+//Exceptions: throw, try and catch, what an exception destroys on its way, function-try- blocks, std::terminate and
+//std::unexpected, exception specifications, and what the language and its support library throw.  They are compiled with
+//exceptions on (CCPPCompileOptions::mbExceptions).  Each case has the paragraph of N4140 it is from.  Values are 1 to
+//255, so that a host whose programs return a byte can say them too: they were found with the Microsoft compiler
+//(Conformance/hostcheck.py) and with g++ -std=c++14 (Conformance/gcccheck.sh), and a case that sees std::terminate or
+//std::unexpected called gives them a handler that ends the program with _Exit(value).  Every case is what the standard
+//says and what at least one of the two does; where one differs:
 //  - the Microsoft compiler: a handler for a pointer doesn't catch nullptr (CatchNullPointer); copying the exception to a
 //    handler's parameter may throw (CatchCopyThrowsTerminates); a handler for an rvalue reference is accepted
 //    (CatchRvalueReferenceRefused); it never calls std::unexpected (the five cases that set its handler), and as C++17 has

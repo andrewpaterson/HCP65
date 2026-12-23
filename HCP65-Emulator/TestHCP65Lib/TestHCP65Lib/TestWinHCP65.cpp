@@ -52,7 +52,7 @@
 #define TEST_WIN_HCP65_FONT_ROOT	".." _FS_ ".." _FS_ ".." _FS_ ".." _FS_ "CommonLibraries" _FS_ "Tests" _FS_ "TestWindowLib" _FS_ "TestWindowLib"
 #define TEST_WIN_HCP65_FONT			"Input" _FS_ "TrueTypeFont" _FS_ "Inter-Regular-14pt.font"
 #define TEST_WIN_HCP65_SMALL_TTF	TEST_WIN_HCP65_FONT_ROOT _FS_ "Input" _FS_ "TrueTypeFont" _FS_ "InterVariable.ttf"
-#define TEST_WIN_HCP65_SMALL_SIZE	12.0f		//The HCP65's own font's pixels (DRGViewPlan G2d-1, question (v)).
+#define TEST_WIN_HCP65_SMALL_SIZE	12.0f		//The HCP65's own font's pixels.
 
 //A direct colour pixel (HCP65User.h's KERNAL_SCREEN_RGB).
 
@@ -630,9 +630,8 @@ bool TestWinHCP65WriteManyGlyphsFont(const char* szFileName, size uiGlyphs)
 //////////////////////////////////////////////////////////////////////////
 //
 // A font of TEST_WIN_HCP65_MANY_GLYPHS glyphs, more than 64KB of them, is
-// read whole (HCP65CleanupPlan1 W1: their bytes were a 16 bit size on the
-// W65C816, which wrapped; the Window kernal test reads the same file on
-// the machine).
+// read whole (their bytes were a 16 bit size on the W65C816, which
+// wrapped; the Window kernal test reads the same file on the machine).
 //
 //////////////////////////////////////////////////////////////////////////
 void TestWinHCP65FontManyGlyphs(void)
@@ -672,8 +671,8 @@ void TestWinHCP65FontManyGlyphs(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // A factory takes WIN_HCP65_MAX_WINDOWS windows and refuses the next
-// (HCP65CleanupPlan1 W4: it seemed taken, and the window made).  One it
-// has already is taken again.
+// (it seemed taken, and the window made).  One it has already is taken
+// again.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestWinHCP65ManyWindows(void)
@@ -934,8 +933,7 @@ void TestWinHCP65Theme(void)
 
 		AssertInt((int)pMade->GetColour(TC_Panel), (int)pRead->GetColour(TC_Panel));
 		AssertInt((int)pMade->GetColour(TC_Accent), (int)pRead->GetColour(TC_Accent));
-		//Its sizes are the HCP65's (DRGViewPlan question (v)), not the PC's it was made with: a file chooser opens the
-		//screen's size.
+		//Its sizes are the HCP65's, not the PC's it was made with: a file chooser opens the screen's size.
 		AssertInt(860, pMade->GetMetric(TM_FileChooserWidth));
 		AssertInt(320, pRead->GetMetric(TM_FileChooserWidth));
 		AssertInt(240, pRead->GetMetric(TM_FileChooserHeight));
@@ -964,8 +962,8 @@ void TestWinHCP65Theme(void)
 	cFile.Kill();
 	AssertTrue(WinHCP65ReadJewelDarkTheme(szShort.Text(), Ptr<CFont>()).IsNull());
 
-	//The file and a hundred bytes more (HCP65CleanupPlan1 W2: what follows the picture was allocated by the file's
-	//size), then a cel outside the picture: the first button set's first cel's left at the picture's right.
+	//The file and a hundred bytes more (what follows the picture was allocated by the file's size), then a cel outside the
+	//picture: the first button set's first cel's left at the picture's right.
 	TestWinHCP65WriteBytes(szShort.Text(), pvFile, uiSize);
 	AssertTrue(TestWinHCP65AddZeros(szShort.Text(), 100));
 	AssertTrue(WinHCP65ReadJewelDarkTheme(szShort.Text(), Ptr<CFont>()).IsNull());
@@ -1053,7 +1051,7 @@ bool TestWinHCP65WriteFontFile(const char* szFileName)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The HCP65's own font (DRGViewPlan G2d-1): Inter's printable ASCII,
+// The HCP65's own font: Inter's printable ASCII,
 // TEST_WIN_HCP65_SMALL_SIZE pixels, made from InterVariable.ttf by
 // SupportLib's ReadTrueTypeFont and written as the file the HCP65 reads,
 // for a card.  It brings the objects up and takes them down again.
@@ -1400,9 +1398,9 @@ void TestWinHCP65FontColour(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A canvas's pixels read back are colours (DRGViewPlan D-8): each entry's
-// colour in the window palette, a byte each of red, green and blue, and on
-// a transparent canvas its coverage as opacity.  A colour drawn that isn't
+// A canvas's pixels read back are colours: each entry's colour in the
+// window palette, a byte each of red, green and blue, and on a
+// transparent canvas its coverage as opacity.  A colour drawn that isn't
 // the palette's reads back as the nearest that is.  A canvas copied onto
 // another (CopyCanvas) replaces its pixels where they overlap: onto an
 // opaque one row by row, onto a transparent one all covered.
@@ -1565,12 +1563,12 @@ static void AssertWinHCP65Read(Ptr<CImage> pImage, int x, int y, uint8 r, uint8 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A canvas's drawing on the PC (HCP65CleanupPlan1 W21), read back through
-// ReadPixels: a box's outline, its right and bottom edges in it; a hole
-// (DrawHole, where a view shows through) in a transparent canvas, no
-// colour and no opacity; a transparent canvas drawn onto an opaque one,
-// only what it covers, and cut by a clip; and an image drawn in the
-// palette's entries, each pixel its colour's nearest.
+// A canvas's drawing on the PC, read back through ReadPixels: a box's
+// outline, its right and bottom edges in it; a hole (DrawHole, where a
+// view shows through) in a transparent canvas, no colour and no opacity;
+// a transparent canvas drawn onto an opaque one, only what it covers, and
+// cut by a clip; and an image drawn in the palette's entries, each pixel
+// its colour's nearest.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestWinHCP65Drawing(void)
@@ -1687,10 +1685,10 @@ void TestWinHCP65Drawing(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Where the pointer and a view are (HCP65CleanupPlan1 W22): the pointer is
-// kept on the screen; the top window is told where it is in its own
-// space; and a view laid out in a window at (40, 30) of the screen leaves
-// a hole of exactly its size in the window's canvas, for its frame.
+// Where the pointer and a view are: the pointer is kept on the screen;
+// the top window is told where it is in its own space; and a view laid
+// out in a window at (40, 30) of the screen leaves a hole of exactly its
+// size in the window's canvas, for its frame.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestWinHCP65Geometry(void)
@@ -1792,9 +1790,8 @@ void TestWinHCP65Geometry(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The rows of the window's canvas drawn over a view (DRGViewPlan J2) are
-// iTop to before iBottom from the view's top, and no others (iTop -1:
-// none).
+// The rows of the window's canvas drawn over a view are iTop to before
+// iBottom from the view's top, and no others (iTop -1: none).
 //
 //////////////////////////////////////////////////////////////////////////
 static void AssertWinHCP65DrawnRows(CWinHCP65View* pcView, CWinHCP65Canvas* pcCanvas, int32 iTop, int32 iBottom)

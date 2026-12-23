@@ -71,14 +71,14 @@ static void HeapRange(uint32_t* puiStart, uint32_t* puiEnd)
 
 
 #if defined(__W65C816__)
-//On the W65C816 the heap is by banks (CppCompilerLib/Size16Plan.txt), so no block crosses a 64KB bank: an index
-//register reaches all of one from its start.  BaseLib's CBankMallocator has it: a CTrueMallocator region for each bank
-//small blocks are in, taken from the bottom and given back when they empty (but one kept spare), and whole banks of
-//their own, from the top, for what doesn't fit a bank.  Under the HCP65 kernal (its heap block at 00FF:0300 has
-//HEAP_MARKER) the heap's banks are mapped into the program as it needs them and unmapped as they empty, with the
-//kernal's system calls; elsewhere all of the heap's memory is there from the start.  A coprocessor program
-//(__HCP65_COPROCESSOR__, which CCPP65Builder::SetCoprocessor defines) has no kernal: its start up gives the heap its
-//memory (HCP65/Coprocessor's CoprocStart.asm, with __HeapInit), and stdlibW65C816.asm, the kernal calls, isn't linked.
+//On the W65C816 the heap is by banks, so no block crosses a 64KB bank: an index register reaches all of one from its
+//start.  BaseLib's CBankMallocator has it: a CTrueMallocator region for each bank small blocks are in, taken from the
+//bottom and given back when they empty (but one kept spare), and whole banks of their own, from the top, for what doesn't
+//fit a bank.  Under the HCP65 kernal (its heap block at 00FF:0300 has HEAP_MARKER) the heap's banks are mapped into the
+//program as it needs them and unmapped as they empty, with the kernal's system calls; elsewhere all of the heap's memory
+//is there from the start.  A coprocessor program (__HCP65_COPROCESSOR__, which CCPP65Builder::SetCoprocessor defines) has
+//no kernal: its start up gives the heap its memory (HCP65/Coprocessor's CoprocStart.asm, with __HeapInit), and
+//stdlibW65C816.asm, the kernal calls, isn't linked.
 #define HEAP_BANK_SIZE			0x10000
 #define HEAP_SPARE_BANKS		1
 
@@ -1104,8 +1104,8 @@ void quick_exit(int iStatus) noexcept
 #if defined(__W65C816__) && !defined(__HCP65_COPROCESSOR__)
 //The program's command line under the HCP65 kernal (HCP65User.h's SKernalCommandLine, which the kernal writes at
 //KERNAL_COMMAND_LINE_ADDRESS in the program's bank $FF: its path, then its arguments), split into main's argc and
-//argv by UserStart.asm before it calls main (DRGView/DRGViewPlan.txt G2).  argv[0] is the path; the words follow, split
-//at spaces and tabs, double quotes keeping spaces in a word and taken off; argv[argc] is NULL.
+//argv by UserStart.asm before it calls main.  argv[0] is the path; the words follow, split at spaces and tabs, double
+//quotes keeping spaces in a word and taken off; argv[argc] is NULL.
 #define MAIN_PATH_ADDRESS		((const char*)0x00FF0400)
 #define MAIN_PATH_LENGTH		128
 #define MAIN_ARGUMENTS_ADDRESS	((const char*)0x00FF0480)

@@ -10,8 +10,8 @@
 //
 //STARTUP.TXT can name INIT too, with a "run" setting (INIT_RUN_SETTING): then INIT runs that program, with the
 //argument after its path, in place of the shell, and exits with its exit code (INIT_NO_RUN plus why if it can't be
-//run), as a test suite run from the IDE does (HCP65-IDE's TestBaseLibOnHCP65Plan.txt T6).  A program linked with the
-//tables can be STARTUP.TXT's program too, since its UserStart has them loaded (question 10).
+//run), as a test suite run from the IDE does.  A program linked with the tables can be STARTUP.TXT's program too, since
+//its UserStart has them loaded.
 #define INIT_SHELL			"\\OS\\SHELL.EXE"
 #define INIT_STARTUP		"\\OS\\STARTUP.TXT"
 #define INIT_STARTUP_READ	256			//STARTUP.TXT's bytes read, as the kernal reads (KERNAL_STARTUP_READ).

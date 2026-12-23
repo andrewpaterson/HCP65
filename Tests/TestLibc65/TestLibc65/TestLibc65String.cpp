@@ -440,11 +440,11 @@ void TestLibc65StringStrstrLong(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// On the W65C816 the 32 suffixed functions (Size16Plan.txt) work on more
-// than a bank: malloc32's blocks of 100000 bytes (two whole banks each),
-// copied, moved over themselves, set, compared, searched and measured past
-// 64KB.  calloc32 clears, and realloc32 keeps what was there (into four
-// banks, once the others are freed: the heap has seven whole banks here).
+// On the W65C816 the 32 suffixed functions work on more than a bank:
+// malloc32's blocks of 100000 bytes (two whole banks each), copied, moved
+// over themselves, set, compared, searched and measured past 64KB.
+// calloc32 clears, and realloc32 keeps what was there (into four banks,
+// once the others are freed: the heap has seven whole banks here).
 //
 //////////////////////////////////////////////////////////////////////////
 void TestLibc65String32(void)

@@ -1192,9 +1192,8 @@ static uint32 TestCPP65DebugFrameLine(STestCPP65Debug* psDebug, size uiFrame)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A Release program (Debugger65C64Plan.txt A3) whose main keeps an array,
-// an object and an int whose address is taken in memory, and an int the
-// optimiser folds away.
+// A Release program whose main keeps an array, an object and an int whose
+// address is taken in memory, and an int the optimiser folds away.
 //
 //////////////////////////////////////////////////////////////////////////
 static const char* gszTestCPP65DebugRelease =
@@ -1262,8 +1261,8 @@ static int TestCPP65DebugWhere(STestCPP65Debug* psDebug, const char* szFunction,
 // the whole function, on both processors: what stays in memory (an array,
 // an object, an int whose address is taken) is shown right in a caller's
 // frame; a variable promoted to values is where its values are while they
-// are kept (ranges, DebuggerFPlan.txt F1), and one folded to a constant is
-// that value (DebuggerFixesPlan.txt G4).  So are parameters where they were passed: one whose
+// are kept (ranges), and one folded to a constant is
+// that value.  So are parameters where they were passed: one whose
 // address is taken, an object its caller pushed; one the optimiser makes
 // a value is where its value is (Area's ps).
 //
@@ -1367,8 +1366,8 @@ void TestCPP65DebugReleaseInlined(void)
 		TestCPP65DebugKill(&sDebug);
 	}
 
-	//Pick, inlined into main's loop (DebuggerFPlan.txt F2): a row of its own at its line, its parameter and its static
-	//its own; main's row below it at the call, its variables its own.
+	//Pick, inlined into main's loop: a row of its own at its line, its parameter and its static its own; main's row below it
+	//at the call, its variables its own.
 	for (uiTarget = 0; uiTarget < 2; uiTarget++)
 	{
 		TestCPP65DebugBuild(&sDebug,
@@ -1400,7 +1399,7 @@ void TestCPP65DebugReleaseInlined(void)
 		AssertTrue(sDebug.pcRecords->FindVariable(sDebug.asFrames.Get(0)->psFunction, "iSum", 6, sDebug.asFrames.Get(0)->iInline) == NULL);
 		AssertTrue(sDebug.pcRecords->FindVariable(sDebug.asFrames.Get(1)->psFunction, "iSum", 11, sDebug.asFrames.Get(1)->iInline) != NULL);
 
-		//Pick's static, of its row (DebuggerFixesPlan.txt G6): not main's.
+		//Pick's static, of its row: not main's.
 		AssertCPP65DebugWatch(&sDebug, 0, "siCalls", "2 = int");
 		AssertCPP65DebugWatch(&sDebug, 1, "siCalls", "siCalls is undefined");
 		szWrong.Init();
@@ -1502,10 +1501,10 @@ static void AssertCPP65DebugAutos(STestCPP65Debug* psDebug, size uiFrame, const 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What the debugger's windows show (DebuggerPlan.txt E): each frame's
-// Call Stack text, the variables Locals lists at its line (an inner i
-// hiding main's), what Autos shows from the lines, and what a function
-// returned just after it returned.
+// What the debugger's windows show: each frame's Call Stack text, the
+// variables Locals lists at its line (an inner i hiding main's), what
+// Autos shows from the lines, and what a function returned just after it
+// returned.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCPP65DebugWindows(void)
@@ -1701,11 +1700,11 @@ void TestCPP65C64DebugFrames(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Debug value markers (DebuggerFPlan.txt F1) change no code: Release
-// programs with variables promoted out of their slots (loops, reassigned
-// locals, parameters, a variable only a phi holds) compiled with a line
-// table on both processors, each also compiled without markers and the
-// two compared (CCPPBuild::SetCheckDebugCode).
+// Debug value markers change no code: Release programs with variables
+// promoted out of their slots (loops, reassigned locals, parameters, a
+// variable only a phi holds) compiled with a line table on both
+// processors, each also compiled without markers and the two compared
+// (CCPPBuild::SetCheckDebugCode).
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCPP65DebugMarkersChangeNoCode(void)
@@ -1882,14 +1881,13 @@ static const char* gszTestCPP65DebugEverywhere =
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Optimised code's variables are right wherever they are shown
-// (DebuggerFPlan.txt F1-7, F2): on both processors each program runs built
-// Debug, every value each variable takes recorded, then built Release
-// (with inlining too: an inlined callee's variables are its row's), where
-// at every step every variable with a place is read and must hold one of
-// the values it held in the Debug run (a home another value took
-// over, or a range that starts before its value is there, would show
-// one it never had).
+// Optimised code's variables are right wherever they are shown: on both
+// processors each program runs built Debug, every value each variable
+// takes recorded, then built Release (with inlining too: an inlined
+// callee's variables are its row's), where at every step every variable
+// with a place is read and must hold one of the values it held in the
+// Debug run (a home another value took over, or a range that starts
+// before its value is there, would show one it never had).
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCPP65DebugValuesEverywhere(void)
@@ -1934,9 +1932,9 @@ void TestCPP65DebugValuesEverywhere(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A Release variable in a register (DebuggerFPlan.txt F1-6), on both
-// processors: Autos lists it, editing it writes the register (the
-// program's result shows it), and it has no address.
+// A Release variable in a register, on both processors: Autos lists it,
+// editing it writes the register (the program's result shows it), and it
+// has no address.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCPP65DebugRegisterVariables(void)
@@ -1996,9 +1994,8 @@ void TestCPP65DebugRegisterVariables(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// this in a Release member function (DebuggerGapsPlan.txt A), on both
-// processors: only a value there, it is where its value is
-// (DebuggerFPlan.txt F1), and its members are read through it.
+// this in a Release member function, on both processors: only a value
+// there, it is where its value is, and its members are read through it.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCPP65DebugReleaseThis(void)
@@ -2047,10 +2044,9 @@ void TestCPP65DebugReleaseThis(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A 65C64 Release function with no frame of its own (DebuggerFixesPlan.txt
-// G1): its variables are from its frame address, which the walk finds, so
-// its parameters past the register arguments are read where its caller
-// pushed them.
+// A 65C64 Release function with no frame of its own: its variables are
+// from its frame address, which the walk finds, so its parameters past
+// the register arguments are read where its caller pushed them.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCPP65DebugFramelessParameters(void)
@@ -2091,9 +2087,9 @@ void TestCPP65DebugFramelessParameters(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // A Debug function's local read at each instruction from its last line to
-// its return (DebuggerFixesPlan.txt G3), on both processors: its epilogue
-// gives the caller's D or V back before it returns, and the local is still
-// read from its own frame (its base from its frame address).
+// its return, on both processors: its epilogue gives the caller's D or V
+// back before it returns, and the local is still read from its own frame
+// (its base from its frame address).
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCPP65DebugEpilogueVariables(void)

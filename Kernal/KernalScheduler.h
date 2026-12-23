@@ -4,8 +4,8 @@
 #include "KernalProcess.h"
 
 
-//The scheduler (MultiprocessingPlan.txt part A).  Up to KERNAL_NUM_PROCESSES processes run side by side, each with a
-//kernal stack of its own in bank 0, below the start up's (KERNAL_STACK_TOP, $BFFF), which the kernal's main keeps.
+//The scheduler.  Up to KERNAL_NUM_PROCESSES processes run side by side, each with a kernal stack of its own in bank 0,
+//below the start up's (KERNAL_STACK_TOP, $BFFF), which the kernal's main keeps.
 //
 //Kernel mode is never preempted.  A process is switched away from only when it sleeps in a kernal call (a driver's
 //wait, a process waited for, a gate another holds) or on its way back to user mode: at the timer's tick once its slice
@@ -55,7 +55,7 @@
 #define KERNAL_PROCESS_STATE_SLEEPING	2
 #define KERNAL_PROCESS_STATE_ENDED		3		//It has exited: its result and exit code wait to be taken (KernalWaitForProcess).
 #define KERNAL_PROCESS_STATE_EXITING	4		//A program's main slot that has ended while its threads still run: the program
-												//ends with the last of them (ThreadsPlan.txt T3).
+												//ends with the last of them.
 
 //What a process was started with (KernalCreateProcess) and has been asked.
 #define KERNAL_PROCESS_BACKGROUND	0x01		//Started without waiting (the start call): not the foreground.

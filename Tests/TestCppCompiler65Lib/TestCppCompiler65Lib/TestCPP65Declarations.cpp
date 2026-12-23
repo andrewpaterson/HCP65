@@ -44,7 +44,7 @@ static bool TestCPP65DeclarationsBuild(CCPP65Builder* pcBuilder, CCPPTarget* pcT
 // What compiling the DeclarationsProject counts, on both processors.  The
 // counts are exact, and are the work the compiler does outside function
 // bodies that grows with the headers a unit includes, not with what it
-// uses of them (Libraries/CppCompilerLib/DeclarationsSpeedPlan.txt):
+// uses of them:
 //
 //   class layouts               each class a unit laid out (LayoutClass);
 //   class layouts where defined those of them laid out only to check
@@ -57,9 +57,9 @@ static bool TestCPP65DeclarationsBuild(CCPP65Builder* pcBuilder, CCPPTarget* pcT
 // doesn't use; look at why before the number here is raised.  One that
 // falls is lowered here.  The instance Named.cpp writes out is warned of
 // once, though the unit is compiled twice.  The quiet trials rose from
-// 160 to 162 when the 16 bit warnings moved into the type checker
-// (HCP65-IDE's AnalysisPlan step 11): two constants ConversionOverflow
-// tries to fold where the front end had been quiet already.
+// 160 to 162 when the 16 bit warnings moved into the type checker: two
+// constants ConversionOverflow tries to fold where the front end had been
+// quiet already.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCPP65DeclarationsCounts(void)
@@ -203,12 +203,12 @@ void TestCPP65DeclarationsHeaderAssignment(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// BaseLib's ThreadRole.h marks (the Analyse command's ThreadRole check,
-// ThreadSafetyPlan.txt step 26) compile to nothing on the 65C64 and the
-// W65C816, in a class and a namespace, and in a function's body too
-// (where the check refuses one, but a build mustn't), and a mark naming a
-// thread nothing declares is refused at the mark (as an expression it
-// can't read: the 65 compilers don't name the type, as g++ and MSVC do).
+// BaseLib's ThreadRole.h marks (the Analyse command's ThreadRole check)
+// compile to nothing on the 65C64 and the W65C816, in a class and a
+// namespace, and in a function's body too (where the check refuses one,
+// but a build mustn't), and a mark naming a thread nothing declares is
+// refused at the mark (as an expression it can't read: the 65 compilers
+// don't name the type, as g++ and MSVC do).
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCPP65DeclarationsThreadRole(void)

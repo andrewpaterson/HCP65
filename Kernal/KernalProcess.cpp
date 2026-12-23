@@ -163,8 +163,7 @@ static const uint8	gauiKernalCanary[KERNAL_CANARY_SIZE] = { 0xA5, 0x5A, 0xC3, 0x
 
 //The running process's bank 0 where it really is (its NULL canary's first byte), set as it starts and put back when a
 //process it ran ends: a process's bank 0 doesn't move while it runs.  And where the running stack's canary is in it:
-//the bottom of a thread's stack, or of the program's main stack, which moves up as threads' stacks are made below it
-//(ThreadsPlan.txt T1).
+//the bottom of a thread's stack, or of the program's main stack, which moves up as threads' stacks are made below it.
 static uint32*		gpuiKernalCanaries = NULL;
 static uint16		guiKernalStackCanary = KERNAL_USER_STACK_CANARY;
 
@@ -539,7 +538,7 @@ bool KernalUserString(uint32 uiAddress, char* szDest, uint16 uiMax)
 // hasn't one.  False if there are none left: the last free bank is never
 // given, the kernal keeps it for its main memory heap.  The lowest free
 // bank is given; with bLow, once there is none of those, a low bank
-// (only the heap's banks may be: LowBanksPlan.txt R1 and R2).
+// (only the heap's banks may be).
 //
 //////////////////////////////////////////////////////////////////////////
 KERNAL_NO_INLINE static bool KernalMapBank(uint8 uiProcess, uint8 uiBank, bool bLow = false)
@@ -856,10 +855,10 @@ uint16 KernalSatelliteShared(bool bMake, uint8 uiData, uint8* puiShared)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The share banks call (MultiprocessingPlan.txt A8): a new shared block
-// of uiBanks banks of main memory, cleared, mapped into the running
-// process at uiAddress's bank, which must be unmapped heap banks.  Its
-// ID in *puiShared.  A satellite has MPU0 make it (C11).
+// The share banks call: a new shared block of uiBanks banks of main
+// memory, cleared, mapped into the running process at uiAddress's bank,
+// which must be unmapped heap banks.  Its ID in *puiShared.  A satellite
+// has MPU0 make it (C11).
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 KernalShareBanks(uint32 uiAddress, uint16 uiBanks, uint8* puiShared)
@@ -978,13 +977,12 @@ uint16 KernalUnmapShared(uint32 uiAddress)
 // A board's memory mapped into process uiProcess: its uiBanks physical
 // banks from uiPhysical (a window's, which no process owns) at the
 // highest uiBanks of the process's heap banks that it hasn't mapped, so
-// it reads and writes them in place (CoprocessorPlan.txt B6, the
-// Coprocessor Board's driver's).  The process address in *puiAddress;
-// KERNAL_PROCESS_NO_MEMORY if there is no such room.  Its heap can't
-// grow into them (KernalMapHeapBanks), and KernalUnmapDeviceBanks or
-// the process's end takes them out.  uiProcess is a unit's owner
-// (KernalCallerOwner): for another processor's process that processor
-// does it (KernalAskDeviceBanks).
+// it reads and writes them in place (the Coprocessor Board's driver's).
+// The process address in *puiAddress; KERNAL_PROCESS_NO_MEMORY if there
+// is no such room.  Its heap can't grow into them (KernalMapHeapBanks),
+// and KernalUnmapDeviceBanks or the process's end takes them out.
+// uiProcess is a unit's owner (KernalCallerOwner): for another
+// processor's process that processor does it (KernalAskDeviceBanks).
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 KernalMapDeviceBanks(uint8 uiProcess, uint8 uiPhysical, uint16 uiBanks, uint32* puiAddress)
@@ -1246,9 +1244,9 @@ static uint16 KernalLoadExecutable(const char* szPath, uint8 uiProcess, const ui
 // section must end at or below uiLimit, or nothing is written and it is
 // KERNAL_PROCESS_BAD_ADDRESS.  KERNAL_PROCESS_NOT_FOUND if there is no
 // such file, KERNAL_PROCESS_BAD_FILE if it isn't one or can't be read.
-// The Coprocessor Board's driver loads a coprocessor's memory with it
-// (CoprocessorPlan.txt C5), inside a device call: the reading is done on
-// the file stack (KernalOnFileStack), not the process's.
+// The Coprocessor Board's driver loads a coprocessor's memory with it,
+// inside a device call: the reading is done on the file stack
+// (KernalOnFileStack), not the process's.
 //
 //////////////////////////////////////////////////////////////////////////
 static uint16 KernalLoadPlacedHere(const char* szPath, uint8* puiBase, uint32 uiLimit);
@@ -1690,11 +1688,11 @@ static void KernalPutLong(uint8* puiDest, uint32 uiValue)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A new thread's first state (ThreadsPlan.txt T1 and T3), its stack in
-// the running program's bank 0 from uiTop down to uiBottom: the canary at
-// uiBottom, and at uiTop KERNAL_THREAD_FRAME_SIZE bytes, the frame
-// KernalEnterUser's RTI pulls (P, then uiStart, HCP65/User's thread start,
-// which pulls uiEntry and uiArgument from above it).
+// A new thread's first state, its stack in the running program's bank 0
+// from uiTop down to uiBottom: the canary at uiBottom, and at uiTop
+// KERNAL_THREAD_FRAME_SIZE bytes, the frame KernalEnterUser's RTI pulls
+// (P, then uiStart, HCP65/User's thread start, which pulls uiEntry and
+// uiArgument from above it).
 //
 //////////////////////////////////////////////////////////////////////////
 void KernalThreadState(uint16 uiBottom, uint16 uiTop, uint32 uiStart, uint32 uiEntry, uint32 uiArgument, int32 iThreadDelta, SKernalCallState* psState)
@@ -1723,7 +1721,7 @@ void KernalThreadState(uint16 uiBottom, uint16 uiTop, uint32 uiStart, uint32 uiE
 //////////////////////////////////////////////////////////////////////////
 //
 // Clears uiBytes of the running program's bank 0 from uiOffset (a new
-// thread's thread_local data: ThreadsPlan.txt T6).
+// thread's thread_local data).
 //
 //////////////////////////////////////////////////////////////////////////
 void KernalClearUser(uint16 uiOffset, uint16 uiBytes)
@@ -1734,9 +1732,9 @@ void KernalClearUser(uint16 uiOffset, uint16 uiBytes)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether the running process was interrupted with I set
-// (ThreadsPlan.txt T5): the P its interrupt pushed on its stack, just
-// above where gsKernalCall.uiUserS points.
+// Whether the running process was interrupted with I set: the P its
+// interrupt pushed on its stack, just above where gsKernalCall.uiUserS
+// points.
 //
 //////////////////////////////////////////////////////////////////////////
 bool KernalUserInterruptsOff(void)
@@ -1749,7 +1747,7 @@ bool KernalUserInterruptsOff(void)
 //
 // Puts the stack canary of psState's call (the running call's if psState
 // is NULL) at uiOffset in its bank 0: a program's main stack's bottom
-// moves as its threads' stacks come and go (ThreadsPlan.txt T1).
+// moves as its threads' stacks come and go.
 //
 //////////////////////////////////////////////////////////////////////////
 void KernalMoveStackCanary(SKernalCallState* psState, uint16 uiOffset)

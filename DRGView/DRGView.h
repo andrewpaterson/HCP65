@@ -6,7 +6,7 @@
 //the frame it draws, its exit codes and the values it puts as it goes (DRGView.cpp's comment at its top).
 
 
-#define DRG_VIEW_POSES				8			//My choice for now (DRGViewPlan Q10 (b)): the walk's poses, none blended.
+#define DRG_VIEW_POSES				8			//My choice for now: the walk's poses, none blended.
 
 #define DRG_VIEW_TEST				"-test"		//The test's argument, anywhere on the command line,
 #define DRG_VIEW_TEST_FRAMES		5			//its frames (the View menu opened before the third), then File > Open's chooser

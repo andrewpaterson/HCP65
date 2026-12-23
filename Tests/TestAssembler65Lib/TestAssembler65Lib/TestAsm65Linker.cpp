@@ -185,10 +185,10 @@ void TestAsm65LinkerCall(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A thread's sections (Kernal/ThreadsPlan.txt T6): tinit is placed after
-// fini, before data, and kept as init is; tdata after bss (Q17), zeros as
-// bss is, so a thread's block (__tdata_start to __tdata_end) has no bytes
-// in the image and what clears bss clears it, to __tdata_end (__end).
+// A thread's sections: tinit is placed after fini, before data, and kept
+// as init is; tdata after bss, zeros as bss is, so a thread's block
+// (__tdata_start to __tdata_end) has no bytes in the image and what
+// clears bss clears it, to __tdata_end (__end).
 //
 //////////////////////////////////////////////////////////////////////////
 void TestAsm65LinkerThreadSections(void)
@@ -1199,7 +1199,7 @@ void TestAsm65LinkerRelocatable(void)
 	szErrors.Kill();
 	LinkTestKill(&sTest);
 
-	//A module is kept in one bank: its bss counts (HCP65CleanupPlan1 L11).
+	//A module is kept in one bank: its bss counts.
 	LinkTestInit(&sTest);
 	LinkTestObject(&sTest,
 		"	.section text.Entry\n"

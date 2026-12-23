@@ -1786,7 +1786,7 @@ void TestCPP65GeneratorLateMemberDefinitions(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A size policy of BaseLib's ArrayTemplatesPlan.txt shape in a project: Counter.h
+// A size policy shaped as BaseLib's array templates' are, in a project: Counter.h
 // declares its instances extern, Instances.cpp instantiates them and Main.cpp uses
 // them.  Main.cpp writes none of the instances' functions that aren't inline.  Its
 // static const members are constants: array sizes, template arguments, case labels
@@ -3952,9 +3952,8 @@ void TestCPP65GeneratorErrors(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // The errors of the semantic layer (CCPPUnit and the classes round it) that
-// no test raised: each with the text it is said in, and where (appendix A
-// of SmellCheckFindings.txt; SemanticLayerPlan.txt stage 0).  Where one text
-// is said in two places there is a program for each.
+// no test raised: each with the text it is said in, and where.  Where one
+// text is said in two places there is a program for each.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCPP65GeneratorSemanticErrors(void)

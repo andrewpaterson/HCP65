@@ -24,7 +24,7 @@
 #define KERNAL_CALL_EXIT			0			//A is the exit code.  Doesn't return.
 #define KERNAL_CALL_PUT_VALUE		1
 #define KERNAL_CALL_EXECUTE			2
-															//3 was the argument (DRGViewPlan G2: SKernalCommandLine now).
+															//3 was the argument (SKernalCommandLine now).
 #define KERNAL_CALL_FILE_SIZE		4
 #define KERNAL_CALL_FILE_LOAD		5
 #define KERNAL_CALL_FILE_READ		11			//Part of a file: the path, the offset, the destination and the size.
@@ -90,7 +90,7 @@ struct SKernalCallState
 	uint8*		puiArguments;
 	uint32*		puiCanaries;
 	uint16		uiStackCanary;		//Where its stack's canary is in its bank 0 (KERNAL_USER_STACK_CANARY for a program's main
-									//stack without threads; a thread's is at the bottom of its stack: ThreadsPlan.txt T1).
+									//stack without threads; a thread's is at the bottom of its stack).
 	bool		bKernalCopy;
 	int32		iThreadDelta;		//Its thread_local data's distance from the linked copy, 0 for main (T6): written at
 									//KERNAL_THREAD_DELTA_ADDRESS in its bank 0 as it is switched to.
@@ -160,7 +160,7 @@ const char*	KernalProcessPathOf(uint8 uiProcess);
 uint16		KernalLoadPlacedObject(const char* szPath, uint8* puiBase, uint32 uiLimit);
 
 //A board's memory (uiBanks physical banks from uiPhysical) mapped into a process's unmapped heap banks below the maths
-//tables, and taken out again (KernalProcess.cpp).  The Coprocessor Board's driver's (Map, CoprocessorPlan.txt B6).
+//tables, and taken out again (KernalProcess.cpp).  The Coprocessor Board's driver's (Map).
 uint16		KernalMapDeviceBanks(uint8 uiProcess, uint8 uiPhysical, uint16 uiBanks, uint32* puiAddress);
 void		KernalUnmapDeviceBanks(uint8 uiProcess, uint32 uiAddress, uint8 uiPhysical, uint16 uiBanks);
 

@@ -1,7 +1,7 @@
 //<cstdlib>: stdlib.h's types and functions in std, with abs and div for long and long long.  A freestanding
 //implementation's must have abort, atexit, at_quick_exit, exit and quick_exit ([compliance] Table 16); this has all of
-//Libc65's stdlib.h, which leaves out getenv, system and the multibyte functions (CommonLibraries
-//Cpp14CompliancePlan.txt D1 d, j).  [support.start.term] [c.malloc] [alg.c.library] [c.math]
+//Libc65's stdlib.h, which leaves out getenv, system and the multibyte functions.  [support.start.term] [c.malloc]
+//[alg.c.library] [c.math]
 #ifndef __LIBC65_CSTDLIB__
 #define __LIBC65_CSTDLIB__
 #include <stdlib.h>

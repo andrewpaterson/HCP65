@@ -120,8 +120,8 @@ static const SConformanceGroup gasConformanceGroups[] =
 // the compiler says of every case is written to it (its errors, then its
 // warnings), for each target's build and for the semantic pass, in the
 // order the cases are run.  Two compilers' files are compared to see that a
-// change to how errors are made or kept changed nothing that is said
-// (SemanticLayerPlan.txt).  Run the file alone, in one process.
+// change to how errors are made or kept changed nothing that is said.
+// Run the file alone, in one process.
 //
 //////////////////////////////////////////////////////////////////////////
 static FILE*		gpConformanceDiagnostics = NULL;
@@ -183,10 +183,9 @@ static bool ConformanceCompiles(const char* szSource, CCPPTarget* pcTarget, bool
 static bool ConformanceBuildWith(CCPP65Builder* pcBuilder, const char* szSource, CCPPTarget* pcTarget, bool bExceptions, bool bSoftFloat, bool bLibrary, bool bAtomic, CChars* pszErrors);
 
 
-//TEST_CPP_DIFFERENTIAL's program (DifferentialTestingPlan.txt): C conversions if its file is a .c, the include
-//directory TEST_CPP_DIFFERENTIAL_INCLUDE names, and Libc65's stdio and what it stands on as a library; built with
-//exceptions if TEST_CPP_DIFFERENTIAL_EXCEPTIONS is set (difftest.py sets it for a program with try, throw or catch,
-//step 11c).
+//TEST_CPP_DIFFERENTIAL's program: C conversions if its file is a .c, the include directory TEST_CPP_DIFFERENTIAL_INCLUDE
+//names, and Libc65's stdio and what it stands on as a library; built with exceptions if TEST_CPP_DIFFERENTIAL_EXCEPTIONS
+//is set (difftest.py sets it for a program with try, throw or catch, step 11c).
 static bool			gbConformanceDifferential = false;
 static bool			gbConformanceDifferentialC = false;
 static bool			gbConformanceDifferentialExceptions = false;
@@ -283,13 +282,13 @@ static bool ConformanceBuildWith(CCPP65Builder* pcBuilder, const char* szSource,
 	pcBuilder->GetOptions()->mbExceptions = bExceptions;
 	if (gbConformanceDifferential)
 	{
-		//Triage's switches (DifferentialTestingPlan.txt step 7): a pass switched off, to find which is at fault.
-		//TEST_PROJECT65_STACK_ARGUMENTS and TEST_PROJECT65_NO_TAIL_CALLS are the 65 suites' (TestProject65.cpp).
+		//Triage's switches: a pass switched off, to find which is at fault.  TEST_PROJECT65_STACK_ARGUMENTS and
+		//TEST_PROJECT65_NO_TAIL_CALLS are the 65 suites' (TestProject65.cpp).
 		pcBuilder->GetOptions()->mbCConversions = gbConformanceDifferentialC;
 
 		//A global nothing uses is kept with its constructor, as C++ requires ([basic.stc.static] 2): the link
-		//dropping it (CppParserTodo.txt question 12) makes a program differ from gcc's and lets a reduction drift
-		//to one (DifferentialTestingPlan.txt question 40).
+		//dropping it makes a program differ from gcc's and lets a reduction drift
+		//to one.
 		pcBuilder->GetOptions()->mbKeepUnusedObjects = true;
 		if (getenv("TEST_PROJECT65_STACK_ARGUMENTS"))
 		{
@@ -327,7 +326,7 @@ static bool ConformanceBuildWith(CCPP65Builder* pcBuilder, const char* szSource,
 		if (gbConformanceDifferential)
 		{
 			//The maths tables outside the program, where DifferentialTarget loads them, as the HCP65's kernal has them
-			//outside a program (DifferentialTestingPlan.txt step 14): MathTablesLoaded.asm gives their addresses.
+			//outside a program: MathTablesLoaded.asm gives their addresses.
 			pcBuilder->AddRuntime(szLibc65.Text());
 			szTables.Init(szLibc65);
 			cFileUtil.AppendToPath(&szTables, "MathTables");
@@ -888,9 +887,9 @@ static void DifferentialAppendJSON(CChars* pszDest, const char* szText)
 // One of Garth Wilson's maths tables, uiLength bytes from uiStart in the
 // Intel HEX file szHex of Libc65/MathTables (the whole file if uiLength is
 // 0), put into memory at the program's symbol szSymbol, which
-// MathTablesLoaded.asm gives (DifferentialTestingPlan.txt step 14).  False,
-// with the error appended, if the file can't be read; a program that
-// doesn't name the symbol needs nothing.
+// MathTablesLoaded.asm gives.  False, with the error appended, if the
+// file can't be read; a program that doesn't name the symbol needs
+// nothing.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool DifferentialLoadTable(CAsm65Memory* pcMemory, CCPP65Builder* pcBuilder, const char* szSymbol, const char* szHex, uint32 uiStart, uint32 uiLength, CChars* pszErrors)
@@ -949,9 +948,8 @@ static bool DifferentialLoadTable(CAsm65Memory* pcMemory, CCPP65Builder* pcBuild
 // maths tables are loaded outside the program (DifferentialLoadTable).
 // A line on stderr,
 // flushed, says when its compile and its run begin, so a process stopped
-// for taking too long says which it was in (DifferentialTestingPlan.txt
-// step 13).
-// DifferentialTestingPlan.txt step 4; Differential/README.md drives it.
+// for taking too long says which it was in.  Differential/README.md says how
+// it is driven.
 //
 //////////////////////////////////////////////////////////////////////////
 static void DifferentialTarget(const char* szSource, CCPPTarget* pcTarget)

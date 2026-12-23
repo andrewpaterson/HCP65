@@ -211,7 +211,7 @@ int32 TestCPP816RunProject(const char** aszUnits, const char* szStubs, const cha
 	if (bBaseLib)
 	{
 		//All of BaseLib is compiled on the hardware's threads (it builds the same as one at a time), as the *65 suites'
-		//is: one at a time it was ~29 s a program (Tests/TestSpeedPlan.txt step 4).
+		//is: one at a time it was ~29 s a program.
 		cJobs.Init();
 		cBuilder.SetJobs(&cJobs);
 	}
@@ -499,7 +499,7 @@ const STestCPP65Layout gasTestCPP65Layouts[] =
 //////////////////////////////////////////////////////////////////////////
 //
 // Nothing is aligned past a byte unless alignas asks it, and a class's
-// members are padded to 2 bytes at most.  W65C816AlignmentPlan.txt
+// members are padded to 2 bytes at most.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCPP816Alignment(void)
@@ -5864,8 +5864,7 @@ static int TestCPP816CountCheckedWarnings(const char* szSource, const char* szWa
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The 16 bit warnings a build gives, a check gives too (HCP65-IDE's
-// AnalysisPlan step 11): a constant that doesn't fit what it is converted
+// The 16 bit warnings a build gives, a check gives too: a constant that doesn't fit what it is converted
 // to (an argument, an initialiser, an assignment, a return), a shift by the width or more, arithmetic widened after it may
 // have wrapped (implicitly and by a cast), a loop counter narrower than its
 // bound and a comparison always true or false, each once.  An overload
@@ -6476,7 +6475,7 @@ void TestCPP816RegisterArguments(void)
 	//The definitions' register labels (the plain labels are the stubs the function pointers call).
 	AssertTrue(szListing.Contains("\n_CAdd.axy:\n"));
 	AssertTrue(szListing.Contains("\n_CAdd:\n"));
-	//Recurse calls itself last, so it is a loop (TailCallPlan.txt step 2) and may be inlined: its register label.
+	//Recurse calls itself last, so it is a loop and may be inlined: its register label.
 	AssertTrue(TestCPP816Label(szListing.Text(), "_Recurse__", ".axy"));
 	AssertTrue(szListing.Contains(".axy:\n"));
 	AssertTrue(szListing.Contains(".axssy:\n"));
@@ -6764,16 +6763,15 @@ void TestCPP816ExitOrder(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Each thread's thread_local data (Kernal/ThreadsPlan.txt C1): a
-// thread_local is reached at its label plus the word __ThreadDelta, so
-// with the word moved to a second copy of the block (tdata) every access
-// goes there: an object, an array, a block-scope one's guard and the
-// thread's exit list.  The copy is cleared and made from the tinit table,
-// as the kernal and HCP65/User make a new thread's; main's copy is untouched.
-// Each check is a bit of the result.  The block has no bytes in the image
-// (the start-up clears it with bss, ThreadsPlan Q17); a thread_local
+// Each thread's thread_local data: a thread_local is reached at its label
+// plus the word __ThreadDelta, so with the word moved to a second copy of the
+// block (tdata) every access goes there: an object, an array, a block-scope
+// one's guard and the thread's exit list.  The copy is cleared and made from
+// the tinit table, as the kernal and HCP65/User make a new thread's; main's
+// copy is untouched.  Each check is a bit of the result.  The block has no
+// bytes in the image (the start-up clears it with bss); a thread_local
 // reference bound to a temporary would be null in every thread's copy but
-// main's, so it is an error (Q19), and one bound to a global is made.
+// main's, so it is an error, and one bound to a global is made.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCPP816ThreadBlocks(void)
@@ -6830,8 +6828,7 @@ void TestCPP816ThreadBlocks(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A static local's guard that threads share (CCPPTarget::HasSharedGuard,
-// Kernal/ThreadsPlan.txt C2): taken through the runtime's R_GuardAcquire,
+// A static local's guard that threads share (CCPPTarget::HasSharedGuard): taken through the runtime's R_GuardAcquire,
 // the object is made once however often its declaration is reached; and
 // reached again by the thread making it (here through its own
 // initialiser), the program stops in R_GuardAcquire, before the second

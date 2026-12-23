@@ -3147,9 +3147,9 @@ void TestIR816BackendXOpcodes(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Exceptions (ExceptionsPlan.txt stage 3): a block that ends in throw
-// returns with the carry set, and the thrown after a call reads it.  Each
-// program runs on both processors.
+// Exceptions: a block that ends in throw returns with the carry set, and
+// the thrown after a call reads it.  Each program runs on both
+// processors.
 //
 //////////////////////////////////////////////////////////////////////////
 //Returns x + x, or throws when x is negative.
@@ -3252,7 +3252,7 @@ static void TestIR816BackendExceptions(void)
 	sz65.Kill();
 
 	//The 65C64's stubs for two tested calls that remove as many bytes and go to one landing, copying nothing, are one
-	//stub with both labels (ExceptionsPlan.txt stage 9d).
+	//stub with both labels.
 	sz65.Init();
 	AssertLong(20, TestIR65Run65C64(TEST_IR_THROWS
 		"function i32 @_Two__Fi(i32 %x)\n{\nentry:\n\t%a = call i32 @_Throws__Fi(i32 %x)\n\t%t = thrown i1\n\tbrif %t, land, b1\n"
@@ -3383,12 +3383,12 @@ static void TestIR816BackendExceptions(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Calls in tail position (TailCallPlan.txt steps 3 and 4): a call that is
-// the last thing a function does, with its arguments in registers, is the
-// function's exit and a jump to the callee, on both processors.  Calls
-// many levels deep need no more stack.  Not when the callee could see the
-// caller's frame, nor when arguments are pushed, nor without the option:
-// the W65C816's are off unless asked for (mbW65C816TailCalls).
+// Calls in tail position: a call that is the last thing a function does,
+// with its arguments in registers, is the function's exit and a jump to
+// the callee, on both processors.  Calls many levels deep need no more
+// stack.  Not when the callee could see the caller's frame, nor when
+// arguments are pushed, nor without the option: the W65C816's are off
+// unless asked for (mbW65C816TailCalls).
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestIR816BackendTailCalls(void)

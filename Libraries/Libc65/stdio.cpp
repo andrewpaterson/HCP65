@@ -76,9 +76,8 @@ struct SFormatOutput
 #if defined(__W65C816__)
 //Under the HCP65 kernal (its heap block at 00FF:0300 has the HEAP marker, as stdlib.cpp reads it) the console is the
 //kernal's: stdout and stderr are written to its standard output a line at a time, one device call (COP 12) a line
-//rather than a byte (HCP65-IDE's TestBaseLibOnHCP65Plan.txt T3), and stdin is read from its standard input.  The line
-//is written when it ends, when it is full, at fflush of stdout or stderr, and when the program ends (UserStart.asm's
-//__StdioFlush, and exit).
+//rather than a byte, and stdin is read from its standard input.  The line is written when it ends, when it is full, at
+//fflush of stdout or stderr, and when the program ends (UserStart.asm's __StdioFlush, and exit).
 #define STDIO_KERNAL_MARKER			(*(volatile uint32_t*)0x00FF0304)
 #define STDIO_KERNAL_HEAP_MARKER	0x50414548
 #define STDIO_KERNAL_LINE_SIZE		128
@@ -139,9 +138,8 @@ static uint32_t KernalConsoleCall(uint16_t uiCall, uint16_t uiHandle, void* pv, 
 
 #if defined(__W65C816__)
 //Under the kernal a file is written STDIO_FILE_BUFFER_SIZE bytes at a time, not a call (COP 16) for each fwrite: a
-//byte written with fputc was a call of its own (HCP65-IDE's TestBaseLibOnHCP65Plan.txt T8).  setvbuf sets another size
-//(question 12), or none.  What is buffered is
-//written before the file is read, sought, told, flushed or closed, and when the program ends (__StdioFlush).  The
+//byte written with fputc was a call of its own.  setvbuf sets another size, or none.  What is buffered is written before
+//the file is read, sought, told, flushed or closed, and when the program ends (__StdioFlush).  The
 //65 suites' host is called for each, as before.
 #define STDIO_FILE_BUFFER_SIZE		512
 

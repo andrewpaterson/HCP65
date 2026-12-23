@@ -1799,9 +1799,8 @@ static void TestDebugServerProcessors(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Data breakpoints in each processor's space on CTestTwoProcessorTarget
-// (Kernal/CoprocessorDebugPlan.txt D3), each processor writing $2000 of
-// its own memory:
+// Data breakpoints in each processor's space on CTestTwoProcessorTarget,
+// each processor writing $2000 of its own memory:
 //
 //	Main	$1000	INX				Second	$1000	INY
 //			$1001	STX $2000				$1001	STY $2000
@@ -1958,9 +1957,8 @@ static void TestDebugProfileTwoFunctions(CAsmProfileProgram* pcProgram, uint32 u
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Protocol 14's programs counted at once on CTestTwoProcessorTarget (HCP65's
-// Kernal/CoprocessorDebugPlan.txt P1), each processor calling a leaf in a
-// loop at the same addresses:
+// Protocol 14's programs counted at once on CTestTwoProcessorTarget, each
+// processor calling a leaf in a loop at the same addresses:
 //
 //	Main	$1000	JSR $1100		Second	$1000	JSR $1100
 //			$1003	BRA $1000				$1003	BRA $1000

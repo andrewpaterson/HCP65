@@ -1,6 +1,6 @@
-//The exceptions' runtime (CommonLibraries CppCompilerLib/ExceptionsPlan.txt).  The compiler writes the way out of
-//each function (a function that throws returns with a flag set, and its caller tests it); what is here is the rest:
-//where the thrown object lives, which handler takes it ([except.handle] 3), and what happens when none does.
+//The exceptions' runtime.  The compiler writes the way out of each function (a function that throws returns with a flag
+//set, and its caller tests it); what is here is the rest: where the thrown object lives, which handler takes it
+//([except.handle] 3), and what happens when none does.
 //
 //The routines the compiler calls don't throw.  What throws (__Unexpected's handler, rethrow_exception and the routines
 //for bad_cast, bad_typeid and bad_exception) is compiled only in a program built with exceptions (__cpp_exceptions).

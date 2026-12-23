@@ -182,9 +182,9 @@ static bool DeviceROMMake(const char* szXMLFile, const char* szImageFile)
 //
 // The parts and the named nets of szSchematic (one sheet), a line each:
 // "part<TAB><reference>" and "net<TAB><name>", for the website's checks
-// of a page's KiCad references (HCP65/Website/DocsPlan.txt Id).  A power
-// symbol isn't a part, and a net named only after a pin isn't listed.
-// False, having said why, if it can't be read.
+// of a page's KiCad references.  A power symbol isn't a part, and a net
+// named only after a pin isn't listed.  False, having said why, if it
+// can't be read.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool DeviceROMNames(const char* szSchematic)

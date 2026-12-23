@@ -917,7 +917,7 @@ void TestCPP65IRMemberTemplateDefinedLater(void)
 // end writes them with one div.  By a constant (Tens) they don't, preferring
 // speed: ConstantDivisions runs then, and ShareDivisions leaves a constant
 // divisor to it, which leaves a full 32 bit x / 10 a div.  Pairing those
-// too was measured slower on both processors (ConsolidationPlan.txt 11a).
+// too was measured slower on both processors.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCPP65IRSharedDivides(void)
@@ -2373,11 +2373,11 @@ void TestCPP65ProfileTree(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Exceptions (ExceptionsPlan.txt 3d): C++ that tests a call of a function
-// for an exception can't call one written in assembly, which leaves the
-// flag it tests as it falls; one declared noexcept isn't tested, and one
-// compiled from C++ returns with the flag clear.  Without exceptions nothing
-// is tested and nothing is refused.
+// Exceptions: C++ that tests a call of a function for an exception can't
+// call one written in assembly, which leaves the flag it tests as it falls;
+// one declared noexcept isn't tested, and one compiled from C++ returns with
+// the flag clear.  Without exceptions nothing is tested and nothing is
+// refused.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestCPP65IRTestedAssembly(bool bExceptions, bool bNoexcept, const char* szExpected)

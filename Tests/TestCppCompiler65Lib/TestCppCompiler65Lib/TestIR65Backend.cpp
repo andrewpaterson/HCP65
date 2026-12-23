@@ -2326,9 +2326,9 @@ static void AssertIR65DescribedFrame(const char* szExpected, bool bHomeV, bool b
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The frame model's records (Debugger65C64Plan.txt) for each shape of
-// frame: the frame address (S before jsr pushed its 4 bytes) from V, or by
-// following the code; what the prologue pushed saved below it.
+// The frame model's records for each shape of frame: the frame address (S
+// before jsr pushed its 4 bytes) from V, or by following the code; what
+// the prologue pushed saved below it.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestIR65BackendDescribeFrame(void)

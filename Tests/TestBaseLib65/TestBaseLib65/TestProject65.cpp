@@ -1106,22 +1106,22 @@ void TestProject65RunTests(STestProject65* psProject)
 	//TEST_PROJECT65_ZERO_W=1: the 65C64's W is always 0 (CCPPCompileOptions::mbHomeW off), to compare.
 	cBuilder.GetOptions()->mbHomeW = getenv("TEST_PROJECT65_ZERO_W") == NULL;
 	//TEST_PROJECT65_WARN_NARROWING=1: an implicit conversion to a narrower integer is warned about
-	//(CCPPCompileOptions::mbWarnNarrowing), to find the counts a 16 bit size_t would cut (Size16Plan.txt).
+	//(CCPPCompileOptions::mbWarnNarrowing), to find the counts a 16 bit size_t would cut.
 	cBuilder.GetOptions()->mbWarnNarrowing = getenv("TEST_PROJECT65_WARN_NARROWING") != NULL;
 	//TEST_PROJECT65_PREFER_SIZE=1: the compiler prefers size to speed (CCPPCompileOptions::mePrefer).
 	if (getenv("TEST_PROJECT65_PREFER_SIZE"))
 	{
 		cBuilder.GetOptions()->mePrefer = CPPP_Size;
 	}
-	//TEST_PROJECT65_DEBUG=1: the programs are built for the debugger (CCPPCompileOptions::mbDebuggable, DebuggerPlan.txt A2),
-	//and =unoptimised without the optimiser too: they must run as they do built for speed.
+	//TEST_PROJECT65_DEBUG=1: the programs are built for the debugger (CCPPCompileOptions::mbDebuggable), and =unoptimised
+	//without the optimiser too: they must run as they do built for speed.
 	if (getenv("TEST_PROJECT65_DEBUG"))
 	{
 		cBuilder.GetOptions()->mbDebuggable = true;
 		cBuilder.GetOptions()->mbOptimise = strcmp(getenv("TEST_PROJECT65_DEBUG"), "unoptimised") != 0;
 	}
-	//TEST_PROJECT65_EXCEPTIONS=1: the programs are built with exceptions (CCPPCompileOptions::mbExceptions,
-	//ExceptionsPlan.txt), which none of them uses: they must run as they do without.
+	//TEST_PROJECT65_EXCEPTIONS=1: the programs are built with exceptions (CCPPCompileOptions::mbExceptions), which none of
+	//them uses: they must run as they do without.
 	if (getenv("TEST_PROJECT65_EXCEPTIONS"))
 	{
 		cBuilder.GetOptions()->mbExceptions = true;
@@ -1134,7 +1134,7 @@ void TestProject65RunTests(STestProject65* psProject)
 	if (getenv("TEST_PROJECT65_DUMPS"))
 	{
 		//TEST_PROJECT65_DUMPS=directory: each unit's preprocessed tokens and syntax tree, as hashes (Unit.dump), and in
-		//full with TEST_PROJECT65_DUMPS_FULL=1: CompilerProof.py's "dumps" (ConsolidationPlan.txt step 10-0).
+		//full with TEST_PROJECT65_DUMPS_FULL=1: CompilerProof.py's "dumps".
 		cBuilder.GetBuild()->SetDumpDirectory(getenv("TEST_PROJECT65_DUMPS"), getenv("TEST_PROJECT65_DUMPS_FULL") != NULL);
 	}
 	//TEST_PROJECT65_LAYOUTS=file: each class the library and its tests lay out, a line each (CCPP65Builder::SetLayoutsFile).

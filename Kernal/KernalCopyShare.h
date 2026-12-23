@@ -4,11 +4,11 @@
 #include "KernalDriver.h"
 
 
-//Mainboard Full's Blitter and Graphics Boards as one pool (BlitterSharingPlan.txt part A).  Each processor's boards copy
-//in its own slot of the main memory clock, so three can copy at once.  MPU0 makes the copies there are (a satellite's
-//programs' calls for them come to it): it splits a large one into jobs, gives them to the satellites that have a board,
-//makes some itself and waits for all of them before it answers.  A satellite makes a job in its NMI handler
-//(KernalNmiCopies.asm), whatever it was running.
+//Mainboard Full's Blitter and Graphics Boards as one pool.  Each processor's boards copy in its own slot of the main
+//memory clock, so three can copy at once.  MPU0 makes the copies there are (a satellite's programs' calls for them come
+//to it): it splits a large one into jobs, gives them to the satellites that have a board, makes some itself and waits for
+//all of them before it answers.  A satellite makes a job in its NMI handler (KernalNmiCopies.asm), whatever it was
+//running.
 //
 //Jobs go through a ring in main memory for each direction between each pair of processors, only MPU0's to each satellite
 //used.  Every member has one writer: the processor that asks writes uiWrite and uiTaken, the one that copies uiBegun and

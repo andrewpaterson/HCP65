@@ -3,7 +3,7 @@
 
 
 //The linker's: the program's thread_local data, a thread's block (tdata), and the table of the routines that make its
-//objects (tinit), which main runs in the init table (Kernal/ThreadsPlan.txt T6).
+//objects (tinit), which main runs in the init table.
 extern "C" char		_tdata_start;
 extern "C" char		_tdata_end;
 extern "C" char		_tinit_start;

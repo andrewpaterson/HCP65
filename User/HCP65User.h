@@ -65,11 +65,11 @@ extern "C" void		KernalPutValue(uint16 uiValue) noexcept;
 //run (KERNAL_RESULT_BAD_ARGUMENTS for arguments KERNAL_COMMAND_LINE_SIZE or longer).
 extern "C" uint16	KernalExecute(const char* szPath, const char* szArguments, uint16* puiExitCode) noexcept;
 
-//A program's command line (DRGView's DRGViewPlan G2): the kernal writes its path and its arguments, as its parent gave
-//them, at KERNAL_COMMAND_LINE_ADDRESS in its bank $FF as it loads it (the start up program's arguments are what follows
-//its path on \OS\STARTUP.TXT's first line, the shell's what follows the program's name).  UserStart.asm has Libc65
-//split them into words before main(int argc, char** argv): argv[0] is the path, the words follow, split at spaces and
-//tabs, double quotes keeping spaces in a word and taken off ("\OS\My File.DRG" is one).
+//A program's command line: the kernal writes its path and its arguments, as its parent gave them, at
+//KERNAL_COMMAND_LINE_ADDRESS in its bank $FF as it loads it (the start up program's arguments are what follows its path
+//on \OS\STARTUP.TXT's first line, the shell's what follows the program's name).  UserStart.asm has Libc65 split them into
+//words before main(int argc, char** argv): argv[0] is the path, the words follow, split at spaces and tabs, double quotes
+//keeping spaces in a word and taken off ("\OS\My File.DRG" is one).
 #define KERNAL_COMMAND_LINE_ADDRESS	0xFF0400
 #define KERNAL_COMMAND_LINE_SIZE	128		//The longest arguments, with their end.
 

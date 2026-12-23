@@ -1,16 +1,16 @@
-//drgview.exe: a DRG scene file shown on the HCP65 (DRGViewPlan.txt Part G).  The scene's first instance's first mesh is
-//drawn by Raster65Lib on the Coprocessor Board (r65geom.cop and r65pix.cop) into a WinHCP65Lib view the size of the
-//screen, turning on a turntable and walking through its first animation, baked at start-up into DRG_VIEW_POSES poses.
-//The cursor keys or the mouse dragged with its left button turn it, space pauses and resumes the walk, and Esc quits.
+//drgview.exe: a DRG scene file shown on the HCP65.  The scene's first instance's first mesh is drawn by Raster65Lib on
+//the Coprocessor Board (r65geom.cop and r65pix.cop) into a WinHCP65Lib view the size of the screen, turning on a
+//turntable and walking through its first animation, baked at start-up into DRG_VIEW_POSES poses.  The cursor keys or the
+//mouse dragged with its left button turn it, space pauses and resumes the walk, and Esc quits.
 //
 //Its command line is the scene to show, DRG_VIEW_SCENE if it names none, and DRG_VIEW_TEST anywhere on it
-//(DRGViewPlan G2d: drgview.exe "\My Scenes\WALK.DRG" -test, its quotes Libc65's).  With DRG_VIEW_TEST it draws DRG_VIEW_TEST_FRAMES frames of DRG_VIEW_TEST_POSE at DRG_VIEW_TEST_ANGLE,
-//still, opens the scene again from File > Open's chooser, draws DRG_VIEW_TEST_AGAIN_FRAMES of it and exits with 0;
-//TestHCP65KernalDRGView checks the frames.  Each stage puts its DRG_VIEW_STAGE_* value (KernalPutValue) as it starts,
-//and each frame DRG_VIEW_STAGE_FRAME and its number, for the test to time them.  Another exit code is the DRG_VIEW_*
-//that went wrong.
+//(drgview.exe "\My Scenes\WALK.DRG" -test, its quotes Libc65's).  With DRG_VIEW_TEST it draws DRG_VIEW_TEST_FRAMES frames
+//of DRG_VIEW_TEST_POSE at DRG_VIEW_TEST_ANGLE, still, opens the scene again from File > Open's chooser, draws
+//DRG_VIEW_TEST_AGAIN_FRAMES of it and exits with 0; TestHCP65KernalDRGView checks the frames.  Each stage puts its
+//DRG_VIEW_STAGE_* value (KernalPutValue) as it starts, and each frame DRG_VIEW_STAGE_FRAME and its number, for the test
+//to time them.  Another exit code is the DRG_VIEW_* that went wrong.
 //
-//A scene loads on a thread of its own (Kernal/ThreadsPlan.txt G1), the first once the window is up and the others
+//A scene loads on a thread of its own, the first once the window is up and the others
 //as File > Open chooses them: the loader reads it, makes its mesh's tables and bakes its poses, then the window's
 //thread loads the coprocessors and gives them the mesh.  Meanwhile the window draws no frames and ticks only now and
 //then, showing the stage in its status line and how far it all has got in a bar in the middle of the view, so the
@@ -85,12 +85,12 @@
 #define DRG_VIEW_LOAD_FREED			9400
 #define DRG_VIEW_LOAD_COPROCESSORS	9750
 
-#define DRG_VIEW_LOADER_STACK		KERNAL_THREAD_STACK_SIZE	//The loader's stack (Kernal/ThreadsPlan.txt A4: 16KB, the default).
+#define DRG_VIEW_LOADER_STACK		KERNAL_THREAD_STACK_SIZE	//The loader's stack (16KB, the default).
 
 //The scene loads on the window's thread, in StartLoad, with DRG_VIEW_LOAD_HERE defined (above this, or in the
 //project's definitions) and in a build without threads, where the object system can't lock: the window neither ticks
-//nor paints until it has loaded.  ThreadsPlan Q18 measured the loader's stages so in both builds, to tell the threads
-//build's own cost from the loader's thread's.
+//nor paints until it has loaded.  The loader's stages were measured so in both builds, to tell the threads build's own
+//cost from the loader's thread's.
 #if !defined(__HCP65_THREADS__) && !defined(DRG_VIEW_LOAD_HERE)
 #define DRG_VIEW_LOAD_HERE
 #endif
@@ -143,30 +143,29 @@ static SFileChooserType	gasDRGViewTypes[] =
 //
 // The window's tick: a frame each, turned and walked as the keys and the
 // mouse say, and the menus' Open, Pause and Quit.  Open shows the file
-// chooser (DRGViewPlan G2d), posted to the window as a dialog must be, and
-// loads the file chosen; in test mode the tick watches the chooser (the
-// dialog look's watcher) to say when it has painted and to choose the
-// scene again.  The keys and a drag turn him only while no menu is open, a
-// drag only from the view between the menu bar and the status line.  The
-// status line's rate is the frames drawn in the last
-// DRG_VIEW_RATE_MILLISECONDS or more.
+// chooser, posted to the window as a dialog must be, and loads the file
+// chosen; in test mode the tick watches the chooser (the dialog look's
+// watcher) to say when it has painted and to choose the scene again.  The
+// keys and a drag turn him only while no menu is open, a drag only from
+// the view between the menu bar and the status line.  The status line's
+// rate is the frames drawn in the last DRG_VIEW_RATE_MILLISECONDS or
+// more.
 //
-// The tick starts the loads (Kernal/ThreadsPlan.txt G1): the first scene's
-// at the first tick, once the window is up.  While the loader runs the
-// tick asks for the next only after DRG_VIEW_LOADING_MILLISECONDS, shows
-// the loader's stage in the status line in place of the file's name and
-// its progress in a bar in the middle of the view, and when it has ended
-// loads the coprocessors, a stage a tick so that each is seen before it is
-// done.  While a scene is shown it
+// The tick starts the loads: the first scene's at the first tick, once
+// the window is up.  While the loader runs the tick asks for the next
+// only after DRG_VIEW_LOADING_MILLISECONDS, shows the loader's stage in
+// the status line in place of the file's name and its progress in a bar
+// in the middle of the view, and when it has ended loads the
+// coprocessors, a stage a tick so that each is seen before it is done.
+// While a scene is shown it
 // asks for the next tick straight away, drawing as fast as the
 // coprocessors go; with none (a load that failed) it ticks on input only.
 //
-// The host works while the coprocessors do, and they all run together
-// (DRGViewPlan J1, K1): a tick starts a frame from the keys and the mouse,
-// and shows the one started two ticks before while the coprocessors draw
-// the two after it (CRaster65Host::NextFrame).  So what the keys and the
-// mouse say is seen two ticks later, and a scene's first two ticks show
-// nothing.
+// The host works while the coprocessors do, and they all run together: a
+// tick starts a frame from the keys and the mouse, and shows the one
+// started two ticks before while the coprocessors draw the two after it
+// (CRaster65Host::NextFrame).  So what the keys and the mouse say is seen
+// two ticks later, and a scene's first two ticks show nothing.
 //
 //////////////////////////////////////////////////////////////////////////
 class CDRGViewTick : public CWindowTick, public CDialogWatcher
@@ -286,10 +285,9 @@ static const char* DRGViewDoing(uint16 uiStage)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A stage begun (DRGViewPlan G4): its DRG_VIEW_STAGE_* put (KernalPutValue)
-// for the test to time, and what it is doing written to the console, which
-// shows until the window takes the screen (and goes to the UART with
-// "console uart").
+// A stage begun: its DRG_VIEW_STAGE_* put (KernalPutValue) for the test
+// to time, and what it is doing written to the console, which shows until
+// the window takes the screen (and goes to the UART with "console uart").
 //
 //////////////////////////////////////////////////////////////////////////
 static void DRGViewStage(uint16 uiStage)
@@ -504,10 +502,9 @@ void CDRGViewTick::MenuItemClicked(CMenuItem* pcItem)
 //////////////////////////////////////////////////////////////////////////
 //
 // File > Open: WindowLib's file chooser over the window, from the scene's
-// folder, its DRG files listed; the file chosen loads (DRGViewPlan G2's
-// question (iv), Kernal/ThreadsPlan.txt G1), the loading one stopped
-// first.  In test mode the tick watches it and chooses the scene shown
-// again; were nothing chosen, the window would stop.
+// folder, its DRG files listed; the file chosen loads, the loading one
+// stopped first.  In test mode the tick watches it and chooses the scene
+// shown again; were nothing chosen, the window would stop.
 //
 //////////////////////////////////////////////////////////////////////////
 void CDRGViewTick::ShowChooser(void)
@@ -622,8 +619,8 @@ bool CDRGViewTick::InMiddle(SInt32Vec2* psPointer)
 //////////////////////////////////////////////////////////////////////////
 //
 // The bone words of the pose now, seen from the turntable's angle.  They
-// depend on nothing else, so each pose's are kept, until he is turned
-// (DRGViewPlan J3); without the memory for that they are made each time.
+// depend on nothing else, so each pose's are kept, until he is turned;
+// without the memory for that they are made each time.
 //
 //////////////////////////////////////////////////////////////////////////
 void CDRGViewTick::MakeBones(void)
@@ -980,11 +977,11 @@ static int DRGViewMake(SDRGView* psView)
 #if !defined(DRG_VIEW_LOAD_HERE)
 //////////////////////////////////////////////////////////////////////////
 //
-// The loader's thread (Kernal/ThreadsPlan.txt G1): the scene read, made
-// and baked into the view in an object system of its own
-// (ObjectsWorkerInit), which goes as the thread ends (ObjectsThreadKill).
-// What it leaves, the mesh's tables and the poses, is plain memory, so
-// nothing is adopted.  Its result is the view's iLoaded.
+// The loader's thread: the scene read, made and baked into the view in an
+// object system of its own (ObjectsWorkerInit), which goes as the thread
+// ends (ObjectsThreadKill).  What it leaves, the mesh's tables and the
+// poses, is plain memory, so nothing is adopted.  Its result is the
+// view's iLoaded.
 //
 //////////////////////////////////////////////////////////////////////////
 static void* DRGViewLoader(void* pvView)
@@ -1019,10 +1016,10 @@ static uint16 DRGViewStartLoader(KernalThreadEntry fEntry, SDRGView* psView, uin
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A scene loading (Kernal/ThreadsPlan.txt G1): szScene, or the view's own
-// if NULL.  The scene loading is stopped and the one shown freed first, so
-// only one is ever in memory.  The status line shows the load's stage and
-// the bar how far it has got until the scene is shown.
+// A scene loading: szScene, or the view's own if NULL.  The scene loading
+// is stopped and the one shown freed first, so only one is ever in
+// memory.  The status line shows the load's stage and the bar how far it
+// has got until the scene is shown.
 //
 //////////////////////////////////////////////////////////////////////////
 void CDRGViewTick::StartLoad(const char* szScene)

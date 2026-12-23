@@ -125,8 +125,7 @@ void KernalDebugSeldom(const char* szPath, uint32 uiAddress, uint32 uiSize)
 //
 // Coprocessor uiUnit of the Coprocessor Board in uiSlot was given the
 // program szPath (loaded, not run yet), or with "" was reset or closed:
-// a debugger binds the program's breakpoints in its space before it runs
-// (CoprocessorPlan.txt D3).
+// a debugger binds the program's breakpoints in its space before it runs.
 //
 //////////////////////////////////////////////////////////////////////////
 void KernalDebugCoprocessor(uint16 uiSlot, uint16 uiUnit, const char* szPath)
@@ -178,7 +177,7 @@ void KernalDebugStack(uint8 uiProcess, uint16 uiCanary)
 //
 // The slot table is at pvTable, uiEntries of uiEntrySize bytes laid out as
 // psLayout says, and the running slot's ID at puiRunning: the emulator reads
-// the programs' threads from it for a debugger (ThreadsPlan.txt F1).
+// the programs' threads from it for a debugger.
 //
 //////////////////////////////////////////////////////////////////////////
 void KernalDebugSlots(const void* pvTable, uint8 uiEntries, uint16 uiEntrySize, const uint8* puiRunning, const SHCP65DebugSlots* psLayout)

@@ -1,6 +1,6 @@
 //The floating point types' limits: float is IEEE 754 single, double and long double IEEE 754 double (long double is a
 //type of its own, as wide as double), all in software, rounding to nearest.  C99's set, as C++14's <cfloat> has it:
-//C11's FLT_TRUE_MIN, FLT_DECIMAL_DIG and FLT_HAS_SUBNORM wait for C++17 (CommonLibraries Cpp14CompliancePlan.txt D1 i).
+//C11's FLT_TRUE_MIN, FLT_DECIMAL_DIG and FLT_HAS_SUBNORM wait for C++17.
 #ifndef __LIBC65_FLOAT_H__
 #define __LIBC65_FLOAT_H__
 

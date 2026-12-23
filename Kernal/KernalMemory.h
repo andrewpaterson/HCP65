@@ -9,7 +9,7 @@
 //Main memory): each one found gets the next window, 1, 2, 3 then 0 (after the private boards have theirs, from 3 down),
 //through the main memory channel's registers.  Window 0's lower 2MB, physical banks $01 to $1F, kernel mode can't reach:
 //they are low banks, only ever a process's heap, given once no other is free and reached through the copier
-//(KernalCopier.h, LowBanksPlan.txt); bank 0 is never given.  Of the banks the rest give, the kernal
+//(KernalCopier.h); bank 0 is never given.  Of the banks the rest give, the kernal
 //keeps KERNAL_NUM_TABLE_BANKS for the maths tables and banks for its main memory heap (KernalMainMalloc: what the SD
 //Card Board's DMA must reach, and a driver's memory that is too big for MPU RAM), from $200000 up, where kernel mode
 //reaches main memory; processes get the rest.  With one board (window 1) the tables are banks $40 to $43, the heap's
@@ -42,11 +42,10 @@
 #define KERNAL_BANK_SATELLITE		7			//MPU0's: in MPU1's pool (C9), and KERNAL_BANK_SATELLITE + 1 in MPU2's.
 #define KERNAL_BANK_SELDOM			9			//MPU0's: the seldom code, OS3.SYS (KernalLoadSeldom), which every processor runs.
 
-//Mainboard Full (MultiprocessingPlan.txt C9): MPU0 keeps the tables of main memory's banks, and gives each satellite a
-//pool of banks when it asks (KernalGiveSatelliteBanks), at least KERNAL_POOL_BANKS at a time.  A satellite's tables
-//have only its pool's banks, KERNAL_BANK_PROCESS until it uses them; its main memory heap is its own, from them, and
-//when the heap has no room KernalMainMalloc asks MPU0 for more (KernalAskForBanks) and tries again.  A satellite keeps
-//the banks it is given.
+//Mainboard Full: MPU0 keeps the tables of main memory's banks, and gives each satellite a pool of banks when it asks
+//(KernalGiveSatelliteBanks), at least KERNAL_POOL_BANKS at a time.  A satellite's tables have only its pool's banks,
+//KERNAL_BANK_PROCESS until it uses them; its main memory heap is its own, from them, and when the heap has no room
+//KernalMainMalloc asks MPU0 for more (KernalAskForBanks) and tries again.  A satellite keeps the banks it is given.
 #define KERNAL_POOL_BANKS			4
 
 //KernalMainMalloc's bOneBank.
@@ -55,11 +54,10 @@
 												//read through a 16 bit index, or by a board that doesn't count past a bank.
 
 
-//Shared memory (MultiprocessingPlan.txt A8): a block of whole banks of main memory that several processes map, each at
-//a bank of its heap it chooses.  A shared block's banks are owned by the block, not a process: their owner
-//(gauiKernalBankOwners) is the block's ID, 1 to KERNAL_MAX_SHARED_BLOCKS (HCP65User.h), which no process ID is; its
-//banks are the physical banks with that owner, lowest first.  The block is freed when the last process mapping it
-//unmaps it or ends.
+//Shared memory: a block of whole banks of main memory that several processes map, each at a bank of its heap it chooses.
+//A shared block's banks are owned by the block, not a process: their owner (gauiKernalBankOwners) is the block's ID, 1 to
+//KERNAL_MAX_SHARED_BLOCKS (HCP65User.h), which no process ID is; its banks are the physical banks with that owner, lowest
+//first.  The block is freed when the last process mapping it unmaps it or ends.
 extern uint8	gauiKernalBanks[KERNAL_NUM_BANKS];
 extern uint8	gauiKernalBankOwners[KERNAL_NUM_BANKS];	//The process ID a physical bank is given to, the shared block's
 														//ID if it is shared, 0 if none.

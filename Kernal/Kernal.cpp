@@ -119,8 +119,8 @@ static void KernalReadSettings(const char* szText, bool* pbConsoleUART)
 // as long as KERNAL_COMMAND_LINE_SIZE are kept so, for KernalCreateProcess
 // to refuse, not cut.  The lines
 // after it are settings, one a line: KERNAL_STARTUP_CONSOLE_UART sets
-// *pbConsoleUART (the console's text goes to the UART as well, HCP65-IDE's
-// TestBaseLibOnHCP65Plan.txt T3).  Anything else is ignored.
+// *pbConsoleUART (the console's text goes to the UART as well).  Anything
+// else is ignored.
 //
 //////////////////////////////////////////////////////////////////////////
 static void KernalReadStartUp(char* szPath, char* szArguments, bool* pbConsoleUART)

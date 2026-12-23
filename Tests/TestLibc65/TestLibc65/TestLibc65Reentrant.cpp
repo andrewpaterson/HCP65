@@ -5,8 +5,8 @@
 //Libc65's reentrant functions called from an interrupt handler while main calls them too: sprintf, strtol, strlen,
 //strchr, strcpy, memcmp, toupper, div, abs, qsort, the soft float, the runtime's multiply and divide, an object's
 //copy (90 bytes: a call of the runtime's R816_CopyBytes on the W65C816, of memcpy on the 65C64), and memcpy,
-//memmove (down and up, short and long: on the W65C816 each runs its mvn or mvp from the stack, HCP65's
-//Kernal/ThreadsPlan.txt Q15) and memset, into main's block
+//memmove (down and up, short and long: on the W65C816 each runs its mvn or mvp from the stack) and memset, into main's
+//block
 //from malloc (another bank than the stack, on the W65C816) or the handler's on its stack.  Work checks
 //each answer against another worked out a different way, and gives a bit for each that is wrong.  The handler does
 //Work every 32nd time it is let in, so that main gets on, and counts the times it went wrong in guiWrong.  7 if main

@@ -83,7 +83,7 @@ int __cdecl main(int argc, char** argv)
 		return iTotalTestsFailed;
 	}
 
-	//Every compile with debug information also compiled without, the code compared (DebuggerFPlan.txt F1).
+	//Every compile with debug information also compiled without, the code compared.
 	CCPPBuild::SetCheckDebugCode(getenv("TEST_CPP65_SAME_CODE") != NULL);
 	BreakOnAllocation(0);
 	InitTotalStatistics();

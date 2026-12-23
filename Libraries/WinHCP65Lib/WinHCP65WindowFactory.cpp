@@ -383,9 +383,8 @@ void CWinHCP65WindowFactory::Show(CInt32Rect* pcArea)
 // last drawn in the window; then the window's canvas: over a view with
 // entry 0 not drawn, so the frame shows where the window has drawn
 // nothing, and everywhere else with every entry drawn (a transparent blit
-// only where there is a view: the user's ruling, DRGViewPlan D-4).  Rows
-// over a view where the window has drawn nothing at all are left out
-// (DRGViewPlan J2).
+// only where there is a view: the user's ruling).  Rows over a view where
+// the window has drawn nothing at all are left out.
 //
 //////////////////////////////////////////////////////////////////////////
 void CWinHCP65WindowFactory::ShowWindow(CWinHCP65Window* pcWindow, CInt32Rect* pcDraw)

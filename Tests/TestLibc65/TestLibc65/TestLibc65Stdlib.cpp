@@ -447,12 +447,12 @@ void TestLibc65StdlibFragmentation(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// On the W65C816 the heap is by banks (CppCompilerLib/Size16Plan.txt): no
-// block crosses a 64KB bank, a bank goes back when its last block is freed,
-// and what doesn't fit a bank (malloc32's, or malloc's largest) has whole
-// banks of its own, from the top (BaseLib's CBankMallocator).  The heap is
-// 0008:0000 to 000F:FFFF here: once the small blocks are gone all eight
-// banks can be one allocation, the spare bank kept among them.
+// On the W65C816 the heap is by banks: no block crosses a 64KB bank, a
+// bank goes back when its last block is freed, and what doesn't fit a
+// bank (malloc32's, or malloc's largest) has whole banks of its own, from
+// the top (BaseLib's CBankMallocator).  The heap is 0008:0000 to
+// 000F:FFFF here: once the small blocks are gone all eight banks can be
+// one allocation, the spare bank kept among them.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestLibc65StdlibBanks(void)

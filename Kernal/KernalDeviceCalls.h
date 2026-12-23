@@ -14,12 +14,12 @@ uint16	KernalCallDevice(uint32 uiAddress);
 void	KernalCloseHandles(uint8 uiProcess);
 void	KernalCloseCallerHandles(uint16 uiCaller);
 
-//The kernal's and drivers' use of a Coprocessor Board's coprocessors (CoprocessorPlan.txt B9, Q18): what a program does
-//through the device calls, owned by KERNAL_DRIVER_KERNAL_OWNER, so a coprocessor is the first opener's until it is
-//closed (Open is KERNAL_DEVICE_IN_USE while a program has it, and a program's open is while the kernal has it).
-//Control is COPROCESSOR_BOARD_*'s, with kernel addresses: LOAD's value is a path the kernal can read, and MAP's result
-//is the coprocessor's memory as the kernal sees it (no copy, and no Read or Write).  The results are KERNAL_DEVICE_*.
-//Allocate opens uiCount that nobody has, the kernal included, on any of the boards: all or none, as KernalDeviceAllocate.
+//The kernal's and drivers' use of a Coprocessor Board's coprocessors: what a program does through the device calls, owned
+//by KERNAL_DRIVER_KERNAL_OWNER, so a coprocessor is the first opener's until it is closed (Open is KERNAL_DEVICE_IN_USE
+//while a program has it, and a program's open is while the kernal has it).  Control is COPROCESSOR_BOARD_*'s, with kernel
+//addresses: LOAD's value is a path the kernal can read, and MAP's result is the coprocessor's memory as the kernal sees
+//it (no copy, and no Read or Write).  The results are KERNAL_DEVICE_*.  Allocate opens uiCount that nobody has, the
+//kernal included, on any of the boards: all or none, as KernalDeviceAllocate.
 uint16	KernalCoprocessorAllocate(uint16 uiCount, uint16* puiHandles);
 uint16	KernalCoprocessorOpen(uint16 uiBoard, uint16 uiUnit, uint16* puiHandle);
 uint16	KernalCoprocessorControl(uint16 uiHandle, uint16 uiCode, uint32 uiValue, uint32* puiResult);

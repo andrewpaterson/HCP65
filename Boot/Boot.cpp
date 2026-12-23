@@ -26,8 +26,8 @@ static uint8	gauiBootFirstPage[BOOT_FIRST_PAGE_SIZE];
 // freeing an overwritten one's clusters, flushing a written one as it is
 // closed) are these, which refuse, so BaseLib's compiled write path isn't
 // linked: a library's object is linked only for a name nothing else
-// defines (Kernal/SeldomCodePlan.txt D4).  Linking it for another name
-// would define these twice, and fail.
+// defines.  Linking it for another name would define these twice, and
+// fail.
 //
 //////////////////////////////////////////////////////////////////////////
 EFatCode CFatVolume::CreateFATEntry(SFatRawDirectoryEntry* psParentDirectory, const char* szName, uint8 uiAttributes, uint32 uiEntryCluster, SFatDirectoryEntry* psNewEntry) noexcept

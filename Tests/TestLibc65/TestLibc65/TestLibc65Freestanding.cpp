@@ -21,8 +21,8 @@ static const char*	gaszFreestandingFloat[] = { "softfloat.cpp", "softfloat65C64.
 static const char*	gaszFreestandingAtomic[] = { "atomic65C64.asm", NULL };
 
 
-//The headers of a freestanding C++14 implementation ([compliance] Table 16; CppCompilerLib's Cpp14CompliancePlan.txt
-//D1), a program or more each, and <utility>, which isn't one of them but is header only too.
+//The headers of a freestanding C++14 implementation ([compliance] Table 16), a program or more each, and <utility>, which
+//isn't one of them but is header only too.
 static const STestLibc65Freestanding gasTestLibc65Freestanding[] =
 {
 	{ "cstddef.cpp",								511,	gaszFreestandingNone, false },
@@ -151,12 +151,11 @@ static const char gszFreestandingAtomicInterruptsW65C816[] =
 	"		rtl\n";
 
 
-//The W65C816's own 32 bit load and store (Libc65's __AtomicLoad32Word and __AtomicStore32Word, Kernal/ThreadsPlan.txt
-//Q18) against an interrupt handler: main stores a long with its two halves the same again and again, which the handler
-//adds to a sum each (so the sums are the same if no store was seen half done), and loads a long whose halves the
-//handler adds 1 to (so its halves are the same if no load was half done).  A plain volatile long the handler changes
-//the same way shows the interrupts come between a load's two words.  31 if none was half done, the plain one was, and
-//the handler ran often.
+//The W65C816's own 32 bit load and store (Libc65's __AtomicLoad32Word and __AtomicStore32Word) against an interrupt
+//handler: main stores a long with its two halves the same again and again, which the handler adds to a sum each (so the
+//sums are the same if no store was seen half done), and loads a long whose halves the handler adds 1 to (so its halves
+//are the same if no load was half done).  A plain volatile long the handler changes the same way shows the interrupts
+//come between a load's two words.  31 if none was half done, the plain one was, and the handler ran often.
 static const char gszFreestandingAtomicWords[] =
 	"#include <atomic>\n"
 	"extern \"C\" { volatile unsigned short guiInterrupts; volatile unsigned short guiHighSum; volatile unsigned short guiLowSum; volatile long glPlain; std::atomic<long> glCounted; std::atomic<long> glStored; void TestInterruptsOn(); void TestInterruptsOff(); }\n"
