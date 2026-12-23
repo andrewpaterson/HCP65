@@ -21,6 +21,9 @@ J1 GND and IC15-IC8 on 10-18, J3 IC7-IC0 on 19-26, and J4 GND on 27-34.
 
    Fix: fit KCPSC04-107 (same yellow, same size), after checking its pin 14 and segment pinout against the symbol.
 
+   The built board: the 14-segment displays were reworked and the board works (2026-12-23).  This fault is only in the
+   schematic.
+
 2. Possible: IC2 (LD1117, SOT-223) runs too hot
 
    The load is 28 GAL-driven and 42 ABT-driven segments at about 5-8mA each, plus six always-enabled flash chips
@@ -37,3 +40,8 @@ J1 GND and IC15-IC8 on 10-18, J3 IC7-IC0 on 19-26, and J4 GND on 27-34.
 
    OP0-OP7 hold the byte before the opcode, and some opcode fetches are missed (Instruction Code Faults.txt, faults
    2 and 3), so the mnemonic and count shown are wrong until those are fixed.
+
+5. CLC is shown as CLI on the built board
+
+   OpcodeLED's table had CLI for opcode $18, which is CLC.  Corrected 2026-12-23, in ABCDEFGH_2.bin and JKPNML_2.bin
+   (address $18 only), but the built board's flash chips are soldered down and keep the old contents.

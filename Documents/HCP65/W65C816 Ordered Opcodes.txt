@@ -22,7 +22,7 @@ TRB d
 ORA d,x
 ASL d,x
 ORA [d],y
-CLI i
+CLC i
 ORA a,y
 INC A
 TCS i
