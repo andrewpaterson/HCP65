@@ -45,7 +45,8 @@ def Items():
 						   ("HCP65-Sculpt", "TestSculptLib")]:
 		aItems.append((os.path.join(ROOT, szRepo, "Tests", szTest, szTest + ".sln"), [Suite(szRepo, szTest)], None))
 	aItems.append((os.path.join(ROOT, "HCP65-IDE", "HCP65IDE", "HCP65IDE.sln"),
-				   [Suite("HCP65-IDE", szTest) for szTest in ["TestBuildLib", "TestGitLib", "TestClaudeLib", "TestVisualStudioLib", "TestTemplateLib"]], None))
+				   [Suite("HCP65-IDE", szTest) for szTest in ["TestBuildLib", "TestGitLib", "TestClaudeLib", "TestVisualStudioLib",
+																 "TestTemplateLib", "TestIndexLib", "TestInspectionLib"]], None))
 	#TestHCP65Lib runs in Release|x64 only (2026-11-19); the other configurations only build the emulator.
 	aItems.append((os.path.join(ROOT, "HCP65", "HCP65-Emulator", "HCP65Emulator.sln"),
 				   [("TestHCP65Lib", os.path.join(ROOT, "HCP65", "HCP65-Emulator", "TestHCP65Lib", "TestHCP65Lib"), "TestHCP65Lib", [], ["Release|x64"])], None))
