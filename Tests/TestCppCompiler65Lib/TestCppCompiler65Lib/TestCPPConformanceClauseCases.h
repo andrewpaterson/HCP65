@@ -19576,6 +19576,30 @@ static const SConformanceCase gasConformanceClause14[] =
 		"template<class T, class U> struct A<T, U> {};\n"
 		"int main() { return 0; }\n"
 	},
+	//14.5.5 [temp.class.spec] p8: a partial specialisation naming its own parameters in order specialises a primary template whose parameter is a pack, whose own list is the pack's expansion
+	{
+		"TempPartialSpecialisationOfPack", 255,
+		"template<class... T> struct Count { enum { V = 0 }; };\n"
+		"template<class T> struct Count<T> { enum { V = 1 }; };\n"
+		"template<class T, class U> struct Count<T, U> { enum { V = 2 }; };\n"
+		"template<class T, class... R> struct Head { enum { V = 10 }; };\n"
+		"template<class T> struct Head<T> { enum { V = 11 }; };\n"
+		"template<int... N> struct Sum { enum { V = 100 }; };\n"
+		"template<int N> struct Sum<N> { enum { V = N }; };\n"
+		"int main()\n"
+		"{\n"
+		"	int r = 0;\n"
+		"	if (Count<>::V == 0) r += 1;\n"
+		"	if (Count<int>::V == 1) r += 2;\n"
+		"	if (Count<int, char>::V == 2) r += 4;\n"
+		"	if (Count<int, char, long>::V == 0) r += 8;\n"
+		"	if (Head<int>::V == 11) r += 16;\n"
+		"	if (Head<int, char>::V == 10) r += 32;\n"
+		"	if (Sum<7>::V == 7) r += 64;\n"
+		"	if (Sum<1, 2>::V == 100) r += 128;\n"
+		"	return r;\n"
+		"}\n"
+	},
 	//14.5.5 [temp.class.spec] p8: a partial specialisation's parameters have no defaults
 	{
 		"TempPartialSpecialisationDefaultRefused", CONFORMANCE_REFUSED,

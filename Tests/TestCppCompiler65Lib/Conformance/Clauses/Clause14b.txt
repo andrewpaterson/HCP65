@@ -488,6 +488,28 @@ template<class T, class U> struct A {};
 template<class T, class U> struct A<T, U> {};
 int main() { return 0; }
 
+### TempPartialSpecialisationOfPack | 255 | 14.5.5 [temp.class.spec] p8: a partial specialisation naming its own parameters in order specialises a primary template whose parameter is a pack, whose own list is the pack's expansion
+template<class... T> struct Count { enum { V = 0 }; };
+template<class T> struct Count<T> { enum { V = 1 }; };
+template<class T, class U> struct Count<T, U> { enum { V = 2 }; };
+template<class T, class... R> struct Head { enum { V = 10 }; };
+template<class T> struct Head<T> { enum { V = 11 }; };
+template<int... N> struct Sum { enum { V = 100 }; };
+template<int N> struct Sum<N> { enum { V = N }; };
+int main()
+{
+	int r = 0;
+	if (Count<>::V == 0) r += 1;
+	if (Count<int>::V == 1) r += 2;
+	if (Count<int, char>::V == 2) r += 4;
+	if (Count<int, char, long>::V == 0) r += 8;
+	if (Head<int>::V == 11) r += 16;
+	if (Head<int, char>::V == 10) r += 32;
+	if (Sum<7>::V == 7) r += 64;
+	if (Sum<1, 2>::V == 100) r += 128;
+	return r;
+}
+
 ### TempPartialSpecialisationDefaultRefused | REFUSED | 14.5.5 [temp.class.spec] p8: a partial specialisation's parameters have no defaults
 template<class T, class U> struct A {};
 template<class T = int> struct A<T, char> {};
