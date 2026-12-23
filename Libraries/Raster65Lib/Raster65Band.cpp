@@ -25,6 +25,19 @@ SRaster65Clear	gsRaster65Clear;
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How much more one depth, texture position or light is than another.  They
+// are unsigned, so the difference is cut to a signed 16 bits, as the W65C816's
+// 16 bit int leaves it: a PC's int would keep more of it.
+//
+//////////////////////////////////////////////////////////////////////////
+static int16 Raster65Difference(uint16 uiTo, uint16 uiFrom)
+{
+	return (int16)(uiTo - uiFrom);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A value part of the way from one to another: uiFraction of 65536.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -260,10 +273,10 @@ void Raster65Band(void)
 		if (iWidth >= 16)
 		{
 			uiAcross = gauiRaster65StepReciprocals[iWidth];
-			iZAcross = (int32)(int16)(psMiddle->z - (uint16)Raster65Part8((int16)psTop->z, (int16)psBottom->z, uiAlong)) * (int32)uiAcross;
-			iUAcross = (int16)(((int32)(int16)(psMiddle->u - (uint16)Raster65Part8((int16)psTop->u, (int16)psBottom->u, uiAlong)) * (int32)uiAcross) >> 16);
-			iVAcross = (int16)(((int32)(int16)(psMiddle->v - (uint16)Raster65Part8((int16)psTop->v, (int16)psBottom->v, uiAlong)) * (int32)uiAcross) >> 16);
-			iSAcross = (int16)(((int32)(int16)(psMiddle->s - (uint16)Raster65Part8((int16)psTop->s, (int16)psBottom->s, uiAlong)) * (int32)uiAcross) >> 16);
+			iZAcross = (int32)Raster65Difference(psMiddle->z, (uint16)Raster65Part8((int16)psTop->z, (int16)psBottom->z, uiAlong)) * (int32)uiAcross;
+			iUAcross = (int16)(((int32)Raster65Difference(psMiddle->u, (uint16)Raster65Part8((int16)psTop->u, (int16)psBottom->u, uiAlong)) * (int32)uiAcross) >> 16);
+			iVAcross = (int16)(((int32)Raster65Difference(psMiddle->v, (uint16)Raster65Part8((int16)psTop->v, (int16)psBottom->v, uiAlong)) * (int32)uiAcross) >> 16);
+			iSAcross = (int16)(((int32)Raster65Difference(psMiddle->s, (uint16)Raster65Part8((int16)psTop->s, (int16)psBottom->s, uiAlong)) * (int32)uiAcross) >> 16);
 		}
 		else
 		{
@@ -294,11 +307,11 @@ void Raster65Band(void)
 		if (iDY >= 16)
 		{
 			uiStep = gauiRaster65StepReciprocals[iDY];
-			iLongXStep = (int32)(int16)(psBottom->x - psTop->x) * (int32)uiStep;
-			iZStep = (int32)(int16)(psBottom->z - psTop->z) * (int32)uiStep;
-			iUStep = (int16)(((int32)(int16)(psBottom->u - psTop->u) * (int32)uiStep) >> 16);
-			iVStep = (int16)(((int32)(int16)(psBottom->v - psTop->v) * (int32)uiStep) >> 16);
-			iSStep = (int16)(((int32)(int16)(psBottom->s - psTop->s) * (int32)uiStep) >> 16);
+			iLongXStep = (int32)(psBottom->x - psTop->x) * (int32)uiStep;
+			iZStep = (int32)Raster65Difference(psBottom->z, psTop->z) * (int32)uiStep;
+			iUStep = (int16)(((int32)Raster65Difference(psBottom->u, psTop->u) * (int32)uiStep) >> 16);
+			iVStep = (int16)(((int32)Raster65Difference(psBottom->v, psTop->v) * (int32)uiStep) >> 16);
+			iSStep = (int16)(((int32)Raster65Difference(psBottom->s, psTop->s) * (int32)uiStep) >> 16);
 		}
 		else
 		{
@@ -334,7 +347,7 @@ void Raster65Band(void)
 			uiReciprocal = gauiRaster65Reciprocals[iDY];
 			iCentre = (int16)((iRow << 4) + 8);
 			iShortX = (int32)Raster65Part(psFrom->x, psTo->x, Raster65Along(iCentre, psFrom->y, uiReciprocal)) << 16;
-			iShortXStep = (iDY >= 16) ? ((int32)(int16)(psTo->x - psFrom->x) * (int32)gauiRaster65StepReciprocals[iDY]) : 0;
+			iShortXStep = (iDY >= 16) ? ((int32)(psTo->x - psFrom->x) * (int32)gauiRaster65StepReciprocals[iDY]) : 0;
 
 			for (; iRow <= iHalfLast; iRow++)
 			{

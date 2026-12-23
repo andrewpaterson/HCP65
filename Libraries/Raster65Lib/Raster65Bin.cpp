@@ -100,7 +100,7 @@ static uint16 Raster65FindDrawn(void)
 		{
 			continue;
 		}
-		iArea = (int32)(int16)(psB->x - psA->x) * (int16)(psC->y - psA->y) - (int32)(int16)(psC->x - psA->x) * (int16)(psB->y - psA->y);
+		iArea = (int32)(psB->x - psA->x) * (psC->y - psA->y) - (int32)(psC->x - psA->x) * (psB->y - psA->y);
 		if (iArea >= 0)
 		{
 			continue;
