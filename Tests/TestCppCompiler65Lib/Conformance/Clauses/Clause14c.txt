@@ -2041,3 +2041,175 @@ int main() { return 0; }
 ### TempDefinedTwiceMemberPartialInClassRefused | REFUSED | 3.2 [basic.def.odr] p1: and in it
 struct A { template<class U> struct P { }; template<class U> struct P<U*> { }; template<class V> struct P<V*> { }; };
 int main() { return 0; }
+
+### TempMemberTemplatesToldApartByParameters | 158 | 14.5.6.1 [temp.over.link] p5, p6: member templates with the same parameters, told apart by their own template parameters, defined outside in either order
+struct A { template<int N> int F(); template<class U> int F(); };
+template<class U> int A::F() { return 9; }
+template<int N> int A::F() { return N; }
+template<class T> struct B { template<int N> int F(); template<class U> int F(); };
+template<class T> template<int N> int B<T>::F() { return N; }
+template<class T> template<class U> int B<T>::F() { return 8; }
+int main() { A a; B<int> b; return (a.F<3>() * 10 + a.F<int>()) * 3 + b.F<3>() * 11 + b.F<int>(); }
+
+### TempMemberTemplatesToldApartByReturn | 136 | 14.5.6.1 [temp.over.link] p5, p6: member templates with the same parameters, told apart by what they return (enable_if), defined outside in either order
+template<bool B, class T = void> struct E { typedef T t; };
+template<class T> struct E<false, T> { };
+struct A { template<class T> typename E<sizeof(T) == 1, int>::t F(T t); template<class T> typename E<sizeof(T) == 2, int>::t F(T t); };
+template<class T> typename E<sizeof(T) == 1, int>::t A::F(T t) { return 1; }
+template<class U> typename E<sizeof(U) == 2, int>::t A::F(U t) { return 2; }
+template<class V> struct B { template<class T> typename E<sizeof(T) == 1, int>::t F(T t); template<class T> typename E<sizeof(T) == 2, int>::t F(T t); };
+template<class W> template<class T> typename E<sizeof(T) == 2, int>::t B<W>::F(T t) { return 6; }
+template<class W> template<class U> typename E<sizeof(U) == 1, int>::t B<W>::F(U t) { return 7; }
+int main() { A a; B<int> b; return a.F('a') * 60 + a.F((short)1) + b.F('a') * 10 + b.F((short)1) - 2; }
+
+### TempVariableTemplateExtern | 55 | 14 [temp] p1, 3.2 [basic.def.odr]: a variable template declared extern, used and then defined (g++ 13 leaves the instances undefined, clang takes it)
+template<class T> extern T v;
+int f() { return v<int>; }
+template<class U> U v = 7;
+template<class V> extern V v;
+template<class T, class U = char> extern T w;
+template<class T, class U> T w = sizeof(U);
+template<class T> T w<T, int> = 9;
+namespace N { template<class T> extern T n; }
+template<class T> T N::n = 3;
+int main() { return v<int> + f() + v<char> + w<int> + w<int, int> * 3 + N::n<int> + 3; }
+
+### TempVariableTemplateExternTwiceRefused | REFUSED | 3.2 [basic.def.odr] p1: one declared extern and defined twice (g++ 13 takes it unless it is used, clang refuses it)
+template<class T> extern T v;
+template<class T> T v = 1;
+template<class T> T v = 2;
+int main() { return 0; }
+
+### TempVariableTemplateSpecialisedOutside | 135 | 14.7.3 [temp.expl.spec] p2: a variable template specialised explicitly and partially outside its namespace, by its qualified name
+namespace N { template<class T> int v = 1; }
+template<> int N::v<char> = 3;
+template<class T> int N::v<T*> = 5;
+int main() { return N::v<int> * 100 + N::v<char> * 10 + N::v<char*>; }
+
+### TempVariableTemplateSpecialisedOutsideTwiceRefused | REFUSED | 3.2 [basic.def.odr] p1: one specialised twice by its qualified name
+namespace N { template<class T> int v = 1; }
+template<> int N::v<char> = 3;
+template<> int N::v<char> = 4;
+int main() { return 0; }
+
+### TempSpecialisesMostSpecialised | 143 | 14.8.2.6 [temp.deduct.decl] p1, p2: an explicit specialisation is of the most specialised overload that has an instance of its type, its arguments written or deduced, the overloads in either order
+template<class T> int f(T t) { return 1; }
+template<class T> int f(T* t) { return 2; }
+template<> int f<char>(char c) { return 3; }
+template<> int f<char>(char* c) { return 4; }
+template<> int f<int*>(int* c) { return 5; }
+template<class T> int g(T* t) { return 2; }
+template<class T> int g(T t) { return 1; }
+template<> int g(char c) { return 6; }
+template<> int g(char* c) { return 7; }
+template<class T, class U> int h(T t, U u) { return 1; }
+template<class T> int h(T t, T u) { return 2; }
+template<> int h(int a, int b) { return 8; }
+template<> int h(int a, char b) { return 9; }
+template<class... T> int k(T... t) { return 1; }
+template<class T> int k(T t) { return 2; }
+template<> int k(int a) { return 10; }
+template<> int k(int a, char b) { return 11; }
+template<class T> struct B { T t; };
+template<class T> int m(T t) { return 1; }
+template<class T> int m(B<T> t) { return 2; }
+template<> int m(B<int> c) { return 12; }
+template<> int m<B<char> >(B<char> c) { return 13; }
+int main() {
+	char c = 1; int i = 1; B<int> a; B<char> b;
+	int first = f(c) == 3 && f(&c) == 4 && f(&i) == 2 && f<int*>(&i) == 5 ? 80 : 0;
+	return first + g(c) + g(&c) + h(1, 2) + h(1, 'a') + k(1) + k(1, 'a') + m(a) + m(b) - 2 + (m(1) == 1 ? 0 : 1);
+}
+
+### TempSpecialisesConstReference | 34 | 14.8.2.6 [temp.deduct.decl] p1: of f(T&) and f(const T&), by what the specialisation refers to
+template<class T> int f(T& t) { return 1; }
+template<class T> int f(const T& t) { return 2; }
+template<> int f(char& c) { return 3; }
+template<> int f(const char& c) { return 4; }
+int main() { char c = 1; const char d = 2; return f(c) * 10 + f(d); }
+
+### TempSpecialisesInNamespace | 47 | 14.7.3 [temp.expl.spec] p2: an overload in a namespace, specialised outside it by its qualified name and in it
+namespace N {
+	template<class T> int f(T t) { return 1; }
+	template<class T> int f(T* t) { return 2; }
+}
+template<> int N::f(char* c) { return 4; }
+namespace N { template<> int f(short* c) { return 5; } }
+int main() { char c = 1; short s; int i; return N::f(&c) * 10 + N::f(&s) + N::f(&i); }
+
+### TempSpecialisesByReturn | 49 | 14.8.2.6 [temp.deduct.decl] p1: a template argument deduced from the type the specialisation returns, a conversion function's too
+template<class T> T g() { return 1; }
+template<> int g() { return 2; }
+template<class T> T* k(int n) { return 0; }
+template<> char* k(int n) { static char c[4]; return c + n; }
+struct A { template<class T> operator T() { return 1; } template<class T> T m() { return 1; } };
+template<> A::operator int() { return 3; }
+template<> char A::m() { return 4; }
+int main() {
+	A a; int i = a; char c = a;
+	return g<int>() * 10 + g<char>() + (k<char>(1) ? 5 : 0) + (k<int>(1) ? 7 : 0) + i * 5 + c + a.m<char>() + a.m<int>() * 3;
+}
+
+### TempSpecialisesOperator | 143 | 14.7.3 [temp.expl.spec] p1: an operator template, in a namespace, specialised in it and outside it
+struct S { int v; };
+template<class T> T operator+(T a, T b) { return a; }
+template<> S operator+(S a, S b) { S r; r.v = a.v + b.v; return r; }
+namespace N {
+	struct S { int v; };
+	template<class T> int operator*(T a, S b) { return 1; }
+	template<> int operator*(char a, S b) { return 2; }
+}
+template<> int N::operator*(short a, N::S b) { return 3; }
+int main() { S a, b; N::S s; a.v = 3; b.v = 4; return (a + b).v * 16 + ('a' * s) * 10 + ((short)1 * s) * 3 + (1L * s) * 2; }
+
+### TempSpecialisesMember | 140 | 14.7.3 [temp.expl.spec] p1: member templates, of a class and of an instance: overloads, an operator, a static one and a constructor
+struct A {
+	template<class T> A(T t) { v = 1; }
+	template<class T> int f(T t) { return 1; }
+	template<class T> int f(T* t) { return 2; }
+	template<class T> int operator+(T t) { return 1; }
+	template<class T> static int s(T t) { return 1; }
+	int v;
+};
+template<> int A::f(char c) { return 3; }
+template<> int A::f(char* c) { return 4; }
+template<> int A::operator+(char c) { return 5; }
+template<> int A::s(char c) { return 6; }
+template<> A::A(char c) { v = 7; }
+template<class T> struct B { template<class U> int f(U t) { return 1; } template<class U> int f(U* t) { return 2; } };
+template<> template<> int B<int>::f<char>(char c) { return 8; }
+template<> template<> int B<int>::f<char>(char* c) { return 9; }
+int main() {
+	char c = 'a'; A a(c); A b(1); B<int> d; B<char> e;
+	return a.f(c) * 11 + a.f(&c) * 7 + (a + c) + (a + 1) + A::s(c) + A::s(1) + a.v + b.v + d.f(c) * 3 + d.f(&c) * 4 + e.f(c) + e.f(&c) - 7 + 2;
+}
+
+### TempSpecialisesDefaultArguments | 74 | 14.7.3 [temp.expl.spec] p21, 8.3.6 [dcl.fct.default]: a call to a specialisation takes the template's default arguments
+enum E { e };
+template<class T> int f(T t, int n = 3) { return n; }
+template<> int f(E e, int n) { return n * 2; }
+template<class T> int g(T t, T n = sizeof(T) + 2) { return n; }
+template<> int g(short e, short n) { return n * 2; }
+int main() { return f(1) * 10 + f(e) + g('a') * 10 + g((short)1); }
+
+### TempSpecialisesNoneRefused | REFUSED | 14.8.2.6 [temp.deduct.decl] p2: an explicit specialisation that is of no overload
+template<class T> int f(T t) { return 1; }
+template<class T> int f(T* t) { return 2; }
+template<> int f(char* c, int d) { return 4; }
+int main() { return 0; }
+
+### TempSpecialisesNoneReturnRefused | REFUSED | 14.8.2.6 [temp.deduct.decl] p2: one that returns another type than its template
+template<class T> int f(T t) { return 1; }
+template<> char f(char c) { return 4; }
+int main() { return 0; }
+
+### TempSpecialisesNoneArgumentsRefused | REFUSED | 14.8.2.6 [temp.deduct.decl] p2: one whose parameter isn't what its written argument makes it
+template<class T> int f(T t) { return 1; }
+template<class T> int f(T* t) { return 2; }
+template<> int f<char>(int c) { return 4; }
+int main() { return 0; }
+
+### TempSpecialisesNoMemberRefused | REFUSED | 14.8.2.6 [temp.deduct.decl] p2: one that is of no member template
+struct A { template<class T> int f(T t) { return 1; } };
+template<> int A::f(char c, int d) { return 3; }
+int main() { return 0; }

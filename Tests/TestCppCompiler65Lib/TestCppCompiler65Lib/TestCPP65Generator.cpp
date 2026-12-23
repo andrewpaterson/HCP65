@@ -660,13 +660,15 @@ void TestCPP65GeneratorTypesFoundAgain(void)
 	AssertTrue(cTypes.Function(&cTypes.msInt, &apsParameters, false) != psVolatileFirst);
 	AssertPointer(psVolatileFirst, cTypes.Function(cTypes.Volatile(&cTypes.msVoid), &apsParameters, false));
 
-	//int* and volatile int* are different types but equal, so f(int*) and f(volatile int*) are one type.
+	//f(int*) and f(volatile int*) are two types, and f(int*) and f(int* volatile) are one.  [dcl.fct] 5
 	apsPointers.Init();
 	apsVolatilePointers.Init();
 	apsPointers.Add(cTypes.Pointer(&cTypes.msInt));
 	apsVolatilePointers.Add(cTypes.Pointer(cTypes.Volatile(&cTypes.msInt)));
 	AssertTrue(apsPointers.GetPtr(0) != apsVolatilePointers.GetPtr(0));
 	psFunction = cTypes.Function(&cTypes.msVoid, &apsPointers, false);
+	AssertTrue(cTypes.Function(&cTypes.msVoid, &apsVolatilePointers, false) != psFunction);
+	apsVolatilePointers.SetPtr(0, cTypes.Volatile(cTypes.Pointer(&cTypes.msInt)));
 	AssertPointer(psFunction, cTypes.Function(&cTypes.msVoid, &apsVolatilePointers, false));
 	apsPointers.Add(&cTypes.msInt);
 	AssertTrue(cTypes.Function(&cTypes.msVoid, &apsPointers, false) != psFunction);

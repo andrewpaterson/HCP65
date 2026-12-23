@@ -1199,3 +1199,21 @@ int main()
 	if (f(2) == 2) r += 8;
 	return r;
 }
+
+### DclFunctionTypeOfPointedConst | 113 | 8.3.5 [dcl.fct] p5: const of what a parameter points or refers to is in the function's type, and a parameter's own isn't: an address, an overload and a template argument by it
+int f(char*) { return 1; }
+int f(const char*) { return 2; }
+int g(int (*p)(char*)) { return 3; }
+int g(int (*p)(const char*)) { return 4; }
+int h(const char*) { return 0; }
+template<class T> struct A { static const int v = 0; };
+template<> struct A<int (char&)> { static const int v = 5; };
+template<> struct A<int (const char&)> { static const int v = 6; };
+struct S { int m(char&) { return 7; } int m(const char&) { return 8; } };
+typedef int F(const char c);
+int k(char c) { return 9; }
+F* own = k;
+int main() {
+	int (*p)(const char*) = f; int (*q)(char*) = f; int (S::*r)(const char&) = &S::m; char c = 1; S s;
+	return p(&c) * 10 + q(&c) + g(h) * 10 + A<int (char&)>::v + A<int (const char&)>::v * 2 + (s.*r)(c) + own(c) + 18;
+}
