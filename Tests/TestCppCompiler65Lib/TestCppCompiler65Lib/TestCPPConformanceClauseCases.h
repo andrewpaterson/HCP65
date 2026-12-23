@@ -16650,6 +16650,129 @@ static const SConformanceCase gasConformanceClause9[] =
 		"	return (Size(l) == sizeof(L)) + b.Get() * 2;\n"
 		"}\n"
 	},
+	//9.4 [class.static] p1: a static constant member named through an object, its value with no definition, and an array's size
+	{
+		"ClassStaticConstantThroughObject", 6,
+		"struct A { static const int k = 3; };\n"
+		"int main() { A d; A* p = &d; int a[d.k]; return p->k + sizeof(a) / sizeof(int); }\n"
+	},
+	//9.4 [class.static] p1: a static constant member named through an object, this, and an instance's
+	{
+		"ClassStaticConstantThroughThis", 33,
+		"struct A { static const int k = 3; int F() const { return this->k; } };\n"
+		"template<class T> struct S { static const int n = sizeof(T); int G() { return this->n + n; } };\n"
+		"int main() { A a; S<char> s; return a.F() * 10 + s.G() + s.n; }\n"
+	},
+	//9.4 [class.static] p1: a static constant member named through an object, a call, which is still made
+	{
+		"ClassStaticConstantThroughCall", 116,
+		"int g;\n"
+		"struct A { static const int k = 3; };\n"
+		"A& Next() { static A a; g++; return a; }\n"
+		"A Value() { g += 10; return A(); }\n"
+		"int main() { int i = Next().k + Value().k; return g * 10 + i; }\n"
+	},
+	//9.4 [class.static] p1: a static constant member named through an object, its address and a reference still the member
+	{
+		"ClassStaticConstantAddressThroughObject", 33,
+		"struct A { static const int k = 3; };\n"
+		"const int A::k;\n"
+		"int main() { A a; const int* p = &a.k; const int& r = a.k; return *p * 10 + r; }\n"
+	},
+	//9.4 [class.static] p1: a static constant member named through an object, a case label and a template argument
+	{
+		"ClassStaticConstantThroughObjectForms", 31,
+		"struct A { static constexpr int k = 3; static constexpr A* n = nullptr; };\n"
+		"template<int N> struct I { static const int v = N; };\n"
+		"int main() { constexpr A a{}; A b; switch (3) { case a.k: return I<b.k>::v * 10 + (a.n == nullptr); } return 0; }\n"
+	},
+	//9.4 [class.static] p1: a static constant member named through an object, one of a derived class, with and without the base's name
+	{
+		"ClassStaticConstantThroughDerived", 85,
+		"struct B { static const int k = 7; };\n"
+		"struct D : B { };\n"
+		"struct E : D { static const int m = k + 1; };\n"
+		"int main() { E e; D* d = &e; int a[e.m]; return d->k * 10 + sizeof(a) / sizeof(int) + e.B::k; }\n"
+	},
+	//9.4 [class.static] p1: a static constant member named through an object, given its value by its definition
+	{
+		"ClassStaticConstantDefinedOutside", 12,
+		"struct A { static const int k; };\n"
+		"const int A::k = 6;\n"
+		"int main() { A a; int b[a.k]; return sizeof(b) / sizeof(int) + a.k; }\n"
+	},
+	//9.4 [class.static] p1: a static constant member named through an object, of each integer type
+	{
+		"ClassStaticConstantTypes", 10,
+		"struct A { static const bool b = true; static const char c = 5; static const unsigned char u = 200; static const long long l = 0x100000002LL; };\n"
+		"int main() { A a; return a.b + a.c + (a.u > 100) + (int)(a.l >> 32) + (int)a.l; }\n"
+	},
+	//9.4 [class.static] p1: a static constant member named through an object, floating point ones, constexpr and not
+	{
+		"ClassStaticConstantFloat", 12,
+		"struct A { static const double d; static constexpr double e = 2.5; static constexpr float f = 1.5f; };\n"
+		"const double A::d = 4;\n"
+		"int main() { A a; return (int)(a.e * 2 + a.f * 2 + a.d); }\n"
+	},
+	//9.4 [class.static] p1: a static constant member named through an object, an enumeration's, which chooses by its type
+	{
+		"ClassStaticConstantEnum", 31,
+		"struct A { enum E { X = 2, Y }; static const E e = Y; };\n"
+		"int f(A::E) { return 1; }\n"
+		"int f(int) { return 2; }\n"
+		"int main() { A a; return a.e * 10 + f(a.e); }\n"
+	},
+	//9.4 [class.static] p1: a static constant member named through an object, a class's and an array's
+	{
+		"ClassStaticConstantObject", 6,
+		"struct P { int x; };\n"
+		"struct A { static constexpr P p = { 4 }; static constexpr int v[3] = { 1, 2, 3 }; };\n"
+		"constexpr P A::p;\n"
+		"constexpr int A::v[3];\n"
+		"int main() { A a; static_assert(a.p.x == 4, \"\"); static_assert(a.v[2] == 3, \"\"); return a.p.x + a.v[1]; }\n"
+	},
+	//9.4 [class.static] p1: a static constant member named through an object, operator->
+	{
+		"ClassStaticConstantArrow", 6,
+		"struct A { static const int k = 3; };\n"
+		"struct Q { A* operator->() { return &a; } A a; };\n"
+		"int main() { Q q; return q->k + (*&q.a).k; }\n"
+	},
+	//9.4 [class.static] p1: a static constant member named through an object, an object whose type is a template's parameter
+	{
+		"ClassStaticConstantDependent", 6,
+		"template<class T> int f(T t) { int a[T::k]; int b[t.k]; return (sizeof(a) + sizeof(b)) / sizeof(int); }\n"
+		"struct A { static const int k = 3; };\n"
+		"int main() { return f(A()); }\n"
+	},
+	//9.4 [class.static] p1: a static constant member named through an object, an object's member
+	{
+		"ClassStaticConstantMemberOfMember", 3,
+		"struct A { static const int k = 3; };\n"
+		"struct B { A a; A* p; };\n"
+		"int main() { B b; int x[b.a.k]; static_assert((b.a).k == 3, \"\"); return sizeof(x) / sizeof(int); }\n"
+	},
+	//9.4 [class.static] p1: a static constant member named through an object, a volatile object and a const one
+	{
+		"ClassStaticConstantVolatileObject", 6,
+		"struct A { static const int k = 3; };\n"
+		"int main() { volatile A a{}; const A b{}; int x[b.k]; return a.k + sizeof(x) / sizeof(int); }\n"
+	},
+	//9.4 [class.static] p1: a static member that is no constant through a call, made each time
+	{
+		"ClassStaticVariableThroughCall", 62,
+		"int g;\n"
+		"struct A { static int n; };\n"
+		"int A::n = 4;\n"
+		"A* P() { g++; static A a; return &a; }\n"
+		"int main() { P()->n = 6; int r = P()->n; return r * 10 + g; }\n"
+	},
+	//9.4 [class.static] p1: a static constant member named through an object, assigned to
+	{
+		"ClassStaticConstantAssignedRefused", CONFORMANCE_REFUSED,
+		"struct A { static const int k = 3; A& operator=(int) { return *this; } };\n"
+		"int main() { A a; a.k = 4; return 1; }\n"
+	},
 };
 
 

@@ -107,3 +107,92 @@ int main()
 	Box<L> b = { { 6, 'b' } };
 	return (Size(l) == sizeof(L)) + b.Get() * 2;
 }
+
+### ClassStaticConstantThroughObject | 6 | 9.4 [class.static] p1: a static constant member named through an object, its value with no definition, and an array's size
+struct A { static const int k = 3; };
+int main() { A d; A* p = &d; int a[d.k]; return p->k + sizeof(a) / sizeof(int); }
+
+### ClassStaticConstantThroughThis | 33 | 9.4 [class.static] p1: a static constant member named through an object, this, and an instance's
+struct A { static const int k = 3; int F() const { return this->k; } };
+template<class T> struct S { static const int n = sizeof(T); int G() { return this->n + n; } };
+int main() { A a; S<char> s; return a.F() * 10 + s.G() + s.n; }
+
+### ClassStaticConstantThroughCall | 116 | 9.4 [class.static] p1: a static constant member named through an object, a call, which is still made
+int g;
+struct A { static const int k = 3; };
+A& Next() { static A a; g++; return a; }
+A Value() { g += 10; return A(); }
+int main() { int i = Next().k + Value().k; return g * 10 + i; }
+
+### ClassStaticConstantAddressThroughObject | 33 | 9.4 [class.static] p1: a static constant member named through an object, its address and a reference still the member
+struct A { static const int k = 3; };
+const int A::k;
+int main() { A a; const int* p = &a.k; const int& r = a.k; return *p * 10 + r; }
+
+### ClassStaticConstantThroughObjectForms | 31 | 9.4 [class.static] p1: a static constant member named through an object, a case label and a template argument
+struct A { static constexpr int k = 3; static constexpr A* n = nullptr; };
+template<int N> struct I { static const int v = N; };
+int main() { constexpr A a{}; A b; switch (3) { case a.k: return I<b.k>::v * 10 + (a.n == nullptr); } return 0; }
+
+### ClassStaticConstantThroughDerived | 85 | 9.4 [class.static] p1: a static constant member named through an object, one of a derived class, with and without the base's name
+struct B { static const int k = 7; };
+struct D : B { };
+struct E : D { static const int m = k + 1; };
+int main() { E e; D* d = &e; int a[e.m]; return d->k * 10 + sizeof(a) / sizeof(int) + e.B::k; }
+
+### ClassStaticConstantDefinedOutside | 12 | 9.4 [class.static] p1: a static constant member named through an object, given its value by its definition
+struct A { static const int k; };
+const int A::k = 6;
+int main() { A a; int b[a.k]; return sizeof(b) / sizeof(int) + a.k; }
+
+### ClassStaticConstantTypes | 10 | 9.4 [class.static] p1: a static constant member named through an object, of each integer type
+struct A { static const bool b = true; static const char c = 5; static const unsigned char u = 200; static const long long l = 0x100000002LL; };
+int main() { A a; return a.b + a.c + (a.u > 100) + (int)(a.l >> 32) + (int)a.l; }
+
+### ClassStaticConstantFloat | 12 | 9.4 [class.static] p1: a static constant member named through an object, floating point ones, constexpr and not
+struct A { static const double d; static constexpr double e = 2.5; static constexpr float f = 1.5f; };
+const double A::d = 4;
+int main() { A a; return (int)(a.e * 2 + a.f * 2 + a.d); }
+
+### ClassStaticConstantEnum | 31 | 9.4 [class.static] p1: a static constant member named through an object, an enumeration's, which chooses by its type
+struct A { enum E { X = 2, Y }; static const E e = Y; };
+int f(A::E) { return 1; }
+int f(int) { return 2; }
+int main() { A a; return a.e * 10 + f(a.e); }
+
+### ClassStaticConstantObject | 6 | 9.4 [class.static] p1: a static constant member named through an object, a class's and an array's
+struct P { int x; };
+struct A { static constexpr P p = { 4 }; static constexpr int v[3] = { 1, 2, 3 }; };
+constexpr P A::p;
+constexpr int A::v[3];
+int main() { A a; static_assert(a.p.x == 4, ""); static_assert(a.v[2] == 3, ""); return a.p.x + a.v[1]; }
+
+### ClassStaticConstantArrow | 6 | 9.4 [class.static] p1: a static constant member named through an object, operator->
+struct A { static const int k = 3; };
+struct Q { A* operator->() { return &a; } A a; };
+int main() { Q q; return q->k + (*&q.a).k; }
+
+### ClassStaticConstantDependent | 6 | 9.4 [class.static] p1: a static constant member named through an object, an object whose type is a template's parameter
+template<class T> int f(T t) { int a[T::k]; int b[t.k]; return (sizeof(a) + sizeof(b)) / sizeof(int); }
+struct A { static const int k = 3; };
+int main() { return f(A()); }
+
+### ClassStaticConstantMemberOfMember | 3 | 9.4 [class.static] p1: a static constant member named through an object, an object's member
+struct A { static const int k = 3; };
+struct B { A a; A* p; };
+int main() { B b; int x[b.a.k]; static_assert((b.a).k == 3, ""); return sizeof(x) / sizeof(int); }
+
+### ClassStaticConstantVolatileObject | 6 | 9.4 [class.static] p1: a static constant member named through an object, a volatile object and a const one
+struct A { static const int k = 3; };
+int main() { volatile A a{}; const A b{}; int x[b.k]; return a.k + sizeof(x) / sizeof(int); }
+
+### ClassStaticVariableThroughCall | 62 | 9.4 [class.static] p1: a static member that is no constant through a call, made each time
+int g;
+struct A { static int n; };
+int A::n = 4;
+A* P() { g++; static A a; return &a; }
+int main() { P()->n = 6; int r = P()->n; return r * 10 + g; }
+
+### ClassStaticConstantAssignedRefused | REFUSED | 9.4 [class.static] p1: a static constant member named through an object, assigned to
+struct A { static const int k = 3; A& operator=(int) { return *this; } };
+int main() { A a; a.k = 4; return 1; }
