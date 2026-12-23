@@ -13502,6 +13502,71 @@ static const SConformanceCase gasConformanceClause8[] =
 		"	return 0;\n"
 		"}\n"
 	},
+	//8.3.6 [dcl.fct.default] p4, 1.4 [intro.compliance] p2: a function that is only declared, and that nothing uses, is checked as one that is defined: a parameter without a default argument after one with one
+	{
+		"DclDefaultArgumentGapDeclaredOnlyRefused", CONFORMANCE_REFUSED,
+		"void f(int a = 1, int b);\n"
+		"int main()\n"
+		"{\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//8.3.6 [dcl.fct.default] p4: a default argument given twice
+	{
+		"DclDefaultArgumentTwiceDeclaredOnlyRefused", CONFORMANCE_REFUSED,
+		"void f(int a = 1, int b = 2);\n"
+		"void f(int a = 1, int b);\n"
+		"int main()\n"
+		"{\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//8.3.6 [dcl.fct.default] p4: a member function's, of a class nothing uses
+	{
+		"DclDefaultArgumentGapMemberRefused", CONFORMANCE_REFUSED,
+		"struct S\n"
+		"{\n"
+		"	void f(int a = 1, int b);\n"
+		"};\n"
+		"int main()\n"
+		"{\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//8.3.6 [dcl.fct.default] p4: and a block's declaration's
+	{
+		"DclDefaultArgumentGapBlockRefused", CONFORMANCE_REFUSED,
+		"int main()\n"
+		"{\n"
+		"	void f(int a = 1, int b);\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//8.3.6 [dcl.fct.default] p4: declarations that add default arguments one after another, in a namespace opened twice too; a block's declaration gives one again, as its default arguments are its own
+	{
+		"DclDefaultArgumentsDeclaredOnly", 15,
+		"int f(int a = 1);\n"
+		"int f(int a) { return a; }\n"
+		"namespace N { int g(int a, int b = 2); }\n"
+		"namespace N\n"
+		"{\n"
+		"	int g(int a = 1, int b);\n"
+		"	int g(int a, int b) { return a + b; }\n"
+		"}\n"
+		"void h(int a, int b = 2);\n"
+		"void h(int a = 1, int b);\n"
+		"void k(int = 1, int = 2);\n"
+		"int main()\n"
+		"{\n"
+		"	int f(int a = 5);\n"
+		"	int r = 0;\n"
+		"	if (f() == 5) r += 1;\n"
+		"	if (N::g() == 3) r += 2;\n"
+		"	if (N::g(4) == 6) r += 4;\n"
+		"	if (f(2) == 2) r += 8;\n"
+		"	return r;\n"
+		"}\n"
+	},
 	//8.3.4 [dcl.array] p1: a member array's bound is greater than zero too
 	{
 		"DclMemberArrayZeroBoundRefused", CONFORMANCE_REFUSED,
@@ -19458,6 +19523,101 @@ static const SConformanceCase gasConformanceClause13[] =
 		"OverBuiltSubscriptAmbiguousRefused", CONFORMANCE_REFUSED,
 		"struct T { int* p; operator int*() const { return p; } operator char*() const { return 0; } };\n"
 		"int main() { int i = 1; T t = { &i }; return t[0]; }\n"
+	},
+	//13.5 [over.oper] p8, 1.4 [intro.compliance] p2: an operator function that is only declared, and that nothing uses, is checked as one that is defined: an operator! of two parameters
+	{
+		"OverOperatorArityDeclaredOnlyRefused", CONFORMANCE_REFUSED,
+		"struct S { int v; };\n"
+		"bool operator!(S a, S b);\n"
+		"int main()\n"
+		"{\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//13.5 [over.oper] p6: one with no parameter of a class or enumeration, in an extern "C" block
+	{
+		"OverOperatorNoClassOperandDeclaredOnlyRefused", CONFORMANCE_REFUSED,
+		"extern \"C\" { int operator-(int); }\n"
+		"int main()\n"
+		"{\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//13.5 [over.oper] p8: one with a default argument
+	{
+		"OverOperatorDefaultArgumentDeclaredOnlyRefused", CONFORMANCE_REFUSED,
+		"struct S { int v; };\n"
+		"S operator+(S a, S b = S());\n"
+		"int main()\n"
+		"{\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//13.5.7 [over.inc] p1: a postfix ++ whose second parameter isn't an int, in a namespace
+	{
+		"OverOperatorPostfixDeclaredOnlyRefused", CONFORMANCE_REFUSED,
+		"struct S { int v; };\n"
+		"namespace N { S operator++(S& a, char); }\n"
+		"int main()\n"
+		"{\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//13.5 [over.oper] p8, 11.3 [class.friend] p6: a friend declaration's
+	{
+		"OverOperatorFriendDeclaredOnlyRefused", CONFORMANCE_REFUSED,
+		"struct S\n"
+		"{\n"
+		"	friend bool operator!(S a, S b);\n"
+		"};\n"
+		"int main()\n"
+		"{\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//13.5.8 [over.literal] p3: a literal operator's parameters
+	{
+		"OverLiteralDeclaredOnlyRefused", CONFORMANCE_REFUSED,
+		"int operator\"\" _x(int);\n"
+		"int main()\n"
+		"{\n"
+		"	return 0;\n"
+		"}\n"
+	},
+	//13.5 [over.oper] p6, p8, 13.5.7 [over.inc] p1, 13.5.8 [over.literal] p3: operator functions that are right and only declared are taken, templates among them
+	{
+		"OverOperatorsDeclaredOnly", 4,
+		"struct S\n"
+		"{\n"
+		"	int v;\n"
+		"	S operator()(int a = 1, int b = 2)\n"
+		"	{\n"
+		"		S s;\n"
+		"		s.v = a + b;\n"
+		"		return s;\n"
+		"	}\n"
+		"};\n"
+		"enum E { a };\n"
+		"enum class C { a, b };\n"
+		"bool operator!(S a);\n"
+		"S operator+(S a, S b);\n"
+		"S operator+(S a);\n"
+		"E operator|(E a, E b);\n"
+		"C operator~(C c);\n"
+		"S& operator++(S& a);\n"
+		"S operator++(S& a, int);\n"
+		"bool operator==(const S& a, const S& b);\n"
+		"int operator,(S, int);\n"
+		"long operator\"\" _k(unsigned long long);\n"
+		"long operator\"\" _s(const char*, decltype(sizeof(0)));\n"
+		"template<class T> bool operator<(T a, T b);\n"
+		"template<class T> int operator-(T a, int b);\n"
+		"inline bool operator<(C a, C b) { return (int)a < (int)b; }\n"
+		"int main()\n"
+		"{\n"
+		"	S s;\n"
+		"	return s().v + (C::a < C::b);\n"
+		"}\n"
 	},
 	//13.3.3.2 [over.ics.rank] p3: two reference bindings to a function lvalue: binding an lvalue reference is better than binding an rvalue reference
 	{

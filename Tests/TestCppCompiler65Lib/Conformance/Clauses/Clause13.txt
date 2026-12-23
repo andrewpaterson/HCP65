@@ -899,3 +899,84 @@ int main() { N n = { 1 }; return n[0]; }
 ### OverBuiltSubscriptAmbiguousRefused | REFUSED | 13.6 [over.built] p13, 13.3.3 [over.match.best] p2: object[i] of a class with conversions to two pointer types is ambiguous
 struct T { int* p; operator int*() const { return p; } operator char*() const { return 0; } };
 int main() { int i = 1; T t = { &i }; return t[0]; }
+
+### OverOperatorArityDeclaredOnlyRefused | REFUSED | 13.5 [over.oper] p8, 1.4 [intro.compliance] p2: an operator function that is only declared, and that nothing uses, is checked as one that is defined: an operator! of two parameters
+struct S { int v; };
+bool operator!(S a, S b);
+int main()
+{
+	return 0;
+}
+
+### OverOperatorNoClassOperandDeclaredOnlyRefused | REFUSED | 13.5 [over.oper] p6: one with no parameter of a class or enumeration, in an extern "C" block
+extern "C" { int operator-(int); }
+int main()
+{
+	return 0;
+}
+
+### OverOperatorDefaultArgumentDeclaredOnlyRefused | REFUSED | 13.5 [over.oper] p8: one with a default argument
+struct S { int v; };
+S operator+(S a, S b = S());
+int main()
+{
+	return 0;
+}
+
+### OverOperatorPostfixDeclaredOnlyRefused | REFUSED | 13.5.7 [over.inc] p1: a postfix ++ whose second parameter isn't an int, in a namespace
+struct S { int v; };
+namespace N { S operator++(S& a, char); }
+int main()
+{
+	return 0;
+}
+
+### OverOperatorFriendDeclaredOnlyRefused | REFUSED | 13.5 [over.oper] p8, 11.3 [class.friend] p6: a friend declaration's
+struct S
+{
+	friend bool operator!(S a, S b);
+};
+int main()
+{
+	return 0;
+}
+
+### OverLiteralDeclaredOnlyRefused | REFUSED | 13.5.8 [over.literal] p3: a literal operator's parameters
+int operator"" _x(int);
+int main()
+{
+	return 0;
+}
+
+### OverOperatorsDeclaredOnly | 4 | 13.5 [over.oper] p6, p8, 13.5.7 [over.inc] p1, 13.5.8 [over.literal] p3: operator functions that are right and only declared are taken, templates among them
+struct S
+{
+	int v;
+	S operator()(int a = 1, int b = 2)
+	{
+		S s;
+		s.v = a + b;
+		return s;
+	}
+};
+enum E { a };
+enum class C { a, b };
+bool operator!(S a);
+S operator+(S a, S b);
+S operator+(S a);
+E operator|(E a, E b);
+C operator~(C c);
+S& operator++(S& a);
+S operator++(S& a, int);
+bool operator==(const S& a, const S& b);
+int operator,(S, int);
+long operator"" _k(unsigned long long);
+long operator"" _s(const char*, decltype(sizeof(0)));
+template<class T> bool operator<(T a, T b);
+template<class T> int operator-(T a, int b);
+inline bool operator<(C a, C b) { return (int)a < (int)b; }
+int main()
+{
+	S s;
+	return s().v + (C::a < C::b);
+}

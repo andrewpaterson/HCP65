@@ -1144,3 +1144,58 @@ int main()
 	p = &S::j;
 	return 0;
 }
+
+### DclDefaultArgumentGapDeclaredOnlyRefused | REFUSED | 8.3.6 [dcl.fct.default] p4, 1.4 [intro.compliance] p2: a function that is only declared, and that nothing uses, is checked as one that is defined: a parameter without a default argument after one with one
+void f(int a = 1, int b);
+int main()
+{
+	return 0;
+}
+
+### DclDefaultArgumentTwiceDeclaredOnlyRefused | REFUSED | 8.3.6 [dcl.fct.default] p4: a default argument given twice
+void f(int a = 1, int b = 2);
+void f(int a = 1, int b);
+int main()
+{
+	return 0;
+}
+
+### DclDefaultArgumentGapMemberRefused | REFUSED | 8.3.6 [dcl.fct.default] p4: a member function's, of a class nothing uses
+struct S
+{
+	void f(int a = 1, int b);
+};
+int main()
+{
+	return 0;
+}
+
+### DclDefaultArgumentGapBlockRefused | REFUSED | 8.3.6 [dcl.fct.default] p4: and a block's declaration's
+int main()
+{
+	void f(int a = 1, int b);
+	return 0;
+}
+
+### DclDefaultArgumentsDeclaredOnly | 15 | 8.3.6 [dcl.fct.default] p4: declarations that add default arguments one after another, in a namespace opened twice too; a block's declaration gives one again, as its default arguments are its own
+int f(int a = 1);
+int f(int a) { return a; }
+namespace N { int g(int a, int b = 2); }
+namespace N
+{
+	int g(int a = 1, int b);
+	int g(int a, int b) { return a + b; }
+}
+void h(int a, int b = 2);
+void h(int a = 1, int b);
+void k(int = 1, int = 2);
+int main()
+{
+	int f(int a = 5);
+	int r = 0;
+	if (f() == 5) r += 1;
+	if (N::g() == 3) r += 2;
+	if (N::g(4) == 6) r += 4;
+	if (f(2) == 2) r += 8;
+	return r;
+}
