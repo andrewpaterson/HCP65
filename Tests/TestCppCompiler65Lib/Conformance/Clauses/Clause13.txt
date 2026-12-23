@@ -1681,3 +1681,105 @@ int main() { short (*p)(int) = f; char (*q)(int) = f; return p(3) * 10 + q(3); }
 ### OverAddressResultDeducedMembers | 54 | 14.8.2.2 [temp.deduct.funcaddr] p1: a member template's too
 struct S { template<class T> T f(int i) { return (T)sizeof(T) + i; } template<class T> static T g(int i) { return (T)sizeof(T) + i; } };
 int main() { short (S::*p)(int) = &S::f; char (*q)(int) = S::g; S s; return (s.*p)(3) * 10 + q(3); }
+
+### OverloadExplicitListArgumentRefused | REFUSED | 13.3.1.7 [over.match.list] p1: copy list initialisation by an explicit constructor, of a parameter
+struct S { int v; explicit S(int a) : v(a) { } explicit S(int a, int b) : v(a * b) { } };
+int F(S s) { return s.v; }
+int main() { return F({ 5, 6 }); }
+
+### OverloadExplicitListReferenceArgumentRefused | REFUSED | 13.3.1.7 [over.match.list] p1: copy list initialisation by an explicit constructor, of a const S& parameter
+struct S { int v; explicit S(int a) : v(a) { } explicit S(int a, int b) : v(a * b) { } };
+int F(const S& s) { return s.v; }
+int main() { return F({ 5, 6 }); }
+
+### OverloadExplicitListRvalueArgumentRefused | REFUSED | 13.3.1.7 [over.match.list] p1: copy list initialisation by an explicit constructor, of an S&& parameter
+struct S { int v; explicit S(int a) : v(a) { } explicit S(int a, int b) : v(a * b) { } };
+int F(S&& s) { return s.v; }
+int main() { return F({ 5, 6 }); }
+
+### OverloadExplicitListReferenceRefused | REFUSED | 13.3.1.7 [over.match.list] p1: copy list initialisation by an explicit constructor, of a reference
+struct S { int v; explicit S(int a) : v(a) { } explicit S(int a, int b) : v(a * b) { } };
+int main() { const S& s = { 5, 6 }; return s.v; }
+
+### OverloadExplicitListGlobalRefused | REFUSED | 13.3.1.7 [over.match.list] p1: copy list initialisation by an explicit constructor, of a global reference
+struct S { int v; explicit S(int a) : v(a) { } explicit S(int a, int b) : v(a * b) { } };
+const S& s = { 5, 6 };
+int main() { return s.v; }
+
+### OverloadExplicitListStaticLocalRefused | REFUSED | 13.3.1.7 [over.match.list] p1: copy list initialisation by an explicit constructor, of a static local reference
+struct S { int v; explicit S(int a) : v(a) { } explicit S(int a, int b) : v(a * b) { } };
+int main() { static const S& s = { 5, 6 }; return s.v; }
+
+### OverloadExplicitListMemberRefused | REFUSED | 13.3.1.7 [over.match.list] p1: copy list initialisation by an explicit constructor, of an aggregate's member
+struct S { int v; explicit S(int a) : v(a) { } explicit S(int a, int b) : v(a * b) { } };
+struct T { S s; };
+int main() { T t = { { 5, 6 } }; return t.s.v; }
+
+### OverloadExplicitListReferenceMemberRefused | REFUSED | 13.3.1.7 [over.match.list] p1: copy list initialisation by an explicit constructor, of an aggregate's reference member
+struct S { int v; explicit S(int a) : v(a) { } explicit S(int a, int b) : v(a * b) { } };
+struct T { const S& s; };
+int main() { T t = { { 5, 6 } }; return 1; }
+
+### OverloadExplicitListElementRefused | REFUSED | 13.3.1.7 [over.match.list] p1: copy list initialisation by an explicit constructor, of an array's element
+struct S { int v; explicit S(int a) : v(a) { } explicit S(int a, int b) : v(a * b) { } };
+int main() { S a[1] = { { 5, 6 } }; return a[0].v; }
+
+### OverloadExplicitListConstructorArgumentRefused | REFUSED | 13.3.1.7 [over.match.list] p1: copy list initialisation by an explicit constructor, of a constructor's parameter
+struct S { int v; explicit S(int a) : v(a) { } explicit S(int a, int b) : v(a * b) { } };
+struct T { int n; T(const S& s) : n(s.v) { } };
+int main() { T t({ 5, 6 }); return t.n; }
+
+### OverloadExplicitListChosenRefused | REFUSED | 13.3.1.7 [over.match.list] p1: copy list initialisation by an explicit constructor, chosen though another isn't explicit
+struct S { int v; explicit S(int a, int b) : v(a * b) { } S(int a, long b) : v(a + b) { } };
+int F(const S& s) { return s.v; }
+int main() { return F({ 5, 6 }); }
+
+### OverloadExplicitListMemberArgumentRefused | REFUSED | 13.3.1.7 [over.match.list] p1: copy list initialisation by an explicit constructor, of a member function's parameter
+struct S { int v; explicit S(int a) : v(a) { } explicit S(int a, int b) : v(a * b) { } };
+struct M { int G(const S& s) { return s.v; } int operator()(const S& s) { return s.v; } };
+int main() { M m; return m.G({ 5, 6 }); }
+
+### OverloadExplicitListAssignedRefused | REFUSED | 13.3.1.7 [over.match.list] p1: copy list initialisation by an explicit constructor, of operator ='s parameter
+struct S { int v; explicit S(int a) : v(a) { } S& operator=(const S& o) { v = o.v; return *this; } };
+int main() { S s(1); s = { 5 }; return s.v; }
+
+### OverloadExplicitListCopyRefused | REFUSED | 13.3.1.7 [over.match.list] p1: copy list initialisation by an explicit constructor, an explicit copy constructor
+struct S { int v; explicit S(int a) : v(a) { } explicit S(const S& o) : v(o.v + 1) { } };
+int main() { S s(3); S t = { s }; return t.v; }
+
+### OverloadExplicitListTemplateArgumentRefused | REFUSED | 13.3.1.7 [over.match.list] p1: copy list initialisation by an explicit constructor, of a function template's parameter
+struct S { int v; explicit S(int a) : v(a) { } explicit S(int a, int b) : v(a * b) { } };
+template<class T> int F(const T& s) { return s.v; }
+int main() { return F<S>({ 5, 6 }); }
+
+### OverloadExplicitListDirect | 30 | 13.3.1.7 [over.match.list] p1: a member initialiser is direct, so an explicit constructor makes it
+struct S { int v; explicit S(int a) : v(a) { } explicit S(int a, int b) : v(a * b) { } };
+struct T { S s; T() : s{ 5, 6 } { } };
+int main() { T t; return t.s.v; }
+
+### OverloadExplicitListNamed | 31 | 13.3.1.7 [over.match.list] p1: S{ 5, 6 } and S(1) name the class
+struct S { int v; explicit S(int a) : v(a) { } explicit S(int a, int b) : v(a * b) { } };
+int F(const S& s) { return s.v; }
+int main() { return F(S{ 5, 6 }) + F(S(1)); }
+
+### OverloadExplicitListObject | 16 | 13.3.1.7 [over.match.list] p1: a list of one object of the class
+struct S { int v; explicit S(int a) : v(a) { } explicit S(int a, int b) : v(a * b) { } };
+int F(const S& s) { return s.v; }
+int main() { S s(4); const S& r = s; const S& q = { s }; return F(s) + F({ s }) + r.v + q.v; }
+
+### OverloadExplicitListDerived | 18 | 13.3.1.7 [over.match.list] p1: a list of one object of a derived class
+struct S { int v; explicit S(int a) : v(a) { } explicit S(int a, int b) : v(a * b) { } };
+struct D : S { D() : S(6) { } };
+int F(const S& s) { return s.v; }
+int main() { D d; S s = { d }; const S& r = { d }; return F({ d }) + s.v + r.v; }
+
+### OverloadExplicitListCopied | 44 | 13.3.1.7 [over.match.list] p1: a list of one object, by a copy constructor
+struct S { int v; explicit S(int a) : v(a) { } S(const S& o) : v(o.v + 1) { } };
+int F(S s) { return s.v; }
+int main() { S s(3); S t = { s }; return F({ s }) * 10 + t.v; }
+
+### OverloadExplicitListConverting | 41 | 13.3.1.7 [over.match.list] p1: constructors that aren't explicit
+struct S { int v; S(int a, int b) : v(a * b) { } };
+int F(const S& s) { return s.v; }
+struct T { const S& s; int k; };
+int main() { const S& s = { 5, 6 }; T t = { { 1, 2 }, 3 }; return F({ 2, 3 }) + s.v + t.s.v + t.k; }

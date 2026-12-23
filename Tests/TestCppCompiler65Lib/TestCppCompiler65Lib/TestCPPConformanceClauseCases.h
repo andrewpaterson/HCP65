@@ -25121,6 +25121,150 @@ static const SConformanceCase gasConformanceClause13[] =
 		"struct S { template<class T> T f(int i) { return (T)sizeof(T) + i; } template<class T> static T g(int i) { return (T)sizeof(T) + i; } };\n"
 		"int main() { short (S::*p)(int) = &S::f; char (*q)(int) = S::g; S s; return (s.*p)(3) * 10 + q(3); }\n"
 	},
+	//13.3.1.7 [over.match.list] p1: copy list initialisation by an explicit constructor, of a parameter
+	{
+		"OverloadExplicitListArgumentRefused", CONFORMANCE_REFUSED,
+		"struct S { int v; explicit S(int a) : v(a) { } explicit S(int a, int b) : v(a * b) { } };\n"
+		"int F(S s) { return s.v; }\n"
+		"int main() { return F({ 5, 6 }); }\n"
+	},
+	//13.3.1.7 [over.match.list] p1: copy list initialisation by an explicit constructor, of a const S& parameter
+	{
+		"OverloadExplicitListReferenceArgumentRefused", CONFORMANCE_REFUSED,
+		"struct S { int v; explicit S(int a) : v(a) { } explicit S(int a, int b) : v(a * b) { } };\n"
+		"int F(const S& s) { return s.v; }\n"
+		"int main() { return F({ 5, 6 }); }\n"
+	},
+	//13.3.1.7 [over.match.list] p1: copy list initialisation by an explicit constructor, of an S&& parameter
+	{
+		"OverloadExplicitListRvalueArgumentRefused", CONFORMANCE_REFUSED,
+		"struct S { int v; explicit S(int a) : v(a) { } explicit S(int a, int b) : v(a * b) { } };\n"
+		"int F(S&& s) { return s.v; }\n"
+		"int main() { return F({ 5, 6 }); }\n"
+	},
+	//13.3.1.7 [over.match.list] p1: copy list initialisation by an explicit constructor, of a reference
+	{
+		"OverloadExplicitListReferenceRefused", CONFORMANCE_REFUSED,
+		"struct S { int v; explicit S(int a) : v(a) { } explicit S(int a, int b) : v(a * b) { } };\n"
+		"int main() { const S& s = { 5, 6 }; return s.v; }\n"
+	},
+	//13.3.1.7 [over.match.list] p1: copy list initialisation by an explicit constructor, of a global reference
+	{
+		"OverloadExplicitListGlobalRefused", CONFORMANCE_REFUSED,
+		"struct S { int v; explicit S(int a) : v(a) { } explicit S(int a, int b) : v(a * b) { } };\n"
+		"const S& s = { 5, 6 };\n"
+		"int main() { return s.v; }\n"
+	},
+	//13.3.1.7 [over.match.list] p1: copy list initialisation by an explicit constructor, of a static local reference
+	{
+		"OverloadExplicitListStaticLocalRefused", CONFORMANCE_REFUSED,
+		"struct S { int v; explicit S(int a) : v(a) { } explicit S(int a, int b) : v(a * b) { } };\n"
+		"int main() { static const S& s = { 5, 6 }; return s.v; }\n"
+	},
+	//13.3.1.7 [over.match.list] p1: copy list initialisation by an explicit constructor, of an aggregate's member
+	{
+		"OverloadExplicitListMemberRefused", CONFORMANCE_REFUSED,
+		"struct S { int v; explicit S(int a) : v(a) { } explicit S(int a, int b) : v(a * b) { } };\n"
+		"struct T { S s; };\n"
+		"int main() { T t = { { 5, 6 } }; return t.s.v; }\n"
+	},
+	//13.3.1.7 [over.match.list] p1: copy list initialisation by an explicit constructor, of an aggregate's reference member
+	{
+		"OverloadExplicitListReferenceMemberRefused", CONFORMANCE_REFUSED,
+		"struct S { int v; explicit S(int a) : v(a) { } explicit S(int a, int b) : v(a * b) { } };\n"
+		"struct T { const S& s; };\n"
+		"int main() { T t = { { 5, 6 } }; return 1; }\n"
+	},
+	//13.3.1.7 [over.match.list] p1: copy list initialisation by an explicit constructor, of an array's element
+	{
+		"OverloadExplicitListElementRefused", CONFORMANCE_REFUSED,
+		"struct S { int v; explicit S(int a) : v(a) { } explicit S(int a, int b) : v(a * b) { } };\n"
+		"int main() { S a[1] = { { 5, 6 } }; return a[0].v; }\n"
+	},
+	//13.3.1.7 [over.match.list] p1: copy list initialisation by an explicit constructor, of a constructor's parameter
+	{
+		"OverloadExplicitListConstructorArgumentRefused", CONFORMANCE_REFUSED,
+		"struct S { int v; explicit S(int a) : v(a) { } explicit S(int a, int b) : v(a * b) { } };\n"
+		"struct T { int n; T(const S& s) : n(s.v) { } };\n"
+		"int main() { T t({ 5, 6 }); return t.n; }\n"
+	},
+	//13.3.1.7 [over.match.list] p1: copy list initialisation by an explicit constructor, chosen though another isn't explicit
+	{
+		"OverloadExplicitListChosenRefused", CONFORMANCE_REFUSED,
+		"struct S { int v; explicit S(int a, int b) : v(a * b) { } S(int a, long b) : v(a + b) { } };\n"
+		"int F(const S& s) { return s.v; }\n"
+		"int main() { return F({ 5, 6 }); }\n"
+	},
+	//13.3.1.7 [over.match.list] p1: copy list initialisation by an explicit constructor, of a member function's parameter
+	{
+		"OverloadExplicitListMemberArgumentRefused", CONFORMANCE_REFUSED,
+		"struct S { int v; explicit S(int a) : v(a) { } explicit S(int a, int b) : v(a * b) { } };\n"
+		"struct M { int G(const S& s) { return s.v; } int operator()(const S& s) { return s.v; } };\n"
+		"int main() { M m; return m.G({ 5, 6 }); }\n"
+	},
+	//13.3.1.7 [over.match.list] p1: copy list initialisation by an explicit constructor, of operator ='s parameter
+	{
+		"OverloadExplicitListAssignedRefused", CONFORMANCE_REFUSED,
+		"struct S { int v; explicit S(int a) : v(a) { } S& operator=(const S& o) { v = o.v; return *this; } };\n"
+		"int main() { S s(1); s = { 5 }; return s.v; }\n"
+	},
+	//13.3.1.7 [over.match.list] p1: copy list initialisation by an explicit constructor, an explicit copy constructor
+	{
+		"OverloadExplicitListCopyRefused", CONFORMANCE_REFUSED,
+		"struct S { int v; explicit S(int a) : v(a) { } explicit S(const S& o) : v(o.v + 1) { } };\n"
+		"int main() { S s(3); S t = { s }; return t.v; }\n"
+	},
+	//13.3.1.7 [over.match.list] p1: copy list initialisation by an explicit constructor, of a function template's parameter
+	{
+		"OverloadExplicitListTemplateArgumentRefused", CONFORMANCE_REFUSED,
+		"struct S { int v; explicit S(int a) : v(a) { } explicit S(int a, int b) : v(a * b) { } };\n"
+		"template<class T> int F(const T& s) { return s.v; }\n"
+		"int main() { return F<S>({ 5, 6 }); }\n"
+	},
+	//13.3.1.7 [over.match.list] p1: a member initialiser is direct, so an explicit constructor makes it
+	{
+		"OverloadExplicitListDirect", 30,
+		"struct S { int v; explicit S(int a) : v(a) { } explicit S(int a, int b) : v(a * b) { } };\n"
+		"struct T { S s; T() : s{ 5, 6 } { } };\n"
+		"int main() { T t; return t.s.v; }\n"
+	},
+	//13.3.1.7 [over.match.list] p1: S{ 5, 6 } and S(1) name the class
+	{
+		"OverloadExplicitListNamed", 31,
+		"struct S { int v; explicit S(int a) : v(a) { } explicit S(int a, int b) : v(a * b) { } };\n"
+		"int F(const S& s) { return s.v; }\n"
+		"int main() { return F(S{ 5, 6 }) + F(S(1)); }\n"
+	},
+	//13.3.1.7 [over.match.list] p1: a list of one object of the class
+	{
+		"OverloadExplicitListObject", 16,
+		"struct S { int v; explicit S(int a) : v(a) { } explicit S(int a, int b) : v(a * b) { } };\n"
+		"int F(const S& s) { return s.v; }\n"
+		"int main() { S s(4); const S& r = s; const S& q = { s }; return F(s) + F({ s }) + r.v + q.v; }\n"
+	},
+	//13.3.1.7 [over.match.list] p1: a list of one object of a derived class
+	{
+		"OverloadExplicitListDerived", 18,
+		"struct S { int v; explicit S(int a) : v(a) { } explicit S(int a, int b) : v(a * b) { } };\n"
+		"struct D : S { D() : S(6) { } };\n"
+		"int F(const S& s) { return s.v; }\n"
+		"int main() { D d; S s = { d }; const S& r = { d }; return F({ d }) + s.v + r.v; }\n"
+	},
+	//13.3.1.7 [over.match.list] p1: a list of one object, by a copy constructor
+	{
+		"OverloadExplicitListCopied", 44,
+		"struct S { int v; explicit S(int a) : v(a) { } S(const S& o) : v(o.v + 1) { } };\n"
+		"int F(S s) { return s.v; }\n"
+		"int main() { S s(3); S t = { s }; return F({ s }) * 10 + t.v; }\n"
+	},
+	//13.3.1.7 [over.match.list] p1: constructors that aren't explicit
+	{
+		"OverloadExplicitListConverting", 41,
+		"struct S { int v; S(int a, int b) : v(a * b) { } };\n"
+		"int F(const S& s) { return s.v; }\n"
+		"struct T { const S& s; int k; };\n"
+		"int main() { const S& s = { 5, 6 }; T t = { { 1, 2 }, 3 }; return F({ 2, 3 }) + s.v + t.s.v + t.k; }\n"
+	},
 	//13.3.3.2 [over.ics.rank] p3: two reference bindings to a function lvalue: binding an lvalue reference is better than binding an rvalue reference
 	{
 		"OverRankFunctionLvalueReference", 1,
