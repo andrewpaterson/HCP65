@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Logicim version="2">
+  <Circuits>
+    <Schematic file="../../../../Kicad/Computer/Component Boards/D Flip Flop 24bit/D Flip Flop 24bit.kicad_sch" madeWith="1" contents="-6552211711991432635" converted="8209130658009921013" pinsPlaced="true">
+      <Connector reference="J2" pins="56">
+        <ConnectorPin number="1" x="27.940000000000001" y="25.399999999999999"/>
+        <ConnectorPin number="2" x="27.940000000000001" y="27.939999999999998"/>
+        <ConnectorPin number="3" x="27.940000000000001" y="30.479999999999997"/>
+        <ConnectorPin number="4" x="27.940000000000001" y="33.019999999999996"/>
+        <ConnectorPin number="5" x="27.940000000000001" y="35.560000000000002"/>
+        <ConnectorPin number="6" x="27.940000000000001" y="38.099999999999994"/>
+        <ConnectorPin number="7" x="27.940000000000001" y="40.640000000000001"/>
+        <ConnectorPin number="8" x="27.940000000000001" y="43.18"/>
+        <ConnectorPin number="9" x="27.940000000000001" y="45.719999999999999"/>
+        <ConnectorPin number="10" x="27.940000000000001" y="48.259999999999998"/>
+        <ConnectorPin number="11" x="27.940000000000001" y="50.799999999999997"/>
+        <ConnectorPin number="12" x="27.940000000000001" y="53.340000000000003"/>
+        <ConnectorPin number="13" x="27.940000000000001" y="55.879999999999995"/>
+        <ConnectorPin number="14" x="27.940000000000001" y="58.420000000000002"/>
+        <ConnectorPin number="15" x="27.940000000000001" y="60.960000000000001"/>
+        <ConnectorPin number="16" x="27.940000000000001" y="63.5"/>
+        <ConnectorPin number="17" x="27.940000000000001" y="66.039999999999992"/>
+        <ConnectorPin number="18" x="27.940000000000001" y="68.579999999999998"/>
+        <ConnectorPin number="19" x="27.940000000000001" y="71.120000000000005"/>
+        <ConnectorPin number="20" x="27.940000000000001" y="73.659999999999997"/>
+        <ConnectorPin number="21" x="27.940000000000001" y="76.199999999999989"/>
+        <ConnectorPin number="22" x="27.940000000000001" y="78.740000000000009"/>
+        <ConnectorPin number="23" x="27.940000000000001" y="81.280000000000001"/>
+        <ConnectorPin number="24" x="27.940000000000001" y="83.819999999999993"/>
+        <ConnectorPin number="25" x="27.940000000000001" y="86.359999999999999"/>
+        <ConnectorPin number="26" x="27.940000000000001" y="88.900000000000006"/>
+        <ConnectorPin number="27" x="27.940000000000001" y="91.439999999999998"/>
+        <ConnectorPin number="28" x="27.940000000000001" y="93.97999999999999"/>
+        <ConnectorPin number="56" x="48.260000000000005" y="25.399999999999999"/>
+        <ConnectorPin number="55" x="48.260000000000005" y="27.939999999999998"/>
+        <ConnectorPin number="54" x="48.260000000000005" y="30.479999999999997"/>
+        <ConnectorPin number="53" x="48.260000000000005" y="33.019999999999996"/>
+        <ConnectorPin number="52" x="48.260000000000005" y="35.560000000000002"/>
+        <ConnectorPin number="51" x="48.260000000000005" y="38.099999999999994"/>
+        <ConnectorPin number="50" x="48.260000000000005" y="40.640000000000001"/>
+        <ConnectorPin number="49" x="48.260000000000005" y="43.18"/>
+        <ConnectorPin number="48" x="48.260000000000005" y="45.719999999999999"/>
+        <ConnectorPin number="47" x="48.260000000000005" y="48.259999999999998"/>
+        <ConnectorPin number="46" x="48.260000000000005" y="50.799999999999997"/>
+        <ConnectorPin number="45" x="48.260000000000005" y="53.340000000000003"/>
+        <ConnectorPin number="44" x="48.260000000000005" y="55.879999999999995"/>
+        <ConnectorPin number="43" x="48.260000000000005" y="58.420000000000002"/>
+        <ConnectorPin number="42" x="48.260000000000005" y="60.960000000000001"/>
+        <ConnectorPin number="41" x="48.260000000000005" y="63.5"/>
+        <ConnectorPin number="40" x="48.260000000000005" y="66.039999999999992"/>
+        <ConnectorPin number="39" x="48.260000000000005" y="68.579999999999998"/>
+        <ConnectorPin number="38" x="48.260000000000005" y="71.120000000000005"/>
+        <ConnectorPin number="37" x="48.260000000000005" y="73.659999999999997"/>
+        <ConnectorPin number="36" x="48.260000000000005" y="76.199999999999989"/>
+        <ConnectorPin number="35" x="48.260000000000005" y="78.740000000000009"/>
+        <ConnectorPin number="34" x="48.260000000000005" y="81.280000000000001"/>
+        <ConnectorPin number="33" x="48.260000000000005" y="83.819999999999993"/>
+        <ConnectorPin number="32" x="48.260000000000005" y="86.359999999999999"/>
+        <ConnectorPin number="31" x="48.260000000000005" y="88.900000000000006"/>
+        <ConnectorPin number="30" x="48.260000000000005" y="91.439999999999998"/>
+        <ConnectorPin number="29" x="48.260000000000005" y="93.97999999999999"/>
+      </Connector>
+    </Schematic>
+    <Circuit type="D Flip Flop 24bit" leftPositions="30" rightPositions="30">
+      <Logic74Package name="IC2" x="99" y="43" rotation="East" schematicSymbol="4bf80114-648f-4abc-ac7b-82f676119f10" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="574" pinSpacing="2" singlePins="false" pinLayout="D=L12,Q=R12,CP=L2,OE=L0"/>
+      <Logic74Package name="IC1" x="65" y="43" rotation="East" schematicSymbol="b1d387f6-cafe-4d4a-a099-05f4d19f5993" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="574" pinSpacing="2" singlePins="false" pinLayout="D=L12,Q=R12,CP=L2,OE=L0"/>
+      <Pin name="~{OE}" x="22" y="20" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="true" clockNotch="false" connectorPins="J2 1"/>
+      <Pin name="C23" x="22" y="25" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="4" inverting="false" clockNotch="false" connectorPins="J2 2"/>
+      <Pin name="C22" x="22" y="35" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="5" inverting="false" clockNotch="false" connectorPins="J2 4"/>
+      <Pin name="C21" x="22" y="40" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="6" inverting="false" clockNotch="false" connectorPins="J2 5"/>
+      <Pin name="C20" x="22" y="45" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="7" inverting="false" clockNotch="false" connectorPins="J2 6"/>
+      <Pin name="C19" x="22" y="50" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="8" inverting="false" clockNotch="false" connectorPins="J2 7"/>
+      <Pin name="C18" x="22" y="55" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="9" inverting="false" clockNotch="false" connectorPins="J2 8"/>
+      <Pin name="C17" x="22" y="65" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="10" inverting="false" clockNotch="false" connectorPins="J2 10"/>
+      <Pin name="C16" x="22" y="70" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="11" inverting="false" clockNotch="false" connectorPins="J2 11"/>
+      <Pin name="C15" x="22" y="75" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="12" inverting="false" clockNotch="false" connectorPins="J2 12"/>
+      <Pin name="C14" x="22" y="80" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="13" inverting="false" clockNotch="false" connectorPins="J2 13"/>
+      <Pin name="C13" x="22" y="85" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="14" inverting="false" clockNotch="false" connectorPins="J2 14"/>
+      <Pin name="C12" x="22" y="90" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="15" inverting="false" clockNotch="false" connectorPins="J2 15"/>
+      <Pin name="C11" x="22" y="95" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="16" inverting="false" clockNotch="false" connectorPins="J2 16"/>
+      <Pin name="C10" x="22" y="100" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="17" inverting="false" clockNotch="false" connectorPins="J2 17"/>
+      <Pin name="C9" x="22" y="105" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="18" inverting="false" clockNotch="false" connectorPins="J2 18"/>
+      <Pin name="C8" x="22" y="110" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="19" inverting="false" clockNotch="false" connectorPins="J2 19"/>
+      <Pin name="C7" x="22" y="120" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="20" inverting="false" clockNotch="false" connectorPins="J2 21"/>
+      <Pin name="C6" x="22" y="125" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="21" inverting="false" clockNotch="false" connectorPins="J2 22"/>
+      <Pin name="C5" x="22" y="130" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="22" inverting="false" clockNotch="false" connectorPins="J2 23"/>
+      <Pin name="C4" x="22" y="135" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="23" inverting="false" clockNotch="false" connectorPins="J2 24"/>
+      <Pin name="C3" x="22" y="140" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="24" inverting="false" clockNotch="false" connectorPins="J2 25"/>
+      <Pin name="C2" x="22" y="145" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="25" inverting="false" clockNotch="false" connectorPins="J2 26"/>
+      <Pin name="C1" x="22" y="150" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="26" inverting="false" clockNotch="false" connectorPins="J2 27"/>
+      <Pin name="C0" x="22" y="155" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="27" inverting="false" clockNotch="false" connectorPins="J2 28"/>
+      <Pin name="CLK" x="35" y="20" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="1" inverting="false" clockNotch="true" connectorPins="J2 56"/>
+      <Pin name="VA23" x="35" y="25" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="4" inverting="false" clockNotch="false" connectorPins="J2 55"/>
+      <Pin name="VA22" x="35" y="30" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="5" inverting="false" clockNotch="false" connectorPins="J2 54"/>
+      <Pin name="VA21" x="35" y="35" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="6" inverting="false" clockNotch="false" connectorPins="J2 53"/>
+      <Pin name="VA20" x="35" y="40" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="7" inverting="false" clockNotch="false" connectorPins="J2 52"/>
+      <Pin name="VA19" x="35" y="45" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="8" inverting="false" clockNotch="false" connectorPins="J2 51"/>
+      <Pin name="VA18" x="35" y="50" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="9" inverting="false" clockNotch="false" connectorPins="J2 50"/>
+      <Pin name="VA17" x="35" y="55" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="10" inverting="false" clockNotch="false" connectorPins="J2 49"/>
+      <Pin name="VA16" x="35" y="65" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="11" inverting="false" clockNotch="false" connectorPins="J2 47"/>
+      <Pin name="VA15" x="35" y="70" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="12" inverting="false" clockNotch="false" connectorPins="J2 46"/>
+      <Pin name="VA14" x="35" y="75" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="13" inverting="false" clockNotch="false" connectorPins="J2 45"/>
+      <Pin name="VA13" x="35" y="80" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="14" inverting="false" clockNotch="false" connectorPins="J2 44"/>
+      <Pin name="VA12" x="35" y="85" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="15" inverting="false" clockNotch="false" connectorPins="J2 43"/>
+      <Pin name="VA11" x="35" y="90" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="16" inverting="false" clockNotch="false" connectorPins="J2 42"/>
+      <Pin name="VA10" x="35" y="95" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="17" inverting="false" clockNotch="false" connectorPins="J2 41"/>
+      <Pin name="VA9" x="35" y="100" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="18" inverting="false" clockNotch="false" connectorPins="J2 40"/>
+      <Pin name="VA8" x="35" y="105" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="19" inverting="false" clockNotch="false" connectorPins="J2 39"/>
+      <Pin name="VA7" x="35" y="110" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="20" inverting="false" clockNotch="false" connectorPins="J2 38"/>
+      <Pin name="VA6" x="35" y="120" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="21" inverting="false" clockNotch="false" connectorPins="J2 36"/>
+      <Pin name="VA5" x="35" y="125" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="22" inverting="false" clockNotch="false" connectorPins="J2 35"/>
+      <Pin name="VA4" x="35" y="130" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="23" inverting="false" clockNotch="false" connectorPins="J2 34"/>
+      <Pin name="VA3" x="35" y="135" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="24" inverting="false" clockNotch="false" connectorPins="J2 33"/>
+      <Pin name="VA2" x="35" y="140" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="25" inverting="false" clockNotch="false" connectorPins="J2 32"/>
+      <Pin name="VA1" x="35" y="150" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="26" inverting="false" clockNotch="false" connectorPins="J2 30"/>
+      <Pin name="VA0" x="35" y="155" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="27" inverting="false" clockNotch="false" connectorPins="J2 29"/>
+      <Logic74Package name="IC3" x="134" y="43" rotation="East" schematicSymbol="f16674ef-cb54-4e76-9d85-7641f0ab24ce" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="574" pinSpacing="2" singlePins="false" pinLayout="D=L12,Q=R12,CP=L2,OE=L0"/>
+      <Ground name="GND" x="43" y="58" rotation="West" rail="GND"/>
+      <PositivePower name="5V" x="11" y="96" rotation="East" riseTime="1000000" rail="5V" voltage="5"/>
+      <Regulator name="IC5" x="42" y="96" rotation="East" schematicSymbol="b4ee3465-e6d3-4314-a2ec-3e4d6aa12bf0" riseTime="200000" rail="3.3V" voltage="3.29999995" dropout="0.300000012" part="AP7365-33WG-7"/>
+      <Tunnel name="VA18" x="39" y="50" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.625" bottom="0.65000000000000002"/>
+      <Tunnel name="VA10" x="49" y="95" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.625" bottom="0.65000000000000002"/>
+      <Tunnel name="VA14" x="39" y="75" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.625" bottom="0.65000000000000002"/>
+      <Tunnel name="VA4" x="39" y="130" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.0249999999999999" bottom="0.65000000000000002"/>
+      <Tunnel name="VA19" x="39" y="45" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.625" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="42" y="98" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="VA7" x="39" y="110" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.0249999999999999" bottom="0.65000000000000002"/>
+      <Tunnel name="3.3V" x="55" y="96" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="VA3" x="39" y="135" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.0249999999999999" bottom="0.65000000000000002"/>
+      <Tunnel name="VA13" x="39" y="80" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.625" bottom="0.65000000000000002"/>
+      <Tunnel name="VA12" x="39" y="85" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.625" bottom="0.65000000000000002"/>
+      <Tunnel name="5V" x="16" y="92" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="VA9" x="49" y="100" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.0249999999999999" bottom="0.65000000000000002"/>
+      <Tunnel name="VA16" x="39" y="65" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.625" bottom="0.65000000000000002"/>
+      <Tunnel name="VA6" x="39" y="120" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.0249999999999999" bottom="0.65000000000000002"/>
+      <Tunnel name="VA1" x="39" y="150" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.0249999999999999" bottom="0.65000000000000002"/>
+      <Tunnel name="VA22" x="39" y="30" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.625" bottom="0.65000000000000002"/>
+      <Tunnel name="VA2" x="39" y="140" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.0249999999999999" bottom="0.65000000000000002"/>
+      <Tunnel name="VA0" x="39" y="155" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.0249999999999999" bottom="0.65000000000000002"/>
+      <Tunnel name="VA17" x="39" y="54" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.625" bottom="0.65000000000000002"/>
+      <Tunnel name="VA20" x="39" y="40" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.625" bottom="0.65000000000000002"/>
+      <Tunnel name="VA23" x="39" y="25" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.625" bottom="0.65000000000000002"/>
+      <Tunnel name="VA21" x="39" y="35" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.625" bottom="0.65000000000000002"/>
+      <Tunnel name="VA8" x="39" y="105" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.0249999999999999" bottom="0.65000000000000002"/>
+      <Tunnel name="VA5" x="39" y="125" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.0249999999999999" bottom="0.65000000000000002"/>
+      <Tunnel name="VA15" x="39" y="70" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.625" bottom="0.65000000000000002"/>
+      <Tunnel name="VA11" x="39" y="90" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.625" bottom="0.65000000000000002"/>
+      <Tunnel name="~{OE}" x="93" y="37" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.7035714285714287" bottom="0.82857142857142851"/>
+      <Tunnel name="~{OE}" x="59" y="37" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.7035714285714287" bottom="0.82857142857142851"/>
+      <Tunnel name="~{OE}" x="22" y="20" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.7035714285714287" bottom="0.82857142857142851"/>
+      <Tunnel name="~{OE}" x="128" y="37" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.7035714285714287" bottom="0.82857142857142851"/>
+      <Tunnel name="CLK" x="94" y="39" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="CLK" x="60" y="39" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="CLK" x="35" y="20" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="CLK" x="129" y="39" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="C15" x="22" y="75" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="C14" x="22" y="80" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="C13" x="22" y="85" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="C12" x="22" y="90" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="C11" x="22" y="95" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="C10" x="22" y="100" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="C9" x="22" y="105" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="C8" x="22" y="110" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="C7" x="22" y="120" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="C6" x="22" y="125" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="C5" x="22" y="130" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="C4" x="22" y="135" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="C3" x="22" y="140" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="C2" x="22" y="145" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="C1" x="22" y="150" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="C0" x="22" y="155" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="C23" x="22" y="25" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="C22" x="22" y="35" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="C21" x="22" y="40" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="C20" x="22" y="45" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="C19" x="22" y="50" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="C18" x="22" y="55" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="C17" x="22" y="65" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="C16" x="22" y="70" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
+      <Splitter name="" x="86" y="55" rotation="East" bitWidth="8" fanOut="8" gridSpacing="2" appearance="left_handed" endOffset="6" splitIndices="7 6 5 4 3 2 1 0"/>
+      <Tunnel name="C8" x="84" y="41" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="C9" x="84" y="43" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="C10" x="84" y="45" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="C11" x="84" y="47" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="C12" x="84" y="49" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="C13" x="84" y="51" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="C14" x="84" y="53" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="C15" x="84" y="55" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
+      <Splitter name="" x="108" y="43" rotation="West" bitWidth="8" fanOut="8" gridSpacing="2" appearance="left_handed" endOffset="6" splitIndices="0 1 2 3 4 5 6 7"/>
+      <Tunnel name="VA8" x="110" y="43" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.0249999999999999" bottom="0.65000000000000002"/>
+      <Tunnel name="VA9" x="110" y="45" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.0249999999999999" bottom="0.65000000000000002"/>
+      <Tunnel name="VA10" x="110" y="47" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.625" bottom="0.65000000000000002"/>
+      <Tunnel name="VA11" x="110" y="49" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.625" bottom="0.65000000000000002"/>
+      <Tunnel name="VA12" x="110" y="51" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.625" bottom="0.65000000000000002"/>
+      <Tunnel name="VA13" x="110" y="53" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.625" bottom="0.65000000000000002"/>
+      <Tunnel name="VA14" x="110" y="55" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.625" bottom="0.65000000000000002"/>
+      <Tunnel name="VA15" x="110" y="57" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.625" bottom="0.65000000000000002"/>
+      <Splitter name="" x="52" y="55" rotation="East" bitWidth="8" fanOut="8" gridSpacing="2" appearance="left_handed" endOffset="6" splitIndices="7 6 5 4 3 2 1 0"/>
+      <Tunnel name="C0" x="50" y="41" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="C1" x="50" y="43" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="C2" x="50" y="45" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="C3" x="50" y="47" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="C4" x="50" y="49" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="C5" x="50" y="51" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="C6" x="50" y="53" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="C7" x="50" y="55" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Splitter name="" x="73" y="55" rotation="West" bitWidth="8" fanOut="8" gridSpacing="2" appearance="left_handed" endOffset="6" splitIndices="0 1 2 3 4 5 6 7"/>
+      <Tunnel name="VA0" x="75" y="55" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.0249999999999999" bottom="0.65000000000000002"/>
+      <Tunnel name="VA1" x="75" y="57" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.0249999999999999" bottom="0.65000000000000002"/>
+      <Tunnel name="VA2" x="75" y="59" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.0249999999999999" bottom="0.65000000000000002"/>
+      <Tunnel name="VA3" x="75" y="61" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.0249999999999999" bottom="0.65000000000000002"/>
+      <Tunnel name="VA4" x="75" y="63" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.0249999999999999" bottom="0.65000000000000002"/>
+      <Tunnel name="VA5" x="75" y="65" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.0249999999999999" bottom="0.65000000000000002"/>
+      <Tunnel name="VA6" x="75" y="67" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.0249999999999999" bottom="0.65000000000000002"/>
+      <Tunnel name="VA7" x="75" y="69" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.0249999999999999" bottom="0.65000000000000002"/>
+      <Splitter name="" x="121" y="55" rotation="East" bitWidth="8" fanOut="8" gridSpacing="2" appearance="left_handed" endOffset="6" splitIndices="7 6 5 4 3 2 1 0"/>
+      <Tunnel name="C16" x="119" y="41" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="C17" x="119" y="43" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="C18" x="119" y="45" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="C19" x="119" y="47" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="C20" x="119" y="49" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="C21" x="119" y="51" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="C22" x="119" y="53" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="C23" x="119" y="55" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
+      <Splitter name="" x="143" y="43" rotation="West" bitWidth="8" fanOut="8" gridSpacing="2" appearance="left_handed" endOffset="6" splitIndices="0 1 2 3 4 5 6 7"/>
+      <Tunnel name="VA16" x="145" y="43" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.625" bottom="0.65000000000000002"/>
+      <Tunnel name="VA17" x="145" y="45" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.625" bottom="0.65000000000000002"/>
+      <Tunnel name="VA18" x="145" y="47" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.625" bottom="0.65000000000000002"/>
+      <Tunnel name="VA19" x="145" y="49" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.625" bottom="0.65000000000000002"/>
+      <Tunnel name="VA20" x="145" y="51" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.625" bottom="0.65000000000000002"/>
+      <Tunnel name="VA21" x="145" y="53" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.625" bottom="0.65000000000000002"/>
+      <Tunnel name="VA22" x="145" y="55" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.625" bottom="0.65000000000000002"/>
+      <Tunnel name="VA23" x="145" y="57" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.625" bottom="0.65000000000000002"/>
+      <Trace x0="107" y0="49" x1="104" y1="49"/>
+      <Trace x0="142" y0="49" x1="139" y1="49"/>
+      <Trace x0="39" y0="50" x1="35" y1="50"/>
+      <Trace x0="39" y0="75" x1="35" y1="75"/>
+      <Trace x0="39" y0="130" x1="35" y1="130"/>
+      <Trace x0="39" y0="45" x1="35" y1="45"/>
+      <Trace x0="39" y0="110" x1="35" y1="110"/>
+      <Trace x0="39" y0="135" x1="35" y1="135"/>
+      <Trace x0="39" y0="80" x1="35" y1="80"/>
+      <Trace x0="39" y0="85" x1="35" y1="85"/>
+      <Trace x0="39" y0="65" x1="35" y1="65"/>
+      <Trace x0="39" y0="120" x1="35" y1="120"/>
+      <Trace x0="39" y0="150" x1="35" y1="150"/>
+      <Trace x0="39" y0="30" x1="35" y1="30"/>
+      <Trace x0="39" y0="140" x1="35" y1="140"/>
+      <Trace x0="39" y0="155" x1="35" y1="155"/>
+      <Trace x0="39" y0="40" x1="35" y1="40"/>
+      <Trace x0="39" y0="25" x1="35" y1="25"/>
+      <Trace x0="39" y0="35" x1="35" y1="35"/>
+      <Trace x0="39" y0="105" x1="35" y1="105"/>
+      <Trace x0="39" y0="125" x1="35" y1="125"/>
+      <Trace x0="39" y0="70" x1="35" y1="70"/>
+      <Trace x0="39" y0="90" x1="35" y1="90"/>
+      <Trace x0="37" y0="55" x1="35" y1="55"/>
+      <Trace x0="37" y0="54" x1="37" y1="55"/>
+      <Trace x0="39" y0="54" x1="37" y1="54"/>
+      <Trace x0="87" y0="49" x1="94" y1="49"/>
+      <Trace x0="53" y0="49" x1="60" y1="49"/>
+      <Trace x0="122" y0="49" x1="129" y1="49"/>
+      <Trace x0="55" y0="96" x1="46" y1="96"/>
+      <Trace x0="37" y0="95" x1="35" y1="95"/>
+      <Trace x0="37" y0="92" x1="37" y1="95"/>
+      <Trace x0="47" y0="92" x1="37" y1="92"/>
+      <Trace x0="47" y0="95" x1="47" y1="92"/>
+      <Trace x0="49" y0="95" x1="47" y1="95"/>
+      <Trace x0="41" y0="100" x1="35" y1="100"/>
+      <Trace x0="41" y0="103" x1="41" y1="100"/>
+      <Trace x0="43" y0="103" x1="41" y1="103"/>
+      <Trace x0="43" y0="100" x1="43" y1="103"/>
+      <Trace x0="49" y0="100" x1="43" y1="100"/>
+      <Trace x0="71" y0="49" x1="70" y1="49"/>
+      <Trace x0="71" y0="54" x1="71" y1="49"/>
+      <Trace x0="70" y0="54" x1="71" y1="54"/>
+      <Trace x0="70" y0="61" x1="70" y1="54"/>
+      <Trace x0="72" y0="61" x1="70" y1="61"/>
+      <Trace x0="21" y0="96" x1="12" y1="96"/>
+      <Trace x0="21" y0="97" x1="21" y1="96"/>
+      <Trace x0="37" y0="97" x1="21" y1="97"/>
+      <Trace x0="37" y0="96" x1="37" y1="97"/>
+      <Trace x0="38" y0="96" x1="37" y1="96"/>
+      <Trace x0="28" y0="92" x1="28" y1="97"/>
+      <Trace x0="16" y0="92" x1="28" y1="92"/>
+    </Circuit>
+  </Circuits>
+</Logicim>

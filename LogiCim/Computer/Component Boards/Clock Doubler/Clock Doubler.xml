@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Logicim version="2">
+  <Circuits powerUp="Random" powerUpSeed="1">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Clock Doubler/Clock Doubler.kicad_sch" madeWith="1" contents="4312800403938306496" converted="5162508363161373416" pinsPlaced="false">
+      <Connector reference="J1" pins="24">
+        <ConnectorPin number="1" x="34.290000000000006" y="78.739999999999995"/>
+        <ConnectorPin number="2" x="34.290000000000006" y="81.280000000000001"/>
+        <ConnectorPin number="3" x="34.290000000000006" y="83.819999999999993"/>
+        <ConnectorPin number="4" x="34.290000000000006" y="86.359999999999999"/>
+        <ConnectorPin number="5" x="34.290000000000006" y="88.899999999999991"/>
+        <ConnectorPin number="6" x="34.290000000000006" y="91.439999999999998"/>
+        <ConnectorPin number="7" x="34.290000000000006" y="93.97999999999999"/>
+        <ConnectorPin number="8" x="34.290000000000006" y="96.519999999999996"/>
+        <ConnectorPin number="9" x="34.290000000000006" y="99.060000000000002"/>
+        <ConnectorPin number="10" x="34.290000000000006" y="101.59999999999999"/>
+        <ConnectorPin number="11" x="34.290000000000006" y="104.13999999999999"/>
+        <ConnectorPin number="12" x="34.290000000000006" y="106.67999999999999"/>
+        <ConnectorPin number="24" x="54.609999999999999" y="78.739999999999995"/>
+        <ConnectorPin number="23" x="54.609999999999999" y="81.280000000000001"/>
+        <ConnectorPin number="22" x="54.609999999999999" y="83.819999999999993"/>
+        <ConnectorPin number="21" x="54.609999999999999" y="86.359999999999999"/>
+        <ConnectorPin number="20" x="54.609999999999999" y="88.899999999999991"/>
+        <ConnectorPin number="19" x="54.609999999999999" y="91.439999999999998"/>
+        <ConnectorPin number="18" x="54.609999999999999" y="93.97999999999999"/>
+        <ConnectorPin number="17" x="54.609999999999999" y="96.519999999999996"/>
+        <ConnectorPin number="16" x="54.609999999999999" y="99.060000000000002"/>
+        <ConnectorPin number="15" x="54.609999999999999" y="101.59999999999999"/>
+        <ConnectorPin number="14" x="54.609999999999999" y="104.13999999999999"/>
+        <ConnectorPin number="13" x="54.609999999999999" y="106.67999999999999"/>
+      </Connector>
+    </Schematic>
+    <Circuit type="Clock Doubler">
+      <Logic74Package name="IC3" x="129" y="28" rotation="East" schematicSymbol="0e732218-eb09-4142-aebd-3665f3b455e1" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="2G86" pinSpacing="2"/>
+      <Pin name="J1-2" x="27" y="67" rotation="West" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J1 2"/>
+      <Pin name="J1-3" x="27" y="72" rotation="West" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="3" inverting="false" clockNotch="false" connectorPins="J1 3"/>
+      <Pin name="Fast CLK" x="27" y="82" rotation="West" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="5" inverting="false" clockNotch="false" connectorPins="J1 5"/>
+      <Pin name="J1-6" x="27" y="87" rotation="West" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="6" inverting="false" clockNotch="false" connectorPins="J1 6"/>
+      <Pin name="J1-7" x="27" y="92" rotation="West" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="7" inverting="false" clockNotch="false" connectorPins="J1 7"/>
+      <Pin name="J1-8" x="27" y="97" rotation="West" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="8" inverting="false" clockNotch="false" connectorPins="J1 8"/>
+      <Pin name="J1-10" x="27" y="107" rotation="West" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="10" inverting="false" clockNotch="false" connectorPins="J1 10"/>
+      <Pin name="J1-11" x="27" y="112" rotation="West" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="11" inverting="false" clockNotch="false" connectorPins="J1 11"/>
+      <Pin name="J1-12" x="27" y="117" rotation="West" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="12" inverting="false" clockNotch="false" connectorPins="J1 12"/>
+      <Pin name="J1-24" x="46" y="62" rotation="East" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="24" inverting="false" clockNotch="false" connectorPins="J1 24"/>
+      <Pin name="J1-23" x="46" y="67" rotation="East" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="23" inverting="false" clockNotch="false" connectorPins="J1 23"/>
+      <Pin name="J1-22" x="46" y="72" rotation="East" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="22" inverting="false" clockNotch="false" connectorPins="J1 22"/>
+      <Pin name="2x Fast CLK" x="46" y="82" rotation="East" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="20" inverting="false" clockNotch="false" connectorPins="J1 20"/>
+      <Pin name="J1-19" x="46" y="87" rotation="East" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="19" inverting="false" clockNotch="false" connectorPins="J1 19"/>
+      <Pin name="J1-18" x="46" y="92" rotation="East" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="18" inverting="false" clockNotch="false" connectorPins="J1 18"/>
+      <Pin name="J1-17" x="46" y="97" rotation="East" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="17" inverting="false" clockNotch="false" connectorPins="J1 17"/>
+      <Pin name="J1-15" x="46" y="107" rotation="East" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="15" inverting="false" clockNotch="false" connectorPins="J1 15"/>
+      <Pin name="J1-14" x="46" y="112" rotation="East" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="14" inverting="false" clockNotch="false" connectorPins="J1 14"/>
+      <AnalogComparator name="IC2" x="84" y="25" rotation="East" schematicSymbol="8737251b-7a3b-44e4-b3a9-39bcfe06db09" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND"/>
+      <Logic74Unit name="IC4" x="37" y="41" rotation="East" schematicSymbol="ce2a74d4-0148-409b-b74e-aeb0629057be" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G17" unit="A" pinSpacing="2"/>
+      <RCFilter name="R1" x="70" y="28" rotation="East" schematicSymbol="c9104bcc-de0b-49a7-aadc-d142b0822e63" resistance="750" capacitance="16"/>
+      <PositivePower name="1.6V" x="67" y="24" rotation="West" riseTime="1000000" voltage="1.60000002"/>
+      <Ground name="GND" x="117" y="25" rotation="West" rail="GND"/>
+      <PositivePower name="5V" x="96" y="66" rotation="East" riseTime="1000000" rail="5V" voltage="5"/>
+      <Regulator name="IC1" x="113" y="66" rotation="East" schematicSymbol="b4ee3465-e6d3-4314-a2ec-3e4d6aa12bf0" riseTime="200000" rail="3.3V" voltage="3.29999995" dropout="0.300000012" part="AP7365-33WG-7"/>
+      <Tunnel name="3.3V" x="140" y="66" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="124" y="29" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="124" y="31" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="113" y="68" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="5V" x="102" y="66" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="2x Fast CLK" x="49" y="82" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="7.3250000000000011" bottom="0.65000000000000002"/>
+      <Tunnel name="2x Fast CLK" x="135" y="26" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="7.3250000000000011" bottom="0.65000000000000002"/>
+      <Tunnel name="Fast CLK" x="27" y="82" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.8250000000000011" bottom="0.65000000000000002"/>
+      <Tunnel name="Fast CLK" x="36" y="41" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.8250000000000011" bottom="0.65000000000000002"/>
+      <Trace x0="49" y0="82" x1="46" y1="82"/>
+      <Trace x0="102" y0="66" x1="109" y1="66"/>
+      <Trace x0="80" y0="26" x1="81" y1="26"/>
+      <Trace x0="80" y0="28" x1="80" y1="26"/>
+      <Trace x0="73" y0="28" x1="80" y1="28"/>
+      <Trace x0="99" y0="66" x1="97" y1="66"/>
+      <Trace x0="99" y0="67" x1="99" y1="66"/>
+      <Trace x0="103" y0="67" x1="99" y1="67"/>
+      <Trace x0="103" y0="66" x1="103" y1="67"/>
+      <Trace x0="109" y0="66" x1="103" y1="66"/>
+      <Trace x0="75" y0="24" x1="81" y1="24"/>
+      <Trace x0="75" y0="22" x1="75" y1="24"/>
+      <Trace x0="65" y0="22" x1="75" y1="22"/>
+      <Trace x0="65" y0="24" x1="65" y1="22"/>
+      <Trace x0="66" y0="24" x1="65" y1="24"/>
+      <Trace x0="140" y0="66" x1="117" y1="66"/>
+      <Trace x0="122" y0="25" x1="124" y1="25"/>
+      <Trace x0="122" y0="23" x1="122" y1="25"/>
+      <Trace x0="106" y0="23" x1="122" y1="23"/>
+      <Trace x0="106" y0="25" x1="106" y1="23"/>
+      <Trace x0="87" y0="25" x1="106" y1="25"/>
+      <Trace x0="39" y0="41" x1="38" y1="41"/>
+      <Trace x0="39" y0="28" x1="39" y1="41"/>
+      <Trace x0="67" y0="28" x1="39" y1="28"/>
+      <Trace x0="107" y0="27" x1="124" y1="27"/>
+      <Trace x0="107" y0="41" x1="107" y1="27"/>
+      <Trace x0="38" y0="41" x1="107" y1="41"/>
+    </Circuit>
+  </Circuits>
+</Logicim>

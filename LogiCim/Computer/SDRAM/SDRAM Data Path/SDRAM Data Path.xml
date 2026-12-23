@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Logicim version="2">
+  <Circuits>
+    <Schematic file="../../../../Kicad/Computer/SDRAM/SDRAM Data Path/SDRAM Data Path.kicad_sch" madeWith="1" contents="6569276764118160412" converted="-2240747949881080098" pinsPlaced="true">
+      <Connector reference="J1" pins="32">
+        <ConnectorPin number="1" x="40.640000000000001" y="50.799999999999997"/>
+        <ConnectorPin number="2" x="40.640000000000001" y="53.339999999999996"/>
+        <ConnectorPin number="3" x="40.640000000000001" y="55.879999999999995"/>
+        <ConnectorPin number="4" x="40.640000000000001" y="58.419999999999995"/>
+        <ConnectorPin number="5" x="40.640000000000001" y="60.959999999999994"/>
+        <ConnectorPin number="6" x="40.640000000000001" y="63.5"/>
+        <ConnectorPin number="7" x="40.640000000000001" y="66.039999999999992"/>
+        <ConnectorPin number="8" x="40.640000000000001" y="68.579999999999998"/>
+        <ConnectorPin number="9" x="40.640000000000001" y="71.120000000000005"/>
+        <ConnectorPin number="10" x="40.640000000000001" y="73.659999999999997"/>
+        <ConnectorPin number="11" x="40.640000000000001" y="76.199999999999989"/>
+        <ConnectorPin number="12" x="40.640000000000001" y="78.739999999999995"/>
+        <ConnectorPin number="13" x="40.640000000000001" y="81.280000000000001"/>
+        <ConnectorPin number="14" x="40.640000000000001" y="83.819999999999993"/>
+        <ConnectorPin number="15" x="40.640000000000001" y="86.359999999999999"/>
+        <ConnectorPin number="16" x="40.640000000000001" y="88.900000000000006"/>
+        <ConnectorPin number="32" x="60.959999999999994" y="50.799999999999997"/>
+        <ConnectorPin number="31" x="60.959999999999994" y="53.339999999999996"/>
+        <ConnectorPin number="30" x="60.959999999999994" y="55.879999999999995"/>
+        <ConnectorPin number="29" x="60.959999999999994" y="58.419999999999995"/>
+        <ConnectorPin number="28" x="60.959999999999994" y="60.959999999999994"/>
+        <ConnectorPin number="27" x="60.959999999999994" y="63.5"/>
+        <ConnectorPin number="26" x="60.959999999999994" y="66.039999999999992"/>
+        <ConnectorPin number="25" x="60.959999999999994" y="68.579999999999998"/>
+        <ConnectorPin number="24" x="60.959999999999994" y="71.120000000000005"/>
+        <ConnectorPin number="23" x="60.959999999999994" y="73.659999999999997"/>
+        <ConnectorPin number="22" x="60.959999999999994" y="76.199999999999989"/>
+        <ConnectorPin number="21" x="60.959999999999994" y="78.739999999999995"/>
+        <ConnectorPin number="20" x="60.959999999999994" y="81.280000000000001"/>
+        <ConnectorPin number="19" x="60.959999999999994" y="83.819999999999993"/>
+        <ConnectorPin number="18" x="60.959999999999994" y="86.359999999999999"/>
+        <ConnectorPin number="17" x="60.959999999999994" y="88.900000000000006"/>
+      </Connector>
+    </Schematic>
+    <Circuit type="SDRAM Data Path" leftPositions="16">
+      <Pin name="Main Read" x="32" y="45" rotation="West" schematicSymbol="5bac41eb-caa0-5beb-9342-0cfb04f7fbf7" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="1" inverting="false" clockNotch="false" connectorPins="J1 2"/>
+      <Pin name="Main Write Enable" x="32" y="50" rotation="West" schematicSymbol="5bac41eb-caa0-5beb-9342-0cfb04f7fbf7" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J1 3"/>
+      <Pin name="Drive D" x="32" y="55" rotation="West" schematicSymbol="5bac41eb-caa0-5beb-9342-0cfb04f7fbf7" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="3" inverting="false" clockNotch="false" connectorPins="J1 4"/>
+      <Pin name="MD0" x="32" y="65" rotation="West" schematicSymbol="5bac41eb-caa0-5beb-9342-0cfb04f7fbf7" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="5" inverting="false" clockNotch="false" connectorPins="J1 6"/>
+      <Pin name="MD1" x="32" y="70" rotation="West" schematicSymbol="5bac41eb-caa0-5beb-9342-0cfb04f7fbf7" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="6" inverting="false" clockNotch="false" connectorPins="J1 7"/>
+      <Pin name="MD2" x="32" y="75" rotation="West" schematicSymbol="5bac41eb-caa0-5beb-9342-0cfb04f7fbf7" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="7" inverting="false" clockNotch="false" connectorPins="J1 8"/>
+      <Pin name="MD3" x="32" y="80" rotation="West" schematicSymbol="5bac41eb-caa0-5beb-9342-0cfb04f7fbf7" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="8" inverting="false" clockNotch="false" connectorPins="J1 9"/>
+      <Pin name="MD4" x="32" y="85" rotation="West" schematicSymbol="5bac41eb-caa0-5beb-9342-0cfb04f7fbf7" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="9" inverting="false" clockNotch="false" connectorPins="J1 10"/>
+      <Pin name="MD5" x="32" y="90" rotation="West" schematicSymbol="5bac41eb-caa0-5beb-9342-0cfb04f7fbf7" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="10" inverting="false" clockNotch="false" connectorPins="J1 11"/>
+      <Pin name="MD6" x="32" y="100" rotation="West" schematicSymbol="5bac41eb-caa0-5beb-9342-0cfb04f7fbf7" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="12" inverting="false" clockNotch="false" connectorPins="J1 13"/>
+      <Pin name="MD7" x="32" y="105" rotation="West" schematicSymbol="5bac41eb-caa0-5beb-9342-0cfb04f7fbf7" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="13" inverting="false" clockNotch="false" connectorPins="J1 14"/>
+      <Pin name="~{Main Read}" x="32" y="110" rotation="West" schematicSymbol="5bac41eb-caa0-5beb-9342-0cfb04f7fbf7" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="14" inverting="false" clockNotch="false" connectorPins="J1 15"/>
+      <Pin name="~{Main Write}" x="32" y="115" rotation="West" schematicSymbol="5bac41eb-caa0-5beb-9342-0cfb04f7fbf7" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="15" inverting="false" clockNotch="false" connectorPins="J1 16"/>
+      <Pin name="SDRAM D7" x="57" y="40" rotation="East" schematicSymbol="5bac41eb-caa0-5beb-9342-0cfb04f7fbf7" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J1 32"/>
+      <Pin name="SDRAM D6" x="57" y="45" rotation="East" schematicSymbol="5bac41eb-caa0-5beb-9342-0cfb04f7fbf7" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="1" inverting="false" clockNotch="false" connectorPins="J1 31"/>
+      <Pin name="SDRAM D5" x="57" y="50" rotation="East" schematicSymbol="5bac41eb-caa0-5beb-9342-0cfb04f7fbf7" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J1 30"/>
+      <Pin name="SDRAM D4" x="57" y="55" rotation="East" schematicSymbol="5bac41eb-caa0-5beb-9342-0cfb04f7fbf7" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="3" inverting="false" clockNotch="false" connectorPins="J1 29"/>
+      <Pin name="SDRAM D3" x="57" y="65" rotation="East" schematicSymbol="5bac41eb-caa0-5beb-9342-0cfb04f7fbf7" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="5" inverting="false" clockNotch="false" connectorPins="J1 27"/>
+      <Pin name="SDRAM D2" x="57" y="70" rotation="East" schematicSymbol="5bac41eb-caa0-5beb-9342-0cfb04f7fbf7" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="6" inverting="false" clockNotch="false" connectorPins="J1 26"/>
+      <Pin name="SDRAM D1" x="57" y="75" rotation="East" schematicSymbol="5bac41eb-caa0-5beb-9342-0cfb04f7fbf7" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="7" inverting="false" clockNotch="false" connectorPins="J1 25"/>
+      <Pin name="SDRAM D0" x="57" y="80" rotation="East" schematicSymbol="5bac41eb-caa0-5beb-9342-0cfb04f7fbf7" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="8" inverting="false" clockNotch="false" connectorPins="J1 24"/>
+      <Pin name="Main Window" x="57" y="85" rotation="East" schematicSymbol="5bac41eb-caa0-5beb-9342-0cfb04f7fbf7" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="9" inverting="false" clockNotch="false" connectorPins="J1 23"/>
+      <Pin name="Sequencer CLK" x="57" y="90" rotation="East" schematicSymbol="5bac41eb-caa0-5beb-9342-0cfb04f7fbf7" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="10" inverting="false" clockNotch="false" connectorPins="J1 22"/>
+      <Pin name="~{Main Window}" x="57" y="100" rotation="East" schematicSymbol="5bac41eb-caa0-5beb-9342-0cfb04f7fbf7" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="12" inverting="false" clockNotch="false" connectorPins="J1 20"/>
+      <Pin name="J1-19" x="57" y="105" rotation="East" schematicSymbol="5bac41eb-caa0-5beb-9342-0cfb04f7fbf7" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="19" inverting="false" clockNotch="false" connectorPins="J1 19"/>
+      <Pin name="J1-18" x="57" y="110" rotation="East" schematicSymbol="5bac41eb-caa0-5beb-9342-0cfb04f7fbf7" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="18" inverting="false" clockNotch="false" connectorPins="J1 18"/>
+      <Logic74Package name="IC1" x="110" y="46" rotation="East" schematicSymbol="b6613787-d7a3-5772-9995-1dbc74bd2e20" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="574" pinSpacing="2" singlePins="false" pinLayout="D=L12,Q=R12,CP=L2,OE=L0"/>
+      <Logic74Package name="IC2" x="110" y="86" rotation="East" schematicSymbol="c3756b92-b6c2-5902-ba90-28a75d65a814" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="574" pinSpacing="2" singlePins="false" pinLayout="D=L12,Q=R12,CP=L2,OE=L0"/>
+      <Logic74Unit name="IC3" x="107" y="121" rotation="East" schematicSymbol="ee283208-4e14-5ff7-a9ce-671a181ba9a0" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G00" unit="A" pinSpacing="2"/>
+      <Logic74Unit name="IC4" x="107" y="147" rotation="East" schematicSymbol="511cf628-779a-554b-b936-6479dc63b613" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G00" unit="A" pinSpacing="2"/>
+      <Logic74Package name="IC5" x="110" y="173" rotation="East" schematicSymbol="1be07237-ec96-5bba-b875-4c6f4ef9a95d" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="2G04" pinSpacing="2"/>
+      <PositivePower name="5V" x="27" y="40" rotation="East" riseTime="1000000" rail="5V" voltage="5"/>
+      <Ground name="GND" x="23" y="45" rotation="East" rail="GND"/>
+      <Regulator name="IC6" x="40" y="158" rotation="East" schematicSymbol="d6f6de43-5dbf-5e48-a261-b9e9a3a08c75" riseTime="200000" rail="3.3V" voltage="3.29999995" dropout="0.300000012" part="AP7365-33WG-7"/>
+      <Tunnel name="5V" x="36" y="158" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="Main Read" x="32" y="45" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="6.4250000000000007" bottom="0.65000000000000002"/>
+      <Tunnel name="Main Read" x="106" y="146" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="6.4250000000000007" bottom="0.65000000000000002"/>
+      <Tunnel name="Main Write Enable" x="32" y="50" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="10.325000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="Main Write Enable" x="106" y="120" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="10.325000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="Main Write Enable" x="105" y="173" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="10.325000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="Drive D" x="32" y="55" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.7250000000000005" bottom="0.65000000000000002"/>
+      <Tunnel name="Drive D" x="105" y="175" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.7250000000000005" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="40" y="160" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="MD0" x="32" y="65" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="MD1" x="32" y="70" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="MD2" x="32" y="75" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="MD3" x="32" y="80" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="MD4" x="32" y="85" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="MD5" x="32" y="90" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="MD6" x="32" y="100" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="MD7" x="32" y="105" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="~{Main Read}" x="32" y="110" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="6.6035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Main Read}" x="110" y="147" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="6.6035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Main Write}" x="32" y="115" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="6.6035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Main Write}" x="110" y="121" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="6.6035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="SDRAM D7" x="57" y="40" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="6.6250000000000009" bottom="0.65000000000000002"/>
+      <Tunnel name="SDRAM D6" x="57" y="45" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="6.6250000000000009" bottom="0.65000000000000002"/>
+      <Tunnel name="SDRAM D5" x="57" y="50" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="6.6250000000000009" bottom="0.65000000000000002"/>
+      <Tunnel name="SDRAM D4" x="57" y="55" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="6.6250000000000009" bottom="0.65000000000000002"/>
+      <Tunnel name="SDRAM D3" x="57" y="65" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="6.6250000000000009" bottom="0.65000000000000002"/>
+      <Tunnel name="SDRAM D2" x="57" y="70" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="6.6250000000000009" bottom="0.65000000000000002"/>
+      <Tunnel name="SDRAM D1" x="57" y="75" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="6.6250000000000009" bottom="0.65000000000000002"/>
+      <Tunnel name="SDRAM D0" x="57" y="80" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="6.6250000000000009" bottom="0.65000000000000002"/>
+      <Tunnel name="Main Window" x="57" y="85" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="8.0250000000000004" bottom="0.65000000000000002"/>
+      <Tunnel name="Main Window" x="106" y="122" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="8.0250000000000004" bottom="0.65000000000000002"/>
+      <Tunnel name="Main Window" x="106" y="148" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="8.0250000000000004" bottom="0.65000000000000002"/>
+      <Tunnel name="Sequencer CLK" x="57" y="90" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="9.125" bottom="0.65000000000000002"/>
+      <Tunnel name="Sequencer CLK" x="105" y="42" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="9.125" bottom="0.65000000000000002"/>
+      <Tunnel name="~{Main Window}" x="57" y="100" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="8.2035714285714274" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Main Window}" x="105" y="82" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="8.2035714285714274" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Main Write Enable}" x="104" y="40" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="10.50357142857143" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Main Write Enable}" x="116" y="173" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="10.50357142857143" bottom="0.82857142857142851"/>
+      <Tunnel name="3.3V" x="44" y="158" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="~{Drive D}" x="104" y="80" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.9035714285714285" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Drive D}" x="116" y="175" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.9035714285714285" bottom="0.82857142857142851"/>
+      <Tunnel name="SDRAM D[0..7]" x="105" y="52" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="8.625" bottom="0.65000000000000002"/>
+      <Tunnel name="SDRAM D[0..7]" x="115" y="92" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="8.625" bottom="0.65000000000000002"/>
+      <Splitter name="" x="81" y="58" rotation="East" bitWidth="8" fanOut="8" gridSpacing="2" appearance="left_handed" endOffset="6" splitIndices="7 6 5 4 3 2 1 0"/>
+      <Tunnel name="SDRAM D0" x="79" y="44" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="6.6250000000000009" bottom="0.65000000000000002"/>
+      <Tunnel name="SDRAM D1" x="79" y="46" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="6.6250000000000009" bottom="0.65000000000000002"/>
+      <Tunnel name="SDRAM D2" x="79" y="48" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="6.6250000000000009" bottom="0.65000000000000002"/>
+      <Tunnel name="SDRAM D3" x="79" y="50" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="6.6250000000000009" bottom="0.65000000000000002"/>
+      <Tunnel name="SDRAM D4" x="79" y="52" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="6.6250000000000009" bottom="0.65000000000000002"/>
+      <Tunnel name="SDRAM D5" x="79" y="54" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="6.6250000000000009" bottom="0.65000000000000002"/>
+      <Tunnel name="SDRAM D6" x="79" y="56" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="6.6250000000000009" bottom="0.65000000000000002"/>
+      <Tunnel name="SDRAM D7" x="79" y="58" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="6.6250000000000009" bottom="0.65000000000000002"/>
+      <Tunnel name="SDRAM D[0..7]" x="82" y="52" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="8.625" bottom="0.65000000000000002"/>
+      <Tunnel name="MD[0..7]" x="115" y="52" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="5.2250000000000005" bottom="0.65000000000000002"/>
+      <Tunnel name="MD[0..7]" x="105" y="92" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.2250000000000005" bottom="0.65000000000000002"/>
+      <Splitter name="" x="132" y="58" rotation="West" bitWidth="8" fanOut="8" gridSpacing="2" appearance="left_handed" endOffset="6" splitIndices="0 1 2 3 4 5 6 7"/>
+      <Tunnel name="MD0" x="134" y="58" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="MD1" x="134" y="60" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="MD2" x="134" y="62" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="MD3" x="134" y="64" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="MD4" x="134" y="66" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="MD5" x="134" y="68" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="MD6" x="134" y="70" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="MD7" x="134" y="72" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="MD[0..7]" x="131" y="64" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.2250000000000005" bottom="0.65000000000000002"/>
+    </Circuit>
+  </Circuits>
+</Logicim>

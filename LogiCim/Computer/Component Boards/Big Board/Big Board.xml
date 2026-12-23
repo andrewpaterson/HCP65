@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Logicim version="2">
+  <Circuits powerUp="Random" powerUpSeed="1">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Big Board/Big Board.kicad_sch" madeWith="1" contents="4574983059621890395" converted="-2655399779180507565" pinsPlaced="false">
+      <Connector reference="J1" pins="64">
+        <ConnectorPin number="1" x="33.020000000000003" y="102.87"/>
+        <ConnectorPin number="2" x="33.020000000000003" y="105.41"/>
+        <ConnectorPin number="3" x="33.020000000000003" y="107.94999999999999"/>
+        <ConnectorPin number="4" x="33.020000000000003" y="110.48999999999999"/>
+        <ConnectorPin number="5" x="33.020000000000003" y="113.03"/>
+        <ConnectorPin number="6" x="33.020000000000003" y="115.56999999999999"/>
+        <ConnectorPin number="7" x="33.020000000000003" y="118.11"/>
+        <ConnectorPin number="8" x="33.020000000000003" y="120.65000000000001"/>
+        <ConnectorPin number="9" x="33.020000000000003" y="123.19"/>
+        <ConnectorPin number="10" x="33.020000000000003" y="125.73"/>
+        <ConnectorPin number="11" x="33.020000000000003" y="128.27000000000001"/>
+        <ConnectorPin number="12" x="33.020000000000003" y="130.81"/>
+        <ConnectorPin number="13" x="33.020000000000003" y="133.34999999999999"/>
+        <ConnectorPin number="14" x="33.020000000000003" y="135.88999999999999"/>
+        <ConnectorPin number="15" x="33.020000000000003" y="138.43000000000001"/>
+        <ConnectorPin number="16" x="33.020000000000003" y="140.97"/>
+        <ConnectorPin number="17" x="33.020000000000003" y="143.50999999999999"/>
+        <ConnectorPin number="18" x="33.020000000000003" y="146.05000000000001"/>
+        <ConnectorPin number="19" x="33.020000000000003" y="148.59"/>
+        <ConnectorPin number="20" x="33.020000000000003" y="151.13"/>
+        <ConnectorPin number="21" x="33.020000000000003" y="153.66999999999999"/>
+        <ConnectorPin number="22" x="33.020000000000003" y="156.21000000000001"/>
+        <ConnectorPin number="23" x="33.020000000000003" y="158.75"/>
+        <ConnectorPin number="24" x="33.020000000000003" y="161.28999999999999"/>
+        <ConnectorPin number="25" x="33.020000000000003" y="163.82999999999998"/>
+        <ConnectorPin number="26" x="33.020000000000003" y="166.37"/>
+        <ConnectorPin number="27" x="33.020000000000003" y="168.91"/>
+        <ConnectorPin number="28" x="33.020000000000003" y="171.44999999999999"/>
+        <ConnectorPin number="29" x="33.020000000000003" y="173.99000000000001"/>
+        <ConnectorPin number="30" x="33.020000000000003" y="176.53"/>
+        <ConnectorPin number="31" x="33.020000000000003" y="179.06999999999999"/>
+        <ConnectorPin number="32" x="33.020000000000003" y="181.61000000000001"/>
+        <ConnectorPin number="64" x="45.719999999999999" y="102.87"/>
+        <ConnectorPin number="63" x="45.719999999999999" y="105.41"/>
+        <ConnectorPin number="62" x="45.719999999999999" y="107.94999999999999"/>
+        <ConnectorPin number="61" x="45.719999999999999" y="110.48999999999999"/>
+        <ConnectorPin number="60" x="45.719999999999999" y="113.03"/>
+        <ConnectorPin number="59" x="45.719999999999999" y="115.56999999999999"/>
+        <ConnectorPin number="58" x="45.719999999999999" y="118.11"/>
+        <ConnectorPin number="57" x="45.719999999999999" y="120.65000000000001"/>
+        <ConnectorPin number="56" x="45.719999999999999" y="123.19"/>
+        <ConnectorPin number="55" x="45.719999999999999" y="125.73"/>
+        <ConnectorPin number="54" x="45.719999999999999" y="128.27000000000001"/>
+        <ConnectorPin number="53" x="45.719999999999999" y="130.81"/>
+        <ConnectorPin number="52" x="45.719999999999999" y="133.34999999999999"/>
+        <ConnectorPin number="51" x="45.719999999999999" y="135.88999999999999"/>
+        <ConnectorPin number="50" x="45.719999999999999" y="138.43000000000001"/>
+        <ConnectorPin number="49" x="45.719999999999999" y="140.97"/>
+        <ConnectorPin number="48" x="45.719999999999999" y="143.50999999999999"/>
+        <ConnectorPin number="47" x="45.719999999999999" y="146.05000000000001"/>
+        <ConnectorPin number="46" x="45.719999999999999" y="148.59"/>
+        <ConnectorPin number="45" x="45.719999999999999" y="151.13"/>
+        <ConnectorPin number="44" x="45.719999999999999" y="153.66999999999999"/>
+        <ConnectorPin number="43" x="45.719999999999999" y="156.21000000000001"/>
+        <ConnectorPin number="42" x="45.719999999999999" y="158.75"/>
+        <ConnectorPin number="41" x="45.719999999999999" y="161.28999999999999"/>
+        <ConnectorPin number="40" x="45.719999999999999" y="163.82999999999998"/>
+        <ConnectorPin number="39" x="45.719999999999999" y="166.37"/>
+        <ConnectorPin number="38" x="45.719999999999999" y="168.91"/>
+        <ConnectorPin number="37" x="45.719999999999999" y="171.44999999999999"/>
+        <ConnectorPin number="36" x="45.719999999999999" y="173.99000000000001"/>
+        <ConnectorPin number="35" x="45.719999999999999" y="176.53"/>
+        <ConnectorPin number="34" x="45.719999999999999" y="179.06999999999999"/>
+        <ConnectorPin number="33" x="45.719999999999999" y="181.61000000000001"/>
+      </Connector>
+    </Schematic>
+    <Circuit type="Big Board">
+      <Pin name="J1-1" x="26" y="81" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="1" inverting="false" clockNotch="false" connectorPins="J1 1"/>
+      <Pin name="J1-2" x="26" y="86" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J1 2"/>
+      <Pin name="J1-4" x="26" y="96" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="4" inverting="false" clockNotch="false" connectorPins="J1 4"/>
+      <Pin name="J1-5" x="26" y="101" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="5" inverting="false" clockNotch="false" connectorPins="J1 5"/>
+      <Pin name="J1-6" x="26" y="106" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="6" inverting="false" clockNotch="false" connectorPins="J1 6"/>
+      <Pin name="J1-7" x="26" y="111" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="7" inverting="false" clockNotch="false" connectorPins="J1 7"/>
+      <Pin name="J1-8" x="26" y="116" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="8" inverting="false" clockNotch="false" connectorPins="J1 8"/>
+      <Pin name="J1-9" x="26" y="121" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="9" inverting="false" clockNotch="false" connectorPins="J1 9"/>
+      <Pin name="J1-11" x="26" y="131" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="11" inverting="false" clockNotch="false" connectorPins="J1 11"/>
+      <Pin name="J1-12" x="26" y="136" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="12" inverting="false" clockNotch="false" connectorPins="J1 12"/>
+      <Pin name="J1-13" x="26" y="141" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="13" inverting="false" clockNotch="false" connectorPins="J1 13"/>
+      <Pin name="J1-14" x="26" y="146" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="14" inverting="false" clockNotch="false" connectorPins="J1 14"/>
+      <Pin name="J1-15" x="26" y="151" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="15" inverting="false" clockNotch="false" connectorPins="J1 15"/>
+      <Pin name="J1-16" x="26" y="156" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="16" inverting="false" clockNotch="false" connectorPins="J1 16"/>
+      <Pin name="J1-17" x="26" y="161" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="17" inverting="false" clockNotch="false" connectorPins="J1 17"/>
+      <Pin name="J1-18" x="26" y="166" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="18" inverting="false" clockNotch="false" connectorPins="J1 18"/>
+      <Pin name="J1-19" x="26" y="171" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="19" inverting="false" clockNotch="false" connectorPins="J1 19"/>
+      <Pin name="J1-20" x="26" y="176" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="20" inverting="false" clockNotch="false" connectorPins="J1 20"/>
+      <Pin name="J1-21" x="26" y="181" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="21" inverting="false" clockNotch="false" connectorPins="J1 21"/>
+      <Pin name="J1-22" x="26" y="186" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="22" inverting="false" clockNotch="false" connectorPins="J1 22"/>
+      <Pin name="J1-24" x="26" y="196" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="24" inverting="false" clockNotch="false" connectorPins="J1 24"/>
+      <Pin name="J1-25" x="26" y="201" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="25" inverting="false" clockNotch="false" connectorPins="J1 25"/>
+      <Pin name="J1-26" x="26" y="206" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="26" inverting="false" clockNotch="false" connectorPins="J1 26"/>
+      <Pin name="J1-27" x="26" y="211" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="27" inverting="false" clockNotch="false" connectorPins="J1 27"/>
+      <Pin name="J1-28" x="26" y="216" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="28" inverting="false" clockNotch="false" connectorPins="J1 28"/>
+      <Pin name="J1-29" x="26" y="221" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="29" inverting="false" clockNotch="false" connectorPins="J1 29"/>
+      <Pin name="J1-30" x="26" y="226" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="30" inverting="false" clockNotch="false" connectorPins="J1 30"/>
+      <Pin name="J1-31" x="26" y="231" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="31" inverting="false" clockNotch="false" connectorPins="J1 31"/>
+      <Pin name="J1-32" x="26" y="236" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="32" inverting="false" clockNotch="false" connectorPins="J1 32"/>
+      <Pin name="J1-64" x="40" y="81" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="64" inverting="false" clockNotch="false" connectorPins="J1 64"/>
+      <Pin name="J1-63" x="40" y="86" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="63" inverting="false" clockNotch="false" connectorPins="J1 63"/>
+      <Pin name="J1-62" x="40" y="91" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="62" inverting="false" clockNotch="false" connectorPins="J1 62"/>
+      <Pin name="J1-61" x="40" y="96" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="61" inverting="false" clockNotch="false" connectorPins="J1 61"/>
+      <Pin name="J1-60" x="40" y="101" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="60" inverting="false" clockNotch="false" connectorPins="J1 60"/>
+      <Pin name="J1-59" x="40" y="106" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="59" inverting="false" clockNotch="false" connectorPins="J1 59"/>
+      <Pin name="J1-58" x="40" y="111" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="58" inverting="false" clockNotch="false" connectorPins="J1 58"/>
+      <Pin name="J1-57" x="40" y="116" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="57" inverting="false" clockNotch="false" connectorPins="J1 57"/>
+      <Pin name="J1-56" x="40" y="121" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="56" inverting="false" clockNotch="false" connectorPins="J1 56"/>
+      <Pin name="J1-54" x="40" y="131" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="54" inverting="false" clockNotch="false" connectorPins="J1 54"/>
+      <Pin name="J1-53" x="40" y="136" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="53" inverting="false" clockNotch="false" connectorPins="J1 53"/>
+      <Pin name="J1-52" x="40" y="141" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="52" inverting="false" clockNotch="false" connectorPins="J1 52"/>
+      <Pin name="J1-51" x="40" y="146" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="51" inverting="false" clockNotch="false" connectorPins="J1 51"/>
+      <Pin name="J1-50" x="40" y="151" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="50" inverting="false" clockNotch="false" connectorPins="J1 50"/>
+      <Pin name="J1-49" x="40" y="156" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="49" inverting="false" clockNotch="false" connectorPins="J1 49"/>
+      <Pin name="J1-48" x="40" y="161" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="48" inverting="false" clockNotch="false" connectorPins="J1 48"/>
+      <Pin name="J1-47" x="40" y="166" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="47" inverting="false" clockNotch="false" connectorPins="J1 47"/>
+      <Pin name="J1-46" x="40" y="171" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="46" inverting="false" clockNotch="false" connectorPins="J1 46"/>
+      <Pin name="J1-45" x="40" y="176" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="45" inverting="false" clockNotch="false" connectorPins="J1 45"/>
+      <Pin name="J1-44" x="40" y="181" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="44" inverting="false" clockNotch="false" connectorPins="J1 44"/>
+      <Pin name="J1-43" x="40" y="186" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="43" inverting="false" clockNotch="false" connectorPins="J1 43"/>
+      <Pin name="J1-41" x="40" y="196" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="41" inverting="false" clockNotch="false" connectorPins="J1 41"/>
+      <Pin name="J1-40" x="40" y="201" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="40" inverting="false" clockNotch="false" connectorPins="J1 40"/>
+      <Pin name="J1-39" x="40" y="206" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="39" inverting="false" clockNotch="false" connectorPins="J1 39"/>
+      <Pin name="J1-38" x="40" y="211" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="38" inverting="false" clockNotch="false" connectorPins="J1 38"/>
+      <Pin name="J1-37" x="40" y="216" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="37" inverting="false" clockNotch="false" connectorPins="J1 37"/>
+      <Pin name="J1-36" x="40" y="221" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="36" inverting="false" clockNotch="false" connectorPins="J1 36"/>
+      <Pin name="J1-34" x="40" y="231" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="34" inverting="false" clockNotch="false" connectorPins="J1 34"/>
+      <Pin name="J1-33" x="40" y="236" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="33" inverting="false" clockNotch="false" connectorPins="J1 33"/>
+      <PositivePower name="5V" x="20" y="85" rotation="East" riseTime="1000000" rail="5V" voltage="5"/>
+      <Ground name="GND" x="43" y="99" rotation="West" rail="GND"/>
+      <Regulator name="IC1" x="68" y="145" rotation="East" schematicSymbol="b4ee3465-e6d3-4314-a2ec-3e4d6aa12bf0" riseTime="200000" rail="3.3V" voltage="3.29999995" dropout="0.300000012" part="AP7365-33WG-7"/>
+      <Tunnel name="5V" x="56" y="145" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="68" y="147" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Trace x0="56" y0="145" x1="64" y1="145"/>
+    </Circuit>
+  </Circuits>
+</Logicim>

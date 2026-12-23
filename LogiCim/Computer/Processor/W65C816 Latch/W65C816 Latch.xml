@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Logicim version="2">
+  <Circuits>
+    <Schematic file="../../../../Kicad/Computer/Processor/W65C816 Latch/W65C816 Latch.kicad_sch" madeWith="1" contents="1320616976033957420" converted="-2213718676433825545" pinsPlaced="true">
+      <Connector reference="J2" pins="12">
+        <ConnectorPin number="1" x="31.749999999999996" y="31.75"/>
+        <ConnectorPin number="2" x="31.749999999999996" y="34.289999999999999"/>
+        <ConnectorPin number="3" x="31.749999999999996" y="36.829999999999998"/>
+        <ConnectorPin number="4" x="31.749999999999996" y="39.369999999999997"/>
+        <ConnectorPin number="5" x="31.749999999999996" y="41.909999999999997"/>
+        <ConnectorPin number="6" x="31.749999999999996" y="44.450000000000003"/>
+        <ConnectorPin number="12" x="52.069999999999993" y="31.75"/>
+        <ConnectorPin number="11" x="52.069999999999993" y="34.289999999999999"/>
+        <ConnectorPin number="10" x="52.069999999999993" y="36.829999999999998"/>
+        <ConnectorPin number="9" x="52.069999999999993" y="39.369999999999997"/>
+        <ConnectorPin number="8" x="52.069999999999993" y="41.909999999999997"/>
+        <ConnectorPin number="7" x="52.069999999999993" y="44.450000000000003"/>
+      </Connector>
+    </Schematic>
+    <Circuit type="W65C816 Latch">
+      <Logic74Package name="IC1" x="90" y="29" rotation="East" schematicSymbol="530d4614-90a6-4b32-9b44-c98625b2a144" family="LVC" explicitPowerPorts="false" vccRail="3.3V" gndRail="GND" partType="08" pinSpacing="2"/>
+      <Pin name="J2-1" x="25" y="25" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="1" inverting="false" clockNotch="false" connectorPins="J2 1"/>
+      <Pin name="J2-2" x="25" y="30" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J2 2"/>
+      <Pin name="~{PHI2}" x="25" y="35" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="true" clockNotch="false" connectorPins="J2 3"/>
+      <Pin name="J2-4" x="25" y="40" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="4" inverting="false" clockNotch="false" connectorPins="J2 4"/>
+      <Pin name="J2-5" x="25" y="45" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="5" inverting="false" clockNotch="false" connectorPins="J2 5"/>
+      <Pin name="J2-11" x="41" y="30" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="11" inverting="false" clockNotch="false" connectorPins="J2 11"/>
+      <Pin name="Bank Latch" x="41" y="35" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J2 10"/>
+      <Pin name="~{Data Output}" x="41" y="40" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="1" inverting="true" clockNotch="false" connectorPins="J2 9"/>
+      <Pin name="J2-8" x="41" y="45" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="8" inverting="false" clockNotch="false" connectorPins="J2 8"/>
+      <Tunnel name="Bank Latch" x="107" y="33" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="6.9250000000000007" bottom="0.65000000000000002"/>
+      <Tunnel name="~{PHI2}_{3}" x="107" y="27" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.903571428571428" bottom="0.82857142857142851"/>
+      <Tunnel name="~{PHI2}_{2}" x="107" y="21" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.903571428571428" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Data Output}" x="107" y="39" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="7.6035714285714286" bottom="0.82857142857142851"/>
+      <Ground name="GND" x="46" y="25" rotation="West" rail="GND"/>
+      <PositivePower name="3.3V" x="18" y="35" rotation="East" riseTime="1000000" rail="3.3V" voltage="3.29999995"/>
+      <Tunnel name="~{PHI2}_{3}" x="85" y="32" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.903571428571428" bottom="0.82857142857142851"/>
+      <Tunnel name="~{PHI2}_{3}" x="85" y="34" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.903571428571428" bottom="0.82857142857142851"/>
+      <Tunnel name="~{PHI2}_{3}" x="85" y="36" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.903571428571428" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Data Output}" x="44" y="40" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.6035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="Bank Latch" x="44" y="35" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="6.9250000000000007" bottom="0.65000000000000002"/>
+      <Tunnel name="~{PHI2}_{2}" x="85" y="26" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.903571428571428" bottom="0.82857142857142851"/>
+      <Tunnel name="~{PHI2}_{2}" x="85" y="28" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.903571428571428" bottom="0.82857142857142851"/>
+      <Tunnel name="~{PHI2}" x="85" y="22" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.5035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="~{PHI2}" x="85" y="24" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.5035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="~{PHI2}" x="85" y="30" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.5035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="~{PHI2}" x="25" y="35" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.5035714285714286" bottom="0.82857142857142851"/>
+      <Trace x0="44" y0="40" x1="41" y1="40"/>
+      <Trace x0="44" y0="35" x1="41" y1="35"/>
+      <Trace x0="100" y0="27" x1="96" y1="27"/>
+      <Trace x0="100" y0="26" x1="100" y1="27"/>
+      <Trace x0="108" y0="26" x1="100" y1="26"/>
+      <Trace x0="108" y0="27" x1="108" y1="26"/>
+      <Trace x0="107" y0="27" x1="108" y1="27"/>
+      <Trace x0="108" y0="23" x1="96" y1="23"/>
+      <Trace x0="108" y0="21" x1="108" y1="23"/>
+      <Trace x0="107" y0="21" x1="108" y1="21"/>
+      <Trace x0="108" y0="31" x1="96" y1="31"/>
+      <Trace x0="108" y0="33" x1="108" y1="31"/>
+      <Trace x0="107" y0="33" x1="108" y1="33"/>
+      <Trace x0="98" y0="35" x1="96" y1="35"/>
+      <Trace x0="98" y0="38" x1="98" y1="35"/>
+      <Trace x0="108" y0="38" x1="98" y1="38"/>
+      <Trace x0="108" y0="39" x1="108" y1="38"/>
+      <Trace x0="107" y0="39" x1="108" y1="39"/>
+    </Circuit>
+  </Circuits>
+</Logicim>

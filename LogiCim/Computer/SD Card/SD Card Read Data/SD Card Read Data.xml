@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Logicim version="2">
+  <Circuits>
+    <Schematic file="../../../../Kicad/Computer/SD Card/SD Card Read Data/SD Card Read Data.kicad_sch" madeWith="1" contents="3336973172827228385" converted="-3325189636614072612" pinsPlaced="true">
+      <Connector reference="J1" pins="24">
+        <ConnectorPin number="1" x="39.370000000000005" y="41.909999999999997"/>
+        <ConnectorPin number="2" x="39.370000000000005" y="44.449999999999996"/>
+        <ConnectorPin number="3" x="39.370000000000005" y="46.989999999999995"/>
+        <ConnectorPin number="4" x="39.370000000000005" y="49.529999999999994"/>
+        <ConnectorPin number="5" x="39.370000000000005" y="52.069999999999993"/>
+        <ConnectorPin number="6" x="39.370000000000005" y="54.609999999999999"/>
+        <ConnectorPin number="7" x="39.370000000000005" y="57.149999999999999"/>
+        <ConnectorPin number="8" x="39.370000000000005" y="59.689999999999998"/>
+        <ConnectorPin number="9" x="39.370000000000005" y="62.229999999999997"/>
+        <ConnectorPin number="10" x="39.370000000000005" y="64.769999999999996"/>
+        <ConnectorPin number="11" x="39.370000000000005" y="67.310000000000002"/>
+        <ConnectorPin number="12" x="39.370000000000005" y="69.849999999999994"/>
+        <ConnectorPin number="24" x="59.689999999999998" y="41.909999999999997"/>
+        <ConnectorPin number="23" x="59.689999999999998" y="44.449999999999996"/>
+        <ConnectorPin number="22" x="59.689999999999998" y="46.989999999999995"/>
+        <ConnectorPin number="21" x="59.689999999999998" y="49.529999999999994"/>
+        <ConnectorPin number="20" x="59.689999999999998" y="52.069999999999993"/>
+        <ConnectorPin number="19" x="59.689999999999998" y="54.609999999999999"/>
+        <ConnectorPin number="18" x="59.689999999999998" y="57.149999999999999"/>
+        <ConnectorPin number="17" x="59.689999999999998" y="59.689999999999998"/>
+        <ConnectorPin number="16" x="59.689999999999998" y="62.229999999999997"/>
+        <ConnectorPin number="15" x="59.689999999999998" y="64.769999999999996"/>
+        <ConnectorPin number="14" x="59.689999999999998" y="67.310000000000002"/>
+        <ConnectorPin number="13" x="59.689999999999998" y="69.849999999999994"/>
+      </Connector>
+    </Schematic>
+    <Circuit type="SD Card Read Data">
+      <Logic74Package name="IC2" x="109" y="39" rotation="East" schematicSymbol="390a7ed7-c62b-43e7-b1df-5ce02169f618" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="16374" pinSpacing="2" pinLayout="1OE=L0,1D7=L4,1D5=L8,1D4=L10,1D3=L12,1D2=L14,1D1=L16,1D0=L18,2OE=L22,2D7=L26,2D6=L28,2D5=L30,2D4=L32,2D3=L34,2D2=L36,2D1=L38,2D0=L40,1Q7=R4,1Q6=R6,1Q5=R8,1Q4=R10,1Q3=R12,1Q2=R14,1Q1=R16,1Q0=R18,2Q7=R26,2Q5=R30,2Q4=R32,2Q3=R34,2Q2=R36,2Q1=R38,2Q0=R40,1CP=L2,1D6=L6,2CP=L24,2Q6=R28"/>
+      <Pin name="J1-2" x="31" y="38" rotation="West" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J1 2"/>
+      <Pin name="First CLK" x="31" y="43" rotation="West" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="true" connectorPins="J1 3"/>
+      <Pin name="DAT3" x="31" y="53" rotation="West" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J1 5"/>
+      <Pin name="DAT2" x="31" y="58" rotation="West" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="3" inverting="false" clockNotch="false" connectorPins="J1 6"/>
+      <Pin name="DAT1" x="31" y="63" rotation="West" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="4" inverting="false" clockNotch="false" connectorPins="J1 7"/>
+      <Pin name="DAT0" x="31" y="68" rotation="West" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="5" inverting="false" clockNotch="false" connectorPins="J1 8"/>
+      <Pin name="Second CLK" x="31" y="78" rotation="West" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="1" inverting="false" clockNotch="true" connectorPins="J1 10"/>
+      <Pin name="J1-11" x="31" y="83" rotation="West" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="11" inverting="false" clockNotch="false" connectorPins="J1 11"/>
+      <Pin name="J1-12" x="31" y="88" rotation="West" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="12" inverting="false" clockNotch="false" connectorPins="J1 12"/>
+      <Pin name="J1-24" x="48" y="33" rotation="East" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="24" inverting="false" clockNotch="false" connectorPins="J1 24"/>
+      <Pin name="MD7" x="48" y="38" rotation="East" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="4" inverting="false" clockNotch="false" connectorPins="J1 23"/>
+      <Pin name="MD6" x="48" y="43" rotation="East" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="5" inverting="false" clockNotch="false" connectorPins="J1 22"/>
+      <Pin name="MD5" x="48" y="53" rotation="East" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="6" inverting="false" clockNotch="false" connectorPins="J1 20"/>
+      <Pin name="MD4" x="48" y="58" rotation="East" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="7" inverting="false" clockNotch="false" connectorPins="J1 19"/>
+      <Pin name="MD3" x="48" y="63" rotation="East" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="8" inverting="false" clockNotch="false" connectorPins="J1 18"/>
+      <Pin name="MD2" x="48" y="68" rotation="East" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="9" inverting="false" clockNotch="false" connectorPins="J1 17"/>
+      <Pin name="MD1" x="48" y="78" rotation="East" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="10" inverting="false" clockNotch="false" connectorPins="J1 15"/>
+      <Pin name="MD0" x="48" y="83" rotation="East" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="11" inverting="false" clockNotch="false" connectorPins="J1 14"/>
+      <PositivePower name="5V" x="15" y="71" rotation="East" riseTime="1000000" rail="5V" voltage="5"/>
+      <Ground name="GND" x="26" y="38" rotation="East" rail="GND"/>
+      <Regulator name="IC1" x="17" y="77" rotation="East" schematicSymbol="b4ee3465-e6d3-4314-a2ec-3e4d6aa12bf0" riseTime="200000" rail="3.3V" voltage="3.29999995" dropout="0.300000012" part="AP7365-33WG-7"/>
+      <Tunnel name="MD5" x="51" y="53" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="MD5" x="114" y="57" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="3.3V" x="59" y="77" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="MD0" x="51" y="83" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="MD0" x="114" y="37" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="MD7" x="51" y="38" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="MD7" x="114" y="53" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="5V" x="21" y="72" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="MD2" x="51" y="68" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="MD2" x="114" y="33" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="MD3" x="51" y="63" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="MD3" x="114" y="31" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="MD1" x="51" y="78" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="MD1" x="114" y="35" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="103" y="19" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="104" y="23" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="104" y="27" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="104" y="29" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="103" y="41" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="104" y="45" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="104" y="47" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="104" y="49" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="104" y="51" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="104" y="25" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="17" y="79" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="MD4" x="51" y="58" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="MD4" x="114" y="59" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="MD6" x="51" y="43" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="MD6" x="114" y="55" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="DAT3" x="104" y="31" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="DAT3" x="104" y="53" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="DAT3" x="31" y="53" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="DAT2" x="104" y="33" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="DAT2" x="104" y="55" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="DAT2" x="31" y="58" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="DAT1" x="104" y="35" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="DAT1" x="104" y="57" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="DAT1" x="31" y="63" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="DAT0" x="104" y="37" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="DAT0" x="104" y="59" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="DAT0" x="31" y="68" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="Second CLK" x="104" y="21" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="7.5250000000000004" bottom="0.65000000000000002"/>
+      <Tunnel name="Second CLK" x="31" y="78" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="7.5250000000000004" bottom="0.65000000000000002"/>
+      <Tunnel name="First CLK" x="104" y="43" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.9250000000000007" bottom="0.65000000000000002"/>
+      <Tunnel name="First CLK" x="31" y="43" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.9250000000000007" bottom="0.65000000000000002"/>
+      <Trace x0="51" y0="53" x1="48" y1="53"/>
+      <Trace x0="51" y0="83" x1="48" y1="83"/>
+      <Trace x0="51" y0="38" x1="48" y1="38"/>
+      <Trace x0="51" y0="68" x1="48" y1="68"/>
+      <Trace x0="51" y0="63" x1="48" y1="63"/>
+      <Trace x0="51" y0="78" x1="48" y1="78"/>
+      <Trace x0="51" y0="58" x1="48" y1="58"/>
+      <Trace x0="51" y0="43" x1="48" y1="43"/>
+      <Trace x0="17" y0="71" x1="16" y1="71"/>
+      <Trace x0="17" y0="73" x1="17" y1="71"/>
+      <Trace x0="12" y0="73" x1="17" y1="73"/>
+      <Trace x0="12" y0="77" x1="12" y1="73"/>
+      <Trace x0="13" y0="77" x1="12" y1="77"/>
+      <Trace x0="22" y0="73" x1="17" y1="73"/>
+      <Trace x0="22" y0="72" x1="22" y1="73"/>
+      <Trace x0="21" y0="72" x1="22" y1="72"/>
+      <Trace x0="23" y0="77" x1="21" y1="77"/>
+      <Trace x0="23" y0="76" x1="23" y1="77"/>
+      <Trace x0="55" y0="76" x1="23" y1="76"/>
+      <Trace x0="55" y0="77" x1="55" y1="76"/>
+      <Trace x0="59" y0="77" x1="55" y1="77"/>
+    </Circuit>
+  </Circuits>
+</Logicim>

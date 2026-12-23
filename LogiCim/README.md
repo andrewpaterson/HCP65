@@ -1,0 +1,19 @@
+# LogiCim
+
+The computer's boards as LogiCim circuits, to simulate them and check them for faults.  Each is converted from its
+KiCad schematic, and is in the same folders here as the schematic is under [`Kicad`](../Kicad/README.md):
+`Computer/Audio/Audio Clock/Audio Clock.xml` is `Kicad/Computer/Audio/Audio Clock/Audio Clock.kicad_sch`.
+
+Open one with LogiCim's Load Project, or import its schematic, which opens the file here.  A board drawn on another is
+a subcircuit of it, kept only in its own file, so a change to it here is in every board that uses it.
+
+A file knows its schematic.  LogiCim says when the schematic has changed since, and changes nothing until it is asked
+to: File, Convert Again from KiCad converts the board shown, and Convert Folder Again from KiCad every board under a
+folder, but those changed in LogiCim.  How that works is in LogiCim's design page
+(`LogiCim/Libraries/LogicimLib/Docs/logicim/design.md`, A file for each board).
+
+Only the boards of `Kicad/Computer` are here.  A schematic that is a sheet of a board is in the board's file.
+
+| Files | Are | From |
+|---|---|---|
+| `Computer/**/*.xml` | Generated | A board's schematic in `Kicad/Computer`, converted by LogiCim (File, Import KiCad Schematic, then Save Project).  What is added to one in LogiCim after that is source, and a new conversion loses it. |

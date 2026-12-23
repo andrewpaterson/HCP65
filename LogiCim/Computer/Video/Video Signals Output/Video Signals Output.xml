@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Logicim version="2">
+  <Circuits>
+    <Schematic file="../../../../Kicad/Computer/Video/Video Signals Output/Video Signals Output.kicad_sch" madeWith="1" contents="1511289670299898646" converted="-8273581131542003516" pinsPlaced="true">
+      <Connector reference="J1" pins="32">
+        <ConnectorPin number="1" x="39.370000000000005" y="39.369999999999997"/>
+        <ConnectorPin number="2" x="39.370000000000005" y="41.909999999999997"/>
+        <ConnectorPin number="3" x="39.370000000000005" y="44.449999999999996"/>
+        <ConnectorPin number="4" x="39.370000000000005" y="46.989999999999995"/>
+        <ConnectorPin number="5" x="39.370000000000005" y="49.530000000000001"/>
+        <ConnectorPin number="6" x="39.370000000000005" y="52.069999999999993"/>
+        <ConnectorPin number="7" x="39.370000000000005" y="54.609999999999999"/>
+        <ConnectorPin number="8" x="39.370000000000005" y="57.149999999999999"/>
+        <ConnectorPin number="9" x="39.370000000000005" y="59.689999999999998"/>
+        <ConnectorPin number="10" x="39.370000000000005" y="62.229999999999997"/>
+        <ConnectorPin number="11" x="39.370000000000005" y="64.769999999999996"/>
+        <ConnectorPin number="12" x="39.370000000000005" y="67.310000000000002"/>
+        <ConnectorPin number="13" x="39.370000000000005" y="69.849999999999994"/>
+        <ConnectorPin number="14" x="39.370000000000005" y="72.390000000000001"/>
+        <ConnectorPin number="15" x="39.370000000000005" y="74.930000000000007"/>
+        <ConnectorPin number="16" x="39.370000000000005" y="77.469999999999999"/>
+        <ConnectorPin number="32" x="59.689999999999998" y="39.369999999999997"/>
+        <ConnectorPin number="31" x="59.689999999999998" y="41.909999999999997"/>
+        <ConnectorPin number="30" x="59.689999999999998" y="44.449999999999996"/>
+        <ConnectorPin number="29" x="59.689999999999998" y="46.989999999999995"/>
+        <ConnectorPin number="28" x="59.689999999999998" y="49.530000000000001"/>
+        <ConnectorPin number="27" x="59.689999999999998" y="52.069999999999993"/>
+        <ConnectorPin number="26" x="59.689999999999998" y="54.609999999999999"/>
+        <ConnectorPin number="25" x="59.689999999999998" y="57.149999999999999"/>
+        <ConnectorPin number="24" x="59.689999999999998" y="59.689999999999998"/>
+        <ConnectorPin number="23" x="59.689999999999998" y="62.229999999999997"/>
+        <ConnectorPin number="22" x="59.689999999999998" y="64.769999999999996"/>
+        <ConnectorPin number="21" x="59.689999999999998" y="67.310000000000002"/>
+        <ConnectorPin number="20" x="59.689999999999998" y="69.849999999999994"/>
+        <ConnectorPin number="19" x="59.689999999999998" y="72.390000000000001"/>
+        <ConnectorPin number="18" x="59.689999999999998" y="74.930000000000007"/>
+        <ConnectorPin number="17" x="59.689999999999998" y="77.469999999999999"/>
+      </Connector>
+    </Schematic>
+    <Circuit type="Video Signals Output" leftPositions="21">
+      <Pin name="CLK" x="31" y="36" rotation="West" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="true" clockNotch="true" connectorPins="J1 2"/>
+      <Pin name="Horizontal Sync Polarity" x="31" y="41" rotation="West" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J1 3"/>
+      <Pin name="Horizontal Sync" x="31" y="46" rotation="West" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="3" inverting="false" clockNotch="false" connectorPins="J1 4"/>
+      <Pin name="~{Horizontal Sync}" x="31" y="56" rotation="West" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="4" inverting="true" clockNotch="false" connectorPins="J1 6"/>
+      <Pin name="Horizontal Blank" x="31" y="61" rotation="West" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="10" inverting="false" clockNotch="false" connectorPins="J1 7"/>
+      <Pin name="Vertical Blank" x="31" y="66" rotation="West" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="11" inverting="false" clockNotch="false" connectorPins="J1 8"/>
+      <Pin name="First Pixel" x="31" y="71" rotation="West" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="12" inverting="false" clockNotch="false" connectorPins="J1 9"/>
+      <Pin name="Last Pixel + 1" x="31" y="76" rotation="West" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="13" inverting="false" clockNotch="false" connectorPins="J1 10"/>
+      <Pin name="First Row" x="31" y="81" rotation="West" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="14" inverting="false" clockNotch="false" connectorPins="J1 11"/>
+      <Pin name="Last Row + 1" x="31" y="91" rotation="West" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="15" inverting="false" clockNotch="false" connectorPins="J1 13"/>
+      <Pin name="Vertical Sync Polarity" x="31" y="96" rotation="West" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="6" inverting="false" clockNotch="false" connectorPins="J1 14"/>
+      <Pin name="Vertical Sync" x="31" y="101" rotation="West" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="7" inverting="false" clockNotch="false" connectorPins="J1 15"/>
+      <Pin name="~{Vertical Sync}" x="31" y="106" rotation="West" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="8" inverting="true" clockNotch="false" connectorPins="J1 16"/>
+      <Pin name="J1-32" x="64" y="31" rotation="East" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="32" inverting="false" clockNotch="false" connectorPins="J1 32"/>
+      <Pin name="J1-31" x="64" y="36" rotation="East" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="31" inverting="false" clockNotch="false" connectorPins="J1 31"/>
+      <Pin name="J1-30" x="64" y="41" rotation="East" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="30" inverting="false" clockNotch="false" connectorPins="J1 30"/>
+      <Pin name="Horizontal Sync _{HALF CYCLE}" x="64" y="46" rotation="East" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="11" inverting="false" clockNotch="false" connectorPins="J1 29"/>
+      <Pin name="Horizontal Blank _{HALF CYCLE}" x="64" y="56" rotation="East" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="10" inverting="false" clockNotch="false" connectorPins="J1 27"/>
+      <Pin name="Vertical Sync _{HALF CYCLE}" x="64" y="61" rotation="East" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="9" inverting="false" clockNotch="false" connectorPins="J1 26"/>
+      <Pin name="Vertical Blank _{HALF CYCLE}" x="64" y="66" rotation="East" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="8" inverting="false" clockNotch="false" connectorPins="J1 25"/>
+      <Pin name="First Pixel _{HALF CYCLE}" x="64" y="71" rotation="East" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="4" inverting="false" clockNotch="false" connectorPins="J1 24"/>
+      <Pin name="Last Pixel + 1 _{HALF CYCLE}" x="64" y="76" rotation="East" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="5" inverting="false" clockNotch="false" connectorPins="J1 23"/>
+      <Pin name="First Row _{HALF CYCLE}" x="64" y="81" rotation="East" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="6" inverting="false" clockNotch="false" connectorPins="J1 22"/>
+      <Pin name="Last Row + 1 _{HALF CYCLE}" x="64" y="91" rotation="East" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="7" inverting="false" clockNotch="false" connectorPins="J1 20"/>
+      <Pin name="J1-19" x="64" y="96" rotation="East" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="19" inverting="false" clockNotch="false" connectorPins="J1 19"/>
+      <Pin name="J1-18" x="64" y="101" rotation="East" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="18" inverting="false" clockNotch="false" connectorPins="J1 18"/>
+      <Logic74Package name="IC2" x="115" y="22" rotation="East" schematicSymbol="8235e725-df71-48e8-a85c-3489fd7dcd81" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G157" pinSpacing="2" pinLayout="S=L0,I0=L2,I1=L4,Y=R3"/>
+      <Logic74Package name="IC3" x="115" y="38" rotation="East" schematicSymbol="8b07e6b3-0170-404e-a7c9-2cc81d287dd1" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G157" pinSpacing="2" pinLayout="S=L0,I0=L2,I1=L4,Y=R3"/>
+      <Logic74Package name="IC1" x="115" y="63" rotation="East" schematicSymbol="b019127a-ae14-420d-bbb2-444c884af04e" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="574" pinSpacing="2" pinLayout="OE=L0,CP=L2,D7=L4,D6=L6,D5=L8,D4=L10,D3=L12,D2=L14,D1=L16,D0=L18,Q6=R6,Q5=R8,Q4=R10,Q3=R12,Q2=R14,Q1=R16,Q0=R18,Q7=R4"/>
+      <PositivePower name="5V" x="15" y="72" rotation="East" riseTime="1000000" rail="5V" voltage="5"/>
+      <Ground name="GND" x="55" y="97" rotation="West" rail="GND"/>
+      <Regulator name="IC4" x="16" y="78" rotation="East" schematicSymbol="8c8e9b3f-8968-40af-9584-196f352e7269" riseTime="200000" rail="3.3V" voltage="3.29999995" dropout="0.300000012" part="AP7365-33WG-7"/>
+      <Tunnel name="3.3V" x="44" y="78" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="5V" x="21" y="72" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="16" y="80" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="109" y="55" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="CLK" x="31" y="36" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="CLK" x="110" y="57" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="Horizontal Sync Polarity" x="31" y="41" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="13.625" bottom="0.65000000000000002"/>
+      <Tunnel name="Horizontal Sync Polarity" x="110" y="20" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="13.625" bottom="0.65000000000000002"/>
+      <Tunnel name="Horizontal Sync" x="31" y="46" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="9.3250000000000011" bottom="0.65000000000000002"/>
+      <Tunnel name="Horizontal Sync" x="110" y="22" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="9.3250000000000011" bottom="0.65000000000000002"/>
+      <Tunnel name="~{Horizontal Sync}" x="31" y="56" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="9.5035714285714299" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Horizontal Sync}" x="110" y="24" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="9.5035714285714299" bottom="0.82857142857142851"/>
+      <Tunnel name="Horizontal Blank" x="31" y="61" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="9.7250000000000014" bottom="0.65000000000000002"/>
+      <Tunnel name="Horizontal Blank" x="110" y="71" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="9.7250000000000014" bottom="0.65000000000000002"/>
+      <Tunnel name="Vertical Blank" x="31" y="66" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="8.125" bottom="0.65000000000000002"/>
+      <Tunnel name="Vertical Blank" x="110" y="67" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="8.125" bottom="0.65000000000000002"/>
+      <Tunnel name="First Pixel" x="31" y="71" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="6.1250000000000009" bottom="0.65000000000000002"/>
+      <Tunnel name="First Pixel" x="110" y="65" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="6.1250000000000009" bottom="0.65000000000000002"/>
+      <Tunnel name="Last Pixel + 1" x="31" y="76" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="7.8250000000000011" bottom="0.65000000000000002"/>
+      <Tunnel name="Last Pixel + 1" x="110" y="63" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="7.8250000000000011" bottom="0.65000000000000002"/>
+      <Tunnel name="First Row" x="31" y="81" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="6.0250000000000004" bottom="0.65000000000000002"/>
+      <Tunnel name="First Row" x="110" y="61" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="6.0250000000000004" bottom="0.65000000000000002"/>
+      <Tunnel name="Last Row + 1" x="31" y="91" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="7.7250000000000005" bottom="0.65000000000000002"/>
+      <Tunnel name="Last Row + 1" x="110" y="59" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="7.7250000000000005" bottom="0.65000000000000002"/>
+      <Tunnel name="Vertical Sync Polarity" x="31" y="96" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="12.025" bottom="0.65000000000000002"/>
+      <Tunnel name="Vertical Sync Polarity" x="110" y="36" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="12.025" bottom="0.65000000000000002"/>
+      <Tunnel name="Vertical Sync" x="31" y="101" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="7.7250000000000005" bottom="0.65000000000000002"/>
+      <Tunnel name="Vertical Sync" x="110" y="38" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="7.7250000000000005" bottom="0.65000000000000002"/>
+      <Tunnel name="~{Vertical Sync}" x="31" y="106" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="7.9035714285714285" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Vertical Sync}" x="110" y="40" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="7.9035714285714285" bottom="0.82857142857142851"/>
+      <Tunnel name="Horizontal Sync _{HALF CYCLE}" x="64" y="46" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="14.025" bottom="0.65000000000000002"/>
+      <Tunnel name="Horizontal Sync _{HALF CYCLE}" x="120" y="73" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="14.025" bottom="0.65000000000000002"/>
+      <Tunnel name="Horizontal Blank _{HALF CYCLE}" x="64" y="56" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="14.425000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="Horizontal Blank _{HALF CYCLE}" x="120" y="71" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="14.425000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="Vertical Sync _{HALF CYCLE}" x="64" y="61" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="12.425000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="Vertical Sync _{HALF CYCLE}" x="120" y="69" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="12.425000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="Vertical Blank _{HALF CYCLE}" x="64" y="66" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="12.825000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="Vertical Blank _{HALF CYCLE}" x="120" y="67" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="12.825000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="First Pixel _{HALF CYCLE}" x="64" y="71" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="10.825000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="First Pixel _{HALF CYCLE}" x="120" y="65" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="10.825000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="Last Pixel + 1 _{HALF CYCLE}" x="64" y="76" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="12.525" bottom="0.65000000000000002"/>
+      <Tunnel name="Last Pixel + 1 _{HALF CYCLE}" x="120" y="63" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="12.525" bottom="0.65000000000000002"/>
+      <Tunnel name="First Row _{HALF CYCLE}" x="64" y="81" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="10.725000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="First Row _{HALF CYCLE}" x="120" y="61" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="10.725000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="Last Row + 1 _{HALF CYCLE}" x="64" y="91" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="12.425000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="Last Row + 1 _{HALF CYCLE}" x="120" y="59" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="12.425000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="Horizontal Sync _{SEL}" x="120" y="23" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="11.025" bottom="0.65000000000000002"/>
+      <Tunnel name="Horizontal Sync _{SEL}" x="110" y="73" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="11.025" bottom="0.65000000000000002"/>
+      <Tunnel name="Vertical Sync _{SEL}" x="120" y="39" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="9.4250000000000007" bottom="0.65000000000000002"/>
+      <Tunnel name="Vertical Sync _{SEL}" x="110" y="69" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="9.4250000000000007" bottom="0.65000000000000002"/>
+      <Trace x0="17" y0="72" x1="16" y1="72"/>
+      <Trace x0="17" y0="74" x1="17" y1="72"/>
+      <Trace x0="11" y0="74" x1="17" y1="74"/>
+      <Trace x0="11" y0="78" x1="11" y1="74"/>
+      <Trace x0="12" y0="78" x1="11" y1="78"/>
+      <Trace x0="22" y0="73" x1="17" y1="73"/>
+      <Trace x0="22" y0="72" x1="22" y1="73"/>
+      <Trace x0="21" y0="72" x1="22" y1="72"/>
+      <Trace x0="44" y0="78" x1="20" y1="78"/>
+    </Circuit>
+  </Circuits>
+</Logicim>

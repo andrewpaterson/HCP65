@@ -17,7 +17,7 @@ or checked against its schematic (`Website/DocsPlan.txt` I).
 A board's symbol in `Symbols/HCP65.kicad_sym` names the board's own schematic in its `Schematic` field, as
 `${_658_COMPUTER_}/Kicad/Computer/Audio/Audio Clock/Audio Clock.kicad_sch` (`_658_COMPUTER_` is this repository's
 folder, one of KiCad's path variables): LogiCim's import follows it to make each board drawn on a board from its own
-schematic.  A schematic drawn before its symbols had the field still imports, as the library is asked; KiCad's rule
+schematic, each to a LogiCim file of its own in [`LogiCim`](../LogiCim/README.md).  A schematic drawn before its symbols had the field still imports, as the library is asked; KiCad's rule
 check says such a symbol doesn't match its library's until the schematic's symbols are updated from the library.
 
 The import joins a board symbol's pins to the board's connector pins.  A board with one connector of the symbol's

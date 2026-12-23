@@ -1,0 +1,636 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Logicim version="2">
+  <Circuits powerUp="Random" powerUpSeed="1">
+    <Include file="../../Component Boards/Clock Hold Standard/Clock Hold Standard.xml"/>
+    <Include file="../../Component Boards/Device Buffer/Device Buffer.xml"/>
+    <Schematic file="../../../../Kicad/Computer/Main/Default Board/Default Board.kicad_sch" madeWith="1" contents="3920048342436948654" converted="-6813900558687280845" pinsPlaced="false">
+      <Connector reference="J5" pins="98">
+        <ConnectorPin number="B1" x="113.03" y="69.849999999999994"/>
+        <ConnectorPin number="B2" x="113.03" y="72.390000000000001"/>
+        <ConnectorPin number="B3" x="113.03" y="74.929999999999993"/>
+        <ConnectorPin number="B4" x="113.03" y="77.469999999999999"/>
+        <ConnectorPin number="B5" x="113.03" y="80.009999999999991"/>
+        <ConnectorPin number="B6" x="113.03" y="82.549999999999997"/>
+        <ConnectorPin number="B7" x="113.03" y="85.089999999999989"/>
+        <ConnectorPin number="B8" x="113.03" y="87.629999999999995"/>
+        <ConnectorPin number="B9" x="113.03" y="90.169999999999987"/>
+        <ConnectorPin number="B10" x="113.03" y="92.709999999999994"/>
+        <ConnectorPin number="B11" x="113.03" y="95.25"/>
+        <ConnectorPin number="B12" x="113.03" y="97.789999999999992"/>
+        <ConnectorPin number="B13" x="113.03" y="100.33"/>
+        <ConnectorPin number="B14" x="113.03" y="102.87"/>
+        <ConnectorPin number="B15" x="113.03" y="105.41"/>
+        <ConnectorPin number="B16" x="113.03" y="107.94999999999999"/>
+        <ConnectorPin number="B17" x="113.03" y="110.48999999999999"/>
+        <ConnectorPin number="B18" x="113.03" y="113.03"/>
+        <ConnectorPin number="B19" x="113.03" y="115.56999999999999"/>
+        <ConnectorPin number="B20" x="113.03" y="118.10999999999999"/>
+        <ConnectorPin number="B21" x="113.03" y="120.64999999999999"/>
+        <ConnectorPin number="B22" x="113.03" y="123.19"/>
+        <ConnectorPin number="B23" x="113.03" y="125.72999999999999"/>
+        <ConnectorPin number="B24" x="113.03" y="128.26999999999998"/>
+        <ConnectorPin number="B25" x="113.03" y="130.81"/>
+        <ConnectorPin number="B26" x="113.03" y="133.34999999999999"/>
+        <ConnectorPin number="B27" x="113.03" y="135.88999999999999"/>
+        <ConnectorPin number="B28" x="113.03" y="138.43000000000001"/>
+        <ConnectorPin number="B29" x="113.03" y="140.97"/>
+        <ConnectorPin number="B30" x="113.03" y="143.50999999999999"/>
+        <ConnectorPin number="B31" x="113.03" y="146.05000000000001"/>
+        <ConnectorPin number="D1" x="113.03" y="148.58999999999997"/>
+        <ConnectorPin number="D2" x="113.03" y="151.13"/>
+        <ConnectorPin number="D3" x="113.03" y="153.66999999999999"/>
+        <ConnectorPin number="D4" x="113.03" y="156.20999999999998"/>
+        <ConnectorPin number="D5" x="113.03" y="158.75"/>
+        <ConnectorPin number="D6" x="113.03" y="161.28999999999999"/>
+        <ConnectorPin number="D7" x="113.03" y="163.82999999999998"/>
+        <ConnectorPin number="D8" x="113.03" y="166.37"/>
+        <ConnectorPin number="D9" x="113.03" y="168.91"/>
+        <ConnectorPin number="D10" x="113.03" y="171.44999999999999"/>
+        <ConnectorPin number="D11" x="113.03" y="173.99000000000001"/>
+        <ConnectorPin number="D12" x="113.03" y="176.53"/>
+        <ConnectorPin number="D13" x="113.03" y="179.06999999999999"/>
+        <ConnectorPin number="D14" x="113.03" y="181.61000000000001"/>
+        <ConnectorPin number="D15" x="113.03" y="184.14999999999998"/>
+        <ConnectorPin number="D16" x="113.03" y="186.69"/>
+        <ConnectorPin number="D17" x="113.03" y="189.22999999999999"/>
+        <ConnectorPin number="D18" x="113.03" y="191.76999999999998"/>
+        <ConnectorPin number="A1" x="135.88999999999999" y="69.849999999999994"/>
+        <ConnectorPin number="A2" x="135.88999999999999" y="72.390000000000001"/>
+        <ConnectorPin number="A3" x="135.88999999999999" y="74.929999999999993"/>
+        <ConnectorPin number="A4" x="135.88999999999999" y="77.469999999999999"/>
+        <ConnectorPin number="A5" x="135.88999999999999" y="80.009999999999991"/>
+        <ConnectorPin number="A6" x="135.88999999999999" y="82.549999999999997"/>
+        <ConnectorPin number="A7" x="135.88999999999999" y="85.089999999999989"/>
+        <ConnectorPin number="A8" x="135.88999999999999" y="87.629999999999995"/>
+        <ConnectorPin number="A9" x="135.88999999999999" y="90.169999999999987"/>
+        <ConnectorPin number="A10" x="135.88999999999999" y="92.709999999999994"/>
+        <ConnectorPin number="A11" x="135.88999999999999" y="95.25"/>
+        <ConnectorPin number="A12" x="135.88999999999999" y="97.789999999999992"/>
+        <ConnectorPin number="A13" x="135.88999999999999" y="100.33"/>
+        <ConnectorPin number="A14" x="135.88999999999999" y="102.87"/>
+        <ConnectorPin number="A15" x="135.88999999999999" y="105.41"/>
+        <ConnectorPin number="A16" x="135.88999999999999" y="107.94999999999999"/>
+        <ConnectorPin number="A17" x="135.88999999999999" y="110.48999999999999"/>
+        <ConnectorPin number="A18" x="135.88999999999999" y="113.03"/>
+        <ConnectorPin number="A19" x="135.88999999999999" y="115.56999999999999"/>
+        <ConnectorPin number="A20" x="135.88999999999999" y="118.10999999999999"/>
+        <ConnectorPin number="A21" x="135.88999999999999" y="120.64999999999999"/>
+        <ConnectorPin number="A22" x="135.88999999999999" y="123.19"/>
+        <ConnectorPin number="A23" x="135.88999999999999" y="125.72999999999999"/>
+        <ConnectorPin number="A24" x="135.88999999999999" y="128.26999999999998"/>
+        <ConnectorPin number="A25" x="135.88999999999999" y="130.81"/>
+        <ConnectorPin number="A26" x="135.88999999999999" y="133.34999999999999"/>
+        <ConnectorPin number="A27" x="135.88999999999999" y="135.88999999999999"/>
+        <ConnectorPin number="A28" x="135.88999999999999" y="138.43000000000001"/>
+        <ConnectorPin number="A29" x="135.88999999999999" y="140.97"/>
+        <ConnectorPin number="A30" x="135.88999999999999" y="143.50999999999999"/>
+        <ConnectorPin number="A31" x="135.88999999999999" y="146.05000000000001"/>
+        <ConnectorPin number="C1" x="135.88999999999999" y="148.58999999999997"/>
+        <ConnectorPin number="C2" x="135.88999999999999" y="151.13"/>
+        <ConnectorPin number="C3" x="135.88999999999999" y="153.66999999999999"/>
+        <ConnectorPin number="C4" x="135.88999999999999" y="156.20999999999998"/>
+        <ConnectorPin number="C5" x="135.88999999999999" y="158.75"/>
+        <ConnectorPin number="C6" x="135.88999999999999" y="161.28999999999999"/>
+        <ConnectorPin number="C7" x="135.88999999999999" y="163.82999999999998"/>
+        <ConnectorPin number="C8" x="135.88999999999999" y="166.37"/>
+        <ConnectorPin number="C9" x="135.88999999999999" y="168.91"/>
+        <ConnectorPin number="C10" x="135.88999999999999" y="171.44999999999999"/>
+        <ConnectorPin number="C11" x="135.88999999999999" y="173.99000000000001"/>
+        <ConnectorPin number="C12" x="135.88999999999999" y="176.53"/>
+        <ConnectorPin number="C13" x="135.88999999999999" y="179.06999999999999"/>
+        <ConnectorPin number="C14" x="135.88999999999999" y="181.61000000000001"/>
+        <ConnectorPin number="C15" x="135.88999999999999" y="184.14999999999998"/>
+        <ConnectorPin number="C16" x="135.88999999999999" y="186.69"/>
+        <ConnectorPin number="C17" x="135.88999999999999" y="189.22999999999999"/>
+        <ConnectorPin number="C18" x="135.88999999999999" y="191.76999999999998"/>
+      </Connector>
+    </Schematic>
+    <Circuit type="Default Board">
+      <Memory name="IC2" x="197" y="175" rotation="East" schematicSymbol="2fca72c0-66b4-479d-9175-5b5f7b6eebbc" family="LVC" explicitPowerPorts="false" vccRail="3.3V" gndRail="GND" partNumber="SST39VF010-70-4I-NHE" pinSpacing="2" singlePins="false" pinLayout="A=L22,D=R0,CE=L4,OE=L0,WE=L2"/>
+      <Subcircuit name="B2" x="134" y="148" rotation="East" schematicSymbol="b5674f6e-0825-4ab5-b04c-6f294a417a50" type="Clock Hold Standard" file="../../Component Boards/Clock Hold Standard/Clock Hold Standard.xml" comment="Clock Hold Standard" left="-17" top="-13" right="11" bottom="13" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2">
+        <Pins leftPositions="12">
+          <Pin name="~{Device RAM}" alignment="left" anchour="negative" weight="3" inverting="true"/>
+          <Pin name="~{Device Registers}" alignment="left" anchour="negative" weight="2" inverting="true"/>
+          <Pin name="~{Device ROM}" alignment="left" anchour="negative" weight="1" inverting="true"/>
+          <Pin name="H2_{REG}" alignment="left" anchour="negative" weight="7"/>
+          <Pin name="H1_{REG}" alignment="left" anchour="negative" weight="8"/>
+          <Pin name="H0_{REG}" alignment="left" anchour="negative" weight="9"/>
+          <Pin name="~{RD}" alignment="left" anchour="negative" weight="4" inverting="true"/>
+          <Pin name="~{Device Select}" alignment="left" anchour="negative" weight="0" inverting="true"/>
+          <Pin name="~{WD}" alignment="left" anchour="negative" weight="5" inverting="true"/>
+          <Pin name="J1-23" alignment="right" anchour="negative" weight="23"/>
+          <Pin name="J1-22" alignment="right" anchour="negative" weight="22"/>
+          <Pin name="J1-20" alignment="right" anchour="negative" weight="20"/>
+          <Pin name="H2_{OUT}" alignment="right" anchour="negative" weight="4"/>
+          <Pin name="H1_{OUT}" alignment="right" anchour="negative" weight="5"/>
+          <Pin name="H0_{OUT}" alignment="right" anchour="negative" weight="6"/>
+          <Pin name="J1-15" alignment="right" anchour="negative" weight="15"/>
+          <Pin name="J1-14" alignment="right" anchour="negative" weight="14"/>
+        </Pins>
+      </Subcircuit>
+      <Subcircuit name="B1" x="134" y="59" rotation="East" schematicSymbol="b7364ad1-1768-40e3-9362-4e9ee5c68642" type="Device Buffer" file="../../Component Boards/Device Buffer/Device Buffer.xml" comment="Device Buffer" left="-12" top="-38" right="11" bottom="38" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2">
+        <Pins leftPositions="37" rightPositions="37">
+          <Pin name="A0_{IN}" alignment="left" anchour="negative" weight="25"/>
+          <Pin name="A1_{IN}" alignment="left" anchour="negative" weight="24"/>
+          <Pin name="A2_{IN}" alignment="left" anchour="negative" weight="23"/>
+          <Pin name="A3_{IN}" alignment="left" anchour="negative" weight="22"/>
+          <Pin name="A4_{IN}" alignment="left" anchour="negative" weight="21"/>
+          <Pin name="A5_{IN}" alignment="left" anchour="negative" weight="20"/>
+          <Pin name="A6_{IN}" alignment="left" anchour="negative" weight="19"/>
+          <Pin name="A7_{IN}" alignment="left" anchour="negative" weight="18"/>
+          <Pin name="A8_{IN}" alignment="left" anchour="negative" weight="17"/>
+          <Pin name="A9_{IN}" alignment="left" anchour="negative" weight="16"/>
+          <Pin name="A10_{IN}" alignment="left" anchour="negative" weight="15"/>
+          <Pin name="A11_{IN}" alignment="left" anchour="negative" weight="14"/>
+          <Pin name="A12_{IN}" alignment="left" anchour="negative" weight="13"/>
+          <Pin name="A13_{IN}" alignment="left" anchour="negative" weight="12"/>
+          <Pin name="A14_{IN}" alignment="left" anchour="negative" weight="11"/>
+          <Pin name="A15_{IN}" alignment="left" anchour="negative" weight="10"/>
+          <Pin name="A16_{IN}" alignment="left" anchour="negative" weight="9"/>
+          <Pin name="~{RD}_{IN}" alignment="left" anchour="negative" weight="5" inverting="true"/>
+          <Pin name="~{WD}_{IN}" alignment="left" anchour="negative" weight="6" inverting="true"/>
+          <Pin name="S_{IN}" alignment="left" anchour="negative" weight="7"/>
+          <Pin name="D7_{IN{slash}OUT}" alignment="left" anchour="negative" weight="34"/>
+          <Pin name="D6_{IN{slash}OUT}" alignment="left" anchour="negative" weight="33"/>
+          <Pin name="D5_{IN{slash}OUT}" alignment="left" anchour="negative" weight="32"/>
+          <Pin name="D4_{IN{slash}OUT}" alignment="left" anchour="negative" weight="31"/>
+          <Pin name="D3_{IN{slash}OUT}" alignment="left" anchour="negative" weight="30"/>
+          <Pin name="D2_{IN{slash}OUT}" alignment="left" anchour="negative" weight="29"/>
+          <Pin name="D1_{IN{slash}OUT}" alignment="left" anchour="negative" weight="28"/>
+          <Pin name="D0_{IN{slash}OUT}" alignment="left" anchour="negative" weight="27"/>
+          <Pin name="Device ~{CS}_{IN}" alignment="left" anchour="negative" weight="4" inverting="true"/>
+          <Pin name="A0" alignment="right" anchour="negative" weight="25"/>
+          <Pin name="A1" alignment="right" anchour="negative" weight="24"/>
+          <Pin name="A2" alignment="right" anchour="negative" weight="23"/>
+          <Pin name="A3" alignment="right" anchour="negative" weight="22"/>
+          <Pin name="A4" alignment="right" anchour="negative" weight="21"/>
+          <Pin name="A5" alignment="right" anchour="negative" weight="20"/>
+          <Pin name="A6" alignment="right" anchour="negative" weight="19"/>
+          <Pin name="A7" alignment="right" anchour="negative" weight="18"/>
+          <Pin name="A8" alignment="right" anchour="negative" weight="17"/>
+          <Pin name="A9" alignment="right" anchour="negative" weight="16"/>
+          <Pin name="A10" alignment="right" anchour="negative" weight="15"/>
+          <Pin name="A11" alignment="right" anchour="negative" weight="14"/>
+          <Pin name="A12" alignment="right" anchour="negative" weight="13"/>
+          <Pin name="A13" alignment="right" anchour="negative" weight="12"/>
+          <Pin name="A14" alignment="right" anchour="negative" weight="11"/>
+          <Pin name="A15" alignment="right" anchour="negative" weight="10"/>
+          <Pin name="A16" alignment="right" anchour="negative" weight="9"/>
+          <Pin name="~{RD}" alignment="right" anchour="negative" weight="5" inverting="true"/>
+          <Pin name="~{WD}" alignment="right" anchour="negative" weight="6" inverting="true"/>
+          <Pin name="S" alignment="right" anchour="negative" weight="7"/>
+          <Pin name="D7" alignment="right" anchour="negative" weight="34"/>
+          <Pin name="D6" alignment="right" anchour="negative" weight="33"/>
+          <Pin name="D5" alignment="right" anchour="negative" weight="32"/>
+          <Pin name="D4" alignment="right" anchour="negative" weight="31"/>
+          <Pin name="D3" alignment="right" anchour="negative" weight="30"/>
+          <Pin name="D2" alignment="right" anchour="negative" weight="29"/>
+          <Pin name="D1" alignment="right" anchour="negative" weight="28"/>
+          <Pin name="D0" alignment="right" anchour="negative" weight="27"/>
+          <Pin name="Device ~{CS}" alignment="right" anchour="negative" weight="4" inverting="true"/>
+        </Pins>
+      </Subcircuit>
+      <Pin name="Main CLK" x="78" y="69" rotation="West" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 B3"/>
+      <Pin name="J5-B4" x="78" y="74" rotation="West" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 B4"/>
+      <Pin name="J5-B5" x="78" y="79" rotation="West" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 B5"/>
+      <Pin name="J5-B6" x="78" y="84" rotation="West" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 B6"/>
+      <Pin name="J5-B7" x="78" y="89" rotation="West" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 B7"/>
+      <Pin name="J5-B8" x="78" y="94" rotation="West" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 B8"/>
+      <Pin name="~{Main}" x="78" y="99" rotation="West" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 B9"/>
+      <Pin name="~{Main Access}" x="78" y="109" rotation="West" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 B11"/>
+      <Pin name="J5-B12" x="78" y="114" rotation="West" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 B12"/>
+      <Pin name="D~{RD}" x="78" y="119" rotation="West" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 B13"/>
+      <Pin name="D~{WD}" x="78" y="124" rotation="West" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 B14"/>
+      <Pin name="Device CLK" x="78" y="129" rotation="West" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 B15"/>
+      <Pin name="~{Device CLK}" x="78" y="134" rotation="West" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 B16"/>
+      <Pin name="J5-B18" x="78" y="144" rotation="West" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 B18"/>
+      <Pin name="~{Device Interrupt}" x="78" y="149" rotation="West" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 B19"/>
+      <Pin name="~{Reset Device}" x="78" y="154" rotation="West" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 B20"/>
+      <Pin name="~{Select Device}" x="78" y="159" rotation="West" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 B21"/>
+      <Pin name="~{Device Enable}" x="78" y="164" rotation="West" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 B22"/>
+      <Pin name="J5-B23" x="78" y="169" rotation="West" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 B23"/>
+      <Pin name="J5-B25" x="78" y="179" rotation="West" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 B25"/>
+      <Pin name="J5-B26" x="78" y="184" rotation="West" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 B26"/>
+      <Pin name="J5-B27" x="78" y="189" rotation="West" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 B27"/>
+      <Pin name="J5-B28" x="78" y="194" rotation="West" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 B28"/>
+      <Pin name="~{Memory A}" x="78" y="199" rotation="West" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 B29"/>
+      <Pin name="~{Memory B}" x="78" y="204" rotation="West" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 B30"/>
+      <Pin name="DM7" x="78" y="214" rotation="West" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 D1"/>
+      <Pin name="DM6" x="78" y="219" rotation="West" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 D2"/>
+      <Pin name="DM5" x="78" y="224" rotation="West" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 D3"/>
+      <Pin name="DM4" x="78" y="229" rotation="West" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 D4"/>
+      <Pin name="DM3" x="78" y="234" rotation="West" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 D5"/>
+      <Pin name="DM2" x="78" y="239" rotation="West" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 D6"/>
+      <Pin name="DM1" x="78" y="244" rotation="West" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 D7"/>
+      <Pin name="DM0" x="78" y="249" rotation="West" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 D8"/>
+      <Pin name="~{Main RD}" x="78" y="259" rotation="West" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 D10"/>
+      <Pin name="~{Main WD}" x="78" y="264" rotation="West" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 D11"/>
+      <Pin name="AM5" x="78" y="269" rotation="West" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 D12"/>
+      <Pin name="AM4" x="78" y="274" rotation="West" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 D13"/>
+      <Pin name="AM3" x="78" y="279" rotation="West" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 D14"/>
+      <Pin name="AM2" x="78" y="284" rotation="West" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 D15"/>
+      <Pin name="AM1" x="78" y="289" rotation="West" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 D16"/>
+      <Pin name="AM0" x="78" y="294" rotation="West" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 D17"/>
+      <Pin name="~{Reset System}" x="101" y="59" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 A1"/>
+      <Pin name="J5-A2" x="101" y="64" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 A2"/>
+      <Pin name="J5-A3" x="101" y="69" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 A3"/>
+      <Pin name="AD0" x="101" y="74" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 A4"/>
+      <Pin name="AD1" x="101" y="79" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 A5"/>
+      <Pin name="AD2" x="101" y="84" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 A6"/>
+      <Pin name="AD3" x="101" y="89" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 A7"/>
+      <Pin name="AD4" x="101" y="94" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 A8"/>
+      <Pin name="AD5" x="101" y="99" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 A9"/>
+      <Pin name="AD6" x="101" y="104" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 A10"/>
+      <Pin name="AD7" x="101" y="109" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 A11"/>
+      <Pin name="AD8" x="101" y="114" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 A12"/>
+      <Pin name="AD9" x="101" y="119" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 A13"/>
+      <Pin name="AD10" x="101" y="124" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 A14"/>
+      <Pin name="AD11" x="101" y="129" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 A15"/>
+      <Pin name="AD12" x="101" y="134" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 A16"/>
+      <Pin name="AD13" x="101" y="139" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 A17"/>
+      <Pin name="AD14" x="101" y="144" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 A18"/>
+      <Pin name="AD15" x="101" y="149" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 A19"/>
+      <Pin name="AD16" x="101" y="154" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 A20"/>
+      <Pin name="DD7" x="101" y="159" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 A21"/>
+      <Pin name="DD6" x="101" y="164" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 A22"/>
+      <Pin name="DD5" x="101" y="169" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 A23"/>
+      <Pin name="DD4" x="101" y="174" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 A24"/>
+      <Pin name="DD3" x="101" y="179" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 A25"/>
+      <Pin name="DD2" x="101" y="184" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 A26"/>
+      <Pin name="DD1" x="101" y="189" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 A27"/>
+      <Pin name="DD0" x="101" y="194" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 A28"/>
+      <Pin name="HD2" x="101" y="199" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 A29"/>
+      <Pin name="HD1" x="101" y="204" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 A30"/>
+      <Pin name="HD0" x="101" y="209" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 A31"/>
+      <Pin name="AM23" x="101" y="214" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 C1"/>
+      <Pin name="AM22" x="101" y="219" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 C2"/>
+      <Pin name="AM21" x="101" y="224" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 C3"/>
+      <Pin name="AM20" x="101" y="229" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 C4"/>
+      <Pin name="AM19" x="101" y="234" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 C5"/>
+      <Pin name="AM18" x="101" y="239" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 C6"/>
+      <Pin name="AM17" x="101" y="244" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 C7"/>
+      <Pin name="AM16" x="101" y="249" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 C8"/>
+      <Pin name="AM15" x="101" y="254" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 C9"/>
+      <Pin name="AM14" x="101" y="259" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 C10"/>
+      <Pin name="AM13" x="101" y="264" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 C11"/>
+      <Pin name="AM12" x="101" y="269" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 C12"/>
+      <Pin name="AM11" x="101" y="274" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 C13"/>
+      <Pin name="AM10" x="101" y="279" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 C14"/>
+      <Pin name="AM9" x="101" y="284" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 C15"/>
+      <Pin name="AM8" x="101" y="289" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 C16"/>
+      <Pin name="AM7" x="101" y="294" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 C17"/>
+      <Pin name="AM6" x="101" y="299" rotation="East" schematicSymbol="c1811820-4ca4-40d3-8e8b-0b156168388c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J5 C18"/>
+      <Ground name="GND" x="108" y="209" rotation="North" rail="GND"/>
+      <PositivePower name="12V" x="74" y="194" rotation="East" riseTime="1000000" rail="12V" voltage="12"/>
+      <PositivePower name="3.3V" x="185" y="194" rotation="East" riseTime="1000000" rail="3.3V" voltage="3.29999995"/>
+      <Regulator name="IC1" x="111" y="195" rotation="East" schematicSymbol="dcb71a27-a69a-4208-b2ef-d06954bbc80e" riseTime="1000000" rail="5V" voltage="5" dropout="1.10000002" part="LD1117S50C"/>
+      <Tunnel name="AM22" x="101" y="219" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="AM10" x="101" y="279" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="AD16" x="121" y="41" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.7249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="AD16" x="101" y="154" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.7249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="AM12" x="101" y="269" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="AM14" x="101" y="259" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="D7" x="166" y="127" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="AD1" x="121" y="71" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="AD1" x="101" y="79" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="A3" x="166" y="103" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="AD12" x="121" y="49" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.7249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="AD12" x="101" y="134" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.7249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="5V" x="120" y="195" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="A16" x="168" y="77" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="AM13" x="101" y="264" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="DD4" x="121" y="85" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="DD4" x="101" y="174" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="AD11" x="121" y="51" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.7249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="AD11" x="101" y="129" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.7249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="AD13" x="121" y="47" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.7249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="AD13" x="101" y="139" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.7249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="86" y="208" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="~{Main Access}" x="78" y="109" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="7.7035714285714283" bottom="0.82857142857142851"/>
+      <Tunnel name="DM0" x="78" y="249" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="A10" x="168" y="89" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="~{Main WD}" x="78" y="264" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="5.7035714285714283" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Device Enable}" x="78" y="164" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="8.5035714285714299" bottom="0.82857142857142851"/>
+      <Tunnel name="D4" x="166" y="121" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="~{Main RD}" x="78" y="259" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="5.503571428571429" bottom="0.82857142857142851"/>
+      <Tunnel name="AM2" x="78" y="284" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="A15" x="168" y="81" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="A2" x="166" y="107" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="AD9" x="121" y="55" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="AD9" x="101" y="119" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="A5" x="166" y="99" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="AD7" x="121" y="59" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="AD7" x="101" y="109" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="D~{WD}" x="121" y="35" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.7035714285714287" bottom="0.82857142857142851"/>
+      <Tunnel name="D~{WD}" x="78" y="124" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.7035714285714287" bottom="0.82857142857142851"/>
+      <Tunnel name="D5" x="161" y="123" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="HD1" x="146" y="139" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="HD1" x="101" y="204" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="D3" x="166" y="117" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="A1" x="166" y="111" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="12V" x="75" y="190" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.8249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="A7" x="166" y="95" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="Device CLK" x="121" y="37" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="7.0250000000000004" bottom="0.65000000000000002"/>
+      <Tunnel name="Device CLK" x="78" y="129" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="7.0250000000000004" bottom="0.65000000000000002"/>
+      <Tunnel name="HD2" x="146" y="137" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="HD2" x="101" y="199" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="~{Main}" x="78" y="99" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.6035714285714282" bottom="0.82857142857142851"/>
+      <Tunnel name="A8" x="171" y="93" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="DD1" x="121" y="79" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="DD1" x="101" y="189" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="AM15" x="101" y="254" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="A14" x="168" y="85" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="DD0" x="121" y="77" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="DD0" x="101" y="194" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="AM16" x="101" y="249" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="DM2" x="78" y="239" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="DD5" x="121" y="87" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="DD5" x="101" y="169" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="AD0" x="121" y="73" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="AD0" x="101" y="74" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="AM6" x="101" y="299" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="A11" x="174" y="87" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="DM7" x="78" y="214" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="A12" x="174" y="83" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="~{Reset Device}" x="78" y="154" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="7.9035714285714285" bottom="0.82857142857142851"/>
+      <Tunnel name="AD10" x="121" y="53" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.7249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="AD10" x="101" y="124" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.7249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="AM21" x="101" y="224" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="AM3" x="78" y="279" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="AM1" x="78" y="289" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="AM11" x="101" y="274" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="AD2" x="121" y="69" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="AD2" x="101" y="84" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="AD5" x="121" y="63" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="AD5" x="101" y="99" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="D6" x="171" y="125" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="AM23" x="101" y="214" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="DD6" x="121" y="89" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="DD6" x="101" y="164" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="DM5" x="78" y="224" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="~{Memory A}" x="78" y="199" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="6.4035714285714285" bottom="0.82857142857142851"/>
+      <Tunnel name="Main CLK" x="78" y="69" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="6.0250000000000004" bottom="0.65000000000000002"/>
+      <Tunnel name="AM0" x="78" y="294" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="D1" x="161" y="115" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="AD15" x="121" y="43" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.7249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="AD15" x="101" y="149" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.7249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="DM4" x="78" y="229" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="AD8" x="121" y="57" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="AD8" x="101" y="114" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="~{Device Interrupt}" x="78" y="149" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="9.5035714285714299" bottom="0.82857142857142851"/>
+      <Tunnel name="AM8" x="101" y="289" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="A9" x="161" y="95" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="D0" x="171" y="113" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="AM19" x="101" y="234" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="AD14" x="121" y="45" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.7249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="AD14" x="101" y="144" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.7249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="HD0" x="146" y="141" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="HD0" x="101" y="209" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="AD3" x="121" y="67" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="AD3" x="101" y="89" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="DD7" x="121" y="91" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="DD7" x="101" y="159" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="AM7" x="101" y="294" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="~{Memory B}" x="78" y="204" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="6.4035714285714285" bottom="0.82857142857142851"/>
+      <Tunnel name="A4" x="161" y="101" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="AD6" x="121" y="61" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="AD6" x="101" y="104" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="AM5" x="78" y="269" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="AM17" x="101" y="244" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="A13" x="165" y="73" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="AM18" x="101" y="239" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="DM1" x="78" y="244" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="AD4" x="121" y="65" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="AD4" x="101" y="94" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="A6" x="171" y="97" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="DM3" x="78" y="234" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="D2" x="171" y="117" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="DD3" x="121" y="83" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="DD3" x="101" y="179" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="DD2" x="121" y="81" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="DD2" x="101" y="184" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="AM4" x="78" y="274" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="AM9" x="101" y="284" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="DM6" x="78" y="219" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="AM20" x="101" y="229" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="~{Device CLK}" x="78" y="134" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="7.2035714285714283" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Select Device}" x="121" y="31" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="8.1035714285714278" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Select Device}" x="78" y="159" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="8.1035714285714278" bottom="0.82857142857142851"/>
+      <Tunnel name="D~{RD}" x="121" y="33" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.5035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="D~{RD}" x="78" y="119" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.5035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="A0" x="161" y="109" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="3.3V" x="116" y="151" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="3.3V" x="116" y="153" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="3.3V" x="116" y="155" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="~{RD}" x="191" y="165" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.7035714285714287" bottom="0.82857142857142851"/>
+      <Tunnel name="~{RD}" x="116" y="145" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.7035714285714287" bottom="0.82857142857142851"/>
+      <Tunnel name="~{RD}" x="146" y="33" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="2.7035714285714287" bottom="0.82857142857142851"/>
+      <Tunnel name="~{WD}" x="191" y="167" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.9035714285714285" bottom="0.82857142857142851"/>
+      <Tunnel name="~{WD}" x="116" y="147" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.9035714285714285" bottom="0.82857142857142851"/>
+      <Tunnel name="~{WD}" x="146" y="35" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="2.9035714285714285" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Device ROM}" x="191" y="169" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="7.503571428571429" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Device ROM}" x="116" y="139" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="7.503571428571429" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Device Select}" x="116" y="137" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="8.1035714285714278" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Device Select}" x="146" y="31" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="8.1035714285714278" bottom="0.82857142857142851"/>
+      <Splitter name="" x="173" y="73" rotation="East" bitWidth="17" fanOut="17" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16"/>
+      <Splitter name="" x="164" y="91" rotation="East" bitWidth="8" fanOut="8" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="7 6 5 4 3 2 1 0"/>
+      <Splitter name="" x="180" y="203" rotation="East" bitWidth="17" fanOut="17" gridSpacing="2" appearance="left_handed" endOffset="16" splitIndices="16 15 14 13 12 11 10 9 8 7 6 5 4 3 2 1 0"/>
+      <Tunnel name="A0" x="178" y="171" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="A1" x="178" y="173" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="A2" x="178" y="175" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="A3" x="178" y="177" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="A4" x="178" y="179" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="A5" x="178" y="181" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="A6" x="178" y="183" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="A7" x="178" y="185" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="A8" x="178" y="187" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="A9" x="178" y="189" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="A10" x="178" y="191" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="A11" x="178" y="193" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="A12" x="178" y="195" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="A13" x="178" y="197" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="A14" x="178" y="199" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="A15" x="178" y="201" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="A16" x="178" y="203" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
+      <Splitter name="" x="206" y="159" rotation="West" bitWidth="8" fanOut="8" gridSpacing="2" appearance="left_handed" endOffset="6" splitIndices="0 1 2 3 4 5 6 7"/>
+      <Tunnel name="D0" x="208" y="159" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="D1" x="208" y="161" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="D2" x="208" y="163" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="D3" x="208" y="165" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="D4" x="208" y="167" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="D5" x="208" y="169" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="D6" x="208" y="171" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="D7" x="208" y="173" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Trace x0="162" y0="77" x1="146" y1="77"/>
+      <Trace x0="162" y0="79" x1="146" y1="79"/>
+      <Trace x0="162" y0="81" x1="146" y1="81"/>
+      <Trace x0="162" y0="83" x1="146" y1="83"/>
+      <Trace x0="162" y0="85" x1="146" y1="85"/>
+      <Trace x0="162" y0="87" x1="146" y1="87"/>
+      <Trace x0="171" y0="41" x1="146" y1="41"/>
+      <Trace x0="171" y0="43" x1="146" y1="43"/>
+      <Trace x0="171" y0="45" x1="146" y1="45"/>
+      <Trace x0="171" y0="47" x1="146" y1="47"/>
+      <Trace x0="171" y0="49" x1="146" y1="49"/>
+      <Trace x0="171" y0="51" x1="146" y1="51"/>
+      <Trace x0="171" y0="53" x1="146" y1="53"/>
+      <Trace x0="171" y0="55" x1="146" y1="55"/>
+      <Trace x0="171" y0="57" x1="146" y1="57"/>
+      <Trace x0="171" y0="61" x1="146" y1="61"/>
+      <Trace x0="171" y0="65" x1="146" y1="65"/>
+      <Trace x0="171" y0="67" x1="146" y1="67"/>
+      <Trace x0="171" y0="69" x1="146" y1="69"/>
+      <Trace x0="171" y0="71" x1="146" y1="71"/>
+      <Trace x0="151" y0="73" x1="146" y1="73"/>
+      <Trace x0="151" y0="74" x1="151" y1="73"/>
+      <Trace x0="170" y0="74" x1="151" y1="74"/>
+      <Trace x0="170" y0="73" x1="170" y1="74"/>
+      <Trace x0="171" y0="73" x1="170" y1="73"/>
+      <Trace x0="205" y0="165" x1="202" y1="165"/>
+      <Trace x0="120" y0="195" x1="115" y1="195"/>
+      <Trace x0="181" y0="187" x1="192" y1="187"/>
+      <Trace x0="76" y0="194" x1="75" y1="194"/>
+      <Trace x0="76" y0="196" x1="76" y1="194"/>
+      <Trace x0="105" y0="196" x1="76" y1="196"/>
+      <Trace x0="105" y0="195" x1="105" y1="196"/>
+      <Trace x0="107" y0="195" x1="105" y1="195"/>
+      <Trace x0="111" y0="202" x1="111" y1="197"/>
+      <Trace x0="87" y0="202" x1="111" y1="202"/>
+      <Trace x0="87" y0="205" x1="87" y1="202"/>
+      <Trace x0="86" y0="205" x1="87" y1="205"/>
+      <Trace x0="86" y0="208" x1="86" y1="205"/>
+      <Trace x0="91" y0="191" x1="91" y1="196"/>
+      <Trace x0="76" y0="191" x1="91" y1="191"/>
+      <Trace x0="76" y0="190" x1="76" y1="191"/>
+      <Trace x0="75" y0="190" x1="76" y1="190"/>
+      <Trace x0="156" y0="73" x1="156" y1="47"/>
+      <Trace x0="165" y0="73" x1="156" y1="73"/>
+      <Trace x0="154" y0="123" x1="154" y1="87"/>
+      <Trace x0="161" y0="123" x1="154" y1="123"/>
+      <Trace x0="155" y0="115" x1="155" y1="79"/>
+      <Trace x0="161" y0="115" x1="155" y1="115"/>
+      <Trace x0="153" y0="101" x1="153" y1="65"/>
+      <Trace x0="161" y0="101" x1="153" y1="101"/>
+      <Trace x0="152" y0="109" x1="152" y1="74"/>
+      <Trace x0="161" y0="109" x1="152" y1="109"/>
+      <Trace x0="156" y0="117" x1="156" y1="83"/>
+      <Trace x0="166" y0="117" x1="156" y1="117"/>
+      <Trace x0="154" y0="86" x1="154" y1="55"/>
+      <Trace x0="157" y0="86" x1="154" y1="86"/>
+      <Trace x0="157" y0="95" x1="157" y1="86"/>
+      <Trace x0="161" y0="95" x1="157" y1="95"/>
+      <Trace x0="157" y0="84" x1="157" y1="67"/>
+      <Trace x0="159" y0="84" x1="157" y1="84"/>
+      <Trace x0="159" y0="103" x1="159" y1="84"/>
+      <Trace x0="166" y0="103" x1="159" y1="103"/>
+      <Trace x0="151" y0="97" x1="151" y1="85"/>
+      <Trace x0="158" y0="97" x1="151" y1="97"/>
+      <Trace x0="158" y0="121" x1="158" y1="97"/>
+      <Trace x0="166" y0="121" x1="158" y1="121"/>
+      <Trace x0="157" y0="66" x1="157" y1="41"/>
+      <Trace x0="159" y0="66" x1="157" y1="66"/>
+      <Trace x0="159" y0="75" x1="159" y1="66"/>
+      <Trace x0="167" y0="75" x1="159" y1="75"/>
+      <Trace x0="167" y0="77" x1="167" y1="75"/>
+      <Trace x0="168" y0="77" x1="167" y1="77"/>
+      <Trace x0="160" y0="72" x1="160" y1="53"/>
+      <Trace x0="169" y0="72" x1="160" y1="72"/>
+      <Trace x0="169" y0="75" x1="169" y1="72"/>
+      <Trace x0="172" y0="75" x1="169" y1="75"/>
+      <Trace x0="172" y0="87" x1="172" y1="75"/>
+      <Trace x0="167" y0="87" x1="172" y1="87"/>
+      <Trace x0="167" y0="89" x1="167" y1="87"/>
+      <Trace x0="168" y0="89" x1="167" y1="89"/>
+      <Trace x0="150" y0="107" x1="150" y1="69"/>
+      <Trace x0="166" y0="107" x1="150" y1="107"/>
+      <Trace x0="158" y0="40" x1="158" y1="43"/>
+      <Trace x0="176" y0="40" x1="158" y1="40"/>
+      <Trace x0="176" y0="79" x1="176" y1="40"/>
+      <Trace x0="167" y0="79" x1="176" y1="79"/>
+      <Trace x0="167" y0="81" x1="167" y1="79"/>
+      <Trace x0="168" y0="81" x1="167" y1="81"/>
+      <Trace x0="149" y0="98" x1="149" y1="71"/>
+      <Trace x0="151" y0="98" x1="149" y1="98"/>
+      <Trace x0="151" y0="111" x1="151" y1="98"/>
+      <Trace x0="166" y0="111" x1="151" y1="111"/>
+      <Trace x0="152" y0="72" x1="152" y1="57"/>
+      <Trace x0="148" y0="72" x1="152" y1="72"/>
+      <Trace x0="148" y0="93" x1="148" y1="72"/>
+      <Trace x0="171" y0="93" x1="148" y1="93"/>
+      <Trace x0="161" y0="64" x1="161" y1="77"/>
+      <Trace x0="159" y0="64" x1="161" y1="64"/>
+      <Trace x0="159" y0="39" x1="159" y1="64"/>
+      <Trace x0="178" y0="39" x1="159" y1="39"/>
+      <Trace x0="178" y0="100" x1="178" y1="39"/>
+      <Trace x0="164" y0="100" x1="178" y1="100"/>
+      <Trace x0="164" y0="104" x1="164" y1="100"/>
+      <Trace x0="159" y0="104" x1="164" y1="104"/>
+      <Trace x0="159" y0="113" x1="159" y1="104"/>
+      <Trace x0="171" y0="113" x1="159" y1="113"/>
+      <Trace x0="161" y0="38" x1="161" y1="61"/>
+      <Trace x0="180" y0="38" x1="161" y1="38"/>
+      <Trace x0="180" y0="95" x1="180" y1="38"/>
+      <Trace x0="170" y0="95" x1="180" y1="95"/>
+      <Trace x0="170" y0="97" x1="170" y1="95"/>
+      <Trace x0="171" y0="97" x1="170" y1="97"/>
+      <Trace x0="156" y0="37" x1="156" y1="45"/>
+      <Trace x0="181" y0="37" x1="156" y1="37"/>
+      <Trace x0="181" y0="82" x1="181" y1="37"/>
+      <Trace x0="167" y0="82" x1="181" y1="82"/>
+      <Trace x0="167" y0="85" x1="167" y1="82"/>
+      <Trace x0="168" y0="85" x1="167" y1="85"/>
+      <Trace x0="160" y0="36" x1="160" y1="49"/>
+      <Trace x0="182" y0="36" x1="160" y1="36"/>
+      <Trace x0="182" y0="80" x1="182" y1="36"/>
+      <Trace x0="173" y0="80" x1="182" y1="80"/>
+      <Trace x0="173" y0="83" x1="173" y1="80"/>
+      <Trace x0="174" y0="83" x1="173" y1="83"/>
+      <Trace x0="162" y0="35" x1="162" y1="51"/>
+      <Trace x0="183" y0="35" x1="162" y1="35"/>
+      <Trace x0="183" y0="85" x1="183" y1="35"/>
+      <Trace x0="173" y0="85" x1="183" y1="85"/>
+      <Trace x0="173" y0="87" x1="173" y1="85"/>
+      <Trace x0="174" y0="87" x1="173" y1="87"/>
+      <Trace x0="158" y0="96" x1="158" y1="81"/>
+      <Trace x0="157" y0="96" x1="158" y1="96"/>
+      <Trace x0="157" y0="116" x1="157" y1="96"/>
+      <Trace x0="170" y0="116" x1="157" y1="116"/>
+      <Trace x0="170" y0="117" x1="170" y1="116"/>
+      <Trace x0="171" y0="117" x1="170" y1="117"/>
+      <Trace x0="162" y0="91" x1="146" y1="91"/>
+      <Trace x0="147" y0="102" x1="147" y1="91"/>
+      <Trace x0="153" y0="102" x1="147" y1="102"/>
+      <Trace x0="153" y0="118" x1="153" y1="102"/>
+      <Trace x0="156" y0="118" x1="153" y1="118"/>
+      <Trace x0="156" y0="127" x1="156" y1="118"/>
+      <Trace x0="166" y0="127" x1="156" y1="127"/>
+      <Trace x0="162" y0="89" x1="146" y1="89"/>
+      <Trace x0="160" y0="94" x1="160" y1="89"/>
+      <Trace x0="164" y0="94" x1="160" y1="94"/>
+      <Trace x0="164" y0="98" x1="164" y1="94"/>
+      <Trace x0="169" y0="98" x1="164" y1="98"/>
+      <Trace x0="169" y0="105" x1="169" y1="98"/>
+      <Trace x0="164" y0="105" x1="169" y1="105"/>
+      <Trace x0="164" y0="114" x1="164" y1="105"/>
+      <Trace x0="159" y0="114" x1="164" y1="114"/>
+      <Trace x0="159" y0="125" x1="159" y1="114"/>
+      <Trace x0="171" y0="125" x1="159" y1="125"/>
+      <Trace x0="171" y0="59" x1="146" y1="59"/>
+      <Trace x0="155" y0="76" x1="155" y1="59"/>
+      <Trace x0="166" y0="76" x1="155" y1="76"/>
+      <Trace x0="166" y0="92" x1="166" y1="76"/>
+      <Trace x0="165" y0="92" x1="166" y1="92"/>
+      <Trace x0="165" y0="95" x1="165" y1="92"/>
+      <Trace x0="166" y0="95" x1="165" y1="95"/>
+      <Trace x0="171" y0="63" x1="146" y1="63"/>
+      <Trace x0="153" y0="58" x1="153" y1="63"/>
+      <Trace x0="155" y0="58" x1="153" y1="58"/>
+      <Trace x0="155" y0="34" x1="155" y1="58"/>
+      <Trace x0="184" y0="34" x1="155" y1="34"/>
+      <Trace x0="184" y0="96" x1="184" y1="34"/>
+      <Trace x0="165" y0="96" x1="184" y1="96"/>
+      <Trace x0="165" y0="99" x1="165" y1="96"/>
+      <Trace x0="166" y0="99" x1="165" y1="99"/>
+    </Circuit>
+  </Circuits>
+</Logicim>

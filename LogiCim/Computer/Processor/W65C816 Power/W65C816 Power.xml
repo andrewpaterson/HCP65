@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Logicim version="2">
+  <Circuits>
+    <Schematic file="../../../../Kicad/Computer/Processor/W65C816 Power/W65C816 Power.kicad_sch" madeWith="1" contents="2455506996693544489" converted="-901191056643735139" pinsPlaced="true">
+      <Connector reference="J2" pins="12">
+        <ConnectorPin number="1" x="46.989999999999995" y="53.340000000000003"/>
+        <ConnectorPin number="2" x="46.989999999999995" y="55.880000000000003"/>
+        <ConnectorPin number="3" x="46.989999999999995" y="58.420000000000002"/>
+        <ConnectorPin number="4" x="46.989999999999995" y="60.960000000000001"/>
+        <ConnectorPin number="5" x="46.989999999999995" y="63.5"/>
+        <ConnectorPin number="6" x="46.989999999999995" y="66.040000000000006"/>
+        <ConnectorPin number="12" x="67.310000000000002" y="53.340000000000003"/>
+        <ConnectorPin number="11" x="67.310000000000002" y="55.880000000000003"/>
+        <ConnectorPin number="10" x="67.310000000000002" y="58.420000000000002"/>
+        <ConnectorPin number="9" x="67.310000000000002" y="60.960000000000001"/>
+        <ConnectorPin number="8" x="67.310000000000002" y="63.5"/>
+        <ConnectorPin number="7" x="67.310000000000002" y="66.040000000000006"/>
+      </Connector>
+    </Schematic>
+    <Circuit type="W65C816 Power">
+      <Pin name="J2-1" x="37" y="42" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="1" inverting="false" clockNotch="false" connectorPins="J2 1"/>
+      <Pin name="J2-5" x="37" y="62" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="5" inverting="false" clockNotch="false" connectorPins="J2 5"/>
+      <Pin name="J2-6" x="37" y="67" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="6" inverting="false" clockNotch="false" connectorPins="J2 6"/>
+      <Pin name="J2-12" x="52" y="42" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J2 12"/>
+      <Pin name="J2-11" x="52" y="47" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="11" inverting="false" clockNotch="false" connectorPins="J2 11"/>
+      <Pin name="J2-9" x="52" y="57" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="9" inverting="false" clockNotch="false" connectorPins="J2 9"/>
+      <Pin name="W65C816V" x="52" y="62" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="1" inverting="false" clockNotch="false" connectorPins="J2 8"/>
+      <Pin name="J2-7" x="52" y="67" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="7" inverting="false" clockNotch="false" connectorPins="J2 7"/>
+      <Ground name="GND" x="32" y="46" rotation="East" rail="GND"/>
+      <PositivePower name="12V" x="31" y="41" rotation="East" riseTime="1000000" rail="12V" voltage="12"/>
+      <Regulator name="IC1" x="30" y="68" rotation="East" schematicSymbol="3390aad3-0853-426b-b87d-1b36850cfdb4" riseTime="1000000" rail="W65C816V" voltage="5" dropout="1" part="LK112M50TR"/>
+      <Tunnel name="GND" x="30" y="70" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="W65C816V" x="62" y="68" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="6.4250000000000007" bottom="0.65000000000000002"/>
+      <Tunnel name="W65C816V" x="55" y="62" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="6.4250000000000007" bottom="0.65000000000000002"/>
+      <Tunnel name="12V" x="23" y="68" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.8249999999999997" bottom="0.65000000000000002"/>
+      <Trace x0="23" y0="68" x1="26" y1="68"/>
+      <Trace x0="55" y0="62" x1="52" y1="62"/>
+      <Trace x0="35" y0="68" x1="34" y1="68"/>
+      <Trace x0="35" y0="69" x1="35" y1="68"/>
+      <Trace x0="53" y0="69" x1="35" y1="69"/>
+      <Trace x0="53" y0="68" x1="53" y1="69"/>
+      <Trace x0="62" y0="68" x1="53" y1="68"/>
+    </Circuit>
+  </Circuits>
+</Logicim>
