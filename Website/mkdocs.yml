@@ -246,11 +246,11 @@ nav:
       - Existing Facilities: libraries/facilities.md
       - BaseLib:
           - libraries/baselib/index.md
+          - Types and Objects: libraries/baselib/types.md
+          - Strings and Text: libraries/baselib/strings.md
           - Collection Choice: libraries/baselib/choosing.md
           - Collection Types: libraries/baselib/collections.md
           - Memory: libraries/baselib/memory.md
-          - Types and Objects: libraries/baselib/types.md
-          - Strings and Text: libraries/baselib/strings.md
           - Text Editing and Undo: libraries/baselib/text-editing.md
           - Parsers and Markup: libraries/baselib/parsers-and-markup.md
           - Numbers and Maths: libraries/baselib/numbers.md
