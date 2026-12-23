@@ -27464,6 +27464,44 @@ static const SConformanceCase gasConformanceClause14[] =
 		"template<> int H<long>::s = 5;\n"
 		"int main() { return 0; }\n"
 	},
+	//14.8.2.5 [temp.deduct.type] p5, 14.5.7 [temp.alias] p2: a parameter whose type is an alias template of T::type isn't deduced from
+	{
+		"TempAliasNonDeduced", 7,
+		"template<class T> using V = typename T::type;\n"
+		"struct B { typedef int type; };\n"
+		"template<class T> int f(V<T> v) { return v; }\n"
+		"int main() { return f<B>(7); }\n"
+	},
+	//14.8.2 [temp.deduct] p8: and the template is chosen before one taking anything
+	{
+		"TempAliasNonDeducedChosen", 1,
+		"template<class T> using V = typename T::type;\n"
+		"struct B { typedef int type; };\n"
+		"template<class T> int f(V<T>) { return 1; }\n"
+		"template<class T> int f(...) { return 2; }\n"
+		"int main() { return f<B>(0); }\n"
+	},
+	//14.8.2 [temp.deduct] p8: it is passed over for a class with no type
+	{
+		"TempAliasSubstitutionFailure", 123,
+		"template<class T> using V = typename T::type;\n"
+		"struct B { typedef int type; };\n"
+		"struct C { };\n"
+		"template<class T> int f(V<T>*) { return 1; }\n"
+		"template<class T> int f(...) { return 2; }\n"
+		"template<class T> V<T> g(T) { return 3; }\n"
+		"int main() { return f<B>(0) * 100 + f<C>(0) * 10 + g(B()); }\n"
+	},
+	//14.8.2 [temp.deduct] p8: a partial specialisation naming V<typename T::type>::type, for a class with no type
+	{
+		"TempSpecialisationQualifierFails", 12,
+		"template<class T> struct V { typedef void type; };\n"
+		"struct A { };\n"
+		"struct B { typedef int type; };\n"
+		"template<class T, class = void> struct S { static const int v = 1; };\n"
+		"template<class T> struct S<T, typename V<typename T::type>::type> { static const int v = 2; };\n"
+		"int main() { return S<A>::v * 10 + S<B>::v; }\n"
+	},
 };
 
 

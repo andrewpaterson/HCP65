@@ -398,3 +398,33 @@ template<class T> int H<T>::s = 1;
 template<> int H<long>::s = 5;
 template<> int H<long>::s = 5;
 int main() { return 0; }
+
+### TempAliasNonDeduced | 7 | 14.8.2.5 [temp.deduct.type] p5, 14.5.7 [temp.alias] p2: a parameter whose type is an alias template of T::type isn't deduced from
+template<class T> using V = typename T::type;
+struct B { typedef int type; };
+template<class T> int f(V<T> v) { return v; }
+int main() { return f<B>(7); }
+
+### TempAliasNonDeducedChosen | 1 | 14.8.2 [temp.deduct] p8: and the template is chosen before one taking anything
+template<class T> using V = typename T::type;
+struct B { typedef int type; };
+template<class T> int f(V<T>) { return 1; }
+template<class T> int f(...) { return 2; }
+int main() { return f<B>(0); }
+
+### TempAliasSubstitutionFailure | 123 | 14.8.2 [temp.deduct] p8: it is passed over for a class with no type
+template<class T> using V = typename T::type;
+struct B { typedef int type; };
+struct C { };
+template<class T> int f(V<T>*) { return 1; }
+template<class T> int f(...) { return 2; }
+template<class T> V<T> g(T) { return 3; }
+int main() { return f<B>(0) * 100 + f<C>(0) * 10 + g(B()); }
+
+### TempSpecialisationQualifierFails | 12 | 14.8.2 [temp.deduct] p8: a partial specialisation naming V<typename T::type>::type, for a class with no type
+template<class T> struct V { typedef void type; };
+struct A { };
+struct B { typedef int type; };
+template<class T, class = void> struct S { static const int v = 1; };
+template<class T> struct S<T, typename V<typename T::type>::type> { static const int v = 2; };
+int main() { return S<A>::v * 10 + S<B>::v; }
