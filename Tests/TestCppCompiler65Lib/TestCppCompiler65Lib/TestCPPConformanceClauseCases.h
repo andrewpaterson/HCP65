@@ -20687,6 +20687,196 @@ static const SConformanceCase gasConformanceClause13[] =
 		"	return G(O::F);\n"
 		"}\n"
 	},
+	//13.3.1.2 [over.match.oper] p3, 7.3.3 [namespace.udecl] p1, 7.3.4 [namespace.udir] p2, p4: an operator function a using-directive or a using-declaration in a block brings in, in a lambda, a template and through another namespace too
+	{
+		"OverOperatorUsingInBlock", 37,
+		"namespace N { struct S { int v; }; }\n"
+		"namespace M\n"
+		"{\n"
+		"	int operator+(N::S s, int i) { return s.v + i; }\n"
+		"	template<class T> int operator-(N::S s, T t) { return s.v - (int)t; }\n"
+		"}\n"
+		"namespace Q { using namespace M; }\n"
+		"template<class T> int F(T t)\n"
+		"{\n"
+		"	using namespace M;\n"
+		"	if (t.v) { return t + 5; }\n"
+		"	return 0;\n"
+		"}\n"
+		"int main()\n"
+		"{\n"
+		"	N::S s;\n"
+		"	s.v = 4;\n"
+		"	int r = F(s);                                      // 9\n"
+		"	{ using M::operator+; r += s + 1; }                // 5\n"
+		"	{ using namespace Q; r += (s + 2) + (s - 1L); }    // 6 + 3\n"
+		"	auto l = [&]() { using namespace M; return s + 10; };\n"
+		"	return r + l();                                    // 14\n"
+		"}\n"
+	},
+	//13.3.1.2 [over.match.oper] p3, 7.3.3 [namespace.udecl] p1: and one a namespace's using-declaration does, found in the namespace and through a using-directive of it
+	{
+		"OverOperatorUsingInNamespace", 21,
+		"namespace N { struct S { int v; }; }\n"
+		"namespace M\n"
+		"{\n"
+		"	int operator+(N::S s, int i) { return s.v + i; }\n"
+		"	template<class T> int operator-(N::S s, T t) { return s.v - (int)t; }\n"
+		"}\n"
+		"namespace Z\n"
+		"{\n"
+		"	using M::operator+;\n"
+		"	int F() { N::S s; s.v = 1; return s + 2; }\n"
+		"}\n"
+		"namespace Y { using M::operator-; int F() { N::S s; s.v = 9; return s - 'A' + 'A'; } }\n"
+		"int main()\n"
+		"{\n"
+		"	using namespace Z;\n"
+		"	N::S s;\n"
+		"	s.v = 4;\n"
+		"	return (s + 5) + Z::F() + Y::F();\n"
+		"}\n"
+	},
+	//7.3.4 [namespace.udir] p2: but not after the block that has the using-directive
+	{
+		"OverOperatorUsingOtherBlockRefused", CONFORMANCE_REFUSED,
+		"namespace N { struct S { int v; }; }\n"
+		"namespace M\n"
+		"{\n"
+		"	int operator+(N::S s, int i) { return s.v + i; }\n"
+		"	template<class T> int operator-(N::S s, T t) { return s.v - (int)t; }\n"
+		"}\n"
+		"int main()\n"
+		"{\n"
+		"	N::S s;\n"
+		"	s.v = 4;\n"
+		"	{ using namespace M; }\n"
+		"	return s + 5;\n"
+		"}\n"
+	},
+	//3.3.3 [basic.scope.block] p1, 7.3.3 [namespace.udecl] p1: nor before the using-declaration in its block
+	{
+		"OverOperatorUsingBeforeRefused", CONFORMANCE_REFUSED,
+		"namespace N { struct S { int v; }; }\n"
+		"namespace M\n"
+		"{\n"
+		"	int operator+(N::S s, int i) { return s.v + i; }\n"
+		"	template<class T> int operator-(N::S s, T t) { return s.v - (int)t; }\n"
+		"}\n"
+		"int main()\n"
+		"{\n"
+		"	N::S s;\n"
+		"	s.v = 4;\n"
+		"	int r = s + 5;\n"
+		"	using M::operator+;\n"
+		"	return r;\n"
+		"}\n"
+	},
+	//7.3.3 [namespace.udecl] p1: nor outside the namespace whose using-declaration it is
+	{
+		"OverOperatorUsingOtherNamespaceRefused", CONFORMANCE_REFUSED,
+		"namespace N { struct S { int v; }; }\n"
+		"namespace M\n"
+		"{\n"
+		"	int operator+(N::S s, int i) { return s.v + i; }\n"
+		"	template<class T> int operator-(N::S s, T t) { return s.v - (int)t; }\n"
+		"}\n"
+		"namespace Z { using M::operator+; }\n"
+		"int main()\n"
+		"{\n"
+		"	N::S s;\n"
+		"	s.v = 4;\n"
+		"	return s + 5;\n"
+		"}\n"
+	},
+	//13.5.8 [over.literal] p7, 2.14.8 [lex.ext] p2: a literal operator is found through them as a function is
+	{
+		"OverLiteralUsing", 24,
+		"namespace N\n"
+		"{\n"
+		"	int operator\"\" _i(unsigned long long u) { return (int)u; }\n"
+		"	template<char... C> int operator\"\" _n() { return sizeof...(C); }\n"
+		"}\n"
+		"namespace Z { using N::operator\"\" _i; int F() { return 7_i; } }\n"
+		"int main()\n"
+		"{\n"
+		"	int r = Z::F();                                     // 7\n"
+		"	{ using namespace N; r += 9_i + 123_n; }            // 12\n"
+		"	using N::operator\"\" _i;\n"
+		"	return r + 5_i;\n"
+		"}\n"
+	},
+	//7.3.4 [namespace.udir] p2: and not after the block that has the using-directive
+	{
+		"OverLiteralUsingOtherBlockRefused", CONFORMANCE_REFUSED,
+		"namespace N\n"
+		"{\n"
+		"	int operator\"\" _i(unsigned long long u) { return (int)u; }\n"
+		"	template<char... C> int operator\"\" _n() { return sizeof...(C); }\n"
+		"}\n"
+		"int main()\n"
+		"{\n"
+		"	{ using namespace N; }\n"
+		"	return 9_i;\n"
+		"}\n"
+	},
+	//13.3.1.2 [over.match.oper] p3, 3.4.1 [basic.lookup.unqual] p1: an operator function is looked up as a function is, so one of the namespace hides the global one
+	{
+		"OverOperatorHiddenByNamespaceRefused", CONFORMANCE_REFUSED,
+		"namespace N { struct S { int v; }; }\n"
+		"struct T { int t; };\n"
+		"int operator+(N::S s, int i) { return s.v + i; }\n"
+		"namespace Z\n"
+		"{\n"
+		"	int operator+(T t, T u) { return t.t + u.t; }\n"
+		"	int F() { N::S s; s.v = 4; return s + 5; }\n"
+		"}\n"
+		"int main() { return Z::F(); }\n"
+	},
+	//13.3.1.2 [over.match.oper] p3, 7.3.3 [namespace.udecl] p1: a using-declaration in a block hides the operator function around it, which would be as good
+	{
+		"OverOperatorHiddenByUsing", 1,
+		"namespace N { struct S { int v; }; }\n"
+		"struct T { int t; };\n"
+		"int operator+(N::S s, int i) { return s.v + i; }\n"
+		"namespace M { int operator+(N::S s, int i) { return 1; } }\n"
+		"int main()\n"
+		"{\n"
+		"	using M::operator+;\n"
+		"	N::S s;\n"
+		"	s.v = 4;\n"
+		"	return s + 5;\n"
+		"}\n"
+	},
+	//13.3.1.2 [over.match.oper] p3, 7.3.1.2 [namespace.memdef] p3: a class's operator function, a friend's declaration and one declared after the expression hide none, and the operands' namespaces are always looked in
+	{
+		"OverOperatorNotHidden", 47,
+		"namespace N { struct S { int v; }; }\n"
+		"struct T { int t; };\n"
+		"int operator+(N::S s, int i) { return s.v + i; }\n"
+		"int operator+(T t, int i) { return t.t - i; }\n"
+		"namespace Z\n"
+		"{\n"
+		"	struct A { int a; friend int operator+(A x, A y) { return x.a + y.a; } int operator+(int i) { return a * i; } };\n"
+		"	int F() { N::S s; s.v = 4; A a; a.a = 10; return (s + 5) + (a + a); }           // 9 + 20\n"
+		"	int operator+(N::S s, long l) { return 100; }\n"
+		"	int G() { T t; t.t = 23; return t + 5; }                                       // 18\n"
+		"}\n"
+		"int main() { return Z::F() + Z::G(); }\n"
+	},
+	//7.3.4 [namespace.udir] p2: a using-directive at namespace scope brings them in for an initialiser there
+	{
+		"OverOperatorUsingDirectiveGlobalInitialiser", 22,
+		"namespace N { struct S { int v; }; }\n"
+		"struct T { int t; };\n"
+		"namespace M { int operator+(N::S s, int i) { return s.v + i; } int operator\"\" _i(unsigned long long u) { return (int)u; } }\n"
+		"using namespace M;\n"
+		"N::S gs = { 4 };\n"
+		"int g = gs + 5;\n"
+		"int h = 6_i;\n"
+		"const int k = 7_i;\n"
+		"int main() { return g + h + k; }\n"
+	},
 	//13.3.3.2 [over.ics.rank] p3: two reference bindings to a function lvalue: binding an lvalue reference is better than binding an rvalue reference
 	{
 		"OverRankFunctionLvalueReference", 1,
