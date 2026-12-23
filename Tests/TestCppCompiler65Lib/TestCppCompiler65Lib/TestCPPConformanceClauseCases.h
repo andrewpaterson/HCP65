@@ -10574,6 +10574,123 @@ static const SConformanceCase gasConformanceClause5[] =
 		"constexpr int k = F(true);\n"
 		"int main() { return k; }\n"
 	},
+	//5.2.2 [expr.call] p1: a call through a data member, a static pointer to a function, by its class and an object
+	{
+		"CallStaticFunctionPointerMember", 35,
+		"int F(int a) { return a + 1; }\n"
+		"struct A { static int (*f)(int); };\n"
+		"int (*A::f)(int) = F;\n"
+		"int main() { A a; return A::f(2) * 10 + a.f(4); }\n"
+	},
+	//5.2.2 [expr.call] p1: a call through a data member, a base's static pointer to a function
+	{
+		"CallStaticFunctionPointerDerived", 39,
+		"int F(int a) { return a + 1; }\n"
+		"struct A { static int (*f)(int); };\n"
+		"int (*A::f)(int) = F;\n"
+		"struct B : A { int G() { return A::f(1) + B::f(2) + f(3); } };\n"
+		"int main() { B b; return B::f(2) * 10 + b.G(); }\n"
+	},
+	//5.2.2 [expr.call] p1: a call through a data member, a static reference to a function
+	{
+		"CallStaticFunctionReferenceMember", 3,
+		"int F(int a) { return a + 1; }\n"
+		"struct A { static int (&f)(int); };\n"
+		"int (&A::f)(int) = F;\n"
+		"int main() { return A::f(2); }\n"
+	},
+	//5.2.2 [expr.call] p1: a call through a data member, a class template's static pointer to a function
+	{
+		"CallStaticFunctionPointerInstance", 34,
+		"int F(int a) { return a + 1; }\n"
+		"template<class T> struct A { static T (*f)(T); T G() { return A::f(3); } };\n"
+		"template<class T> T (*A<T>::f)(T) = F;\n"
+		"int main() { A<int> a; return A<int>::f(2) * 10 + a.G(); }\n"
+	},
+	//5.2.2 [expr.call] p1: a call through a data member, an element of a static array of them
+	{
+		"CallStaticFunctionPointerArray", 3,
+		"int F(int a) { return a + 1; }\n"
+		"struct A { static int (*t[2])(int); };\n"
+		"int (*A::t[2])(int) = { F, F };\n"
+		"int main() { return A::t[1](2); }\n"
+	},
+	//13.3.1.1.2 [over.call.object] p1: a call of a data member that is an object, a static one
+	{
+		"CallObjectStaticMember", 46,
+		"struct Q { int operator()(int a) const { return a + 2; } };\n"
+		"struct A { static Q q; };\n"
+		"Q A::q;\n"
+		"int main() { A a; return A::q(2) * 10 + a.q(4); }\n"
+	},
+	//13.3.1.1.2 [over.call.object] p1: a call of a data member that is an object, through an object and a pointer
+	{
+		"CallObjectMember", 66,
+		"struct Q { int operator()(int a) const { return a + 2; } };\n"
+		"struct A { static Q q; Q r; };\n"
+		"Q A::q;\n"
+		"int main() { A a; A* p = &a; return a.q(4) * 10 + p->q(1) + a.r(1); }\n"
+	},
+	//13.3.1.1.2 [over.call.object] p1: a call of a data member that is an object, its overloads, a const object, this and the class's name
+	{
+		"CallObjectMemberForms", 110,
+		"struct Q { int v; int operator()(int a) const { return a + v; } int operator()() { return 9; } };\n"
+		"struct A { Q r; int (*f)(int); Q M() { return r; } };\n"
+		"int F(int a) { return a * 2; }\n"
+		"struct B : A { int G() { return r(1) + this->r(2) + A::r(3); } };\n"
+		"int main() { B b; b.r.v = 1; b.f = F; const B& c = b; return b.r() * 10 + c.r(2) + b.G() + b.f(3) + b.M()(1); }\n"
+	},
+	//13.3.1.1.2 [over.call.object] p1: a call of a data member that is an object, a reference, its operator() virtual
+	{
+		"CallObjectMemberReference", 73,
+		"struct V { virtual int operator()(int a) { return a; } };\n"
+		"struct W : V { int operator()(int a) { return a + 5; } };\n"
+		"struct A { V& r; W w; A() : r(w) { } };\n"
+		"int main() { A a; A* p = &a; return a.r(1) * 10 + p->w(1) + p->r(2); }\n"
+	},
+	//13.3.1.1.2 [over.call.object] p1: a call of a data member that is an object, which converts to a pointer to a function
+	{
+		"CallObjectMemberSurrogate", 32,
+		"int F(int a) { return a + 1; }\n"
+		"struct S { typedef int (*P)(int); operator P() const { return F; } };\n"
+		"struct A { S s; static S t; };\n"
+		"S A::t;\n"
+		"int main() { A a; return a.s(2) * 10 + A::t(1); }\n"
+	},
+	//13.3.1.1.2 [over.call.object] p1: a call of a data member that is an object, in a class template and a lambda
+	{
+		"CallObjectMemberTemplate", 78,
+		"struct Q { int operator()(int a) const { return a + 2; } };\n"
+		"template<class T> struct A { T r; int G() { return r(1) + this->r(2); } };\n"
+		"int main() { A<Q> a; auto l = [&a](int x) { return a.r(x); }; return a.G() * 10 + l(3) + a.r(1); }\n"
+	},
+	//13.3.1.1.2 [over.call.object] p1: a call of a data member that is an object, of an unnamed union, and an array's element
+	{
+		"CallObjectMemberAnonymousUnion", 34,
+		"struct Q { int operator()(int a) const { return a + 2; } };\n"
+		"struct A { union { Q r; int k; }; Q t[2]; };\n"
+		"int main() { A a; return a.r(1) * 10 + a.t[1](2); }\n"
+	},
+	//5.2.2 [expr.call] p1: a data member that is no function called
+	{
+		"CallScalarMemberRefused", CONFORMANCE_REFUSED,
+		"struct A { int v; };\n"
+		"int main() { A a; a.v = 1; return a.v(2); }\n"
+	},
+	//5.2.2 [expr.call] p1: a static data member that is no function called
+	{
+		"CallScalarStaticMemberRefused", CONFORMANCE_REFUSED,
+		"struct A { static int v; };\n"
+		"int A::v;\n"
+		"int main() { return A::v(2); }\n"
+	},
+	//13.3.1.1.2 [over.call.object] p1: a call of a data member that is an object, whose class has no operator()
+	{
+		"CallObjectMemberNoOperatorRefused", CONFORMANCE_REFUSED,
+		"struct Q { };\n"
+		"struct A { Q q; };\n"
+		"int main() { A a; return a.q(2); }\n"
+	},
 };
 
 

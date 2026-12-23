@@ -137,3 +137,90 @@ int main() { static_assert(H(U{5}) == 5, ""); constexpr U u = M(); static_assert
 constexpr int F(bool b) { int x; return x; }
 constexpr int k = F(true);
 int main() { return k; }
+
+### CallStaticFunctionPointerMember | 35 | 5.2.2 [expr.call] p1: a call through a data member, a static pointer to a function, by its class and an object
+int F(int a) { return a + 1; }
+struct A { static int (*f)(int); };
+int (*A::f)(int) = F;
+int main() { A a; return A::f(2) * 10 + a.f(4); }
+
+### CallStaticFunctionPointerDerived | 39 | 5.2.2 [expr.call] p1: a call through a data member, a base's static pointer to a function
+int F(int a) { return a + 1; }
+struct A { static int (*f)(int); };
+int (*A::f)(int) = F;
+struct B : A { int G() { return A::f(1) + B::f(2) + f(3); } };
+int main() { B b; return B::f(2) * 10 + b.G(); }
+
+### CallStaticFunctionReferenceMember | 3 | 5.2.2 [expr.call] p1: a call through a data member, a static reference to a function
+int F(int a) { return a + 1; }
+struct A { static int (&f)(int); };
+int (&A::f)(int) = F;
+int main() { return A::f(2); }
+
+### CallStaticFunctionPointerInstance | 34 | 5.2.2 [expr.call] p1: a call through a data member, a class template's static pointer to a function
+int F(int a) { return a + 1; }
+template<class T> struct A { static T (*f)(T); T G() { return A::f(3); } };
+template<class T> T (*A<T>::f)(T) = F;
+int main() { A<int> a; return A<int>::f(2) * 10 + a.G(); }
+
+### CallStaticFunctionPointerArray | 3 | 5.2.2 [expr.call] p1: a call through a data member, an element of a static array of them
+int F(int a) { return a + 1; }
+struct A { static int (*t[2])(int); };
+int (*A::t[2])(int) = { F, F };
+int main() { return A::t[1](2); }
+
+### CallObjectStaticMember | 46 | 13.3.1.1.2 [over.call.object] p1: a call of a data member that is an object, a static one
+struct Q { int operator()(int a) const { return a + 2; } };
+struct A { static Q q; };
+Q A::q;
+int main() { A a; return A::q(2) * 10 + a.q(4); }
+
+### CallObjectMember | 66 | 13.3.1.1.2 [over.call.object] p1: a call of a data member that is an object, through an object and a pointer
+struct Q { int operator()(int a) const { return a + 2; } };
+struct A { static Q q; Q r; };
+Q A::q;
+int main() { A a; A* p = &a; return a.q(4) * 10 + p->q(1) + a.r(1); }
+
+### CallObjectMemberForms | 110 | 13.3.1.1.2 [over.call.object] p1: a call of a data member that is an object, its overloads, a const object, this and the class's name
+struct Q { int v; int operator()(int a) const { return a + v; } int operator()() { return 9; } };
+struct A { Q r; int (*f)(int); Q M() { return r; } };
+int F(int a) { return a * 2; }
+struct B : A { int G() { return r(1) + this->r(2) + A::r(3); } };
+int main() { B b; b.r.v = 1; b.f = F; const B& c = b; return b.r() * 10 + c.r(2) + b.G() + b.f(3) + b.M()(1); }
+
+### CallObjectMemberReference | 73 | 13.3.1.1.2 [over.call.object] p1: a call of a data member that is an object, a reference, its operator() virtual
+struct V { virtual int operator()(int a) { return a; } };
+struct W : V { int operator()(int a) { return a + 5; } };
+struct A { V& r; W w; A() : r(w) { } };
+int main() { A a; A* p = &a; return a.r(1) * 10 + p->w(1) + p->r(2); }
+
+### CallObjectMemberSurrogate | 32 | 13.3.1.1.2 [over.call.object] p1: a call of a data member that is an object, which converts to a pointer to a function
+int F(int a) { return a + 1; }
+struct S { typedef int (*P)(int); operator P() const { return F; } };
+struct A { S s; static S t; };
+S A::t;
+int main() { A a; return a.s(2) * 10 + A::t(1); }
+
+### CallObjectMemberTemplate | 78 | 13.3.1.1.2 [over.call.object] p1: a call of a data member that is an object, in a class template and a lambda
+struct Q { int operator()(int a) const { return a + 2; } };
+template<class T> struct A { T r; int G() { return r(1) + this->r(2); } };
+int main() { A<Q> a; auto l = [&a](int x) { return a.r(x); }; return a.G() * 10 + l(3) + a.r(1); }
+
+### CallObjectMemberAnonymousUnion | 34 | 13.3.1.1.2 [over.call.object] p1: a call of a data member that is an object, of an unnamed union, and an array's element
+struct Q { int operator()(int a) const { return a + 2; } };
+struct A { union { Q r; int k; }; Q t[2]; };
+int main() { A a; return a.r(1) * 10 + a.t[1](2); }
+
+### CallScalarMemberRefused | REFUSED | 5.2.2 [expr.call] p1: a data member that is no function called
+struct A { int v; };
+int main() { A a; a.v = 1; return a.v(2); }
+
+### CallScalarStaticMemberRefused | REFUSED | 5.2.2 [expr.call] p1: a static data member that is no function called
+struct A { static int v; };
+int A::v;
+int main() { return A::v(2); }
+
+### CallObjectMemberNoOperatorRefused | REFUSED | 13.3.1.1.2 [over.call.object] p1: a call of a data member that is an object, whose class has no operator()
+struct Q { };
+struct A { Q q; };
+int main() { A a; return a.q(2); }
