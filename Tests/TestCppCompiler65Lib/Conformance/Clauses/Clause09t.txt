@@ -196,3 +196,46 @@ int main() { P()->n = 6; int r = P()->n; return r * 10 + g; }
 ### ClassStaticConstantAssignedRefused | REFUSED | 9.4 [class.static] p1: a static constant member named through an object, assigned to
 struct A { static const int k = 3; A& operator=(int) { return *this; } };
 int main() { A a; a.k = 4; return 1; }
+
+### ClassStaticPointerConstant | 196 | 3.2 [basic.def.odr] p3: a static constexpr member that is a pointer, read with no definition, to a string literal and null
+struct A { static constexpr const char* s = "ab"; static constexpr A* n = nullptr; };
+int main() { return A::s[1] + (A::n == nullptr) + *A::s; }
+
+### ClassStaticPointerConstantInstance | 80 | 3.2 [basic.def.odr] p3: a static constexpr member that is a pointer, read with no definition, a class template's, and a pointer to a member
+int g = 7;
+template<class T> struct A { static constexpr int* p = &g; static constexpr T* q = nullptr; static constexpr int T::* m = &T::v; };
+struct V { int k; int v; };
+int main() { V v = { 1, 2 }; A<V> a; return *A<V>::p * 10 + (a.q == 0) + v.*A<V>::m + *a.p; }
+
+### ClassStaticNullptrConstant | 3 | 3.2 [basic.def.odr] p3: a static constexpr member that is a pointer, read with no definition, std::nullptr_t and a null function pointer
+typedef decltype(nullptr) N;
+struct A { static constexpr N n = nullptr; static constexpr int (*f)(int) = nullptr; };
+int main() { int* p = A::n; return (p == nullptr) + (A::f == nullptr) * 2; }
+
+### ClassStaticFunctionPointerConstant | 35 | 3.2 [basic.def.odr] p3: a static constexpr member that is a pointer, read with no definition, to a function
+int F(int a) { return a + 1; }
+struct A { static constexpr int (*f)(int) = &F; static constexpr int (*g)(int) = F; };
+int main() { A a; return A::f(2) * 10 + a.g(4); }
+
+### ClassStaticMemberFunctionPointerConstant | 6 | 3.2 [basic.def.odr] p3: a static constexpr member that is a pointer, read with no definition, to a member function
+struct B { int f() { return 6; } };
+struct A { static constexpr int (B::*m)() = &B::f; };
+int main() { B b; return (b.*A::m)(); }
+
+### ClassStaticPointerConstantOfMember | 5 | 3.2 [basic.def.odr] p3: a static constexpr member that is a pointer, read with no definition, into a static member array
+struct A { static constexpr int t[3] = { 1, 2, 3 }; static constexpr const int* e = t + 1; };
+constexpr int A::t[3];
+int main() { return *A::e + A::e[1]; }
+
+### ClassStaticPointerConstantInConstant | 98 | 3.2 [basic.def.odr] p3: a static constexpr member that is a pointer, read with no definition, in a constant expression
+struct A { static constexpr const char* s = "ab"; };
+int main() { static_assert(A::s[0] == 0x61, ""); constexpr const char* q = A::s; return q[1]; }
+
+### ClassStaticPointerConstantInMember | 99 | 3.2 [basic.def.odr] p3: a static constexpr member that is a pointer, read with no definition, in a member function and a lambda
+struct A { static constexpr const char* s = "ab"; const char* G() { return s; } };
+int main() { A a; auto l = [] { return A::s[0]; }; return a.G()[1] + (l() == 0x61); }
+
+### ClassStaticPointerConstantAddress | 98 | 9.4.2 [class.static.data] p3: one defined outside, whose address is taken
+struct A { static constexpr const char* s = "ab"; };
+constexpr const char* A::s;
+int main() { const char* const* p = &A::s; return (*p == A::s) + A::s[0]; }
