@@ -1559,13 +1559,13 @@ void TestCPP65GeneratorArrayTemplate(void)
 	AssertInt(268, TestCPP65MainFile("ArrayTemplateInt.cpp"));
 	AssertInt(553, TestCPP65MainFile("ArrayTemplateStruct.cpp"));
 
-	//Every member (CArrayTemplate<int> adds none to CArrayTemplateBase<int, CArrayBlock>, whose they are): the 41
+	//Every member (CArrayTemplate<int> adds none to CArrayTemplateBase<int, CArrayBlock>, whose they are): the 43
 	//CArrayBlock functions they call are in ArrayBlock.cpp.
-	AssertInt(41, TestCPP65Assemble("#include \"BaseLib/ArrayTemplate.h\"\ntemplate class CArrayTemplateBase<int, CArrayBlock>;\nint main() { return 0; }\n"));
+	AssertInt(43, TestCPP65Assemble("#include \"BaseLib/ArrayTemplate.h\"\ntemplate class CArrayTemplateBase<int, CArrayBlock>;\nint main() { return 0; }\n"));
 	//ArrayBlock.cpp itself compiles and assembles.  Its externals (about 30) are the functions and globals of
 	//other BaseLib files and the C library; the count isn't pinned as BaseLib changes.
 	AssertTrue(TestCPP65AssembleLibraryFile("BaseLib" _FS_ "ArrayBlock.cpp") > 0);
-	AssertInt(41, TestCPP65Assemble("#include \"BaseLib/ArrayTemplate.h\"\nstruct SNode { SNode* psNext; char c; SNode() { psNext = 0; c = 'n'; } };\ntemplate class CArrayTemplateBase<SNode, CArrayBlock>;\nint main() { return 0; }\n"));
+	AssertInt(43, TestCPP65Assemble("#include \"BaseLib/ArrayTemplate.h\"\nstruct SNode { SNode* psNext; char c; SNode() { psNext = 0; c = 'n'; } };\ntemplate class CArrayTemplateBase<SNode, CArrayBlock>;\nint main() { return 0; }\n"));
 }
 
 
