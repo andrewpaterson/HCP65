@@ -27368,6 +27368,32 @@ static const SConformanceCase gasConformanceClause14[] =
 		"template<> int S::f(int) { return 1; }\n"
 		"int main() { S s; return s.f(1); }\n"
 	},
+	//14.7.3 [temp.expl.spec] p6, p13: a class template's static member, declared then defined
+	{
+		"TempSpecialisationDeclaredStatic", 51,
+		"template<class T> struct H { static int s; };\n"
+		"template<class T> int H<T>::s = 1;\n"
+		"template<> int H<long>::s;\n"
+		"template<> int H<long>::s = 5;\n"
+		"int main() { return H<long>::s * 10 + H<int>::s; }\n"
+	},
+	//14.7.3 [temp.expl.spec] p6, p13: one only declared, of an instance not used
+	{
+		"TempSpecialisationDeclaredStaticUnused", 1,
+		"template<class T> struct H { static int s; };\n"
+		"template<class T> int H<T>::s = 1;\n"
+		"template<> int H<long>::s;\n"
+		"int main() { return H<int>::s; }\n"
+	},
+	//3.2 [basic.def.odr] p1: one defined twice
+	{
+		"TempSpecialisationDeclaredStaticTwiceRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct H { static int s; };\n"
+		"template<class T> int H<T>::s = 1;\n"
+		"template<> int H<long>::s = 5;\n"
+		"template<> int H<long>::s = 5;\n"
+		"int main() { return 0; }\n"
+	},
 };
 
 

@@ -378,3 +378,23 @@ int main() { S<int> s; return s.f(); }
 struct S { template<class T> int f(T t) noexcept { return 0; } };
 template<> int S::f(int) { return 1; }
 int main() { S s; return s.f(1); }
+
+### TempSpecialisationDeclaredStatic | 51 | 14.7.3 [temp.expl.spec] p6, p13: a class template's static member, declared then defined
+template<class T> struct H { static int s; };
+template<class T> int H<T>::s = 1;
+template<> int H<long>::s;
+template<> int H<long>::s = 5;
+int main() { return H<long>::s * 10 + H<int>::s; }
+
+### TempSpecialisationDeclaredStaticUnused | 1 | 14.7.3 [temp.expl.spec] p6, p13: one only declared, of an instance not used
+template<class T> struct H { static int s; };
+template<class T> int H<T>::s = 1;
+template<> int H<long>::s;
+int main() { return H<int>::s; }
+
+### TempSpecialisationDeclaredStaticTwiceRefused | REFUSED | 3.2 [basic.def.odr] p1: one defined twice
+template<class T> struct H { static int s; };
+template<class T> int H<T>::s = 1;
+template<> int H<long>::s = 5;
+template<> int H<long>::s = 5;
+int main() { return 0; }
