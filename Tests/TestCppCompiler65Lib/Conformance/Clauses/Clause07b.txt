@@ -514,3 +514,63 @@ int main()
 	enum L x = l;
 	return H(&q) + (int)c + e + S::m + s.q + x;
 }
+
+### DclDecltypeOfField | 127 | 7.1.6.2 [dcl.type.simple] p4, 5.1.1 [expr.prim.general] p13: decltype of a non-static data member, named alone or by its class, in another member's declaration, where nothing is an object: a field, a function's result and parameter, a static member and a typedef; of a base's and an enclosing class's; and of an expression of them
+struct S
+{
+	int x;
+	decltype(x) u;
+	decltype(S::x) v;
+	auto F() -> decltype(x) { return 3; }
+	decltype(x) G(decltype(x) a) { return a; }
+	static decltype(x) s;
+	typedef decltype(x) T;
+};
+decltype(S::x) S::s = 4;
+template<class T> struct A { T x; decltype(x) u; decltype(x)& F() { return u; } };
+struct B { char x; };
+struct D : B { decltype(x) u; decltype(B::x) v; };
+struct O { char x; struct In { decltype(x) u; decltype(O::x) v; char n[sizeof(x)]; }; };
+struct E
+{
+	int& r;
+	int* p;
+	char c;
+	decltype(*p) q;
+	decltype(r) z;
+	decltype((c)) k;
+	decltype(c + 1L) l;
+	E(int& i) : r(i), p(&i), q(i), z(i), k(c) {}
+};
+struct P { char v; };
+struct M { P p; decltype(p.v) u; decltype(p) c; };
+int main()
+{
+	int r = 0;
+	S s;
+	S::T t = 1;
+	s.u = 2;
+	s.v = 5;
+	if (s.F() + s.G(2) + S::s + t + s.u + s.v == 17) r += 1;
+	A<char> a;
+	a.u = 3;
+	a.F() = 4;
+	if (a.u == 4 && sizeof(a) == 2) r += 2;
+	if (sizeof(D) == 3) r += 4;
+	if (sizeof(O::In) == 3) r += 8;
+	int i = 1;
+	E e(i);
+	e.z = 5;
+	e.k = 6;
+	if (e.q == 5 && e.c == 6 && i == 5) r += 16;
+	if (sizeof(e.l) == sizeof(long)) r += 32;
+	if (sizeof(M) == 3) r += 64;
+	return r;
+}
+
+### DclDecltypeOfLaterFieldRefused | REFUSED | 3.3.7 [basic.scope.class] p1: a member's declaration finds only the members declared before it
+struct S { decltype(x) u; int x; };
+int main()
+{
+	return 0;
+}
