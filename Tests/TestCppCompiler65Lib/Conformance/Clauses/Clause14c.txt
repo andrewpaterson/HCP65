@@ -1337,3 +1337,75 @@ int main()
 	typename C<int>::X* p = 0;
 	return 0;
 }
+
+### TempSpecialisationNestedClassDefinedOutside | 93 | 14.7.3 [temp.expl.spec] p5, 9.7 [class.nest] p3: the members of an explicit specialisation's nested class defined outside it, a member function that takes the nested class, and a nested class defined there, whose template has another class of the name
+template<class U> struct B
+{
+	struct X { char c[9]; int G(); };
+	struct Y { char c; };
+};
+template<class U> int B<U>::X::G() { return 7; }
+template<> struct B<long>
+{
+	struct X
+	{
+		int v;
+		int G();
+		struct Z;
+		static int s;
+		enum E { e = 4 };
+		E H();
+	};
+	struct Y;
+	int F(X x);
+	X M(Y* p);
+};
+struct B<long>::Y { int v; ~Y(); };
+int d;
+B<long>::Y::~Y() { d++; }
+struct B<long>::X::Z { int w; int K(); };
+int B<long>::X::s = 100;
+int B<long>::X::Z::K() { return w + s; }
+B<long>::X::E B<long>::X::H() { return e; }
+int B<long>::X::G() { return v; }
+int B<long>::F(X x) { return x.v * 2; }
+B<long>::X B<long>::M(Y* p)
+{
+	X x;
+	x.v = p->v;
+	return x;
+}
+int main()
+{
+	B<long> b;
+	B<long>::X x;
+	B<long>::X::Z z;
+	B<char>::X c;
+	{
+		B<long>::Y y;
+		y.v = 10;
+		x = b.M(&y);
+	}
+	z.w = 1;
+	return z.K() + x.G() + b.F(x) + d + x.H() + c.G() - 50;
+}
+
+### TempSpecialisationNestedClassFirstNeeded | 5 | 14.7.3 [temp.expl.spec] p5: where the definition is the first to name the specialisation
+template<class U> struct B { };
+template<> struct B<long> { struct I { int G(); static int s; }; };
+int B<long>::I::G() { return 2; }
+int B<long>::I::s = 3;
+int main()
+{
+	B<long>::I i;
+	return i.G() + B<long>::I::s;
+}
+
+### TempSpecialisationNestedClassNotDefinedRefused | REFUSED | 14.7.3 [temp.expl.spec] p5, 3.9 [basic.types] p5: a specialisation's nested class that isn't defined, though its template's is
+template<class U> struct B { struct Y { int v; }; };
+template<> struct B<long> { struct Y; };
+int main()
+{
+	B<long>::Y y;
+	return 0;
+}

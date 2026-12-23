@@ -23793,6 +23793,84 @@ static const SConformanceCase gasConformanceClause14[] =
 		"	return 0;\n"
 		"}\n"
 	},
+	//14.7.3 [temp.expl.spec] p5, 9.7 [class.nest] p3: the members of an explicit specialisation's nested class defined outside it, a member function that takes the nested class, and a nested class defined there, whose template has another class of the name
+	{
+		"TempSpecialisationNestedClassDefinedOutside", 93,
+		"template<class U> struct B\n"
+		"{\n"
+		"	struct X { char c[9]; int G(); };\n"
+		"	struct Y { char c; };\n"
+		"};\n"
+		"template<class U> int B<U>::X::G() { return 7; }\n"
+		"template<> struct B<long>\n"
+		"{\n"
+		"	struct X\n"
+		"	{\n"
+		"		int v;\n"
+		"		int G();\n"
+		"		struct Z;\n"
+		"		static int s;\n"
+		"		enum E { e = 4 };\n"
+		"		E H();\n"
+		"	};\n"
+		"	struct Y;\n"
+		"	int F(X x);\n"
+		"	X M(Y* p);\n"
+		"};\n"
+		"struct B<long>::Y { int v; ~Y(); };\n"
+		"int d;\n"
+		"B<long>::Y::~Y() { d++; }\n"
+		"struct B<long>::X::Z { int w; int K(); };\n"
+		"int B<long>::X::s = 100;\n"
+		"int B<long>::X::Z::K() { return w + s; }\n"
+		"B<long>::X::E B<long>::X::H() { return e; }\n"
+		"int B<long>::X::G() { return v; }\n"
+		"int B<long>::F(X x) { return x.v * 2; }\n"
+		"B<long>::X B<long>::M(Y* p)\n"
+		"{\n"
+		"	X x;\n"
+		"	x.v = p->v;\n"
+		"	return x;\n"
+		"}\n"
+		"int main()\n"
+		"{\n"
+		"	B<long> b;\n"
+		"	B<long>::X x;\n"
+		"	B<long>::X::Z z;\n"
+		"	B<char>::X c;\n"
+		"	{\n"
+		"		B<long>::Y y;\n"
+		"		y.v = 10;\n"
+		"		x = b.M(&y);\n"
+		"	}\n"
+		"	z.w = 1;\n"
+		"	return z.K() + x.G() + b.F(x) + d + x.H() + c.G() - 50;\n"
+		"}\n"
+	},
+	//14.7.3 [temp.expl.spec] p5: where the definition is the first to name the specialisation
+	{
+		"TempSpecialisationNestedClassFirstNeeded", 5,
+		"template<class U> struct B { };\n"
+		"template<> struct B<long> { struct I { int G(); static int s; }; };\n"
+		"int B<long>::I::G() { return 2; }\n"
+		"int B<long>::I::s = 3;\n"
+		"int main()\n"
+		"{\n"
+		"	B<long>::I i;\n"
+		"	return i.G() + B<long>::I::s;\n"
+		"}\n"
+	},
+	//14.7.3 [temp.expl.spec] p5, 3.9 [basic.types] p5: a specialisation's nested class that isn't defined, though its template's is
+	{
+		"TempSpecialisationNestedClassNotDefinedRefused", CONFORMANCE_REFUSED,
+		"template<class U> struct B { struct Y { int v; }; };\n"
+		"template<> struct B<long> { struct Y; };\n"
+		"int main()\n"
+		"{\n"
+		"	B<long>::Y y;\n"
+		"	return 0;\n"
+		"}\n"
+	},
 	//14.5.2 [temp.mem] p2: a local class has no member templates
 	{
 		"TempLocalClassMemberTemplateRefused", CONFORMANCE_REFUSED,
