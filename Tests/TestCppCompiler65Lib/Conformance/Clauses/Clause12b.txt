@@ -863,3 +863,153 @@ int Z() { return 4; }
 D g = D(Z());
 D i[2] = { D(1), D(Z()) };
 int main() { const D& r = g; const D* s = i; return r.F() * 10 + s[0].F() + s[1].F(); }
+
+### StaticObjectTemporary | 6 | 12.2 [class.temporary] p5: a temporary bound to a reference member lives as long as the object, a global
+struct A { const int& r; int k; };
+A g = { 5, 1 };
+int main() { return g.r + g.k; }
+
+### StaticObjectTemporaryLocal | 8 | 12.2 [class.temporary] p5: a temporary bound to a reference member lives as long as the object, a static local
+struct A { const int& r; int k; };
+int f() { static A s = { 5, 1 }; s.k++; return s.r + s.k; }
+int main() { f(); return f(); }
+
+### StaticObjectTemporaryMember | 6 | 12.2 [class.temporary] p5: a temporary bound to a reference member lives as long as the object, a static member
+struct A { const int& r; int k; };
+struct C { static A s; };
+A C::s = { 5, 1 };
+int main() { return C::s.r + C::s.k; }
+
+### StaticObjectTemporaryDestroyed | 55 | 12.2 [class.temporary] p5: a temporary bound to a reference member lives as long as the object, a class's
+int n = 0;
+struct S { int v; S(int a) : v(a) { n += a; } ~S() { n -= v; v = 0; } };
+struct H { const S& s; int k; };
+H g = { S(5), 1 };
+int main() { return g.s.v * 10 + n; }
+
+### StaticObjectTemporaryLocalDestroyed | 55 | 12.2 [class.temporary] p5: a temporary bound to a reference member lives as long as the object, a static local's class's
+int n = 0;
+struct S { int v; S(int a) : v(a) { n += a; } ~S() { n -= v; v = 0; } };
+struct H { const S& s; int k; };
+int f() { static H h = { S(5), 1 }; return h.s.v; }
+int main() { int a = n; int b = f(); f(); return a * 100 + b * 10 + n; }
+
+### StaticObjectTemporaryAggregate | 34 | 12.2 [class.temporary] p5: a temporary bound to a reference member lives as long as the object, made from a list
+struct P { int x, y; };
+struct H { const P& p; };
+H g = { { 3, 4 } };
+int main() { return g.p.x * 10 + g.p.y; }
+
+### StaticObjectTemporaryArray | 170 | 12.2 [class.temporary] p5: a temporary bound to a reference member lives as long as the object, an array of aggregates
+struct A { const int& r; int k; };
+A g[3] = { { 5, 1 }, { 6, 2 }, { 7, 3 } };
+int main() { return g[0].r * 100 - 400 + g[1].r * 10 + g[2].r + g[2].k; }
+
+### StaticObjectTemporaryConstexpr | 6 | 12.2 [class.temporary] p5: a temporary bound to a reference member lives as long as the object, constexpr
+struct A { const int& r; int k; };
+constexpr A a = { 5, 1 };
+static_assert(a.r == 5, "");
+int main() { return a.r + a.k; }
+
+### StaticObjectTemporaryConst | 6 | 12.2 [class.temporary] p5: a temporary bound to a reference member lives as long as the object, const
+struct A { const int& r; int k; };
+const A a = { 5, 1 };
+int main() { return a.r + a.k; }
+
+### StaticObjectTemporaryNested | 8 | 12.2 [class.temporary] p5: a temporary bound to a reference member lives as long as the object, a member's
+struct A { const int& r; int k; };
+struct B { A a; int j; };
+B g = { { 5, 1 }, 2 };
+int main() { return g.a.r + g.a.k + g.j; }
+
+### StaticObjectTemporaryRunTime | 3 | 12.2 [class.temporary] p5: a temporary bound to a reference member lives as long as the object, not a constant
+int Two() { return 2; }
+struct A { const int& r; int k; };
+A g = { Two(), 1 };
+int main() { return g.r + g.k; }
+
+### StaticObjectTemporaryRvalue | 7 | 12.2 [class.temporary] p5: a temporary bound to a reference member lives as long as the object, an rvalue reference, written through
+struct M { int&& r; };
+M g = { 5 };
+int main() { g.r = 7; return g.r; }
+
+### StaticObjectTemporaryTemplate | 2 | 12.2 [class.temporary] p5: a temporary bound to a reference member lives as long as the object, a class template's static member
+struct A { const int& r; int k; };
+template<class T> struct C { static A s; };
+template<class T> A C<T>::s = { sizeof(T), 1 };
+int main() { return C<char>::s.r + C<char>::s.k; }
+
+### StaticObjectTemporaryInline | 61 | 12.2 [class.temporary] p5: a temporary bound to a reference member lives as long as the object, a static local of an inline function and of a template
+struct A { const int& r; int k; };
+inline int f() { static A s = { 5, 1 }; return s.r + s.k; }
+template<class T> int g() { static A s = { sizeof(T), 1 }; return s.r; }
+int main() { return f() * 10 + g<char>(); }
+
+### StaticObjectTemporaryBase | 4 | 12.2 [class.temporary] p5: a temporary bound to a reference member lives as long as the object, a derived class's, bound to its base
+struct B { int x; };
+struct D : B { int y; D(int a) { x = a; y = a + 1; } };
+struct H { const B& b; };
+H g = { D(4) };
+int main() { return g.b.x; }
+
+### StaticObjectTemporaryLocalConstexpr | 6 | 12.2 [class.temporary] p5: a temporary bound to a reference member lives as long as the object, a static constexpr local
+struct A { const int& r; int k; };
+int main() { static constexpr A a = { 5, 1 }; static_assert(a.r == 5, ""); return a.r + a.k; }
+
+### StaticObjectTemporaryConstexprAddress | 6 | 12.2 [class.temporary] p5: a temporary bound to a reference member lives as long as the object, its address is a constant
+struct A { const int& r; int k; };
+constexpr A a = { 5, 1 };
+constexpr const int* p = &a.r;
+static_assert(*p == 5, "");
+int main() { return *p + (p == &a.r); }
+
+### StaticObjectTemporaryTwice | 6 | 12.2 [class.temporary] p5: a temporary bound to a reference member lives as long as the object, one bound to one
+struct A { const int& r; int k; };
+struct H { const A& a; };
+H g = { { 5, 1 } };
+int main() { return g.a.r + g.a.k; }
+
+### StaticObjectTemporaryOwnStorage | 15 | 12.2 [class.temporary] p5: a temporary bound to a reference member lives as long as the object, each object's is its own
+struct A { const int& r; int k; };
+A g = { 5, 1 };
+A h = { g.r, 2 };
+int main() { return (&h.r == &g.r) * 10 + h.r; }
+
+### StaticObjectTemporaryOnce | 4 | 12.2 [class.temporary] p5: a temporary bound to a reference member lives as long as the object, a static local's is made once
+struct A { const int& r; int k; };
+int f(int i) { static A s = { i + 0, 1 }; return s.r; }
+int main() { f(4); return f(9); }
+
+### StaticObjectTemporaryThread | 6 | 12.2 [class.temporary] p5: a temporary bound to a reference member lives as long as the object, a thread_local
+struct A { const int& r; int k; };
+thread_local A g = { 5, 1 };
+int main() { return g.r + g.k; }
+
+### StaticObjectTemporaryManyDestroyed | 39 | 12.2 [class.temporary] p5: a temporary bound to a reference member lives as long as the object, two of each element, destroyed
+int n = 0;
+struct S { int v; S(int a) : v(a) { n += a; } S(const S& s) : v(s.v) { n += v; } ~S() { n -= v; v = 0; } };
+struct H { const S& s; const S& t; int k; };
+H g[2] = { { S(1), S(2), 1 }, { S(3), S(4), 1 } };
+int main() { return g[0].s.v * 100 + g[0].t.v * 50 + g[1].s.v * 5 + g[1].t.v + n - 190; }
+
+### StaticObjectTemporaryConversion | 66 | 12.2 [class.temporary] p5: a temporary bound to a reference member lives as long as the object, what a conversion function returns
+struct D;
+struct B { int b; };
+struct D : B { int d; D(int i) { b = i; d = i; } };
+struct C { operator D() const { return D(6); } };
+struct H { const B& b; };
+C c;
+H g = { c };
+const B& r = c;
+int main() { return g.b.b * 10 + r.b; }
+
+### StaticObjectTemporaryVirtual | 2 | 12.2 [class.temporary] p5: a temporary bound to a reference member lives as long as the object, of a class with a vtable
+struct B { int x; virtual int F() const { return 1; } };
+struct D : B { int F() const { return 2; } };
+struct H { const B& b; };
+H g = { D() };
+int main() { return g.b.F(); }
+
+### StaticObjectTemporaryLocalConstexprRefused | REFUSED | 12.2 [class.temporary] p5: a temporary bound to a reference member lives as long as the object, a constexpr local's isn't a constant, as it has no static storage
+struct A { const int& r; int k; };
+int main() { constexpr A a = { 5, 1 }; return a.r; }

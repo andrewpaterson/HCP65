@@ -1474,3 +1474,44 @@ int main() { P& g = { 3, 4 }; return g.x; }
 ### DclReferenceFromListTooLongRefused | REFUSED | 8.5.4 [dcl.init.list] p3: a reference to a class bound to a list, too long a list
 struct P { int x, y; };
 int main() { const P& g = { 3, 4, 5 }; return g.x; }
+
+### DclStaticInitList | 123 | 8.5.4 [dcl.init.list] p6: the array lives as long as the std::initializer_list, a global
+#include <initializer_list>
+int Use(int k) { int a[20]; for (int i = 0; i < 20; i++) a[i] = k + i; return a[k]; }
+std::initializer_list<int> g = { 1, 2, 3 };
+int main() { Use(3); int t = 0; for (int i : g) t = t * 10 + i; return t; }
+
+### DclStaticInitListLocal | 123 | 8.5.4 [dcl.init.list] p6: the array lives as long as the std::initializer_list, a static local
+#include <initializer_list>
+int Use(int k) { int a[20]; for (int i = 0; i < 20; i++) a[i] = k + i; return a[k]; }
+int f() { static std::initializer_list<int> g = { 1, 2, 3 }; int t = 0; for (int i : g) t = t * 10 + i; return t; }
+int main() { f(); Use(3); return f(); }
+
+### DclStaticInitListDestroyed | 129 | 8.5.4 [dcl.init.list] p6: the array lives as long as the std::initializer_list, of objects
+#include <initializer_list>
+int n = 0;
+struct S { int v; S(int a) : v(a) { n += a; } S(const S& s) : v(s.v) { n += v; } ~S() { n -= v; v = 0; } };
+int Use(int k) { int a[20]; for (int i = 0; i < 20; i++) a[i] = k + i; return a[k]; }
+std::initializer_list<S> g = { 1, 2, 3 };
+int main() { Use(3); int t = 0; for (const S& i : g) t = t * 10 + i.v; return t + n; }
+
+### DclStaticInitListConstexpr | 3 | 8.5.4 [dcl.init.list] p6: the array lives as long as the std::initializer_list, constexpr
+#include <initializer_list>
+int Use(int k) { int a[20]; for (int i = 0; i < 20; i++) a[i] = k + i; return a[k]; }
+constexpr std::initializer_list<int> g = { 1, 2, 3 };
+static_assert(g.size() == 3 && *g.begin() == 1, "");
+int main() { Use(3); return g.begin()[2]; }
+
+### DclStaticInitListMember | 23 | 8.5.4 [dcl.init.list] p6: the array lives as long as the std::initializer_list, a member of a global
+#include <initializer_list>
+int Use(int k) { int a[20]; for (int i = 0; i < 20; i++) a[i] = k + i; return a[k]; }
+struct H { std::initializer_list<int> l; int k; };
+H g = { { 1, 2 }, 3 };
+int main() { Use(3); return g.l.begin()[1] * 10 + g.k; }
+
+### DclStaticInitListAggregates | 31 | 8.5.4 [dcl.init.list] p6: the array lives as long as the std::initializer_list, of aggregates with a reference member
+#include <initializer_list>
+struct A { const int& r; int k; };
+int Use(int k) { int a[20]; for (int i = 0; i < 20; i++) a[i] = k + i; return a[k]; }
+std::initializer_list<A> g = { { 1, 2 }, { 3, 4 } };
+int main() { Use(3); return g.begin()[1].r * 10 + g.begin()[0].r; }
