@@ -1,0 +1,21 @@
+Processor Reset Device - schematic faults
+=========================================
+
+From importing the board into Logicim, 2026-12-22, and its netlist.
+
+What the board does: IC2 (DS1813) and a write from the processor both pull ~{Reset Switch} low, and IC7 (74LVC14) passes
+it on as ~{Reset}.  IC4 (74LVC138) decodes the device's address: its ~{Y0} is low while ~{Device Select} is low and
+A4-A0 are 01000, address 8.  IC3 (74LVC1G02) joins ~{Y0} with ~{WD}, and its output ~{WD}.~{Y0} enables IC8
+(74LVC1G125, its input on GND) to pull ~{Reset Switch} low.  IC5 (74LVC541) drives the device's data lines while it's
+selected.
+
+1. The board holds itself in reset (IC3 into IC8's ~{OE})
+
+   IC3 is a NOR, so its output is high only while ~{WD} and ~{Y0} are both low: during a write to address 8.  IC8's
+   ~{OE} (pin 1) is active low, so IC8 pulls ~{Reset Switch} low all the rest of the time, and lets go of it only
+   during that write.
+
+   Effect: ~{Reset} is low from power up, so nothing it resets ever runs.
+
+   Fix: either a 74LVC1G32 (OR) for IC3, whose output is low only during the write, as the net's name has it; or a
+   74LVC1G126 for IC8, whose enable is active high.  Both have the same pins as the part they replace.
