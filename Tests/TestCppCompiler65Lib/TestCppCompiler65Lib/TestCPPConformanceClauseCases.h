@@ -7929,6 +7929,142 @@ static const SConformanceCase gasConformanceClause5[] =
 		"	return r;\n"
 		"}\n"
 	},
+	//5.19 [expr.const] p2, 13.3.1.2 [over.match.oper] p2: a constexpr operator function's result is a constant
+	{
+		"ConstantOperatorMember", 5,
+		"struct S { constexpr int operator+(int i) const { return i + 1; } };\n"
+		"constexpr S s = S();\n"
+		"int a[(s + 4)];\n"
+		"int main() { return sizeof(a) / sizeof(int); }\n"
+	},
+	//5.19 [expr.const] p2, 13.3.1.2 [over.match.oper] p2: a constexpr operator&& and operator&
+	{
+		"ConstantOperatorLogicalAndAddress", 8,
+		"struct S { constexpr int operator&&(int i) const { return i + 1; } };\n"
+		"constexpr int operator&(const S&) { return 3; }\n"
+		"constexpr S s = S();\n"
+		"int a[(s && 4)];\n"
+		"int main() { constexpr int k = &s; return sizeof(a) / sizeof(int) + k; }\n"
+	},
+	//5.19 [expr.const] p2, 13.3.1.2 [over.match.oper] p2: the operator function gives the value, not the built-in operator on what the class converts to
+	{
+		"ConstantOperatorNotBuiltin", 97,
+		"struct S { constexpr operator int() const { return 1; } constexpr int operator+(int) const { return 9; } constexpr int operator-() const { return 7; } };\n"
+		"constexpr S s = S();\n"
+		"int a[(s + 4)], b[(-s)];\n"
+		"int main() { int i = 4; return sizeof(a) / sizeof(int) * 10 + sizeof(b) / sizeof(int) + (s + i) - (s + 4); }\n"
+	},
+	//5.19 [expr.const] p2, 13.3.1.2 [over.match.oper] p2: == and ! of a class that converts to a number, in static_assert
+	{
+		"ConstantOperatorNotBuiltinComparison", 3,
+		"struct S { constexpr operator int() const { return 1; } constexpr bool operator==(int i) const { return i == 4; } constexpr bool operator!() const { return true; } };\n"
+		"constexpr S s = S();\n"
+		"static_assert(s == 4, \"a\");\n"
+		"static_assert(!(s == 1), \"b\");\n"
+		"static_assert(!s, \"c\");\n"
+		"int main() { return (s == 4) * 2 + (!s) + (s != 1) * 4; }\n"
+	},
+	//5.19 [expr.const] p2, 13.3.1.2 [over.match.oper] p2: an enum's constexpr operator+ and ~
+	{
+		"ConstantOperatorEnum", 111,
+		"enum E { A = 1, B = 2 };\n"
+		"constexpr int operator+(E a, E b) { return 9; }\n"
+		"constexpr int operator~(E a) { return 6; }\n"
+		"int a[(A + B)], b[(~A)];\n"
+		"int main() { return sizeof(a) / sizeof(int) * 10 + sizeof(b) / sizeof(int) + (A + B) + (~B); }\n"
+	},
+	//5.19 [expr.const] p2, 13.3.1.2 [over.match.oper] p2: in an enumerator, a case and a template's argument
+	{
+		"ConstantOperatorPlaces", 109,
+		"enum E { A = 1, B = 2 };\n"
+		"constexpr int operator*(E a, E b) { return 9; }\n"
+		"template<int N> struct T { static const int n = N; };\n"
+		"enum { C = A * B, D = (A * B) + 1 };\n"
+		"int main() { switch (9) { case A * B: return T<(A * B)>::n * 10 + C + D; } return 0; }\n"
+	},
+	//5.19 [expr.const] p2, 13.3.1.2 [over.match.oper] p2: an operator that returns an object, whose member and comparison are constants
+	{
+		"ConstantOperatorObjects", 70,
+		"struct S { int v; constexpr S(int i) : v(i) { } constexpr S operator+(S o) const { return S(v + o.v); } constexpr bool operator==(S o) const { return v == o.v; } constexpr bool operator!() const { return v == 0; } };\n"
+		"template<int N> struct T { enum { n = N }; };\n"
+		"constexpr S a(3), b(4);\n"
+		"static_assert(a + b == S(7), \"x\");\n"
+		"static_assert(!S(0), \"y\");\n"
+		"static_assert((a + b).v == 7, \"z\");\n"
+		"constexpr int k = (a + b + a).v;\n"
+		"int main() { switch (10) { case (a + b + a).v: return T<(a + b).v>::n * k; } return 0; }\n"
+	},
+	//5.19 [expr.const] p2, 13.3.1.2 [over.match.oper] p2: operators on user-defined literals
+	{
+		"ConstantOperatorLiterals", 18,
+		"struct S { int v; constexpr S(int i) : v(i) { } };\n"
+		"constexpr S operator\"\" _s(unsigned long long i) { return S((int)i); }\n"
+		"constexpr int operator*(S a, S b) { return a.v * b.v; }\n"
+		"constexpr int operator~(S a) { return a.v + 1; }\n"
+		"int a[3_s * 4_s], b[~5_s];\n"
+		"int main() { return sizeof(a) / sizeof(int) + sizeof(b) / sizeof(int); }\n"
+	},
+	//5.19 [expr.const] p2, 13.3.1.2 [over.match.oper] p2: operator templates, in a class template's static members
+	{
+		"ConstantOperatorTemplates", 72,
+		"template<class T> struct V { T v; constexpr V(T t) : v(t) { } };\n"
+		"template<class T> constexpr T operator+(V<T> a, V<T> b) { return a.v + b.v; }\n"
+		"template<class T> constexpr bool operator<(V<T> a, V<T> b) { return a.v < b.v; }\n"
+		"template<class T, T x, T y> struct M { static constexpr T s = V<T>(x) + V<T>(y); static constexpr T n = V<T>(x) < V<T>(y) ? x : y; };\n"
+		"int main() { int a[M<int, 3, 4>::s]; return sizeof(a) / sizeof(int) * 10 + M<char, 5, 2>::n; }\n"
+	},
+	//5.19 [expr.const] p2, 13.3.1.2 [over.match.oper] p2: one that returns a double
+	{
+		"ConstantOperatorFloat", 18,
+		"struct S { constexpr double operator+(int i) const { return i + 0.5; } };\n"
+		"constexpr S s = S();\n"
+		"constexpr double d = s + 4;\n"
+		"constexpr int k = (s + 4) * 2;\n"
+		"int main() { return k + (int)(d * 2); }\n"
+	},
+	//5.19 [expr.const] p2, 13.3.1.2 [over.match.oper] p2: the built-in operators on what a constexpr conversion function gives, where none is declared
+	{
+		"ConstantOperatorBuiltinConversion", 68,
+		"struct S { constexpr operator int() const { return 3; } };\n"
+		"constexpr S s = S();\n"
+		"constexpr S t = S();\n"
+		"int a[s + t], b[-s + 5], c[s * 2];\n"
+		"int main() { return sizeof(a) / sizeof(int) * 10 + sizeof(b) / sizeof(int) + sizeof(c) / sizeof(int); }\n"
+	},
+	//5.19 [expr.const] p2, 13.3.1.2 [over.match.oper] p2: an enum's operator functions that aren't constexpr are called where the program runs, and A + B with none is the built-in one
+	{
+		"ConstantOperatorNotConstexpr", 21,
+		"enum E { A = 1, B = 2 };\n"
+		"bool operator<(E a, E b) { return false; }\n"
+		"int operator*(E a, E b) { return 9; }\n"
+		"bool operator!(E e) { return true; }\n"
+		"const int k = A * B;\n"
+		"int main() { int r = 0; if (A < B) r = 100; if (!A) r += 1; switch (A + B) { case 3: r += 2; } return r + A * B + k; }\n"
+	},
+	//5.19 [expr.const] p2, 13.3.1.2 [over.match.oper] p2: an operator+ that isn't constexpr gives no constant, though the class converts to int
+	{
+		"ConstantOperatorNotConstexprRefused", CONFORMANCE_REFUSED,
+		"struct S { constexpr operator int() const { return 1; } int operator+(int) const { return 9; } };\n"
+		"constexpr S s = S();\n"
+		"constexpr int k = s + 4;\n"
+		"int main() { return k; }\n"
+	},
+	//5.19 [expr.const] p2, 13.3.1.2 [over.match.oper] p2: an enum's operator* that isn't constexpr gives no constant
+	{
+		"ConstantOperatorEnumNotConstexprRefused", CONFORMANCE_REFUSED,
+		"enum E { A = 1, B = 2 };\n"
+		"int operator*(E a, E b) { return 9; }\n"
+		"int a[A * B];\n"
+		"int main() { return 0; }\n"
+	},
+	//5.19 [expr.const] p2: a constexpr operator+ that divides by 0
+	{
+		"ConstantOperatorDivideRefused", CONFORMANCE_REFUSED,
+		"struct S { constexpr int operator+(int i) const { return i / 0; } };\n"
+		"constexpr S s = S();\n"
+		"int a[(s + 4)];\n"
+		"int main() { return 0; }\n"
+	},
 	//5.2.2 [expr.call] p1: a virtual function's final overrider in the object's dynamic type is called
 	{
 		"CallVirtualThroughReference", 127,
@@ -11392,6 +11528,25 @@ static const SConformanceCase gasConformanceClause7[] =
 		"template<int N> struct F { static constexpr int v = g(F<N - 1>::v) + 1; };\n"
 		"template<> struct F<0> { static constexpr int v = 1; };\n"
 		"int main() { return F<2>::v; }\n"
+	},
+	//7.2 [dcl.enum] p5: an enumerator is a number until the closing brace, so A | B in the enum's own list isn't its operator|
+	{
+		"DclEnumeratorsInOwnList", 39,
+		"enum E : int;\n"
+		"constexpr int operator|(E a, E b) { return 9; }\n"
+		"enum E : int { A = 1, B = 2, C = A | B };\n"
+		"int main() { return C * 10 + (A | B); }\n"
+	},
+	//7.2 [dcl.enum] p5, 3.4.1 [basic.lookup.unqual] p1: enumerators combined in their own list, and by an operator| declared after it
+	{
+		"DclEnumeratorsBeforeOperator", 52,
+		"enum E { A = 1, B = A + 1, C = A | B, D = ~A & 7 };\n"
+		"constexpr E operator|(E a, E b) { return E(int(a) + int(b) + 1); }\n"
+		"constexpr E x = A | B;\n"
+		"enum class F : char { P = 1, Q = 2 };\n"
+		"constexpr F operator|(F a, F b) { return F(char(a) | char(b)); }\n"
+		"constexpr F y = F::P | F::Q;\n"
+		"int main() { return x * 10 + int(y) + C + D; }\n"
 	},
 	//7.2 [dcl.enum] p5, p7, 4.5 [conv.prom] p4: an enum's underlying type, fixed or big enough for its values; a fixed one's values promoted
 	{

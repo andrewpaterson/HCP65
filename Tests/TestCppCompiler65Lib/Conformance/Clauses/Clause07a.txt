@@ -510,3 +510,18 @@ constexpr int g(int x) { return x; }
 template<int N> struct F { static constexpr int v = g(F<N - 1>::v) + 1; };
 template<> struct F<0> { static constexpr int v = 1; };
 int main() { return F<2>::v; }
+
+### DclEnumeratorsInOwnList | 39 | 7.2 [dcl.enum] p5: an enumerator is a number until the closing brace, so A | B in the enum's own list isn't its operator|
+enum E : int;
+constexpr int operator|(E a, E b) { return 9; }
+enum E : int { A = 1, B = 2, C = A | B };
+int main() { return C * 10 + (A | B); }
+
+### DclEnumeratorsBeforeOperator | 52 | 7.2 [dcl.enum] p5, 3.4.1 [basic.lookup.unqual] p1: enumerators combined in their own list, and by an operator| declared after it
+enum E { A = 1, B = A + 1, C = A | B, D = ~A & 7 };
+constexpr E operator|(E a, E b) { return E(int(a) + int(b) + 1); }
+constexpr E x = A | B;
+enum class F : char { P = 1, Q = 2 };
+constexpr F operator|(F a, F b) { return F(char(a) | char(b)); }
+constexpr F y = F::P | F::Q;
+int main() { return x * 10 + int(y) + C + D; }
