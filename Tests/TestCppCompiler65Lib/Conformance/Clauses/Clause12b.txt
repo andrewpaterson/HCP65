@@ -691,3 +691,130 @@ int main()
 	a = b;
 	return 0;
 }
+
+### AggregateReferenceTemporary | 101 | 12.2 [class.temporary] p5: an aggregate's reference member keeps its temporary, as long as the aggregate
+long n;
+struct S { int v; S(int a) : v(a) { n = n * 10 + v; } S(const S& o) : v(o.v) { n = n * 10 + 7; } ~S() { n = n * 10 + 9; } };
+struct A { const S& s; int k; };
+int F() { A a = { S(1), 2 }; n = n * 10 + a.k; return a.s.v; }
+int main() { int r = F(); return (n == 129) * 100 + r; }
+
+### AggregateReferenceTemporaryOrder | 1 | 12.2 [class.temporary] p5: an aggregate's reference member keeps its temporary, destroyed in the reverse order of the block's
+long n;
+struct S { int v; S(int a) : v(a) { n = n * 10 + v; } S(const S& o) : v(o.v) { n = n * 10 + 7; } ~S() { n = n * 10 + 9; } };
+struct A { const S& s; int k; };
+int main() { { A a{ S(1), 2 }; S b(3); n = n * 10 + a.s.v; } return n == 13199; }
+
+### AggregateReferenceTemporaryNested | 1 | 12.2 [class.temporary] p5: an aggregate's reference member keeps its temporary, one in another
+long n;
+struct S { int v; S(int a) : v(a) { n = n * 10 + v; } S(const S& o) : v(o.v) { n = n * 10 + 7; } ~S() { n = n * 10 + 9; } };
+struct A { const S& s; int k; };
+struct U { A a; A b; };
+int main() { { U u = { { S(1), 2 }, { S(3), 4 } }; n = n * 10 + u.b.s.v; } return n == 13399; }
+
+### AggregateReferenceTemporaryArray | 1 | 12.2 [class.temporary] p5: an aggregate's reference member keeps its temporary, an array of arrays of them
+long n;
+struct S { int v; S(int a) : v(a) { n = n * 10 + v; } S(const S& o) : v(o.v) { n = n * 10 + 7; } ~S() { n = n * 10 + 9; } };
+struct A { const S& s; };
+int main() { { A a[2][1] = { { { S(1) } }, { { S(2) } } }; n = n * 10 + 5; } return n == 12599; }
+
+### AggregateReferenceTemporaryLoop | 13 | 12.2 [class.temporary] p5: an aggregate's reference member keeps its temporary, each time round a loop
+long n;
+struct S { int v; S(int a) : v(a) { n = n * 10 + v; } S(const S& o) : v(o.v) { n = n * 10 + 7; } ~S() { n = n * 10 + 9; } };
+struct A { const S& s; int k; };
+int main() { int r = 0; for (int i = 1; i < 3; i++) { A a = { S(i), 2 }; r += a.s.v; } return (n == 1929) * 10 + r; }
+
+### AggregateReferenceTemporaryReturn | 7 | 12.2 [class.temporary] p5: an aggregate's reference member keeps its temporary, to a return and to the block's end
+long n;
+struct S { int v; S(int a) : v(a) { n = n * 10 + v; } S(const S& o) : v(o.v) { n = n * 10 + 7; } ~S() { n = n * 10 + 9; } };
+struct A { const S& s; };
+int F(int c) { A a = { S(1) }; if (c) return a.s.v; n = n * 10 + 2; return 0; }
+int main() { int r = F(1); int m = n; n = 0; F(0); return (m == 19) + (n == 129) * 2 + r * 4; }
+
+### AggregateReferenceTemporaryOthers | 1 | 12.2 [class.temporary] p5: an aggregate's reference member keeps its temporary, and the initialiser's other temporaries go at its end
+long n;
+struct S { int v; S(int a) : v(a) { n = n * 10 + v; } S(const S& o) : v(o.v) { n = n * 10 + 7; } ~S() { n = n * 10 + 9; } };
+struct A { const S& s; int k; };
+int K(const S& a) { return a.v; }
+int main() { { A a = { S(1), K(S(2)) }; n = n * 10 + 5; } return n == 12959; }
+
+### AggregateReferenceTemporaryBase | 1 | 12.2 [class.temporary] p5: an aggregate's reference member keeps its temporary, a base of a derived class's one, destroyed whole
+long n;
+struct S { int v; S(int a) : v(a) { n = n * 10 + v; } S(const S& o) : v(o.v) { n = n * 10 + 7; } ~S() { n = n * 10 + 9; } };
+struct B { int z; };
+struct D : B { S s; D(int a) : s(a) { z = a; } };
+struct A { const B& b; };
+int main() { { A a = { D(3) }; n = n * 10 + a.b.z; } return n == 339; }
+
+### AggregateReferenceTemporaryBound | 1 | 12.2 [class.temporary] p5: an aggregate's reference member keeps its temporary, the aggregate a temporary bound to a reference
+long n;
+struct S { int v; S(int a) : v(a) { n = n * 10 + v; } S(const S& o) : v(o.v) { n = n * 10 + 7; } ~S() { n = n * 10 + 9; } };
+struct A { const S& s; int k; };
+int main() { const A& r = A{ S(1), 2 }; n = n * 10 + r.k; return n == 12 && r.s.v == 1; }
+
+### AggregateReferenceTemporaryExpression | 2 | 12.2 [class.temporary] p5: an aggregate in an expression: both go at its end
+long n;
+struct S { int v; S(int a) : v(a) { n = n * 10 + v; } S(const S& o) : v(o.v) { n = n * 10 + 7; } ~S() { n = n * 10 + 9; } };
+struct A { const S& s; int k; };
+int main() { int k = A{ S(1), 2 }.s.v; return (n == 19) + k; }
+
+### AggregateReferenceTemporaryNew | 1 | 12.2 [class.temporary] p5: one made by new keeps no temporary past the full expression
+long n;
+struct S { int v; S(int a) : v(a) { n = n * 10 + v; } S(const S& o) : v(o.v) { n = n * 10 + 7; } ~S() { n = n * 10 + 9; } };
+struct A { const S& s; int k; };
+int main() { A* p = new A{ S(1), 2 }; n = n * 10 + p->k; delete p; return n == 192; }
+
+### AggregateReferenceTemporaryInstance | 112 | 12.2 [class.temporary] p5: an aggregate's reference member keeps its temporary, in a template
+long n;
+struct S { int v; S(int a) : v(a) { n = n * 10 + v; } S(const S& o) : v(o.v) { n = n * 10 + 7; } ~S() { n = n * 10 + 9; } };
+template<class T> struct A { const T& s; T k; };
+template<class T> int F() { A<T> a = { T(1), T(2) }; return a.s.v * 10 + a.k.v; }
+int main() { int r = F<S>(); return (n == 1299) * 100 + r; }
+
+### MemberReferenceTemporary | 101 | 12.2 [class.temporary] p5: one bound by a member initialiser lives until the constructor returns
+long n;
+struct S { int v; S(int a) : v(a) { n = n * 10 + v; } S(const S& o) : v(o.v) { n = n * 10 + 7; } ~S() { n = n * 10 + 9; } };
+struct H { const S& r; int seen; H() : r(S(1)), seen(n) { n = n * 10 + 2; } };
+int main() { H h; return (n == 129) * 100 + h.seen; }
+
+### MemberReferenceTemporaryReturn | 3 | 12.2 [class.temporary] p5: and to a return in its body
+long n;
+struct S { int v; S(int a) : v(a) { n = n * 10 + v; } S(const S& o) : v(o.v) { n = n * 10 + 7; } ~S() { n = n * 10 + 9; } };
+struct H { const S& r; H(int c) : r(S(1)) { if (c) return; n = n * 10 + 2; } };
+int main() { H h(1); int a = n; n = 0; H g(0); return (a == 19) + (n == 129) * 2; }
+
+### MemberReferenceTemporaryBase | 1 | 12.2 [class.temporary] p5: a base's constructor's goes before the derived class's body
+long n;
+struct S { int v; S(int a) : v(a) { n = n * 10 + v; } S(const S& o) : v(o.v) { n = n * 10 + 7; } ~S() { n = n * 10 + 9; } };
+struct B { const S& r; B() : r(S(1)) { n = n * 10 + 3; } };
+struct H : B { H() { n = n * 10 + 4; } };
+int main() { H h; return n == 1394; }
+
+### MemberReferenceTemporaryDelegated | 1 | 12.2 [class.temporary] p5: a delegated constructor's before the delegating one's body
+long n;
+struct S { int v; S(int a) : v(a) { n = n * 10 + v; } S(const S& o) : v(o.v) { n = n * 10 + 7; } ~S() { n = n * 10 + 9; } };
+struct H { const S& r; H() : H(1) { n = n * 10 + 3; } H(int) : r(S(1)) { n = n * 10 + 4; } };
+int main() { H h; return n == 1493; }
+
+### MemberReferenceTemporaryScalar | 5 | 12.2 [class.temporary] p5: a number's
+struct H { const int& r; int k; H() : r(5), k(r) { } };
+int main() { H h; return h.k; }
+
+### ArrayDefaultArgumentTemporaries | 1 | 12.2 [class.temporary] p4: the temporaries of the default arguments of an array's element go before the next element, a local's
+long n;
+struct S { int v; S(int a) : v(a) { n = n * 10 + v; } S(const S& o) : v(o.v) { n = n * 10 + 7; } ~S() { n = n * 10 + 9; } };
+struct E { int k; E(const S& t = S(1)) : k(t.v) { n = n * 10 + 2; } ~E() { n = n * 10 + 8; } };
+int main() { { E a[2]; } return n == 12912988; }
+
+### ArrayDefaultArgumentTemporariesNew | 1 | 12.2 [class.temporary] p4: the temporaries of the default arguments of an array's element go before the next element, one made by new
+long n;
+struct S { int v; S(int a) : v(a) { n = n * 10 + v; } S(const S& o) : v(o.v) { n = n * 10 + 7; } ~S() { n = n * 10 + 9; } };
+struct E { E(const S& t = S(1)) { n = n * 10 + 2; } };
+int main() { E* p = new E[2]; delete[] p; return n == 129129; }
+
+### ArrayDefaultArgumentTemporariesMember | 1 | 12.2 [class.temporary] p4: the temporaries of the default arguments of an array's element go before the next element, a member's
+long n;
+struct S { int v; S(int a) : v(a) { n = n * 10 + v; } S(const S& o) : v(o.v) { n = n * 10 + 7; } ~S() { n = n * 10 + 9; } };
+struct E { E(const S& t = S(1)) { n = n * 10 + 2; } };
+struct M { E e[2]; M() { n = n * 10 + 3; } };
+int main() { M m; return n == 1291293; }

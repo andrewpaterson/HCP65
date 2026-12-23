@@ -4304,6 +4304,30 @@ static const SConformanceCase gasConformanceExceptions[] =
 		"void h() { _Exit((std::current_exception() != nullptr) * 10 + 1); } int main() { std::set_terminate(h); throw 1; }\n"
 	},
 	{
+		"AggregateReferenceTemporaryThrow", 15,	//12.2/5: clang agrees, g++ never destroys it
+		"long n; struct S { int v; S(int a) : v(a) { n = n * 10 + v; } S(const S& o) : v(o.v) { n = n * 10 + 7; } ~S() { n = n * 10 + 9; } }; int F() { throw 5; } struct A { const S& s; int k; }; int main() { int r = 0; try { A a = { S(1), F() }; } catch (int k) { r = k; } return (n == 19) * 10 + r; }\n"
+	},
+	{
+		"AggregateReferenceTemporaryThrowBody", 15,	//12.2/5
+		"long n; struct S { int v; S(int a) : v(a) { n = n * 10 + v; } S(const S& o) : v(o.v) { n = n * 10 + 7; } ~S() { n = n * 10 + 9; } }; struct A { const S& s; int k; }; int main() { int r = 0; try { A a = { S(1), 2 }; n = n * 10 + a.k; throw 5; } catch (int k) { r = k; } return (n == 129) * 10 + r; }\n"
+	},
+	{
+		"MemberReferenceTemporaryThrow", 15,	//12.2/5
+		"long n; struct S { int v; S(int a) : v(a) { n = n * 10 + v; } S(const S& o) : v(o.v) { n = n * 10 + 7; } ~S() { n = n * 10 + 9; } }; struct H { const S& r; H() : r(S(1)) { n = n * 10 + 2; throw 5; } }; int main() { int r = 0; try { H h; } catch (int k) { r = k; } return (n == 129) * 10 + r; }\n"
+	},
+	{
+		"MemberReferenceTemporaryTryBlock", 15,	//12.2/5
+		"long n; struct S { int v; S(int a) : v(a) { n = n * 10 + v; } S(const S& o) : v(o.v) { n = n * 10 + 7; } ~S() { n = n * 10 + 9; } }; int F() { throw 5; } struct H { const S& r; const S& q; H() try : r(S(1)), q(S(F())) { } catch (int) { n = n * 10 + 3; } }; int main() { int r = 0; try { H h; } catch (int k) { r = k; } return (n == 193) * 10 + r; }\n"
+	},
+	{
+		"ArrayDefaultArgumentTemporariesThrow", 15,	//12.2/4
+		"long n; struct S { int v; S(int a) : v(a) { n = n * 10 + v; } S(const S& o) : v(o.v) { n = n * 10 + 7; } ~S() { n = n * 10 + 9; } }; int c; struct E { E(const S& t = S(1)) { if (++c == 2) throw 5; n = n * 10 + 2; } ~E() { n = n * 10 + 8; } }; int main() { int r = 0; try { E a[3]; } catch (int k) { r = k; } return (n == 129198) * 10 + r; }\n"
+	},
+	{
+		"ArrayDefaultArgumentTemporariesNewThrow", 15,	//12.2/4
+		"long n; struct S { int v; S(int a) : v(a) { n = n * 10 + v; } S(const S& o) : v(o.v) { n = n * 10 + 7; } ~S() { n = n * 10 + 9; } }; int c; struct E { E(const S& t = S(1)) { if (++c == 2) throw 5; n = n * 10 + 2; } ~E() { n = n * 10 + 8; } }; int main() { int r = 0; try { E* p = new E[3]; } catch (int k) { r = k; } return (n == 129198) * 10 + r; }\n"
+	},
+	{
 		"BadCast", 162,	//5.2.7/9
 		"#include <typeinfo>\n"
 		"struct B { virtual ~B() {} }; struct D : B {}; struct E : B {};\n"

@@ -1224,3 +1224,53 @@ int main() { int g = 1; int& r = static_cast<int&&>(g); return r; }
 ### DclReferenceXvalueMemberRefused | REFUSED | 8.5.3 [dcl.init.ref] p5: an int& doesn't bind to a member of an xvalue
 struct S { int v; };
 int main() { S s = { 1 }; int& r = static_cast<S&&>(s).v; return r; }
+
+### AggregateReferenceNumber | 51 | 8.5.1 [dcl.init.aggr] p2: a const reference member given a number
+struct A { const int& r; int k; };
+int main() { A a = { 5, 1 }; return a.r * 10 + a.k; }
+
+### AggregateReferenceConverted | 46 | 8.5.1 [dcl.init.aggr] p2: a const long& given a long's int, an int&& a number
+struct A { const long& r; int&& k; };
+int main() { int i = 4; A a = { i, 6 }; i = 9; return a.r * 10 + a.k; }
+
+### AggregateReferenceBraces | 123 | 8.5.1 [dcl.init.aggr] p2: a reference to an aggregate given a list
+struct P { int x; int y; };
+struct A { const P& p; int k; };
+int main() { A a = { { 1, 2 }, 3 }; return a.p.x * 100 + a.p.y * 10 + a.k; }
+
+### AggregateReferenceFunction | 4 | 8.5.1 [dcl.init.aggr] p2: a reference to a function
+struct A { int (&f)(int); };
+int G(int a) { return a + 1; }
+int main() { A a = { G }; return a.f(3); }
+
+### AggregateReferenceString | 98 | 8.5.1 [dcl.init.aggr] p2: a reference to an array given a string literal
+struct A { const char (&r)[4]; };
+int main() { A a = { "abc" }; return a.r[1]; }
+
+### AggregateReferenceBitField | 2 | 8.5.1 [dcl.init.aggr] p2: a const reference given a bit-field refers to a copy
+struct S { int b : 3; };
+struct A { const int& r; };
+int main() { S s = { 2 }; A a = { s.b }; s.b = 1; return a.r; }
+
+### AggregateReferenceArgument | 73 | 8.5.1 [dcl.init.aggr] p2: an argument's list
+struct A { const int& r; };
+int F(A a) { return a.r; }
+int main() { return F({ 7 }) * 10 + F(A{ 3 }); }
+
+### AggregateReferenceVirtual | 2 | 8.5.1 [dcl.init.aggr] p2: a derived class's temporary
+struct B { virtual int f() const { return 1; } };
+struct D : B { int f() const { return 2; } };
+struct A { const B& b; };
+int main() { A a = { D() }; return a.b.f(); }
+
+### AggregateReferenceLvalueRefused | REFUSED | 8.5.1 [dcl.init.aggr] p2: an int& isn't given a number
+struct A { int& r; };
+int main() { A a = { 5 }; return a.r; }
+
+### AggregateReferenceConstRefused | REFUSED | 8.5.1 [dcl.init.aggr] p2: nor a const int
+struct A { int& r; };
+int main() { const int k = 5; A a = { k }; return a.r; }
+
+### AggregateReferenceRvalueRefused | REFUSED | 8.5.1 [dcl.init.aggr] p2: and an int&& isn't given a variable
+struct A { int&& r; };
+int main() { int k = 5; A a = { k }; return a.r; }
