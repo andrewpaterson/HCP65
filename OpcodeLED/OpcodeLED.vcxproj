@@ -136,6 +136,12 @@
     <ClInclude Include="14SegmentASCII.h" />
     <ClInclude Include="65816OpcodeMnemonics.h" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="Segment Remap.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="Segment-Labels.png" />
+  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
