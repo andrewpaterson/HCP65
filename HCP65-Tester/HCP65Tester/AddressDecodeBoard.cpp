@@ -1,6 +1,8 @@
 #include "AddressDecodeBoard.h"
 #include "BaseLib/DebugOutput.h"
 #include "BaseLib/LogString.h"
+#include "CommonBoard.h"
+#include "UART.h"
 
 
 //////////////////////////////////////////////////////////////////////////

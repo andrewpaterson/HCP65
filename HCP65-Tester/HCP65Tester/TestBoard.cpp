@@ -1,6 +1,7 @@
 #include "TestBoard.h"
 #include "BaseLib/DebugOutput.h"
 #include "BaseLib/LogString.h"
+#include "UART.h"
 
 
 //////////////////////////////////////////////////////////////////////////

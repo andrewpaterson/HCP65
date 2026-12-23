@@ -1,2 +1,2 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<HCP65Solution TestData="" Exported="../../CommonLibraries/Libraries/TestLib/Assert.h"/>
+<HCP65Solution Exported="../../CommonLibraries/Libraries/TestLib/Assert.h" Needed="../Libraries/Raster65Lib/Raster65GeometryMain.cpp&gt;Coprocessor/Coproc.h;../Libraries/Raster65Lib/Raster65PixelsMain.cpp&gt;Coprocessor/Coproc.h"/>

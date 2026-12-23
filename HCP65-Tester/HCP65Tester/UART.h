@@ -1,6 +1,7 @@
 #ifndef __UART_H__
 #define __UART_H__
 #include "BaseLib/Chars.h"
+//noinspection IncludeHygiene: Windows' HANDLE comes from it, which Linux's build doesn't have.
 #include "WindowsCOM.h"
 
 

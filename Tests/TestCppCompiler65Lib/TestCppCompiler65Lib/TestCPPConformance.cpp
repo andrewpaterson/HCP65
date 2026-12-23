@@ -40,9 +40,9 @@ struct SConformanceCase
 };
 
 
+#include "TestLib/TestFiles.h"
 #include "TestCPPConformanceCases.h"
 #include "TestCPPConformanceClauseCases.h"
-#include "TestLib/TestFiles.h"
 #include "TestCPPConformanceChecked.h"
 
 

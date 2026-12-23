@@ -1,2 +1,2 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<HCP65Solution TestData="" Exported="../../../CommonLibraries/Libraries/TestLib/Assert.h"/>
+<HCP65Solution Exported="../../../CommonLibraries/Libraries/TestLib/Assert.h" Needed="TestCppCompiler65Lib/TestCPPConformance.cpp&gt;TestCPPConformanceCases.h;TestCppCompiler65Lib/TestCPPConformance.cpp&gt;TestCPPConformanceClauseCases.h"/>

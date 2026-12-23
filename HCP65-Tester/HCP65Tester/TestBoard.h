@@ -1,8 +1,9 @@
 #ifndef __TEST_BOARD_H__
 #define __TEST_BOARD_H__
 #include "BoardPins.h"
-#include "UART.h"
-#include "CommonBoard.h"
+
+
+class CUART;
 
 
 void SetupTestBoard(CBoardPins* pcBoard, size uiNumPins);
