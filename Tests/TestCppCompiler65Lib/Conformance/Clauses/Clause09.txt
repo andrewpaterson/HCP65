@@ -1494,3 +1494,35 @@ int main() { return A::p[1]; }
 struct A { static constexpr int k[2] = { 3, 4 }; };
 constexpr int A::k[2];
 int main() { int i = 1; return A::k[i]; }
+
+### ClassStaticConstexprUnusedObjectRefused | REFUSED | 9.4.2 [class.static.data] p3, 7.1.5 [dcl.constexpr] p9: a static constexpr member nothing uses, an object that isn't a constant
+struct P { int x; };
+int F();
+struct A { static constexpr P p = { F() }; };
+int main() { return 0; }
+
+### ClassStaticConstexprUnusedArrayRefused | REFUSED | 9.4.2 [class.static.data] p3, 7.1.5 [dcl.constexpr] p9: a static constexpr member nothing uses, an array that isn't one
+int F();
+struct A { static constexpr int k[2] = { F(), 2 }; };
+int main() { return 0; }
+
+### ClassStaticConstexprUnusedPointerRefused | REFUSED | 9.4.2 [class.static.data] p3, 7.1.5 [dcl.constexpr] p9: a static constexpr member nothing uses, a pointer that isn't one
+int g;
+int F();
+struct A { static constexpr const int* p = F() ? &g : 0; };
+int main() { return 0; }
+
+### ClassStaticConstexprUnused | 1 | 9.4.2 [class.static.data] p3, 7.1.5 [dcl.constexpr] p9: a static constexpr member nothing uses, an object and an array that are constants
+struct P { int x; constexpr P(int a) : x(a) { } };
+struct A { static constexpr P p = P(3); static constexpr P q[2] = { 1, 2 }; };
+int main() { return 1; }
+
+### ClassStaticConstexprPointerToMember | 4 | 9.4.2 [class.static.data] p3: static constexpr members, a pointer to another
+struct P { int x; };
+struct A { static constexpr P p = { 4 }; static constexpr const P* q = &p; static constexpr const char* s = "ab"; };
+int main() { return A::q->x; }
+
+### ClassStaticConstexprReference | 3 | 9.4.2 [class.static.data] p3: static constexpr members, a reference and a double
+int n = 3;
+struct A { static constexpr int& r = n; static constexpr double d = 2.5; };
+int main() { return A::r; }

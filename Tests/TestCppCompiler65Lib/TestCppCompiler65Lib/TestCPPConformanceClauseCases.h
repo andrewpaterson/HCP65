@@ -10817,6 +10817,12 @@ static const SConformanceCase gasConformanceClause5[] =
 		"static_assert(A::f() == 2, \"\");\n"
 		"int main() { return A::f(); }\n"
 	},
+	//5.19 [expr.const] p2: a function of the class being defined has no body yet in a static member's initialiser, a nested class's constructor
+	{
+		"ConstantMemberFunctionNestedConstructorRefused", CONFORMANCE_REFUSED,
+		"struct A { struct P { int x; constexpr P(int a) : x(a) { } }; static constexpr P p = P(3); };\n"
+		"int main() { return A::p.x; }\n"
+	},
 };
 
 
@@ -13614,6 +13620,63 @@ static const SConformanceCase gasConformanceClause7[] =
 	{
 		"DclStaticAssertLocalClassEnumerator", 4,
 		"int main() { struct A { enum { E = 4 }; static_assert(E == 4, \"\"); int a[E]; }; return sizeof(A) / sizeof(int); }\n"
+	},
+	//7.1.5 [dcl.constexpr] p9: a static constexpr local that is a number that isn't a constant
+	{
+		"DclConstexprStaticLocalNotConstantRefused", CONFORMANCE_REFUSED,
+		"int F();\n"
+		"int main() { static constexpr int k = F(); return 1; }\n"
+		"int F() { return 1; }\n"
+	},
+	//7.1.5 [dcl.constexpr] p9: a static constexpr local that is an object that isn't one
+	{
+		"DclConstexprStaticLocalObjectNotConstantRefused", CONFORMANCE_REFUSED,
+		"struct P { int x; };\n"
+		"int F();\n"
+		"int main() { static constexpr P p = { F() }; return p.x; }\n"
+		"int F() { return 1; }\n"
+	},
+	//7.1.5 [dcl.constexpr] p9: a static constexpr local that is an array that isn't one
+	{
+		"DclConstexprStaticLocalArrayNotConstantRefused", CONFORMANCE_REFUSED,
+		"int F();\n"
+		"int main() { static constexpr int k[2] = { F(), 2 }; return k[1]; }\n"
+		"int F() { return 1; }\n"
+	},
+	//7.1.5 [dcl.constexpr] p9: a static constexpr local of a template's instance
+	{
+		"DclConstexprStaticLocalTemplateNotConstantRefused", CONFORMANCE_REFUSED,
+		"int F();\n"
+		"template<class T> int G() { static constexpr int k = F(); return k; }\n"
+		"int main() { return G<int>(); }\n"
+	},
+	//7.1.5 [dcl.constexpr] p9: a static constexpr local of a class that isn't literal
+	{
+		"DclConstexprStaticLocalDestructorRefused", CONFORMANCE_REFUSED,
+		"struct D { ~D() { } int x; };\n"
+		"int main() { static constexpr D d = { 3 }; return d.x; }\n"
+	},
+	//7.1.5 [dcl.constexpr] p9: a static constexpr local that is a local's address
+	{
+		"DclConstexprStaticLocalAddressRefused", CONFORMANCE_REFUSED,
+		"int main() { int n = 3; static constexpr const int* p = &n; return *p; }\n"
+	},
+	//7.1.5 [dcl.constexpr] p9: a static constexpr local that is a const made from a parameter
+	{
+		"DclConstexprStaticLocalParameterRefused", CONFORMANCE_REFUSED,
+		"int f(int n) { static const int k = n; static constexpr int j = k; return j; }\n"
+		"int main() { return f(1); }\n"
+	},
+	//7.1.5 [dcl.constexpr] p9: a static constexpr local an object, an array, a reference and a pointer to one
+	{
+		"DclConstexprStaticLocal", 11,
+		"struct P { int x, y; constexpr P(int a) : x(a), y(a) { } };\n"
+		"int main() { static constexpr P p(3); static constexpr P q[2] = { 1, 2 }; static constexpr const P& r = p; static constexpr const int* i = &p.y; return p.x + q[1].y + r.x + *i; }\n"
+	},
+	//7.1.5 [dcl.constexpr] p9: a static constexpr local an int and a double
+	{
+		"DclConstexprStaticLocalNumbers", 10,
+		"int main() { static constexpr int k = sizeof(int) * 0 + 5; static constexpr double d = k / 2.0; return (int)(d * 2) + k; }\n"
 	},
 	//7.3.1.1 [namespace.unnamed] p1, 17.6.4.3.2 [global.names] p1: an unnamed namespace and a namespace named Unnamed0 are two namespaces in one unit, their x and F two of each
 	{
@@ -18405,6 +18468,50 @@ static const SConformanceCase gasConformanceClause9[] =
 		"struct A { static constexpr int k[2] = { 3, 4 }; };\n"
 		"constexpr int A::k[2];\n"
 		"int main() { int i = 1; return A::k[i]; }\n"
+	},
+	//9.4.2 [class.static.data] p3, 7.1.5 [dcl.constexpr] p9: a static constexpr member nothing uses, an object that isn't a constant
+	{
+		"ClassStaticConstexprUnusedObjectRefused", CONFORMANCE_REFUSED,
+		"struct P { int x; };\n"
+		"int F();\n"
+		"struct A { static constexpr P p = { F() }; };\n"
+		"int main() { return 0; }\n"
+	},
+	//9.4.2 [class.static.data] p3, 7.1.5 [dcl.constexpr] p9: a static constexpr member nothing uses, an array that isn't one
+	{
+		"ClassStaticConstexprUnusedArrayRefused", CONFORMANCE_REFUSED,
+		"int F();\n"
+		"struct A { static constexpr int k[2] = { F(), 2 }; };\n"
+		"int main() { return 0; }\n"
+	},
+	//9.4.2 [class.static.data] p3, 7.1.5 [dcl.constexpr] p9: a static constexpr member nothing uses, a pointer that isn't one
+	{
+		"ClassStaticConstexprUnusedPointerRefused", CONFORMANCE_REFUSED,
+		"int g;\n"
+		"int F();\n"
+		"struct A { static constexpr const int* p = F() ? &g : 0; };\n"
+		"int main() { return 0; }\n"
+	},
+	//9.4.2 [class.static.data] p3, 7.1.5 [dcl.constexpr] p9: a static constexpr member nothing uses, an object and an array that are constants
+	{
+		"ClassStaticConstexprUnused", 1,
+		"struct P { int x; constexpr P(int a) : x(a) { } };\n"
+		"struct A { static constexpr P p = P(3); static constexpr P q[2] = { 1, 2 }; };\n"
+		"int main() { return 1; }\n"
+	},
+	//9.4.2 [class.static.data] p3: static constexpr members, a pointer to another
+	{
+		"ClassStaticConstexprPointerToMember", 4,
+		"struct P { int x; };\n"
+		"struct A { static constexpr P p = { 4 }; static constexpr const P* q = &p; static constexpr const char* s = \"ab\"; };\n"
+		"int main() { return A::q->x; }\n"
+	},
+	//9.4.2 [class.static.data] p3: static constexpr members, a reference and a double
+	{
+		"ClassStaticConstexprReference", 3,
+		"int n = 3;\n"
+		"struct A { static constexpr int& r = n; static constexpr double d = 2.5; };\n"
+		"int main() { return A::r; }\n"
 	},
 	//9.2 [class.mem] p9: a member array without a bound is incomplete, so it isn't a member, last or not
 	{

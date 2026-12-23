@@ -310,3 +310,7 @@ struct A { A* p; int n; static constexpr int f(); static constexpr int k = 2; };
 constexpr int A::f() { return k; }
 static_assert(A::f() == 2, "");
 int main() { return A::f(); }
+
+### ConstantMemberFunctionNestedConstructorRefused | REFUSED | 5.19 [expr.const] p2: a function of the class being defined has no body yet in a static member's initialiser, a nested class's constructor
+struct A { struct P { int x; constexpr P(int a) : x(a) { } }; static constexpr P p = P(3); };
+int main() { return A::p.x; }

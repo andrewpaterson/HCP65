@@ -827,3 +827,42 @@ int main() { return F<char>(); }
 
 ### DclStaticAssertLocalClassEnumerator | 4 | 7 [dcl.dcl] p6: a local class's static_assert of its own enumerator
 int main() { struct A { enum { E = 4 }; static_assert(E == 4, ""); int a[E]; }; return sizeof(A) / sizeof(int); }
+
+### DclConstexprStaticLocalNotConstantRefused | REFUSED | 7.1.5 [dcl.constexpr] p9: a static constexpr local that is a number that isn't a constant
+int F();
+int main() { static constexpr int k = F(); return 1; }
+int F() { return 1; }
+
+### DclConstexprStaticLocalObjectNotConstantRefused | REFUSED | 7.1.5 [dcl.constexpr] p9: a static constexpr local that is an object that isn't one
+struct P { int x; };
+int F();
+int main() { static constexpr P p = { F() }; return p.x; }
+int F() { return 1; }
+
+### DclConstexprStaticLocalArrayNotConstantRefused | REFUSED | 7.1.5 [dcl.constexpr] p9: a static constexpr local that is an array that isn't one
+int F();
+int main() { static constexpr int k[2] = { F(), 2 }; return k[1]; }
+int F() { return 1; }
+
+### DclConstexprStaticLocalTemplateNotConstantRefused | REFUSED | 7.1.5 [dcl.constexpr] p9: a static constexpr local of a template's instance
+int F();
+template<class T> int G() { static constexpr int k = F(); return k; }
+int main() { return G<int>(); }
+
+### DclConstexprStaticLocalDestructorRefused | REFUSED | 7.1.5 [dcl.constexpr] p9: a static constexpr local of a class that isn't literal
+struct D { ~D() { } int x; };
+int main() { static constexpr D d = { 3 }; return d.x; }
+
+### DclConstexprStaticLocalAddressRefused | REFUSED | 7.1.5 [dcl.constexpr] p9: a static constexpr local that is a local's address
+int main() { int n = 3; static constexpr const int* p = &n; return *p; }
+
+### DclConstexprStaticLocalParameterRefused | REFUSED | 7.1.5 [dcl.constexpr] p9: a static constexpr local that is a const made from a parameter
+int f(int n) { static const int k = n; static constexpr int j = k; return j; }
+int main() { return f(1); }
+
+### DclConstexprStaticLocal | 11 | 7.1.5 [dcl.constexpr] p9: a static constexpr local an object, an array, a reference and a pointer to one
+struct P { int x, y; constexpr P(int a) : x(a), y(a) { } };
+int main() { static constexpr P p(3); static constexpr P q[2] = { 1, 2 }; static constexpr const P& r = p; static constexpr const int* i = &p.y; return p.x + q[1].y + r.x + *i; }
+
+### DclConstexprStaticLocalNumbers | 10 | 7.1.5 [dcl.constexpr] p9: a static constexpr local an int and a double
+int main() { static constexpr int k = sizeof(int) * 0 + 5; static constexpr double d = k / 2.0; return (int)(d * 2) + k; }
