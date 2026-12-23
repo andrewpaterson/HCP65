@@ -247,3 +247,134 @@ int main() { return f(1); }
 template<class T> int f(T t) { return 0; }
 template<> long f(int);
 int main() { return 0; }
+
+### TemplateExceptionsAgree | 2 | 15.4 [except.spec] p4: a function template declared and defined noexcept
+template<class T> int f(T t) noexcept;
+template<class T> int f(T t) noexcept { return 1; }
+int main() { return f(1) + noexcept(f(1)); }
+
+### TemplateExceptionsAgreeDependent | 5 | 15.4 [except.spec] p4: noexcept(sizeof(T) == 1) twice
+template<class T> int f(T t) noexcept(sizeof(T) == 1);
+template<class T> int f(T t) noexcept(sizeof(T) == 1) { return 1; }
+int main() { return f(1) + noexcept(f(1)) * 2 + noexcept(f((char)1)) * 4; }
+
+### TemplateExceptionsAgreeNames | 4 | 15.4 [except.spec] p4: one that names the parameters otherwise
+template<class T, int N> int f(T (&a)[N]) noexcept(N > 2);
+template<class U, int M> int f(U (&a)[M]) noexcept(M > 2) { return M; }
+int main() { int a[3]; return f(a) + noexcept(f(a)); }
+
+### TemplateExceptionsAgreeExpressions | 21 | 15.4 [except.spec] p4: noexcept(noexcept(t + 1)) of two parameter names
+template<class T> int f(T t) noexcept(noexcept(T()));
+template<class T> int f(T t) noexcept(noexcept(T())) { return 1; }
+template<class T> int g(T t) noexcept(noexcept(t + 1));
+template<class U> int g(U u) noexcept(noexcept(u + 1)) { return 2; }
+int main() { return f(1) + g(1) * 10; }
+
+### TemplateExceptionsAgreeForms | 81 | 15.4 [except.spec] p3: throw() and noexcept, noexcept(false) and none
+template<class T> int f(T t) throw();
+template<class T> int f(T t) noexcept { return 1; }
+template<class T> int g(T t) noexcept(true);
+template<class T> int g(T t) noexcept { return 2; }
+template<class T> int h(T t) noexcept(false);
+template<class T> int h(T t) { return 3; }
+int main() { return f(1) + g(1) * 10 + h(1) * 20; }
+
+### TemplateExceptionsAgreeMembers | 1 | 15.4 [except.spec] p4: a class template's member, constructor and destructor
+template<class T> struct S { int f(T t) noexcept; S() noexcept; ~S(); };
+template<class T> int S<T>::f(T t) noexcept { return 1; }
+template<class T> S<T>::S() noexcept { }
+template<class T> S<T>::~S() { }
+int main() { S<int> s; return s.f(1); }
+
+### TemplateExceptionsAgreeOverloads | 81 | 15.4 [except.spec] p4: two member templates of one name, one noexcept, and a specialisation
+struct A { template<class T> static int f(T t) noexcept; template<class T> static int f(T* t); };
+template<class T> int A::f(T* t) { return 2; }
+template<class T> int A::f(T t) noexcept { return 1; }
+template<> int A::f(char) noexcept { return 3; }
+int main() { return A::f(1) + A::f((int*)0) * 10 + A::f((char)1) * 20; }
+
+### TemplateExceptionsAgreeInstantiation | 21 | 15.4 [except.spec] p4: explicit instantiations, with and without it
+template<class T> int f(T t) noexcept;
+template<class T> int f(T* t);
+template<class T> int f(T t) noexcept { return 1; }
+template<class T> int f(T* t) { return 2; }
+template int f(int) noexcept;
+template int f(long);
+int main() { char c; return f(1) + f(&c) * 10; }
+
+### TemplateExceptionsAgreeSpecialised | 21 | 15.4 [except.spec] p4: specialisations of noexcept(sizeof(T) == 1), each as its argument makes it
+template<class T> int f(T t) noexcept(sizeof(T) == 1) { return 0; }
+template<> int f(int) { return 1; }
+template<> int f(char) noexcept { return 2; }
+int main() { return f(1) + f((char)1) * 10; }
+
+### TemplateExceptionsAgreeSpecialisedMember | 21 | 15.4 [except.spec] p4: and of a class template's member
+template<class T> struct S { int f() noexcept(sizeof(T) == 1) { return 0; } };
+template<> int S<int>::f() { return 1; }
+template<> int S<char>::f() noexcept { return 2; }
+int main() { S<int> s; S<char> t; return s.f() + t.f() * 10; }
+
+### TemplateExceptionsAgreeDynamic | 1 | 15.4 [except.spec] p4: throw(T) specialised as throw(int)
+template<class T> int f(T t) throw(T) { return 0; }
+template<> int f(int) throw(int) { return 1; }
+int main() { return f(1); }
+
+### TemplateExceptionsDifferRefused | REFUSED | 15.4 [except.spec] p4: a function template declared noexcept and defined without
+template<class T> int f(T t) noexcept;
+template<class T> int f(T t) { return 1; }
+int main() { return f(1); }
+
+### TemplateExceptionsAddedRefused | REFUSED | 15.4 [except.spec] p4: and the other way round
+template<class T> int f(T t);
+template<class T> int f(T t) noexcept { return 1; }
+int main() { return f(1); }
+
+### TemplateExceptionsDifferDependentRefused | REFUSED | 15.4 [except.spec] p4: noexcept(sizeof(T) == 1), then (sizeof(T) == 2)
+template<class T> int f(T t) noexcept(sizeof(T) == 1);
+template<class T> int f(T t) noexcept(sizeof(T) == 2) { return 1; }
+int main() { return f(1); }
+
+### TemplateExceptionsMemberTemplateRefused | REFUSED | 15.4 [except.spec] p4: a class's member template defined outside it
+struct S { template<class T> int f(T t) noexcept; };
+template<class T> int S::f(T t) { return 1; }
+int main() { S s; return s.f(1); }
+
+### TemplateExceptionsInstanceTemplateRefused | REFUSED | 15.4 [except.spec] p4: a class template's member template
+template<class T> struct S { template<class U> int f(U t) noexcept; };
+template<class T> template<class U> int S<T>::f(U t) { return 1; }
+int main() { S<int> s; return s.f(1); }
+
+### TemplateExceptionsMemberRefused | REFUSED | 15.4 [except.spec] p4: a class template's member
+template<class T> struct S { int f(T t) noexcept; };
+template<class T> int S<T>::f(T t) { return 1; }
+int main() { S<int> s; return s.f(1); }
+
+### TemplateExceptionsConstructorRefused | REFUSED | 15.4 [except.spec] p4: a class template's constructor
+template<class T> struct S { S(); };
+template<class T> S<T>::S() noexcept { }
+int main() { S<int> s; return 3; }
+
+### TemplateExceptionsSpecialisationRefused | REFUSED | 15.4 [except.spec] p4: a specialisation without its template's noexcept
+template<class T> int f(T t) noexcept { return 0; }
+template<> int f(int) { return 1; }
+int main() { return f(1) + noexcept(f(1)); }
+
+### TemplateExceptionsSpecialisationAddedRefused | REFUSED | 15.4 [except.spec] p4: one noexcept where its template isn't for the argument
+template<class T> int f(T t) noexcept(sizeof(T) == 1) { return 0; }
+template<> int f(int) noexcept { return 1; }
+int main() { return f(1); }
+
+### TemplateExceptionsSpecialisationDeclaredRefused | REFUSED | 15.4 [except.spec] p4: one only declared
+template<class T> int f(T t) noexcept { return 0; }
+template<> int f(int);
+int main() { return f((char)1); }
+
+### TemplateExceptionsSpecialisationMemberRefused | REFUSED | 15.4 [except.spec] p4: of a class template's member
+template<class T> struct S { int f() noexcept { return 0; } };
+template<> int S<int>::f() { return 1; }
+int main() { S<int> s; return s.f(); }
+
+### TemplateExceptionsSpecialisationTemplateRefused | REFUSED | 15.4 [except.spec] p4: of a member template
+struct S { template<class T> int f(T t) noexcept { return 0; } };
+template<> int S::f(int) { return 1; }
+int main() { S s; return s.f(1); }

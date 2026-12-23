@@ -27191,6 +27191,183 @@ static const SConformanceCase gasConformanceClause14[] =
 		"template<> long f(int);\n"
 		"int main() { return 0; }\n"
 	},
+	//15.4 [except.spec] p4: a function template declared and defined noexcept
+	{
+		"TemplateExceptionsAgree", 2,
+		"template<class T> int f(T t) noexcept;\n"
+		"template<class T> int f(T t) noexcept { return 1; }\n"
+		"int main() { return f(1) + noexcept(f(1)); }\n"
+	},
+	//15.4 [except.spec] p4: noexcept(sizeof(T) == 1) twice
+	{
+		"TemplateExceptionsAgreeDependent", 5,
+		"template<class T> int f(T t) noexcept(sizeof(T) == 1);\n"
+		"template<class T> int f(T t) noexcept(sizeof(T) == 1) { return 1; }\n"
+		"int main() { return f(1) + noexcept(f(1)) * 2 + noexcept(f((char)1)) * 4; }\n"
+	},
+	//15.4 [except.spec] p4: one that names the parameters otherwise
+	{
+		"TemplateExceptionsAgreeNames", 4,
+		"template<class T, int N> int f(T (&a)[N]) noexcept(N > 2);\n"
+		"template<class U, int M> int f(U (&a)[M]) noexcept(M > 2) { return M; }\n"
+		"int main() { int a[3]; return f(a) + noexcept(f(a)); }\n"
+	},
+	//15.4 [except.spec] p4: noexcept(noexcept(t + 1)) of two parameter names
+	{
+		"TemplateExceptionsAgreeExpressions", 21,
+		"template<class T> int f(T t) noexcept(noexcept(T()));\n"
+		"template<class T> int f(T t) noexcept(noexcept(T())) { return 1; }\n"
+		"template<class T> int g(T t) noexcept(noexcept(t + 1));\n"
+		"template<class U> int g(U u) noexcept(noexcept(u + 1)) { return 2; }\n"
+		"int main() { return f(1) + g(1) * 10; }\n"
+	},
+	//15.4 [except.spec] p3: throw() and noexcept, noexcept(false) and none
+	{
+		"TemplateExceptionsAgreeForms", 81,
+		"template<class T> int f(T t) throw();\n"
+		"template<class T> int f(T t) noexcept { return 1; }\n"
+		"template<class T> int g(T t) noexcept(true);\n"
+		"template<class T> int g(T t) noexcept { return 2; }\n"
+		"template<class T> int h(T t) noexcept(false);\n"
+		"template<class T> int h(T t) { return 3; }\n"
+		"int main() { return f(1) + g(1) * 10 + h(1) * 20; }\n"
+	},
+	//15.4 [except.spec] p4: a class template's member, constructor and destructor
+	{
+		"TemplateExceptionsAgreeMembers", 1,
+		"template<class T> struct S { int f(T t) noexcept; S() noexcept; ~S(); };\n"
+		"template<class T> int S<T>::f(T t) noexcept { return 1; }\n"
+		"template<class T> S<T>::S() noexcept { }\n"
+		"template<class T> S<T>::~S() { }\n"
+		"int main() { S<int> s; return s.f(1); }\n"
+	},
+	//15.4 [except.spec] p4: two member templates of one name, one noexcept, and a specialisation
+	{
+		"TemplateExceptionsAgreeOverloads", 81,
+		"struct A { template<class T> static int f(T t) noexcept; template<class T> static int f(T* t); };\n"
+		"template<class T> int A::f(T* t) { return 2; }\n"
+		"template<class T> int A::f(T t) noexcept { return 1; }\n"
+		"template<> int A::f(char) noexcept { return 3; }\n"
+		"int main() { return A::f(1) + A::f((int*)0) * 10 + A::f((char)1) * 20; }\n"
+	},
+	//15.4 [except.spec] p4: explicit instantiations, with and without it
+	{
+		"TemplateExceptionsAgreeInstantiation", 21,
+		"template<class T> int f(T t) noexcept;\n"
+		"template<class T> int f(T* t);\n"
+		"template<class T> int f(T t) noexcept { return 1; }\n"
+		"template<class T> int f(T* t) { return 2; }\n"
+		"template int f(int) noexcept;\n"
+		"template int f(long);\n"
+		"int main() { char c; return f(1) + f(&c) * 10; }\n"
+	},
+	//15.4 [except.spec] p4: specialisations of noexcept(sizeof(T) == 1), each as its argument makes it
+	{
+		"TemplateExceptionsAgreeSpecialised", 21,
+		"template<class T> int f(T t) noexcept(sizeof(T) == 1) { return 0; }\n"
+		"template<> int f(int) { return 1; }\n"
+		"template<> int f(char) noexcept { return 2; }\n"
+		"int main() { return f(1) + f((char)1) * 10; }\n"
+	},
+	//15.4 [except.spec] p4: and of a class template's member
+	{
+		"TemplateExceptionsAgreeSpecialisedMember", 21,
+		"template<class T> struct S { int f() noexcept(sizeof(T) == 1) { return 0; } };\n"
+		"template<> int S<int>::f() { return 1; }\n"
+		"template<> int S<char>::f() noexcept { return 2; }\n"
+		"int main() { S<int> s; S<char> t; return s.f() + t.f() * 10; }\n"
+	},
+	//15.4 [except.spec] p4: throw(T) specialised as throw(int)
+	{
+		"TemplateExceptionsAgreeDynamic", 1,
+		"template<class T> int f(T t) throw(T) { return 0; }\n"
+		"template<> int f(int) throw(int) { return 1; }\n"
+		"int main() { return f(1); }\n"
+	},
+	//15.4 [except.spec] p4: a function template declared noexcept and defined without
+	{
+		"TemplateExceptionsDifferRefused", CONFORMANCE_REFUSED,
+		"template<class T> int f(T t) noexcept;\n"
+		"template<class T> int f(T t) { return 1; }\n"
+		"int main() { return f(1); }\n"
+	},
+	//15.4 [except.spec] p4: and the other way round
+	{
+		"TemplateExceptionsAddedRefused", CONFORMANCE_REFUSED,
+		"template<class T> int f(T t);\n"
+		"template<class T> int f(T t) noexcept { return 1; }\n"
+		"int main() { return f(1); }\n"
+	},
+	//15.4 [except.spec] p4: noexcept(sizeof(T) == 1), then (sizeof(T) == 2)
+	{
+		"TemplateExceptionsDifferDependentRefused", CONFORMANCE_REFUSED,
+		"template<class T> int f(T t) noexcept(sizeof(T) == 1);\n"
+		"template<class T> int f(T t) noexcept(sizeof(T) == 2) { return 1; }\n"
+		"int main() { return f(1); }\n"
+	},
+	//15.4 [except.spec] p4: a class's member template defined outside it
+	{
+		"TemplateExceptionsMemberTemplateRefused", CONFORMANCE_REFUSED,
+		"struct S { template<class T> int f(T t) noexcept; };\n"
+		"template<class T> int S::f(T t) { return 1; }\n"
+		"int main() { S s; return s.f(1); }\n"
+	},
+	//15.4 [except.spec] p4: a class template's member template
+	{
+		"TemplateExceptionsInstanceTemplateRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct S { template<class U> int f(U t) noexcept; };\n"
+		"template<class T> template<class U> int S<T>::f(U t) { return 1; }\n"
+		"int main() { S<int> s; return s.f(1); }\n"
+	},
+	//15.4 [except.spec] p4: a class template's member
+	{
+		"TemplateExceptionsMemberRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct S { int f(T t) noexcept; };\n"
+		"template<class T> int S<T>::f(T t) { return 1; }\n"
+		"int main() { S<int> s; return s.f(1); }\n"
+	},
+	//15.4 [except.spec] p4: a class template's constructor
+	{
+		"TemplateExceptionsConstructorRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct S { S(); };\n"
+		"template<class T> S<T>::S() noexcept { }\n"
+		"int main() { S<int> s; return 3; }\n"
+	},
+	//15.4 [except.spec] p4: a specialisation without its template's noexcept
+	{
+		"TemplateExceptionsSpecialisationRefused", CONFORMANCE_REFUSED,
+		"template<class T> int f(T t) noexcept { return 0; }\n"
+		"template<> int f(int) { return 1; }\n"
+		"int main() { return f(1) + noexcept(f(1)); }\n"
+	},
+	//15.4 [except.spec] p4: one noexcept where its template isn't for the argument
+	{
+		"TemplateExceptionsSpecialisationAddedRefused", CONFORMANCE_REFUSED,
+		"template<class T> int f(T t) noexcept(sizeof(T) == 1) { return 0; }\n"
+		"template<> int f(int) noexcept { return 1; }\n"
+		"int main() { return f(1); }\n"
+	},
+	//15.4 [except.spec] p4: one only declared
+	{
+		"TemplateExceptionsSpecialisationDeclaredRefused", CONFORMANCE_REFUSED,
+		"template<class T> int f(T t) noexcept { return 0; }\n"
+		"template<> int f(int);\n"
+		"int main() { return f((char)1); }\n"
+	},
+	//15.4 [except.spec] p4: of a class template's member
+	{
+		"TemplateExceptionsSpecialisationMemberRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct S { int f() noexcept { return 0; } };\n"
+		"template<> int S<int>::f() { return 1; }\n"
+		"int main() { S<int> s; return s.f(); }\n"
+	},
+	//15.4 [except.spec] p4: of a member template
+	{
+		"TemplateExceptionsSpecialisationTemplateRefused", CONFORMANCE_REFUSED,
+		"struct S { template<class T> int f(T t) noexcept { return 0; } };\n"
+		"template<> int S::f(int) { return 1; }\n"
+		"int main() { S s; return s.f(1); }\n"
+	},
 };
 
 
