@@ -13,3 +13,15 @@ From the socket review of 2026-11-23.  The board's own circuit hasn't been revie
 
    Fix: tie ~ADS to GND here (the 16C550 then passes its address and chip selects straight through), or on the UART
    Board.  See UART Board Faults.txt.
+
+From checking the board's netlist, 2026-12-23.
+
+2. The UART's ~DSR and ~DCD inputs float (IC2 pins 39 and 40)
+
+   Both have a no-connect flag.  IC2 is a TL16C550D, and nothing else holds them.  ~RI (pin 41), which isn't used
+   either, is on GND.
+
+   Effect: the inputs can drift, which sets modem status bits at random, and raises false interrupts if modem status
+   interrupts are enabled.
+
+   Fix: tie both to GND, as ~RI is.
