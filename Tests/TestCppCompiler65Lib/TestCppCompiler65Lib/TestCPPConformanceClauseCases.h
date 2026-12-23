@@ -25039,6 +25039,209 @@ static const SConformanceCase gasConformanceClause14[] =
 		"template<class X> template<class Z> int A<X>::M(X x, Z v) { return 100; }\n"
 		"int main() { A<char> a; int i; return a.M(1) + a.M(&i) + a.M('a', 1) + a.M(1, 'a'); }\n"
 	},
+	//3.2 [basic.def.odr] p1: what looks like a second definition and isn't: declared then defined, another overload, another specialisation, another template<...>
+	{
+		"TempDefinedOnce", 136,
+		"template<class T> struct B { int v; };\n"
+		"template<> struct B<char>;\n"
+		"template<> struct B<char> { int v; };\n"
+		"template<class T> struct B<T*> { int v; };\n"
+		"template<class T> struct B<const T> { int v; };\n"
+		"template<class T> struct B<volatile T> { int v; };\n"
+		"template<class T> struct B<const T*> { int v; };\n"
+		"template<class T> struct B<T* const> { int v; };\n"
+		"template<class T> int n = 1;\n"
+		"template<class T> int n<T*> = 2;\n"
+		"template<> int n<char> = 3;\n"
+		"template<class T> int f(T t) { return 1; }\n"
+		"template<> int f<char>(char c);\n"
+		"template<> int f<char>(char c) { return 2; }\n"
+		"template<class T> struct A {\n"
+		"	int F(T t); int F(int* t); int F(int* t) const; int G() { return 1; } static int s; operator int(); operator T*();\n"
+		"	template<class U> int H(U u); template<class U> int H(U* u); template<int N> int K(); template<class U> int K(U u);\n"
+		"	struct X { int F(); };\n"
+		"	template<class U> struct P { int F() { return 1; } }; template<class U> struct P<U*> { int F() { return 6; } }; template<class U> struct P<U&> { int F(); };\n"
+		"	friend int F(A a) { return 1; }\n"
+		"};\n"
+		"template<class T> struct A<T*> { int G(); static int s; };\n"
+		"template<class T> int A<T>::F(T t) { return 1; }\n"
+		"template<class T> int A<T>::F(int* t) { return 2; }\n"
+		"template<class T> int A<T>::F(int* t) const { return 3; }\n"
+		"template<class T> A<T>::operator int() { return 4; }\n"
+		"template<class T> A<T>::operator T*() { return 0; }\n"
+		"template<class T> int A<T>::s = 5;\n"
+		"template<class T> int A<T*>::s = 6;\n"
+		"template<class T> int A<T*>::G() { return 7; }\n"
+		"template<class T> int A<T>::X::F() { return 8; }\n"
+		"template<class T> template<class U> int A<T>::H(U u) { return 9; }\n"
+		"template<class T> template<class U> int A<T>::H(U* u) { return 10; }\n"
+		"template<class T> template<class U> int A<T>::P<U&>::F() { return 11; }\n"
+		"template<> int A<int>::G() { return 12; }\n"
+		"template<> int A<char>::G() { return 13; }\n"
+		"template<> template<> int A<int>::H(char u) { return 14; }\n"
+		"template<> template<class U> int A<int>::H(U u) { return 15; }\n"
+		"int main() {\n"
+		"	A<short> a; const A<short> b = a; A<int> c; A<char> d; A<char*> e; A<char>::X x; A<char>::P<int&> p; A<char>::P<int*> q; int i; B<char> z; z.v = f('a');\n"
+		"	return a.F(1) + a.F(&i) + b.F(&i) + (int)a + A<short>::s + A<char*>::s + e.G() + x.F() + a.H(1) + a.H(&i) + p.F() + q.F() + a.G() + c.G() + d.G() + c.H(1L) + z.v + n<int> + n<int*> + n<char> + F(a) + 14;\n"
+		"}\n"
+	},
+	//3.2 [basic.def.odr] p1: a class template's explicit specialisation, whatever its argument is called
+	{
+		"TempDefinedTwiceExplicitClassRefused", CONFORMANCE_REFUSED,
+		"typedef char C;\n"
+		"template<class T> struct B { };\n"
+		"template<> struct B<char> { };\n"
+		"template<> struct B<C> { };\n"
+		"int main() { return 0; }\n"
+	},
+	//3.2 [basic.def.odr] p1: its partial one, whatever its parameter is
+	{
+		"TempDefinedTwicePartialClassRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct B { };\n"
+		"template<class U> struct B<U*> { };\n"
+		"template<class V> struct B<V*> { };\n"
+		"int main() { return 0; }\n"
+	},
+	//3.2 [basic.def.odr] p1: a variable template's explicit one
+	{
+		"TempDefinedTwiceExplicitVariableRefused", CONFORMANCE_REFUSED,
+		"template<class T> int v = 1;\n"
+		"template<> int v<char> = 2;\n"
+		"template<> int v<char> = 3;\n"
+		"int main() { return 0; }\n"
+	},
+	//3.2 [basic.def.odr] p1: a variable template's partial one
+	{
+		"TempDefinedTwicePartialVariableRefused", CONFORMANCE_REFUSED,
+		"template<class T> int v = 1;\n"
+		"template<class T> int v<T*> = 2;\n"
+		"template<class U> int v<U*> = 3;\n"
+		"int main() { return 0; }\n"
+	},
+	//3.2 [basic.def.odr] p1: a variable template
+	{
+		"TempDefinedTwiceVariableRefused", CONFORMANCE_REFUSED,
+		"template<class T> int v = 1;\n"
+		"template<class T> int v = 2;\n"
+		"int main() { return 0; }\n"
+	},
+	//3.2 [basic.def.odr] p1: a function template's explicit one, its arguments written or deduced
+	{
+		"TempDefinedTwiceExplicitFunctionRefused", CONFORMANCE_REFUSED,
+		"template<class T> int f(T t) { return 1; }\n"
+		"template<> int f(char c) { return 2; }\n"
+		"template<> int f<char>(char c) { return 3; }\n"
+		"int main() { return 0; }\n"
+	},
+	//3.2 [basic.def.odr] p1: a class template's member function
+	{
+		"TempDefinedTwiceMemberRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { int F(); static int s; template<class U> int G(U u); template<class U> static int v; struct X { int F(); }; template<class U> struct P { int F(); }; };\n"
+		"template<class T> int A<T>::F() { return 1; }\n"
+		"template<class U> int A<U>::F() { return 2; }\n"
+		"int main() { return 0; }\n"
+	},
+	//3.2 [basic.def.odr] p1: one its class defines
+	{
+		"TempDefinedTwiceMemberInClassRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { int F() { return 1; } };\n"
+		"template<class T> int A<T>::F() { return 2; }\n"
+		"int main() { return 0; }\n"
+	},
+	//3.2 [basic.def.odr] p1: its static member
+	{
+		"TempDefinedTwiceStaticRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { int F(); static int s; template<class U> int G(U u); template<class U> static int v; struct X { int F(); }; template<class U> struct P { int F(); }; };\n"
+		"template<class T> int A<T>::s = 1;\n"
+		"template<class U> int A<U>::s = 2;\n"
+		"int main() { return 0; }\n"
+	},
+	//3.2 [basic.def.odr] p1: a partial specialisation's member
+	{
+		"TempDefinedTwicePartialMemberRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { int F(); static int s; template<class U> int G(U u); template<class U> static int v; struct X { int F(); }; template<class U> struct P { int F(); }; };\n"
+		"template<class T> struct A<T*> { int F(); };\n"
+		"template<class T> int A<T*>::F() { return 1; }\n"
+		"template<class U> int A<U*>::F() { return 2; }\n"
+		"int main() { return 0; }\n"
+	},
+	//3.2 [basic.def.odr] p1: one instance's
+	{
+		"TempDefinedTwiceInstanceMemberRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { int F(); static int s; template<class U> int G(U u); template<class U> static int v; struct X { int F(); }; template<class U> struct P { int F(); }; };\n"
+		"template<> int A<int>::F() { return 1; }\n"
+		"template<> int A<int>::F() { return 2; }\n"
+		"int main() { return 0; }\n"
+	},
+	//3.2 [basic.def.odr] p1: a member template
+	{
+		"TempDefinedTwiceMemberTemplateRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { int F(); static int s; template<class U> int G(U u); template<class U> static int v; struct X { int F(); }; template<class U> struct P { int F(); }; };\n"
+		"template<class T> template<class U> int A<T>::G(U u) { return 1; }\n"
+		"template<class T> template<class V> int A<T>::G(V u) { return 2; }\n"
+		"int main() { return 0; }\n"
+	},
+	//3.2 [basic.def.odr] p1: one a class that is no template defines
+	{
+		"TempDefinedTwiceMemberTemplateInClassRefused", CONFORMANCE_REFUSED,
+		"struct A { template<class U> int F(U u) { return 1; } };\n"
+		"template<class U> int A::F(U u) { return 2; }\n"
+		"int main() { return 0; }\n"
+	},
+	//3.2 [basic.def.odr] p1: one instance's member template
+	{
+		"TempDefinedTwiceInstanceMemberTemplateRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { int F(); static int s; template<class U> int G(U u); template<class U> static int v; struct X { int F(); }; template<class U> struct P { int F(); }; };\n"
+		"template<> template<class U> int A<int>::G(U u) { return 1; }\n"
+		"template<> template<class U> int A<int>::G(U u) { return 2; }\n"
+		"int main() { return 0; }\n"
+	},
+	//3.2 [basic.def.odr] p1: one instance's member template's explicit specialisation
+	{
+		"TempDefinedTwiceInstanceMemberTemplateSpecialisedRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { int F(); static int s; template<class U> int G(U u); template<class U> static int v; struct X { int F(); }; template<class U> struct P { int F(); }; };\n"
+		"template<> template<> int A<int>::G<char>(char u) { return 1; }\n"
+		"template<> template<> int A<int>::G<char>(char u) { return 2; }\n"
+		"int main() { return 0; }\n"
+	},
+	//3.2 [basic.def.odr] p1: a member variable template
+	{
+		"TempDefinedTwiceMemberVariableRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { int F(); static int s; template<class U> int G(U u); template<class U> static int v; struct X { int F(); }; template<class U> struct P { int F(); }; };\n"
+		"template<class T> template<class U> int A<T>::v = 1;\n"
+		"template<class T> template<class U> int A<T>::v = 2;\n"
+		"int main() { return 0; }\n"
+	},
+	//3.2 [basic.def.odr] p1: a member class's member
+	{
+		"TempDefinedTwiceNestedMemberRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { int F(); static int s; template<class U> int G(U u); template<class U> static int v; struct X { int F(); }; template<class U> struct P { int F(); }; };\n"
+		"template<class T> int A<T>::X::F() { return 1; }\n"
+		"template<class T> int A<T>::X::F() { return 2; }\n"
+		"int main() { return 0; }\n"
+	},
+	//3.2 [basic.def.odr] p1: a member class template's member
+	{
+		"TempDefinedTwiceMemberClassMemberRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { int F(); static int s; template<class U> int G(U u); template<class U> static int v; struct X { int F(); }; template<class U> struct P { int F(); }; };\n"
+		"template<class T> template<class U> int A<T>::P<U>::F() { return 1; }\n"
+		"template<class T> template<class U> int A<T>::P<U>::F() { return 2; }\n"
+		"int main() { return 0; }\n"
+	},
+	//3.2 [basic.def.odr] p1: its partial specialisation, outside its class
+	{
+		"TempDefinedTwiceMemberClassPartialRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { int F(); static int s; template<class U> int G(U u); template<class U> static int v; struct X { int F(); }; template<class U> struct P { int F(); }; };\n"
+		"template<class T> template<class U> struct A<T>::P<U*> { };\n"
+		"template<class T> template<class U> struct A<T>::P<U*> { };\n"
+		"int main() { return 0; }\n"
+	},
+	//3.2 [basic.def.odr] p1: and in it
+	{
+		"TempDefinedTwiceMemberPartialInClassRefused", CONFORMANCE_REFUSED,
+		"struct A { template<class U> struct P { }; template<class U> struct P<U*> { }; template<class V> struct P<V*> { }; };\n"
+		"int main() { return 0; }\n"
+	},
 	//14.5.2 [temp.mem] p2: a local class has no member templates
 	{
 		"TempLocalClassMemberTemplateRefused", CONFORMANCE_REFUSED,
