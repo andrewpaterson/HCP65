@@ -283,6 +283,8 @@
         <ConnectorPin number="20" x="116.84" y="231.14000000000001"/>
       </Connector>
     </Schematic>
+    <FaultMark mark="Recorded" fault="Bits out of order" part="B5" symbol="0c756081-7fdf-43d0-a8c4-c277d3811c4f" pin="56" text="1"/>
+    <FaultMark mark="Recorded" fault="High too high" part="IC3" symbol="100a7ed8-2e17-4cc8-abe9-2e03877d90f9" pin="13" text="2"/>
     <Circuit type="VIA Board">
       <Pin name="CE1" x="92" y="98" rotation="East" schematicSymbol="059065a9-a2d2-4eea-9cd4-f834c432a738" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="1" inverting="false" clockNotch="false" connectorPins="J3 1"/>
       <Pin name="CF1" x="92" y="103" rotation="East" schematicSymbol="059065a9-a2d2-4eea-9cd4-f834c432a738" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J3 2"/>

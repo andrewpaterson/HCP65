@@ -67,6 +67,7 @@
         <ConnectorPin number="20" x="34.289999999999999" y="100.33000000000001"/>
       </Connector>
     </Schematic>
+    <FaultMark mark="Recorded" fault="Wrong pinout" part="J1" symbol="571ffa08-df57-4f9e-aabe-63e702d02a9e" pin="1" text="1"/>
     <Circuit type="SD Card Full Socket" bottomPositions="4">
       <Pin name="J1-1" x="132" y="27" rotation="West" schematicSymbol="571ffa08-df57-4f9e-aabe-63e702d02a9e" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="1" inverting="false" clockNotch="false" connectorPins="J1 1"/>
       <Pin name="J1-2" x="132" y="32" rotation="West" schematicSymbol="571ffa08-df57-4f9e-aabe-63e702d02a9e" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J1 2"/>

@@ -24,6 +24,7 @@
         <ConnectorPin number="6" x="403.86000000000001" y="398.78000000000003"/>
       </Connector>
     </Schematic>
+    <FaultMark mark="Recorded" fault="Signal on another pin" part="B5" symbol="d6834b25-8141-4d54-b870-3dd793985bf2" pin="19" text="1"/>
     <Circuit type="Mainboard Small">
       <Subcircuit name="DEV18" x="94" y="146" rotation="East" schematicSymbol="03bbcbcd-6c6e-4875-9be1-86d10d489d9b" type="395-098-520-350" comment="395-098-520-350" left="-8" top="-50" right="8" bottom="50" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2"/>
       <Subcircuit name="S2" x="349" y="290" rotation="East" schematicSymbol="19b8462f-6ada-48c0-88bf-276754b3f5fd" type="DTS-62N-V" comment="DTS-62N-V" left="-7" top="-3" right="7" bottom="3" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2"/>

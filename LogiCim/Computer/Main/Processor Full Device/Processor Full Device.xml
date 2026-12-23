@@ -45,6 +45,7 @@
         <ConnectorPin number="21" x="62.230000000000004" y="240.03"/>
       </Connector>
     </Schematic>
+    <FaultMark mark="Recorded" fault="Wrong pinout" part="IC10" symbol="87d80a82-0aaf-4972-aadb-f347990e6618" pin="1" text="1"/>
     <Circuit type="Processor Full Device" leftPositions="18" bottomPositions="8">
       <Logic74Unit name="IC10" x="104" y="63" rotation="East" schematicSymbol="10f02219-e673-4367-9732-fb184770b0ab" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="02" unit="C" pinSpacing="2"/>
       <Logic74Package name="IC1" x="203" y="80" rotation="East" schematicSymbol="18c4e576-a76c-4f3f-ba69-afbbb149a1f1" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="3G04" pinSpacing="2"/>

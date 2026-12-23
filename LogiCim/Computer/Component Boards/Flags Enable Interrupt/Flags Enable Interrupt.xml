@@ -37,6 +37,7 @@
         <ConnectorPin number="17" x="53.340000000000003" y="185.41999999999999"/>
       </Connector>
     </Schematic>
+    <FaultMark mark="Recorded" fault="Not driven" part="IC7" symbol="b1390d74-1450-4341-ab22-3a526e3d59af" pin="9" text="1"/>
     <Circuit type="Flags Enable Interrupt" leftPositions="17" bottomPositions="8">
       <Logic74Unit name="IC7" x="98" y="60" rotation="East" schematicSymbol="1f2aa815-d983-4f62-9757-18476e4762c9" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="00" unit="B" pinSpacing="2"/>
       <Logic74Unit name="IC3" x="54" y="61" rotation="East" schematicSymbol="4547493a-80c1-4b89-8ece-fa2b5c345b9c" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="04" unit="C" pinSpacing="2"/>

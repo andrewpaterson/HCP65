@@ -17,6 +17,7 @@
         <ConnectorPin number="7" x="67.310000000000002" y="66.040000000000006"/>
       </Connector>
     </Schematic>
+    <FaultMark mark="Recorded" fault="No supply" part="IC1" symbol="3390aad3-0853-426b-b87d-1b36850cfdb4" pin="2" text="Coprocessor Board - Additional 1"/>
     <Circuit type="W65C816 Power">
       <Pin name="J2-1" x="37" y="42" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="1" inverting="false" clockNotch="false" connectorPins="J2 1"/>
       <Pin name="J2-5" x="37" y="62" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="5" inverting="false" clockNotch="false" connectorPins="J2 5"/>

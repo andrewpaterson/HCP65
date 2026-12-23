@@ -45,6 +45,8 @@
         <ConnectorPin number="21" x="49.530000000000001" y="77.469999999999999"/>
       </Connector>
     </Schematic>
+    <FaultMark mark="Recorded" fault="High too high" part="IC4" symbol="b8020f98-40a0-49c7-8377-e0eb77c9d648" pin="10" text="W65C816 Minimal 1"/>
+    <FaultMark mark="Recorded" fault="High too high" part="IC7" symbol="71a23bb1-4016-413b-bb3b-e2de80972b18" pin="10" text="W65C816 Minimal 1"/>
     <Circuit type="Memory 1MB" leftPositions="25" bottomPositions="8">
       <Memory name="IC7" x="68" y="59" rotation="East" schematicSymbol="71a23bb1-4016-413b-bb3b-e2de80972b18" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partNumber="IS61WV5128FBLL-10TLI" pinSpacing="2" singlePins="false" pinLayout="A=L24,D=R0,CE=L0,OE=L2,WE=L4"/>
       <Pin name="A0" x="23" y="23" rotation="West" schematicSymbol="a31bbfc4-4728-43e3-8387-96e09d24bcc7" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="22" inverting="false" clockNotch="false" connectorPins="J3 1"/>

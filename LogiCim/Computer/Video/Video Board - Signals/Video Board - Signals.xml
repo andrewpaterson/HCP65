@@ -265,6 +265,9 @@
         <ConnectorPin number="8" x="802.63999999999999" y="111.75999999999999"/>
       </Connector>
     </Schematic>
+    <FaultMark mark="Recorded" fault="Signal left open" part="B8" symbol="491fdbb7-6911-4bba-956c-6ac46f71c721" pin="32" text="6"/>
+    <FaultMark mark="Recorded" fault="Bits out of order" part="B16" symbol="a9d2fb70-6622-46fe-a310-037bbf00b3e1" pin="31" text="2"/>
+    <FaultMark mark="Recorded" fault="Signal on another pin" part="B40" symbol="281f41c4-2de4-45ad-948f-38b64aeb7dc1" pin="30" text="3"/>
     <Circuit type="Video Board - Signals">
       <Subcircuit name="B1" x="570" y="436" rotation="East" schematicSymbol="047c6ec8-1d87-454e-a194-c5e4aad9fc99" type="Video Pixel Advance" file="../Video Pixel Advance/Video Pixel Advance.xml" comment="Video Pixel Advance" left="-18" top="-15" right="18" bottom="17" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2">
         <Pins leftPositions="15" bottomPositions="8">

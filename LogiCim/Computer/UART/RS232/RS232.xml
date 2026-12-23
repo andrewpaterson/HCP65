@@ -37,6 +37,7 @@
         <ConnectorPin number="17" x="43.180000000000007" y="185.41999999999999"/>
       </Connector>
     </Schematic>
+    <FaultMark mark="Recorded" fault="Not driven" part="IC2" symbol="56160b16-f7a4-44ce-805d-f0bbb658110c" pin="24" text="1"/>
     <Circuit type="RS232" bottomPositions="8">
       <Clock name="Y1" x="22" y="59" rotation="East" schematicSymbol="07b383ee-1f99-45ca-9db2-dff59d92a394" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" frequency="1843200" inverseOut="false" enable="true"/>
       <Subcircuit name="IC3" x="148" y="77" rotation="East" schematicSymbol="45046d45-7f56-40a1-8e33-94c47cff1718" type="MAX232ECDR" comment="MAX232ECDR" left="-9" top="-9" right="10" bottom="9" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2"/>

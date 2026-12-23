@@ -73,6 +73,11 @@
         <ConnectorPin number="33" x="66.040000000000006" y="173.99000000000001"/>
       </Connector>
     </Schematic>
+    <FaultMark mark="Recorded" fault="High too low" part="IC2" symbol="ab7ef396-0907-40a8-8ddb-98752ce676bb" pin="10" text="4"/>
+    <FaultMark mark="Recorded" fault="High too low" part="IC4" symbol="b536db26-6967-495a-8024-27704574f10e" pin="10" text="4"/>
+    <FaultMark mark="Recorded" fault="High too low" part="IC5" symbol="06b3e9a3-f7ec-4022-9e42-d7eea7226b80" pin="10" text="4"/>
+    <FaultMark mark="Recorded" fault="High too low" part="IC6" symbol="150fcc81-c31c-4f08-aa83-0220641d200d" pin="10" text="4"/>
+    <FaultMark mark="Recorded" fault="Wrong pinout" part="IC10" symbol="4de9f66a-895d-49e0-ac03-70ade4599162" pin="1" text="1"/>
     <Circuit type="HCP65 Instruction Code" leftPositions="45" bottomPositions="8">
       <Logic74Package name="IC5" x="216" y="73" rotation="East" schematicSymbol="06b3e9a3-f7ec-4022-9e42-d7eea7226b80" family="HC" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="590" pinSpacing="2" singlePins="false" pinLayout="CE=L4,CPC=L2,MRC=L0,CPR=L6,OE=L8,Q=R8,RCO=R16"/>
       <Logic74Package name="IC6" x="256" y="73" rotation="East" schematicSymbol="150fcc81-c31c-4f08-aa83-0220641d200d" family="HC" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="590" pinSpacing="2" singlePins="false" pinLayout="CE=L4,CPC=L2,MRC=L0,CPR=L6,OE=L8,Q=R8,RCO=R16"/>

@@ -45,6 +45,7 @@
         <ConnectorPin number="21" x="73.659999999999997" y="132.07999999999998"/>
       </Connector>
     </Schematic>
+    <FaultMark mark="Recorded" fault="Wrong pinout" part="IC7" symbol="a486fa45-7d5c-4c53-bc55-04d3c1b4fac9" pin="1" text="1"/>
     <Circuit type="HCP65 Device Reset" leftPositions="25" rightPositions="25" bottomPositions="8">
       <Logic74Package name="IC6" x="169" y="52" rotation="East" schematicSymbol="726619c2-625c-4728-90a3-8fd5ec9e62f0" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="273" pinSpacing="2" singlePins="false" pinLayout="D=L10,Q=R10,CP=L2,MR=L0"/>
       <Logic74Package name="IC8" x="95" y="41" rotation="East" schematicSymbol="828873c4-9148-4f5e-a938-2879d1ea6f30" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="08" pinSpacing="2"/>

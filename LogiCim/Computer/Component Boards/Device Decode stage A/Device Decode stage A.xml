@@ -37,6 +37,7 @@
         <ConnectorPin number="17" x="48.260000000000005" y="90.170000000000002"/>
       </Connector>
     </Schematic>
+    <FaultMark mark="Recorded" fault="Wrong pinout" part="IC3" symbol="fb019675-2c9d-4641-9ce9-6ef7d8b84e57" pin="1" text="1"/>
     <Circuit type="Device Decode stage A">
       <Logic74Package name="IC6" x="130" y="40" rotation="East" schematicSymbol="0df715cf-3d2f-45a4-b15e-bed6d946c5fc" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="32" pinSpacing="2"/>
       <Pin name="~{Device Select}" x="22" y="46" rotation="West" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="true" clockNotch="false" connectorPins="J1 2"/>

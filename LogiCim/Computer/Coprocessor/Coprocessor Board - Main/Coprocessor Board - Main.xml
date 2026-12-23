@@ -195,6 +195,7 @@
         <ConnectorPin number="12" x="34.289999999999999" y="270.50999999999999"/>
       </Connector>
     </Schematic>
+    <FaultMark mark="Recorded" fault="Signal left open" part="B9" symbol="fdcc689c-ce0d-4317-910f-025c499178e4" pin="32" text="1"/>
     <Circuit type="Coprocessor Board - Main">
       <Subcircuit name="B15" x="428" y="172" rotation="East" schematicSymbol="1691d4fa-d4e5-4e62-8498-cdae7449f527" type="Memory 1MB" file="../../Memory/Memory 1MB/Memory 1MB.xml" comment="Memory 1MB" left="-14" top="-25" right="12" bottom="27" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2">
         <Pins leftPositions="25" bottomPositions="8">

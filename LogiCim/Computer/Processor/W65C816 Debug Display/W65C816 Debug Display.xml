@@ -62,6 +62,8 @@
         <ConnectorPin number="24" x="60.959999999999994" y="73.659999999999997"/>
       </Connector>
     </Schematic>
+    <FaultMark mark="Recorded" fault="Not driven" part="IC10" symbol="86f9dc24-09e8-4f5e-85de-ba7fc5f9ccfe" pin="13" text="1"/>
+    <FaultMark mark="Recorded" fault="Not driven" part="IC11" symbol="6573ad0c-81f8-4939-9fe6-d772ba655ee7" pin="13" text="1"/>
     <Circuit type="W65C816 Debug Display" leftPositions="49">
       <Logic74Unit name="IC1" x="83" y="141" rotation="East" schematicSymbol="005200d7-39c7-4f4e-bcc3-cbcbe71249f7" family="VHCT" explicitPowerPorts="false" impliedVCC="5" vccRail="5V" gndRail="GND" partType="1G32" unit="A" pinSpacing="2"/>
       <Pin name="Data0" x="144" y="60" rotation="South" schematicSymbol="1bc87802-80ef-4b3b-9b56-c7039ade5769" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="7" inverting="false" clockNotch="false" connectorPins="J4 1"/>

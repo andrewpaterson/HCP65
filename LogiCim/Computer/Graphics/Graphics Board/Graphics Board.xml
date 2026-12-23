@@ -121,6 +121,12 @@
         <ConnectorPin number="C18" x="55.880000000000003" y="214.63"/>
       </Connector>
     </Schematic>
+    <FaultMark mark="Recorded" fault="Bits out of order" part="B4" symbol="4aba3f96-4d23-4d48-8a47-8d11a3fa1d7e" pin="2" text="5"/>
+    <FaultMark mark="Recorded" fault="Signal left open" part="B8" symbol="491fdbb7-6911-4bba-956c-6ac46f71c721" pin="32" text="1"/>
+    <FaultMark mark="Recorded" fault="Signal on another pin" part="B13" symbol="adfde348-465f-441e-93d5-869f42f132e2" pin="26" text="4"/>
+    <FaultMark mark="Recorded" fault="Bits out of order" part="B16" symbol="a9d2fb70-6622-46fe-a310-037bbf00b3e1" pin="43" text="3"/>
+    <FaultMark mark="Recorded" fault="Bits out of order" part="B16" symbol="a9d2fb70-6622-46fe-a310-037bbf00b3e1" pin="48" text="12"/>
+    <FaultMark mark="Recorded" fault="Signal on another pin" part="B19" symbol="962d1dfb-a746-45cc-99b5-9b87f489e063" pin="9" text="2"/>
     <Circuit type="Graphics Board">
       <Subcircuit name="B7" x="83" y="237" rotation="East" schematicSymbol="153cd750-4106-451a-b625-313e5ca2dc49" type="Graphics Main Data" file="../Graphics Main Data/Graphics Main Data.xml" comment="Graphics Main Data" left="-13" top="-14" right="10" bottom="14" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2">
         <Pins>

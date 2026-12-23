@@ -37,6 +37,7 @@
         <ConnectorPin number="17" x="71.120000000000005" y="101.59999999999999"/>
       </Connector>
     </Schematic>
+    <FaultMark mark="Recorded" fault="Not driven" part="IC2" symbol="e5cf9c1b-7462-418e-a735-0a81b2e79cf1" pin="2" text="SD Card Board 1"/>
     <Circuit type="SD Card Write Signals">
       <Logic74Package name="IC7" x="127" y="20" rotation="East" schematicSymbol="4a46f475-cd09-4c36-9162-f6294de8e29c" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G125" pinSpacing="2" pinLayout="OE=L0,A=L2,Y=R2"/>
       <Logic74Package name="IC4" x="178" y="80" rotation="East" schematicSymbol="5bd9b77f-30a6-41bd-a4c9-f2a3991b3864" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="74" pinSpacing="2" pinLayout="1CP=L0,1SD=L2,1D=L4,1RD=L6,2CP=L8,2SD=L10,2D=L12,2RD=L14,1Q=R2,1QB=R4,2Q=R10,2QB=R12"/>

@@ -45,6 +45,7 @@
         <ConnectorPin number="40" x="62.230000000000004" y="115.56999999999999"/>
       </Connector>
     </Schematic>
+    <FaultMark mark="Recorded" fault="High too low" part="IC2" symbol="bd1d8d92-a139-4d94-a532-eb51fd24762d" pin="29" text="1"/>
     <Circuit type="W65C816 Minimal" leftPositions="27" rightPositions="27" bottomPositions="8">
       <Logic74Package name="IC6" x="254" y="78" rotation="East" schematicSymbol="03ce0fe5-c40b-4072-aa2f-0ed61e4a8bc4" family="LVC" explicitPowerPorts="false" impliedVCCB="3.29999995" vccRail="5V" gndRail="GND" vccBRail="3.3V" partType="4245" pinSpacing="2" singlePins="false" pinLayout="A=R12,B=L12,DIR=L2,OE=L0"/>
       <Logic74Unit name="IC11" x="223" y="148" rotation="East" schematicSymbol="4f294437-fa78-4b22-9dc8-72c1c69fe7d0" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G04" unit="A" pinSpacing="2"/>

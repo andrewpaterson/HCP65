@@ -37,6 +37,7 @@
         <ConnectorPin number="17" x="59.689999999999998" y="152.40000000000001"/>
       </Connector>
     </Schematic>
+    <FaultMark mark="Recorded" fault="Not driven" part="IC6" symbol="a83b9989-c79e-4133-94f0-fd85e41c8826" pin="7" text="1"/>
     <Circuit type="Video Pixel Advance" leftPositions="15" bottomPositions="8">
       <Logic74Package name="IC2" x="74" y="42" rotation="East" schematicSymbol="2f56fa37-81ce-49de-a01e-298e09cb9087" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="16373" pinSpacing="2" pinLayout="1OE=L0,1LE=L2,1D7=L4,1D5=L8,1D4=L10,1D3=L12,1D2=L14,1D1=L16,1D0=L18,2OE=L22,2LE=L24,2D7=L26,2D6=L28,2D5=L30,2D4=L32,2D3=L34,2D2=L36,2D1=L38,2D0=L40,1Q7=R4,1Q6=R6,1Q5=R8,1Q4=R10,1Q3=R12,1Q2=R14,1Q1=R16,1Q0=R18,2Q7=R26,2Q6=R28,2Q5=R30,2Q4=R32,2Q3=R34,2Q2=R36,2Q1=R38,2Q0=R40,1D6=L6"/>
       <Logic74Unit name="IC4" x="130" y="57" rotation="East" schematicSymbol="8813ed32-6ba8-4ce1-ac6e-3f5d826709bb" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="2G04" unit="B" pinSpacing="2"/>

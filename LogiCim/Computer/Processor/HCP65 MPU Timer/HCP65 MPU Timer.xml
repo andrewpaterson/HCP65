@@ -37,6 +37,7 @@
         <ConnectorPin number="17" x="59.689999999999998" y="144.78"/>
       </Connector>
     </Schematic>
+    <FaultMark mark="Recorded" fault="High too high" part="IC7" symbol="a01f72f5-be51-4976-b275-4147d06f71e1" pin="1" text="3"/>
     <Circuit type="HCP65 MPU Timer" leftPositions="13" bottomPositions="8">
       <DTypeFlipFlop name="IC1" x="45" y="39" rotation="East" schematicSymbol="187265e8-5883-4adb-887e-04f53aa3ec88" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND"/>
       <Logic74Package name="IC14" x="79" y="80" rotation="East" schematicSymbol="2a2f6041-2f4f-4b00-880c-a1bcf2ef224a" family="HCT" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="4040" pinSpacing="2" pinLayout="MR=L0,Q0=R2,Q1=R4,Q2=R6,Q3=R8,Q4=R10,Q5=R12,Q6=R14,Q7=R16,Q8=R18,Q9=R20,Q10=R22,Q11=R24,CP=L2"/>

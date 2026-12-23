@@ -45,6 +45,9 @@
         <ConnectorPin number="6" x="170.17999999999998" y="41.909999999999997"/>
       </Connector>
     </Schematic>
+    <FaultMark mark="Recorded" fault="Not driven" part="IC2" symbol="56160b16-f7a4-44ce-805d-f0bbb658110c" pin="24" text="1"/>
+    <FaultMark mark="Recorded" fault="Not driven" part="IC2" symbol="56160b16-f7a4-44ce-805d-f0bbb658110c" pin="39" text="2"/>
+    <FaultMark mark="Recorded" fault="Not driven" part="IC2" symbol="56160b16-f7a4-44ce-805d-f0bbb658110c" pin="40" text="2"/>
     <Circuit type="TTL5V" bottomPositions="8">
       <Clock name="Y1" x="19" y="40" rotation="East" schematicSymbol="07b383ee-1f99-45ca-9db2-dff59d92a394" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" frequency="1843200" inverseOut="false" enable="true"/>
       <Logic74Package name="IC5" x="105" y="2" rotation="East" schematicSymbol="49cc81f3-f9c8-4331-a029-495ad439596a" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="04" pinSpacing="2"/>

@@ -17,6 +17,7 @@
         <ConnectorPin number="7" x="52.069999999999993" y="44.450000000000003"/>
       </Connector>
     </Schematic>
+    <FaultMark mark="Recorded" fault="No supply" part="IC1" symbol="530d4614-90a6-4b32-9b44-c98625b2a144" pin="14" text="Coprocessor Board - Additional 3"/>
     <Circuit type="W65C816 Latch">
       <Logic74Package name="IC1" x="90" y="29" rotation="East" schematicSymbol="530d4614-90a6-4b32-9b44-c98625b2a144" family="LVC" explicitPowerPorts="false" vccRail="3.3V" gndRail="GND" partType="08" pinSpacing="2"/>
       <Pin name="J2-1" x="25" y="25" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="1" inverting="false" clockNotch="false" connectorPins="J2 1"/>

@@ -29,6 +29,7 @@
         <ConnectorPin number="13" x="48.260000000000005" y="59.689999999999998"/>
       </Connector>
     </Schematic>
+    <FaultMark mark="Recorded" fault="Not driven" part="IC10" symbol="4ee5ae03-40f3-40b3-a009-42247f125543" pin="2" text="SD Card Board 1"/>
     <Circuit type="SD Card Clock">
       <Pin name="~{Stop Funk}" x="22" y="27" rotation="West" schematicSymbol="25eeb48e-75ad-45db-aea1-974e26659128" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="2" inverting="true" clockNotch="false" connectorPins="J2 2"/>
       <Pin name="J2-3" x="22" y="32" rotation="West" schematicSymbol="25eeb48e-75ad-45db-aea1-974e26659128" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="3" inverting="false" clockNotch="false" connectorPins="J2 3"/>

@@ -69,6 +69,8 @@
         <ConnectorPin number="64" x="66.040000000000006" y="34.289999999999999"/>
       </Connector>
     </Schematic>
+    <FaultMark mark="Recorded" fault="Wrong pinout" part="IC10" symbol="53e66365-a107-4ff0-82f4-475c45dcf7ac" pin="1" text="4"/>
+    <FaultMark mark="Recorded" fault="Wrong supply" part="IC13" symbol="14ac859b-bd89-4c8b-ad60-c357d9c00ed3" pin="8" text="8"/>
     <Circuit type="HCP65 Kernal Mode" leftPositions="64" rightPositions="64" bottomPositions="15">
       <DTypeFlipFlop name="IC13" x="284" y="55" rotation="East" schematicSymbol="14ac859b-bd89-4c8b-ad60-c357d9c00ed3" family="LVC" explicitPowerPorts="false" vccRail="GND" gndRail="GND"/>
       <Logic74Package name="IC7" x="262" y="178" rotation="East" schematicSymbol="1d6dbe38-9c1b-4ce8-9fe2-c843e1476992" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="16373" pinSpacing="2" pinLayout="1OE=L0,1Q0=R18,1Q1=R16,1Q2=R14,1Q3=R12,1Q4=R10,1Q5=R8,1Q6=R6,1Q7=R4,1D7=L4,1D6=L6,1D5=L8,1D4=L10,1D3=L12,1D2=L14,1D1=L16,1D0=L18,1LE=L2"/>

@@ -112,6 +112,7 @@
         <ConnectorPin number="C18" x="60.960000000000001" y="152.40000000000001"/>
       </Connector>
     </Schematic>
+    <FaultMark mark="Recorded" fault="Signal left open" part="B9" symbol="fdcc689c-ce0d-4317-910f-025c499178e4" pin="32" text="1"/>
     <Circuit type="PS2 Board">
       <Logic74Unit name="IC5" x="155" y="120" rotation="East" schematicSymbol="091443b8-844b-4f7e-8b85-63da4273a0da" family="LVC" explicitPowerPorts="false" vccRail="3.3V" gndRail="GND" partType="1G08" unit="A" pinSpacing="2"/>
       <Subcircuit name="B7" x="261" y="161" rotation="East" schematicSymbol="55e92a74-6a61-44ad-ad0c-7692daec8189" type="PS2 Timing" file="../PS2 Timing/PS2 Timing.xml" comment="PS2 Timing" left="-14" top="-17" right="13" bottom="17" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2">

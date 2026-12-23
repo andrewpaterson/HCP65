@@ -61,6 +61,7 @@
         <ConnectorPin number="29" x="59.689999999999998" y="130.81"/>
       </Connector>
     </Schematic>
+    <FaultMark mark="Recorded" fault="Not driven" part="IC6" symbol="802fb49d-637b-4d44-99fa-80252c04a5c9" pin="6" text="1"/>
     <Circuit type="Register 24bit with IO" bottomPositions="15">
       <Logic74Package name="IC2" x="127" y="46" rotation="East" schematicSymbol="4bf80114-648f-4abc-ac7b-82f676119f10" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="573" pinSpacing="2" singlePins="false" pinLayout="D=L12,Q=R12,LE=L2,OE=L0"/>
       <Logic74Package name="IC6" x="85" y="75" rotation="East" schematicSymbol="802fb49d-637b-4d44-99fa-80252c04a5c9" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="3G04" pinSpacing="2"/>

@@ -37,6 +37,7 @@
         <ConnectorPin number="17" x="52.069999999999993" y="154.94"/>
       </Connector>
     </Schematic>
+    <FaultMark mark="Recorded" fault="Wrong pinout" part="IC6" symbol="b26f591b-4b0d-4a82-97cc-b3ddaa837cd8" pin="1" text="1"/>
     <Circuit type="HCP65 MPU NMI" leftPositions="17" bottomPositions="8">
       <Logic74Unit name="IC6" x="246" y="128" rotation="East" schematicSymbol="09f54676-08dc-4ffe-9e7d-9c00be17683e" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="02" unit="D" pinSpacing="2"/>
       <Logic74Package name="IC8" x="175" y="49" rotation="East" schematicSymbol="1a89a605-1995-41f0-b0d2-e4c97bb98b77" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="74" pinSpacing="2" pinLayout="1CP=L0,1SD=L2,1D=L4,1RD=L6,2CP=L8,2SD=L10,2D=L12,2RD=L14,1Q=R2,1QB=R4,2Q=R10,2QB=R12"/>

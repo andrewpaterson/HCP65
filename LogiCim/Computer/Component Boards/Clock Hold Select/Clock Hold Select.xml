@@ -45,6 +45,14 @@
         <ConnectorPin number="40" x="148.59" y="101.59999999999999"/>
       </Connector>
     </Schematic>
+    <FaultMark mark="Recorded" fault="Not driven" part="IC7" symbol="daf0b6e2-cc63-4d6c-a44d-d4a2ee3b997d" pin="1" text="2"/>
+    <FaultMark mark="Recorded" fault="Not driven" part="IC7" symbol="daf0b6e2-cc63-4d6c-a44d-d4a2ee3b997d" pin="3" text="2"/>
+    <FaultMark mark="Recorded" fault="Not driven" part="IC7" symbol="daf0b6e2-cc63-4d6c-a44d-d4a2ee3b997d" pin="5" text="2"/>
+    <FaultMark mark="Recorded" fault="No supply" part="IC7" symbol="daf0b6e2-cc63-4d6c-a44d-d4a2ee3b997d" pin="7" text="2"/>
+    <FaultMark mark="Recorded" fault="Not driven" part="IC7" symbol="daf0b6e2-cc63-4d6c-a44d-d4a2ee3b997d" pin="9" text="2"/>
+    <FaultMark mark="Recorded" fault="Not driven" part="IC7" symbol="daf0b6e2-cc63-4d6c-a44d-d4a2ee3b997d" pin="11" text="2"/>
+    <FaultMark mark="Recorded" fault="Not driven" part="IC7" symbol="daf0b6e2-cc63-4d6c-a44d-d4a2ee3b997d" pin="13" text="2"/>
+    <FaultMark mark="Recorded" fault="No supply" part="IC7" symbol="daf0b6e2-cc63-4d6c-a44d-d4a2ee3b997d" pin="14" text="2"/>
     <Circuit type="Clock Hold Select">
       <Subcircuit name="S2" x="16" y="50" rotation="East" schematicSymbol="20fbf056-a4b9-48ca-b29f-67cf5eb3bb2b" type="218-6LPST" comment="218-6LPST" left="-6" top="-7" right="7" bottom="7" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2"/>
       <Logic74Package name="IC2" x="147" y="52" rotation="East" schematicSymbol="541ef819-7aa9-47ae-be75-90bbf8f2db5c" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="244" pinSpacing="2" pinLayout="1OE=L0,1A0=L10,2Y0=R18,1A1=L8,2Y1=R16,1A2=L6,2Y2=R14,1A3=L4,2Y3=R12,2A3=L12,1Y3=R4,2A2=L14,1Y2=R6,2A1=L16,1Y1=R8,2A0=L18,1Y0=R10,2OE=L2"/>

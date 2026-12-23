@@ -45,6 +45,7 @@
         <ConnectorPin number="8" x="104.14" y="39.369999999999997"/>
       </Connector>
     </Schematic>
+    <FaultMark mark="Recorded" fault="Wrong pinout" part="DS1" symbol="63aced3b-fa91-4e25-9577-7e83cd1158ed" pin="14" text="1"/>
     <Circuit type="W65C816 Opcode Display" leftPositions="34">
       <Pin name="IC15" x="101" y="31" rotation="South" schematicSymbol="01f9af54-8b1c-4cbd-8363-9cac408a4526" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="10" inverting="false" clockNotch="false" connectorPins="J1 2"/>
       <Pin name="IC14" x="95" y="31" rotation="South" schematicSymbol="01f9af54-8b1c-4cbd-8363-9cac408a4526" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="11" inverting="false" clockNotch="false" connectorPins="J1 3"/>

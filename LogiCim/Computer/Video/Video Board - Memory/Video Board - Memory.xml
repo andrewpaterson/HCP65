@@ -159,6 +159,10 @@
         <ConnectorPin number="8" x="29.210000000000001" y="39.370000000000005"/>
       </Connector>
     </Schematic>
+    <FaultMark mark="Recorded" fault="Bits out of order" part="B4" symbol="d17e9261-2225-4f9a-a401-d06177135f98" pin="23" text="1"/>
+    <FaultMark mark="Recorded" fault="Bits out of order" part="B18" symbol="6bb127fd-b3f5-4c1d-8af5-780199a8656f" pin="23" text="1"/>
+    <FaultMark mark="Recorded" fault="Bits out of order" part="B31" symbol="5c1e4809-94f1-4dd7-9aca-ec79f9744a3c" pin="23" text="1"/>
+    <FaultMark mark="Recorded" fault="Bits out of order" part="B32" symbol="7d37352e-509a-4fcd-b30e-3b48a14a453f" pin="23" text="1"/>
     <Circuit type="Video Board - Memory">
       <Pin name="PL7" x="27" y="70" rotation="East" schematicSymbol="0385c8b9-130a-4ba0-b48b-f989116709d0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="1" inverting="false" clockNotch="false" connectorPins="J1 1"/>
       <Pin name="PL6" x="27" y="75" rotation="East" schematicSymbol="0385c8b9-130a-4ba0-b48b-f989116709d0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J1 2"/>

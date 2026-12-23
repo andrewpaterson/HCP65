@@ -120,6 +120,10 @@
         <ConnectorPin number="D18" x="34.289999999999999" y="237.49000000000001"/>
       </Connector>
     </Schematic>
+    <FaultMark mark="Recorded" fault="Signal on another pin" part="B2" symbol="34263c8a-4bbf-405e-a433-a59ad3bbf984" pin="15" text="13"/>
+    <FaultMark mark="Recorded" fault="Signal on another pin" part="B3" symbol="b9c6db1d-bce9-41d4-8c8c-347be11f902d" pin="60" text="4"/>
+    <FaultMark mark="Recorded" fault="Signal left open" part="B9" symbol="fdcc689c-ce0d-4317-910f-025c499178e4" pin="32" text="11 (the second)"/>
+    <FaultMark mark="Recorded" fault="Signal on another pin" part="B14" symbol="28f05c01-bfc3-49c2-adaa-8c286e550300" pin="25" text="14"/>
     <Circuit type="SD Card Board">
       <Logic74Package name="IC8" x="369" y="31" rotation="East" schematicSymbol="0a625964-8cb4-4397-a531-0b90906fab29" family="LVC" explicitPowerPorts="false" vccRail="3.3V" gndRail="GND" partType="138" pinSpacing="2" pinLayout="A0=L12,A1=L10,A2=L8,E1=L0,E2=L2,E3=L4,Y7=R16,Y6=R14,Y5=R12,Y4=R10,Y3=R8,Y2=R6,Y1=R4,Y0=R2"/>
       <Subcircuit name="B10" x="459" y="169" rotation="East" schematicSymbol="17d1d88e-8f17-4045-8e5a-044553dfe2cc" type="SD Card Read Data" file="../SD Card Read Data/SD Card Read Data.xml" comment="SD Card Read Data" left="-13" top="-10" right="10" bottom="10" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2">

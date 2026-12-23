@@ -69,6 +69,8 @@
         <ConnectorPin number="33" x="69.849999999999994" y="228.60000000000002"/>
       </Connector>
     </Schematic>
+    <FaultMark mark="Recorded" fault="High too high" part="IC1" symbol="8173fbed-aa99-43e1-861e-c48cedfce6bc" pin="32" text="Mainboard Small 3"/>
+    <FaultMark mark="Recorded" fault="High too low" part="IC2" symbol="bd1d8d92-a139-4d94-a532-eb51fd24762d" pin="3" text="1"/>
     <Circuit type="W65C816 Breakout" leftPositions="46" rightPositions="46" bottomPositions="8">
       <Logic74Package name="IC19" x="301" y="136" rotation="East" schematicSymbol="01455a2d-420b-463a-a43b-6f0f32f5af3b" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="2G125" pinSpacing="2" pinLayout="1OE=L0,1A=L2,2OE=L4,2A=L6,1Y=R2,2Y=R6"/>
       <Logic74Package name="IC3" x="375" y="75" rotation="East" schematicSymbol="084ab911-e33a-42f4-b205-45b789849f08" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="139" pinSpacing="2" pinLayout="2E=L0,2A1=L2,2A0=L4,2Y0=R2,2Y1=R4,2Y2=R6,2Y3=R8"/>

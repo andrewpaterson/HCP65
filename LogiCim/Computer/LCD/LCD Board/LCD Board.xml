@@ -109,6 +109,8 @@
         <ConnectorPin number="D18" x="33.020000000000003" y="179.06999999999999"/>
       </Connector>
     </Schematic>
+    <FaultMark mark="Recorded" fault="Signal on another pin" part="B4" symbol="6b9be94d-7423-435e-895f-ad21ac8904fc" pin="5" text="3"/>
+    <FaultMark mark="Recorded" fault="Signal on another pin" part="B5" symbol="c3b4e4be-e1be-4ce4-bb0d-9b88583b201d" pin="5" text="3"/>
     <Circuit type="LCD Board">
       <Subcircuit name="B2" x="209" y="26" rotation="East" schematicSymbol="19aa358a-47a6-44db-94e0-cc956726ab9f" type="SNES Controller Clock" file="../../SNES/SNES Controller Clock/SNES Controller Clock.xml" comment="SNES Controller Clock" left="-17" top="-15" right="15" bottom="15" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2">
         <Pins>
