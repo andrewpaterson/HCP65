@@ -95,7 +95,7 @@ class Class:
     def member_name(self, declaration, kind):
         """A member's name: a function's is the name before its (, a field's its last name."""
         if kind == 'function':
-            names = NAME.findall(declaration.split('(', 1)[0])
+            names = NAME.findall(without_template_arguments(declaration.split('(', 1)[0]))
         else:
             names = NAME.findall(declaration.split('[', 1)[0].split('=', 1)[0].split(':', 1)[0])
         return names[-1] if names else ''
@@ -125,6 +125,23 @@ class Class:
         """Each declaration's parameter names of the member function name (its overloads), None for one unnamed."""
         return [parameter_names(declaration) for access, kind, header, line, declaration in self.members
                 if kind == 'function' and self.member_name(declaration, kind) == name]
+
+
+def without_template_arguments(text):
+    """A function's text before its ( without the template arguments it ends with: a constructor written
+    SVec2<M, N>(...) is SVec2's, not N's.  An operator's name may end with > and is left as it is."""
+    text = text.rstrip()
+    if not text.endswith('>') or re.search(r'\boperator\b', text):
+        return text
+    depth = 0
+    for at in range(len(text) - 1, -1, -1):
+        if text[at] == '>':
+            depth += 1
+        elif text[at] == '<':
+            depth -= 1
+            if depth == 0:
+                return text[:at]
+    return text
 
 
 def split_parameters(declaration):
