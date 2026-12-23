@@ -652,3 +652,36 @@ int main()
 {
 	return 0;
 }
+
+### DclNamespaceFunctionUnmatchedRefused | REFUSED | 7.3.1.2 [namespace.memdef] p2: a function defined outside its namespace with parameters none of its declarations has
+namespace N { int F(int); }
+int N::F(char*) { return 1; }
+int main() { return 0; }
+
+### DclNamespaceOperatorUndeclaredRefused | REFUSED | 7.3.1.2 [namespace.memdef] p2: and an operator the namespace doesn't declare
+namespace N { struct S { int v; }; }
+int N::operator+(S s, int i) { return s.v + i; }
+int main() { return 0; }
+
+### DclNamespaceOperatorDefinedOutside | 12 | 7.3.1.2 [namespace.memdef] p2: operators and a function defined outside their namespace are the ones declared there
+namespace N
+{
+	struct S { int v; };
+	int operator+(S, int);
+	int F(int*, const int);
+	namespace M { struct Q { int v; }; int operator-(Q, Q); }
+}
+int N::operator+(S s, int i) { return s.v + i; }
+int N::M::operator-(Q a, Q b) { return a.v - b.v; }
+int N::F(int a[2], int b) { return a[0] + b; }
+int main()
+{
+	N::S s;
+	N::M::Q a;
+	N::M::Q b;
+	int i[1] = { 1 };
+	s.v = 4;
+	a.v = 3;
+	b.v = 2;
+	return (s + 5) + (a - b) + N::F(i, 1);
+}

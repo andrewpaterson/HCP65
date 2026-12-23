@@ -1103,3 +1103,118 @@ int main()
 	A<int> a;
 	return K(q) + sizeof(J(1)) + a.N() + V(1) + V((char)1);
 }
+
+### ClassMemberFunctionOtherParametersRefused | REFUSED | 9.3 [class.mfct] p2: one defined outside its class with parameters none of its declarations has
+struct S { int F(int); };
+int S::F(char*) { return 1; }
+int main() { return 0; }
+
+### ClassMemberFunctionConstLeftOutRefused | REFUSED | 9.3 [class.mfct] p2: and one that is const where it is declared and not where it is defined
+struct S { int F() const; };
+int S::F() { return 1; }
+int main() { return 0; }
+
+### ClassConversionUndeclaredRefused | REFUSED | 9.3 [class.mfct] p2: and a conversion function to a type the class declares none to
+struct S { operator int(); };
+S::operator char() { return 1; }
+int main() { return 0; }
+
+### ClassConstructorUndeclaredRefused | REFUSED | 9.3 [class.mfct] p2: and a constructor the class declares none of
+struct S { int v; };
+S::S() { v = 1; }
+int main() { return 0; }
+
+### ClassImplicitDestructorDefinedRefused | REFUSED | 12.4 [class.dtor] p4, 9.3 [class.mfct] p2: and a destructor only the compiler declared, though an object has used it
+struct M { int v; M(); ~M(); };
+M::M() { }
+M::~M() { }
+struct S { M m; };
+void G() { S a; }
+S::~S() { }
+int main() { return 0; }
+
+### ClassTemplateMemberFunctionUnmatchedRefused | REFUSED | 9.3 [class.mfct] p2: and a class template's, once an instance is made
+template<class T> struct S { int F(int); };
+template<class T> int S<T>::F(char*) { return 1; }
+int main()
+{
+	S<int> s;
+	return sizeof(s) - sizeof(s);
+}
+
+### ClassSpecialisationMemberFunctionUnmatchedRefused | REFUSED | 9.3 [class.mfct] p2: and an explicit specialisation's
+template<class U> struct B { int F(char*); };
+template<> struct B<long> { int F(int); };
+int B<long>::F(char*) { return 1; }
+int main() { return 0; }
+
+### ClassMemberFunctionWrittenOtherwise | 18 | 9.3 [class.mfct] p2: 8.3.5 [dcl.fct] p5: a definition matches its declaration by its types, however each is written
+typedef int I;
+struct S
+{
+	typedef I J;
+	enum E { e };
+	struct N { int v; };
+	int F(int*, const I, J&, int (*)(int), E, N);
+	int G(I a[3]) const;
+	S(const S&);
+	S();
+	~S();
+	operator J() const;
+	S& operator=(const S&);
+	static int H(unsigned);
+	int K(...) &;
+};
+int S::F(int a[4], int b, I& c, int d(int), E x, N n) { return a[0] + b + c + d(1) + n.v; }
+int S::G(int* p) const { return *p; }
+S::S() { }
+S::S(S const& s) { }
+S::~S() { }
+S::operator int() const { return 7; }
+S& S::operator=(S const& s) { return *this; }
+int S::H(unsigned int u) { return u; }
+int S::K(...) & { return 1; }
+int Same(int i) { return i; }
+int main()
+{
+	S s;
+	S t(s);
+	S::N n;
+	int a[1] = { 1 };
+	int c = 2;
+	s = t;
+	n.v = 1;
+	return s.F(a, 3, c, Same, S::e, n) + s.G(a) + s + S::H(1) + s.K(1);
+}
+
+### ClassTemplateMemberFunctionWrittenOtherwise | 28 | 9.3 [class.mfct] p2: and a class template's, its parameters by other names
+template<class T, int N> struct A
+{
+	typedef T V;
+	struct X { T t; };
+	T F(V v, X x, T (&r)[N + 1], const T* p);
+	template<class U> T G(U u);
+	void H(void (*)(A&));
+	A();
+	A(const A& a);
+	~A();
+};
+template<class T, int N> A<T, N>::A() { }
+template<class T, int N> A<T, N>::A(const A<T, N>& a) { }
+template<class T, int N> A<T, N>::~A() { }
+template<class U, int M> U A<U, M>::F(typename A<U, M>::V v, X x, U (&r)[M + 1], const U* p) { return v + x.t + r[M] + *p; }
+template<class T, int N> template<class U> T A<T, N>::G(U u) { return u; }
+template<class T, int N> void A<T, N>::H(void (*f)(A<T, N>&)) { f(*this); }
+int d;
+void Set(A<int, 2>& a) { d = 9; }
+int main()
+{
+	A<int, 2> a;
+	A<int, 2> b(a);
+	int r[3] = { 1, 2, 3 };
+	int p = 4;
+	A<int, 2>::X x;
+	x.t = 5;
+	a.H(Set);
+	return a.F(6, x, r, &p) + b.G(1) + d;
+}

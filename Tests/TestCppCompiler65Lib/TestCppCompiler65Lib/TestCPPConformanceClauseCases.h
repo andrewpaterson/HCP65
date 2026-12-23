@@ -12177,6 +12177,45 @@ static const SConformanceCase gasConformanceClause7[] =
 		"	return 0;\n"
 		"}\n"
 	},
+	//7.3.1.2 [namespace.memdef] p2: a function defined outside its namespace with parameters none of its declarations has
+	{
+		"DclNamespaceFunctionUnmatchedRefused", CONFORMANCE_REFUSED,
+		"namespace N { int F(int); }\n"
+		"int N::F(char*) { return 1; }\n"
+		"int main() { return 0; }\n"
+	},
+	//7.3.1.2 [namespace.memdef] p2: and an operator the namespace doesn't declare
+	{
+		"DclNamespaceOperatorUndeclaredRefused", CONFORMANCE_REFUSED,
+		"namespace N { struct S { int v; }; }\n"
+		"int N::operator+(S s, int i) { return s.v + i; }\n"
+		"int main() { return 0; }\n"
+	},
+	//7.3.1.2 [namespace.memdef] p2: operators and a function defined outside their namespace are the ones declared there
+	{
+		"DclNamespaceOperatorDefinedOutside", 12,
+		"namespace N\n"
+		"{\n"
+		"	struct S { int v; };\n"
+		"	int operator+(S, int);\n"
+		"	int F(int*, const int);\n"
+		"	namespace M { struct Q { int v; }; int operator-(Q, Q); }\n"
+		"}\n"
+		"int N::operator+(S s, int i) { return s.v + i; }\n"
+		"int N::M::operator-(Q a, Q b) { return a.v - b.v; }\n"
+		"int N::F(int a[2], int b) { return a[0] + b; }\n"
+		"int main()\n"
+		"{\n"
+		"	N::S s;\n"
+		"	N::M::Q a;\n"
+		"	N::M::Q b;\n"
+		"	int i[1] = { 1 };\n"
+		"	s.v = 4;\n"
+		"	a.v = 3;\n"
+		"	b.v = 2;\n"
+		"	return (s + 5) + (a - b) + N::F(i, 1);\n"
+		"}\n"
+	},
 	//7.3.1.1 [namespace.unnamed] p1, 17.6.4.3.2 [global.names] p1: an unnamed namespace and a namespace named Unnamed0 are two namespaces in one unit, their x and F two of each
 	{
 		"DclUnnamedNamespaceBesideUnnamed0", 7,
@@ -15277,6 +15316,139 @@ static const SConformanceCase gasConformanceClause9[] =
 		"	Q q;\n"
 		"	A<int> a;\n"
 		"	return K(q) + sizeof(J(1)) + a.N() + V(1) + V((char)1);\n"
+		"}\n"
+	},
+	//9.3 [class.mfct] p2: one defined outside its class with parameters none of its declarations has
+	{
+		"ClassMemberFunctionOtherParametersRefused", CONFORMANCE_REFUSED,
+		"struct S { int F(int); };\n"
+		"int S::F(char*) { return 1; }\n"
+		"int main() { return 0; }\n"
+	},
+	//9.3 [class.mfct] p2: and one that is const where it is declared and not where it is defined
+	{
+		"ClassMemberFunctionConstLeftOutRefused", CONFORMANCE_REFUSED,
+		"struct S { int F() const; };\n"
+		"int S::F() { return 1; }\n"
+		"int main() { return 0; }\n"
+	},
+	//9.3 [class.mfct] p2: and a conversion function to a type the class declares none to
+	{
+		"ClassConversionUndeclaredRefused", CONFORMANCE_REFUSED,
+		"struct S { operator int(); };\n"
+		"S::operator char() { return 1; }\n"
+		"int main() { return 0; }\n"
+	},
+	//9.3 [class.mfct] p2: and a constructor the class declares none of
+	{
+		"ClassConstructorUndeclaredRefused", CONFORMANCE_REFUSED,
+		"struct S { int v; };\n"
+		"S::S() { v = 1; }\n"
+		"int main() { return 0; }\n"
+	},
+	//12.4 [class.dtor] p4, 9.3 [class.mfct] p2: and a destructor only the compiler declared, though an object has used it
+	{
+		"ClassImplicitDestructorDefinedRefused", CONFORMANCE_REFUSED,
+		"struct M { int v; M(); ~M(); };\n"
+		"M::M() { }\n"
+		"M::~M() { }\n"
+		"struct S { M m; };\n"
+		"void G() { S a; }\n"
+		"S::~S() { }\n"
+		"int main() { return 0; }\n"
+	},
+	//9.3 [class.mfct] p2: and a class template's, once an instance is made
+	{
+		"ClassTemplateMemberFunctionUnmatchedRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct S { int F(int); };\n"
+		"template<class T> int S<T>::F(char*) { return 1; }\n"
+		"int main()\n"
+		"{\n"
+		"	S<int> s;\n"
+		"	return sizeof(s) - sizeof(s);\n"
+		"}\n"
+	},
+	//9.3 [class.mfct] p2: and an explicit specialisation's
+	{
+		"ClassSpecialisationMemberFunctionUnmatchedRefused", CONFORMANCE_REFUSED,
+		"template<class U> struct B { int F(char*); };\n"
+		"template<> struct B<long> { int F(int); };\n"
+		"int B<long>::F(char*) { return 1; }\n"
+		"int main() { return 0; }\n"
+	},
+	//9.3 [class.mfct] p2: 8.3.5 [dcl.fct] p5: a definition matches its declaration by its types, however each is written
+	{
+		"ClassMemberFunctionWrittenOtherwise", 18,
+		"typedef int I;\n"
+		"struct S\n"
+		"{\n"
+		"	typedef I J;\n"
+		"	enum E { e };\n"
+		"	struct N { int v; };\n"
+		"	int F(int*, const I, J&, int (*)(int), E, N);\n"
+		"	int G(I a[3]) const;\n"
+		"	S(const S&);\n"
+		"	S();\n"
+		"	~S();\n"
+		"	operator J() const;\n"
+		"	S& operator=(const S&);\n"
+		"	static int H(unsigned);\n"
+		"	int K(...) &;\n"
+		"};\n"
+		"int S::F(int a[4], int b, I& c, int d(int), E x, N n) { return a[0] + b + c + d(1) + n.v; }\n"
+		"int S::G(int* p) const { return *p; }\n"
+		"S::S() { }\n"
+		"S::S(S const& s) { }\n"
+		"S::~S() { }\n"
+		"S::operator int() const { return 7; }\n"
+		"S& S::operator=(S const& s) { return *this; }\n"
+		"int S::H(unsigned int u) { return u; }\n"
+		"int S::K(...) & { return 1; }\n"
+		"int Same(int i) { return i; }\n"
+		"int main()\n"
+		"{\n"
+		"	S s;\n"
+		"	S t(s);\n"
+		"	S::N n;\n"
+		"	int a[1] = { 1 };\n"
+		"	int c = 2;\n"
+		"	s = t;\n"
+		"	n.v = 1;\n"
+		"	return s.F(a, 3, c, Same, S::e, n) + s.G(a) + s + S::H(1) + s.K(1);\n"
+		"}\n"
+	},
+	//9.3 [class.mfct] p2: and a class template's, its parameters by other names
+	{
+		"ClassTemplateMemberFunctionWrittenOtherwise", 28,
+		"template<class T, int N> struct A\n"
+		"{\n"
+		"	typedef T V;\n"
+		"	struct X { T t; };\n"
+		"	T F(V v, X x, T (&r)[N + 1], const T* p);\n"
+		"	template<class U> T G(U u);\n"
+		"	void H(void (*)(A&));\n"
+		"	A();\n"
+		"	A(const A& a);\n"
+		"	~A();\n"
+		"};\n"
+		"template<class T, int N> A<T, N>::A() { }\n"
+		"template<class T, int N> A<T, N>::A(const A<T, N>& a) { }\n"
+		"template<class T, int N> A<T, N>::~A() { }\n"
+		"template<class U, int M> U A<U, M>::F(typename A<U, M>::V v, X x, U (&r)[M + 1], const U* p) { return v + x.t + r[M] + *p; }\n"
+		"template<class T, int N> template<class U> T A<T, N>::G(U u) { return u; }\n"
+		"template<class T, int N> void A<T, N>::H(void (*f)(A<T, N>&)) { f(*this); }\n"
+		"int d;\n"
+		"void Set(A<int, 2>& a) { d = 9; }\n"
+		"int main()\n"
+		"{\n"
+		"	A<int, 2> a;\n"
+		"	A<int, 2> b(a);\n"
+		"	int r[3] = { 1, 2, 3 };\n"
+		"	int p = 4;\n"
+		"	A<int, 2>::X x;\n"
+		"	x.t = 5;\n"
+		"	a.H(Set);\n"
+		"	return a.F(6, x, r, &p) + b.G(1) + d;\n"
 		"}\n"
 	},
 	//9.2 [class.mem] p9: a member array without a bound is incomplete, so it isn't a member, last or not

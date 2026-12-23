@@ -53,14 +53,14 @@ void* CArrayBlockBase<SIZE>::Tail(void)
 
 
 template<class SIZE>
-typename SIZE::Count CArrayBlockBase<SIZE>::NumElements(void)
+typename SIZE::Count CArrayBlockBase<SIZE>::NumElements(void) const
 {
 	return miNumElements;
 }
 
 
 template<class SIZE>
-typename SIZE::Count CArrayBlockBase<SIZE>::ElementSize(void)
+typename SIZE::Count CArrayBlockBase<SIZE>::ElementSize(void) const
 {
 	return miElementSize;
 }
