@@ -114,6 +114,7 @@ bool TestAddressDecode(CUART* pcUART, CBoardPins* pcBoard)
 			if (!pcUART->Send(szWriteCommand.Text()))
 			{
 				szWriteCommand.Kill();
+				szPrevRead.Kill();
 				return false;
 			}
 			szWriteCommand.Kill();
@@ -122,6 +123,7 @@ bool TestAddressDecode(CUART* pcUART, CBoardPins* pcBoard)
 			if (!pcUART->Send("RR", &szReadResult))
 			{
 				szReadResult.Kill();
+				szPrevRead.Kill();
 				return false;
 			}
 			pcBoard->UpdateRead(&szReadResult);
