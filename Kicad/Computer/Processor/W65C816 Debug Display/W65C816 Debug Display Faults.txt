@@ -3,6 +3,8 @@ W65C816 Debug Display - schematic faults
 
 From the review of the Processor Board's daughter boards, 2026-11-23.
 
+The board is made and its chips are soldered down (2026-12-23).
+
 What the board does: 12V comes in on J2 to IC2 (LD1117S50, 5V).  Eight ATF16V8BQL GALs (IC5/13 data, IC6/14 A0-7,
 IC7/15 A8-15, IC8/16 A16-23) decode hex for four KCDC03-123 dual common-cathode displays through 220 ohm arrays.
 Their cathodes go to IC3 (BV1LB150 low-side switch), switched from ~{LED Enable} (S2-1) through IC12.  Two ABT245s
@@ -46,3 +48,17 @@ The Processor Board footprint (B13, 49 pads) lines up with this board's headers:
 
    Pin 4 (IN3/PD) of each GAL carries Data2 or Addr2/6/10/14/18/22.  If the power-down option is set in a GAL's JEDEC
    file, those digits blank.  Make sure power-down is off when programming them.
+
+5. Possible: the data digits never blank (IC5 and IC13, pin 9)
+
+   ~{Data LED Enable} goes only to pin 9 of IC5 and IC13 (and comes from IC1).  The fuse file for these GALs,
+   SevenSegment/16V8/HEX7SEG.jed, reads only pins 2 to 5, so it ignores pin 9.  The output enable on pin 11 is
+   commented out in Hex7Seg.PLD, and the board ties pin 11 to GND.  It is a fault if the GALs were programmed with
+   this file, which hasn't been confirmed.
+
+   Effect: the data digits show all the time, whatever PHI2 does, and the "Always Show Data" switch does nothing, so
+   fault 2 isn't seen.  ~{LED Enable} still blanks the whole display, as it also switches the cathodes (IC3).
+
+   Fix: make pin 9 an active low enable for the segments in Hex7Seg.PLD, compile it again and program IC5 and IC13
+   with it.  Fault 2 then needs its own fix.  On the board as made, the GALs would have to come off to be programmed,
+   so this is for the next one.
