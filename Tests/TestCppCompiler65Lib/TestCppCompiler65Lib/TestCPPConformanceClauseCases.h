@@ -13216,6 +13216,56 @@ static const SConformanceCase gasConformanceClause7[] =
 		"struct D : B { using B::v; using A::v; };\n"
 		"int main() { return 0; }\n"
 	},
+	//7.2 [dcl.enum] p7: an enumerator only unsigned long long holds, its size, sign and value
+	{
+		"DclEnumUnsignedLongLong", 83,
+		"enum E { e = 18446744073709551615ULL };\n"
+		"int main() { return sizeof(E) * 10 + (e > 0) + (e == 18446744073709551615ULL) * 2; }\n"
+	},
+	//7.2 [dcl.enum] p7: an enumerator only unsigned long long holds, in a switch and compared with a smaller one
+	{
+		"DclEnumUnsignedLongLongSwitch", 17,
+		"enum E { a = 1, e = 0x8000000000000000ULL };\n"
+		"int main() { E x = e; switch (x) { case a: return 1; case e: return (x >> 60) + sizeof(x) + (a < e); } return 0; }\n"
+	},
+	//7.2 [dcl.enum] p7: an enumerator only unsigned long long holds, in a class, a bound template and an enumeration without a name
+	{
+		"DclEnumUnsignedLongLongMembers", 11,
+		"enum { e = 18446744073709551615ULL };\n"
+		"struct S { enum F { h = 0xFFFFFFFFFFFFFFFEULL } f; };\n"
+		"template<unsigned long long N> struct T { enum { v = N }; };\n"
+		"int main() { S s; s.f = S::h; return (s.f == 0xFFFFFFFFFFFFFFFEULL) + sizeof(S) + (T<0xF000000000000000ULL>::v > 5) * 2; }\n"
+	},
+	//7.2 [dcl.enum] p5: the enumerator after the largest long long
+	{
+		"DclEnumUnsignedAfterSigned", 9,
+		"enum E { e = 9223372036854775807LL, g };\n"
+		"int main() { return (g > e) + sizeof(E); }\n"
+	},
+	//7.2 [dcl.enum] p7: the least and the largest long long in one enumeration
+	{
+		"DclEnumLongLongBothEnds", 9,
+		"enum E { m = -9223372036854775807LL - 1, e = 9223372036854775807LL };\n"
+		"int main() { return sizeof(E) + (m < e); }\n"
+	},
+	//4.5 [conv.prom] p3: an enumeration of unsigned long long values promotes to a type as wide and unsigned
+	{
+		"DclEnumUnsignedLongLongPromotes", 19,
+		"enum E { e = 18446744073709551615ULL };\n"
+		"int main() { return sizeof(+e) * 2 + (+e > 0) + (e + 1 == 0) * 2; }\n"
+	},
+	//7.2 [dcl.enum] p7: -1 and a value only unsigned long long holds (g++ -m64 takes it, as an __int128)
+	{
+		"DclEnumNoTypeHoldsRefused", CONFORMANCE_REFUSED,
+		"enum E { m = -1, e = 0x8000000000000000ULL };\n"
+		"int main() { return 0; }\n"
+	},
+	//7.2 [dcl.enum] p5: the enumerator after the largest unsigned long long (g++ -m64 takes it, as an __int128)
+	{
+		"DclEnumPastLargestRefused", CONFORMANCE_REFUSED,
+		"enum E { e = 18446744073709551615ULL, g };\n"
+		"int main() { return 0; }\n"
+	},
 };
 
 

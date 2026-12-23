@@ -108,3 +108,37 @@ struct A { int v; };
 struct B : A { };
 struct D : B { using B::v; using A::v; };
 int main() { return 0; }
+
+### DclEnumUnsignedLongLong | 83 | 7.2 [dcl.enum] p7: an enumerator only unsigned long long holds, its size, sign and value
+enum E { e = 18446744073709551615ULL };
+int main() { return sizeof(E) * 10 + (e > 0) + (e == 18446744073709551615ULL) * 2; }
+
+### DclEnumUnsignedLongLongSwitch | 17 | 7.2 [dcl.enum] p7: an enumerator only unsigned long long holds, in a switch and compared with a smaller one
+enum E { a = 1, e = 0x8000000000000000ULL };
+int main() { E x = e; switch (x) { case a: return 1; case e: return (x >> 60) + sizeof(x) + (a < e); } return 0; }
+
+### DclEnumUnsignedLongLongMembers | 11 | 7.2 [dcl.enum] p7: an enumerator only unsigned long long holds, in a class, a bound template and an enumeration without a name
+enum { e = 18446744073709551615ULL };
+struct S { enum F { h = 0xFFFFFFFFFFFFFFFEULL } f; };
+template<unsigned long long N> struct T { enum { v = N }; };
+int main() { S s; s.f = S::h; return (s.f == 0xFFFFFFFFFFFFFFFEULL) + sizeof(S) + (T<0xF000000000000000ULL>::v > 5) * 2; }
+
+### DclEnumUnsignedAfterSigned | 9 | 7.2 [dcl.enum] p5: the enumerator after the largest long long
+enum E { e = 9223372036854775807LL, g };
+int main() { return (g > e) + sizeof(E); }
+
+### DclEnumLongLongBothEnds | 9 | 7.2 [dcl.enum] p7: the least and the largest long long in one enumeration
+enum E { m = -9223372036854775807LL - 1, e = 9223372036854775807LL };
+int main() { return sizeof(E) + (m < e); }
+
+### DclEnumUnsignedLongLongPromotes | 19 | 4.5 [conv.prom] p3: an enumeration of unsigned long long values promotes to a type as wide and unsigned
+enum E { e = 18446744073709551615ULL };
+int main() { return sizeof(+e) * 2 + (+e > 0) + (e + 1 == 0) * 2; }
+
+### DclEnumNoTypeHoldsRefused | REFUSED | 7.2 [dcl.enum] p7: -1 and a value only unsigned long long holds (g++ -m64 takes it, as an __int128)
+enum E { m = -1, e = 0x8000000000000000ULL };
+int main() { return 0; }
+
+### DclEnumPastLargestRefused | REFUSED | 7.2 [dcl.enum] p5: the enumerator after the largest unsigned long long (g++ -m64 takes it, as an __int128)
+enum E { e = 18446744073709551615ULL, g };
+int main() { return 0; }
