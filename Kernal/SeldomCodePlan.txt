@@ -1,10 +1,9 @@
-Status: in progress 2026-12-22 — Parts A to F built (the linker's seldom code; the kernal loads OS3.SYS, the
+Status: finished 2026-12-23 — Parts A to F built (the linker's seldom code; the kernal loads OS3.SYS, the
 tools write it, the debugger places it; the rare file and system calls moved, measured; the compiler's noinline from
 any declaration; the kernal's files dated by the clock, ls -l; the FAT write path compiled C++ in the seldom code, the
 assembly only reading; every SD card a volume; df; mkfs), QA1 (b), QB1 (a), QB2 (a), QC1 (a), QD1 (a), QF3 (a); cleaned up
-(HCP65CleanupPlan1.txt's Parts T, L and O); QD2 fixed, G1's interrupts.md written, QF5 (a) and QF4 (b) built 2026-12-22
-Waiting on the user: Claude's choices, not ruled on (below); every question is answered and built
-("Continuing" below says how)
+(HCP65CleanupPlan1.txt's Parts T, L and O); QD2 fixed, G1's interrupts.md written, QF5 (a) and QF4 (b) built 2026-12-22,
+QF1 (a) 2026-12-22, QF2 (a) 2026-12-23; Claude's choices confirmed 2026-12-23
 
 Seldom used kernal code in main memory - plan
 =============================================
@@ -334,8 +333,10 @@ building and testing from a private copy.  The user gave the go for all of them,
 - QF1: Kernal/FastSDWritesPlan.txt, built 2026-12-22 (a sector 1.9ms, or 1.7ms in a run, from 32ms).
 - G1's last page, interrupts.md's rule: written 2026-12-22.
 
-Claude's choices, not ruled on
-------------------------------
+Claude's choices
+----------------
+
+Confirmed by the user, all of them, 2026-12-23.
 
 - The file's name, \OS\OS3.SYS.
 - rodata moves with seldom code (A3).

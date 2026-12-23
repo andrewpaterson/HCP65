@@ -2,7 +2,7 @@ Status: in progress 2026-12-22 — Parts R, V, W and K built (W20's rectangles 2
 Part T built; Parts L and O built; ThreadsPlan.txt finished 2026-12-15 (E1's fault
 fixed 2026-12-14, E1a); questions 1 and 2 answered; K16 built 2026-12-20; the second order done
 2026-12-23 (G1's interrupts.md, QD2, QF5, QF4, FastSDWritesPlan.txt, QF2)
-Next: Part X, what was found in others' code: reported, and not given the go
+Next: Part Y (Y1 to Y5), then Part X: the user gave the go to check and fix both, 2026-12-23; paused, no code changed
 
 HCP65 clean-up 1: the code of the DRGView, clock and seldom code plans - plan
 =============================================================================
@@ -560,8 +560,26 @@ step is asked at once.
      library.  Needed by ThreadsPlan E2 only.  Answered 2026-12-13: (a).
 
 
-Part X: reported, not changed
+Part Y: the kernal's and FAT code's findings from the analyser's review
+-----------------------------------------------------------------------
+
+The user, 2026-12-23: check each and fix what is real, with a test, then Part X.  Read against the code 2026-12-23,
+paused before any change.  Nothing reaches any of them today; each is one change away from going wrong.
+  Y1  CFatFile::Close after Init without an Open frees the cache's pointers, which nothing has set.  Init to clear
+      them, in FatFile.cpp and FatFileW65C816.asm; a test natively and on both 65s.
+  Y2  CFatImage::MakeFolders, which is public, doesn't check that the image is open, as the others do.
+  Y3  KernalStartRemote checks its arguments' length but not szPath's (KERNAL_PROGRAM_PATH_LENGTH).
+  Y4  KernalDeviceCalls.cpp copies a device ROM's name and manufacturer by strcpy between two constants that are only
+      equal by chance, both 64: a static_assert.
+  Y5  KernalKeyboard.cpp's extended keys must be KERNAL_KEYBOARD_MAX_CHARS characters at most, and nothing checks it.
+Nothing to do: CFatClusterCache::SetCachedSector and SetDirtySector (their callers keep the index in range), and
+CKernalConsole::VideoText's unused result.
+
+
+Part X: found in others' code
 -----------------------------
+
+The user gave the go to check each and fix it, 2026-12-23.  None checked or changed yet.
 
 X1  WindowLib: CNativeCanvas::BeginPixels lends out its index image.
 X2  CBitReader keeps 256 bytes on the stack.
