@@ -112,7 +112,7 @@ public:
 
 protected:
 	bool	MakeTurntable(CInstanceMesh* pcInstanceMesh, float32 fFieldOfView);
-	void	MakeTexture(CInstanceMesh* pcInstanceMesh, CCookedMesh* pcCooked);
+	bool	MakeTexture(CInstanceMesh* pcInstanceMesh, CCookedMesh* pcCooked);
 };
 
 

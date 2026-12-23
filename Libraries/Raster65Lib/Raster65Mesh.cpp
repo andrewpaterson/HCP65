@@ -201,8 +201,10 @@ static int32 Raster65ByteChannel(CChannels* pcChannels, size iChannel)
 // 106M cycles on the W65C816).  Any other through an accessor, a texel at
 // a time.
 //
+// False, with mszError, if there isn't the memory for the planes.
+//
 //////////////////////////////////////////////////////////////////////////
-void CRaster65Mesh::MakeTexture(CInstanceMesh* pcInstanceMesh, CCookedMesh* pcCooked)
+bool CRaster65Mesh::MakeTexture(CInstanceMesh* pcInstanceMesh, CCookedMesh* pcCooked)
 {
 	Ptr<CMaterial>			pMaterial;
 	Ptr<CImage>				pImage;
@@ -234,6 +236,11 @@ void CRaster65Mesh::MakeTexture(CInstanceMesh* pcInstanceMesh, CCookedMesh* pcCo
 	mauiTextureRed.Resize(RASTER65_TEXELS);
 	mauiTextureGreen.Resize(RASTER65_TEXELS);
 	mauiTextureBlue.Resize(RASTER65_TEXELS);
+	if ((mauiTextureRed.NumElements() != RASTER65_TEXELS) || (mauiTextureGreen.NumElements() != RASTER65_TEXELS) || (mauiTextureBlue.NumElements() != RASTER65_TEXELS))
+	{
+		mszError.Append("There isn't the memory for the mesh's texture.");
+		return false;
+	}
 
 	pcAccessor = NULL;
 	uiColour = 0xFFFFFFFF;
@@ -328,14 +335,15 @@ void CRaster65Mesh::MakeTexture(CInstanceMesh* pcInstanceMesh, CCookedMesh* pcCo
 	{
 		pcAccessor->Kill();
 	}
+	return true;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
 // The tables for the instance's mesh, posed by its connections now (see
-// the class).  False, with mszError, if it can't be drawn: too big, or
-// with nothing to pose it.  pcProgress, if not NULL, is told how far it has
+// the class).  False, with mszError, if it can't be drawn: too big, with
+// nothing to pose it, or without the memory for its texture.  pcProgress, if not NULL, is told how far it has
 // got.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -382,6 +390,7 @@ bool CRaster65Mesh::Make(CInstanceMesh* pcInstanceMesh, float32 fFieldOfView, CW
 	int32					aiN[3];
 	bool					bSkinned;
 	bool					bUnweighted;
+	bool					bTexture;
 
 	mszError.Clear();
 	muiClamped = 0;
@@ -654,7 +663,7 @@ bool CRaster65Mesh::Make(CInstanceMesh* pcInstanceMesh, float32 fFieldOfView, CW
 	}
 
 	cPart.Init(pcProgress, RASTER65_MAKE_VERTICES, WORK_PROGRESS_WHOLE);
-	MakeTexture(pcInstanceMesh, pcCooked);
+	bTexture = MakeTexture(pcInstanceMesh, pcCooked);
 	cPart.Step(1, 1);
 
 	aiBoneItems.Kill();
@@ -662,7 +671,7 @@ bool CRaster65Mesh::Make(CInstanceMesh* pcInstanceMesh, float32 fFieldOfView, CW
 	aiWeight.Kill();
 	aiBone.Kill();
 	aiFirst.Kill();
-	return true;
+	return bTexture;
 }
 
 

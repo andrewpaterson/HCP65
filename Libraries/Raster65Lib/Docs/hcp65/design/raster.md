@@ -186,6 +186,9 @@ Memory is tight.  The first load's heap peaks at about 4.1MB, with a bank or so 
 the scene again at about 4.6MB, as the window keeps about 100KB more by then (its chooser's and frames' state).
 Freeing the scene shown (DRGView.cpp's FreeScene) unloads the coprocessor host too ([`CRaster65Host::Unload`]: the
 mesh is given up and the buffers freed, the coprocessors stopped but kept), or the second load ran out.
+[`CRaster65Mesh::Make`] fails, saying so, if there isn't the memory for the texture's three 64KB planes, and the window
+then shows no scene.  The kernal test checks its partial paints ([`CWindow::SetVerifyRedraw`]) while the second scene
+loads, which takes a copy of the window's pixels, 225KB, and an eighth of another.
 
 Measured on the emulator (Release x64, 2026-12-15, with the bar; the host at 25MHz, to the nearest 2M cycles):
 

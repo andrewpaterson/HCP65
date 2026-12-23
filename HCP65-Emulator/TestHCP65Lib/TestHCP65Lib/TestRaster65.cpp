@@ -2,6 +2,7 @@
 #include <string.h>
 #include "BaseLib/FileUtil.h"
 #include "BaseLib/GlobalDataTypesIO.h"
+#include "BaseLib/NullAllocator.h"
 #include "StandardLib/Objects.h"
 #include "SupportLib/AnimationPlayer.h"
 #include "SupportLib/Image.h"
@@ -334,7 +335,8 @@ static void TestRaster65CheckTexture(CInstanceMesh* pcInstanceMesh, CRaster65Mes
 //
 // The small Goober's tables (DRGView/Scenes/GOOBER.DRG, DRGShrink's): his
 // vertices, triangles, bones and items, the turntable that fits him on
-// the screen, and his texture.  A mesh with no editor makes none.
+// the screen, and his texture.  A mesh with no editor makes none, nor does
+// one without the memory for a plane of its texture, until it has it.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestRaster65Mesh(void)
@@ -364,6 +366,16 @@ void TestRaster65Mesh(void)
 		AssertFalse(cMesh.Make(&pEmpty, TEST_RASTER65_FIELD_OF_VIEW));
 		AssertString("The instance has no mesh.", cMesh.mszError.Text());
 		pEmpty = NULL;
+
+		cMesh.mauiTextureBlue.Kill();
+		cMesh.mauiTextureBlue.Init(&gcNullAllocator);
+		AssertFalse(cMesh.Make(pcInstanceMesh, TEST_RASTER65_FIELD_OF_VIEW));
+		AssertString("There isn't the memory for the mesh's texture.", cMesh.mszError.Text());
+		cMesh.mauiTextureBlue.Kill();
+		cMesh.mauiTextureBlue.Init();
+		AssertTrue(cMesh.Make(pcInstanceMesh, TEST_RASTER65_FIELD_OF_VIEW));
+		AssertString("", cMesh.mszError.Text());
+		TestRaster65CheckTexture(pcInstanceMesh, &cMesh);
 		cMesh.Kill();
 	}
 	TestRaster65End(pScene);
