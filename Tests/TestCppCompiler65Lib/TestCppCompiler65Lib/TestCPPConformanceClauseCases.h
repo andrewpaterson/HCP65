@@ -15583,6 +15583,53 @@ static const SConformanceCase gasConformanceClause8[] =
 		"template<class T> int F(T t) { struct L { int g(T* p = 5) { return 1; } }; auto l = [](T* q = 5) { return 2; }; int k; return l(&k); }\n"
 		"int main() { return F(1); }\n"
 	},
+	//8.5.4 [dcl.init.list] p3: a reference to a class bound to a list, an aggregate's, at namespace scope
+	{
+		"DclReferenceFromListGlobal", 34,
+		"struct P { int x, y; };\n"
+		"const P& g = { 3, 4 };\n"
+		"int main() { return g.x * 10 + g.y; }\n"
+	},
+	//8.5.4 [dcl.init.list] p3: a reference to a class bound to a list, locals, with and without =, && and an empty list
+	{
+		"DclReferenceFromListLocal", 122,
+		"struct P { int x, y; };\n"
+		"int F(const P& p) { return p.x * 10 + p.y; }\n"
+		"int main() { const P& g = { 3, 4 }; const P& h{ 1, 2 }; P&& r = { 5, 6 }; r.x = 7; const P& e = {}; return F(g) + F(h) + F(r) + F(e); }\n"
+	},
+	//8.5.4 [dcl.init.list] p3: a reference to a class bound to a list, the one object in the list
+	{
+		"DclReferenceFromListObject", 10,
+		"struct P { int x, y; };\n"
+		"int main() { P p = { 1, 2 }; const P& g = { p }; p.x = 9; return g.x + (&g == &p); }\n"
+	},
+	//8.5.4 [dcl.init.list] p3: a reference to a class bound to a list, a constructor takes it
+	{
+		"DclReferenceFromListConstructor", 42,
+		"struct S { int v; S(int a, int b) : v(a * b) { } };\n"
+		"const S& g = { 3, 4 };\n"
+		"int main() { const S& s = { 5, 6 }; return g.v + s.v; }\n"
+	},
+	//8.5.4 [dcl.init.list] p3: a reference to a class bound to a list, constexpr, and a static local
+	{
+		"DclReferenceFromListConstexpr", 46,
+		"struct P { int x, y; };\n"
+		"constexpr const P& g = { 3, 4 };\n"
+		"static_assert(g.x == 3, \"\");\n"
+		"int main() { static const P& s = { 5, 6 }; return g.y * 10 + s.y; }\n"
+	},
+	//8.5.4 [dcl.init.list] p3: a reference to a class bound to a list, not const
+	{
+		"DclReferenceFromListNotConstRefused", CONFORMANCE_REFUSED,
+		"struct P { int x, y; };\n"
+		"int main() { P& g = { 3, 4 }; return g.x; }\n"
+	},
+	//8.5.4 [dcl.init.list] p3: a reference to a class bound to a list, too long a list
+	{
+		"DclReferenceFromListTooLongRefused", CONFORMANCE_REFUSED,
+		"struct P { int x, y; };\n"
+		"int main() { const P& g = { 3, 4, 5 }; return g.x; }\n"
+	},
 	//8.3.4 [dcl.array] p1: a member array's bound is greater than zero too
 	{
 		"DclMemberArrayZeroBoundRefused", CONFORMANCE_REFUSED,
