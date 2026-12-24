@@ -148,7 +148,9 @@ extern "C" KERNAL_NO_INLINE uint16 KernalDeviceInfoCall(uint16 uiIndex, uint32 u
 		sInfo.uiNumUnits = pcDriver ? pcDriver->NumUnits() : 0;
 		sInfo.uiRevision = psROM->uiRevision;
 		sInfo.uiOpen = (pcDriver && pcDriver->IsOpen()) ? 1 : 0;
+		//noinspection UnboundedFormat: a device ROM's text ends in its own field, no longer than this one (the static_asserts above).
 		strcpy(sInfo.szName, psROM->szName);
+		//noinspection UnboundedFormat: as szName.
 		strcpy(sInfo.szManufacturer, psROM->szManufacturer);
 		if (pcDriver && (gsKernalStatus.uiLoadedDrivers & ((uint32)1 << uiSlot)))
 		{
@@ -167,7 +169,9 @@ extern "C" KERNAL_NO_INLINE uint16 KernalDeviceInfoCall(uint16 uiIndex, uint32 u
 	sInfo.uiSlot = uiSlot;
 	sInfo.uiNumUnits = psBoard->uiNumUnits;
 	sInfo.uiRevision = psBoard->uiRevision;
+	//noinspection UnboundedFormat: a device ROM's text ends in its own field, no longer than this one (the static_asserts above).
 	strcpy(sInfo.szName, psBoard->szName);
+	//noinspection UnboundedFormat: as szName.
 	strcpy(sInfo.szManufacturer, psBoard->szManufacturer);
 	if (psBoard->uiLoaded)
 	{

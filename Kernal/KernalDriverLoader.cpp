@@ -504,6 +504,7 @@ static uint16 KernalLoadModule(const char* szFile, uint16 uiSlot, const uint8* p
 	}
 
 	strcpy(szPath, KERNAL_DRIVER_DIRECTORY);
+	//noinspection UnboundedFormat: szFile is a device ROM's, which ends in DEVICE_ROM_DRIVER_LENGTH: szPath is the directory's length more.
 	strcat(szPath, szFile);
 	psModule = &gasKernalModules[guiKernalNumModules];
 	sPlace.psModule = psModule;
@@ -520,6 +521,7 @@ static uint16 KernalLoadModule(const char* szFile, uint16 uiSlot, const uint8* p
 	}
 	if (uiResult == KERNAL_LOAD_SUCCESS)
 	{
+		//noinspection UnboundedFormat: szFile is a device ROM's, whose field is as long as this one.
 		strcpy(psModule->szFile, szFile);
 		psModule->uiNumDrivers = 0;
 		guiKernalNumModules++;

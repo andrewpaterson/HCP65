@@ -1207,8 +1207,11 @@ static void KernalReportBoards(void)
 		if (psDevice->psROM)
 		{
 			psBoard->uiRevision = psDevice->psROM->uiRevision;
+			//noinspection UnboundedFormat: a device ROM's text ends in its field, which is as long as this one.
 			strcpy(psBoard->szName, psDevice->psROM->szName);
+			//noinspection UnboundedFormat: as szName.
 			strcpy(psBoard->szManufacturer, psDevice->psROM->szManufacturer);
+			//noinspection UnboundedFormat: as szName.
 			strcpy(psBoard->szDriverFile, psDevice->psROM->szDriverFile);
 			pcDriver = KernalGetDriver(KERNAL_SATELLITE_FIRST_SLOT + i);
 			psBoard->uiNumUnits = pcDriver ? (uint8)pcDriver->NumUnits() : 0;
@@ -1995,7 +1998,9 @@ static void KernalReadRemoteJob(void)
 		}
 		if (uiDone >= guiKernalRemoteSize)
 		{
+			//noinspection UnboundedFormat: the caller found it shorter than KERNAL_PROGRAM_PATH_LENGTH, which the block has room for.
 			strcpy((char*)&gpuiKernalRemoteBytes[guiKernalRemoteSize], gszKernalRemotePath);
+			//noinspection UnboundedFormat: as the path: the block has KERNAL_COMMAND_LINE_SIZE for it.
 			strcpy((char*)&gpuiKernalRemoteBytes[guiKernalRemoteSize + KERNAL_PROGRAM_PATH_LENGTH], gszKernalRemoteArguments);
 			guiKernalRemoteResult = KERNAL_PROCESS_NONE;
 		}

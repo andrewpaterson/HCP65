@@ -143,6 +143,7 @@ uint8 CKernalKeyboard::Decode(uint8 uiCode, char* szChars)
 		{
 			if (psExtended->uiCode == uiCode)
 			{
+				//noinspection UnboundedFormat: gasKernalExtendedKeys' texts, none longer than KERNAL_KEYBOARD_MAX_CHARS.
 				strcpy(szChars, psExtended->szChars);
 				return (uint8)strlen(szChars);
 			}

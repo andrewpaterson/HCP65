@@ -320,6 +320,7 @@ static bool ShellMakePath(const char* szName, char* szPath)
 	szJoined[0] = '\0';
 	if (!ShellIsSeparator(szName[0]))
 	{
+		//noinspection UnboundedFormat: the current directory is half szJoined's length at most.
 		strcpy(szJoined, gszShellDirectory);
 		strcat(szJoined, "\\");
 	}
@@ -327,6 +328,7 @@ static bool ShellMakePath(const char* szName, char* szPath)
 	{
 		return false;
 	}
+	//noinspection UnboundedFormat: the two lengths are tested just above.
 	strcat(szJoined, szName);
 
 	//Each part between '\'s onto the path, which never ends in '\' (but is "\" for the root).
@@ -556,6 +558,7 @@ static bool ShellCd(uint16 uiWords, char** aszWords)
 		ShellWrite(" isn't a directory.\n");
 		return true;
 	}
+	//noinspection UnboundedFormat: both are SHELL_PATH_LENGTH.
 	strcpy(gszShellDirectory, szPath);
 	return true;
 }
@@ -1410,6 +1413,7 @@ static bool ShellAddJob(uint16 uiProgram, const char* szPath)
 		if (gasShellJobs[i].uiProgram == 0)
 		{
 			gasShellJobs[i].uiProgram = uiProgram;
+			//noinspection UnboundedFormat: both are SHELL_PATH_LENGTH.
 			strcpy(gasShellJobs[i].szPath, szPath);
 			return true;
 		}
@@ -1614,6 +1618,7 @@ static bool ShellFindProgram(const char* szName, char* szPath)
 	{
 		return false;
 	}
+	//noinspection UnboundedFormat: its length, with .EXE's, is tested just above.
 	strcpy(szWithExtension, szName);
 	if (!strchr(szName, '.'))
 	{
@@ -1628,6 +1633,7 @@ static bool ShellFindProgram(const char* szName, char* szPath)
 		return false;
 	}
 	strcpy(szInOS, SHELL_PROGRAM_DIRECTORY);
+	//noinspection UnboundedFormat: the two lengths are tested just above.
 	strcat(szInOS, szWithExtension);
 	return ShellMakePath(szInOS, szPath) && (KernalFileSize(szPath) != KERNAL_FILE_NOT_FOUND);
 }
@@ -1705,6 +1711,7 @@ static bool ShellDo(char* szLine)
 	char					szWhole[SHELL_LINE_LENGTH];
 	char*					szArguments;
 
+	//noinspection UnboundedFormat: both are SHELL_LINE_LENGTH.
 	strcpy(szWhole, szLine);
 	uiWords = ShellSplit(szLine, aszWords);
 	if (uiWords == 0)

@@ -347,6 +347,7 @@ uint16 CKernalCoprocessorBoard::Load(uint16 uiUnit, uint32 uiPath, uint32* puiJo
 		{
 			return KERNAL_DRIVER_BAD_ARGUMENT;
 		}
+		//noinspection UnboundedFormat: its length is tested just above.
 		strcpy(szPath, (const char*)uiPath);
 	}
 	else if (!KernalUserString(uiPath, szPath, COPROCESSOR_BOARD_PATH_LENGTH))

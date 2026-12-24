@@ -1954,6 +1954,7 @@ extern "C" uint16 KernalCallProgram(uint32 uiAddress)
 		sInfo.uiParent = KernalProcessParent(uiProcess);
 		sInfo.uiState = KernalProcessState(uiProcess);
 		sInfo.bConsole = KernalForegroundID() == sInfo.uiProgram;
+		//noinspection UnboundedFormat: the paths kept are KERNAL_MAX_PATH long, as this field is.
 		strcpy(sInfo.szPath, KernalProcessPathOf(uiProcess));
 		if (!KernalCopyToUser(sCall.uiAddress, (uint8*)&sInfo, sizeof(SKernalProgramInfo)))
 		{
