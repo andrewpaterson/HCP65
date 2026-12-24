@@ -2735,9 +2735,9 @@ void TestCPP816MovedCode(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // BaseLib units compiled for the W65C816 without errors: the IR of each
-// function verifies after the optimiser (Float32Vec2TransformCoords's two
-// muls of its counter once read a moved instruction's result, and the
-// first parameter was replaced).
+// function verifies after the optimiser (in a loop over vectors with two
+// strides, the two muls of its counter once read a moved instruction's
+// result, and the first parameter was replaced).
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCPP816CompileBaseLibUnits(void)
