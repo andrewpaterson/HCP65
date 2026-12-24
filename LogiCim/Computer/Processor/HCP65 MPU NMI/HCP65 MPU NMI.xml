@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 MPU NMI/HCP65 MPU NMI.kicad_sch" madeWith="8" contents="-2479821374199747923" converted="-1902939633584666327" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 MPU NMI/HCP65 MPU NMI.kicad_sch" madeWith="11" contents="-2479821374199747923" converted="-1902939633584666327" pinsPlaced="true">
       <Connector reference="J2" pins="32">
-        <ConnectorPin number="1" x="31.749999999999996" y="116.84"/>
+        <ConnectorPin number="1" x="31.749999999999996" y="116.84" supply="5V"/>
         <ConnectorPin number="2" x="31.749999999999996" y="119.38000000000001"/>
         <ConnectorPin number="3" x="31.749999999999996" y="121.92"/>
         <ConnectorPin number="4" x="31.749999999999996" y="124.46000000000001"/>
-        <ConnectorPin number="5" x="31.749999999999996" y="127"/>
+        <ConnectorPin number="5" x="31.749999999999996" y="127" supply="GND"/>
         <ConnectorPin number="6" x="31.749999999999996" y="129.53999999999999"/>
         <ConnectorPin number="7" x="31.749999999999996" y="132.08000000000001"/>
         <ConnectorPin number="8" x="31.749999999999996" y="134.62"/>
         <ConnectorPin number="9" x="31.749999999999996" y="137.16"/>
         <ConnectorPin number="10" x="31.749999999999996" y="139.69999999999999"/>
         <ConnectorPin number="11" x="31.749999999999996" y="142.24000000000001"/>
-        <ConnectorPin number="12" x="31.749999999999996" y="144.78"/>
+        <ConnectorPin number="12" x="31.749999999999996" y="144.78" supply="GND"/>
         <ConnectorPin number="13" x="31.749999999999996" y="147.31999999999999"/>
         <ConnectorPin number="14" x="31.749999999999996" y="149.86000000000001"/>
         <ConnectorPin number="15" x="31.749999999999996" y="152.40000000000001"/>
@@ -23,18 +23,18 @@
         <ConnectorPin number="31" x="52.069999999999993" y="119.38000000000001"/>
         <ConnectorPin number="30" x="52.069999999999993" y="121.92"/>
         <ConnectorPin number="29" x="52.069999999999993" y="124.46000000000001"/>
-        <ConnectorPin number="28" x="52.069999999999993" y="127"/>
+        <ConnectorPin number="28" x="52.069999999999993" y="127" supply="GND"/>
         <ConnectorPin number="27" x="52.069999999999993" y="129.53999999999999"/>
         <ConnectorPin number="26" x="52.069999999999993" y="132.08000000000001"/>
         <ConnectorPin number="25" x="52.069999999999993" y="134.62"/>
         <ConnectorPin number="24" x="52.069999999999993" y="137.16"/>
         <ConnectorPin number="23" x="52.069999999999993" y="139.69999999999999"/>
         <ConnectorPin number="22" x="52.069999999999993" y="142.24000000000001"/>
-        <ConnectorPin number="21" x="52.069999999999993" y="144.78"/>
+        <ConnectorPin number="21" x="52.069999999999993" y="144.78" supply="GND"/>
         <ConnectorPin number="20" x="52.069999999999993" y="147.31999999999999"/>
         <ConnectorPin number="19" x="52.069999999999993" y="149.86000000000001"/>
-        <ConnectorPin number="18" x="52.069999999999993" y="152.40000000000001"/>
-        <ConnectorPin number="17" x="52.069999999999993" y="154.94"/>
+        <ConnectorPin number="18" x="52.069999999999993" y="152.40000000000001" supply="3.3V"/>
+        <ConnectorPin number="17" x="52.069999999999993" y="154.94" supply="5V"/>
       </Connector>
     </Schematic>
     <FaultMark mark="Recorded" fault="Wrong pinout" part="IC6" symbol="b26f591b-4b0d-4a82-97cc-b3ddaa837cd8" pin="1" text="1"/>

@@ -1,43 +1,43 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Audio DAC/Audio DAC.kicad_sch" madeWith="8" contents="-3079362417126690198" converted="3389011144219090572" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Audio DAC/Audio DAC.kicad_sch" madeWith="11" contents="-3079362417126690198" converted="3389011144219090572" pinsPlaced="true">
       <Connector reference="J1" pins="32">
-        <ConnectorPin number="1" x="34.290000000000006" y="78.739999999999995"/>
+        <ConnectorPin number="1" x="34.290000000000006" y="78.739999999999995" supply="5V"/>
         <ConnectorPin number="2" x="34.290000000000006" y="81.280000000000001"/>
         <ConnectorPin number="3" x="34.290000000000006" y="83.819999999999993"/>
         <ConnectorPin number="4" x="34.290000000000006" y="86.359999999999999"/>
-        <ConnectorPin number="5" x="34.290000000000006" y="88.899999999999991"/>
+        <ConnectorPin number="5" x="34.290000000000006" y="88.899999999999991" supply="GND"/>
         <ConnectorPin number="6" x="34.290000000000006" y="91.439999999999998"/>
         <ConnectorPin number="7" x="34.290000000000006" y="93.97999999999999"/>
         <ConnectorPin number="8" x="34.290000000000006" y="96.519999999999996"/>
         <ConnectorPin number="9" x="34.290000000000006" y="99.060000000000002"/>
         <ConnectorPin number="10" x="34.290000000000006" y="101.59999999999999"/>
         <ConnectorPin number="11" x="34.290000000000006" y="104.13999999999999"/>
-        <ConnectorPin number="12" x="34.290000000000006" y="106.67999999999999"/>
+        <ConnectorPin number="12" x="34.290000000000006" y="106.67999999999999" supply="GND"/>
         <ConnectorPin number="13" x="34.290000000000006" y="109.22"/>
         <ConnectorPin number="14" x="34.290000000000006" y="111.75999999999999"/>
         <ConnectorPin number="15" x="34.290000000000006" y="114.3"/>
         <ConnectorPin number="16" x="34.290000000000006" y="116.84"/>
-        <ConnectorPin number="17" x="54.609999999999999" y="116.84"/>
+        <ConnectorPin number="17" x="54.609999999999999" y="116.84" supply="5V"/>
         <ConnectorPin number="18" x="54.609999999999999" y="114.3"/>
         <ConnectorPin number="19" x="54.609999999999999" y="111.75999999999999"/>
         <ConnectorPin number="20" x="54.609999999999999" y="109.22"/>
-        <ConnectorPin number="21" x="54.609999999999999" y="106.67999999999999"/>
+        <ConnectorPin number="21" x="54.609999999999999" y="106.67999999999999" supply="GND"/>
         <ConnectorPin number="22" x="54.609999999999999" y="104.13999999999999"/>
         <ConnectorPin number="23" x="54.609999999999999" y="101.59999999999999"/>
         <ConnectorPin number="24" x="54.609999999999999" y="99.060000000000002"/>
         <ConnectorPin number="25" x="54.609999999999999" y="96.519999999999996"/>
         <ConnectorPin number="26" x="54.609999999999999" y="93.97999999999999"/>
         <ConnectorPin number="27" x="54.609999999999999" y="91.439999999999998"/>
-        <ConnectorPin number="28" x="54.609999999999999" y="88.899999999999991"/>
+        <ConnectorPin number="28" x="54.609999999999999" y="88.899999999999991" supply="GND"/>
         <ConnectorPin number="29" x="54.609999999999999" y="86.359999999999999"/>
         <ConnectorPin number="30" x="54.609999999999999" y="83.819999999999993"/>
         <ConnectorPin number="31" x="54.609999999999999" y="81.280000000000001"/>
         <ConnectorPin number="32" x="54.609999999999999" y="78.739999999999995"/>
       </Connector>
       <Connector reference="J2" pins="5">
-        <ConnectorPin number="1" x="184.15000000000001" y="49.530000000000001"/>
+        <ConnectorPin number="1" x="184.15000000000001" y="49.530000000000001" supply="GND"/>
         <ConnectorPin number="2" x="168.91" y="39.369999999999997"/>
         <ConnectorPin number="3" x="168.91" y="34.289999999999999"/>
         <ConnectorPin number="4" x="168.91" y="41.909999999999997"/>

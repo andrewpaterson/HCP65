@@ -9,23 +9,23 @@
     <Include file="../Coprocessor Clock/Coprocessor Clock.xml"/>
     <Include file="../Coprocessor Support/Coprocessor Support.xml"/>
     <Include file="../Coprocessor Transceiver/Coprocessor Transceiver.xml"/>
-    <Schematic file="../../../../Kicad/Computer/Coprocessor/Coprocessor Board - Additional/Coprocessor Board - Additional.kicad_sch" madeWith="8" contents="447969891575933463" converted="8176556324424342972" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Coprocessor/Coprocessor Board - Additional/Coprocessor Board - Additional.kicad_sch" madeWith="11" contents="447969891575933463" converted="8176556324424342972" pinsPlaced="false">
       <Connector reference="J10" pins="12">
-        <ConnectorPin number="1" x="462.28000000000003" y="213.36000000000001"/>
-        <ConnectorPin number="2" x="462.28000000000003" y="215.90000000000001"/>
+        <ConnectorPin number="1" x="462.28000000000003" y="213.36000000000001" supply="12V"/>
+        <ConnectorPin number="2" x="462.28000000000003" y="215.90000000000001" supply="GND"/>
         <ConnectorPin number="3" x="462.28000000000003" y="218.44"/>
-        <ConnectorPin number="4" x="462.28000000000003" y="220.97999999999999"/>
+        <ConnectorPin number="4" x="462.28000000000003" y="220.97999999999999" supply="GND"/>
         <ConnectorPin number="5" x="462.28000000000003" y="223.52000000000001"/>
         <ConnectorPin number="6" x="462.28000000000003" y="226.06"/>
         <ConnectorPin number="7" x="462.28000000000003" y="228.59999999999999"/>
         <ConnectorPin number="8" x="462.28000000000003" y="231.14000000000001"/>
         <ConnectorPin number="9" x="462.28000000000003" y="233.68000000000001"/>
         <ConnectorPin number="10" x="462.28000000000003" y="236.22"/>
-        <ConnectorPin number="11" x="462.28000000000003" y="238.75999999999999"/>
-        <ConnectorPin number="12" x="462.28000000000003" y="241.30000000000001"/>
+        <ConnectorPin number="11" x="462.28000000000003" y="238.75999999999999" supply="GND"/>
+        <ConnectorPin number="12" x="462.28000000000003" y="241.30000000000001" supply="GND"/>
       </Connector>
       <Connector reference="J8" pins="12">
-        <ConnectorPin number="1" x="462.28000000000003" y="147.32000000000002"/>
+        <ConnectorPin number="1" x="462.28000000000003" y="147.32000000000002" supply="GND"/>
         <ConnectorPin number="2" x="462.28000000000003" y="149.86000000000001"/>
         <ConnectorPin number="3" x="462.28000000000003" y="152.40000000000001"/>
         <ConnectorPin number="4" x="462.28000000000003" y="154.94"/>
@@ -36,17 +36,17 @@
         <ConnectorPin number="9" x="462.28000000000003" y="167.64000000000001"/>
         <ConnectorPin number="10" x="462.28000000000003" y="170.18000000000001"/>
         <ConnectorPin number="11" x="462.28000000000003" y="172.72"/>
-        <ConnectorPin number="12" x="462.28000000000003" y="175.26000000000002"/>
+        <ConnectorPin number="12" x="462.28000000000003" y="175.26000000000002" supply="GND"/>
       </Connector>
       <Connector reference="J12" pins="4">
-        <ConnectorPin number="1" x="462.28000000000003" y="279.39999999999998"/>
+        <ConnectorPin number="1" x="462.28000000000003" y="279.39999999999998" supply="GND"/>
         <ConnectorPin number="2" x="462.28000000000003" y="281.94"/>
         <ConnectorPin number="3" x="462.28000000000003" y="284.48000000000002"/>
-        <ConnectorPin number="4" x="462.28000000000003" y="287.01999999999998"/>
+        <ConnectorPin number="4" x="462.28000000000003" y="287.01999999999998" supply="GND"/>
       </Connector>
       <Connector reference="J13" pins="8">
         <ConnectorPin number="1" x="462.28000000000003" y="251.45999999999998"/>
-        <ConnectorPin number="2" x="462.28000000000003" y="253.99999999999997"/>
+        <ConnectorPin number="2" x="462.28000000000003" y="253.99999999999997" supply="GND"/>
         <ConnectorPin number="3" x="462.28000000000003" y="256.53999999999996"/>
         <ConnectorPin number="4" x="462.28000000000003" y="259.07999999999998"/>
         <ConnectorPin number="5" x="462.28000000000003" y="261.62"/>
@@ -55,17 +55,17 @@
         <ConnectorPin number="8" x="462.28000000000003" y="269.24000000000001"/>
       </Connector>
       <Connector reference="J9" pins="8">
-        <ConnectorPin number="1" x="462.28000000000003" y="185.41999999999999"/>
+        <ConnectorPin number="1" x="462.28000000000003" y="185.41999999999999" supply="GND"/>
         <ConnectorPin number="2" x="462.28000000000003" y="187.95999999999998"/>
         <ConnectorPin number="3" x="462.28000000000003" y="190.5"/>
         <ConnectorPin number="4" x="462.28000000000003" y="193.03999999999999"/>
         <ConnectorPin number="5" x="462.28000000000003" y="195.57999999999998"/>
         <ConnectorPin number="6" x="462.28000000000003" y="198.12"/>
         <ConnectorPin number="7" x="462.28000000000003" y="200.66"/>
-        <ConnectorPin number="8" x="462.28000000000003" y="203.19999999999999"/>
+        <ConnectorPin number="8" x="462.28000000000003" y="203.19999999999999" supply="GND"/>
       </Connector>
       <Connector reference="J11" pins="20">
-        <ConnectorPin number="1" x="462.28000000000003" y="87.629999999999995"/>
+        <ConnectorPin number="1" x="462.28000000000003" y="87.629999999999995" supply="GND"/>
         <ConnectorPin number="2" x="462.28000000000003" y="90.169999999999987"/>
         <ConnectorPin number="3" x="462.28000000000003" y="92.709999999999994"/>
         <ConnectorPin number="4" x="462.28000000000003" y="95.25"/>

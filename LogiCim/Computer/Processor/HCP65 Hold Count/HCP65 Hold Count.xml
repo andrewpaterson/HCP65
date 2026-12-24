@@ -1,32 +1,32 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 Hold Count/HCP65 Hold Count.kicad_sch" madeWith="8" contents="4602096589202925072" converted="-4483580873564234872" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 Hold Count/HCP65 Hold Count.kicad_sch" madeWith="11" contents="4602096589202925072" converted="-4483580873564234872" pinsPlaced="true">
       <Connector reference="J1" pins="24">
-        <ConnectorPin number="1" x="30.48" y="31.75"/>
+        <ConnectorPin number="1" x="30.48" y="31.75" supply="5V"/>
         <ConnectorPin number="2" x="30.48" y="34.289999999999999"/>
         <ConnectorPin number="3" x="30.48" y="36.829999999999998"/>
-        <ConnectorPin number="4" x="30.48" y="39.369999999999997"/>
+        <ConnectorPin number="4" x="30.48" y="39.369999999999997" supply="GND"/>
         <ConnectorPin number="5" x="30.48" y="41.909999999999997"/>
         <ConnectorPin number="6" x="30.48" y="44.450000000000003"/>
         <ConnectorPin number="7" x="30.48" y="46.990000000000002"/>
         <ConnectorPin number="8" x="30.48" y="49.530000000000001"/>
-        <ConnectorPin number="9" x="30.48" y="52.07"/>
+        <ConnectorPin number="9" x="30.48" y="52.07" supply="GND"/>
         <ConnectorPin number="10" x="30.48" y="54.609999999999999"/>
         <ConnectorPin number="11" x="30.48" y="57.149999999999999"/>
-        <ConnectorPin number="12" x="30.48" y="59.689999999999998"/>
+        <ConnectorPin number="12" x="30.48" y="59.689999999999998" supply="3.3V"/>
         <ConnectorPin number="24" x="50.799999999999997" y="31.75"/>
         <ConnectorPin number="23" x="50.799999999999997" y="34.289999999999999"/>
         <ConnectorPin number="22" x="50.799999999999997" y="36.829999999999998"/>
-        <ConnectorPin number="21" x="50.799999999999997" y="39.369999999999997"/>
+        <ConnectorPin number="21" x="50.799999999999997" y="39.369999999999997" supply="GND"/>
         <ConnectorPin number="20" x="50.799999999999997" y="41.909999999999997"/>
         <ConnectorPin number="19" x="50.799999999999997" y="44.450000000000003"/>
         <ConnectorPin number="18" x="50.799999999999997" y="46.990000000000002"/>
         <ConnectorPin number="17" x="50.799999999999997" y="49.530000000000001"/>
-        <ConnectorPin number="16" x="50.799999999999997" y="52.07"/>
+        <ConnectorPin number="16" x="50.799999999999997" y="52.07" supply="GND"/>
         <ConnectorPin number="15" x="50.799999999999997" y="54.609999999999999"/>
         <ConnectorPin number="14" x="50.799999999999997" y="57.149999999999999"/>
-        <ConnectorPin number="13" x="50.799999999999997" y="59.689999999999998"/>
+        <ConnectorPin number="13" x="50.799999999999997" y="59.689999999999998" supply="5V"/>
       </Connector>
     </Schematic>
     <Test name="A hold of 3, and the next" circuit="HCP65 Hold Count">

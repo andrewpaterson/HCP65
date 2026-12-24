@@ -1,40 +1,40 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Main/Main Memory Full Enable/Main Memory Full Enable.kicad_sch" madeWith="8" contents="7885375782197723949" converted="-520056005943233029" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Main/Main Memory Full Enable/Main Memory Full Enable.kicad_sch" madeWith="11" contents="7885375782197723949" converted="-520056005943233029" pinsPlaced="true">
       <Connector reference="J2" pins="32">
-        <ConnectorPin number="1" x="35.560000000000002" y="100.33"/>
+        <ConnectorPin number="1" x="35.560000000000002" y="100.33" supply="5V"/>
         <ConnectorPin number="2" x="35.560000000000002" y="102.87"/>
         <ConnectorPin number="3" x="35.560000000000002" y="105.41"/>
         <ConnectorPin number="4" x="35.560000000000002" y="107.95"/>
-        <ConnectorPin number="5" x="35.560000000000002" y="110.48999999999999"/>
+        <ConnectorPin number="5" x="35.560000000000002" y="110.48999999999999" supply="GND"/>
         <ConnectorPin number="6" x="35.560000000000002" y="113.03"/>
         <ConnectorPin number="7" x="35.560000000000002" y="115.56999999999999"/>
         <ConnectorPin number="8" x="35.560000000000002" y="118.11"/>
         <ConnectorPin number="9" x="35.560000000000002" y="120.65000000000001"/>
         <ConnectorPin number="10" x="35.560000000000002" y="123.19"/>
         <ConnectorPin number="11" x="35.560000000000002" y="125.72999999999999"/>
-        <ConnectorPin number="12" x="35.560000000000002" y="128.27000000000001"/>
+        <ConnectorPin number="12" x="35.560000000000002" y="128.27000000000001" supply="GND"/>
         <ConnectorPin number="13" x="35.560000000000002" y="130.81"/>
         <ConnectorPin number="14" x="35.560000000000002" y="133.34999999999999"/>
         <ConnectorPin number="15" x="35.560000000000002" y="135.88999999999999"/>
         <ConnectorPin number="16" x="35.560000000000002" y="138.43000000000001"/>
-        <ConnectorPin number="32" x="55.879999999999995" y="100.33"/>
+        <ConnectorPin number="32" x="55.879999999999995" y="100.33" supply="3.3V"/>
         <ConnectorPin number="31" x="55.879999999999995" y="102.87"/>
         <ConnectorPin number="30" x="55.879999999999995" y="105.41"/>
         <ConnectorPin number="29" x="55.879999999999995" y="107.95"/>
-        <ConnectorPin number="28" x="55.879999999999995" y="110.48999999999999"/>
+        <ConnectorPin number="28" x="55.879999999999995" y="110.48999999999999" supply="GND"/>
         <ConnectorPin number="27" x="55.879999999999995" y="113.03"/>
         <ConnectorPin number="26" x="55.879999999999995" y="115.56999999999999"/>
         <ConnectorPin number="25" x="55.879999999999995" y="118.11"/>
         <ConnectorPin number="24" x="55.879999999999995" y="120.65000000000001"/>
         <ConnectorPin number="23" x="55.879999999999995" y="123.19"/>
         <ConnectorPin number="22" x="55.879999999999995" y="125.72999999999999"/>
-        <ConnectorPin number="21" x="55.879999999999995" y="128.27000000000001"/>
+        <ConnectorPin number="21" x="55.879999999999995" y="128.27000000000001" supply="GND"/>
         <ConnectorPin number="20" x="55.879999999999995" y="130.81"/>
         <ConnectorPin number="19" x="55.879999999999995" y="133.34999999999999"/>
         <ConnectorPin number="18" x="55.879999999999995" y="135.88999999999999"/>
-        <ConnectorPin number="17" x="55.879999999999995" y="138.43000000000001"/>
+        <ConnectorPin number="17" x="55.879999999999995" y="138.43000000000001" supply="5V"/>
       </Connector>
     </Schematic>
     <Test name="Enables" circuit="Main Memory Full Enable">

@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 MPU Memory/HCP65 MPU Memory.kicad_sch" madeWith="8" contents="-4869984157034445502" converted="-1323150612709468173" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 MPU Memory/HCP65 MPU Memory.kicad_sch" madeWith="11" contents="-4869984157034445502" converted="-1323150612709468173" pinsPlaced="true">
       <Connector reference="J8" pins="48">
-        <ConnectorPin number="1" x="25.400000000000002" y="118.11"/>
+        <ConnectorPin number="1" x="25.400000000000002" y="118.11" supply="5V"/>
         <ConnectorPin number="2" x="25.400000000000002" y="120.65000000000001"/>
         <ConnectorPin number="3" x="25.400000000000002" y="123.19"/>
         <ConnectorPin number="4" x="25.400000000000002" y="125.73"/>
         <ConnectorPin number="5" x="25.400000000000002" y="128.27000000000001"/>
         <ConnectorPin number="6" x="25.400000000000002" y="130.81"/>
-        <ConnectorPin number="7" x="25.400000000000002" y="133.34999999999999"/>
+        <ConnectorPin number="7" x="25.400000000000002" y="133.34999999999999" supply="GND"/>
         <ConnectorPin number="8" x="25.400000000000002" y="135.88999999999999"/>
         <ConnectorPin number="9" x="25.400000000000002" y="138.43000000000001"/>
         <ConnectorPin number="10" x="25.400000000000002" y="140.97"/>
@@ -20,7 +20,7 @@
         <ConnectorPin number="15" x="25.400000000000002" y="153.67000000000002"/>
         <ConnectorPin number="16" x="25.400000000000002" y="156.21000000000001"/>
         <ConnectorPin number="17" x="25.400000000000002" y="158.75"/>
-        <ConnectorPin number="18" x="25.400000000000002" y="161.28999999999999"/>
+        <ConnectorPin number="18" x="25.400000000000002" y="161.28999999999999" supply="GND"/>
         <ConnectorPin number="19" x="25.400000000000002" y="163.82999999999998"/>
         <ConnectorPin number="20" x="25.400000000000002" y="166.37"/>
         <ConnectorPin number="21" x="25.400000000000002" y="168.91"/>
@@ -33,7 +33,7 @@
         <ConnectorPin number="45" x="45.719999999999999" y="125.73"/>
         <ConnectorPin number="44" x="45.719999999999999" y="128.27000000000001"/>
         <ConnectorPin number="43" x="45.719999999999999" y="130.81"/>
-        <ConnectorPin number="42" x="45.719999999999999" y="133.34999999999999"/>
+        <ConnectorPin number="42" x="45.719999999999999" y="133.34999999999999" supply="GND"/>
         <ConnectorPin number="41" x="45.719999999999999" y="135.88999999999999"/>
         <ConnectorPin number="40" x="45.719999999999999" y="138.43000000000001"/>
         <ConnectorPin number="39" x="45.719999999999999" y="140.97"/>
@@ -44,13 +44,13 @@
         <ConnectorPin number="34" x="45.719999999999999" y="153.67000000000002"/>
         <ConnectorPin number="33" x="45.719999999999999" y="156.21000000000001"/>
         <ConnectorPin number="32" x="45.719999999999999" y="158.75"/>
-        <ConnectorPin number="31" x="45.719999999999999" y="161.28999999999999"/>
+        <ConnectorPin number="31" x="45.719999999999999" y="161.28999999999999" supply="GND"/>
         <ConnectorPin number="30" x="45.719999999999999" y="163.82999999999998"/>
-        <ConnectorPin number="29" x="45.719999999999999" y="166.37"/>
+        <ConnectorPin number="29" x="45.719999999999999" y="166.37" supply="3.3V"/>
         <ConnectorPin number="28" x="45.719999999999999" y="168.91"/>
         <ConnectorPin number="27" x="45.719999999999999" y="171.44999999999999"/>
         <ConnectorPin number="26" x="45.719999999999999" y="173.99000000000001"/>
-        <ConnectorPin number="25" x="45.719999999999999" y="176.53"/>
+        <ConnectorPin number="25" x="45.719999999999999" y="176.53" supply="5V"/>
       </Connector>
     </Schematic>
     <Test name="The RAM" circuit="HCP65 MPU Memory">

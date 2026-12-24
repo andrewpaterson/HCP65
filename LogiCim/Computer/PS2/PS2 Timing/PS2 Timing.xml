@@ -1,28 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/PS2/PS2 Timing/PS2 Timing.kicad_sch" madeWith="8" contents="-9095974154432311372" converted="8045244895578179326" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/PS2/PS2 Timing/PS2 Timing.kicad_sch" madeWith="11" contents="-9095974154432311372" converted="8045244895578179326" pinsPlaced="true">
       <Connector reference="J4" pins="6">
         <ConnectorPin number="6" x="27.940000000000001" y="36.829999999999998"/>
-        <ConnectorPin number="4" x="27.940000000000001" y="39.369999999999997"/>
+        <ConnectorPin number="4" x="27.940000000000001" y="39.369999999999997" supply="5V"/>
         <ConnectorPin number="2" x="27.940000000000001" y="41.909999999999997"/>
         <ConnectorPin number="5" x="43.18" y="36.829999999999998"/>
-        <ConnectorPin number="3" x="43.18" y="39.369999999999997"/>
+        <ConnectorPin number="3" x="43.18" y="39.369999999999997" supply="GND"/>
         <ConnectorPin number="1" x="43.18" y="41.909999999999997"/>
       </Connector>
       <Connector reference="J2" pins="32">
-        <ConnectorPin number="1" x="38.099999999999994" y="77.469999999999999"/>
+        <ConnectorPin number="1" x="38.099999999999994" y="77.469999999999999" supply="5V"/>
         <ConnectorPin number="2" x="38.099999999999994" y="80.010000000000005"/>
         <ConnectorPin number="3" x="38.099999999999994" y="82.549999999999997"/>
         <ConnectorPin number="4" x="38.099999999999994" y="85.090000000000003"/>
-        <ConnectorPin number="5" x="38.099999999999994" y="87.629999999999995"/>
+        <ConnectorPin number="5" x="38.099999999999994" y="87.629999999999995" supply="GND"/>
         <ConnectorPin number="6" x="38.099999999999994" y="90.170000000000002"/>
         <ConnectorPin number="7" x="38.099999999999994" y="92.709999999999994"/>
         <ConnectorPin number="8" x="38.099999999999994" y="95.25"/>
         <ConnectorPin number="9" x="38.099999999999994" y="97.789999999999992"/>
         <ConnectorPin number="10" x="38.099999999999994" y="100.33"/>
         <ConnectorPin number="11" x="38.099999999999994" y="102.87"/>
-        <ConnectorPin number="12" x="38.099999999999994" y="105.41"/>
+        <ConnectorPin number="12" x="38.099999999999994" y="105.41" supply="GND"/>
         <ConnectorPin number="13" x="38.099999999999994" y="107.95"/>
         <ConnectorPin number="14" x="38.099999999999994" y="110.49000000000001"/>
         <ConnectorPin number="15" x="38.099999999999994" y="113.03"/>
@@ -31,18 +31,18 @@
         <ConnectorPin number="31" x="58.420000000000002" y="80.010000000000005"/>
         <ConnectorPin number="30" x="58.420000000000002" y="82.549999999999997"/>
         <ConnectorPin number="29" x="58.420000000000002" y="85.090000000000003"/>
-        <ConnectorPin number="28" x="58.420000000000002" y="87.629999999999995"/>
+        <ConnectorPin number="28" x="58.420000000000002" y="87.629999999999995" supply="GND"/>
         <ConnectorPin number="27" x="58.420000000000002" y="90.170000000000002"/>
         <ConnectorPin number="26" x="58.420000000000002" y="92.709999999999994"/>
         <ConnectorPin number="25" x="58.420000000000002" y="95.25"/>
         <ConnectorPin number="24" x="58.420000000000002" y="97.789999999999992"/>
         <ConnectorPin number="23" x="58.420000000000002" y="100.33"/>
         <ConnectorPin number="22" x="58.420000000000002" y="102.87"/>
-        <ConnectorPin number="21" x="58.420000000000002" y="105.41"/>
+        <ConnectorPin number="21" x="58.420000000000002" y="105.41" supply="GND"/>
         <ConnectorPin number="20" x="58.420000000000002" y="107.95"/>
         <ConnectorPin number="19" x="58.420000000000002" y="110.49000000000001"/>
         <ConnectorPin number="18" x="58.420000000000002" y="113.03"/>
-        <ConnectorPin number="17" x="58.420000000000002" y="115.56999999999999"/>
+        <ConnectorPin number="17" x="58.420000000000002" y="115.56999999999999" supply="5V"/>
       </Connector>
     </Schematic>
     <Test name="A packet and a code" circuit="PS2 Timing">

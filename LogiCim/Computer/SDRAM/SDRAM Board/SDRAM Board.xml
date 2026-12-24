@@ -17,7 +17,7 @@
     <Include file="../SDRAM Clock/SDRAM Clock.xml"/>
     <Include file="../SDRAM Conditions/SDRAM Conditions.xml"/>
     <Include file="../SDRAM Data Path/SDRAM Data Path.xml"/>
-    <Schematic file="../../../../Kicad/Computer/SDRAM/SDRAM Board/SDRAM Board.kicad_sch" madeWith="8" contents="3488244059122258036" converted="-3853037475294557837" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/SDRAM/SDRAM Board/SDRAM Board.kicad_sch" madeWith="11" contents="3488244059122258036" converted="-7708357269686314500" pinsPlaced="false">
       <Connector reference="J1" pins="98">
         <ConnectorPin number="A1" x="60.960000000000001" y="50.799999999999997"/>
         <ConnectorPin number="A2" x="60.960000000000001" y="53.339999999999996"/>
@@ -50,8 +50,8 @@
         <ConnectorPin number="A29" x="60.960000000000001" y="121.92"/>
         <ConnectorPin number="A30" x="60.960000000000001" y="124.45999999999999"/>
         <ConnectorPin number="A31" x="60.960000000000001" y="127"/>
-        <ConnectorPin number="B1" x="38.100000000000001" y="50.799999999999997"/>
-        <ConnectorPin number="B2" x="38.100000000000001" y="53.339999999999996"/>
+        <ConnectorPin number="B1" x="38.100000000000001" y="50.799999999999997" supply="12V"/>
+        <ConnectorPin number="B2" x="38.100000000000001" y="53.339999999999996" supply="GND"/>
         <ConnectorPin number="B3" x="38.100000000000001" y="55.879999999999995"/>
         <ConnectorPin number="B4" x="38.100000000000001" y="58.419999999999995"/>
         <ConnectorPin number="B5" x="38.100000000000001" y="60.959999999999994"/>
@@ -59,28 +59,28 @@
         <ConnectorPin number="B7" x="38.100000000000001" y="66.039999999999992"/>
         <ConnectorPin number="B8" x="38.100000000000001" y="68.579999999999998"/>
         <ConnectorPin number="B9" x="38.100000000000001" y="71.120000000000005"/>
-        <ConnectorPin number="B10" x="38.100000000000001" y="73.659999999999997"/>
+        <ConnectorPin number="B10" x="38.100000000000001" y="73.659999999999997" supply="GND"/>
         <ConnectorPin number="B11" x="38.100000000000001" y="76.199999999999989"/>
         <ConnectorPin number="B12" x="38.100000000000001" y="78.739999999999995"/>
         <ConnectorPin number="B13" x="38.100000000000001" y="81.280000000000001"/>
         <ConnectorPin number="B14" x="38.100000000000001" y="83.819999999999993"/>
         <ConnectorPin number="B15" x="38.100000000000001" y="86.359999999999999"/>
         <ConnectorPin number="B16" x="38.100000000000001" y="88.900000000000006"/>
-        <ConnectorPin number="B17" x="38.100000000000001" y="91.439999999999998"/>
+        <ConnectorPin number="B17" x="38.100000000000001" y="91.439999999999998" supply="GND"/>
         <ConnectorPin number="B18" x="38.100000000000001" y="93.97999999999999"/>
         <ConnectorPin number="B19" x="38.100000000000001" y="96.519999999999996"/>
         <ConnectorPin number="B20" x="38.100000000000001" y="99.060000000000002"/>
         <ConnectorPin number="B21" x="38.100000000000001" y="101.59999999999999"/>
         <ConnectorPin number="B22" x="38.100000000000001" y="104.14"/>
         <ConnectorPin number="B23" x="38.100000000000001" y="106.68000000000001"/>
-        <ConnectorPin number="B24" x="38.100000000000001" y="109.22"/>
+        <ConnectorPin number="B24" x="38.100000000000001" y="109.22" supply="GND"/>
         <ConnectorPin number="B25" x="38.100000000000001" y="111.75999999999999"/>
         <ConnectorPin number="B26" x="38.100000000000001" y="114.3"/>
         <ConnectorPin number="B27" x="38.100000000000001" y="116.84"/>
         <ConnectorPin number="B28" x="38.100000000000001" y="119.38"/>
         <ConnectorPin number="B29" x="38.100000000000001" y="121.92"/>
         <ConnectorPin number="B30" x="38.100000000000001" y="124.45999999999999"/>
-        <ConnectorPin number="B31" x="38.100000000000001" y="127"/>
+        <ConnectorPin number="B31" x="38.100000000000001" y="127" supply="GND"/>
         <ConnectorPin number="C1" x="60.960000000000001" y="129.53999999999999"/>
         <ConnectorPin number="C2" x="60.960000000000001" y="132.07999999999998"/>
         <ConnectorPin number="C3" x="60.960000000000001" y="134.62"/>
@@ -107,7 +107,7 @@
         <ConnectorPin number="D6" x="38.100000000000001" y="142.24000000000001"/>
         <ConnectorPin number="D7" x="38.100000000000001" y="144.78"/>
         <ConnectorPin number="D8" x="38.100000000000001" y="147.31999999999999"/>
-        <ConnectorPin number="D9" x="38.100000000000001" y="149.86000000000001"/>
+        <ConnectorPin number="D9" x="38.100000000000001" y="149.86000000000001" supply="GND"/>
         <ConnectorPin number="D10" x="38.100000000000001" y="152.39999999999998"/>
         <ConnectorPin number="D11" x="38.100000000000001" y="154.94"/>
         <ConnectorPin number="D12" x="38.100000000000001" y="157.48000000000002"/>
@@ -116,7 +116,7 @@
         <ConnectorPin number="D15" x="38.100000000000001" y="165.09999999999999"/>
         <ConnectorPin number="D16" x="38.100000000000001" y="167.63999999999999"/>
         <ConnectorPin number="D17" x="38.100000000000001" y="170.18000000000001"/>
-        <ConnectorPin number="D18" x="38.100000000000001" y="172.72"/>
+        <ConnectorPin number="D18" x="38.100000000000001" y="172.72" supply="GND"/>
       </Connector>
     </Schematic>
     <FaultMark mark="Recorded" fault="Signal left open" part="B6" symbol="3f4ad42a-24d8-45ab-8fd2-2276bbdd7957" pin="32" text="Flags Enable Interrupt 1"/>
@@ -350,6 +350,7 @@
           <Pin name="D7" alignment="bottom" anchour="negative" weight="7"/>
         </Pins>
       </Subcircuit>
+      <PositivePower name="3.3V" x="432" y="56" rotation="West" riseTime="1000000" voltage="3.29999995"/>
       <Pin name="~{Reset System}" x="53" y="40" rotation="East" schematicSymbol="1321c771-227b-4392-9879-7ee894f628e5" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J1 A1"/>
       <Pin name="J1-A2" x="53" y="45" rotation="East" schematicSymbol="1321c771-227b-4392-9879-7ee894f628e5" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J1 A2"/>
       <Pin name="J1-A3" x="53" y="50" rotation="East" schematicSymbol="1321c771-227b-4392-9879-7ee894f628e5" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J1 A3"/>
@@ -633,6 +634,7 @@
           <Pin name="J1-14" alignment="right" anchour="negative" weight="14"/>
         </Pins>
       </Subcircuit>
+      <PositivePower name="3.3V" x="200" y="62" rotation="West" riseTime="1000000" voltage="3.29999995"/>
       <Subcircuit name="B6" x="168" y="80" rotation="East" schematicSymbol="3f4ad42a-24d8-45ab-8fd2-2276bbdd7957" type="Flags Enable Interrupt" file="../../Component Boards/Flags Enable Interrupt/Flags Enable Interrupt.xml" comment="Flags &amp; Interrupt" left="-19" top="-17" right="14" bottom="19" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2">
         <Pins leftPositions="17" bottomPositions="8">
           <Pin name="CLK" alignment="left" anchour="negative" weight="1" clockNotch="true"/>
@@ -1153,6 +1155,7 @@
           <Pin name="D7" alignment="bottom" anchour="negative" weight="7"/>
         </Pins>
       </Subcircuit>
+      <PositivePower name="3.3V" x="492" y="56" rotation="West" riseTime="1000000" voltage="3.29999995"/>
       <Subcircuit name="B9" x="320" y="170" rotation="East" schematicSymbol="f8ffc5ae-1149-46c0-8c4d-b09041746eaf" type="HCP65 Main Memory Data" file="../../Processor/HCP65 Main Memory Data/HCP65 Main Memory Data.xml" comment="Main Memory Data" left="-14" top="-14" right="12" bottom="14" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2">
         <Pins>
           <Pin name="~{Main Slot}" alignment="left" anchour="negative" weight="0" inverting="true"/>
@@ -1183,16 +1186,16 @@
           <Pin name="MD0" alignment="right" anchour="negative" weight="11"/>
         </Pins>
       </Subcircuit>
-      <Pull name="R7" x="496" y="56" rotation="East" schematicSymbol="1016b964-f8b3-5d99-8ce9-42004be4a710" resistance="6800" direction="Down" rail="GND" capacitance="8"/>
-      <Pull name="R6" x="434" y="56" rotation="East" schematicSymbol="909dafc8-2a5a-5f87-a783-967c0902d175" resistance="6800" direction="Down" rail="GND" capacitance="8"/>
+      <Pull name="R7" x="498" y="56" rotation="East" schematicSymbol="1016b964-f8b3-5d99-8ce9-42004be4a710" resistance="6800" direction="Down" rail="GND" capacitance="8"/>
+      <Pull name="R6" x="434" y="51" rotation="East" schematicSymbol="909dafc8-2a5a-5f87-a783-967c0902d175" resistance="6800" direction="Down" rail="GND" capacitance="8"/>
       <Pull name="R5" x="253" y="372" rotation="East" schematicSymbol="cba3733d-c9ad-4f04-99d7-89a03e0717e7" resistance="10000" direction="Down" rail="GND" capacitance="18"/>
       <Ground name="GND" x="202" y="457" rotation="East" rail="GND"/>
       <PositivePower name="12V" x="25" y="40" rotation="East" riseTime="1000000" rail="12V" voltage="12"/>
       <Regulator name="IC2" x="60" y="300" rotation="East" schematicSymbol="4a407e02-bef7-4d55-b8d2-2cf7666393c6" riseTime="200000" rail="3.3V" voltage="3.29999995" dropout="0.300000012" part="AP7365-33WG-7"/>
       <Regulator name="IC1" x="66" y="258" rotation="East" schematicSymbol="7e75b6d7-1f7b-48aa-89f4-6dffcdbfddd7" riseTime="1000000" rail="5V" voltage="5" dropout="1.10000002" part="LD1117S50C"/>
-      <Tunnel name="Present0" x="424" y="56" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="5.5250000000000004" bottom="0.65000000000000002"/>
+      <Tunnel name="Present0" x="428" y="60" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="5.5250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="Present0" x="231" y="176" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.5250000000000004" bottom="0.65000000000000002"/>
-      <Tunnel name="Present1" x="486" y="56" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="5.5250000000000004" bottom="0.65000000000000002"/>
+      <Tunnel name="Present1" x="488" y="52" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="5.5250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="Present1" x="231" y="174" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.5250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="~{Reset}" x="192" y="397" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}" x="349" y="397" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
@@ -1915,6 +1918,7 @@
       <Tunnel name="~{Device ROM}" x="173" y="157" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="7.503571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="Hold High" x="150" y="45" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="6.2250000000000005" bottom="0.65000000000000002"/>
       <Tunnel name="Hold High" x="150" y="47" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="6.2250000000000005" bottom="0.65000000000000002"/>
+      <Tunnel name="Hold High" x="204" y="62" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="6.2250000000000005" bottom="0.65000000000000002"/>
       <Tunnel name="Write Clear Interrupt" x="148" y="65" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="11.525" bottom="0.65000000000000002"/>
       <Tunnel name="Write Clear Interrupt" x="112" y="238" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="11.525" bottom="0.65000000000000002"/>
       <Tunnel name="Read Flags" x="148" y="71" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="6.8250000000000011" bottom="0.65000000000000002"/>
@@ -1980,16 +1984,24 @@
       <Tunnel name="Read Presence" x="112" y="224" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="8.7249999999999996" bottom="0.65000000000000002"/>
       <Tunnel name="Write Microcode" x="199" y="355" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="9.4250000000000007" bottom="0.65000000000000002"/>
       <Tunnel name="Write Microcode" x="112" y="248" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="9.4250000000000007" bottom="0.65000000000000002"/>
-      <Trace x0="437" y0="56" x1="436" y1="56"/>
-      <Trace x0="437" y0="54" x1="437" y1="56"/>
-      <Trace x0="423" y0="54" x1="437" y1="54"/>
-      <Trace x0="423" y0="56" x1="423" y1="54"/>
-      <Trace x0="424" y0="56" x1="423" y1="56"/>
-      <Trace x0="499" y0="56" x1="498" y1="56"/>
-      <Trace x0="499" y0="54" x1="499" y1="56"/>
-      <Trace x0="485" y0="54" x1="499" y1="54"/>
-      <Trace x0="485" y0="56" x1="485" y1="54"/>
-      <Trace x0="486" y0="56" x1="485" y1="56"/>
+      <Trace x0="198" y0="62" x1="199" y1="62"/>
+      <Trace x0="198" y0="60" x1="198" y1="62"/>
+      <Trace x0="203" y0="60" x1="198" y1="60"/>
+      <Trace x0="203" y0="62" x1="203" y1="60"/>
+      <Trace x0="204" y0="62" x1="203" y1="62"/>
+      <Trace x0="427" y0="56" x1="431" y1="56"/>
+      <Trace x0="427" y0="60" x1="427" y1="56"/>
+      <Trace x0="428" y0="60" x1="427" y1="60"/>
+      <Trace x0="487" y0="56" x1="491" y1="56"/>
+      <Trace x0="487" y0="52" x1="487" y1="56"/>
+      <Trace x0="488" y0="52" x1="487" y1="52"/>
+      <Trace x0="501" y0="54" x1="487" y1="54"/>
+      <Trace x0="501" y0="56" x1="501" y1="54"/>
+      <Trace x0="500" y0="56" x1="501" y1="56"/>
+      <Trace x0="430" y0="54" x1="430" y1="56"/>
+      <Trace x0="437" y0="54" x1="430" y1="54"/>
+      <Trace x0="437" y0="51" x1="437" y1="54"/>
+      <Trace x0="436" y0="51" x1="437" y1="51"/>
     </Circuit>
   </Circuits>
 </Logicim>

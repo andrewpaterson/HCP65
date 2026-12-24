@@ -1,33 +1,33 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Main/Processor Reset Device/Processor Reset Device.kicad_sch" madeWith="8" contents="1329758933685600117" converted="8065996519273917129" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Main/Processor Reset Device/Processor Reset Device.kicad_sch" madeWith="11" contents="1329758933685600117" converted="8065996519273917129" pinsPlaced="true">
       <Connector reference="J4" pins="0"/>
       <Connector reference="J1" pins="24">
-        <ConnectorPin number="1" x="48.260000000000005" y="66.040000000000006"/>
+        <ConnectorPin number="1" x="48.260000000000005" y="66.040000000000006" supply="5V"/>
         <ConnectorPin number="2" x="48.260000000000005" y="68.580000000000013"/>
         <ConnectorPin number="3" x="48.260000000000005" y="71.120000000000005"/>
-        <ConnectorPin number="4" x="48.260000000000005" y="73.660000000000011"/>
+        <ConnectorPin number="4" x="48.260000000000005" y="73.660000000000011" supply="GND"/>
         <ConnectorPin number="5" x="48.260000000000005" y="76.200000000000003"/>
         <ConnectorPin number="6" x="48.260000000000005" y="78.740000000000009"/>
         <ConnectorPin number="7" x="48.260000000000005" y="81.280000000000001"/>
         <ConnectorPin number="8" x="48.260000000000005" y="83.820000000000007"/>
-        <ConnectorPin number="9" x="48.260000000000005" y="86.360000000000014"/>
+        <ConnectorPin number="9" x="48.260000000000005" y="86.360000000000014" supply="GND"/>
         <ConnectorPin number="10" x="48.260000000000005" y="88.900000000000006"/>
         <ConnectorPin number="11" x="48.260000000000005" y="91.439999999999998"/>
         <ConnectorPin number="12" x="48.260000000000005" y="93.980000000000004"/>
         <ConnectorPin number="24" x="68.579999999999998" y="66.040000000000006"/>
         <ConnectorPin number="23" x="68.579999999999998" y="68.580000000000013"/>
         <ConnectorPin number="22" x="68.579999999999998" y="71.120000000000005"/>
-        <ConnectorPin number="21" x="68.579999999999998" y="73.660000000000011"/>
+        <ConnectorPin number="21" x="68.579999999999998" y="73.660000000000011" supply="GND"/>
         <ConnectorPin number="20" x="68.579999999999998" y="76.200000000000003"/>
         <ConnectorPin number="19" x="68.579999999999998" y="78.740000000000009"/>
         <ConnectorPin number="18" x="68.579999999999998" y="81.280000000000001"/>
         <ConnectorPin number="17" x="68.579999999999998" y="83.820000000000007"/>
-        <ConnectorPin number="16" x="68.579999999999998" y="86.360000000000014"/>
+        <ConnectorPin number="16" x="68.579999999999998" y="86.360000000000014" supply="GND"/>
         <ConnectorPin number="15" x="68.579999999999998" y="88.900000000000006"/>
         <ConnectorPin number="14" x="68.579999999999998" y="91.439999999999998"/>
-        <ConnectorPin number="13" x="68.579999999999998" y="93.980000000000004"/>
+        <ConnectorPin number="13" x="68.579999999999998" y="93.980000000000004" supply="5V"/>
       </Connector>
     </Schematic>
     <Test name="Runs, and resets" circuit="Processor Reset Device">

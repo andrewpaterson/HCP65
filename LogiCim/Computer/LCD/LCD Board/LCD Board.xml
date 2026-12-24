@@ -7,7 +7,7 @@
     <Include file="../../SNES/SNES Controller Clock/SNES Controller Clock.xml"/>
     <Include file="../../SNES/SNES Controller Reader/SNES Controller Reader.xml"/>
     <Include file="../LCD Display/LCD Display.xml"/>
-    <Schematic file="../../../../Kicad/Computer/LCD/LCD Board/LCD Board.kicad_sch" madeWith="8" contents="-310405072539500898" converted="262271361249564051" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/LCD/LCD Board/LCD Board.kicad_sch" madeWith="11" contents="-310405072539500898" converted="-3207824333696629587" pinsPlaced="false">
       <Connector reference="J1" pins="98">
         <ConnectorPin number="A1" x="55.880000000000003" y="57.149999999999999"/>
         <ConnectorPin number="A2" x="55.880000000000003" y="59.689999999999998"/>
@@ -40,8 +40,8 @@
         <ConnectorPin number="A29" x="55.880000000000003" y="128.27000000000001"/>
         <ConnectorPin number="A30" x="55.880000000000003" y="130.81"/>
         <ConnectorPin number="A31" x="55.880000000000003" y="133.34999999999999"/>
-        <ConnectorPin number="B1" x="33.020000000000003" y="57.149999999999999"/>
-        <ConnectorPin number="B2" x="33.020000000000003" y="59.689999999999998"/>
+        <ConnectorPin number="B1" x="33.020000000000003" y="57.149999999999999" supply="12V"/>
+        <ConnectorPin number="B2" x="33.020000000000003" y="59.689999999999998" supply="GND"/>
         <ConnectorPin number="B3" x="33.020000000000003" y="62.229999999999997"/>
         <ConnectorPin number="B4" x="33.020000000000003" y="64.769999999999996"/>
         <ConnectorPin number="B5" x="33.020000000000003" y="67.310000000000002"/>
@@ -49,28 +49,28 @@
         <ConnectorPin number="B7" x="33.020000000000003" y="72.390000000000001"/>
         <ConnectorPin number="B8" x="33.020000000000003" y="74.930000000000007"/>
         <ConnectorPin number="B9" x="33.020000000000003" y="77.469999999999999"/>
-        <ConnectorPin number="B10" x="33.020000000000003" y="80.009999999999991"/>
+        <ConnectorPin number="B10" x="33.020000000000003" y="80.009999999999991" supply="GND"/>
         <ConnectorPin number="B11" x="33.020000000000003" y="82.549999999999997"/>
         <ConnectorPin number="B12" x="33.020000000000003" y="85.090000000000003"/>
         <ConnectorPin number="B13" x="33.020000000000003" y="87.629999999999995"/>
         <ConnectorPin number="B14" x="33.020000000000003" y="90.170000000000002"/>
         <ConnectorPin number="B15" x="33.020000000000003" y="92.710000000000008"/>
         <ConnectorPin number="B16" x="33.020000000000003" y="95.25"/>
-        <ConnectorPin number="B17" x="33.020000000000003" y="97.789999999999992"/>
+        <ConnectorPin number="B17" x="33.020000000000003" y="97.789999999999992" supply="GND"/>
         <ConnectorPin number="B18" x="33.020000000000003" y="100.33"/>
         <ConnectorPin number="B19" x="33.020000000000003" y="102.87"/>
         <ConnectorPin number="B20" x="33.020000000000003" y="105.41"/>
         <ConnectorPin number="B21" x="33.020000000000003" y="107.94999999999999"/>
         <ConnectorPin number="B22" x="33.020000000000003" y="110.49000000000001"/>
         <ConnectorPin number="B23" x="33.020000000000003" y="113.03"/>
-        <ConnectorPin number="B24" x="33.020000000000003" y="115.56999999999999"/>
+        <ConnectorPin number="B24" x="33.020000000000003" y="115.56999999999999" supply="GND"/>
         <ConnectorPin number="B25" x="33.020000000000003" y="118.11"/>
         <ConnectorPin number="B26" x="33.020000000000003" y="120.65000000000001"/>
         <ConnectorPin number="B27" x="33.020000000000003" y="123.19"/>
         <ConnectorPin number="B28" x="33.020000000000003" y="125.72999999999999"/>
         <ConnectorPin number="B29" x="33.020000000000003" y="128.27000000000001"/>
         <ConnectorPin number="B30" x="33.020000000000003" y="130.81"/>
-        <ConnectorPin number="B31" x="33.020000000000003" y="133.34999999999999"/>
+        <ConnectorPin number="B31" x="33.020000000000003" y="133.34999999999999" supply="GND"/>
         <ConnectorPin number="C1" x="55.880000000000003" y="135.88999999999999"/>
         <ConnectorPin number="C2" x="55.880000000000003" y="138.43000000000001"/>
         <ConnectorPin number="C3" x="55.880000000000003" y="140.97"/>
@@ -97,7 +97,7 @@
         <ConnectorPin number="D6" x="33.020000000000003" y="148.59"/>
         <ConnectorPin number="D7" x="33.020000000000003" y="151.13"/>
         <ConnectorPin number="D8" x="33.020000000000003" y="153.66999999999999"/>
-        <ConnectorPin number="D9" x="33.020000000000003" y="156.21000000000001"/>
+        <ConnectorPin number="D9" x="33.020000000000003" y="156.21000000000001" supply="GND"/>
         <ConnectorPin number="D10" x="33.020000000000003" y="158.75"/>
         <ConnectorPin number="D11" x="33.020000000000003" y="161.28999999999999"/>
         <ConnectorPin number="D12" x="33.020000000000003" y="163.83000000000001"/>
@@ -106,7 +106,7 @@
         <ConnectorPin number="D15" x="33.020000000000003" y="171.44999999999999"/>
         <ConnectorPin number="D16" x="33.020000000000003" y="173.99000000000001"/>
         <ConnectorPin number="D17" x="33.020000000000003" y="176.53"/>
-        <ConnectorPin number="D18" x="33.020000000000003" y="179.06999999999999"/>
+        <ConnectorPin number="D18" x="33.020000000000003" y="179.06999999999999" supply="GND"/>
       </Connector>
     </Schematic>
     <FaultMark mark="Recorded" fault="Signal on another pin" part="B4" symbol="6b9be94d-7423-435e-895f-ad21ac8904fc" pin="5" text="3"/>
@@ -186,6 +186,7 @@
           <Pin name="~{Read High}" alignment="left" anchour="negative" weight="1" inverting="true"/>
         </Pins>
       </Subcircuit>
+      <Ground name="GND" x="272" y="211" rotation="North"/>
       <Subcircuit name="B1" x="148" y="164" rotation="East" schematicSymbol="74e9d795-464c-4071-ac86-f721e56c71b8" type="LCD Display" file="../LCD Display/LCD Display.xml" comment="LCD Display" left="-11" top="-17" right="8" bottom="17" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2">
         <Pins>
           <Pin name="J1-2" alignment="left" anchour="negative" weight="2"/>
@@ -332,6 +333,7 @@
           <Pin name="~{Read High}" alignment="left" anchour="negative" weight="1" inverting="true"/>
         </Pins>
       </Subcircuit>
+      <Ground name="GND" x="322" y="211" rotation="North"/>
       <Pin name="~{Reset System}" x="42" y="45" rotation="East" schematicSymbol="de4652b1-2434-4c8e-97b7-4868cbf7bc18" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J1 A1"/>
       <Pin name="J1-A2" x="42" y="50" rotation="East" schematicSymbol="de4652b1-2434-4c8e-97b7-4868cbf7bc18" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J1 A2"/>
       <Pin name="J1-A3" x="42" y="55" rotation="East" schematicSymbol="de4652b1-2434-4c8e-97b7-4868cbf7bc18" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J1 A3"/>
@@ -543,9 +545,9 @@
       <Splitter name="" x="90" y="124" rotation="East" bitWidth="8" fanOut="8" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="7 6 5 4 3 2 1 0"/>
       <Splitter name="" x="216" y="198" rotation="East" bitWidth="8" fanOut="8" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="7 6 5 4 3 2 1 0"/>
       <Splitter name="" x="264" y="217" rotation="East" bitWidth="8" fanOut="8" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="6 5 4 3 2 7 1 0"/>
+      <Splitter name="" x="274" y="207" rotation="East" bitWidth="8" fanOut="2" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="1 1 1 1 1 0 1 1"/>
       <Splitter name="" x="314" y="217" rotation="East" bitWidth="8" fanOut="8" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="6 5 4 3 2 7 1 0"/>
-      <Splitter name="" x="270" y="216" rotation="East" bitWidth="8" fanOut="2" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="1 1 1 1 1 0 1 1"/>
-      <Splitter name="" x="320" y="216" rotation="East" bitWidth="8" fanOut="2" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="1 1 1 1 1 0 1 1"/>
+      <Splitter name="" x="324" y="207" rotation="East" bitWidth="8" fanOut="2" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="1 1 1 1 1 0 1 1"/>
       <Splitter name="" x="117" y="100" rotation="West" bitWidth="17" fanOut="8" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="7 7 7 6 5 7 7 7 7 7 4 3 2 1 0 7 7"/>
       <Splitter name="" x="128" y="155" rotation="West" bitWidth="17" fanOut="4" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="2 1 0 3 3 3 3 3 3 3 3 3 3 3 3 3 3"/>
       <Splitter name="" x="188" y="204" rotation="West" bitWidth="17" fanOut="11" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="9 8 7 6 5 4 3 2 1 0 10 10 10 10 10 10 10"/>
@@ -636,23 +638,15 @@
       <Trace x0="258" y0="211" x1="258" y1="199"/>
       <Trace x0="262" y0="211" x1="258" y1="211"/>
       <Trace x0="261" y0="197" x1="261" y1="195"/>
-      <Trace x0="271" y0="197" x1="261" y1="197"/>
-      <Trace x0="271" y0="213" x1="271" y1="197"/>
-      <Trace x0="273" y0="213" x1="271" y1="213"/>
-      <Trace x0="273" y0="218" x1="273" y1="213"/>
-      <Trace x0="260" y0="218" x1="273" y1="218"/>
+      <Trace x0="270" y0="197" x1="261" y1="197"/>
+      <Trace x0="270" y0="218" x1="270" y1="197"/>
+      <Trace x0="260" y0="218" x1="270" y1="218"/>
       <Trace x0="260" y0="213" x1="260" y1="218"/>
       <Trace x0="262" y0="213" x1="260" y1="213"/>
       <Trace x0="257" y0="215" x1="257" y1="195"/>
       <Trace x0="262" y0="215" x1="257" y1="215"/>
-      <Trace x0="255" y0="198" x1="255" y1="195"/>
-      <Trace x0="273" y0="198" x1="255" y1="198"/>
-      <Trace x0="273" y0="212" x1="273" y1="198"/>
-      <Trace x0="274" y0="212" x1="273" y1="212"/>
-      <Trace x0="274" y0="219" x1="274" y1="212"/>
-      <Trace x0="261" y0="219" x1="274" y1="219"/>
-      <Trace x0="261" y0="217" x1="261" y1="219"/>
-      <Trace x0="262" y0="217" x1="261" y1="217"/>
+      <Trace x0="255" y0="217" x1="255" y1="195"/>
+      <Trace x0="262" y0="217" x1="255" y1="217"/>
       <Trace x0="319" y0="202" x1="319" y1="195"/>
       <Trace x0="311" y0="202" x1="319" y1="202"/>
       <Trace x0="311" y0="205" x1="311" y1="202"/>
@@ -670,23 +664,15 @@
       <Trace x0="308" y0="211" x1="308" y1="199"/>
       <Trace x0="312" y0="211" x1="308" y1="211"/>
       <Trace x0="311" y0="197" x1="311" y1="195"/>
-      <Trace x0="321" y0="197" x1="311" y1="197"/>
-      <Trace x0="321" y0="213" x1="321" y1="197"/>
-      <Trace x0="323" y0="213" x1="321" y1="213"/>
-      <Trace x0="323" y0="218" x1="323" y1="213"/>
-      <Trace x0="310" y0="218" x1="323" y1="218"/>
+      <Trace x0="320" y0="197" x1="311" y1="197"/>
+      <Trace x0="320" y0="218" x1="320" y1="197"/>
+      <Trace x0="310" y0="218" x1="320" y1="218"/>
       <Trace x0="310" y0="213" x1="310" y1="218"/>
       <Trace x0="312" y0="213" x1="310" y1="213"/>
       <Trace x0="307" y0="215" x1="307" y1="195"/>
       <Trace x0="312" y0="215" x1="307" y1="215"/>
-      <Trace x0="305" y0="198" x1="305" y1="195"/>
-      <Trace x0="323" y0="198" x1="305" y1="198"/>
-      <Trace x0="323" y0="212" x1="323" y1="198"/>
-      <Trace x0="324" y0="212" x1="323" y1="212"/>
-      <Trace x0="324" y0="219" x1="324" y1="212"/>
-      <Trace x0="311" y0="219" x1="324" y1="219"/>
-      <Trace x0="311" y0="217" x1="311" y1="219"/>
-      <Trace x0="312" y0="217" x1="311" y1="217"/>
+      <Trace x0="305" y0="217" x1="305" y1="195"/>
+      <Trace x0="312" y0="217" x1="305" y1="217"/>
       <Trace x0="166" y0="94" x1="191" y1="94"/>
       <Trace x0="166" y0="96" x1="191" y1="96"/>
       <Trace x0="166" y0="98" x1="191" y1="98"/>
@@ -732,17 +718,29 @@
       <Trace x0="295" y0="192" x1="285" y1="192"/>
       <Trace x0="16" y0="135" x1="19" y1="135"/>
       <Trace x0="16" y0="150" x1="19" y1="150"/>
-      <Trace x0="272" y0="217" x1="265" y1="217"/>
-      <Trace x0="272" y0="216" x1="272" y1="217"/>
-      <Trace x0="271" y0="216" x1="272" y1="216"/>
-      <Trace x0="322" y0="217" x1="315" y1="217"/>
-      <Trace x0="322" y0="216" x1="322" y1="217"/>
-      <Trace x0="321" y0="216" x1="322" y1="216"/>
+      <Trace x0="322" y0="208" x1="322" y1="211"/>
+      <Trace x0="321" y0="208" x1="322" y1="208"/>
+      <Trace x0="321" y0="207" x1="321" y1="208"/>
+      <Trace x0="322" y0="207" x1="321" y1="207"/>
+      <Trace x0="272" y0="208" x1="272" y1="211"/>
+      <Trace x0="271" y0="208" x1="272" y1="208"/>
+      <Trace x0="271" y0="207" x1="271" y1="208"/>
+      <Trace x0="272" y0="207" x1="271" y1="207"/>
       <Trace x0="65" y0="222" x1="53" y1="222"/>
       <Trace x0="113" y0="100" x1="116" y1="100"/>
       <Trace x0="113" y0="108" x1="113" y1="100"/>
       <Trace x0="110" y0="108" x1="113" y1="108"/>
       <Trace x0="30" y0="222" x1="45" y1="222"/>
+      <Trace x0="269" y0="217" x1="265" y1="217"/>
+      <Trace x0="269" y0="209" x1="269" y1="217"/>
+      <Trace x0="276" y0="209" x1="269" y1="209"/>
+      <Trace x0="276" y0="207" x1="276" y1="209"/>
+      <Trace x0="275" y0="207" x1="276" y1="207"/>
+      <Trace x0="319" y0="217" x1="315" y1="217"/>
+      <Trace x0="319" y0="209" x1="319" y1="217"/>
+      <Trace x0="326" y0="209" x1="319" y1="209"/>
+      <Trace x0="326" y0="207" x1="326" y1="209"/>
+      <Trace x0="325" y0="207" x1="326" y1="207"/>
       <Trace x0="27" y0="222" x1="16" y1="222"/>
       <Trace x0="27" y0="223" x1="27" y1="222"/>
       <Trace x0="31" y0="223" x1="27" y1="223"/>
@@ -751,10 +749,10 @@
       <Trace x0="49" y0="228" x1="49" y1="224"/>
       <Trace x0="28" y0="228" x1="49" y1="228"/>
       <Trace x0="28" y0="232" x1="28" y1="228"/>
-      <Trace x0="292" y0="216" x1="272" y1="216"/>
-      <Trace x0="292" y0="220" x1="292" y1="216"/>
-      <Trace x0="316" y0="220" x1="292" y1="220"/>
-      <Trace x0="316" y0="217" x1="316" y1="220"/>
+      <Trace x0="294" y0="209" x1="276" y1="209"/>
+      <Trace x0="294" y0="219" x1="294" y1="209"/>
+      <Trace x0="316" y0="219" x1="294" y1="219"/>
+      <Trace x0="316" y0="217" x1="316" y1="219"/>
       <Trace x0="315" y0="217" x1="316" y1="217"/>
       <Trace x0="115" y0="99" x1="115" y1="100"/>
       <Trace x0="123" y0="99" x1="115" y1="99"/>
@@ -765,9 +763,9 @@
       <Trace x0="123" y0="155" x1="123" y1="117"/>
       <Trace x0="127" y0="155" x1="123" y1="155"/>
       <Trace x0="240" y0="198" x1="217" y1="198"/>
-      <Trace x0="240" y0="220" x1="240" y1="198"/>
-      <Trace x0="266" y0="220" x1="240" y1="220"/>
-      <Trace x0="266" y0="217" x1="266" y1="220"/>
+      <Trace x0="240" y0="219" x1="240" y1="198"/>
+      <Trace x0="266" y0="219" x1="240" y1="219"/>
+      <Trace x0="266" y0="217" x1="266" y1="219"/>
       <Trace x0="265" y0="217" x1="266" y1="217"/>
       <Trace x0="109" y0="165" x1="127" y1="165"/>
       <Trace x0="109" y0="124" x1="109" y1="165"/>

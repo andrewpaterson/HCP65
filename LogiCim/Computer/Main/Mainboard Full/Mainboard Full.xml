@@ -12,18 +12,18 @@
     <Include file="../Processor Small Device/Processor Small Device.xml"/>
     <Include file="../Status Device/Status Device.xml"/>
     <Include file="../Triple MPU Clock Generator/Triple MPU Clock Generator.xml"/>
-    <Schematic file="../../../../Kicad/Computer/Main/Mainboard Full/Mainboard Full.kicad_sch" madeWith="8" contents="1234932091523893808" converted="2980316476222217226" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Main/Mainboard Full/Mainboard Full.kicad_sch" madeWith="11" contents="1234932091523893808" converted="2980316476222217226" pinsPlaced="false">
       <Connector reference="J3" pins="3">
         <ConnectorPin number="INNER" x="542.29000000000008" y="554.99000000000001"/>
-        <ConnectorPin number="SHL1" x="509.27000000000004" y="553.72000000000003"/>
-        <ConnectorPin number="SHL2" x="509.27000000000004" y="556.25999999999999"/>
+        <ConnectorPin number="SHL1" x="509.27000000000004" y="553.72000000000003" supply="GND"/>
+        <ConnectorPin number="SHL2" x="509.27000000000004" y="556.25999999999999" supply="GND"/>
       </Connector>
       <Connector reference="J1" pins="6">
         <ConnectorPin number="1" x="520.69999999999993" y="535.94000000000005"/>
         <ConnectorPin number="2" x="533.39999999999998" y="535.94000000000005"/>
-        <ConnectorPin number="3" x="520.69999999999993" y="538.48000000000002"/>
+        <ConnectorPin number="3" x="520.69999999999993" y="538.48000000000002" supply="GND"/>
         <ConnectorPin number="4" x="533.39999999999998" y="538.48000000000002"/>
-        <ConnectorPin number="5" x="520.69999999999993" y="541.01999999999998"/>
+        <ConnectorPin number="5" x="520.69999999999993" y="541.01999999999998" supply="GND"/>
         <ConnectorPin number="6" x="533.39999999999998" y="541.01999999999998"/>
       </Connector>
     </Schematic>

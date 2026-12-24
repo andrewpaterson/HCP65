@@ -1,32 +1,32 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/SD Card/SD Card Read Data/SD Card Read Data.kicad_sch" madeWith="8" contents="3336973172827228385" converted="4201113420592957680" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/SD Card/SD Card Read Data/SD Card Read Data.kicad_sch" madeWith="11" contents="3336973172827228385" converted="4201113420592957680" pinsPlaced="true">
       <Connector reference="J1" pins="24">
-        <ConnectorPin number="1" x="39.370000000000005" y="41.909999999999997"/>
+        <ConnectorPin number="1" x="39.370000000000005" y="41.909999999999997" supply="5V"/>
         <ConnectorPin number="2" x="39.370000000000005" y="44.449999999999996"/>
         <ConnectorPin number="3" x="39.370000000000005" y="46.989999999999995"/>
-        <ConnectorPin number="4" x="39.370000000000005" y="49.529999999999994"/>
+        <ConnectorPin number="4" x="39.370000000000005" y="49.529999999999994" supply="GND"/>
         <ConnectorPin number="5" x="39.370000000000005" y="52.069999999999993"/>
         <ConnectorPin number="6" x="39.370000000000005" y="54.609999999999999"/>
         <ConnectorPin number="7" x="39.370000000000005" y="57.149999999999999"/>
         <ConnectorPin number="8" x="39.370000000000005" y="59.689999999999998"/>
-        <ConnectorPin number="9" x="39.370000000000005" y="62.229999999999997"/>
+        <ConnectorPin number="9" x="39.370000000000005" y="62.229999999999997" supply="GND"/>
         <ConnectorPin number="10" x="39.370000000000005" y="64.769999999999996"/>
         <ConnectorPin number="11" x="39.370000000000005" y="67.310000000000002"/>
         <ConnectorPin number="12" x="39.370000000000005" y="69.849999999999994"/>
         <ConnectorPin number="24" x="59.689999999999998" y="41.909999999999997"/>
         <ConnectorPin number="23" x="59.689999999999998" y="44.449999999999996"/>
         <ConnectorPin number="22" x="59.689999999999998" y="46.989999999999995"/>
-        <ConnectorPin number="21" x="59.689999999999998" y="49.529999999999994"/>
+        <ConnectorPin number="21" x="59.689999999999998" y="49.529999999999994" supply="GND"/>
         <ConnectorPin number="20" x="59.689999999999998" y="52.069999999999993"/>
         <ConnectorPin number="19" x="59.689999999999998" y="54.609999999999999"/>
         <ConnectorPin number="18" x="59.689999999999998" y="57.149999999999999"/>
         <ConnectorPin number="17" x="59.689999999999998" y="59.689999999999998"/>
-        <ConnectorPin number="16" x="59.689999999999998" y="62.229999999999997"/>
+        <ConnectorPin number="16" x="59.689999999999998" y="62.229999999999997" supply="GND"/>
         <ConnectorPin number="15" x="59.689999999999998" y="64.769999999999996"/>
         <ConnectorPin number="14" x="59.689999999999998" y="67.310000000000002"/>
-        <ConnectorPin number="13" x="59.689999999999998" y="69.849999999999994"/>
+        <ConnectorPin number="13" x="59.689999999999998" y="69.849999999999994" supply="5V"/>
       </Connector>
     </Schematic>
     <Test name="Two halves" circuit="SD Card Read Data">

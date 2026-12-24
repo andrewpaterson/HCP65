@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Main/Main Memory Select/Main Memory Select.kicad_sch" madeWith="8" contents="3220841317643516301" converted="2307808240248532412" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Main/Main Memory Select/Main Memory Select.kicad_sch" madeWith="11" contents="3220841317643516301" converted="2307808240248532412" pinsPlaced="true">
       <Connector reference="J1" pins="56">
         <ConnectorPin number="1" x="44.450000000000003" y="54.609999999999999"/>
         <ConnectorPin number="2" x="44.450000000000003" y="57.149999999999999"/>
-        <ConnectorPin number="3" x="44.450000000000003" y="59.689999999999998"/>
+        <ConnectorPin number="3" x="44.450000000000003" y="59.689999999999998" supply="5V"/>
         <ConnectorPin number="4" x="44.450000000000003" y="62.229999999999997"/>
         <ConnectorPin number="5" x="44.450000000000003" y="64.769999999999996"/>
         <ConnectorPin number="6" x="44.450000000000003" y="67.310000000000002"/>
         <ConnectorPin number="7" x="44.450000000000003" y="69.849999999999994"/>
         <ConnectorPin number="8" x="44.450000000000003" y="72.390000000000001"/>
-        <ConnectorPin number="9" x="44.450000000000003" y="74.930000000000007"/>
+        <ConnectorPin number="9" x="44.450000000000003" y="74.930000000000007" supply="GND"/>
         <ConnectorPin number="10" x="44.450000000000003" y="77.469999999999999"/>
         <ConnectorPin number="11" x="44.450000000000003" y="80.009999999999991"/>
         <ConnectorPin number="12" x="44.450000000000003" y="82.549999999999997"/>
@@ -22,7 +22,7 @@
         <ConnectorPin number="17" x="44.450000000000003" y="95.25"/>
         <ConnectorPin number="18" x="44.450000000000003" y="97.789999999999992"/>
         <ConnectorPin number="19" x="44.450000000000003" y="100.33"/>
-        <ConnectorPin number="20" x="44.450000000000003" y="102.87"/>
+        <ConnectorPin number="20" x="44.450000000000003" y="102.87" supply="GND"/>
         <ConnectorPin number="21" x="44.450000000000003" y="105.41"/>
         <ConnectorPin number="22" x="44.450000000000003" y="107.95"/>
         <ConnectorPin number="23" x="44.450000000000003" y="110.49000000000001"/>
@@ -39,7 +39,7 @@
         <ConnectorPin number="51" x="64.769999999999996" y="67.310000000000002"/>
         <ConnectorPin number="50" x="64.769999999999996" y="69.849999999999994"/>
         <ConnectorPin number="49" x="64.769999999999996" y="72.390000000000001"/>
-        <ConnectorPin number="48" x="64.769999999999996" y="74.930000000000007"/>
+        <ConnectorPin number="48" x="64.769999999999996" y="74.930000000000007" supply="GND"/>
         <ConnectorPin number="47" x="64.769999999999996" y="77.469999999999999"/>
         <ConnectorPin number="46" x="64.769999999999996" y="80.009999999999991"/>
         <ConnectorPin number="45" x="64.769999999999996" y="82.549999999999997"/>
@@ -50,13 +50,13 @@
         <ConnectorPin number="40" x="64.769999999999996" y="95.25"/>
         <ConnectorPin number="39" x="64.769999999999996" y="97.789999999999992"/>
         <ConnectorPin number="38" x="64.769999999999996" y="100.33"/>
-        <ConnectorPin number="37" x="64.769999999999996" y="102.87"/>
+        <ConnectorPin number="37" x="64.769999999999996" y="102.87" supply="GND"/>
         <ConnectorPin number="36" x="64.769999999999996" y="105.41"/>
         <ConnectorPin number="35" x="64.769999999999996" y="107.95"/>
         <ConnectorPin number="34" x="64.769999999999996" y="110.49000000000001"/>
         <ConnectorPin number="33" x="64.769999999999996" y="113.03"/>
         <ConnectorPin number="32" x="64.769999999999996" y="115.56999999999999"/>
-        <ConnectorPin number="31" x="64.769999999999996" y="118.11"/>
+        <ConnectorPin number="31" x="64.769999999999996" y="118.11" supply="5V"/>
         <ConnectorPin number="30" x="64.769999999999996" y="120.65000000000001"/>
         <ConnectorPin number="29" x="64.769999999999996" y="123.19"/>
       </Connector>

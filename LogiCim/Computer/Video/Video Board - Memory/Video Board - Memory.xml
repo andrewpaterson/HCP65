@@ -11,7 +11,7 @@
     <Include file="../Video Device RAM Select/Video Device RAM Select.xml"/>
     <Include file="../Video Memory 2MB/Video Memory 2MB.xml"/>
     <Include file="../Video Row Latch/Video Row Latch.xml"/>
-    <Schematic file="../../../../Kicad/Computer/Video/Video Board - Memory/Video Board - Memory.kicad_sch" madeWith="8" contents="2738450984589365571" converted="-6687289259175324380" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Video/Video Board - Memory/Video Board - Memory.kicad_sch" madeWith="11" contents="2738450984589365571" converted="-6687289259175324380" pinsPlaced="false">
       <Connector reference="J1" pins="8">
         <ConnectorPin number="1" x="29.210000000000001" y="49.530000000000001"/>
         <ConnectorPin number="2" x="29.210000000000001" y="52.07"/>
@@ -34,9 +34,9 @@
         <ConnectorPin number="9" x="29.210000000000001" y="316.23000000000002"/>
         <ConnectorPin number="10" x="29.210000000000001" y="318.77000000000004"/>
         <ConnectorPin number="11" x="29.210000000000001" y="321.31"/>
-        <ConnectorPin number="12" x="29.210000000000001" y="323.85000000000002"/>
-        <ConnectorPin number="13" x="29.210000000000001" y="326.38999999999999"/>
-        <ConnectorPin number="14" x="29.210000000000001" y="328.93000000000001"/>
+        <ConnectorPin number="12" x="29.210000000000001" y="323.85000000000002" supply="GND"/>
+        <ConnectorPin number="13" x="29.210000000000001" y="326.38999999999999" supply="GND"/>
+        <ConnectorPin number="14" x="29.210000000000001" y="328.93000000000001" supply="GND"/>
         <ConnectorPin number="15" x="29.210000000000001" y="331.47000000000003"/>
         <ConnectorPin number="16" x="29.210000000000001" y="334.00999999999999"/>
         <ConnectorPin number="17" x="29.210000000000001" y="336.55000000000001"/>
@@ -56,7 +56,7 @@
         <ConnectorPin number="31" x="29.210000000000001" y="372.11000000000001"/>
         <ConnectorPin number="32" x="29.210000000000001" y="374.65000000000003"/>
         <ConnectorPin number="33" x="29.210000000000001" y="377.19"/>
-        <ConnectorPin number="34" x="29.210000000000001" y="379.73000000000002"/>
+        <ConnectorPin number="34" x="29.210000000000001" y="379.73000000000002" supply="12V"/>
         <ConnectorPin number="35" x="29.210000000000001" y="382.27000000000004"/>
         <ConnectorPin number="36" x="29.210000000000001" y="384.81"/>
         <ConnectorPin number="37" x="29.210000000000001" y="387.35000000000002"/>
@@ -96,8 +96,8 @@
         <ConnectorPin number="29" x="29.210000000000001" y="257.81"/>
         <ConnectorPin number="30" x="29.210000000000001" y="260.34999999999997"/>
         <ConnectorPin number="31" x="29.210000000000001" y="262.88999999999999"/>
-        <ConnectorPin number="32" x="29.210000000000001" y="265.43000000000001"/>
-        <ConnectorPin number="33" x="29.210000000000001" y="267.96999999999997"/>
+        <ConnectorPin number="32" x="29.210000000000001" y="265.43000000000001" supply="GND"/>
+        <ConnectorPin number="33" x="29.210000000000001" y="267.96999999999997" supply="GND"/>
         <ConnectorPin number="34" x="29.210000000000001" y="270.50999999999999"/>
         <ConnectorPin number="35" x="29.210000000000001" y="273.05000000000001"/>
         <ConnectorPin number="36" x="29.210000000000001" y="275.58999999999997"/>
@@ -119,8 +119,8 @@
         <ConnectorPin number="10" x="29.210000000000001" y="100.33000000000001"/>
         <ConnectorPin number="11" x="29.210000000000001" y="102.87"/>
         <ConnectorPin number="12" x="29.210000000000001" y="105.41"/>
-        <ConnectorPin number="13" x="29.210000000000001" y="107.95"/>
-        <ConnectorPin number="14" x="29.210000000000001" y="110.49000000000001"/>
+        <ConnectorPin number="13" x="29.210000000000001" y="107.95" supply="GND"/>
+        <ConnectorPin number="14" x="29.210000000000001" y="110.49000000000001" supply="GND"/>
         <ConnectorPin number="15" x="29.210000000000001" y="113.03"/>
         <ConnectorPin number="16" x="29.210000000000001" y="115.57000000000001"/>
         <ConnectorPin number="17" x="29.210000000000001" y="118.11"/>
@@ -145,18 +145,18 @@
         <ConnectorPin number="36" x="29.210000000000001" y="166.37"/>
         <ConnectorPin number="37" x="29.210000000000001" y="168.91"/>
         <ConnectorPin number="38" x="29.210000000000001" y="171.44999999999999"/>
-        <ConnectorPin number="39" x="29.210000000000001" y="173.99000000000001"/>
+        <ConnectorPin number="39" x="29.210000000000001" y="173.99000000000001" supply="GND"/>
         <ConnectorPin number="40" x="29.210000000000001" y="176.53"/>
       </Connector>
       <Connector reference="J5" pins="8">
-        <ConnectorPin number="1" x="29.210000000000001" y="21.59"/>
-        <ConnectorPin number="2" x="29.210000000000001" y="24.130000000000003"/>
-        <ConnectorPin number="3" x="29.210000000000001" y="26.670000000000002"/>
-        <ConnectorPin number="4" x="29.210000000000001" y="29.210000000000001"/>
-        <ConnectorPin number="5" x="29.210000000000001" y="31.75"/>
-        <ConnectorPin number="6" x="29.210000000000001" y="34.289999999999999"/>
-        <ConnectorPin number="7" x="29.210000000000001" y="36.829999999999998"/>
-        <ConnectorPin number="8" x="29.210000000000001" y="39.370000000000005"/>
+        <ConnectorPin number="1" x="29.210000000000001" y="21.59" supply="GND"/>
+        <ConnectorPin number="2" x="29.210000000000001" y="24.130000000000003" supply="GND"/>
+        <ConnectorPin number="3" x="29.210000000000001" y="26.670000000000002" supply="GND"/>
+        <ConnectorPin number="4" x="29.210000000000001" y="29.210000000000001" supply="GND"/>
+        <ConnectorPin number="5" x="29.210000000000001" y="31.75" supply="GND"/>
+        <ConnectorPin number="6" x="29.210000000000001" y="34.289999999999999" supply="GND"/>
+        <ConnectorPin number="7" x="29.210000000000001" y="36.829999999999998" supply="GND"/>
+        <ConnectorPin number="8" x="29.210000000000001" y="39.370000000000005" supply="GND"/>
       </Connector>
     </Schematic>
     <FaultMark mark="Recorded" fault="Bits out of order" part="B4" symbol="d17e9261-2225-4f9a-a401-d06177135f98" pin="23" text="1"/>

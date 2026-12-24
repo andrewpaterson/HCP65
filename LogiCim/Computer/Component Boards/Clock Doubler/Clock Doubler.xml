@@ -1,32 +1,32 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits powerUp="Random" powerUpSeed="1">
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Clock Doubler/Clock Doubler.kicad_sch" madeWith="8" contents="4312800403938306496" converted="1588429004170348011" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Clock Doubler/Clock Doubler.kicad_sch" madeWith="11" contents="4312800403938306496" converted="1588429004170348011" pinsPlaced="false">
       <Connector reference="J1" pins="24">
-        <ConnectorPin number="1" x="34.290000000000006" y="78.739999999999995"/>
+        <ConnectorPin number="1" x="34.290000000000006" y="78.739999999999995" supply="5V"/>
         <ConnectorPin number="2" x="34.290000000000006" y="81.280000000000001"/>
         <ConnectorPin number="3" x="34.290000000000006" y="83.819999999999993"/>
-        <ConnectorPin number="4" x="34.290000000000006" y="86.359999999999999"/>
+        <ConnectorPin number="4" x="34.290000000000006" y="86.359999999999999" supply="GND"/>
         <ConnectorPin number="5" x="34.290000000000006" y="88.899999999999991"/>
         <ConnectorPin number="6" x="34.290000000000006" y="91.439999999999998"/>
         <ConnectorPin number="7" x="34.290000000000006" y="93.97999999999999"/>
         <ConnectorPin number="8" x="34.290000000000006" y="96.519999999999996"/>
-        <ConnectorPin number="9" x="34.290000000000006" y="99.060000000000002"/>
+        <ConnectorPin number="9" x="34.290000000000006" y="99.060000000000002" supply="GND"/>
         <ConnectorPin number="10" x="34.290000000000006" y="101.59999999999999"/>
         <ConnectorPin number="11" x="34.290000000000006" y="104.13999999999999"/>
         <ConnectorPin number="12" x="34.290000000000006" y="106.67999999999999"/>
         <ConnectorPin number="24" x="54.609999999999999" y="78.739999999999995"/>
         <ConnectorPin number="23" x="54.609999999999999" y="81.280000000000001"/>
         <ConnectorPin number="22" x="54.609999999999999" y="83.819999999999993"/>
-        <ConnectorPin number="21" x="54.609999999999999" y="86.359999999999999"/>
+        <ConnectorPin number="21" x="54.609999999999999" y="86.359999999999999" supply="GND"/>
         <ConnectorPin number="20" x="54.609999999999999" y="88.899999999999991"/>
         <ConnectorPin number="19" x="54.609999999999999" y="91.439999999999998"/>
         <ConnectorPin number="18" x="54.609999999999999" y="93.97999999999999"/>
         <ConnectorPin number="17" x="54.609999999999999" y="96.519999999999996"/>
-        <ConnectorPin number="16" x="54.609999999999999" y="99.060000000000002"/>
+        <ConnectorPin number="16" x="54.609999999999999" y="99.060000000000002" supply="GND"/>
         <ConnectorPin number="15" x="54.609999999999999" y="101.59999999999999"/>
         <ConnectorPin number="14" x="54.609999999999999" y="104.13999999999999"/>
-        <ConnectorPin number="13" x="54.609999999999999" y="106.67999999999999"/>
+        <ConnectorPin number="13" x="54.609999999999999" y="106.67999999999999" supply="5V"/>
       </Connector>
     </Schematic>
     <FaultMark mark="Recorded" fault="Supply out of range" part="IC2" symbol="8737251b-7a3b-44e4-b3a9-39bcfe06db09" pin="5" text="1"/>

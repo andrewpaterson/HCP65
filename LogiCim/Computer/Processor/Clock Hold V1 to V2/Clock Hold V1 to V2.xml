@@ -3,40 +3,40 @@
   <Circuits powerUp="Random" powerUpSeed="1">
     <Include file="../HCP65 Hold Count/HCP65 Hold Count.xml"/>
     <Include file="../W65C816 Clock Hold/W65C816 Clock Hold.xml"/>
-    <Schematic file="../../../../Kicad/Computer/Processor/Clock Hold V1 to V2/Clock Hold V1 to V2.kicad_sch" madeWith="8" contents="-2852277153741314778" converted="2163198022712484452" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Processor/Clock Hold V1 to V2/Clock Hold V1 to V2.kicad_sch" madeWith="11" contents="-2852277153741314778" converted="2163198022712484452" pinsPlaced="false">
       <Connector reference="J1" pins="32">
-        <ConnectorPin number="1" x="152.40000000000001" y="33.020000000000003"/>
+        <ConnectorPin number="1" x="152.40000000000001" y="33.020000000000003" supply="5V"/>
         <ConnectorPin number="2" x="152.40000000000001" y="35.560000000000002"/>
         <ConnectorPin number="3" x="152.40000000000001" y="38.100000000000001"/>
         <ConnectorPin number="4" x="152.40000000000001" y="40.640000000000001"/>
-        <ConnectorPin number="5" x="152.40000000000001" y="43.180000000000007"/>
+        <ConnectorPin number="5" x="152.40000000000001" y="43.180000000000007" supply="GND"/>
         <ConnectorPin number="6" x="152.40000000000001" y="45.719999999999999"/>
         <ConnectorPin number="7" x="152.40000000000001" y="48.260000000000005"/>
         <ConnectorPin number="8" x="152.40000000000001" y="50.800000000000004"/>
         <ConnectorPin number="9" x="152.40000000000001" y="53.340000000000003"/>
         <ConnectorPin number="10" x="152.40000000000001" y="55.880000000000003"/>
         <ConnectorPin number="11" x="152.40000000000001" y="58.420000000000002"/>
-        <ConnectorPin number="12" x="152.40000000000001" y="60.960000000000008"/>
+        <ConnectorPin number="12" x="152.40000000000001" y="60.960000000000008" supply="GND"/>
         <ConnectorPin number="13" x="152.40000000000001" y="63.5"/>
-        <ConnectorPin number="14" x="152.40000000000001" y="66.040000000000006"/>
+        <ConnectorPin number="14" x="152.40000000000001" y="66.040000000000006" supply="3.3V"/>
         <ConnectorPin number="15" x="152.40000000000001" y="68.580000000000013"/>
         <ConnectorPin number="16" x="152.40000000000001" y="71.120000000000005"/>
         <ConnectorPin number="32" x="172.72" y="33.020000000000003"/>
         <ConnectorPin number="31" x="172.72" y="35.560000000000002"/>
         <ConnectorPin number="30" x="172.72" y="38.100000000000001"/>
         <ConnectorPin number="29" x="172.72" y="40.640000000000001"/>
-        <ConnectorPin number="28" x="172.72" y="43.180000000000007"/>
+        <ConnectorPin number="28" x="172.72" y="43.180000000000007" supply="GND"/>
         <ConnectorPin number="27" x="172.72" y="45.719999999999999"/>
         <ConnectorPin number="26" x="172.72" y="48.260000000000005"/>
         <ConnectorPin number="25" x="172.72" y="50.800000000000004"/>
         <ConnectorPin number="24" x="172.72" y="53.340000000000003"/>
         <ConnectorPin number="23" x="172.72" y="55.880000000000003"/>
         <ConnectorPin number="22" x="172.72" y="58.420000000000002"/>
-        <ConnectorPin number="21" x="172.72" y="60.960000000000008"/>
+        <ConnectorPin number="21" x="172.72" y="60.960000000000008" supply="GND"/>
         <ConnectorPin number="20" x="172.72" y="63.5"/>
         <ConnectorPin number="19" x="172.72" y="66.040000000000006"/>
         <ConnectorPin number="18" x="172.72" y="68.580000000000013"/>
-        <ConnectorPin number="17" x="172.72" y="71.120000000000005"/>
+        <ConnectorPin number="17" x="172.72" y="71.120000000000005" supply="5V"/>
       </Connector>
     </Schematic>
     <Circuit type="Clock Hold V1 to V2">

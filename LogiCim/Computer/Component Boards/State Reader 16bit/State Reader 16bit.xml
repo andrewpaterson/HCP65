@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/State Reader 16bit/State Reader 16bit.kicad_sch" madeWith="8" contents="-2013738994132165082" converted="-6235675210293842089" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/State Reader 16bit/State Reader 16bit.kicad_sch" madeWith="11" contents="-2013738994132165082" converted="-6235675210293842089" pinsPlaced="true">
       <Connector reference="J1" pins="32">
-        <ConnectorPin number="1" x="36.829999999999998" y="36.829999999999998"/>
+        <ConnectorPin number="1" x="36.829999999999998" y="36.829999999999998" supply="5V"/>
         <ConnectorPin number="2" x="36.829999999999998" y="39.369999999999997"/>
         <ConnectorPin number="3" x="36.829999999999998" y="41.909999999999997"/>
         <ConnectorPin number="4" x="36.829999999999998" y="44.449999999999996"/>
-        <ConnectorPin number="5" x="36.829999999999998" y="46.989999999999995"/>
+        <ConnectorPin number="5" x="36.829999999999998" y="46.989999999999995" supply="GND"/>
         <ConnectorPin number="6" x="36.829999999999998" y="49.530000000000001"/>
         <ConnectorPin number="7" x="36.829999999999998" y="52.07"/>
         <ConnectorPin number="8" x="36.829999999999998" y="54.609999999999999"/>
         <ConnectorPin number="9" x="36.829999999999998" y="57.149999999999999"/>
         <ConnectorPin number="10" x="36.829999999999998" y="59.689999999999998"/>
         <ConnectorPin number="11" x="36.829999999999998" y="62.229999999999997"/>
-        <ConnectorPin number="12" x="36.829999999999998" y="64.769999999999996"/>
+        <ConnectorPin number="12" x="36.829999999999998" y="64.769999999999996" supply="GND"/>
         <ConnectorPin number="13" x="36.829999999999998" y="67.310000000000002"/>
         <ConnectorPin number="14" x="36.829999999999998" y="69.849999999999994"/>
         <ConnectorPin number="15" x="36.829999999999998" y="72.390000000000001"/>
@@ -23,18 +23,18 @@
         <ConnectorPin number="31" x="57.150000000000006" y="39.369999999999997"/>
         <ConnectorPin number="30" x="57.150000000000006" y="41.909999999999997"/>
         <ConnectorPin number="29" x="57.150000000000006" y="44.449999999999996"/>
-        <ConnectorPin number="28" x="57.150000000000006" y="46.989999999999995"/>
+        <ConnectorPin number="28" x="57.150000000000006" y="46.989999999999995" supply="GND"/>
         <ConnectorPin number="27" x="57.150000000000006" y="49.530000000000001"/>
         <ConnectorPin number="26" x="57.150000000000006" y="52.07"/>
         <ConnectorPin number="25" x="57.150000000000006" y="54.609999999999999"/>
         <ConnectorPin number="24" x="57.150000000000006" y="57.149999999999999"/>
         <ConnectorPin number="23" x="57.150000000000006" y="59.689999999999998"/>
         <ConnectorPin number="22" x="57.150000000000006" y="62.229999999999997"/>
-        <ConnectorPin number="21" x="57.150000000000006" y="64.769999999999996"/>
+        <ConnectorPin number="21" x="57.150000000000006" y="64.769999999999996" supply="GND"/>
         <ConnectorPin number="20" x="57.150000000000006" y="67.310000000000002"/>
         <ConnectorPin number="19" x="57.150000000000006" y="69.849999999999994"/>
         <ConnectorPin number="18" x="57.150000000000006" y="72.390000000000001"/>
-        <ConnectorPin number="17" x="57.150000000000006" y="74.930000000000007"/>
+        <ConnectorPin number="17" x="57.150000000000006" y="74.930000000000007" supply="5V"/>
       </Connector>
     </Schematic>
     <Test name="Reads" circuit="State Reader 16bit">

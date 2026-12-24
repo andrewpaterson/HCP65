@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Processor/W65C816 Latch/W65C816 Latch.kicad_sch" madeWith="8" contents="1320616976033957420" converted="-2043007305420018627" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Processor/W65C816 Latch/W65C816 Latch.kicad_sch" madeWith="11" contents="1320616976033957420" converted="-2043007305420018627" pinsPlaced="true">
       <Connector reference="J2" pins="12">
         <ConnectorPin number="1" x="31.749999999999996" y="31.75"/>
         <ConnectorPin number="2" x="31.749999999999996" y="34.289999999999999"/>
         <ConnectorPin number="3" x="31.749999999999996" y="36.829999999999998"/>
         <ConnectorPin number="4" x="31.749999999999996" y="39.369999999999997"/>
         <ConnectorPin number="5" x="31.749999999999996" y="41.909999999999997"/>
-        <ConnectorPin number="6" x="31.749999999999996" y="44.450000000000003"/>
-        <ConnectorPin number="12" x="52.069999999999993" y="31.75"/>
+        <ConnectorPin number="6" x="31.749999999999996" y="44.450000000000003" supply="3.3V"/>
+        <ConnectorPin number="12" x="52.069999999999993" y="31.75" supply="GND"/>
         <ConnectorPin number="11" x="52.069999999999993" y="34.289999999999999"/>
         <ConnectorPin number="10" x="52.069999999999993" y="36.829999999999998"/>
         <ConnectorPin number="9" x="52.069999999999993" y="39.369999999999997"/>
         <ConnectorPin number="8" x="52.069999999999993" y="41.909999999999997"/>
-        <ConnectorPin number="7" x="52.069999999999993" y="44.450000000000003"/>
+        <ConnectorPin number="7" x="52.069999999999993" y="44.450000000000003" supply="3.3V"/>
       </Connector>
     </Schematic>
     <FaultMark mark="Recorded" fault="No supply" part="IC1" symbol="530d4614-90a6-4b32-9b44-c98625b2a144" pin="14" text="Coprocessor Board - Additional 3"/>

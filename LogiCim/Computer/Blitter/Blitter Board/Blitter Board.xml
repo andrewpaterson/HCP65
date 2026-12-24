@@ -13,10 +13,10 @@
     <Include file="../../Graphics/Graphics Main Data/Graphics Main Data.xml"/>
     <Include file="../../Graphics/Graphics Signals/Graphics Signals.xml"/>
     <Include file="../../Graphics/Graphics Transparency/Graphics Transparency.xml"/>
-    <Schematic file="../../../../Kicad/Computer/Blitter/Blitter Board/Blitter Board.kicad_sch" madeWith="8" contents="-1453358267364244939" converted="-1890853959800436060" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Blitter/Blitter Board/Blitter Board.kicad_sch" madeWith="11" contents="-1453358267364244939" converted="-1890853959800436060" pinsPlaced="false">
       <Connector reference="J5" pins="98">
-        <ConnectorPin number="B1" x="67.310000000000002" y="250.19"/>
-        <ConnectorPin number="B2" x="67.310000000000002" y="252.72999999999999"/>
+        <ConnectorPin number="B1" x="67.310000000000002" y="250.19" supply="12V"/>
+        <ConnectorPin number="B2" x="67.310000000000002" y="252.72999999999999" supply="GND"/>
         <ConnectorPin number="B3" x="67.310000000000002" y="255.27000000000001"/>
         <ConnectorPin number="B4" x="67.310000000000002" y="257.81"/>
         <ConnectorPin number="B5" x="67.310000000000002" y="260.35000000000002"/>
@@ -24,28 +24,28 @@
         <ConnectorPin number="B7" x="67.310000000000002" y="265.43000000000001"/>
         <ConnectorPin number="B8" x="67.310000000000002" y="267.97000000000003"/>
         <ConnectorPin number="B9" x="67.310000000000002" y="270.50999999999999"/>
-        <ConnectorPin number="B10" x="67.310000000000002" y="273.05000000000001"/>
+        <ConnectorPin number="B10" x="67.310000000000002" y="273.05000000000001" supply="GND"/>
         <ConnectorPin number="B11" x="67.310000000000002" y="275.58999999999997"/>
         <ConnectorPin number="B12" x="67.310000000000002" y="278.13"/>
         <ConnectorPin number="B13" x="67.310000000000002" y="280.67000000000002"/>
         <ConnectorPin number="B14" x="67.310000000000002" y="283.20999999999998"/>
         <ConnectorPin number="B15" x="67.310000000000002" y="285.75"/>
         <ConnectorPin number="B16" x="67.310000000000002" y="288.29000000000002"/>
-        <ConnectorPin number="B17" x="67.310000000000002" y="290.82999999999998"/>
+        <ConnectorPin number="B17" x="67.310000000000002" y="290.82999999999998" supply="GND"/>
         <ConnectorPin number="B18" x="67.310000000000002" y="293.37"/>
         <ConnectorPin number="B19" x="67.310000000000002" y="295.90999999999997"/>
         <ConnectorPin number="B20" x="67.310000000000002" y="298.44999999999999"/>
         <ConnectorPin number="B21" x="67.310000000000002" y="300.99000000000001"/>
         <ConnectorPin number="B22" x="67.310000000000002" y="303.52999999999997"/>
         <ConnectorPin number="B23" x="67.310000000000002" y="306.06999999999999"/>
-        <ConnectorPin number="B24" x="67.310000000000002" y="308.61000000000001"/>
+        <ConnectorPin number="B24" x="67.310000000000002" y="308.61000000000001" supply="GND"/>
         <ConnectorPin number="B25" x="67.310000000000002" y="311.14999999999998"/>
         <ConnectorPin number="B26" x="67.310000000000002" y="313.69"/>
         <ConnectorPin number="B27" x="67.310000000000002" y="316.23000000000002"/>
         <ConnectorPin number="B28" x="67.310000000000002" y="318.76999999999998"/>
         <ConnectorPin number="B29" x="67.310000000000002" y="321.31"/>
         <ConnectorPin number="B30" x="67.310000000000002" y="323.85000000000002"/>
-        <ConnectorPin number="B31" x="67.310000000000002" y="326.38999999999999"/>
+        <ConnectorPin number="B31" x="67.310000000000002" y="326.38999999999999" supply="GND"/>
         <ConnectorPin number="D1" x="67.310000000000002" y="328.93000000000001"/>
         <ConnectorPin number="D2" x="67.310000000000002" y="331.47000000000003"/>
         <ConnectorPin number="D3" x="67.310000000000002" y="334.00999999999999"/>
@@ -54,7 +54,7 @@
         <ConnectorPin number="D6" x="67.310000000000002" y="341.63"/>
         <ConnectorPin number="D7" x="67.310000000000002" y="344.17000000000002"/>
         <ConnectorPin number="D8" x="67.310000000000002" y="346.70999999999998"/>
-        <ConnectorPin number="D9" x="67.310000000000002" y="349.25"/>
+        <ConnectorPin number="D9" x="67.310000000000002" y="349.25" supply="GND"/>
         <ConnectorPin number="D10" x="67.310000000000002" y="351.78999999999996"/>
         <ConnectorPin number="D11" x="67.310000000000002" y="354.32999999999998"/>
         <ConnectorPin number="D12" x="67.310000000000002" y="356.87"/>
@@ -63,7 +63,7 @@
         <ConnectorPin number="D15" x="67.310000000000002" y="364.49000000000001"/>
         <ConnectorPin number="D16" x="67.310000000000002" y="367.02999999999997"/>
         <ConnectorPin number="D17" x="67.310000000000002" y="369.56999999999999"/>
-        <ConnectorPin number="D18" x="67.310000000000002" y="372.11000000000001"/>
+        <ConnectorPin number="D18" x="67.310000000000002" y="372.11000000000001" supply="GND"/>
         <ConnectorPin number="A1" x="90.170000000000002" y="250.19"/>
         <ConnectorPin number="A2" x="90.170000000000002" y="252.72999999999999"/>
         <ConnectorPin number="A3" x="90.170000000000002" y="255.27000000000001"/>

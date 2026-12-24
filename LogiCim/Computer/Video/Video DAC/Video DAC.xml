@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Video/Video DAC/Video DAC.kicad_sch" madeWith="8" contents="973659637177292645" converted="5895171451636043901" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Video/Video DAC/Video DAC.kicad_sch" madeWith="11" contents="973659637177292645" converted="5895171451636043901" pinsPlaced="true">
       <Connector reference="J3" pins="40">
         <ConnectorPin number="1" x="35.560000000000002" y="49.530000000000001"/>
         <ConnectorPin number="2" x="35.560000000000002" y="52.07"/>
-        <ConnectorPin number="3" x="35.560000000000002" y="54.609999999999999"/>
+        <ConnectorPin number="3" x="35.560000000000002" y="54.609999999999999" supply="5V"/>
         <ConnectorPin number="4" x="35.560000000000002" y="57.149999999999999"/>
         <ConnectorPin number="5" x="35.560000000000002" y="59.689999999999998"/>
         <ConnectorPin number="6" x="35.560000000000002" y="62.230000000000004"/>
-        <ConnectorPin number="7" x="35.560000000000002" y="64.769999999999996"/>
+        <ConnectorPin number="7" x="35.560000000000002" y="64.769999999999996" supply="GND"/>
         <ConnectorPin number="8" x="35.560000000000002" y="67.310000000000002"/>
         <ConnectorPin number="9" x="35.560000000000002" y="69.849999999999994"/>
         <ConnectorPin number="10" x="35.560000000000002" y="72.390000000000001"/>
         <ConnectorPin number="11" x="35.560000000000002" y="74.930000000000007"/>
         <ConnectorPin number="12" x="35.560000000000002" y="77.469999999999999"/>
         <ConnectorPin number="13" x="35.560000000000002" y="80.010000000000005"/>
-        <ConnectorPin number="14" x="35.560000000000002" y="82.550000000000011"/>
+        <ConnectorPin number="14" x="35.560000000000002" y="82.550000000000011" supply="GND"/>
         <ConnectorPin number="15" x="35.560000000000002" y="85.090000000000003"/>
         <ConnectorPin number="16" x="35.560000000000002" y="87.629999999999995"/>
         <ConnectorPin number="17" x="35.560000000000002" y="90.170000000000002"/>
@@ -29,18 +29,18 @@
         <ConnectorPin number="37" x="55.879999999999995" y="57.149999999999999"/>
         <ConnectorPin number="36" x="55.879999999999995" y="59.689999999999998"/>
         <ConnectorPin number="35" x="55.879999999999995" y="62.230000000000004"/>
-        <ConnectorPin number="34" x="55.879999999999995" y="64.769999999999996"/>
+        <ConnectorPin number="34" x="55.879999999999995" y="64.769999999999996" supply="GND"/>
         <ConnectorPin number="33" x="55.879999999999995" y="67.310000000000002"/>
         <ConnectorPin number="32" x="55.879999999999995" y="69.849999999999994"/>
         <ConnectorPin number="31" x="55.879999999999995" y="72.390000000000001"/>
         <ConnectorPin number="30" x="55.879999999999995" y="74.930000000000007"/>
         <ConnectorPin number="29" x="55.879999999999995" y="77.469999999999999"/>
         <ConnectorPin number="28" x="55.879999999999995" y="80.010000000000005"/>
-        <ConnectorPin number="27" x="55.879999999999995" y="82.550000000000011"/>
+        <ConnectorPin number="27" x="55.879999999999995" y="82.550000000000011" supply="GND"/>
         <ConnectorPin number="26" x="55.879999999999995" y="85.090000000000003"/>
         <ConnectorPin number="25" x="55.879999999999995" y="87.629999999999995"/>
         <ConnectorPin number="24" x="55.879999999999995" y="90.170000000000002"/>
-        <ConnectorPin number="23" x="55.879999999999995" y="92.710000000000008"/>
+        <ConnectorPin number="23" x="55.879999999999995" y="92.710000000000008" supply="5V"/>
         <ConnectorPin number="22" x="55.879999999999995" y="95.25"/>
         <ConnectorPin number="21" x="55.879999999999995" y="97.789999999999992"/>
       </Connector>
@@ -54,14 +54,14 @@
         <ConnectorPin number="12" x="97.790000000000006" y="81.280000000000001"/>
         <ConnectorPin number="4" x="97.790000000000006" y="83.819999999999993"/>
         <ConnectorPin number="15" x="97.790000000000006" y="86.359999999999999"/>
-        <ConnectorPin number="5" x="123.19" y="63.5"/>
-        <ConnectorPin number="6" x="123.19" y="66.040000000000006"/>
-        <ConnectorPin number="7" x="123.19" y="68.579999999999998"/>
-        <ConnectorPin number="8" x="123.19" y="71.120000000000005"/>
-        <ConnectorPin number="10" x="123.19" y="73.659999999999997"/>
+        <ConnectorPin number="5" x="123.19" y="63.5" supply="GND"/>
+        <ConnectorPin number="6" x="123.19" y="66.040000000000006" supply="GND"/>
+        <ConnectorPin number="7" x="123.19" y="68.579999999999998" supply="GND"/>
+        <ConnectorPin number="8" x="123.19" y="71.120000000000005" supply="GND"/>
+        <ConnectorPin number="10" x="123.19" y="73.659999999999997" supply="GND"/>
         <ConnectorPin number="9" x="123.19" y="78.739999999999995"/>
-        <ConnectorPin number="MH1" x="123.19" y="83.819999999999993"/>
-        <ConnectorPin number="MH2" x="123.19" y="86.359999999999999"/>
+        <ConnectorPin number="MH1" x="123.19" y="83.819999999999993" supply="GND"/>
+        <ConnectorPin number="MH2" x="123.19" y="86.359999999999999" supply="GND"/>
       </Connector>
     </Schematic>
     <Circuit type="Video DAC">

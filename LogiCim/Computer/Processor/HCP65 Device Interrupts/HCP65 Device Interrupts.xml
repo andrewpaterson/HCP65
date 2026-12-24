@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 Device Interrupts/HCP65 Device Interrupts.kicad_sch" madeWith="8" contents="8415919057753855019" converted="-8382157733073815714" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 Device Interrupts/HCP65 Device Interrupts.kicad_sch" madeWith="11" contents="8415919057753855019" converted="-8382157733073815714" pinsPlaced="true">
       <Connector reference="J2" pins="40">
         <ConnectorPin number="1" x="41.909999999999997" y="21.59"/>
         <ConnectorPin number="2" x="41.909999999999997" y="24.129999999999999"/>
         <ConnectorPin number="3" x="41.909999999999997" y="26.670000000000002"/>
         <ConnectorPin number="4" x="41.909999999999997" y="29.210000000000001"/>
-        <ConnectorPin number="5" x="41.909999999999997" y="31.75"/>
+        <ConnectorPin number="5" x="41.909999999999997" y="31.75" supply="3.3V"/>
         <ConnectorPin number="6" x="41.909999999999997" y="34.289999999999999"/>
         <ConnectorPin number="7" x="41.909999999999997" y="36.829999999999998"/>
         <ConnectorPin number="8" x="41.909999999999997" y="39.370000000000005"/>
@@ -22,8 +22,8 @@
         <ConnectorPin number="17" x="41.909999999999997" y="62.230000000000004"/>
         <ConnectorPin number="18" x="41.909999999999997" y="64.769999999999996"/>
         <ConnectorPin number="19" x="41.909999999999997" y="67.310000000000002"/>
-        <ConnectorPin number="20" x="41.909999999999997" y="69.849999999999994"/>
-        <ConnectorPin number="40" x="62.230000000000004" y="21.59"/>
+        <ConnectorPin number="20" x="41.909999999999997" y="69.849999999999994" supply="5V"/>
+        <ConnectorPin number="40" x="62.230000000000004" y="21.59" supply="GND"/>
         <ConnectorPin number="39" x="62.230000000000004" y="24.129999999999999"/>
         <ConnectorPin number="38" x="62.230000000000004" y="26.670000000000002"/>
         <ConnectorPin number="37" x="62.230000000000004" y="29.210000000000001"/>
@@ -42,7 +42,7 @@
         <ConnectorPin number="24" x="62.230000000000004" y="62.230000000000004"/>
         <ConnectorPin number="23" x="62.230000000000004" y="64.769999999999996"/>
         <ConnectorPin number="22" x="62.230000000000004" y="67.310000000000002"/>
-        <ConnectorPin number="21" x="62.230000000000004" y="69.849999999999994"/>
+        <ConnectorPin number="21" x="62.230000000000004" y="69.849999999999994" supply="GND"/>
       </Connector>
     </Schematic>
     <Test name="Reads" circuit="HCP65 Device Interrupts">

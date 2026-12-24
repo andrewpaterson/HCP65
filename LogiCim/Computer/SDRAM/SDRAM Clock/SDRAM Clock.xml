@@ -1,32 +1,32 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/SDRAM/SDRAM Clock/SDRAM Clock.kicad_sch" madeWith="8" contents="-3024834730482012942" converted="-7235767150308557101" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/SDRAM/SDRAM Clock/SDRAM Clock.kicad_sch" madeWith="11" contents="-3024834730482012942" converted="-7235767150308557101" pinsPlaced="true">
       <Connector reference="J1" pins="24">
-        <ConnectorPin number="1" x="40.640000000000001" y="50.799999999999997"/>
+        <ConnectorPin number="1" x="40.640000000000001" y="50.799999999999997" supply="5V"/>
         <ConnectorPin number="2" x="40.640000000000001" y="53.339999999999996"/>
         <ConnectorPin number="3" x="40.640000000000001" y="55.879999999999995"/>
-        <ConnectorPin number="4" x="40.640000000000001" y="58.419999999999995"/>
+        <ConnectorPin number="4" x="40.640000000000001" y="58.419999999999995" supply="GND"/>
         <ConnectorPin number="5" x="40.640000000000001" y="60.959999999999994"/>
         <ConnectorPin number="6" x="40.640000000000001" y="63.5"/>
         <ConnectorPin number="7" x="40.640000000000001" y="66.039999999999992"/>
         <ConnectorPin number="8" x="40.640000000000001" y="68.579999999999998"/>
-        <ConnectorPin number="9" x="40.640000000000001" y="71.120000000000005"/>
+        <ConnectorPin number="9" x="40.640000000000001" y="71.120000000000005" supply="GND"/>
         <ConnectorPin number="10" x="40.640000000000001" y="73.659999999999997"/>
         <ConnectorPin number="11" x="40.640000000000001" y="76.199999999999989"/>
         <ConnectorPin number="12" x="40.640000000000001" y="78.739999999999995"/>
         <ConnectorPin number="24" x="60.959999999999994" y="50.799999999999997"/>
         <ConnectorPin number="23" x="60.959999999999994" y="53.339999999999996"/>
         <ConnectorPin number="22" x="60.959999999999994" y="55.879999999999995"/>
-        <ConnectorPin number="21" x="60.959999999999994" y="58.419999999999995"/>
+        <ConnectorPin number="21" x="60.959999999999994" y="58.419999999999995" supply="GND"/>
         <ConnectorPin number="20" x="60.959999999999994" y="60.959999999999994"/>
         <ConnectorPin number="19" x="60.959999999999994" y="63.5"/>
         <ConnectorPin number="18" x="60.959999999999994" y="66.039999999999992"/>
         <ConnectorPin number="17" x="60.959999999999994" y="68.579999999999998"/>
-        <ConnectorPin number="16" x="60.959999999999994" y="71.120000000000005"/>
+        <ConnectorPin number="16" x="60.959999999999994" y="71.120000000000005" supply="GND"/>
         <ConnectorPin number="15" x="60.959999999999994" y="73.659999999999997"/>
         <ConnectorPin number="14" x="60.959999999999994" y="76.199999999999989"/>
-        <ConnectorPin number="13" x="60.959999999999994" y="78.739999999999995"/>
+        <ConnectorPin number="13" x="60.959999999999994" y="78.739999999999995" supply="5V"/>
       </Connector>
     </Schematic>
     <Test name="Halves" circuit="SDRAM Clock">

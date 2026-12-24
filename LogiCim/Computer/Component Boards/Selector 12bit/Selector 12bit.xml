@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Selector 12bit/Selector 12bit.kicad_sch" madeWith="8" contents="-2917850702388891393" converted="1655098209213282991" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Selector 12bit/Selector 12bit.kicad_sch" madeWith="11" contents="-2917850702388891393" converted="1655098209213282991" pinsPlaced="true">
       <Connector reference="J1" pins="40">
         <ConnectorPin number="1" x="27.940000000000001" y="34.289999999999999"/>
         <ConnectorPin number="2" x="27.940000000000001" y="36.829999999999998"/>
@@ -22,8 +22,8 @@
         <ConnectorPin number="17" x="27.940000000000001" y="74.930000000000007"/>
         <ConnectorPin number="18" x="27.940000000000001" y="77.469999999999999"/>
         <ConnectorPin number="19" x="27.940000000000001" y="80.009999999999991"/>
-        <ConnectorPin number="20" x="27.940000000000001" y="82.549999999999997"/>
-        <ConnectorPin number="40" x="48.260000000000005" y="34.289999999999999"/>
+        <ConnectorPin number="20" x="27.940000000000001" y="82.549999999999997" supply="5V"/>
+        <ConnectorPin number="40" x="48.260000000000005" y="34.289999999999999" supply="GND"/>
         <ConnectorPin number="39" x="48.260000000000005" y="36.829999999999998"/>
         <ConnectorPin number="38" x="48.260000000000005" y="39.369999999999997"/>
         <ConnectorPin number="37" x="48.260000000000005" y="41.909999999999997"/>

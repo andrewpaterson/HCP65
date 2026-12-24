@@ -1,32 +1,32 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Clock Hold Standard/Clock Hold Standard.kicad_sch" madeWith="8" contents="5949486547829964328" converted="4974322605483124435" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Clock Hold Standard/Clock Hold Standard.kicad_sch" madeWith="11" contents="5949486547829964328" converted="4974322605483124435" pinsPlaced="true">
       <Connector reference="J1" pins="24">
-        <ConnectorPin number="1" x="34.290000000000006" y="54.609999999999999"/>
+        <ConnectorPin number="1" x="34.290000000000006" y="54.609999999999999" supply="5V"/>
         <ConnectorPin number="2" x="34.290000000000006" y="57.149999999999999"/>
         <ConnectorPin number="3" x="34.290000000000006" y="59.689999999999998"/>
-        <ConnectorPin number="4" x="34.290000000000006" y="62.229999999999997"/>
+        <ConnectorPin number="4" x="34.290000000000006" y="62.229999999999997" supply="GND"/>
         <ConnectorPin number="5" x="34.290000000000006" y="64.769999999999996"/>
         <ConnectorPin number="6" x="34.290000000000006" y="67.310000000000002"/>
         <ConnectorPin number="7" x="34.290000000000006" y="69.849999999999994"/>
         <ConnectorPin number="8" x="34.290000000000006" y="72.390000000000001"/>
-        <ConnectorPin number="9" x="34.290000000000006" y="74.930000000000007"/>
+        <ConnectorPin number="9" x="34.290000000000006" y="74.930000000000007" supply="GND"/>
         <ConnectorPin number="10" x="34.290000000000006" y="77.469999999999999"/>
         <ConnectorPin number="11" x="34.290000000000006" y="80.009999999999991"/>
         <ConnectorPin number="12" x="34.290000000000006" y="82.549999999999997"/>
-        <ConnectorPin number="24" x="54.609999999999999" y="54.609999999999999"/>
+        <ConnectorPin number="24" x="54.609999999999999" y="54.609999999999999" supply="3.3V"/>
         <ConnectorPin number="23" x="54.609999999999999" y="57.149999999999999"/>
         <ConnectorPin number="22" x="54.609999999999999" y="59.689999999999998"/>
-        <ConnectorPin number="21" x="54.609999999999999" y="62.229999999999997"/>
+        <ConnectorPin number="21" x="54.609999999999999" y="62.229999999999997" supply="GND"/>
         <ConnectorPin number="20" x="54.609999999999999" y="64.769999999999996"/>
         <ConnectorPin number="19" x="54.609999999999999" y="67.310000000000002"/>
         <ConnectorPin number="18" x="54.609999999999999" y="69.849999999999994"/>
         <ConnectorPin number="17" x="54.609999999999999" y="72.390000000000001"/>
-        <ConnectorPin number="16" x="54.609999999999999" y="74.930000000000007"/>
+        <ConnectorPin number="16" x="54.609999999999999" y="74.930000000000007" supply="GND"/>
         <ConnectorPin number="15" x="54.609999999999999" y="77.469999999999999"/>
         <ConnectorPin number="14" x="54.609999999999999" y="80.009999999999991"/>
-        <ConnectorPin number="13" x="54.609999999999999" y="82.549999999999997"/>
+        <ConnectorPin number="13" x="54.609999999999999" y="82.549999999999997" supply="5V"/>
       </Connector>
     </Schematic>
     <FaultMark mark="Recorded" fault="Outputs fight" part="IC2" symbol="541ef819-7aa9-47ae-be75-90bbf8f2db5c" pin="3" text="1"/>

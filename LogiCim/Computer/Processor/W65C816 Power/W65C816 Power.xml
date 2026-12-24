@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Processor/W65C816 Power/W65C816 Power.kicad_sch" madeWith="8" contents="2455506996693544489" converted="-901191056643735139" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Processor/W65C816 Power/W65C816 Power.kicad_sch" madeWith="11" contents="2455506996693544489" converted="-901191056643735139" pinsPlaced="true">
       <Connector reference="J2" pins="12">
         <ConnectorPin number="1" x="46.989999999999995" y="53.340000000000003"/>
-        <ConnectorPin number="2" x="46.989999999999995" y="55.880000000000003"/>
-        <ConnectorPin number="3" x="46.989999999999995" y="58.420000000000002"/>
-        <ConnectorPin number="4" x="46.989999999999995" y="60.960000000000001"/>
+        <ConnectorPin number="2" x="46.989999999999995" y="55.880000000000003" supply="12V"/>
+        <ConnectorPin number="3" x="46.989999999999995" y="58.420000000000002" supply="GND"/>
+        <ConnectorPin number="4" x="46.989999999999995" y="60.960000000000001" supply="5V"/>
         <ConnectorPin number="5" x="46.989999999999995" y="63.5"/>
         <ConnectorPin number="6" x="46.989999999999995" y="66.040000000000006"/>
         <ConnectorPin number="12" x="67.310000000000002" y="53.340000000000003"/>
         <ConnectorPin number="11" x="67.310000000000002" y="55.880000000000003"/>
-        <ConnectorPin number="10" x="67.310000000000002" y="58.420000000000002"/>
+        <ConnectorPin number="10" x="67.310000000000002" y="58.420000000000002" supply="GND"/>
         <ConnectorPin number="9" x="67.310000000000002" y="60.960000000000001"/>
         <ConnectorPin number="8" x="67.310000000000002" y="63.5"/>
         <ConnectorPin number="7" x="67.310000000000002" y="66.040000000000006"/>

@@ -1,32 +1,32 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/SD Card/SD Card Write Data/SD Card Write Data.kicad_sch" madeWith="8" contents="-8923822163152653881" converted="6075387621639112002" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/SD Card/SD Card Write Data/SD Card Write Data.kicad_sch" madeWith="11" contents="-8923822163152653881" converted="6075387621639112002" pinsPlaced="true">
       <Connector reference="J1" pins="24">
-        <ConnectorPin number="1" x="40.640000000000001" y="29.210000000000001"/>
+        <ConnectorPin number="1" x="40.640000000000001" y="29.210000000000001" supply="5V"/>
         <ConnectorPin number="2" x="40.640000000000001" y="31.75"/>
         <ConnectorPin number="3" x="40.640000000000001" y="34.289999999999999"/>
-        <ConnectorPin number="4" x="40.640000000000001" y="36.829999999999998"/>
+        <ConnectorPin number="4" x="40.640000000000001" y="36.829999999999998" supply="GND"/>
         <ConnectorPin number="5" x="40.640000000000001" y="39.370000000000005"/>
         <ConnectorPin number="6" x="40.640000000000001" y="41.909999999999997"/>
         <ConnectorPin number="7" x="40.640000000000001" y="44.450000000000003"/>
         <ConnectorPin number="8" x="40.640000000000001" y="46.990000000000002"/>
-        <ConnectorPin number="9" x="40.640000000000001" y="49.530000000000001"/>
+        <ConnectorPin number="9" x="40.640000000000001" y="49.530000000000001" supply="GND"/>
         <ConnectorPin number="10" x="40.640000000000001" y="52.07"/>
         <ConnectorPin number="11" x="40.640000000000001" y="54.609999999999999"/>
         <ConnectorPin number="12" x="40.640000000000001" y="57.150000000000006"/>
         <ConnectorPin number="24" x="60.959999999999994" y="29.210000000000001"/>
         <ConnectorPin number="23" x="60.959999999999994" y="31.75"/>
         <ConnectorPin number="22" x="60.959999999999994" y="34.289999999999999"/>
-        <ConnectorPin number="21" x="60.959999999999994" y="36.829999999999998"/>
+        <ConnectorPin number="21" x="60.959999999999994" y="36.829999999999998" supply="GND"/>
         <ConnectorPin number="20" x="60.959999999999994" y="39.370000000000005"/>
         <ConnectorPin number="19" x="60.959999999999994" y="41.909999999999997"/>
         <ConnectorPin number="18" x="60.959999999999994" y="44.450000000000003"/>
         <ConnectorPin number="17" x="60.959999999999994" y="46.990000000000002"/>
-        <ConnectorPin number="16" x="60.959999999999994" y="49.530000000000001"/>
+        <ConnectorPin number="16" x="60.959999999999994" y="49.530000000000001" supply="GND"/>
         <ConnectorPin number="15" x="60.959999999999994" y="52.07"/>
         <ConnectorPin number="14" x="60.959999999999994" y="54.609999999999999"/>
-        <ConnectorPin number="13" x="60.959999999999994" y="57.150000000000006"/>
+        <ConnectorPin number="13" x="60.959999999999994" y="57.150000000000006" supply="5V"/>
       </Connector>
     </Schematic>
     <FaultMark mark="Recorded" fault="Not driven" part="IC3" symbol="5acbeba1-9356-41d1-b939-37faed80f37d" pin="25" text="SD Card Board 14"/>
