@@ -136,7 +136,7 @@ beside it (`../CommonLibraries`); programs are built with HCP65-IDE's `hcp65buil
   can't find CommonLibraries' libraries and test projects.  TestHCP65Lib reads
   `Kicad/Computer`, the program folders, `Libraries` and `../CommonLibraries` by their relative paths (a private copy
   needs them linked at the same paths); `TEST_HCP65_KERNAL_ONLY=<Boot|UART|VIA|Coprocessor|CoprocDebug|CoprocShare|PS2|Mouse|Pointer|PointerDrawn|PointerFull|PointerFollow|Window|DRGView|Shell|Clock|Cards|Console|Blitter|Copies|SharedCopies|LCD|Video|NoMainMemory|
-  Exceptions|Large|Print|Program|Multitask|Threads|StandardLib0-3|Full|FullDebug|Files|LowBanks|LowBoards|LowDebug|LowWatch|LowCost|Walk|Profile>` runs one of its kernal tests,
+  Exceptions|Large|Print|Program|Multitask|Threads|StandardLib0-3|Full|FullDebug|Files|Codabase|LowBanks|LowBoards|LowDebug|LowWatch|LowCost|Walk|Profile>` runs one of its kernal tests,
   `TEST_HCP65_COPIES` names the file `Copies` writes its counts of the kernal's copies to (without it the group does nothing; `TEST_HCP65_COPIES_THREE` gives MPU1 and MPU2 a board too),
   `TEST_HCP65_TIMES` prints each one's time and how much of it was building, and `TEST_HCP65_CLOCK`, `TEST_HCP65_RUN_CYCLES` and
   `TEST_MODPLAY_SECONDS` time `modplay.exe` (the other switches are read in `TestHCP65Kernal.cpp` and the boards' `TestHCP65Kernal<Board>.cpp`).

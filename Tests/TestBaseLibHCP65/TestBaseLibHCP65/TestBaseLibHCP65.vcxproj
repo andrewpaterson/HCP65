@@ -296,6 +296,8 @@
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\NamedIndexedDataObject.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestCalculator.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestCodabase.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\CodabaseFormat.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestCodabaseFormat.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestLayeredConnection.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestWriteTransaction.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestReadTransaction.cpp" />
@@ -354,6 +356,7 @@
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\ConstructorCallTestClasses.h" />
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\ConstructorsTestClasses.h" />
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestTransactionHelper.h" />
+    <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\CodabaseFormat.h" />
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\FileIOTestObjects.h" />
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\ParserCustomIdentifier.h" />
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\SortedTestObject.h" />

@@ -834,6 +834,12 @@
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestCodabase.cpp">
       <Filter>Source\Database\Codabase</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\CodabaseFormat.cpp">
+      <Filter>Source\Database\Codabase</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestCodabaseFormat.cpp">
+      <Filter>Source\Database\Codabase</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestLayeredConnection.cpp">
       <Filter>Source\Database\Codabase</Filter>
     </ClCompile>
@@ -1050,6 +1056,9 @@
       <Filter>Source\Constructor</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestTransactionHelper.h">
+      <Filter>Source\Database\Codabase</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\CodabaseFormat.h">
       <Filter>Source\Database\Codabase</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\ConstructorCallTestClasses.h">

@@ -58,6 +58,12 @@
     <ClCompile Include="TestHCP65KernalFull.cpp">
       <Filter>Source\Kernal</Filter>
     </ClCompile>
+    <ClCompile Include="TestHCP65KernalCodabase.cpp">
+      <Filter>Source\Kernal</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\CodabaseFormat.cpp">
+      <Filter>Source\Kernal</Filter>
+    </ClCompile>
     <ClCompile Include="TestHCP65KernalCoprocessor.cpp">
       <Filter>Source\Kernal\Boards</Filter>
     </ClCompile>
@@ -202,6 +208,9 @@
       <Filter>Source\Boards</Filter>
     </ClInclude>
     <ClInclude Include="TestHCP65Kernal.h">
+      <Filter>Source\Kernal</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\CodabaseFormat.h">
       <Filter>Source\Kernal</Filter>
     </ClInclude>
     <ClInclude Include="TestHCP65KernalCopies.h">

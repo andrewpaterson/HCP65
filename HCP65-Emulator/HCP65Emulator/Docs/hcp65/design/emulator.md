@@ -267,6 +267,8 @@ The kernal tests are in groups, run in the order below; `TEST_HCP65_KERNAL_ONLY=
 - StandardLib0 to StandardLib3: CommonLibraries' TestStandardLib as one program on the kernal, a quarter of its calls
   each.
 - Full, FullDebug and Files.
+- Codabase (a program opens a Codabase that a PC wrote, changes it and writes one of its own, on the SD card, and the
+  PC reads them back).
 - LowBanks, LowBoards, LowDebug, LowWatch and LowCost.
 - Profile (print.exe profiled in its process over the debug protocol, its calls checked against the ones the program
   makes).
@@ -278,8 +280,8 @@ The machine tests read the boards' schematics from `Kicad/Computer`.  A private 
 folder linked at the same place relative to it, as it needs the program folders, `Libraries` and CommonLibraries.
 
 The boards' kernal tests (UART, VIA, PS2, Video, Blitter, LCD and the Coprocessor Board's), and Window, DRGView,
-Copies, SharedCopies and Full, are in files of their own, `TestHCP65KernalUART.cpp` and the others.  TestHCP65Kernal
-runs them once it has built the kernal and the boot loader they boot.
+Copies, SharedCopies, Full and Codabase, are in files of their own, `TestHCP65KernalUART.cpp` and the others.
+TestHCP65Kernal runs them once it has built the kernal and the boot loader they boot.
 
 The kernal tests run the HCP65 at 4GHz ([`TEST_HCP65_CLOCK_RATE`] in [`TestHCP65Lib/TestHCP65Kernal.h`]), so
 modplay never runs out of samples and what the sound board plays is exactly what [`CModPlayer`] renders on the

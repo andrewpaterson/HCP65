@@ -633,6 +633,13 @@ void TestKernalSetStartUp(const char* szImage, const char* szProgram, uint16 uiA
 //started or a driver loaded.  False if it didn't stop.
 bool TestKernalDebugWait(CDebugServer* pcServer, CDebugClient* pcClient);
 
+struct STestLowInterrupts;
+
+//Boots the Large machine (szMachine, whose card is szImage) with szStartUp in the card's STARTUP.TXT, and runs it until
+//the start up has finished.  The cycles to when the start up program started go in *puiStarted, and its status in
+//*psStatus.  With bWriteBack what the kernal wrote to the card is written back to szImage.
+bool TestKernalBootLarge(STestKernal* psKernal, const char* szStartUp, uint64* puiStarted, STestKernalStatus* psStatus, const char* szImage = TEST_HCP65_LARGE_CARD_IMAGE, const char* szMachine = TEST_HCP65_LARGE_MACHINE, bool bWriteBack = false, STestLowInterrupts* psInterrupts = NULL);
+
 //Writes a profile's call tree under uiNode, a line a node (its depth, cycles with its callees', calls, own cycles and
 //function), leaving out what is less than ulliLeast cycles.
 void TestKernalWriteProfileTree(FILE* pFile, CAsmProfile* pcProfile, uint32 uiNode, int iDepth, uint64 ulliLeast);
@@ -709,6 +716,7 @@ void TestHCP65KernalVideo(STestKernal* psKernal);
 void TestHCP65KernalBlitter(STestKernal* psKernal);
 void TestHCP65KernalLCD(STestKernal* psKernal);
 void TestHCP65KernalFull(STestKernal* psKernal);
+void TestHCP65KernalCodabase(STestKernal* psKernal);
 
 class CHCP65Machine;
 

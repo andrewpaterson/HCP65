@@ -91,6 +91,8 @@
     <ClCompile Include="TestHCP65KernalUART.cpp" />
     <ClCompile Include="TestHCP65KernalVIA.cpp" />
     <ClCompile Include="TestHCP65KernalFull.cpp" />
+    <ClCompile Include="TestHCP65KernalCodabase.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\CodabaseFormat.cpp" />
     <ClCompile Include="TestHCP65KernalCoprocessor.cpp" />
     <ClCompile Include="TestHCP65KernalPS2.cpp" />
     <ClCompile Include="TestHCP65KernalWindow.cpp" />
@@ -144,6 +146,7 @@
     <ClInclude Include="TestRaster65.h" />
     <ClInclude Include="TestHCP65Blitter.h" />
     <ClInclude Include="TestHCP65Kernal.h" />
+    <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\CodabaseFormat.h" />
     <ClInclude Include="TestWinHCP65.h" />
   </ItemGroup>
   <ItemGroup>

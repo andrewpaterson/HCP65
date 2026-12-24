@@ -1,0 +1,12 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="14.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- codatest.exe, TestHCP65KernalCodabase's program (TestHCP65KernalCodabase.cpp), built by the test: it is never built
+       by Visual Studio, and only its units are listed, in link order.  CodabaseFormat.cpp is TestBaseLib's. -->
+  <ItemGroup>
+    <ClCompile Include="..\..\..\..\..\User\UserStart.asm" />
+    <ClCompile Include="..\..\..\..\..\User\UserCalls.asm" />
+    <ClCompile Include="..\..\..\..\..\User\UserFiles.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\CodabaseFormat.cpp" />
+    <ClCompile Include="CodabaseTest.cpp" />
+  </ItemGroup>
+</Project>
