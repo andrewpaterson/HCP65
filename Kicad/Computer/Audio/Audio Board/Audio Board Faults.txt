@@ -96,3 +96,17 @@ Found by simulating the machine in LogiCim, 2026-12-24
 
    The RAM and IC2 don't fight as a write begins: M~{OE} goes high about 19ns before T~{OE} goes low, and the RAM lets go
    in 6ns, with the sound playing or not.
+
+6. Playback begins at address 0 and not at Start (B1, B8)
+
+   Enable (B8 pin 27) is the counter's ~{Reset} (B1 pin 6), so the counter is 0 when the board is enabled.  Start is only
+   loaded when the counter reaches End (~{End}_CMP, B1 pin 5).  Enabling the board is meant to load Start, as the
+   emulator does.
+
+   Effect: the first time through, the sound plays from address 0 to End, and only then loops from Start.  It makes no
+   difference when Start is 0.
+
+   Fix: hold ~{Load Count Start} low from when the board is disabled to the first rising edge of the sample CLK after it
+   is enabled.  That is a flip-flop with D high, clocked by CLK and cleared by Enable, and its Q and ~{End}_CMP through an
+   AND gate to B1 pin 5.  No sample is written before that edge, as B13 only writes one after CLK falls.  This hasn't been
+   simulated.
