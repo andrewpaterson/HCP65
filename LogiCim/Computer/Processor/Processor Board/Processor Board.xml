@@ -172,8 +172,8 @@
         <ConnectorPin number="36" x="69.849999999999994" y="212.09" supply="GND"/>
       </Connector>
     </Schematic>
-    <FaultMark mark="Recorded" fault="Bits out of order" part="B4" symbol="3832d5ef-f983-490a-afe2-4b0f856cacce" pin="46" text="4"/>
-    <FaultMark mark="Recorded" fault="Bits out of order" part="B8" symbol="31f5446a-d1d2-4464-bfe6-7d6a77695c1f" pin="2" text="4"/>
+    <FaultMark mark="Not a fault" fault="Bits out of order" part="B4" symbol="3832d5ef-f983-490a-afe2-4b0f856cacce" pin="46" text="Only the names of the nets /H0 and /H2 are the wrong way round.  Since B23 pins 5 and 7 were swapped each bit reaches its own pin"/>
+    <FaultMark mark="Not a fault" fault="Bits out of order" part="B8" symbol="31f5446a-d1d2-4464-bfe6-7d6a77695c1f" pin="2" text="Only the names of the nets /H0 and /H2 are the wrong way round.  Since B23 pins 5 and 7 were swapped each bit reaches its own pin"/>
     <Circuit type="Processor Board">
       <Subcircuit name="B19" x="124" y="3" rotation="East" schematicSymbol="0037b9cb-7c84-44df-8a98-0335beb11302" type="W65C816 Latch" file="../W65C816 Latch/W65C816 Latch.xml" comment="W65C816_Latch_Time" left="-10" top="-6" right="13" bottom="6" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2">
         <Pins>
