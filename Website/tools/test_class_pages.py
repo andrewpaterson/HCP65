@@ -95,6 +95,7 @@ class TestSections(unittest.TestCase):
 
     def test_plain(self):
         self.assertEqual('A grid of STiles and int x.', class_pages.plain('A grid  of [`STile`](https://x/y)s\nand `int x`.'))
+        self.assertEqual('As memcmp and #!text do.', class_pages.plain('As `#!text memcmp` and `#!text` do.'))
 
     def test_slug(self):
         self.assertEqual('cspritemapaddsprite', class_pages.slug('CSpriteMap::AddSprite'))
