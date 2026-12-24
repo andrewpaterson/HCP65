@@ -604,12 +604,14 @@ void TestHCP65KernalPointerDrawn(STestKernal* psKernal)
 		}
 		else if (bLook && (iStep == 3) && (sStatus.uiUserValue == TEST_HCP65_DRAWN_FLIPPED) && TestKernalPointerDrawnIs(pcVideo, gaszTestPointerImage, 4, 3, 360, 270))
 		{
-			cMouse.Move(-1000, -1000);
+			//Past the corner by less than a packet, and the other corner next: a move adds to what the mouse hasn't sent of
+			//the last, so the pointer must only be there once it has sent it all.
+			cMouse.Move(-400, -300);
 			iStep = 4;
 		}
 		else if (bLook && (iStep == 4) && TestKernalPointerDrawnIs(pcVideo, gaszTestPointerImage, 4, 3, -1, -1))
 		{
-			cMouse.Move(1000, 1000);
+			cMouse.Move(700, 500);
 			iStep = 5;
 		}
 		else if (bLook && (iStep == 5) && TestKernalPointerDrawnIs(pcVideo, gaszTestPointerImage, 4, 3, 638, 478))
