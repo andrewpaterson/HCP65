@@ -1,6 +1,42 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
+    <Schematic file="../../../../Kicad/Computer/Component Boards/GPIO 4bit/GPIO 4bit.kicad_sch" madeWith="5" contents="8497792874935381197" converted="1098588630083743808" pinsPlaced="true">
+      <Connector reference="J1" pins="32">
+        <ConnectorPin number="1" x="30.48" y="83.819999999999993"/>
+        <ConnectorPin number="2" x="30.48" y="86.359999999999999"/>
+        <ConnectorPin number="3" x="30.48" y="88.899999999999991"/>
+        <ConnectorPin number="4" x="30.48" y="91.439999999999998"/>
+        <ConnectorPin number="5" x="30.48" y="93.97999999999999"/>
+        <ConnectorPin number="6" x="30.48" y="96.519999999999996"/>
+        <ConnectorPin number="7" x="30.48" y="99.059999999999988"/>
+        <ConnectorPin number="8" x="30.48" y="101.59999999999999"/>
+        <ConnectorPin number="9" x="30.48" y="104.13999999999999"/>
+        <ConnectorPin number="10" x="30.48" y="106.67999999999999"/>
+        <ConnectorPin number="11" x="30.48" y="109.22"/>
+        <ConnectorPin number="12" x="30.48" y="111.75999999999999"/>
+        <ConnectorPin number="13" x="30.48" y="114.3"/>
+        <ConnectorPin number="14" x="30.48" y="116.84"/>
+        <ConnectorPin number="15" x="30.48" y="119.38"/>
+        <ConnectorPin number="16" x="30.48" y="121.91999999999999"/>
+        <ConnectorPin number="32" x="50.799999999999997" y="83.819999999999993"/>
+        <ConnectorPin number="31" x="50.799999999999997" y="86.359999999999999"/>
+        <ConnectorPin number="30" x="50.799999999999997" y="88.899999999999991"/>
+        <ConnectorPin number="29" x="50.799999999999997" y="91.439999999999998"/>
+        <ConnectorPin number="28" x="50.799999999999997" y="93.97999999999999"/>
+        <ConnectorPin number="27" x="50.799999999999997" y="96.519999999999996"/>
+        <ConnectorPin number="26" x="50.799999999999997" y="99.059999999999988"/>
+        <ConnectorPin number="25" x="50.799999999999997" y="101.59999999999999"/>
+        <ConnectorPin number="24" x="50.799999999999997" y="104.13999999999999"/>
+        <ConnectorPin number="23" x="50.799999999999997" y="106.67999999999999"/>
+        <ConnectorPin number="22" x="50.799999999999997" y="109.22"/>
+        <ConnectorPin number="21" x="50.799999999999997" y="111.75999999999999"/>
+        <ConnectorPin number="20" x="50.799999999999997" y="114.3"/>
+        <ConnectorPin number="19" x="50.799999999999997" y="116.84"/>
+        <ConnectorPin number="18" x="50.799999999999997" y="119.38"/>
+        <ConnectorPin number="17" x="50.799999999999997" y="121.91999999999999"/>
+      </Connector>
+    </Schematic>
     <Test name="Drives and reads" circuit="GPIO 4bit">
       <Column pins="Enable"/>
       <Column pins="Write GD _{0..3}"/>
@@ -83,42 +119,6 @@
       <Row cells="1 1 0 1 80 X X X X"/>
       <Row cells="1 0 0 1 . Z Z Z L" note="Low"/>
     </Test>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/GPIO 4bit/GPIO 4bit.kicad_sch" madeWith="4" contents="8497792874935381197" converted="1098588630083743808" pinsPlaced="true">
-      <Connector reference="J1" pins="32">
-        <ConnectorPin number="1" x="30.48" y="83.819999999999993"/>
-        <ConnectorPin number="2" x="30.48" y="86.359999999999999"/>
-        <ConnectorPin number="3" x="30.48" y="88.899999999999991"/>
-        <ConnectorPin number="4" x="30.48" y="91.439999999999998"/>
-        <ConnectorPin number="5" x="30.48" y="93.97999999999999"/>
-        <ConnectorPin number="6" x="30.48" y="96.519999999999996"/>
-        <ConnectorPin number="7" x="30.48" y="99.059999999999988"/>
-        <ConnectorPin number="8" x="30.48" y="101.59999999999999"/>
-        <ConnectorPin number="9" x="30.48" y="104.13999999999999"/>
-        <ConnectorPin number="10" x="30.48" y="106.67999999999999"/>
-        <ConnectorPin number="11" x="30.48" y="109.22"/>
-        <ConnectorPin number="12" x="30.48" y="111.75999999999999"/>
-        <ConnectorPin number="13" x="30.48" y="114.3"/>
-        <ConnectorPin number="14" x="30.48" y="116.84"/>
-        <ConnectorPin number="15" x="30.48" y="119.38"/>
-        <ConnectorPin number="16" x="30.48" y="121.91999999999999"/>
-        <ConnectorPin number="32" x="50.799999999999997" y="83.819999999999993"/>
-        <ConnectorPin number="31" x="50.799999999999997" y="86.359999999999999"/>
-        <ConnectorPin number="30" x="50.799999999999997" y="88.899999999999991"/>
-        <ConnectorPin number="29" x="50.799999999999997" y="91.439999999999998"/>
-        <ConnectorPin number="28" x="50.799999999999997" y="93.97999999999999"/>
-        <ConnectorPin number="27" x="50.799999999999997" y="96.519999999999996"/>
-        <ConnectorPin number="26" x="50.799999999999997" y="99.059999999999988"/>
-        <ConnectorPin number="25" x="50.799999999999997" y="101.59999999999999"/>
-        <ConnectorPin number="24" x="50.799999999999997" y="104.13999999999999"/>
-        <ConnectorPin number="23" x="50.799999999999997" y="106.67999999999999"/>
-        <ConnectorPin number="22" x="50.799999999999997" y="109.22"/>
-        <ConnectorPin number="21" x="50.799999999999997" y="111.75999999999999"/>
-        <ConnectorPin number="20" x="50.799999999999997" y="114.3"/>
-        <ConnectorPin number="19" x="50.799999999999997" y="116.84"/>
-        <ConnectorPin number="18" x="50.799999999999997" y="119.38"/>
-        <ConnectorPin number="17" x="50.799999999999997" y="121.91999999999999"/>
-      </Connector>
-    </Schematic>
     <Circuit type="GPIO 4bit" bottomPositions="8">
       <Logic74Unit name="IC3" x="32" y="19" rotation="East" schematicSymbol="382a635f-8ae5-4be2-b632-db94c4c96952" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G04" unit="A" pinSpacing="2"/>
       <Pin name="Read GD _{0..3}" x="24" y="71" rotation="West" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J1 2"/>

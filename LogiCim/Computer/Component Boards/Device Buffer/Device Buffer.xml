@@ -1,29 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Test name="Reads, writes and lets go" circuit="Device Buffer">
-      <Column pins="Device ~{CS}_{IN}"/>
-      <Column pins="~{RD}_{IN}"/>
-      <Column pins="~{WD}_{IN}"/>
-      <Column pins="S_{IN}"/>
-      <Column pins="A0_{IN}..A16_{IN}"/>
-      <Column pins="D0_{IN{slash}OUT}..D7_{IN{slash}OUT}"/>
-      <Column pins="Device ~{CS}"/>
-      <Column pins="~{RD}"/>
-      <Column pins="~{WD}"/>
-      <Column pins="S"/>
-      <Column pins="A0..A15"/>
-      <Column pins="A16"/>
-      <Column pins="D0..D7"/>
-      <Row cells="1 1 1 0 0 Z H H H L Z L Z" note="Not selected"/>
-      <Row cells="1 1 1 1 10000 Z H H H H Z H Z" note="What always goes through"/>
-      <Row cells="0 1 0 1 5555 5A L H L H =5555 L =5A" note="A write"/>
-      <Row cells="0 1 0 0 1AAAA A5 L H L L =AAAA H =A5"/>
-      <Row cells="0 0 1 0 1234 =3C L L H L =1234 L 3C" note="A read"/>
-      <Row cells="0 0 1 0 1234 =C3 L L H L =1234 L C3"/>
-      <Row cells="1 1 1 0 0 Z H H H L =FFFF L =FF" note="Not selected: pulled up"/>
-    </Test>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Device Buffer/Device Buffer.kicad_sch" madeWith="4" contents="-4039629078628977024" converted="46397861828591069" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Device Buffer/Device Buffer.kicad_sch" madeWith="5" contents="-4039629078628977024" converted="46397861828591069" pinsPlaced="true">
       <Connector reference="J2" pins="64">
         <ConnectorPin number="1" x="33.019999999999996" y="62.229999999999997"/>
         <ConnectorPin number="2" x="33.019999999999996" y="64.769999999999996"/>
@@ -91,6 +69,28 @@
         <ConnectorPin number="33" x="53.340000000000003" y="140.97"/>
       </Connector>
     </Schematic>
+    <Test name="Reads, writes and lets go" circuit="Device Buffer">
+      <Column pins="Device ~{CS}_{IN}"/>
+      <Column pins="~{RD}_{IN}"/>
+      <Column pins="~{WD}_{IN}"/>
+      <Column pins="S_{IN}"/>
+      <Column pins="A0_{IN}..A16_{IN}"/>
+      <Column pins="D0_{IN{slash}OUT}..D7_{IN{slash}OUT}"/>
+      <Column pins="Device ~{CS}"/>
+      <Column pins="~{RD}"/>
+      <Column pins="~{WD}"/>
+      <Column pins="S"/>
+      <Column pins="A0..A15"/>
+      <Column pins="A16"/>
+      <Column pins="D0..D7"/>
+      <Row cells="1 1 1 0 0 Z H H H L Z L Z" note="Not selected"/>
+      <Row cells="1 1 1 1 10000 Z H H H H Z H Z" note="What always goes through"/>
+      <Row cells="0 1 0 1 5555 5A L H L H =5555 L =5A" note="A write"/>
+      <Row cells="0 1 0 0 1AAAA A5 L H L L =AAAA H =A5"/>
+      <Row cells="0 0 1 0 1234 =3C L L H L =1234 L 3C" note="A read"/>
+      <Row cells="0 0 1 0 1234 =C3 L L H L =1234 L C3"/>
+      <Row cells="1 1 1 0 0 Z H H H L =FFFF L =FF" note="Not selected: pulled up"/>
+    </Test>
     <Circuit type="Device Buffer" leftPositions="37" rightPositions="37">
       <Logic74Package name="IC3" x="69" y="30" rotation="East" schematicSymbol="1c82dee5-7bb4-4eee-8d16-ab372c449ef1" family="ABT" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="245" pinSpacing="2" pinLayout="OE=R0,DIR=R2,B7=R4,B6=R6,B5=R8,B4=R10,B3=R12,B2=R14,B1=R16,B0=R18,A7=L4,A6=L6,A5=L8,A4=L10,A3=L12,A2=L14,A1=L16,A0=L18"/>
       <Logic74Package name="IC1" x="69" y="70" rotation="East" schematicSymbol="5adb38fa-f969-47fa-b17c-306a6a6cd0f4" family="ABT" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="245" pinSpacing="2" pinLayout="OE=R0,DIR=R2,B7=R4,B6=R6,B5=R8,B4=R10,B3=R12,B2=R14,B1=R16,B0=R18,A7=L4,A6=L6,A5=L8,A4=L10,A3=L12,A2=L14,A1=L16,A0=L18"/>

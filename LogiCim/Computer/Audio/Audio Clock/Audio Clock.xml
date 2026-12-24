@@ -1,6 +1,42 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
+    <Schematic file="../../../../Kicad/Computer/Audio/Audio Clock/Audio Clock.kicad_sch" madeWith="5" contents="-3814381936164828132" converted="-3920304928463885869" pinsPlaced="true">
+      <Connector reference="J2" pins="32">
+        <ConnectorPin number="1" x="35.560000000000002" y="66.040000000000006"/>
+        <ConnectorPin number="2" x="35.560000000000002" y="68.580000000000013"/>
+        <ConnectorPin number="3" x="35.560000000000002" y="71.120000000000005"/>
+        <ConnectorPin number="4" x="35.560000000000002" y="73.660000000000011"/>
+        <ConnectorPin number="5" x="35.560000000000002" y="76.200000000000003"/>
+        <ConnectorPin number="6" x="35.560000000000002" y="78.740000000000009"/>
+        <ConnectorPin number="7" x="35.560000000000002" y="81.280000000000001"/>
+        <ConnectorPin number="8" x="35.560000000000002" y="83.820000000000007"/>
+        <ConnectorPin number="9" x="35.560000000000002" y="86.360000000000014"/>
+        <ConnectorPin number="10" x="35.560000000000002" y="88.900000000000006"/>
+        <ConnectorPin number="11" x="35.560000000000002" y="91.439999999999998"/>
+        <ConnectorPin number="12" x="35.560000000000002" y="93.980000000000004"/>
+        <ConnectorPin number="13" x="35.560000000000002" y="96.52000000000001"/>
+        <ConnectorPin number="14" x="35.560000000000002" y="99.060000000000002"/>
+        <ConnectorPin number="15" x="35.560000000000002" y="101.60000000000001"/>
+        <ConnectorPin number="16" x="35.560000000000002" y="104.14000000000001"/>
+        <ConnectorPin number="17" x="55.879999999999995" y="104.14000000000001"/>
+        <ConnectorPin number="18" x="55.879999999999995" y="101.60000000000001"/>
+        <ConnectorPin number="19" x="55.879999999999995" y="99.060000000000002"/>
+        <ConnectorPin number="20" x="55.879999999999995" y="96.52000000000001"/>
+        <ConnectorPin number="21" x="55.879999999999995" y="93.980000000000004"/>
+        <ConnectorPin number="22" x="55.879999999999995" y="91.439999999999998"/>
+        <ConnectorPin number="23" x="55.879999999999995" y="88.900000000000006"/>
+        <ConnectorPin number="24" x="55.879999999999995" y="86.360000000000014"/>
+        <ConnectorPin number="25" x="55.879999999999995" y="83.820000000000007"/>
+        <ConnectorPin number="26" x="55.879999999999995" y="81.280000000000001"/>
+        <ConnectorPin number="27" x="55.879999999999995" y="78.740000000000009"/>
+        <ConnectorPin number="28" x="55.879999999999995" y="76.200000000000003"/>
+        <ConnectorPin number="29" x="55.879999999999995" y="73.660000000000011"/>
+        <ConnectorPin number="30" x="55.879999999999995" y="71.120000000000005"/>
+        <ConnectorPin number="31" x="55.879999999999995" y="68.580000000000013"/>
+        <ConnectorPin number="32" x="55.879999999999995" y="66.040000000000006"/>
+      </Connector>
+    </Schematic>
     <Test name="8KHz" circuit="Audio Clock">
       <Column pins="~{Reset}"/>
       <Column pins="Clock Select _{S0}..Clock Select _{S1}"/>
@@ -45,42 +81,6 @@
       <Row cells="0 1 L X H H H" time="400"/>
       <Row cells="0 1 L X H H H" time="1000" note="No more"/>
     </Test>
-    <Schematic file="../../../../Kicad/Computer/Audio/Audio Clock/Audio Clock.kicad_sch" madeWith="4" contents="-3814381936164828132" converted="-3920304928463885869" pinsPlaced="true">
-      <Connector reference="J2" pins="32">
-        <ConnectorPin number="1" x="35.560000000000002" y="66.040000000000006"/>
-        <ConnectorPin number="2" x="35.560000000000002" y="68.580000000000013"/>
-        <ConnectorPin number="3" x="35.560000000000002" y="71.120000000000005"/>
-        <ConnectorPin number="4" x="35.560000000000002" y="73.660000000000011"/>
-        <ConnectorPin number="5" x="35.560000000000002" y="76.200000000000003"/>
-        <ConnectorPin number="6" x="35.560000000000002" y="78.740000000000009"/>
-        <ConnectorPin number="7" x="35.560000000000002" y="81.280000000000001"/>
-        <ConnectorPin number="8" x="35.560000000000002" y="83.820000000000007"/>
-        <ConnectorPin number="9" x="35.560000000000002" y="86.360000000000014"/>
-        <ConnectorPin number="10" x="35.560000000000002" y="88.900000000000006"/>
-        <ConnectorPin number="11" x="35.560000000000002" y="91.439999999999998"/>
-        <ConnectorPin number="12" x="35.560000000000002" y="93.980000000000004"/>
-        <ConnectorPin number="13" x="35.560000000000002" y="96.52000000000001"/>
-        <ConnectorPin number="14" x="35.560000000000002" y="99.060000000000002"/>
-        <ConnectorPin number="15" x="35.560000000000002" y="101.60000000000001"/>
-        <ConnectorPin number="16" x="35.560000000000002" y="104.14000000000001"/>
-        <ConnectorPin number="17" x="55.879999999999995" y="104.14000000000001"/>
-        <ConnectorPin number="18" x="55.879999999999995" y="101.60000000000001"/>
-        <ConnectorPin number="19" x="55.879999999999995" y="99.060000000000002"/>
-        <ConnectorPin number="20" x="55.879999999999995" y="96.52000000000001"/>
-        <ConnectorPin number="21" x="55.879999999999995" y="93.980000000000004"/>
-        <ConnectorPin number="22" x="55.879999999999995" y="91.439999999999998"/>
-        <ConnectorPin number="23" x="55.879999999999995" y="88.900000000000006"/>
-        <ConnectorPin number="24" x="55.879999999999995" y="86.360000000000014"/>
-        <ConnectorPin number="25" x="55.879999999999995" y="83.820000000000007"/>
-        <ConnectorPin number="26" x="55.879999999999995" y="81.280000000000001"/>
-        <ConnectorPin number="27" x="55.879999999999995" y="78.740000000000009"/>
-        <ConnectorPin number="28" x="55.879999999999995" y="76.200000000000003"/>
-        <ConnectorPin number="29" x="55.879999999999995" y="73.660000000000011"/>
-        <ConnectorPin number="30" x="55.879999999999995" y="71.120000000000005"/>
-        <ConnectorPin number="31" x="55.879999999999995" y="68.580000000000013"/>
-        <ConnectorPin number="32" x="55.879999999999995" y="66.040000000000006"/>
-      </Connector>
-    </Schematic>
     <Circuit type="Audio Clock">
       <Logic74Package name="IC2" x="117" y="41" rotation="East" schematicSymbol="23b10709-c46d-4a73-aa30-090ce32e7364" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="161" pinSpacing="2" pinLayout="Reset=L0,Clock=L4,Data 0=L6,Data 1=L8,Data 2=L10,Data 3=L12,Enable=L14,Load=L2,Enable Terminal=L16,Count 3=R12,Count 2=R10,Count 1=R8,Count 0=R6,Terminal Count=R16"/>
       <Logic74Package name="IC1" x="157" y="41" rotation="East" schematicSymbol="2520d9b8-9238-46cd-907b-835e0568c497" family="QS" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="3253" pinSpacing="2" pinLayout="S1=L0,1I3=L12,1I2=L10,1I1=L8,1I0=L6,1Y=R4,2Y=R14,2I0=L16,2I1=L18,2I2=L20,2I3=L22,S0=L2,1E=L4,2E=L14"/>

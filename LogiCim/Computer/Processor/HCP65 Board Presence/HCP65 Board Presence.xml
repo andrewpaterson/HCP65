@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 Board Presence/HCP65 Board Presence.kicad_sch" madeWith="4" contents="-8623332094601820654" converted="7955078825263443735" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 Board Presence/HCP65 Board Presence.kicad_sch" madeWith="5" contents="-8623332094601820654" converted="-436903648368627327" pinsPlaced="true">
       <Connector reference="J1" pins="24">
         <ConnectorPin number="1" x="26.669999999999998" y="38.100000000000001"/>
         <ConnectorPin number="2" x="26.669999999999998" y="40.640000000000001"/>
@@ -64,14 +64,10 @@
       <Logic74Unit name="IC7" x="62" y="57" rotation="East" schematicSymbol="dfeb6679-a53d-405a-bd55-a69ac05d2836" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G332" unit="A" pinSpacing="2"/>
       <Logic74Package name="IC2" x="105" y="29" rotation="East" schematicSymbol="f5c71f4c-2488-45df-b947-9f13865fc4a1" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="574" pinSpacing="2" pinLayout="OE=L0,CP=L2,D7=L4,D6=L6,D5=L8,D4=L10,D3=L12,D2=L14,D1=L16,D0=L18,Q6=R6,Q5=R8,Q4=R10,Q3=R12,Q2=R14,Q1=R16,Q0=R18,Q7=R4"/>
       <Logic74Package name="IC4" x="105" y="58" rotation="East" schematicSymbol="ffc33ada-69c3-4f07-8ddf-f1b3a8feae61" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="574" pinSpacing="2" pinLayout="OE=L0,CP=L2,D7=L4,D6=L6,D5=L8,D4=L10,D3=L12,D2=L14,D1=L16,D0=L18,Q6=R6,Q5=R8,Q4=R10,Q3=R12,Q2=R14,Q1=R16,Q0=R18,Q7=R4"/>
-      <RCFilter name="RN1.1" x="129" y="41" rotation="East" schematicSymbol="2eb3e064-736f-4121-a61f-72648ca259d7" resistance="6800" capacitance="3"/>
-      <RCFilter name="RN1.2" x="129" y="36" rotation="East" schematicSymbol="2eb3e064-736f-4121-a61f-72648ca259d7" resistance="6800" capacitance="3"/>
-      <RCFilter name="RN4.3" x="129" y="73" rotation="East" schematicSymbol="2ecee3f0-355b-4dff-84a4-c0ba91149d5e" resistance="6800" capacitance="3"/>
-      <RCFilter name="RN4.4" x="129" y="68" rotation="East" schematicSymbol="2ecee3f0-355b-4dff-84a4-c0ba91149d5e" resistance="6800" capacitance="3"/>
-      <Pull name="RN1.3" x="129" y="47" rotation="East" schematicSymbol="2eb3e064-736f-4121-a61f-72648ca259d7" resistance="6800" direction="Down" rail="GND" capacitance="18"/>
-      <Pull name="RN1.4" x="137" y="41" rotation="East" schematicSymbol="2eb3e064-736f-4121-a61f-72648ca259d7" resistance="6800" direction="Down" rail="GND" capacitance="18"/>
-      <Pull name="RN4.1" x="129" y="79" rotation="East" schematicSymbol="2ecee3f0-355b-4dff-84a4-c0ba91149d5e" resistance="6800" direction="Down" rail="GND" capacitance="18"/>
-      <Pull name="RN4.2" x="137" y="73" rotation="East" schematicSymbol="2ecee3f0-355b-4dff-84a4-c0ba91149d5e" resistance="6800" direction="Down" rail="GND" capacitance="18"/>
+      <Pull name="RN1.3" x="129" y="41" rotation="East" schematicSymbol="2eb3e064-736f-4121-a61f-72648ca259d7" resistance="6800" direction="Down" rail="GND" capacitance="18"/>
+      <Pull name="RN1.4" x="129" y="36" rotation="East" schematicSymbol="2eb3e064-736f-4121-a61f-72648ca259d7" resistance="6800" direction="Down" rail="GND" capacitance="18"/>
+      <Pull name="RN4.1" x="129" y="73" rotation="East" schematicSymbol="2ecee3f0-355b-4dff-84a4-c0ba91149d5e" resistance="6800" direction="Down" rail="GND" capacitance="18"/>
+      <Pull name="RN4.2" x="129" y="68" rotation="East" schematicSymbol="2ecee3f0-355b-4dff-84a4-c0ba91149d5e" resistance="6800" direction="Down" rail="GND" capacitance="18"/>
       <Pull name="RN2.1" x="129" y="57" rotation="East" schematicSymbol="4debe34c-c107-46ec-a9e0-9c058ac97342" resistance="6800" direction="Down" rail="GND" capacitance="18"/>
       <Pull name="RN2.2" x="129" y="52" rotation="East" schematicSymbol="4debe34c-c107-46ec-a9e0-9c058ac97342" resistance="6800" direction="Down" rail="GND" capacitance="18"/>
       <Pull name="RN2.3" x="129" y="62" rotation="East" schematicSymbol="4debe34c-c107-46ec-a9e0-9c058ac97342" resistance="6800" direction="Down" rail="GND" capacitance="18"/>
@@ -97,16 +93,16 @@
       <Tunnel name="State" x="73" y="41" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.625" bottom="0.65000000000000002"/>
       <Tunnel name="State" x="100" y="23" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.625" bottom="0.65000000000000002"/>
       <Tunnel name="State" x="100" y="52" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.625" bottom="0.65000000000000002"/>
-      <Tunnel name="S5" x="131" y="47" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="S5" x="131" y="41" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="S5" x="32" y="40" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="S5" x="100" y="25" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
-      <Tunnel name="S4" x="139" y="41" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="S4" x="131" y="36" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="S4" x="32" y="50" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="S4" x="100" y="27" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
-      <Tunnel name="S7" x="131" y="79" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="S7" x="131" y="73" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="S7" x="32" y="30" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="S7" x="100" y="62" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
-      <Tunnel name="S6" x="139" y="73" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="S6" x="131" y="68" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="S6" x="32" y="35" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="S6" x="100" y="64" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="S3" x="131" y="57" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>

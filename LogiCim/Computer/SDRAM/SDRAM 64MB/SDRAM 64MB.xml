@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/SDRAM/SDRAM 64MB/SDRAM 64MB.kicad_sch" madeWith="4" contents="-1351221390284619668" converted="2874949223341698847" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/SDRAM/SDRAM 64MB/SDRAM 64MB.kicad_sch" madeWith="5" contents="-1351221390284619668" converted="2874949223341698847" pinsPlaced="true">
       <Connector reference="J1" pins="56">
         <ConnectorPin number="1" x="26.669999999999998" y="33.020000000000003"/>
         <ConnectorPin number="2" x="26.669999999999998" y="35.560000000000002"/>

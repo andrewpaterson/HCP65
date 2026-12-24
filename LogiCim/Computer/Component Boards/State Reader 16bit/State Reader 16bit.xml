@@ -1,22 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Test name="Reads" circuit="State Reader 16bit">
-      <Column pins="S0..S15"/>
-      <Column pins="Read State Low"/>
-      <Column pins="Read State High"/>
-      <Column pins="D0..D7"/>
-      <Row cells="C35A 0 0 Z" note="Nothing on the data bus"/>
-      <Row cells="C35A 1 0 =5A" note="Reads the low byte"/>
-      <Row cells="1234 1 0 =5A" note="S has changed: the copy hasn't"/>
-      <Row cells="1234 0 0 Z"/>
-      <Row cells="1234 0 1 =12" note="Reads the high byte"/>
-      <Row cells="C35A 0 1 =12"/>
-      <Row cells=". 0 0 Z"/>
-      <Row cells=". 1 0 =5A"/>
-      <Row cells=". 0 0 Z"/>
-    </Test>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/State Reader 16bit/State Reader 16bit.kicad_sch" madeWith="4" contents="-2013738994132165082" converted="5076695924659658135" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/State Reader 16bit/State Reader 16bit.kicad_sch" madeWith="5" contents="-2013738994132165082" converted="5076695924659658135" pinsPlaced="true">
       <Connector reference="J1" pins="32">
         <ConnectorPin number="1" x="36.829999999999998" y="36.829999999999998"/>
         <ConnectorPin number="2" x="36.829999999999998" y="39.369999999999997"/>
@@ -52,6 +37,21 @@
         <ConnectorPin number="17" x="57.150000000000006" y="74.930000000000007"/>
       </Connector>
     </Schematic>
+    <Test name="Reads" circuit="State Reader 16bit">
+      <Column pins="S0..S15"/>
+      <Column pins="Read State Low"/>
+      <Column pins="Read State High"/>
+      <Column pins="D0..D7"/>
+      <Row cells="C35A 0 0 Z" note="Nothing on the data bus"/>
+      <Row cells="C35A 1 0 =5A" note="Reads the low byte"/>
+      <Row cells="1234 1 0 =5A" note="S has changed: the copy hasn't"/>
+      <Row cells="1234 0 0 Z"/>
+      <Row cells="1234 0 1 =12" note="Reads the high byte"/>
+      <Row cells="C35A 0 1 =12"/>
+      <Row cells=". 0 0 Z"/>
+      <Row cells=". 1 0 =5A"/>
+      <Row cells=". 0 0 Z"/>
+    </Test>
     <Circuit type="State Reader 16bit" leftPositions="20" rightPositions="20" bottomPositions="8">
       <Pin name="S13" x="29" y="34" rotation="West" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="6" inverting="false" clockNotch="false" connectorPins="J1 2"/>
       <Pin name="S14" x="29" y="39" rotation="West" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="5" inverting="false" clockNotch="false" connectorPins="J1 3"/>

@@ -1,25 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Test name="Adds" circuit="Added 8bit">
-      <Column pins="A_{0}..A_{7}"/>
-      <Column pins="B_{0}..B_{7}"/>
-      <Column pins="C_{0}"/>
-      <Column pins="S_{0}..S_{7}"/>
-      <Column pins="C_{7}"/>
-      <Row cells="0 0 0 =00 L" note="Nothing"/>
-      <Row cells="1 1 0 =02 L" note="One and one"/>
-      <Row cells="55 AA 0 =FF L" note="Every bit, no carry"/>
-      <Row cells="FF 1 0 =00 H" note="A carry through every bit"/>
-      <Row cells="FF FF 0 =FE H" note="The most"/>
-      <Row cells="F 1 0 =10 L" note="Carries out of the low nibbles"/>
-      <Row cells="80 80 0 =00 H" note="Carries out of the high bits"/>
-      <Row cells="78 19 0 =91 L" note="Any two"/>
-      <Row cells="FF 0 1 =00 H" note="The carry in goes through every bit"/>
-      <Row cells="7F 0 1 =80 L" note="The carry in"/>
-      <Row cells="0 0 1 =01 L" note="The carry in alone"/>
-    </Test>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Added 8bit/Added 8bit.kicad_sch" madeWith="4" contents="8042711924060286694" converted="3058148947673961266" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Added 8bit/Added 8bit.kicad_sch" madeWith="5" contents="8042711924060286694" converted="3058148947673961266" pinsPlaced="true">
       <Connector reference="J2" pins="32">
         <ConnectorPin number="1" x="29.209999999999997" y="45.719999999999999"/>
         <ConnectorPin number="2" x="29.209999999999997" y="48.259999999999998"/>
@@ -55,6 +37,24 @@
         <ConnectorPin number="17" x="49.530000000000001" y="83.819999999999993"/>
       </Connector>
     </Schematic>
+    <Test name="Adds" circuit="Added 8bit">
+      <Column pins="A_{0}..A_{7}"/>
+      <Column pins="B_{0}..B_{7}"/>
+      <Column pins="C_{0}"/>
+      <Column pins="S_{0}..S_{7}"/>
+      <Column pins="C_{7}"/>
+      <Row cells="0 0 0 =00 L" note="Nothing"/>
+      <Row cells="1 1 0 =02 L" note="One and one"/>
+      <Row cells="55 AA 0 =FF L" note="Every bit, no carry"/>
+      <Row cells="FF 1 0 =00 H" note="A carry through every bit"/>
+      <Row cells="FF FF 0 =FE H" note="The most"/>
+      <Row cells="F 1 0 =10 L" note="Carries out of the low nibbles"/>
+      <Row cells="80 80 0 =00 H" note="Carries out of the high bits"/>
+      <Row cells="78 19 0 =91 L" note="Any two"/>
+      <Row cells="FF 0 1 =00 H" note="The carry in goes through every bit"/>
+      <Row cells="7F 0 1 =80 L" note="The carry in"/>
+      <Row cells="0 0 1 =01 L" note="The carry in alone"/>
+    </Test>
     <Circuit type="Added 8bit" leftPositions="19" rightPositions="19">
       <Logic74Package name="IC3" x="90" y="48" rotation="East" schematicSymbol="79834b08-ee83-48df-adc6-db79dae73c6b" family="F" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="283" pinSpacing="2" pinLayout="A3=L0,A2=L2,A1=L4,A0=L6,B3=L10,B2=L12,B1=L14,B0=L16,CI=L19,S3=R5,S2=R7,S1=R9,S0=R11,CO=R19"/>
       <Logic74Package name="IC4" x="62" y="48" rotation="East" schematicSymbol="c238e8b6-2d4c-4555-9777-58fc9f1e6726" family="F" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="283" pinSpacing="2" pinLayout="A3=L0,A2=L2,A1=L4,A0=L6,B3=L10,B2=L12,B1=L14,B0=L16,CI=L19,S3=R5,S2=R7,S1=R9,S0=R11,CO=R19"/>

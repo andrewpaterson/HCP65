@@ -1,20 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Test name="Drives and lets go" circuit="Address Buffer 16bit">
-      <Column pins="A0_{IN}..A15_{IN}"/>
-      <Column pins="Device ~{CS}"/>
-      <Column pins="A0_{s}..A15_{s}"/>
-      <Row cells="0 0 =0000" note="Selected"/>
-      <Row cells="5555 0 =5555"/>
-      <Row cells="AAAA 0 =AAAA"/>
-      <Row cells="3456 0 =3456"/>
-      <Row cells="FFFF 0 =FFFF"/>
-      <Row cells="0 1 Z" note="Not selected: only its pulls"/>
-      <Row cells="0 . =FFFF" note="which are up"/>
-      <Row cells="5A5A 0 =5A5A" note="Selected again"/>
-    </Test>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Address Buffer 16bit/Address Buffer 16bit.kicad_sch" madeWith="4" contents="-5931960121341642023" converted="-3117102512940314617" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Address Buffer 16bit/Address Buffer 16bit.kicad_sch" madeWith="5" contents="-5931960121341642023" converted="-3117102512940314617" pinsPlaced="true">
       <Connector reference="J1" pins="40">
         <ConnectorPin number="1" x="46.989999999999995" y="43.18"/>
         <ConnectorPin number="2" x="46.989999999999995" y="45.719999999999999"/>
@@ -58,6 +45,19 @@
         <ConnectorPin number="21" x="67.310000000000002" y="91.439999999999998"/>
       </Connector>
     </Schematic>
+    <Test name="Drives and lets go" circuit="Address Buffer 16bit">
+      <Column pins="A0_{IN}..A15_{IN}"/>
+      <Column pins="Device ~{CS}"/>
+      <Column pins="A0_{s}..A15_{s}"/>
+      <Row cells="0 0 =0000" note="Selected"/>
+      <Row cells="5555 0 =5555"/>
+      <Row cells="AAAA 0 =AAAA"/>
+      <Row cells="3456 0 =3456"/>
+      <Row cells="FFFF 0 =FFFF"/>
+      <Row cells="0 1 Z" note="Not selected: only its pulls"/>
+      <Row cells="0 . =FFFF" note="which are up"/>
+      <Row cells="5A5A 0 =5A5A" note="Selected again"/>
+    </Test>
     <Circuit type="Address Buffer 16bit" leftPositions="22" rightPositions="22">
       <Logic74Package name="IC2" x="99" y="83" rotation="East" schematicSymbol="602603d9-8346-423a-89e0-2b3f687d68fa" family="ABT" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="245" pinSpacing="2" pinLayout="OE=R0,DIR=R2,B7=R4,B6=R6,B5=R8,B4=R10,B3=R12,B2=R14,B1=R16,B0=R18,A7=L4,A6=L6,A5=L8,A4=L10,A3=L12,A2=L14,A1=L16,A0=L18"/>
       <Pin name="A15_{IN}" x="37" y="34" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="4" inverting="false" clockNotch="false" connectorPins="J1 1"/>

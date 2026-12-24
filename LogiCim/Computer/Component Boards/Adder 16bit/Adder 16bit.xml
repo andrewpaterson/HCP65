@@ -1,21 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Test name="Adds" circuit="Adder 16bit">
-      <Column pins="A_{0}..A_{15}"/>
-      <Column pins="B_{0}..B_{15}"/>
-      <Column pins="S_{0}..S_{15}"/>
-      <Column pins="C_{15}"/>
-      <Row cells="0 0 =0000 L" note="Nothing"/>
-      <Row cells="1 1 =0002 L" note="One and one"/>
-      <Row cells="5555 AAAA =FFFF L" note="Every bit, no carry"/>
-      <Row cells="FFFF 1 =0000 H" note="A carry through every bit"/>
-      <Row cells="FFFF FFFF =FFFE H" note="The most"/>
-      <Row cells="F0F 101 =1010 L" note="Carries out of the low nibbles"/>
-      <Row cells="8080 8080 =0100 H" note="Carries out of the high bits"/>
-      <Row cells="5678 7B19 =D191 L" note="Any two"/>
-    </Test>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Adder 16bit/Adder 16bit.kicad_sch" madeWith="4" contents="-1074014297273467820" converted="8360191284738879810" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Adder 16bit/Adder 16bit.kicad_sch" madeWith="5" contents="-1074014297273467820" converted="8360191284738879810" pinsPlaced="true">
       <Connector reference="J2" pins="56">
         <ConnectorPin number="1" x="20.32" y="31.75"/>
         <ConnectorPin number="2" x="20.32" y="34.289999999999999"/>
@@ -75,6 +61,20 @@
         <ConnectorPin number="56" x="40.640000000000001" y="31.75"/>
       </Connector>
     </Schematic>
+    <Test name="Adds" circuit="Adder 16bit">
+      <Column pins="A_{0}..A_{15}"/>
+      <Column pins="B_{0}..B_{15}"/>
+      <Column pins="S_{0}..S_{15}"/>
+      <Column pins="C_{15}"/>
+      <Row cells="0 0 =0000 L" note="Nothing"/>
+      <Row cells="1 1 =0002 L" note="One and one"/>
+      <Row cells="5555 AAAA =FFFF L" note="Every bit, no carry"/>
+      <Row cells="FFFF 1 =0000 H" note="A carry through every bit"/>
+      <Row cells="FFFF FFFF =FFFE H" note="The most"/>
+      <Row cells="F0F 101 =1010 L" note="Carries out of the low nibbles"/>
+      <Row cells="8080 8080 =0100 H" note="Carries out of the high bits"/>
+      <Row cells="5678 7B19 =D191 L" note="Any two"/>
+    </Test>
     <Circuit type="Adder 16bit" leftPositions="33">
       <Logic74Package name="IC3" x="80" y="48" rotation="East" schematicSymbol="79834b08-ee83-48df-adc6-db79dae73c6b" family="F" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="283" pinSpacing="2" pinLayout="S1=R9,B1=L14,A1=L4,S0=R11,A0=L6,B0=L16,CI=L19,CO=R19,S3=R5,B3=L10,A3=L0,S2=R7,A2=L2,B2=L12"/>
       <Logic74Package name="IC4" x="52" y="48" rotation="East" schematicSymbol="c238e8b6-2d4c-4555-9777-58fc9f1e6726" family="F" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="283" pinSpacing="2" pinLayout="S1=R9,B1=L14,A1=L4,S0=R11,A0=L6,B0=L16,CI=L19,CO=R19,S3=R5,B3=L10,A3=L0,S2=R7,A2=L2,B2=L12"/>

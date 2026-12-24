@@ -1,22 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Test name="Selects" circuit="Selector 12bit">
-      <Column pins="~{E}"/>
-      <Column pins="S"/>
-      <Column pins="A0..A11"/>
-      <Column pins="B0..B11"/>
-      <Column pins="Q0..Q11"/>
-      <Row cells="0 0 5A5 C3C =5A5" note="A"/>
-      <Row cells="0 1 . . =C3C" note="B"/>
-      <Row cells="0 0 A5A 3C3 =A5A" note="A"/>
-      <Row cells="0 1 . . =3C3" note="B"/>
-      <Row cells="0 0 0 FFF =000"/>
-      <Row cells="0 1 . . =FFF"/>
-      <Row cells="1 1 . . =000" note="Not enabled: low, not let go of"/>
-      <Row cells="1 0 FFF . =000"/>
-    </Test>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Selector 12bit/Selector 12bit.kicad_sch" madeWith="4" contents="-2917850702388891393" converted="697915514148595537" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Selector 12bit/Selector 12bit.kicad_sch" madeWith="5" contents="-2917850702388891393" converted="697915514148595537" pinsPlaced="true">
       <Connector reference="J1" pins="40">
         <ConnectorPin number="1" x="27.940000000000001" y="34.289999999999999"/>
         <ConnectorPin number="2" x="27.940000000000001" y="36.829999999999998"/>
@@ -60,6 +45,21 @@
         <ConnectorPin number="21" x="48.260000000000005" y="82.549999999999997"/>
       </Connector>
     </Schematic>
+    <Test name="Selects" circuit="Selector 12bit">
+      <Column pins="~{E}"/>
+      <Column pins="S"/>
+      <Column pins="A0..A11"/>
+      <Column pins="B0..B11"/>
+      <Column pins="Q0..Q11"/>
+      <Row cells="0 0 5A5 C3C =5A5" note="A"/>
+      <Row cells="0 1 . . =C3C" note="B"/>
+      <Row cells="0 0 A5A 3C3 =A5A" note="A"/>
+      <Row cells="0 1 . . =3C3" note="B"/>
+      <Row cells="0 0 0 FFF =000"/>
+      <Row cells="0 1 . . =FFF"/>
+      <Row cells="1 1 . . =000" note="Not enabled: low, not let go of"/>
+      <Row cells="1 0 FFF . =000"/>
+    </Test>
     <Circuit type="Selector 12bit" leftPositions="28" rightPositions="28">
       <Pin name="~{E}" x="22" y="27" rotation="West" schematicSymbol="30c398ae-075c-4039-9c51-cb831f31da87" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="true" clockNotch="false" connectorPins="J1 1"/>
       <Pin name="S" x="22" y="32" rotation="West" schematicSymbol="30c398ae-075c-4039-9c51-cb831f31da87" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="1" inverting="false" clockNotch="false" connectorPins="J1 2"/>

@@ -1,26 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Test name="Selects" circuit="Selector 1-of-4 4bit with Input">
-      <Column pins="D0..D7"/>
-      <Column pins="Write Select"/>
-      <Column pins="A0..A3"/>
-      <Column pins="B0..B3"/>
-      <Column pins="C0..C3"/>
-      <Column pins="E0..E3"/>
-      <Column pins="Y0..Y3"/>
-      <Row cells="00 1 5 A 3 C =5" note="Chooses A"/>
-      <Row cells="7F 0 . . . . =5" note="and holds"/>
-      <Row cells="01 1 5 A 3 C =A" note="Chooses B"/>
-      <Row cells="7F 0 . . . . =A" note="and holds"/>
-      <Row cells="02 1 5 A 3 C =3" note="Chooses C"/>
-      <Row cells="7F 0 . . . . =3" note="and holds"/>
-      <Row cells="03 1 5 A 3 C =C" note="Chooses E"/>
-      <Row cells="7F 0 . . . . =C" note="and holds"/>
-      <Row cells="80 1 . . . . Z" note="None"/>
-      <Row cells="00 0 . . . . Z"/>
-    </Test>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Selector 1-of-4 4bit with Input/Selector 1-of-4 4bit with Input.kicad_sch" madeWith="4" contents="8819270552856688511" converted="-6105620255620882057" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Selector 1-of-4 4bit with Input/Selector 1-of-4 4bit with Input.kicad_sch" madeWith="5" contents="8819270552856688511" converted="-6105620255620882057" pinsPlaced="true">
       <Connector reference="J2" pins="40">
         <ConnectorPin number="1" x="30.48" y="40.640000000000001"/>
         <ConnectorPin number="2" x="30.48" y="43.18"/>
@@ -64,6 +45,25 @@
         <ConnectorPin number="21" x="50.799999999999997" y="88.900000000000006"/>
       </Connector>
     </Schematic>
+    <Test name="Selects" circuit="Selector 1-of-4 4bit with Input">
+      <Column pins="D0..D7"/>
+      <Column pins="Write Select"/>
+      <Column pins="A0..A3"/>
+      <Column pins="B0..B3"/>
+      <Column pins="C0..C3"/>
+      <Column pins="E0..E3"/>
+      <Column pins="Y0..Y3"/>
+      <Row cells="00 1 5 A 3 C =5" note="Chooses A"/>
+      <Row cells="7F 0 . . . . =5" note="and holds"/>
+      <Row cells="01 1 5 A 3 C =A" note="Chooses B"/>
+      <Row cells="7F 0 . . . . =A" note="and holds"/>
+      <Row cells="02 1 5 A 3 C =3" note="Chooses C"/>
+      <Row cells="7F 0 . . . . =3" note="and holds"/>
+      <Row cells="03 1 5 A 3 C =C" note="Chooses E"/>
+      <Row cells="7F 0 . . . . =C" note="and holds"/>
+      <Row cells="80 1 . . . . Z" note="None"/>
+      <Row cells="00 0 . . . . Z"/>
+    </Test>
     <Circuit type="Selector 1-of-4 4bit with Input" leftPositions="22" bottomPositions="8">
       <Logic74Package name="IC6" x="105" y="50" rotation="East" schematicSymbol="1ab94511-404a-4d81-b2fe-d520991dab1d" family="QS" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="3253" pinSpacing="2" pinLayout="S1=L0,S0=L2,1I0=L6,1I1=L8,1I2=L10,1I3=L12,2I0=L16,2I1=L18,2I2=L20,2I3=L22,1Y=R4,2Y=R14,1E=L4,2E=L14"/>
       <Logic74Package name="IC1" x="138" y="50" rotation="East" schematicSymbol="4c0ff811-0731-481f-a32a-012fb54cd6ee" family="QS" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="3253" pinSpacing="2" pinLayout="S1=L0,S0=L2,1I0=L6,1I1=L8,1I2=L10,1I3=L12,2I0=L16,2I1=L18,2I2=L20,2I3=L22,1Y=R4,2Y=R14,1E=L4,2E=L14"/>

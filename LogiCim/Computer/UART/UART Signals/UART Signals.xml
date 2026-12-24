@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/UART/UART Signals/UART Signals.kicad_sch" madeWith="4" contents="4867162893472090468" converted="2434503660290070300" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/UART/UART Signals/UART Signals.kicad_sch" madeWith="5" contents="4867162893472090468" converted="2434503660290070300" pinsPlaced="true">
       <Connector reference="J1" pins="12">
         <ConnectorPin number="1" x="40.640000000000001" y="62.229999999999997"/>
         <ConnectorPin number="2" x="40.640000000000001" y="64.769999999999996"/>

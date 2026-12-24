@@ -1,23 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits powerUp="Random" powerUpSeed="1">
-    <Test name="Drives and lets go" circuit="Main Address Buffer">
-      <Column pins="~{OE}"/>
-      <Column pins="MT"/>
-      <Column pins="M~{RD}"/>
-      <Column pins="M~{WD}"/>
-      <Column pins="AM0..AM20"/>
-      <Column pins="ST"/>
-      <Column pins="S~{RD}"/>
-      <Column pins="S~{WD}"/>
-      <Column pins="AS0..AS20"/>
-      <Row cells="0 0 1 1 0 L H H =0"/>
-      <Row cells="0 1 0 1 155555 H L H =155555"/>
-      <Row cells="0 0 1 0 0AAAAA L H L =0AAAAA"/>
-      <Row cells="0 1 1 1 123456 H H H =123456"/>
-      <Row cells="1 1 1 1 123456 Z Z Z Z" note="Let go"/>
-    </Test>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Main Address Buffer/Main Address Buffer.kicad_sch" madeWith="4" contents="-2324391854257230403" converted="1666018961508960643" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Main Address Buffer/Main Address Buffer.kicad_sch" madeWith="5" contents="-2324391854257230403" converted="1666018961508960643" pinsPlaced="false">
       <Connector reference="J2" pins="56">
         <ConnectorPin number="1" x="97.790000000000006" y="24.129999999999999"/>
         <ConnectorPin number="2" x="97.790000000000006" y="26.669999999999998"/>
@@ -77,6 +61,22 @@
         <ConnectorPin number="29" x="118.11" y="92.709999999999994"/>
       </Connector>
     </Schematic>
+    <Test name="Drives and lets go" circuit="Main Address Buffer">
+      <Column pins="~{OE}"/>
+      <Column pins="MT"/>
+      <Column pins="M~{RD}"/>
+      <Column pins="M~{WD}"/>
+      <Column pins="AM0..AM20"/>
+      <Column pins="ST"/>
+      <Column pins="S~{RD}"/>
+      <Column pins="S~{WD}"/>
+      <Column pins="AS0..AS20"/>
+      <Row cells="0 0 1 1 0 L H H =0"/>
+      <Row cells="0 1 0 1 155555 H L H =155555"/>
+      <Row cells="0 0 1 0 0AAAAA L H L =0AAAAA"/>
+      <Row cells="0 1 1 1 123456 H H H =123456"/>
+      <Row cells="1 1 1 1 123456 Z Z Z Z" note="Let go"/>
+    </Test>
     <Circuit type="Main Address Buffer">
       <Logic74Package name="IC4" x="42" y="59" rotation="East" schematicSymbol="39256020-c293-486e-bd1f-33382786b0ef" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="541" pinSpacing="2" pinLayout="OE1=L0,OE2=L2,A7=L4,A6=L6,A5=L8,A4=L10,A3=L12,A2=L14,A1=L16,A0=L18,Y7=R4,Y6=R6,Y5=R8,Y4=R10,Y3=R12,Y2=R14,Y1=R16,Y0=R18"/>
       <Pin name="MT" x="77" y="19" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="1" inverting="false" clockNotch="false" connectorPins="J2 1"/>

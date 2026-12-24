@@ -1,6 +1,42 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
+    <Schematic file="../../../../Kicad/Computer/PS2/PS2 FIFO/PS2 FIFO.kicad_sch" madeWith="5" contents="681615710701186837" converted="-38925100404857874" pinsPlaced="true">
+      <Connector reference="J1" pins="32">
+        <ConnectorPin number="1" x="45.719999999999999" y="74.930000000000007"/>
+        <ConnectorPin number="2" x="45.719999999999999" y="77.470000000000013"/>
+        <ConnectorPin number="3" x="45.719999999999999" y="80.010000000000005"/>
+        <ConnectorPin number="4" x="45.719999999999999" y="82.550000000000011"/>
+        <ConnectorPin number="5" x="45.719999999999999" y="85.090000000000003"/>
+        <ConnectorPin number="6" x="45.719999999999999" y="87.63000000000001"/>
+        <ConnectorPin number="7" x="45.719999999999999" y="90.170000000000002"/>
+        <ConnectorPin number="8" x="45.719999999999999" y="92.710000000000008"/>
+        <ConnectorPin number="9" x="45.719999999999999" y="95.25"/>
+        <ConnectorPin number="10" x="45.719999999999999" y="97.790000000000006"/>
+        <ConnectorPin number="11" x="45.719999999999999" y="100.33000000000001"/>
+        <ConnectorPin number="12" x="45.719999999999999" y="102.87"/>
+        <ConnectorPin number="13" x="45.719999999999999" y="105.41000000000001"/>
+        <ConnectorPin number="14" x="45.719999999999999" y="107.95000000000002"/>
+        <ConnectorPin number="15" x="45.719999999999999" y="110.49000000000001"/>
+        <ConnectorPin number="16" x="45.719999999999999" y="113.03"/>
+        <ConnectorPin number="32" x="66.040000000000006" y="74.930000000000007"/>
+        <ConnectorPin number="31" x="66.040000000000006" y="77.470000000000013"/>
+        <ConnectorPin number="30" x="66.040000000000006" y="80.010000000000005"/>
+        <ConnectorPin number="29" x="66.040000000000006" y="82.550000000000011"/>
+        <ConnectorPin number="28" x="66.040000000000006" y="85.090000000000003"/>
+        <ConnectorPin number="27" x="66.040000000000006" y="87.63000000000001"/>
+        <ConnectorPin number="26" x="66.040000000000006" y="90.170000000000002"/>
+        <ConnectorPin number="25" x="66.040000000000006" y="92.710000000000008"/>
+        <ConnectorPin number="24" x="66.040000000000006" y="95.25"/>
+        <ConnectorPin number="23" x="66.040000000000006" y="97.790000000000006"/>
+        <ConnectorPin number="22" x="66.040000000000006" y="100.33000000000001"/>
+        <ConnectorPin number="21" x="66.040000000000006" y="102.87"/>
+        <ConnectorPin number="20" x="66.040000000000006" y="105.41000000000001"/>
+        <ConnectorPin number="19" x="66.040000000000006" y="107.95000000000002"/>
+        <ConnectorPin number="18" x="66.040000000000006" y="110.49000000000001"/>
+        <ConnectorPin number="17" x="66.040000000000006" y="113.03"/>
+      </Connector>
+    </Schematic>
     <Test name="Takes in two bytes" circuit="PS2 FIFO">
       <Column pins="~{Reset}"/>
       <Column pins="Data"/>
@@ -75,42 +111,6 @@
       <Row cells="1 1 1 0 1 H H"/>
       <Row cells="1 1 1 0 0 H H"/>
     </Test>
-    <Schematic file="../../../../Kicad/Computer/PS2/PS2 FIFO/PS2 FIFO.kicad_sch" madeWith="4" contents="681615710701186837" converted="-38925100404857874" pinsPlaced="true">
-      <Connector reference="J1" pins="32">
-        <ConnectorPin number="1" x="45.719999999999999" y="74.930000000000007"/>
-        <ConnectorPin number="2" x="45.719999999999999" y="77.470000000000013"/>
-        <ConnectorPin number="3" x="45.719999999999999" y="80.010000000000005"/>
-        <ConnectorPin number="4" x="45.719999999999999" y="82.550000000000011"/>
-        <ConnectorPin number="5" x="45.719999999999999" y="85.090000000000003"/>
-        <ConnectorPin number="6" x="45.719999999999999" y="87.63000000000001"/>
-        <ConnectorPin number="7" x="45.719999999999999" y="90.170000000000002"/>
-        <ConnectorPin number="8" x="45.719999999999999" y="92.710000000000008"/>
-        <ConnectorPin number="9" x="45.719999999999999" y="95.25"/>
-        <ConnectorPin number="10" x="45.719999999999999" y="97.790000000000006"/>
-        <ConnectorPin number="11" x="45.719999999999999" y="100.33000000000001"/>
-        <ConnectorPin number="12" x="45.719999999999999" y="102.87"/>
-        <ConnectorPin number="13" x="45.719999999999999" y="105.41000000000001"/>
-        <ConnectorPin number="14" x="45.719999999999999" y="107.95000000000002"/>
-        <ConnectorPin number="15" x="45.719999999999999" y="110.49000000000001"/>
-        <ConnectorPin number="16" x="45.719999999999999" y="113.03"/>
-        <ConnectorPin number="32" x="66.040000000000006" y="74.930000000000007"/>
-        <ConnectorPin number="31" x="66.040000000000006" y="77.470000000000013"/>
-        <ConnectorPin number="30" x="66.040000000000006" y="80.010000000000005"/>
-        <ConnectorPin number="29" x="66.040000000000006" y="82.550000000000011"/>
-        <ConnectorPin number="28" x="66.040000000000006" y="85.090000000000003"/>
-        <ConnectorPin number="27" x="66.040000000000006" y="87.63000000000001"/>
-        <ConnectorPin number="26" x="66.040000000000006" y="90.170000000000002"/>
-        <ConnectorPin number="25" x="66.040000000000006" y="92.710000000000008"/>
-        <ConnectorPin number="24" x="66.040000000000006" y="95.25"/>
-        <ConnectorPin number="23" x="66.040000000000006" y="97.790000000000006"/>
-        <ConnectorPin number="22" x="66.040000000000006" y="100.33000000000001"/>
-        <ConnectorPin number="21" x="66.040000000000006" y="102.87"/>
-        <ConnectorPin number="20" x="66.040000000000006" y="105.41000000000001"/>
-        <ConnectorPin number="19" x="66.040000000000006" y="107.95000000000002"/>
-        <ConnectorPin number="18" x="66.040000000000006" y="110.49000000000001"/>
-        <ConnectorPin number="17" x="66.040000000000006" y="113.03"/>
-      </Connector>
-    </Schematic>
     <Circuit type="PS2 FIFO">
       <Logic74Package name="IC6" x="134" y="78" rotation="East" schematicSymbol="07b32ce8-ad39-4e94-8ee1-e471bc3f354b" family="HCT" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="40105" pinSpacing="2" pinLayout="MR=L2,D0=L8,D1=L10,D2=L12,D3=L14,DIR=R4,DOR=R6,OE=L0,SI=L4,SO=L6,Q0=R8,Q1=R10,Q2=R12,Q3=R14"/>
       <Logic74Package name="IC8" x="169" y="60" rotation="East" schematicSymbol="140cdabe-7ade-47c3-97ab-587ff427dce9" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="574" pinSpacing="2" singlePins="false" pinLayout="D=L12,Q=R12,CP=L2,OE=L0"/>

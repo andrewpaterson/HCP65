@@ -1,6 +1,42 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
+    <Schematic file="../../../../Kicad/Computer/Coprocessor/Coprocessor Support/Coprocessor Support.kicad_sch" madeWith="5" contents="-6144566209605007246" converted="-2895686659284310761" pinsPlaced="true">
+      <Connector reference="J7" pins="32">
+        <ConnectorPin number="1" x="160.02000000000001" y="45.719999999999999"/>
+        <ConnectorPin number="2" x="160.02000000000001" y="48.259999999999998"/>
+        <ConnectorPin number="3" x="160.02000000000001" y="50.799999999999997"/>
+        <ConnectorPin number="4" x="160.02000000000001" y="53.339999999999996"/>
+        <ConnectorPin number="5" x="160.02000000000001" y="55.879999999999995"/>
+        <ConnectorPin number="6" x="160.02000000000001" y="58.420000000000002"/>
+        <ConnectorPin number="7" x="160.02000000000001" y="60.960000000000001"/>
+        <ConnectorPin number="8" x="160.02000000000001" y="63.5"/>
+        <ConnectorPin number="9" x="160.02000000000001" y="66.039999999999992"/>
+        <ConnectorPin number="10" x="160.02000000000001" y="68.579999999999998"/>
+        <ConnectorPin number="11" x="160.02000000000001" y="71.120000000000005"/>
+        <ConnectorPin number="12" x="160.02000000000001" y="73.659999999999997"/>
+        <ConnectorPin number="13" x="160.02000000000001" y="76.200000000000003"/>
+        <ConnectorPin number="14" x="160.02000000000001" y="78.740000000000009"/>
+        <ConnectorPin number="15" x="160.02000000000001" y="81.280000000000001"/>
+        <ConnectorPin number="16" x="160.02000000000001" y="83.819999999999993"/>
+        <ConnectorPin number="32" x="180.34" y="45.719999999999999"/>
+        <ConnectorPin number="31" x="180.34" y="48.259999999999998"/>
+        <ConnectorPin number="30" x="180.34" y="50.799999999999997"/>
+        <ConnectorPin number="29" x="180.34" y="53.339999999999996"/>
+        <ConnectorPin number="28" x="180.34" y="55.879999999999995"/>
+        <ConnectorPin number="27" x="180.34" y="58.420000000000002"/>
+        <ConnectorPin number="26" x="180.34" y="60.960000000000001"/>
+        <ConnectorPin number="25" x="180.34" y="63.5"/>
+        <ConnectorPin number="24" x="180.34" y="66.039999999999992"/>
+        <ConnectorPin number="23" x="180.34" y="68.579999999999998"/>
+        <ConnectorPin number="22" x="180.34" y="71.120000000000005"/>
+        <ConnectorPin number="21" x="180.34" y="73.659999999999997"/>
+        <ConnectorPin number="20" x="180.34" y="76.200000000000003"/>
+        <ConnectorPin number="19" x="180.34" y="78.740000000000009"/>
+        <ConnectorPin number="18" x="180.34" y="81.280000000000001"/>
+        <ConnectorPin number="17" x="180.34" y="83.819999999999993"/>
+      </Connector>
+    </Schematic>
     <Test name="Interrupts" circuit="Coprocessor Support">
       <Column pins="~{Reset}"/>
       <Column pins="CLR"/>
@@ -56,42 +92,6 @@
       <Row cells="80000 H L" note="The upper"/>
       <Row cells="FFFFE H L"/>
     </Test>
-    <Schematic file="../../../../Kicad/Computer/Coprocessor/Coprocessor Support/Coprocessor Support.kicad_sch" madeWith="4" contents="-6144566209605007246" converted="-2895686659284310761" pinsPlaced="true">
-      <Connector reference="J7" pins="32">
-        <ConnectorPin number="1" x="160.02000000000001" y="45.719999999999999"/>
-        <ConnectorPin number="2" x="160.02000000000001" y="48.259999999999998"/>
-        <ConnectorPin number="3" x="160.02000000000001" y="50.799999999999997"/>
-        <ConnectorPin number="4" x="160.02000000000001" y="53.339999999999996"/>
-        <ConnectorPin number="5" x="160.02000000000001" y="55.879999999999995"/>
-        <ConnectorPin number="6" x="160.02000000000001" y="58.420000000000002"/>
-        <ConnectorPin number="7" x="160.02000000000001" y="60.960000000000001"/>
-        <ConnectorPin number="8" x="160.02000000000001" y="63.5"/>
-        <ConnectorPin number="9" x="160.02000000000001" y="66.039999999999992"/>
-        <ConnectorPin number="10" x="160.02000000000001" y="68.579999999999998"/>
-        <ConnectorPin number="11" x="160.02000000000001" y="71.120000000000005"/>
-        <ConnectorPin number="12" x="160.02000000000001" y="73.659999999999997"/>
-        <ConnectorPin number="13" x="160.02000000000001" y="76.200000000000003"/>
-        <ConnectorPin number="14" x="160.02000000000001" y="78.740000000000009"/>
-        <ConnectorPin number="15" x="160.02000000000001" y="81.280000000000001"/>
-        <ConnectorPin number="16" x="160.02000000000001" y="83.819999999999993"/>
-        <ConnectorPin number="32" x="180.34" y="45.719999999999999"/>
-        <ConnectorPin number="31" x="180.34" y="48.259999999999998"/>
-        <ConnectorPin number="30" x="180.34" y="50.799999999999997"/>
-        <ConnectorPin number="29" x="180.34" y="53.339999999999996"/>
-        <ConnectorPin number="28" x="180.34" y="55.879999999999995"/>
-        <ConnectorPin number="27" x="180.34" y="58.420000000000002"/>
-        <ConnectorPin number="26" x="180.34" y="60.960000000000001"/>
-        <ConnectorPin number="25" x="180.34" y="63.5"/>
-        <ConnectorPin number="24" x="180.34" y="66.039999999999992"/>
-        <ConnectorPin number="23" x="180.34" y="68.579999999999998"/>
-        <ConnectorPin number="22" x="180.34" y="71.120000000000005"/>
-        <ConnectorPin number="21" x="180.34" y="73.659999999999997"/>
-        <ConnectorPin number="20" x="180.34" y="76.200000000000003"/>
-        <ConnectorPin number="19" x="180.34" y="78.740000000000009"/>
-        <ConnectorPin number="18" x="180.34" y="81.280000000000001"/>
-        <ConnectorPin number="17" x="180.34" y="83.819999999999993"/>
-      </Connector>
-    </Schematic>
     <Circuit type="Coprocessor Support" leftPositions="26" rightPositions="26">
       <Logic74Package name="IC4" x="62" y="19" rotation="East" schematicSymbol="0fc66759-8126-4788-a2d1-4efb6fdaf27d" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1GX04" pinSpacing="2" pinLayout="A=L1,Y0=R0,Y1=R2"/>
       <Pin name="CA19" x="126" y="41" rotation="West" schematicSymbol="3a9dff24-2ab0-4071-a485-b2c82e8677cf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="3" inverting="false" clockNotch="false" connectorPins="J7 2"/>

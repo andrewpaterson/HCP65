@@ -1,38 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Test name="Enables" circuit="Main Memory Small Enable">
-      <Column pins="~{Reset}"/>
-      <Column pins="~{Set Contention}"/>
-      <Column pins="~{Main}0..~{Main}7"/>
-      <Column pins="~{Main Memory}"/>
-      <Column pins="~{Contention}"/>
-      <Row cells="0 1 FF H H" note="Reset"/>
-      <Row cells="1 1 FF H H"/>
-      <Row cells="1 1 FE L H" note="0"/>
-      <Row cells="1 1 FD L H" note="1"/>
-      <Row cells="1 1 FB L H" note="2"/>
-      <Row cells="1 1 F7 L H" note="3"/>
-      <Row cells="1 1 EF L H" note="4"/>
-      <Row cells="1 1 DF L H" note="5"/>
-      <Row cells="1 1 BF L H" note="6"/>
-      <Row cells="1 1 7F L H" note="7"/>
-      <Row cells="1 1 FF H H"/>
-    </Test>
-    <Test name="Keeps a contention" circuit="Main Memory Small Enable">
-      <Column pins="~{Reset}"/>
-      <Column pins="~{Set Contention}"/>
-      <Column pins="~{Main}0..~{Main}7"/>
-      <Column pins="~{Main Memory}"/>
-      <Column pins="~{Contention}"/>
-      <Row cells="0 1 FF H H" note="Reset"/>
-      <Row cells="1 1 FE L H"/>
-      <Row cells="1 0 FC H L" note="Contention"/>
-      <Row cells="1 1 FE H L" note="It stays"/>
-      <Row cells="0 1 FE L H" note="Reset clears it"/>
-      <Row cells="1 1 FE L H"/>
-    </Test>
-    <Schematic file="../../../../Kicad/Computer/Main/Main Memory Small Enable/Main Memory Small Enable.kicad_sch" madeWith="4" contents="-1541133281172543322" converted="1392780674177127988" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Main/Main Memory Small Enable/Main Memory Small Enable.kicad_sch" madeWith="5" contents="-1541133281172543322" converted="1392780674177127988" pinsPlaced="true">
       <Connector reference="J2" pins="32">
         <ConnectorPin number="1" x="29.209999999999997" y="20.32"/>
         <ConnectorPin number="2" x="29.209999999999997" y="22.859999999999999"/>
@@ -68,6 +37,37 @@
         <ConnectorPin number="17" x="49.530000000000001" y="58.420000000000002"/>
       </Connector>
     </Schematic>
+    <Test name="Enables" circuit="Main Memory Small Enable">
+      <Column pins="~{Reset}"/>
+      <Column pins="~{Set Contention}"/>
+      <Column pins="~{Main}0..~{Main}7"/>
+      <Column pins="~{Main Memory}"/>
+      <Column pins="~{Contention}"/>
+      <Row cells="0 1 FF H H" note="Reset"/>
+      <Row cells="1 1 FF H H"/>
+      <Row cells="1 1 FE L H" note="0"/>
+      <Row cells="1 1 FD L H" note="1"/>
+      <Row cells="1 1 FB L H" note="2"/>
+      <Row cells="1 1 F7 L H" note="3"/>
+      <Row cells="1 1 EF L H" note="4"/>
+      <Row cells="1 1 DF L H" note="5"/>
+      <Row cells="1 1 BF L H" note="6"/>
+      <Row cells="1 1 7F L H" note="7"/>
+      <Row cells="1 1 FF H H"/>
+    </Test>
+    <Test name="Keeps a contention" circuit="Main Memory Small Enable">
+      <Column pins="~{Reset}"/>
+      <Column pins="~{Set Contention}"/>
+      <Column pins="~{Main}0..~{Main}7"/>
+      <Column pins="~{Main Memory}"/>
+      <Column pins="~{Contention}"/>
+      <Row cells="0 1 FF H H" note="Reset"/>
+      <Row cells="1 1 FE L H"/>
+      <Row cells="1 0 FC H L" note="Contention"/>
+      <Row cells="1 1 FE H L" note="It stays"/>
+      <Row cells="0 1 FE L H" note="Reset clears it"/>
+      <Row cells="1 1 FE L H"/>
+    </Test>
     <Circuit type="Main Memory Small Enable">
       <Pin name="J2-2" x="23" y="18" rotation="West" schematicSymbol="25eeb48e-75ad-45db-aea1-974e26659128" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J2 2"/>
       <Pin name="J2-3" x="23" y="23" rotation="West" schematicSymbol="25eeb48e-75ad-45db-aea1-974e26659128" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="3" inverting="false" clockNotch="false" connectorPins="J2 3"/>

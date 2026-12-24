@@ -18,7 +18,7 @@
     <Include file="../SD Card Read Signals/SD Card Read Signals.xml"/>
     <Include file="../SD Card Write Data/SD Card Write Data.xml"/>
     <Include file="../SD Card Write Signals/SD Card Write Signals.xml"/>
-    <Schematic file="../../../../Kicad/Computer/SD Card/SD Card Board/SD Card Board.kicad_sch" madeWith="4" contents="225249177382149420" converted="2700061889399251952" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/SD Card/SD Card Board/SD Card Board.kicad_sch" madeWith="5" contents="225249177382149420" converted="2700061889399251952" pinsPlaced="false">
       <Connector reference="J1" pins="98">
         <ConnectorPin number="A1" x="57.149999999999999" y="115.56999999999999"/>
         <ConnectorPin number="A2" x="57.149999999999999" y="118.11"/>

@@ -1,6 +1,34 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
+    <Schematic file="../../../../Kicad/Computer/Audio/Audio Address Decode/Audio Address Decode.kicad_sch" madeWith="5" contents="2435693846761252788" converted="-7301292758058499760" pinsPlaced="true">
+      <Connector reference="J1" pins="24">
+        <ConnectorPin number="1" x="38.099999999999994" y="46.990000000000002"/>
+        <ConnectorPin number="2" x="38.099999999999994" y="49.530000000000001"/>
+        <ConnectorPin number="3" x="38.099999999999994" y="52.07"/>
+        <ConnectorPin number="4" x="38.099999999999994" y="54.609999999999999"/>
+        <ConnectorPin number="5" x="38.099999999999994" y="57.150000000000006"/>
+        <ConnectorPin number="6" x="38.099999999999994" y="59.689999999999998"/>
+        <ConnectorPin number="7" x="38.099999999999994" y="62.230000000000004"/>
+        <ConnectorPin number="8" x="38.099999999999994" y="64.77000000000001"/>
+        <ConnectorPin number="9" x="38.099999999999994" y="67.310000000000002"/>
+        <ConnectorPin number="10" x="38.099999999999994" y="69.849999999999994"/>
+        <ConnectorPin number="11" x="38.099999999999994" y="72.390000000000001"/>
+        <ConnectorPin number="12" x="38.099999999999994" y="74.930000000000007"/>
+        <ConnectorPin number="24" x="58.420000000000002" y="46.990000000000002"/>
+        <ConnectorPin number="23" x="58.420000000000002" y="49.530000000000001"/>
+        <ConnectorPin number="22" x="58.420000000000002" y="52.07"/>
+        <ConnectorPin number="21" x="58.420000000000002" y="54.609999999999999"/>
+        <ConnectorPin number="20" x="58.420000000000002" y="57.150000000000006"/>
+        <ConnectorPin number="19" x="58.420000000000002" y="59.689999999999998"/>
+        <ConnectorPin number="18" x="58.420000000000002" y="62.230000000000004"/>
+        <ConnectorPin number="17" x="58.420000000000002" y="64.77000000000001"/>
+        <ConnectorPin number="16" x="58.420000000000002" y="67.310000000000002"/>
+        <ConnectorPin number="15" x="58.420000000000002" y="69.849999999999994"/>
+        <ConnectorPin number="14" x="58.420000000000002" y="72.390000000000001"/>
+        <ConnectorPin number="13" x="58.420000000000002" y="74.930000000000007"/>
+      </Connector>
+    </Schematic>
     <Test name="Strobes" circuit="Audio Address Decode">
       <Column pins="~{Device RAM}"/>
       <Column pins="Device ~{CS}"/>
@@ -33,34 +61,6 @@
       <Row cells="0 1 L" note="The processor has the RAM"/>
       <Row cells="0 0 L"/>
     </Test>
-    <Schematic file="../../../../Kicad/Computer/Audio/Audio Address Decode/Audio Address Decode.kicad_sch" madeWith="4" contents="2435693846761252788" converted="-7301292758058499760" pinsPlaced="true">
-      <Connector reference="J1" pins="24">
-        <ConnectorPin number="1" x="38.099999999999994" y="46.990000000000002"/>
-        <ConnectorPin number="2" x="38.099999999999994" y="49.530000000000001"/>
-        <ConnectorPin number="3" x="38.099999999999994" y="52.07"/>
-        <ConnectorPin number="4" x="38.099999999999994" y="54.609999999999999"/>
-        <ConnectorPin number="5" x="38.099999999999994" y="57.150000000000006"/>
-        <ConnectorPin number="6" x="38.099999999999994" y="59.689999999999998"/>
-        <ConnectorPin number="7" x="38.099999999999994" y="62.230000000000004"/>
-        <ConnectorPin number="8" x="38.099999999999994" y="64.77000000000001"/>
-        <ConnectorPin number="9" x="38.099999999999994" y="67.310000000000002"/>
-        <ConnectorPin number="10" x="38.099999999999994" y="69.849999999999994"/>
-        <ConnectorPin number="11" x="38.099999999999994" y="72.390000000000001"/>
-        <ConnectorPin number="12" x="38.099999999999994" y="74.930000000000007"/>
-        <ConnectorPin number="24" x="58.420000000000002" y="46.990000000000002"/>
-        <ConnectorPin number="23" x="58.420000000000002" y="49.530000000000001"/>
-        <ConnectorPin number="22" x="58.420000000000002" y="52.07"/>
-        <ConnectorPin number="21" x="58.420000000000002" y="54.609999999999999"/>
-        <ConnectorPin number="20" x="58.420000000000002" y="57.150000000000006"/>
-        <ConnectorPin number="19" x="58.420000000000002" y="59.689999999999998"/>
-        <ConnectorPin number="18" x="58.420000000000002" y="62.230000000000004"/>
-        <ConnectorPin number="17" x="58.420000000000002" y="64.77000000000001"/>
-        <ConnectorPin number="16" x="58.420000000000002" y="67.310000000000002"/>
-        <ConnectorPin number="15" x="58.420000000000002" y="69.849999999999994"/>
-        <ConnectorPin number="14" x="58.420000000000002" y="72.390000000000001"/>
-        <ConnectorPin number="13" x="58.420000000000002" y="74.930000000000007"/>
-      </Connector>
-    </Schematic>
     <Circuit type="Audio Address Decode">
       <Logic74Unit name="IC4" x="85" y="71" rotation="East" schematicSymbol="0ff06f77-aeeb-4040-8f2d-f3653c28b231" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="08" unit="D" pinSpacing="2"/>
       <Logic74Unit name="IC4" x="117" y="21" rotation="East" schematicSymbol="257fc2ee-9a15-4e9a-b85c-e7a92d822761" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="08" unit="A" pinSpacing="2"/>

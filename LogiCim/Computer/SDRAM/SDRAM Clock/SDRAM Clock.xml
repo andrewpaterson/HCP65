@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/SDRAM/SDRAM Clock/SDRAM Clock.kicad_sch" madeWith="4" contents="-3024834730482012942" converted="4248489430901387805" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/SDRAM/SDRAM Clock/SDRAM Clock.kicad_sch" madeWith="5" contents="-3024834730482012942" converted="4248489430901387805" pinsPlaced="true">
       <Connector reference="J1" pins="24">
         <ConnectorPin number="1" x="40.640000000000001" y="50.799999999999997"/>
         <ConnectorPin number="2" x="40.640000000000001" y="53.339999999999996"/>

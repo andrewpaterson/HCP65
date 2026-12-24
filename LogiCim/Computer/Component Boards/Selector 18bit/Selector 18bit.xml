@@ -1,19 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Test name="Selects" circuit="Selector 18bit">
-      <Column pins="S"/>
-      <Column pins="A0..A17"/>
-      <Column pins="B0..B17"/>
-      <Column pins="Y0..Y17"/>
-      <Row cells="0 1A5A5 23C3C =1A5A5" note="A"/>
-      <Row cells="1 . . =23C3C" note="B"/>
-      <Row cells="0 25A5A 1C3C3 =25A5A" note="A"/>
-      <Row cells="1 . . =1C3C3" note="B"/>
-      <Row cells="0 0 3FFFF =00000"/>
-      <Row cells="1 . . =3FFFF"/>
-    </Test>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Selector 18bit/Selector 18bit.kicad_sch" madeWith="4" contents="2165104469454186493" converted="-8299114564806413507" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Selector 18bit/Selector 18bit.kicad_sch" madeWith="5" contents="2165104469454186493" converted="-8299114564806413507" pinsPlaced="true">
       <Connector reference="J2" pins="64">
         <ConnectorPin number="1" x="24.129999999999999" y="24.129999999999999"/>
         <ConnectorPin number="2" x="24.129999999999999" y="26.669999999999998"/>
@@ -81,6 +69,18 @@
         <ConnectorPin number="33" x="44.450000000000003" y="102.86999999999999"/>
       </Connector>
     </Schematic>
+    <Test name="Selects" circuit="Selector 18bit">
+      <Column pins="S"/>
+      <Column pins="A0..A17"/>
+      <Column pins="B0..B17"/>
+      <Column pins="Y0..Y17"/>
+      <Row cells="0 1A5A5 23C3C =1A5A5" note="A"/>
+      <Row cells="1 . . =23C3C" note="B"/>
+      <Row cells="0 25A5A 1C3C3 =25A5A" note="A"/>
+      <Row cells="1 . . =1C3C3" note="B"/>
+      <Row cells="0 0 3FFFF =00000"/>
+      <Row cells="1 . . =3FFFF"/>
+    </Test>
     <Circuit type="Selector 18bit">
       <Logic74Package name="IC1" x="63" y="59" rotation="East" schematicSymbol="222ad05f-dcb6-4696-9167-04eae2899d80" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="157" pinSpacing="2" pinLayout="S=L2,1I0=L4,2I0=L6,3I0=L8,4I0=L10,1I1=L12,2I1=L14,3I1=L16,4I1=L18,1Y=R8,2Y=R10,3Y=R12,4Y=R14,E=L0"/>
       <Logic74Package name="IC4" x="129" y="32" rotation="East" schematicSymbol="5d726f57-ca74-4dec-9fe4-13b4e10bd55b" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="157" pinSpacing="2" pinLayout="S=L2,1I0=L4,2I0=L6,3I0=L8,4I0=L10,1I1=L12,2I1=L14,3I1=L16,4I1=L18,1Y=R8,2Y=R10,3Y=R12,4Y=R14,E=L0"/>

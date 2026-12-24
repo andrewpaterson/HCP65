@@ -1,47 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Test name="Writes, reads and latches" circuit="Memory 32KB with Output">
-      <Column pins="M0..M14"/>
-      <Column pins="M~{OE}"/>
-      <Column pins="M~{WE}"/>
-      <Column pins="T~{OE}"/>
-      <Column pins="TDIR"/>
-      <Column pins="D0..D7"/>
-      <Column pins="LLE"/>
-      <Column pins="L~{OE}"/>
-      <Column pins="LQ0..LQ7"/>
-      <Row cells="0 1 1 1 1 Z 0 1 Z" note="Nothing on either bus"/>
-      <Row cells="0 1 1 0 0 11 0 1 Z" note="Writes 11 to 0000"/>
-      <Row cells="0 1 0 0 0 . 0 1 Z"/>
-      <Row cells="0 1 1 0 0 . 0 1 Z"/>
-      <Row cells="1 1 1 0 0 22 0 1 Z" note="Writes 22 to 0001"/>
-      <Row cells="1 1 0 0 0 . 0 1 Z"/>
-      <Row cells="1 1 1 0 0 . 0 1 Z"/>
-      <Row cells="4000 1 1 0 0 33 0 1 Z" note="Writes 33 to 4000"/>
-      <Row cells="4000 1 0 0 0 . 0 1 Z"/>
-      <Row cells="4000 1 1 0 0 . 0 1 Z"/>
-      <Row cells="2AAA 1 1 0 0 5A 0 1 Z" note="Writes 5A to 2AAA"/>
-      <Row cells="2AAA 1 0 0 0 . 0 1 Z"/>
-      <Row cells="2AAA 1 1 0 0 . 0 1 Z"/>
-      <Row cells="5555 1 1 0 0 A5 0 1 Z" note="Writes A5 to 5555"/>
-      <Row cells="5555 1 0 0 0 . 0 1 Z"/>
-      <Row cells="5555 1 1 0 0 . 0 1 Z"/>
-      <Row cells="7FFF 1 1 0 0 EE 0 1 Z" note="Writes EE to 7FFF"/>
-      <Row cells="7FFF 1 0 0 0 . 0 1 Z"/>
-      <Row cells="7FFF 1 1 0 0 . 0 1 Z"/>
-      <Row cells="0 0 1 0 1 =11 0 1 Z" note="Reads 0000"/>
-      <Row cells="1 0 1 0 1 =22 0 1 Z" note="Reads 0001"/>
-      <Row cells="4000 0 1 0 1 =33 0 1 Z" note="Reads 4000"/>
-      <Row cells="2AAA 0 1 0 1 =5A 0 1 Z" note="Reads 2AAA"/>
-      <Row cells="5555 0 1 0 1 =A5 0 1 Z" note="Reads 5555"/>
-      <Row cells="7FFF 0 1 0 1 =EE 0 1 Z" note="Reads 7FFF"/>
-      <Row cells="5555 0 1 1 1 Z 1 0 =A5" note="Out through the latch"/>
-      <Row cells="5555 0 1 1 1 Z 0 0 =A5"/>
-      <Row cells="2AAA 0 1 1 1 Z 0 0 =A5" note="It holds"/>
-      <Row cells="2AAA 0 1 1 1 Z 1 0 =5A"/>
-    </Test>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Memory 32KB with Output/Memory 32KB with Output.kicad_sch" madeWith="4" contents="-7385155058345896844" converted="7855807073856125225" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Memory 32KB with Output/Memory 32KB with Output.kicad_sch" madeWith="5" contents="-7385155058345896844" converted="7855807073856125225" pinsPlaced="true">
       <Connector reference="J1" pins="40">
         <ConnectorPin number="1" x="30.48" y="34.289999999999999"/>
         <ConnectorPin number="2" x="30.48" y="36.829999999999998"/>
@@ -85,6 +45,46 @@
         <ConnectorPin number="21" x="50.799999999999997" y="82.549999999999997"/>
       </Connector>
     </Schematic>
+    <Test name="Writes, reads and latches" circuit="Memory 32KB with Output">
+      <Column pins="M0..M14"/>
+      <Column pins="M~{OE}"/>
+      <Column pins="M~{WE}"/>
+      <Column pins="T~{OE}"/>
+      <Column pins="TDIR"/>
+      <Column pins="D0..D7"/>
+      <Column pins="LLE"/>
+      <Column pins="L~{OE}"/>
+      <Column pins="LQ0..LQ7"/>
+      <Row cells="0 1 1 1 1 Z 0 1 Z" note="Nothing on either bus"/>
+      <Row cells="0 1 1 0 0 11 0 1 Z" note="Writes 11 to 0000"/>
+      <Row cells="0 1 0 0 0 . 0 1 Z"/>
+      <Row cells="0 1 1 0 0 . 0 1 Z"/>
+      <Row cells="1 1 1 0 0 22 0 1 Z" note="Writes 22 to 0001"/>
+      <Row cells="1 1 0 0 0 . 0 1 Z"/>
+      <Row cells="1 1 1 0 0 . 0 1 Z"/>
+      <Row cells="4000 1 1 0 0 33 0 1 Z" note="Writes 33 to 4000"/>
+      <Row cells="4000 1 0 0 0 . 0 1 Z"/>
+      <Row cells="4000 1 1 0 0 . 0 1 Z"/>
+      <Row cells="2AAA 1 1 0 0 5A 0 1 Z" note="Writes 5A to 2AAA"/>
+      <Row cells="2AAA 1 0 0 0 . 0 1 Z"/>
+      <Row cells="2AAA 1 1 0 0 . 0 1 Z"/>
+      <Row cells="5555 1 1 0 0 A5 0 1 Z" note="Writes A5 to 5555"/>
+      <Row cells="5555 1 0 0 0 . 0 1 Z"/>
+      <Row cells="5555 1 1 0 0 . 0 1 Z"/>
+      <Row cells="7FFF 1 1 0 0 EE 0 1 Z" note="Writes EE to 7FFF"/>
+      <Row cells="7FFF 1 0 0 0 . 0 1 Z"/>
+      <Row cells="7FFF 1 1 0 0 . 0 1 Z"/>
+      <Row cells="0 0 1 0 1 =11 0 1 Z" note="Reads 0000"/>
+      <Row cells="1 0 1 0 1 =22 0 1 Z" note="Reads 0001"/>
+      <Row cells="4000 0 1 0 1 =33 0 1 Z" note="Reads 4000"/>
+      <Row cells="2AAA 0 1 0 1 =5A 0 1 Z" note="Reads 2AAA"/>
+      <Row cells="5555 0 1 0 1 =A5 0 1 Z" note="Reads 5555"/>
+      <Row cells="7FFF 0 1 0 1 =EE 0 1 Z" note="Reads 7FFF"/>
+      <Row cells="5555 0 1 1 1 Z 1 0 =A5" note="Out through the latch"/>
+      <Row cells="5555 0 1 1 1 Z 0 0 =A5"/>
+      <Row cells="2AAA 0 1 1 1 Z 0 0 =A5" note="It holds"/>
+      <Row cells="2AAA 0 1 1 1 Z 1 0 =5A"/>
+    </Test>
     <Circuit type="Memory 32KB with Output" leftPositions="22" rightPositions="22" bottomPositions="8">
       <Logic74Package name="IC2" x="70" y="59" rotation="East" schematicSymbol="2b14e8ac-336f-4e58-8047-9ac1f58acfdd" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="245" pinSpacing="2" singlePins="false" pinLayout="A=L12,B=R12,DIR=L2,OE=L0"/>
       <Logic74Package name="IC3" x="140" y="61" rotation="East" schematicSymbol="30bb933d-564e-44ce-8f8b-31dc1b00ce43" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="573" pinSpacing="2" pinLayout="OE=L0,LE=L2,D7=L4,D6=L6,D5=L8,D4=L10,D3=L12,D2=L14,D1=L16,D0=L18,Q7=R4,Q6=R6,Q5=R8,Q4=R10,Q3=R12,Q2=R14,Q1=R16,Q0=R18"/>

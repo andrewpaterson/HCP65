@@ -1,6 +1,50 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Counter 16bit/Counter 16bit.kicad_sch" madeWith="5" contents="9168969868674841177" converted="-8983500085667710942" pinsPlaced="true">
+      <Connector reference="J1" pins="40">
+        <ConnectorPin number="1" x="30.48" y="25.399999999999999"/>
+        <ConnectorPin number="2" x="30.48" y="27.939999999999998"/>
+        <ConnectorPin number="3" x="30.48" y="30.479999999999997"/>
+        <ConnectorPin number="4" x="30.48" y="33.019999999999996"/>
+        <ConnectorPin number="5" x="30.48" y="35.560000000000002"/>
+        <ConnectorPin number="6" x="30.48" y="38.099999999999994"/>
+        <ConnectorPin number="7" x="30.48" y="40.640000000000001"/>
+        <ConnectorPin number="8" x="30.48" y="43.18"/>
+        <ConnectorPin number="9" x="30.48" y="45.719999999999999"/>
+        <ConnectorPin number="10" x="30.48" y="48.259999999999998"/>
+        <ConnectorPin number="11" x="30.48" y="50.799999999999997"/>
+        <ConnectorPin number="12" x="30.48" y="53.340000000000003"/>
+        <ConnectorPin number="13" x="30.48" y="55.879999999999995"/>
+        <ConnectorPin number="14" x="30.48" y="58.420000000000002"/>
+        <ConnectorPin number="15" x="30.48" y="60.960000000000001"/>
+        <ConnectorPin number="16" x="30.48" y="63.5"/>
+        <ConnectorPin number="17" x="30.48" y="66.039999999999992"/>
+        <ConnectorPin number="18" x="30.48" y="68.579999999999998"/>
+        <ConnectorPin number="19" x="30.48" y="71.120000000000005"/>
+        <ConnectorPin number="20" x="30.48" y="73.659999999999997"/>
+        <ConnectorPin number="21" x="50.799999999999997" y="73.659999999999997"/>
+        <ConnectorPin number="22" x="50.799999999999997" y="71.120000000000005"/>
+        <ConnectorPin number="23" x="50.799999999999997" y="68.579999999999998"/>
+        <ConnectorPin number="24" x="50.799999999999997" y="66.039999999999992"/>
+        <ConnectorPin number="25" x="50.799999999999997" y="63.5"/>
+        <ConnectorPin number="26" x="50.799999999999997" y="60.960000000000001"/>
+        <ConnectorPin number="27" x="50.799999999999997" y="58.420000000000002"/>
+        <ConnectorPin number="28" x="50.799999999999997" y="55.879999999999995"/>
+        <ConnectorPin number="29" x="50.799999999999997" y="53.340000000000003"/>
+        <ConnectorPin number="30" x="50.799999999999997" y="50.799999999999997"/>
+        <ConnectorPin number="31" x="50.799999999999997" y="48.259999999999998"/>
+        <ConnectorPin number="32" x="50.799999999999997" y="45.719999999999999"/>
+        <ConnectorPin number="33" x="50.799999999999997" y="43.18"/>
+        <ConnectorPin number="34" x="50.799999999999997" y="40.640000000000001"/>
+        <ConnectorPin number="35" x="50.799999999999997" y="38.099999999999994"/>
+        <ConnectorPin number="36" x="50.799999999999997" y="35.560000000000002"/>
+        <ConnectorPin number="37" x="50.799999999999997" y="33.019999999999996"/>
+        <ConnectorPin number="38" x="50.799999999999997" y="30.479999999999997"/>
+        <ConnectorPin number="39" x="50.799999999999997" y="27.939999999999998"/>
+        <ConnectorPin number="40" x="50.799999999999997" y="25.399999999999999"/>
+      </Connector>
+    </Schematic>
     <Test name="Loads and counts" circuit="Counter 16bit">
       <Column pins="~{Reset}"/>
       <Column pins="CLK"/>
@@ -75,50 +119,6 @@
       <Row cells="1 C 0 F0 0 1 X X X"/>
       <Row cells="1 0 1 . 0 0 =FFF0 L L" note="15 short of the top"/>
     </Test>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Counter 16bit/Counter 16bit.kicad_sch" madeWith="4" contents="9168969868674841177" converted="-8983500085667710942" pinsPlaced="true">
-      <Connector reference="J1" pins="40">
-        <ConnectorPin number="1" x="30.48" y="25.399999999999999"/>
-        <ConnectorPin number="2" x="30.48" y="27.939999999999998"/>
-        <ConnectorPin number="3" x="30.48" y="30.479999999999997"/>
-        <ConnectorPin number="4" x="30.48" y="33.019999999999996"/>
-        <ConnectorPin number="5" x="30.48" y="35.560000000000002"/>
-        <ConnectorPin number="6" x="30.48" y="38.099999999999994"/>
-        <ConnectorPin number="7" x="30.48" y="40.640000000000001"/>
-        <ConnectorPin number="8" x="30.48" y="43.18"/>
-        <ConnectorPin number="9" x="30.48" y="45.719999999999999"/>
-        <ConnectorPin number="10" x="30.48" y="48.259999999999998"/>
-        <ConnectorPin number="11" x="30.48" y="50.799999999999997"/>
-        <ConnectorPin number="12" x="30.48" y="53.340000000000003"/>
-        <ConnectorPin number="13" x="30.48" y="55.879999999999995"/>
-        <ConnectorPin number="14" x="30.48" y="58.420000000000002"/>
-        <ConnectorPin number="15" x="30.48" y="60.960000000000001"/>
-        <ConnectorPin number="16" x="30.48" y="63.5"/>
-        <ConnectorPin number="17" x="30.48" y="66.039999999999992"/>
-        <ConnectorPin number="18" x="30.48" y="68.579999999999998"/>
-        <ConnectorPin number="19" x="30.48" y="71.120000000000005"/>
-        <ConnectorPin number="20" x="30.48" y="73.659999999999997"/>
-        <ConnectorPin number="21" x="50.799999999999997" y="73.659999999999997"/>
-        <ConnectorPin number="22" x="50.799999999999997" y="71.120000000000005"/>
-        <ConnectorPin number="23" x="50.799999999999997" y="68.579999999999998"/>
-        <ConnectorPin number="24" x="50.799999999999997" y="66.039999999999992"/>
-        <ConnectorPin number="25" x="50.799999999999997" y="63.5"/>
-        <ConnectorPin number="26" x="50.799999999999997" y="60.960000000000001"/>
-        <ConnectorPin number="27" x="50.799999999999997" y="58.420000000000002"/>
-        <ConnectorPin number="28" x="50.799999999999997" y="55.879999999999995"/>
-        <ConnectorPin number="29" x="50.799999999999997" y="53.340000000000003"/>
-        <ConnectorPin number="30" x="50.799999999999997" y="50.799999999999997"/>
-        <ConnectorPin number="31" x="50.799999999999997" y="48.259999999999998"/>
-        <ConnectorPin number="32" x="50.799999999999997" y="45.719999999999999"/>
-        <ConnectorPin number="33" x="50.799999999999997" y="43.18"/>
-        <ConnectorPin number="34" x="50.799999999999997" y="40.640000000000001"/>
-        <ConnectorPin number="35" x="50.799999999999997" y="38.099999999999994"/>
-        <ConnectorPin number="36" x="50.799999999999997" y="35.560000000000002"/>
-        <ConnectorPin number="37" x="50.799999999999997" y="33.019999999999996"/>
-        <ConnectorPin number="38" x="50.799999999999997" y="30.479999999999997"/>
-        <ConnectorPin number="39" x="50.799999999999997" y="27.939999999999998"/>
-        <ConnectorPin number="40" x="50.799999999999997" y="25.399999999999999"/>
-      </Connector>
-    </Schematic>
     <Circuit type="Counter 16bit" bottomPositions="8">
       <Pin name="~{Reset}" x="24" y="20" rotation="West" schematicSymbol="055e4896-fdb0-4e3b-b210-57cac176085a" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="true" clockNotch="false" connectorPins="J1 1"/>
       <Pin name="J1-2" x="24" y="25" rotation="West" schematicSymbol="055e4896-fdb0-4e3b-b210-57cac176085a" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J1 2"/>

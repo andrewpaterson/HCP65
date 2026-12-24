@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Video/Video Row Latch/Video Row Latch.kicad_sch" madeWith="4" contents="2960544997279812292" converted="6300438748295290843" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Video/Video Row Latch/Video Row Latch.kicad_sch" madeWith="5" contents="2960544997279812292" converted="6300438748295290843" pinsPlaced="true">
       <Connector reference="J1" pins="24">
         <ConnectorPin number="1" x="29.209999999999997" y="19.050000000000001"/>
         <ConnectorPin number="2" x="29.209999999999997" y="21.59"/>

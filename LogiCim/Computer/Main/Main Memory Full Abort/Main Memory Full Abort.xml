@@ -1,6 +1,46 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
+    <Schematic file="../../../../Kicad/Computer/Main/Main Memory Full Abort/Main Memory Full Abort.kicad_sch" madeWith="5" contents="5487072853864818285" converted="993861298602485320" pinsPlaced="true">
+      <Connector reference="J4" pins="0"/>
+      <Connector reference="J3" pins="16">
+        <ConnectorPin number="1" x="45.719999999999999" y="113.03"/>
+        <ConnectorPin number="2" x="45.719999999999999" y="110.48999999999999"/>
+        <ConnectorPin number="3" x="45.719999999999999" y="107.95"/>
+        <ConnectorPin number="4" x="45.719999999999999" y="105.41"/>
+        <ConnectorPin number="5" x="45.719999999999999" y="102.87"/>
+        <ConnectorPin number="6" x="45.719999999999999" y="100.33"/>
+        <ConnectorPin number="7" x="45.719999999999999" y="97.790000000000006"/>
+        <ConnectorPin number="8" x="45.719999999999999" y="95.25"/>
+        <ConnectorPin number="9" x="45.719999999999999" y="92.709999999999994"/>
+        <ConnectorPin number="10" x="45.719999999999999" y="90.170000000000002"/>
+        <ConnectorPin number="11" x="45.719999999999999" y="87.629999999999995"/>
+        <ConnectorPin number="12" x="45.719999999999999" y="85.090000000000003"/>
+        <ConnectorPin number="13" x="45.719999999999999" y="82.549999999999997"/>
+        <ConnectorPin number="14" x="45.719999999999999" y="80.010000000000005"/>
+        <ConnectorPin number="15" x="45.719999999999999" y="77.469999999999999"/>
+        <ConnectorPin number="16" x="45.719999999999999" y="74.930000000000007"/>
+      </Connector>
+      <Connector reference="J2" pins="0"/>
+      <Connector reference="J1" pins="16">
+        <ConnectorPin number="1" x="25.399999999999999" y="74.929999999999993"/>
+        <ConnectorPin number="2" x="25.399999999999999" y="77.469999999999999"/>
+        <ConnectorPin number="3" x="25.399999999999999" y="80.009999999999991"/>
+        <ConnectorPin number="4" x="25.399999999999999" y="82.549999999999997"/>
+        <ConnectorPin number="5" x="25.399999999999999" y="85.089999999999989"/>
+        <ConnectorPin number="6" x="25.399999999999999" y="87.629999999999995"/>
+        <ConnectorPin number="7" x="25.399999999999999" y="90.169999999999987"/>
+        <ConnectorPin number="8" x="25.399999999999999" y="92.709999999999994"/>
+        <ConnectorPin number="9" x="25.399999999999999" y="95.25"/>
+        <ConnectorPin number="10" x="25.399999999999999" y="97.789999999999992"/>
+        <ConnectorPin number="11" x="25.399999999999999" y="100.33"/>
+        <ConnectorPin number="12" x="25.399999999999999" y="102.86999999999999"/>
+        <ConnectorPin number="13" x="25.399999999999999" y="105.41"/>
+        <ConnectorPin number="14" x="25.399999999999999" y="107.94999999999999"/>
+        <ConnectorPin number="15" x="25.399999999999999" y="110.48999999999999"/>
+        <ConnectorPin number="16" x="25.399999999999999" y="113.03"/>
+      </Connector>
+    </Schematic>
     <Test name="Finds two at once" circuit="Main Memory Full Abort">
       <Column pins="~{Main}0..~{Main}7"/>
       <Column pins="~{Set Contention}"/>
@@ -44,46 +84,6 @@
       <Row cells="0 L" note="All"/>
       <Row cells="FF H"/>
     </Test>
-    <Schematic file="../../../../Kicad/Computer/Main/Main Memory Full Abort/Main Memory Full Abort.kicad_sch" madeWith="4" contents="5487072853864818285" converted="993861298602485320" pinsPlaced="true">
-      <Connector reference="J4" pins="0"/>
-      <Connector reference="J3" pins="16">
-        <ConnectorPin number="1" x="45.719999999999999" y="113.03"/>
-        <ConnectorPin number="2" x="45.719999999999999" y="110.48999999999999"/>
-        <ConnectorPin number="3" x="45.719999999999999" y="107.95"/>
-        <ConnectorPin number="4" x="45.719999999999999" y="105.41"/>
-        <ConnectorPin number="5" x="45.719999999999999" y="102.87"/>
-        <ConnectorPin number="6" x="45.719999999999999" y="100.33"/>
-        <ConnectorPin number="7" x="45.719999999999999" y="97.790000000000006"/>
-        <ConnectorPin number="8" x="45.719999999999999" y="95.25"/>
-        <ConnectorPin number="9" x="45.719999999999999" y="92.709999999999994"/>
-        <ConnectorPin number="10" x="45.719999999999999" y="90.170000000000002"/>
-        <ConnectorPin number="11" x="45.719999999999999" y="87.629999999999995"/>
-        <ConnectorPin number="12" x="45.719999999999999" y="85.090000000000003"/>
-        <ConnectorPin number="13" x="45.719999999999999" y="82.549999999999997"/>
-        <ConnectorPin number="14" x="45.719999999999999" y="80.010000000000005"/>
-        <ConnectorPin number="15" x="45.719999999999999" y="77.469999999999999"/>
-        <ConnectorPin number="16" x="45.719999999999999" y="74.930000000000007"/>
-      </Connector>
-      <Connector reference="J2" pins="0"/>
-      <Connector reference="J1" pins="16">
-        <ConnectorPin number="1" x="25.399999999999999" y="74.929999999999993"/>
-        <ConnectorPin number="2" x="25.399999999999999" y="77.469999999999999"/>
-        <ConnectorPin number="3" x="25.399999999999999" y="80.009999999999991"/>
-        <ConnectorPin number="4" x="25.399999999999999" y="82.549999999999997"/>
-        <ConnectorPin number="5" x="25.399999999999999" y="85.089999999999989"/>
-        <ConnectorPin number="6" x="25.399999999999999" y="87.629999999999995"/>
-        <ConnectorPin number="7" x="25.399999999999999" y="90.169999999999987"/>
-        <ConnectorPin number="8" x="25.399999999999999" y="92.709999999999994"/>
-        <ConnectorPin number="9" x="25.399999999999999" y="95.25"/>
-        <ConnectorPin number="10" x="25.399999999999999" y="97.789999999999992"/>
-        <ConnectorPin number="11" x="25.399999999999999" y="100.33"/>
-        <ConnectorPin number="12" x="25.399999999999999" y="102.86999999999999"/>
-        <ConnectorPin number="13" x="25.399999999999999" y="105.41"/>
-        <ConnectorPin number="14" x="25.399999999999999" y="107.94999999999999"/>
-        <ConnectorPin number="15" x="25.399999999999999" y="110.48999999999999"/>
-        <ConnectorPin number="16" x="25.399999999999999" y="113.03"/>
-      </Connector>
-    </Schematic>
     <Circuit type="Main Memory Full Abort">
       <Logic74Package name="IC2" x="68" y="38" rotation="East" schematicSymbol="0fe0ebcf-4cd0-4800-a36e-23cded168c5f" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="32" pinSpacing="2"/>
       <Pin name="J3-2" x="36" y="129" rotation="East" schematicSymbol="21a2fd9d-a387-4d34-9c3d-e856c4aa4cf0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J3 2"/>

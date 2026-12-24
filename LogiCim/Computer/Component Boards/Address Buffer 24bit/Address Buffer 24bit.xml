@@ -1,20 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits powerUp="Random" powerUpSeed="1">
-    <Test name="Drives and lets go" circuit="Address Buffer 24bit">
-      <Column pins="A0_{IN}..A23_{IN}"/>
-      <Column pins="Device ~{CS}"/>
-      <Column pins="A0_{s}..A23_{s}"/>
-      <Row cells="0 0 =000000" note="Selected"/>
-      <Row cells="555555 0 =555555"/>
-      <Row cells="AAAAAA 0 =AAAAAA"/>
-      <Row cells="123456 0 =123456"/>
-      <Row cells="FFFFFF 0 =FFFFFF"/>
-      <Row cells="0 1 Z" note="Not selected: only its pulls"/>
-      <Row cells="0 . =FFFFFF" note="which are up"/>
-      <Row cells="5A5A 0 =005A5A" note="Selected again"/>
-    </Test>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Address Buffer 24bit/Address Buffer 24bit.kicad_sch" madeWith="4" contents="1391827798303563143" converted="-4036082920936515656" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Address Buffer 24bit/Address Buffer 24bit.kicad_sch" madeWith="5" contents="1391827798303563143" converted="-4036082920936515656" pinsPlaced="false">
       <Connector reference="J2" pins="56">
         <ConnectorPin number="1" x="26.669999999999998" y="57.149999999999999"/>
         <ConnectorPin number="2" x="26.669999999999998" y="59.689999999999998"/>
@@ -74,6 +61,19 @@
         <ConnectorPin number="29" x="46.989999999999995" y="125.72999999999999"/>
       </Connector>
     </Schematic>
+    <Test name="Drives and lets go" circuit="Address Buffer 24bit">
+      <Column pins="A0_{IN}..A23_{IN}"/>
+      <Column pins="Device ~{CS}"/>
+      <Column pins="A0_{s}..A23_{s}"/>
+      <Row cells="0 0 =000000" note="Selected"/>
+      <Row cells="555555 0 =555555"/>
+      <Row cells="AAAAAA 0 =AAAAAA"/>
+      <Row cells="123456 0 =123456"/>
+      <Row cells="FFFFFF 0 =FFFFFF"/>
+      <Row cells="0 1 Z" note="Not selected: only its pulls"/>
+      <Row cells="0 . =FFFFFF" note="which are up"/>
+      <Row cells="5A5A 0 =005A5A" note="Selected again"/>
+    </Test>
     <Circuit type="Address Buffer 24bit">
       <Logic74Package name="IC3" x="66" y="121" rotation="East" schematicSymbol="1c82dee5-7bb4-4eee-8d16-ab372c449ef1" family="ABT" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="245" pinSpacing="2" pinLayout="OE=R0,DIR=R2,B7=R4,B6=R6,B5=R8,B4=R10,B3=R12,B2=R14,B1=R16,B0=R18,A7=L4,A6=L6,A5=L8,A4=L10,A3=L12,A2=L14,A1=L16,A0=L18"/>
       <Logic74Package name="IC1" x="66" y="23" rotation="East" schematicSymbol="64962f19-0d41-46b6-a522-f3eb8ca7107c" family="ABT" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="245" pinSpacing="2" pinLayout="OE=R0,DIR=R2,B7=R4,B6=R6,B5=R8,B4=R10,B3=R12,B2=R14,B1=R16,B0=R18,A7=L4,A6=L6,A5=L8,A4=L10,A3=L12,A2=L14,A1=L16,A0=L18"/>

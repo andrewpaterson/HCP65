@@ -1,20 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Test name="Reads and writes" circuit="Graphics Main Data">
-      <Column pins="~{Main Read}"/>
-      <Column pins="~{Main Write}"/>
-      <Column pins="D0..D7"/>
-      <Column pins="MD0..MD7"/>
-      <Row cells="1 1 Z Z" note="Neither"/>
-      <Row cells="0 1 =5A 5A" note="Reads"/>
-      <Row cells="0 1 =A5 A5"/>
-      <Row cells="1 1 Z Z"/>
-      <Row cells="1 0 3C =3C" note="Writes"/>
-      <Row cells="1 0 C3 =C3"/>
-      <Row cells="1 1 Z Z"/>
-    </Test>
-    <Schematic file="../../../../Kicad/Computer/Graphics/Graphics Main Data/Graphics Main Data.kicad_sch" madeWith="4" contents="-5812251599619233721" converted="4959828426874262515" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Graphics/Graphics Main Data/Graphics Main Data.kicad_sch" madeWith="5" contents="-5812251599619233721" converted="4959828426874262515" pinsPlaced="true">
       <Connector reference="J5" pins="32">
         <ConnectorPin number="1" x="33.019999999999996" y="24.129999999999999"/>
         <ConnectorPin number="2" x="33.019999999999996" y="26.669999999999998"/>
@@ -50,6 +37,19 @@
         <ConnectorPin number="17" x="53.340000000000003" y="62.230000000000004"/>
       </Connector>
     </Schematic>
+    <Test name="Reads and writes" circuit="Graphics Main Data">
+      <Column pins="~{Main Read}"/>
+      <Column pins="~{Main Write}"/>
+      <Column pins="D0..D7"/>
+      <Column pins="MD0..MD7"/>
+      <Row cells="1 1 Z Z" note="Neither"/>
+      <Row cells="0 1 =5A 5A" note="Reads"/>
+      <Row cells="0 1 =A5 A5"/>
+      <Row cells="1 1 Z Z"/>
+      <Row cells="1 0 3C =3C" note="Writes"/>
+      <Row cells="1 0 C3 =C3"/>
+      <Row cells="1 1 Z Z"/>
+    </Test>
     <Circuit type="Graphics Main Data">
       <Logic74Package name="IC3" x="132" y="47" rotation="East" schematicSymbol="13e53b2b-f177-4af8-b638-0b572b8dc0c9" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="543" pinSpacing="2" pinLayout="CEAB=L0,CEBA=L8,A0=L16,A1=L18,A2=L20,A3=L22,A4=L24,A5=L26,A6=L28,A7=L30,B0=R16,B1=R18,B2=R20,B3=R22,B4=R24,B5=R26,B6=R28,B7=R30,LEAB=L2,OEAB=L4,LEBA=L10,OEBA=L12"/>
       <Pin name="J5-2" x="26" y="24" rotation="West" schematicSymbol="47568689-24ca-4886-ac30-0844d4277d27" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J5 2"/>

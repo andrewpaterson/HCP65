@@ -1,33 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Test name="Compares" circuit="Dual Comparator 8bit">
-      <Column pins="D0..D7"/>
-      <Column pins="Write A"/>
-      <Column pins="Write B"/>
-      <Column pins="~{OE}"/>
-      <Column pins="C0..C7"/>
-      <Column pins="~{A=C}"/>
-      <Column pins="~{B=C}"/>
-      <Row cells="5A 1 0 0 0 X X"/>
-      <Row cells="5A 0 0 0 0 X X" note="A"/>
-      <Row cells="A5 0 1 0 0 X X"/>
-      <Row cells="A5 0 0 0 0 X X" note="B"/>
-      <Row cells="FF 0 0 0 5A L H" note="The same as A"/>
-      <Row cells=". . . . A5 H L" note="as B"/>
-      <Row cells=". . . . 00 H H" note="as neither"/>
-      <Row cells=". . . . 5B H H" note="Bit 0 of A differs"/>
-      <Row cells=". . . . 58 H H" note="Bit 1 of A differs"/>
-      <Row cells=". . . . 5E H H" note="Bit 2 of A differs"/>
-      <Row cells=". . . . 52 H H" note="Bit 3 of A differs"/>
-      <Row cells=". . . . 4A H H" note="Bit 4 of A differs"/>
-      <Row cells=". . . . 7A H H" note="Bit 5 of A differs"/>
-      <Row cells=". . . . 1A H H" note="Bit 6 of A differs"/>
-      <Row cells=". . . . DA H H" note="Bit 7 of A differs"/>
-      <Row cells=". . . 1 5A H H" note="Not enabled"/>
-      <Row cells="A5 1 0 0 A5 L L" note="A is B's"/>
-    </Test>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Dual Comparator 8bit/Dual Comparator 8bit.kicad_sch" madeWith="4" contents="-2781190979054384116" converted="-6074148455275214713" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Dual Comparator 8bit/Dual Comparator 8bit.kicad_sch" madeWith="5" contents="-2781190979054384116" converted="-6074148455275214713" pinsPlaced="true">
       <Connector reference="J2" pins="40">
         <ConnectorPin number="1" x="24.129999999999999" y="24.129999999999999"/>
         <ConnectorPin number="2" x="24.129999999999999" y="26.669999999999998"/>
@@ -71,6 +45,32 @@
         <ConnectorPin number="21" x="44.450000000000003" y="72.390000000000001"/>
       </Connector>
     </Schematic>
+    <Test name="Compares" circuit="Dual Comparator 8bit">
+      <Column pins="D0..D7"/>
+      <Column pins="Write A"/>
+      <Column pins="Write B"/>
+      <Column pins="~{OE}"/>
+      <Column pins="C0..C7"/>
+      <Column pins="~{A=C}"/>
+      <Column pins="~{B=C}"/>
+      <Row cells="5A 1 0 0 0 X X"/>
+      <Row cells="5A 0 0 0 0 X X" note="A"/>
+      <Row cells="A5 0 1 0 0 X X"/>
+      <Row cells="A5 0 0 0 0 X X" note="B"/>
+      <Row cells="FF 0 0 0 5A L H" note="The same as A"/>
+      <Row cells=". . . . A5 H L" note="as B"/>
+      <Row cells=". . . . 00 H H" note="as neither"/>
+      <Row cells=". . . . 5B H H" note="Bit 0 of A differs"/>
+      <Row cells=". . . . 58 H H" note="Bit 1 of A differs"/>
+      <Row cells=". . . . 5E H H" note="Bit 2 of A differs"/>
+      <Row cells=". . . . 52 H H" note="Bit 3 of A differs"/>
+      <Row cells=". . . . 4A H H" note="Bit 4 of A differs"/>
+      <Row cells=". . . . 7A H H" note="Bit 5 of A differs"/>
+      <Row cells=". . . . 1A H H" note="Bit 6 of A differs"/>
+      <Row cells=". . . . DA H H" note="Bit 7 of A differs"/>
+      <Row cells=". . . 1 5A H H" note="Not enabled"/>
+      <Row cells="A5 1 0 0 A5 L L" note="A is B's"/>
+    </Test>
     <Circuit type="Dual Comparator 8bit" bottomPositions="8">
       <Logic74Package name="IC3" x="135" y="41" rotation="East" schematicSymbol="77b96a08-f181-4301-8414-22781a0e9d2d" family="F" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="521" pinSpacing="2" pinLayout="OE=L0,Q0=L2,Q1=L4,Q2=L6,Q3=L8,Q4=L10,Q5=L12,Q6=L14,Q7=L16,P0=L20,P1=L22,P2=L24,P3=L26,P4=L28,P5=L30,P6=L32,P7=L34,EQ=R18"/>
       <Logic74Package name="IC2" x="66" y="34" rotation="East" schematicSymbol="ac4002d6-ed04-49b1-ba91-a1d61725ca2d" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="16373" pinSpacing="2" singlePins="false" pinLayout="1D=L12,1Q=R12,1LE=L2,1OE=L0,2D=L34,2Q=R34,2LE=L24,2OE=L22"/>

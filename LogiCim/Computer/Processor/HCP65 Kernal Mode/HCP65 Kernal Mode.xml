@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 Kernal Mode/HCP65 Kernal Mode.kicad_sch" madeWith="4" contents="5760713369503435213" converted="-2736084499738163805" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 Kernal Mode/HCP65 Kernal Mode.kicad_sch" madeWith="5" contents="5760713369503435213" converted="-2736084499738163805" pinsPlaced="true">
       <Connector reference="J2" pins="64">
         <ConnectorPin number="1" x="45.719999999999999" y="34.289999999999999"/>
         <ConnectorPin number="2" x="45.719999999999999" y="36.829999999999998"/>

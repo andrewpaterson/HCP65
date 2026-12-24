@@ -1,40 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Test name="Finds the colour" circuit="Graphics Transparency">
-      <Column pins="Transparency Enable"/>
-      <Column pins="Write Transparent Colour"/>
-      <Column pins="Read Transparent Colour"/>
-      <Column pins="~{Main Read}"/>
-      <Column pins="~{Write}"/>
-      <Column pins="D0..D7"/>
-      <Column pins="MD0..MD7"/>
-      <Column pins="Transparent"/>
-      <Row cells="1 1 0 1 1 5A 0 X"/>
-      <Row cells="1 0 0 1 1 5A 0 L" note="Written: 5A"/>
-      <Row cells="1 0 0 0 1 Z 5A H" note="The byte is it"/>
-      <Row cells="1 0 0 0 1 Z 5B L" note="It isn't"/>
-      <Row cells="1 0 0 0 1 Z DA L"/>
-      <Row cells="0 0 0 0 1 Z 5A L" note="Not enabled"/>
-      <Row cells="0 0 1 0 1 =5A 5A L" note="Read back"/>
-      <Row cells="0 0 0 0 1 Z 5A L"/>
-    </Test>
-    <Test name="Writes the byte that was read" circuit="Graphics Transparency">
-      <Column pins="Transparency Enable"/>
-      <Column pins="Write Transparent Colour"/>
-      <Column pins="Read Transparent Colour"/>
-      <Column pins="~{Main Read}"/>
-      <Column pins="~{Write}"/>
-      <Column pins="D0..D7"/>
-      <Column pins="MD0..MD7"/>
-      <Column pins="Transparent"/>
-      <Row cells="0 1 0 1 1 0 Z X"/>
-      <Row cells="0 0 0 1 1 0 Z X"/>
-      <Row cells="0 0 0 0 1 Z 3C L" note="Reads"/>
-      <Row cells="0 0 0 1 0 Z =3C L" note="and writes it back"/>
-      <Row cells="0 0 0 1 1 Z Z X"/>
-    </Test>
-    <Schematic file="../../../../Kicad/Computer/Graphics/Graphics Transparency/Graphics Transparency.kicad_sch" madeWith="4" contents="-3564130146286875660" converted="2839985726209269592" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Graphics/Graphics Transparency/Graphics Transparency.kicad_sch" madeWith="5" contents="-3564130146286875660" converted="2839985726209269592" pinsPlaced="true">
       <Connector reference="J7" pins="32">
         <ConnectorPin number="1" x="49.530000000000001" y="115.56999999999999"/>
         <ConnectorPin number="2" x="49.530000000000001" y="118.11"/>
@@ -70,6 +37,39 @@
         <ConnectorPin number="17" x="69.849999999999994" y="153.66999999999999"/>
       </Connector>
     </Schematic>
+    <Test name="Finds the colour" circuit="Graphics Transparency">
+      <Column pins="Transparency Enable"/>
+      <Column pins="Write Transparent Colour"/>
+      <Column pins="Read Transparent Colour"/>
+      <Column pins="~{Main Read}"/>
+      <Column pins="~{Write}"/>
+      <Column pins="D0..D7"/>
+      <Column pins="MD0..MD7"/>
+      <Column pins="Transparent"/>
+      <Row cells="1 1 0 1 1 5A 0 X"/>
+      <Row cells="1 0 0 1 1 5A 0 L" note="Written: 5A"/>
+      <Row cells="1 0 0 0 1 Z 5A H" note="The byte is it"/>
+      <Row cells="1 0 0 0 1 Z 5B L" note="It isn't"/>
+      <Row cells="1 0 0 0 1 Z DA L"/>
+      <Row cells="0 0 0 0 1 Z 5A L" note="Not enabled"/>
+      <Row cells="0 0 1 0 1 =5A 5A L" note="Read back"/>
+      <Row cells="0 0 0 0 1 Z 5A L"/>
+    </Test>
+    <Test name="Writes the byte that was read" circuit="Graphics Transparency">
+      <Column pins="Transparency Enable"/>
+      <Column pins="Write Transparent Colour"/>
+      <Column pins="Read Transparent Colour"/>
+      <Column pins="~{Main Read}"/>
+      <Column pins="~{Write}"/>
+      <Column pins="D0..D7"/>
+      <Column pins="MD0..MD7"/>
+      <Column pins="Transparent"/>
+      <Row cells="0 1 0 1 1 0 Z X"/>
+      <Row cells="0 0 0 1 1 0 Z X"/>
+      <Row cells="0 0 0 0 1 Z 3C L" note="Reads"/>
+      <Row cells="0 0 0 1 0 Z =3C L" note="and writes it back"/>
+      <Row cells="0 0 0 1 1 Z Z X"/>
+    </Test>
     <Circuit type="Graphics Transparency" leftPositions="15" bottomPositions="8">
       <Logic74Package name="IC2" x="91" y="28" rotation="East" schematicSymbol="113eb6b9-9f58-4d10-b4e3-4357a8068b83" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="04" pinSpacing="2"/>
       <Pin name="~{Main Read}" x="39" y="96" rotation="West" schematicSymbol="3a9dff24-2ab0-4071-a485-b2c82e8677cf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="3" inverting="true" clockNotch="false" connectorPins="J7 2"/>

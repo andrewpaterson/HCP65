@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Video/Video Clock/Video Clock.kicad_sch" madeWith="4" contents="97204295789918929" converted="-1910337155604562340" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Video/Video Clock/Video Clock.kicad_sch" madeWith="5" contents="97204295789918929" converted="-1910337155604562340" pinsPlaced="true">
       <Connector reference="J4" pins="40">
         <ConnectorPin number="1" x="35.560000000000002" y="40.640000000000001"/>
         <ConnectorPin number="2" x="35.560000000000002" y="43.18"/>

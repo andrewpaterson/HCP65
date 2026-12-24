@@ -1,26 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Test name="Runs, and resets" circuit="Processor Reset Device">
-      <Column pins="~{Device Select}"/>
-      <Column pins="~{WD}"/>
-      <Column pins="A0..A4"/>
-      <Column pins="~{Reset Switch}"/>
-      <Column pins="~{Reset}"/>
-      <Column pins="H0..H2"/>
-      <Row cells="1 1 0 Z H Z" time="300000000" note="Up, after 300ms"/>
-      <Row cells="0 1 8 X H =1" note="Selected"/>
-      <Row cells="0 0 8 X L =1" note="Written: reset"/>
-      <Row cells="1 1 0 X L Z" note="It lasts"/>
-      <Row cells="1 1 0 X H Z" time="300000000" note="and ends"/>
-      <Row cells="0 0 0 X H =1" note="Another address"/>
-      <Row cells="0 0 18 X H =1"/>
-      <Row cells="1 0 8 X H Z" note="Another device"/>
-      <Row cells="1 1 0 0 L Z" note="The switch"/>
-      <Row cells="1 1 0 X L Z"/>
-      <Row cells="1 1 0 X H Z" time="300000000"/>
-    </Test>
-    <Schematic file="../../../../Kicad/Computer/Main/Processor Reset Device/Processor Reset Device.kicad_sch" madeWith="4" contents="-757596173137111741" converted="-623278295278975333" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Main/Processor Reset Device/Processor Reset Device.kicad_sch" madeWith="5" contents="-757596173137111741" converted="-623278295278975333" pinsPlaced="true">
       <Connector reference="J4" pins="0"/>
       <Connector reference="J1" pins="24">
         <ConnectorPin number="1" x="48.260000000000005" y="66.040000000000006"/>
@@ -49,6 +30,25 @@
         <ConnectorPin number="13" x="68.579999999999998" y="93.980000000000004"/>
       </Connector>
     </Schematic>
+    <Test name="Runs, and resets" circuit="Processor Reset Device">
+      <Column pins="~{Device Select}"/>
+      <Column pins="~{WD}"/>
+      <Column pins="A0..A4"/>
+      <Column pins="~{Reset Switch}"/>
+      <Column pins="~{Reset}"/>
+      <Column pins="H0..H2"/>
+      <Row cells="1 1 0 Z H Z" time="300000000" note="Up, after 300ms"/>
+      <Row cells="0 1 8 X H =1" note="Selected"/>
+      <Row cells="0 0 8 X L =1" note="Written: reset"/>
+      <Row cells="1 1 0 X L Z" note="It lasts"/>
+      <Row cells="1 1 0 X H Z" time="300000000" note="and ends"/>
+      <Row cells="0 0 0 X H =1" note="Another address"/>
+      <Row cells="0 0 18 X H =1"/>
+      <Row cells="1 0 8 X H Z" note="Another device"/>
+      <Row cells="1 1 0 0 L Z" note="The switch"/>
+      <Row cells="1 1 0 X L Z"/>
+      <Row cells="1 1 0 X H Z" time="300000000"/>
+    </Test>
     <Circuit type="Processor Reset Device">
       <Logic74Unit name="IC3" x="79" y="24" rotation="East" schematicSymbol="4d54700b-6e95-4966-9b52-42ddaf7aa6da" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G02" unit="A" pinSpacing="2"/>
       <Logic74Package name="IC8" x="83" y="44" rotation="East" schematicSymbol="544499d4-1854-4258-bd43-943969f1ea28" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G125" pinSpacing="2" pinLayout="OE=L0,A=L2,Y=R2"/>

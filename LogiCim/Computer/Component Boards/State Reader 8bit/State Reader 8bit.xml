@@ -1,18 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Test name="Reads" circuit="State Reader 8bit">
-      <Column pins="S0..S7"/>
-      <Column pins="Read State"/>
-      <Column pins="D0..D7"/>
-      <Row cells="5A 0 Z" note="Nothing on the data bus"/>
-      <Row cells="5A 1 =5A" note="Reads"/>
-      <Row cells="A5 1 =5A" note="S has changed: the copy hasn't"/>
-      <Row cells="A5 0 Z"/>
-      <Row cells="A5 1 =A5"/>
-      <Row cells=". 0 Z"/>
-    </Test>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/State Reader 8bit/State Reader 8bit.kicad_sch" madeWith="4" contents="-7380031172005998072" converted="-6490263555074848102" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/State Reader 8bit/State Reader 8bit.kicad_sch" madeWith="5" contents="-7380031172005998072" converted="-6490263555074848102" pinsPlaced="true">
       <Connector reference="J1" pins="24">
         <ConnectorPin number="1" x="36.829999999999998" y="36.829999999999998"/>
         <ConnectorPin number="2" x="36.829999999999998" y="39.369999999999997"/>
@@ -40,6 +29,17 @@
         <ConnectorPin number="13" x="57.150000000000006" y="64.769999999999996"/>
       </Connector>
     </Schematic>
+    <Test name="Reads" circuit="State Reader 8bit">
+      <Column pins="S0..S7"/>
+      <Column pins="Read State"/>
+      <Column pins="D0..D7"/>
+      <Row cells="5A 0 Z" note="Nothing on the data bus"/>
+      <Row cells="5A 1 =5A" note="Reads"/>
+      <Row cells="A5 1 =5A" note="S has changed: the copy hasn't"/>
+      <Row cells="A5 0 Z"/>
+      <Row cells="A5 1 =A5"/>
+      <Row cells=". 0 Z"/>
+    </Test>
     <Circuit type="State Reader 8bit" leftPositions="11" bottomPositions="8">
       <Pin name="Read State" x="29" y="34" rotation="West" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J1 2"/>
       <Pin name="D7" x="29" y="39" rotation="West" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="bottom" anchour="negative" weight="7" inverting="false" clockNotch="false" connectorPins="J1 3"/>

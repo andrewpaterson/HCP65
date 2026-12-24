@@ -1,6 +1,42 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
+    <Schematic file="../../../../Kicad/Computer/Main/Processor Small Device/Processor Small Device.kicad_sch" madeWith="5" contents="1051260651034768937" converted="-6964632340646556457" pinsPlaced="true">
+      <Connector reference="J1" pins="32">
+        <ConnectorPin number="1" x="33.019999999999996" y="57.149999999999999"/>
+        <ConnectorPin number="2" x="33.019999999999996" y="59.689999999999998"/>
+        <ConnectorPin number="3" x="33.019999999999996" y="62.229999999999997"/>
+        <ConnectorPin number="4" x="33.019999999999996" y="64.769999999999996"/>
+        <ConnectorPin number="5" x="33.019999999999996" y="67.310000000000002"/>
+        <ConnectorPin number="6" x="33.019999999999996" y="69.849999999999994"/>
+        <ConnectorPin number="7" x="33.019999999999996" y="72.390000000000001"/>
+        <ConnectorPin number="8" x="33.019999999999996" y="74.930000000000007"/>
+        <ConnectorPin number="9" x="33.019999999999996" y="77.469999999999999"/>
+        <ConnectorPin number="10" x="33.019999999999996" y="80.009999999999991"/>
+        <ConnectorPin number="11" x="33.019999999999996" y="82.549999999999997"/>
+        <ConnectorPin number="12" x="33.019999999999996" y="85.090000000000003"/>
+        <ConnectorPin number="13" x="33.019999999999996" y="87.629999999999995"/>
+        <ConnectorPin number="14" x="33.019999999999996" y="90.170000000000002"/>
+        <ConnectorPin number="15" x="33.019999999999996" y="92.710000000000008"/>
+        <ConnectorPin number="16" x="33.019999999999996" y="95.25"/>
+        <ConnectorPin number="32" x="53.340000000000003" y="57.149999999999999"/>
+        <ConnectorPin number="31" x="53.340000000000003" y="59.689999999999998"/>
+        <ConnectorPin number="30" x="53.340000000000003" y="62.229999999999997"/>
+        <ConnectorPin number="29" x="53.340000000000003" y="64.769999999999996"/>
+        <ConnectorPin number="28" x="53.340000000000003" y="67.310000000000002"/>
+        <ConnectorPin number="27" x="53.340000000000003" y="69.849999999999994"/>
+        <ConnectorPin number="26" x="53.340000000000003" y="72.390000000000001"/>
+        <ConnectorPin number="25" x="53.340000000000003" y="74.930000000000007"/>
+        <ConnectorPin number="24" x="53.340000000000003" y="77.469999999999999"/>
+        <ConnectorPin number="23" x="53.340000000000003" y="80.009999999999991"/>
+        <ConnectorPin number="22" x="53.340000000000003" y="82.549999999999997"/>
+        <ConnectorPin number="21" x="53.340000000000003" y="85.090000000000003"/>
+        <ConnectorPin number="20" x="53.340000000000003" y="87.629999999999995"/>
+        <ConnectorPin number="19" x="53.340000000000003" y="90.170000000000002"/>
+        <ConnectorPin number="18" x="53.340000000000003" y="92.710000000000008"/>
+        <ConnectorPin number="17" x="53.340000000000003" y="95.25"/>
+      </Connector>
+    </Schematic>
     <Test name="Interrupts" circuit="Processor Small Device">
       <Column pins="~{Device Reset}"/>
       <Column pins="~{Device Select}"/>
@@ -40,42 +76,6 @@
       <Row cells="1 0 1 0 0 01 X =1"/>
       <Row cells="1 0 1 1 0 01 L =1" note="~WD rises"/>
     </Test>
-    <Schematic file="../../../../Kicad/Computer/Main/Processor Small Device/Processor Small Device.kicad_sch" madeWith="4" contents="1051260651034768937" converted="-6964632340646556457" pinsPlaced="true">
-      <Connector reference="J1" pins="32">
-        <ConnectorPin number="1" x="33.019999999999996" y="57.149999999999999"/>
-        <ConnectorPin number="2" x="33.019999999999996" y="59.689999999999998"/>
-        <ConnectorPin number="3" x="33.019999999999996" y="62.229999999999997"/>
-        <ConnectorPin number="4" x="33.019999999999996" y="64.769999999999996"/>
-        <ConnectorPin number="5" x="33.019999999999996" y="67.310000000000002"/>
-        <ConnectorPin number="6" x="33.019999999999996" y="69.849999999999994"/>
-        <ConnectorPin number="7" x="33.019999999999996" y="72.390000000000001"/>
-        <ConnectorPin number="8" x="33.019999999999996" y="74.930000000000007"/>
-        <ConnectorPin number="9" x="33.019999999999996" y="77.469999999999999"/>
-        <ConnectorPin number="10" x="33.019999999999996" y="80.009999999999991"/>
-        <ConnectorPin number="11" x="33.019999999999996" y="82.549999999999997"/>
-        <ConnectorPin number="12" x="33.019999999999996" y="85.090000000000003"/>
-        <ConnectorPin number="13" x="33.019999999999996" y="87.629999999999995"/>
-        <ConnectorPin number="14" x="33.019999999999996" y="90.170000000000002"/>
-        <ConnectorPin number="15" x="33.019999999999996" y="92.710000000000008"/>
-        <ConnectorPin number="16" x="33.019999999999996" y="95.25"/>
-        <ConnectorPin number="32" x="53.340000000000003" y="57.149999999999999"/>
-        <ConnectorPin number="31" x="53.340000000000003" y="59.689999999999998"/>
-        <ConnectorPin number="30" x="53.340000000000003" y="62.229999999999997"/>
-        <ConnectorPin number="29" x="53.340000000000003" y="64.769999999999996"/>
-        <ConnectorPin number="28" x="53.340000000000003" y="67.310000000000002"/>
-        <ConnectorPin number="27" x="53.340000000000003" y="69.849999999999994"/>
-        <ConnectorPin number="26" x="53.340000000000003" y="72.390000000000001"/>
-        <ConnectorPin number="25" x="53.340000000000003" y="74.930000000000007"/>
-        <ConnectorPin number="24" x="53.340000000000003" y="77.469999999999999"/>
-        <ConnectorPin number="23" x="53.340000000000003" y="80.009999999999991"/>
-        <ConnectorPin number="22" x="53.340000000000003" y="82.549999999999997"/>
-        <ConnectorPin number="21" x="53.340000000000003" y="85.090000000000003"/>
-        <ConnectorPin number="20" x="53.340000000000003" y="87.629999999999995"/>
-        <ConnectorPin number="19" x="53.340000000000003" y="90.170000000000002"/>
-        <ConnectorPin number="18" x="53.340000000000003" y="92.710000000000008"/>
-        <ConnectorPin number="17" x="53.340000000000003" y="95.25"/>
-      </Connector>
-    </Schematic>
     <Circuit type="Processor Small Device" bottomPositions="8">
       <Logic74Package name="IC2" x="93" y="45" rotation="East" schematicSymbol="3ae4c06e-8a4a-48c6-abb8-dfeefd561b67" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="74" pinSpacing="2" pinLayout="1CP=L0,1SD=L2,1D=L4,1RD=L6,2CP=L8,2SD=L10,2D=L12,2RD=L14,1Q=R2,1QB=R4,2Q=R10,2QB=R12"/>
       <Logic74Package name="IC4" x="63" y="25" rotation="East" schematicSymbol="6af75e3e-2220-4e6d-b067-427f5dbf50a8" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="138" pinSpacing="2" pinLayout="E3=L4,A2=L8,A1=L10,A0=L12,Y0=R2,Y1=R4,Y2=R6,Y3=R8,Y4=R10,Y5=R12,Y6=R14,Y7=R16,E1=L0,E2=L2"/>

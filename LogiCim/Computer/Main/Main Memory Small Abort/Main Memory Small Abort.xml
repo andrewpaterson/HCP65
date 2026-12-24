@@ -1,38 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Test name="Finds two at once" circuit="Main Memory Small Abort">
-      <Column pins="~{Main}0..~{Main}3"/>
-      <Column pins="~{Set Contention}"/>
-      <Row cells="F H" note="None"/>
-      <Row cells="E H" note="Only 0"/>
-      <Row cells="D H" note="Only 1"/>
-      <Row cells="B H" note="Only 2"/>
-      <Row cells="7 H" note="Only 3"/>
-      <Row cells="C L" note="0 and 1"/>
-      <Row cells="A L" note="0 and 2"/>
-      <Row cells="6 L" note="0 and 3"/>
-      <Row cells="9 L" note="1 and 2"/>
-      <Row cells="5 L" note="1 and 3"/>
-      <Row cells="3 L" note="2 and 3"/>
-      <Row cells="0 L" note="All"/>
-      <Row cells="F H"/>
-    </Test>
-    <Test name="The AND gate" circuit="Main Memory Small Abort">
-      <Column pins="A"/>
-      <Column pins="B"/>
-      <Column pins="C"/>
-      <Column pins="A•B•C"/>
-      <Row cells="0 0 0 L"/>
-      <Row cells="1 0 0 L"/>
-      <Row cells="0 1 0 L"/>
-      <Row cells="1 1 0 L"/>
-      <Row cells="0 0 1 L"/>
-      <Row cells="1 0 1 L"/>
-      <Row cells="0 1 1 L"/>
-      <Row cells="1 1 1 H"/>
-    </Test>
-    <Schematic file="../../../../Kicad/Computer/Main/Main Memory Small Abort/Main Memory Small Abort.kicad_sch" madeWith="4" contents="-7772256601698780669" converted="-9028796661236412482" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Main/Main Memory Small Abort/Main Memory Small Abort.kicad_sch" madeWith="5" contents="-7772256601698780669" converted="-9028796661236412482" pinsPlaced="true">
       <Connector reference="J1" pins="32">
         <ConnectorPin number="1" x="31.749999999999996" y="66.040000000000006"/>
         <ConnectorPin number="2" x="31.749999999999996" y="68.580000000000013"/>
@@ -68,6 +37,37 @@
         <ConnectorPin number="17" x="52.069999999999993" y="104.14000000000001"/>
       </Connector>
     </Schematic>
+    <Test name="Finds two at once" circuit="Main Memory Small Abort">
+      <Column pins="~{Main}0..~{Main}3"/>
+      <Column pins="~{Set Contention}"/>
+      <Row cells="F H" note="None"/>
+      <Row cells="E H" note="Only 0"/>
+      <Row cells="D H" note="Only 1"/>
+      <Row cells="B H" note="Only 2"/>
+      <Row cells="7 H" note="Only 3"/>
+      <Row cells="C L" note="0 and 1"/>
+      <Row cells="A L" note="0 and 2"/>
+      <Row cells="6 L" note="0 and 3"/>
+      <Row cells="9 L" note="1 and 2"/>
+      <Row cells="5 L" note="1 and 3"/>
+      <Row cells="3 L" note="2 and 3"/>
+      <Row cells="0 L" note="All"/>
+      <Row cells="F H"/>
+    </Test>
+    <Test name="The AND gate" circuit="Main Memory Small Abort">
+      <Column pins="A"/>
+      <Column pins="B"/>
+      <Column pins="C"/>
+      <Column pins="A•B•C"/>
+      <Row cells="0 0 0 L"/>
+      <Row cells="1 0 0 L"/>
+      <Row cells="0 1 0 L"/>
+      <Row cells="1 1 0 L"/>
+      <Row cells="0 0 1 L"/>
+      <Row cells="1 0 1 L"/>
+      <Row cells="0 1 1 L"/>
+      <Row cells="1 1 1 H"/>
+    </Test>
     <Circuit type="Main Memory Small Abort">
       <Logic74Package name="IC2" x="68" y="26" rotation="East" schematicSymbol="0fe0ebcf-4cd0-4800-a36e-23cded168c5f" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="32" pinSpacing="2"/>
       <Logic74Unit name="IC13" x="96" y="37" rotation="East" schematicSymbol="2c36ff92-cbe7-45a3-8c4f-5f0b09b14f81" family="F" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="30" unit="A" pinSpacing="2"/>

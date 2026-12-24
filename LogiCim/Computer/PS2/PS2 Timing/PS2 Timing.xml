@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/PS2/PS2 Timing/PS2 Timing.kicad_sch" madeWith="4" contents="-9095974154432311372" converted="1192099598148719360" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/PS2/PS2 Timing/PS2 Timing.kicad_sch" madeWith="5" contents="-9095974154432311372" converted="-2852250005033761327" pinsPlaced="true">
       <Connector reference="J4" pins="6">
         <ConnectorPin number="6" x="27.940000000000001" y="36.829999999999998"/>
         <ConnectorPin number="4" x="27.940000000000001" y="39.369999999999997"/>
@@ -45,131 +45,142 @@
         <ConnectorPin number="17" x="58.420000000000002" y="115.56999999999999"/>
       </Connector>
     </Schematic>
+    <Test name="A packet and a code" circuit="PS2 Timing">
+      <Column pins="Clock_{IN}" volts="5"/>
+      <Column pins="Data_{IN}" volts="5"/>
+      <Column pins="Clock"/>
+      <Column pins="~{Clock}"/>
+      <Column pins="Data"/>
+      <Column pins="Packet Pulse"/>
+      <Column pins="~{Packet Pulse}"/>
+      <Column pins="Packet Pulse_{2}"/>
+      <Column pins="~{Code Pulse}"/>
+      <Row cells="1 1 H L H L H L H" time="50000000" note="Idle"/>
+      <Row cells="0 0 L H L H L H L" time="40000" note="The first clock"/>
+      <Row cells="1 1 H L H H L H L" time="40000" note="Clocks 80us apart keep it"/>
+      <Row cells="0 1 L H H H L H L" time="40000"/>
+      <Row cells="1 0 H L L H L H L" time="40000"/>
+      <Row cells="0 0 L H L H L H L" time="40000"/>
+      <Row cells="1 1 H L H H L H L" time="300000" note="The last: 0.3ms after"/>
+      <Row cells="1 1 H L H L H L L" time="1000000" note="1.3ms after: the packet has ended"/>
+      <Row cells="1 1 H L H L H L H" time="30000000" note="30ms after: so has the code"/>
+    </Test>
     <Circuit type="PS2 Timing">
-      <Logic74Package name="IC4" x="91" y="32" rotation="East" schematicSymbol="3ed1bc11-15e4-4dc9-9df6-fccddb465a94" family="VHCT" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="14" pinSpacing="2"/>
+      <Logic74Package name="IC4" x="83" y="32" rotation="East" schematicSymbol="3ed1bc11-15e4-4dc9-9df6-fccddb465a94" family="VHCT" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="14" pinSpacing="2"/>
       <Pin name="J4-6" x="22" y="29" rotation="West" schematicSymbol="8b212847-0efd-4621-bbd3-b3e646c796d4" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="6" inverting="false" clockNotch="false" connectorPins="J4 6"/>
       <Pin name="J4-2" x="22" y="39" rotation="West" schematicSymbol="8b212847-0efd-4621-bbd3-b3e646c796d4" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J4 2"/>
       <Pin name="Clock_{IN}" x="36" y="29" rotation="East" schematicSymbol="8b212847-0efd-4621-bbd3-b3e646c796d4" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="5" inverting="false" clockNotch="false" connectorPins="J4 5"/>
       <Pin name="Data_{IN}" x="36" y="39" rotation="East" schematicSymbol="8b212847-0efd-4621-bbd3-b3e646c796d4" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="1" inverting="false" clockNotch="false" connectorPins="J4 1"/>
-      <Pin name="J2-2" x="30" y="74" rotation="West" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J2 2"/>
-      <Pin name="J2-3" x="30" y="79" rotation="West" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="3" inverting="false" clockNotch="false" connectorPins="J2 3"/>
-      <Pin name="J2-4" x="30" y="84" rotation="West" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="4" inverting="false" clockNotch="false" connectorPins="J2 4"/>
-      <Pin name="Data" x="30" y="94" rotation="West" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J2 6"/>
-      <Pin name="Clock" x="30" y="99" rotation="West" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="1" inverting="false" clockNotch="true" connectorPins="J2 7"/>
-      <Pin name="~{Clock}" x="30" y="104" rotation="West" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="4" inverting="true" clockNotch="true" connectorPins="J2 8"/>
-      <Pin name="J2-9" x="30" y="109" rotation="West" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="9" inverting="false" clockNotch="false" connectorPins="J2 9"/>
-      <Pin name="RC Packet Pulse" x="30" y="114" rotation="West" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="10" inverting="false" clockNotch="false" connectorPins="J2 10"/>
-      <Pin name="J2-11" x="30" y="119" rotation="West" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="11" inverting="false" clockNotch="false" connectorPins="J2 11"/>
-      <Pin name="J2-13" x="30" y="129" rotation="West" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="13" inverting="false" clockNotch="false" connectorPins="J2 13"/>
-      <Pin name="J2-14" x="30" y="134" rotation="West" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="14" inverting="false" clockNotch="false" connectorPins="J2 14"/>
-      <Pin name="J2-15" x="30" y="139" rotation="West" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="15" inverting="false" clockNotch="false" connectorPins="J2 15"/>
-      <Pin name="J2-16" x="30" y="144" rotation="West" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="16" inverting="false" clockNotch="false" connectorPins="J2 16"/>
-      <Pin name="J2-32" x="54" y="69" rotation="East" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="32" inverting="false" clockNotch="false" connectorPins="J2 32"/>
-      <Pin name="J2-31" x="54" y="74" rotation="East" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="31" inverting="false" clockNotch="false" connectorPins="J2 31"/>
-      <Pin name="J2-30" x="54" y="79" rotation="East" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="30" inverting="false" clockNotch="false" connectorPins="J2 30"/>
-      <Pin name="J2-29" x="54" y="84" rotation="East" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="29" inverting="false" clockNotch="false" connectorPins="J2 29"/>
-      <Pin name="J2-27" x="54" y="94" rotation="East" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="27" inverting="false" clockNotch="false" connectorPins="J2 27"/>
-      <Pin name="J2-26" x="54" y="99" rotation="East" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="26" inverting="false" clockNotch="false" connectorPins="J2 26"/>
-      <Pin name="J2-25" x="54" y="104" rotation="East" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="25" inverting="false" clockNotch="false" connectorPins="J2 25"/>
-      <Pin name="J2-24" x="54" y="109" rotation="East" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="24" inverting="false" clockNotch="false" connectorPins="J2 24"/>
-      <Pin name="RC Code Pulse" x="54" y="114" rotation="East" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="23" inverting="false" clockNotch="false" connectorPins="J2 23"/>
-      <Pin name="~{Packet Pulse}" x="54" y="119" rotation="East" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="6" inverting="true" clockNotch="false" connectorPins="J2 22"/>
-      <Pin name="Packet Pulse_{2}" x="54" y="129" rotation="East" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="7" inverting="false" clockNotch="false" connectorPins="J2 20"/>
-      <Pin name="Packet Pulse" x="54" y="134" rotation="East" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="5" inverting="false" clockNotch="false" connectorPins="J2 19"/>
-      <Pin name="~{Code Pulse}" x="54" y="139" rotation="East" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="8" inverting="true" clockNotch="false" connectorPins="J2 18"/>
-      <RCFilter name="R5" x="62" y="29" rotation="East" schematicSymbol="30e8a125-996a-42d6-80c8-9a7d00004c90" resistance="150" capacitance="16"/>
-      <RCFilter name="R3" x="125" y="20" rotation="East" schematicSymbol="4539994e-fd4a-4f04-a21e-4f0fcf5ca3d3" resistance="4700" capacitance="100000" diode="Rising"/>
-      <RCFilter name="R1" x="125" y="47" rotation="East" schematicSymbol="6c6aff43-9f15-4030-8eed-0a02fc5de813" resistance="5000" capacitance="1000000" diode="Rising"/>
-      <RCFilter name="R4" x="53" y="33" rotation="East" schematicSymbol="e57c90e6-1d6f-4389-bd94-46338e0320fe" resistance="150" capacitance="13"/>
-      <Pull name="R8" x="42" y="42" rotation="East" schematicSymbol="249cedbe-2b37-4b1a-b34a-ce515cc1e89c" resistance="10000" direction="Up" rail="5V" capacitance="13"/>
+      <Pin name="J2-2" x="30" y="66" rotation="West" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J2 2"/>
+      <Pin name="J2-3" x="30" y="71" rotation="West" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="3" inverting="false" clockNotch="false" connectorPins="J2 3"/>
+      <Pin name="J2-4" x="30" y="76" rotation="West" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="4" inverting="false" clockNotch="false" connectorPins="J2 4"/>
+      <Pin name="Data" x="30" y="86" rotation="West" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J2 6"/>
+      <Pin name="Clock" x="30" y="91" rotation="West" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="1" inverting="false" clockNotch="true" connectorPins="J2 7"/>
+      <Pin name="~{Clock}" x="30" y="96" rotation="West" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="4" inverting="true" clockNotch="true" connectorPins="J2 8"/>
+      <Pin name="J2-9" x="30" y="101" rotation="West" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="9" inverting="false" clockNotch="false" connectorPins="J2 9"/>
+      <Pin name="RC Packet Pulse" x="30" y="106" rotation="West" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="10" inverting="false" clockNotch="false" connectorPins="J2 10"/>
+      <Pin name="J2-11" x="30" y="111" rotation="West" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="11" inverting="false" clockNotch="false" connectorPins="J2 11"/>
+      <Pin name="J2-13" x="30" y="121" rotation="West" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="13" inverting="false" clockNotch="false" connectorPins="J2 13"/>
+      <Pin name="J2-14" x="30" y="126" rotation="West" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="14" inverting="false" clockNotch="false" connectorPins="J2 14"/>
+      <Pin name="J2-15" x="30" y="131" rotation="West" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="15" inverting="false" clockNotch="false" connectorPins="J2 15"/>
+      <Pin name="J2-16" x="30" y="136" rotation="West" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="16" inverting="false" clockNotch="false" connectorPins="J2 16"/>
+      <Pin name="J2-32" x="54" y="61" rotation="East" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="32" inverting="false" clockNotch="false" connectorPins="J2 32"/>
+      <Pin name="J2-31" x="54" y="66" rotation="East" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="31" inverting="false" clockNotch="false" connectorPins="J2 31"/>
+      <Pin name="J2-30" x="54" y="71" rotation="East" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="30" inverting="false" clockNotch="false" connectorPins="J2 30"/>
+      <Pin name="J2-29" x="54" y="76" rotation="East" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="29" inverting="false" clockNotch="false" connectorPins="J2 29"/>
+      <Pin name="J2-27" x="54" y="86" rotation="East" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="27" inverting="false" clockNotch="false" connectorPins="J2 27"/>
+      <Pin name="J2-26" x="54" y="91" rotation="East" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="26" inverting="false" clockNotch="false" connectorPins="J2 26"/>
+      <Pin name="J2-25" x="54" y="96" rotation="East" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="25" inverting="false" clockNotch="false" connectorPins="J2 25"/>
+      <Pin name="J2-24" x="54" y="101" rotation="East" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="24" inverting="false" clockNotch="false" connectorPins="J2 24"/>
+      <Pin name="RC Code Pulse" x="54" y="106" rotation="East" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="23" inverting="false" clockNotch="false" connectorPins="J2 23"/>
+      <Pin name="~{Packet Pulse}" x="54" y="111" rotation="East" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="6" inverting="true" clockNotch="false" connectorPins="J2 22"/>
+      <Pin name="Packet Pulse_{2}" x="54" y="121" rotation="East" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="7" inverting="false" clockNotch="false" connectorPins="J2 20"/>
+      <Pin name="Packet Pulse" x="54" y="126" rotation="East" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="5" inverting="false" clockNotch="false" connectorPins="J2 19"/>
+      <Pin name="~{Code Pulse}" x="54" y="131" rotation="East" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="8" inverting="true" clockNotch="false" connectorPins="J2 18"/>
+      <Tunnel name="Data" x="46" y="35" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.3249999999999997" bottom="0.65000000000000002"/>
+      <RCFilter name="R5" x="54" y="29" rotation="East" schematicSymbol="30e8a125-996a-42d6-80c8-9a7d00004c90" resistance="150" capacitance="16"/>
+      <RCFilter name="R3" x="117" y="20" rotation="East" schematicSymbol="4539994e-fd4a-4f04-a21e-4f0fcf5ca3d3" resistance="4700" capacitance="100000" diode="Rising"/>
+      <RCFilter name="R1" x="117" y="39" rotation="East" schematicSymbol="6c6aff43-9f15-4030-8eed-0a02fc5de813" resistance="5000" capacitance="1000000" diode="Rising"/>
+      <Pull name="R8" x="41" y="34" rotation="East" schematicSymbol="249cedbe-2b37-4b1a-b34a-ce515cc1e89c" resistance="10000" direction="Up" rail="5V" capacitance="26"/>
       <Pull name="R6" x="42" y="28" rotation="East" schematicSymbol="de1b1731-f84f-4061-9e59-d17353189665" resistance="10000" direction="Up" rail="5V" capacitance="13"/>
-      <PositivePower name="5V" x="24" y="69" rotation="East" riseTime="1000000" rail="5V" voltage="5"/>
-      <Ground name="GND" x="59" y="77" rotation="West" rail="GND"/>
-      <Tunnel name="RC Packet Pulse" x="27" y="114" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="9.5250000000000004" bottom="0.65000000000000002"/>
-      <Tunnel name="RC Packet Pulse" x="137" y="20" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="9.5250000000000004" bottom="0.65000000000000002"/>
-      <Tunnel name="~{Clock}" x="97" y="30" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
-      <Tunnel name="~{Clock}" x="27" y="104" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
-      <Tunnel name="~{Packet Pulse}" x="97" y="28" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.8035714285714288" bottom="0.82857142857142851"/>
-      <Tunnel name="~{Packet Pulse}" x="57" y="119" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.8035714285714288" bottom="0.82857142857142851"/>
-      <Tunnel name="Packet Pulse_{2}" x="57" y="129" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="8.0250000000000004" bottom="0.65000000000000002"/>
-      <Tunnel name="Packet Pulse_{2}" x="97" y="38" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="8.0250000000000004" bottom="0.65000000000000002"/>
-      <Tunnel name="RC Code Pulse" x="137" y="47" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="8.8250000000000011" bottom="0.65000000000000002"/>
-      <Tunnel name="RC Code Pulse" x="57" y="114" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="8.8250000000000011" bottom="0.65000000000000002"/>
-      <Tunnel name="Data" x="59" y="35" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.3249999999999997" bottom="0.65000000000000002"/>
-      <Tunnel name="Data" x="30" y="94" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.3249999999999997" bottom="0.65000000000000002"/>
-      <Tunnel name="Packet Pulse" x="97" y="32" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="7.6250000000000009" bottom="0.65000000000000002"/>
-      <Tunnel name="Packet Pulse" x="57" y="134" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="7.6250000000000009" bottom="0.65000000000000002"/>
-      <Tunnel name="Clock" x="86" y="30" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.9249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="Clock" x="30" y="99" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.9249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="~{Code Pulse}" x="57" y="139" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.1035714285714286" bottom="0.82857142857142851"/>
-      <Tunnel name="~{Code Pulse}" x="97" y="34" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.1035714285714286" bottom="0.82857142857142851"/>
-      <Trace x0="80" y0="32" x1="86" y1="32"/>
-      <Trace x0="80" y0="24" x1="80" y1="32"/>
-      <Trace x0="98" y0="24" x1="80" y1="24"/>
-      <Trace x0="98" y0="28" x1="98" y1="24"/>
-      <Trace x0="97" y0="28" x1="98" y1="28"/>
-      <Trace x0="84" y0="36" x1="86" y1="36"/>
-      <Trace x0="84" y0="42" x1="84" y1="36"/>
-      <Trace x0="98" y0="42" x1="84" y1="42"/>
-      <Trace x0="98" y0="39" x1="98" y1="42"/>
-      <Trace x0="107" y0="39" x1="98" y1="39"/>
-      <Trace x0="107" y0="32" x1="107" y1="39"/>
-      <Trace x0="97" y0="32" x1="107" y1="32"/>
-      <Trace x0="85" y0="38" x1="86" y1="38"/>
-      <Trace x0="85" y0="43" x1="85" y1="38"/>
-      <Trace x0="99" y0="43" x1="85" y1="43"/>
-      <Trace x0="99" y0="40" x1="99" y1="43"/>
-      <Trace x0="108" y0="40" x1="99" y1="40"/>
-      <Trace x0="108" y0="36" x1="108" y1="40"/>
-      <Trace x0="97" y0="36" x1="108" y1="36"/>
-      <Trace x0="27" y0="114" x1="30" y1="114"/>
-      <Trace x0="27" y0="104" x1="30" y1="104"/>
-      <Trace x0="57" y0="129" x1="54" y1="129"/>
-      <Trace x0="57" y0="114" x1="54" y1="114"/>
-      <Trace x0="57" y0="134" x1="54" y1="134"/>
-      <Trace x0="57" y0="119" x1="54" y1="119"/>
-      <Trace x0="57" y0="139" x1="54" y1="139"/>
-      <Trace x0="128" y0="20" x1="137" y1="20"/>
-      <Trace x0="128" y0="47" x1="137" y1="47"/>
-      <Trace x0="49" y0="33" x1="50" y1="33"/>
-      <Trace x0="49" y0="32" x1="49" y1="33"/>
-      <Trace x0="58" y0="32" x1="49" y1="32"/>
-      <Trace x0="58" y0="35" x1="58" y1="32"/>
-      <Trace x0="59" y0="35" x1="58" y1="35"/>
-      <Trace x0="45" y0="39" x1="36" y1="39"/>
-      <Trace x0="45" y0="42" x1="45" y1="39"/>
-      <Trace x0="44" y0="42" x1="45" y1="42"/>
-      <Trace x0="58" y0="29" x1="59" y1="29"/>
-      <Trace x0="58" y0="28" x1="58" y1="29"/>
-      <Trace x0="44" y0="28" x1="58" y1="28"/>
-      <Trace x0="76" y0="30" x1="86" y1="30"/>
-      <Trace x0="76" y0="29" x1="76" y1="30"/>
-      <Trace x0="65" y0="29" x1="76" y1="29"/>
+      <PositivePower name="5V" x="24" y="61" rotation="East" riseTime="1000000" rail="5V" voltage="5"/>
+      <Ground name="GND" x="45" y="69" rotation="West" rail="GND"/>
+      <Tunnel name="RC Packet Pulse" x="27" y="106" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="9.5250000000000004" bottom="0.65000000000000002"/>
+      <Tunnel name="RC Packet Pulse" x="129" y="20" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="9.5250000000000004" bottom="0.65000000000000002"/>
+      <Tunnel name="~{Clock}" x="89" y="30" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Clock}" x="27" y="96" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Packet Pulse}" x="89" y="28" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.8035714285714288" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Packet Pulse}" x="57" y="111" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.8035714285714288" bottom="0.82857142857142851"/>
+      <Tunnel name="Packet Pulse_{2}" x="57" y="121" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="8.0250000000000004" bottom="0.65000000000000002"/>
+      <Tunnel name="Packet Pulse_{2}" x="89" y="38" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="8.0250000000000004" bottom="0.65000000000000002"/>
+      <Tunnel name="RC Code Pulse" x="129" y="39" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="8.8250000000000011" bottom="0.65000000000000002"/>
+      <Tunnel name="RC Code Pulse" x="57" y="106" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="8.8250000000000011" bottom="0.65000000000000002"/>
+      <Tunnel name="Data" x="30" y="86" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="Packet Pulse" x="89" y="32" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="7.6250000000000009" bottom="0.65000000000000002"/>
+      <Tunnel name="Packet Pulse" x="57" y="126" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="7.6250000000000009" bottom="0.65000000000000002"/>
+      <Tunnel name="Clock" x="78" y="30" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="Clock" x="30" y="91" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="~{Code Pulse}" x="57" y="131" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.1035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Code Pulse}" x="89" y="34" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.1035714285714286" bottom="0.82857142857142851"/>
+      <Trace x0="72" y0="32" x1="78" y1="32"/>
+      <Trace x0="72" y0="24" x1="72" y1="32"/>
+      <Trace x0="90" y0="24" x1="72" y1="24"/>
+      <Trace x0="90" y0="28" x1="90" y1="24"/>
+      <Trace x0="89" y0="28" x1="90" y1="28"/>
+      <Trace x0="76" y0="36" x1="78" y1="36"/>
+      <Trace x0="76" y0="42" x1="76" y1="36"/>
+      <Trace x0="90" y0="42" x1="76" y1="42"/>
+      <Trace x0="90" y0="39" x1="90" y1="42"/>
+      <Trace x0="99" y0="39" x1="90" y1="39"/>
+      <Trace x0="99" y0="32" x1="99" y1="39"/>
+      <Trace x0="89" y0="32" x1="99" y1="32"/>
+      <Trace x0="77" y0="38" x1="78" y1="38"/>
+      <Trace x0="77" y0="43" x1="77" y1="38"/>
+      <Trace x0="91" y0="43" x1="77" y1="43"/>
+      <Trace x0="91" y0="40" x1="91" y1="43"/>
+      <Trace x0="100" y0="40" x1="91" y1="40"/>
+      <Trace x0="100" y0="36" x1="100" y1="40"/>
+      <Trace x0="89" y0="36" x1="100" y1="36"/>
+      <Trace x0="27" y0="106" x1="30" y1="106"/>
+      <Trace x0="27" y0="96" x1="30" y1="96"/>
+      <Trace x0="57" y0="121" x1="54" y1="121"/>
+      <Trace x0="57" y0="106" x1="54" y1="106"/>
+      <Trace x0="57" y0="126" x1="54" y1="126"/>
+      <Trace x0="57" y0="111" x1="54" y1="111"/>
+      <Trace x0="57" y0="131" x1="54" y1="131"/>
+      <Trace x0="50" y0="29" x1="51" y1="29"/>
+      <Trace x0="50" y0="28" x1="50" y1="29"/>
+      <Trace x0="44" y0="28" x1="50" y1="28"/>
+      <Trace x0="120" y0="20" x1="129" y1="20"/>
+      <Trace x0="120" y0="39" x1="129" y1="39"/>
+      <Trace x0="37" y0="39" x1="36" y1="39"/>
+      <Trace x0="37" y0="36" x1="37" y1="39"/>
+      <Trace x0="44" y0="36" x1="37" y1="36"/>
+      <Trace x0="44" y0="34" x1="44" y1="36"/>
+      <Trace x0="43" y0="34" x1="44" y1="34"/>
+      <Trace x0="46" y0="35" x1="44" y1="35"/>
       <Trace x0="39" y0="29" x1="36" y1="29"/>
       <Trace x0="39" y0="30" x1="39" y1="29"/>
-      <Trace x0="48" y0="30" x1="39" y1="30"/>
-      <Trace x0="48" y0="29" x1="48" y1="30"/>
-      <Trace x0="59" y0="29" x1="48" y1="29"/>
-      <Trace x0="43" y0="36" x1="43" y1="39"/>
-      <Trace x0="57" y0="36" x1="43" y1="36"/>
-      <Trace x0="57" y0="33" x1="57" y1="36"/>
-      <Trace x0="56" y0="33" x1="57" y1="33"/>
-      <Trace x0="114" y0="30" x1="97" y1="30"/>
-      <Trace x0="114" y0="20" x1="114" y1="30"/>
-      <Trace x0="122" y0="20" x1="114" y1="20"/>
-      <Trace x0="114" y0="32" x1="107" y1="32"/>
-      <Trace x0="114" y0="47" x1="114" y1="32"/>
-      <Trace x0="122" y0="47" x1="114" y1="47"/>
-      <Trace x0="85" y0="28" x1="86" y1="28"/>
-      <Trace x0="85" y0="23" x1="85" y1="28"/>
-      <Trace x0="136" y0="23" x1="85" y1="23"/>
-      <Trace x0="136" y0="20" x1="136" y1="23"/>
-      <Trace x0="137" y0="20" x1="136" y1="20"/>
-      <Trace x0="82" y0="34" x1="86" y1="34"/>
-      <Trace x0="82" y0="44" x1="82" y1="34"/>
-      <Trace x0="136" y0="44" x1="82" y1="44"/>
-      <Trace x0="136" y0="47" x1="136" y1="44"/>
-      <Trace x0="137" y0="47" x1="136" y1="47"/>
+      <Trace x0="45" y0="30" x1="39" y1="30"/>
+      <Trace x0="45" y0="29" x1="45" y1="30"/>
+      <Trace x0="51" y0="29" x1="45" y1="29"/>
+      <Trace x0="68" y0="30" x1="78" y1="30"/>
+      <Trace x0="68" y0="29" x1="68" y1="30"/>
+      <Trace x0="57" y0="29" x1="68" y1="29"/>
+      <Trace x0="114" y0="39" x1="99" y1="39"/>
+      <Trace x0="106" y0="30" x1="89" y1="30"/>
+      <Trace x0="106" y0="20" x1="106" y1="30"/>
+      <Trace x0="114" y0="20" x1="106" y1="20"/>
+      <Trace x0="74" y0="34" x1="78" y1="34"/>
+      <Trace x0="74" y0="44" x1="74" y1="34"/>
+      <Trace x0="128" y0="44" x1="74" y1="44"/>
+      <Trace x0="128" y0="39" x1="128" y1="44"/>
+      <Trace x0="129" y0="39" x1="128" y1="39"/>
+      <Trace x0="77" y0="28" x1="78" y1="28"/>
+      <Trace x0="77" y0="23" x1="77" y1="28"/>
+      <Trace x0="128" y0="23" x1="77" y1="23"/>
+      <Trace x0="128" y0="20" x1="128" y1="23"/>
+      <Trace x0="129" y0="20" x1="128" y1="20"/>
     </Circuit>
   </Circuits>
 </Logicim>

@@ -1,25 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Test name="Reads, writes and lets go" circuit="Data and Signal Buffer">
-      <Column pins="Device ~{CS}"/>
-      <Column pins="DIR"/>
-      <Column pins="~{RD}_{IN}"/>
-      <Column pins="~{WD}_{IN}"/>
-      <Column pins="S2_{IN}..S7_{IN}"/>
-      <Column pins="D0_{IN{slash}OUT}..D7_{IN{slash}OUT}"/>
-      <Column pins="~{RD}_{s}"/>
-      <Column pins="~{WD}_{s}"/>
-      <Column pins="S2_{s}..S7_{s}"/>
-      <Column pins="D0_{s}..D7_{s}"/>
-      <Row cells="1 1 1 1 0 Z Z Z Z Z" note="Not selected: nothing but pulls"/>
-      <Row cells="0 1 1 0 15 5A H L =15 =5A" note="A write, DIR high"/>
-      <Row cells="0 1 1 0 2A A5 H L =2A =A5"/>
-      <Row cells="0 0 0 1 2A =3C L H =2A 3C" note="A read, DIR low"/>
-      <Row cells="0 0 0 1 15 =C3 L H =15 C3"/>
-      <Row cells="1 0 1 1 0 Z Z Z Z Z" note="Not selected again"/>
-    </Test>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Data and Signal Buffer/Data and Signal Buffer.kicad_sch" madeWith="4" contents="-8679753925117904526" converted="-3288745134074906948" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Data and Signal Buffer/Data and Signal Buffer.kicad_sch" madeWith="5" contents="-8679753925117904526" converted="-3288745134074906948" pinsPlaced="true">
       <Connector reference="J2" pins="40">
         <ConnectorPin number="1" x="38.099999999999994" y="109.22"/>
         <ConnectorPin number="2" x="38.099999999999994" y="111.76000000000001"/>
@@ -63,6 +45,24 @@
         <ConnectorPin number="21" x="58.420000000000002" y="157.47999999999999"/>
       </Connector>
     </Schematic>
+    <Test name="Reads, writes and lets go" circuit="Data and Signal Buffer">
+      <Column pins="Device ~{CS}"/>
+      <Column pins="DIR"/>
+      <Column pins="~{RD}_{IN}"/>
+      <Column pins="~{WD}_{IN}"/>
+      <Column pins="S2_{IN}..S7_{IN}"/>
+      <Column pins="D0_{IN{slash}OUT}..D7_{IN{slash}OUT}"/>
+      <Column pins="~{RD}_{s}"/>
+      <Column pins="~{WD}_{s}"/>
+      <Column pins="S2_{s}..S7_{s}"/>
+      <Column pins="D0_{s}..D7_{s}"/>
+      <Row cells="1 1 1 1 0 Z Z Z Z Z" note="Not selected: nothing but pulls"/>
+      <Row cells="0 1 1 0 15 5A H L =15 =5A" note="A write, DIR high"/>
+      <Row cells="0 1 1 0 2A A5 H L =2A =A5"/>
+      <Row cells="0 0 0 1 2A =3C L H =2A 3C" note="A read, DIR low"/>
+      <Row cells="0 0 0 1 15 =C3 L H =15 C3"/>
+      <Row cells="1 0 1 1 0 Z Z Z Z Z" note="Not selected again"/>
+    </Test>
     <Circuit type="Data and Signal Buffer" leftPositions="23" rightPositions="23">
       <Logic74Package name="IC1" x="80" y="40" rotation="East" schematicSymbol="5adb38fa-f969-47fa-b17c-306a6a6cd0f4" family="ABT" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="245" pinSpacing="2" pinLayout="OE=R0,DIR=R2,B7=R4,B6=R6,B5=R8,B4=R10,B3=R12,B2=R14,B1=R16,B0=R18,A7=L4,A6=L6,A5=L8,A4=L10,A3=L12,A2=L14,A1=L16,A0=L18"/>
       <Logic74Package name="IC2" x="80" y="101" rotation="East" schematicSymbol="a7a8edcb-eb8a-4206-9001-882f7c59d4ae" family="ABT" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="245" pinSpacing="2" pinLayout="OE=R0,DIR=R2,B7=R4,B6=R6,B5=R8,B4=R10,B3=R12,B2=R14,B1=R16,B0=R18,A7=L4,A6=L6,A5=L8,A4=L10,A3=L12,A2=L14,A1=L16,A0=L18"/>

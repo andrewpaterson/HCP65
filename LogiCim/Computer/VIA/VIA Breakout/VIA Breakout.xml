@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/VIA/VIA Breakout/VIA Breakout.kicad_sch" madeWith="4" contents="-1419992579803847301" converted="131111795957831031" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/VIA/VIA Breakout/VIA Breakout.kicad_sch" madeWith="5" contents="-1419992579803847301" converted="131111795957831031" pinsPlaced="true">
       <Connector reference="J1" pins="64">
         <ConnectorPin number="1" x="31.749999999999996" y="26.670000000000002"/>
         <ConnectorPin number="2" x="31.749999999999996" y="29.210000000000001"/>
