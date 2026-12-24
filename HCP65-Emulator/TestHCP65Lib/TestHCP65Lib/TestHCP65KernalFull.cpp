@@ -633,6 +633,7 @@ void TestHCP65KernalFullDebug(STestKernal* psKernal)
 		}
 		sFull.cMainboard.Kill();
 		sFull.cMachine.Kill();
+		cProgram.Kill();
 		return;
 	}
 	sFull.cMachine.SetBurst(sFull.cMainboard.GetBurst());

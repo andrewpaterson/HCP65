@@ -842,6 +842,11 @@ static void TestKernalDRGViewMoving(STestKernal* psKernal)
 	}
 	if (szProfile && (iProfileFrame <= iFrames))
 	{
+		cMouse.Kill();
+		cKeyboard.Kill();
+		pcSDCard->RemoveCard(TEST_HCP65_CARD_SOCKET);
+		cHCP65.Kill();
+		cMainboard.Kill();
 		return;
 	}
 	AssertTrue(uiStill > 0);
