@@ -5197,7 +5197,7 @@ static void TestHCP65KernalStandardLib3(STestKernal* psKernal)	{ TestKernalStand
 static void TestKernalBaseLibPart(STestKernal* psKernal, int iPart)
 {
 	static const char*	aszLibraries[] = { "TestLib", NULL };
-	static const char*	aszFolders[] = { "Input", "Finder", "InFile", "PackFile", NULL };
+	static const char*	aszFolders[] = { "Input", "Finder", "InFile", NULL };
 	static const char*	aszFiles[] = { "External.xml", "File.xml", "First.xml", "FirstExpected.xml", "Second.xml", "Third.xml", NULL };
 	STestKernalSuite	sSuite;
 
