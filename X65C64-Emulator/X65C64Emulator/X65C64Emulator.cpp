@@ -21,6 +21,7 @@ along with Codaphela X65C64Emulator.  If not, see <http://www.gnu.org/licenses/>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "BaseLib/StringHelper.h"
 #include "BaseLib/FileUtil.h"
 #include "BaseLib/NativeThread.h"
 #include "BaseLib/Logger.h"
@@ -96,11 +97,11 @@ bool CX65C64Emulator::ParseArguments(int argc, char* argv[], const char** pszPro
 	szEnd = NULL;
 	for (i = 1; i < argc; i++)
 	{
-		if ((strcmp(argv[i], DEBUG_ARGUMENT_SHARED_MEMORY) == 0) || (strcmp(argv[i], DEBUG_ARGUMENT_NETWORK) == 0))
+		if ((StringCompare(argv[i], DEBUG_ARGUMENT_SHARED_MEMORY) == 0) || (StringCompare(argv[i], DEBUG_ARGUMENT_NETWORK) == 0))
 		{
 			i++;
 		}
-		else if (strcmp(argv[i], X65C64_EMULATOR_ARGUMENT_LOAD) == 0)
+		else if (StringCompare(argv[i], X65C64_EMULATOR_ARGUMENT_LOAD) == 0)
 		{
 			muiLoad = (i + 1 < argc) ? (uint32)strtoul(argv[i + 1], &szEnd, 0) : 0;
 			if ((i + 1 >= argc) || (*szEnd != '\0') || (muiLoad >= mcMemory.GetLowSize()))
@@ -110,7 +111,7 @@ bool CX65C64Emulator::ParseArguments(int argc, char* argv[], const char** pszPro
 			}
 			i++;
 		}
-		else if (strcmp(argv[i], X65C64_EMULATOR_ARGUMENT_HOST) == 0)
+		else if (StringCompare(argv[i], X65C64_EMULATOR_ARGUMENT_HOST) == 0)
 		{
 			if (i + 1 >= argc)
 			{

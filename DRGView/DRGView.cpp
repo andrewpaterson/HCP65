@@ -19,6 +19,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include "BaseLib/StringHelper.h"
 #include "BaseLib/TypeNames.h"
 #include "BaseLib/TypeConverter.h"
 #include "BaseLib/GlobalMemory.h"
@@ -1582,7 +1583,7 @@ static void DRGViewArguments(int argc, char** argv, const char** pszScene, bool*
 	*pbTest = false;
 	for (i = 1; i < argc; i++)
 	{
-		if (strcmp(argv[i], DRG_VIEW_TEST) == 0)
+		if (StringCompare(argv[i], DRG_VIEW_TEST) == 0)
 		{
 			*pbTest = true;
 		}

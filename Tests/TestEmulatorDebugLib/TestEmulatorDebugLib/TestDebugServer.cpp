@@ -433,7 +433,7 @@ static void TestDebugServerW65C816(ETestDebugTransport eTransport)
 	AssertIntHex(0x1000, pcClient->GetInstruction(0)->uiAddress);
 
 	//Pause answers even when it is already stopped; a step's answer clears busy.
-	uiRequest = pcClient->Pause();
+	AssertTrue(pcClient->Pause());
 	AssertTrue(pcClient->IsBusy());
 	TestDebugWaitForStop(psLink, DS_Pause, 0x1005);
 	AssertFalse(pcClient->IsBusy());
@@ -524,7 +524,7 @@ static void TestDebugServerW65C816(ETestDebugTransport eTransport)
 	AssertFalse(cTarget.IsStopped());
 
 	//Reset and run on: answered as running.
-	uiRequest = pcClient->Reset(true);
+	AssertTrue(pcClient->Reset(true));
 	TestDebugWaitForRunning(psLink);
 	AssertFalse(pcClient->IsBusy());
 	AssertFalse(pcClient->IsStepping());
