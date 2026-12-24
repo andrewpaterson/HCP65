@@ -50428,7 +50428,7 @@
 		)
 		(uuid "caba5a27-ae62-4649-816a-834b5dbf7aee")
 	)
-	(label "H0"
+	(label "H2"
 		(at 152.4 152.4 180)
 		(effects
 			(font
@@ -50818,7 +50818,7 @@
 		)
 		(uuid "d5fc9b1d-ae8b-4318-a900-ec04fe81811f")
 	)
-	(label "H2"
+	(label "H0"
 		(at 152.4 147.32 180)
 		(effects
 			(font

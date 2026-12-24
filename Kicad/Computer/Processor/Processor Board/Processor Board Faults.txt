@@ -39,6 +39,8 @@ data bus reaches the mainboard in the right bit order, even where a daughter boa
    Board's fault.  Fix: swap B23 pins 5 and 7 (Hold Count's Latch0 and Latch2).  /H0-/H2 only join B4, B8 and B23,
    so this one swap fixes both sources.
 
+   Fixed in the schematic 2026-12-24: B23 pin 5 is on /H2 and pin 7 on /H0.  The PCB is still to be updated and routed.
+
 5. NMI and hold inputs from the mainboard have no pull-ups
 
    ~{NMI}_{1} and ~{NMI}_{2} (J5.B4, B5), MPU0 and MPU1 (J5.B8, B7) and HD0-HD2 (J5.A29-A31) all float when nothing

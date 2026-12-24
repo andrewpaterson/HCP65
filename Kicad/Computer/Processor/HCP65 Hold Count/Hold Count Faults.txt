@@ -48,6 +48,9 @@ at the end of every hold.
    B4, B8 and B23, and both sources are reversed the same way, so this one swap fixes both.  (The emulator doesn't
    model hold counts, so nothing there depends on the order.)
 
+   Fixed in the Processor Board's schematic 2026-12-24: B23 pin 5 is on /H2 and pin 7 on /H0.  Its PCB is still to be
+   updated and routed.
+
 3. Possible: H0-H2 may not be settled in time
 
    H0-H2 must be stable about one CLK after PHI2 falls: the W65C816's address time (tADS, 30ns), plus the decode on

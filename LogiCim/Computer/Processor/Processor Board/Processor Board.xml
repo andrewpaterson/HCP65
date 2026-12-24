@@ -22,7 +22,7 @@
     <Include file="../W65C816 Latch/W65C816 Latch.xml"/>
     <Include file="../W65C816 Opcode Display/W65C816 Opcode Display.xml"/>
     <Include file="../W65C816 Power/W65C816 Power.xml"/>
-    <Schematic file="../../../../Kicad/Computer/Processor/Processor Board/Processor Board.kicad_sch" madeWith="12" contents="2944788185007167719" converted="-5302318868304674823" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Processor/Processor Board/Processor Board.kicad_sch" madeWith="12" contents="-7879053394336011177" converted="5401101302319720953" pinsPlaced="false">
       <Connector reference="J2" pins="8">
         <ConnectorPin number="1" x="167.64000000000001" y="397.50999999999999" supply="GND"/>
         <ConnectorPin number="2" x="167.64000000000001" y="400.05000000000001"/>
@@ -1729,7 +1729,7 @@
       <Splitter name="" x="493" y="181" rotation="West" bitWidth="24" fanOut="17" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 16 16 16 16 16 16 16"/>
       <Splitter name="" x="545" y="280" rotation="East" bitWidth="8" fanOut="8" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="7 6 5 4 3 2 1 0"/>
       <Tunnel name="H[0..2]" x="106" y="83" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.3250000000000002" bottom="0.65000000000000002"/>
-      <Splitter name="" x="100" y="110" rotation="West" bitWidth="3" fanOut="3" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="2 1 0"/>
+      <Splitter name="" x="100" y="110" rotation="West" bitWidth="3" fanOut="3" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="0 1 2"/>
       <Tunnel name="OP[0..7]" x="351" y="61" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.1250000000000009" bottom="0.65000000000000002"/>
       <Splitter name="" x="341" y="44" rotation="West" bitWidth="8" fanOut="8" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="7 6 5 4 3 2 1 0"/>
       <Splitter name="" x="348" y="65" rotation="West" bitWidth="8" fanOut="2" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="0 1 1 1 1 1 1 1"/>
