@@ -23,6 +23,8 @@ KA23 to J5.C1.
    Fix: swap the Processor Board nets on B7 pins 60 and 61 (so pin 60 goes to J5.D11 and pin 61 to J5.D10), or swap
    IC1 pins 35 and 36 on this board.
 
+   Fixed in the Processor Board's schematic 2026-12-24 (its fault 1).  Its PCB is still to be updated and routed.
+
 2. Possible: the strobes are released, not driven high, when the slot ends
 
    ~{Main RD} and ~{Main WD} go high impedance on the same enable as the address lines.  If ~{Main Slot} or ~{Main}

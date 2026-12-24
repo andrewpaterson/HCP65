@@ -22,7 +22,7 @@
     <Include file="../W65C816 Latch/W65C816 Latch.xml"/>
     <Include file="../W65C816 Opcode Display/W65C816 Opcode Display.xml"/>
     <Include file="../W65C816 Power/W65C816 Power.xml"/>
-    <Schematic file="../../../../Kicad/Computer/Processor/Processor Board/Processor Board.kicad_sch" madeWith="12" contents="-7879053394336011177" converted="5401101302319720953" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Processor/Processor Board/Processor Board.kicad_sch" madeWith="12" contents="-751164769541194187" converted="2417849582826081279" pinsPlaced="false">
       <Connector reference="J2" pins="8">
         <ConnectorPin number="1" x="167.64000000000001" y="397.50999999999999" supply="GND"/>
         <ConnectorPin number="2" x="167.64000000000001" y="400.05000000000001"/>
@@ -173,7 +173,6 @@
       </Connector>
     </Schematic>
     <FaultMark mark="Recorded" fault="Bits out of order" part="B4" symbol="3832d5ef-f983-490a-afe2-4b0f856cacce" pin="46" text="4"/>
-    <FaultMark mark="Recorded" fault="Signal on another pin" part="B7" symbol="6071b64e-5fec-4f28-8a73-c705b02ff704" pin="60" text="1"/>
     <FaultMark mark="Recorded" fault="Bits out of order" part="B8" symbol="31f5446a-d1d2-4464-bfe6-7d6a77695c1f" pin="2" text="4"/>
     <Circuit type="Processor Board">
       <Subcircuit name="B19" x="124" y="3" rotation="East" schematicSymbol="0037b9cb-7c84-44df-8a98-0335beb11302" type="W65C816 Latch" file="../W65C816 Latch/W65C816 Latch.xml" comment="W65C816_Latch_Time" left="-10" top="-6" right="13" bottom="6" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2">
@@ -1283,8 +1282,8 @@
       <Tunnel name="~{CLK}" x="194" y="213" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.403571428571428" bottom="0.82857142857142851"/>
       <Tunnel name="~{CLK}" x="141" y="60" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="3.403571428571428" bottom="0.82857142857142851"/>
       <Tunnel name="~{CLK}" x="224" y="147" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="3.403571428571428" bottom="0.82857142857142851"/>
-      <Tunnel name="~{Main RD}" x="554" y="175" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="5.503571428571429" bottom="0.82857142857142851"/>
-      <Tunnel name="~{Main RD}" x="3" y="224" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="5.503571428571429" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Main WD}" x="553" y="175" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="5.7035714285714283" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Main WD}" x="3" y="229" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="5.7035714285714283" bottom="0.82857142857142851"/>
       <Tunnel name="MA20" x="546" y="257" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="MA20" x="21" y="194" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="~{Device Interrupt}_{ 16..19}" x="194" y="189" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="11.703571428571429" bottom="0.82857142857142851"/>
@@ -1639,8 +1638,8 @@
       <Tunnel name="MA21" x="21" y="189" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="~{Process ID}" x="330" y="21" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="6.7035714285714283" bottom="0.82857142857142851"/>
       <Tunnel name="~{Process ID}" x="351" y="-15" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="6.7035714285714283" bottom="0.82857142857142851"/>
-      <Tunnel name="~{Main WD}" x="562" y="173" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="5.7035714285714283" bottom="0.82857142857142851"/>
-      <Tunnel name="~{Main WD}" x="3" y="229" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="5.7035714285714283" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Main RD}" x="561" y="173" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="5.503571428571429" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Main RD}" x="3" y="224" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="5.503571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{Count Access}_{1}" x="318" y="29" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="8.9035714285714285" bottom="0.82857142857142851"/>
       <Tunnel name="~{Count Access}_{1}" x="36" y="202" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="8.9035714285714285" bottom="0.82857142857142851"/>
       <Tunnel name="Opcode Valid" x="224" y="59" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="8.0250000000000004" bottom="0.65000000000000002"/>
@@ -2945,11 +2944,11 @@
       <Trace x0="218" y0="55" x1="196" y1="55"/>
       <Trace x0="308" y0="-11" x1="286" y1="-11"/>
       <Trace x0="308" y0="-15" x1="286" y1="-15"/>
+      <Trace x0="553" y0="175" x1="530" y1="175"/>
       <Trace x0="309" y0="19" x1="286" y1="19"/>
       <Trace x0="366" y0="187" x1="389" y1="187"/>
       <Trace x0="219" y0="51" x1="196" y1="51"/>
       <Trace x0="128" y0="428" x1="104" y1="428"/>
-      <Trace x0="554" y0="175" x1="530" y1="175"/>
       <Trace x0="168" y0="353" x1="179" y1="353"/>
       <Trace x0="168" y0="352" x1="168" y1="353"/>
       <Trace x0="156" y0="352" x1="168" y1="352"/>
@@ -3042,6 +3041,7 @@
       <Trace x0="306" y0="307" x1="312" y1="307"/>
       <Trace x0="306" y0="312" x1="306" y1="307"/>
       <Trace x0="311" y0="312" x1="306" y1="312"/>
+      <Trace x0="561" y0="173" x1="530" y1="173"/>
       <Trace x0="307" y0="308" x1="311" y1="308"/>
       <Trace x0="307" y0="322" x1="307" y1="308"/>
       <Trace x0="311" y0="322" x1="307" y1="322"/>
@@ -3056,7 +3056,6 @@
       <Trace x0="378" y0="192" x1="378" y1="183"/>
       <Trace x0="366" y0="192" x1="378" y1="192"/>
       <Trace x0="318" y0="-9" x1="286" y1="-9"/>
-      <Trace x0="562" y0="173" x1="530" y1="173"/>
       <Trace x0="318" y0="-21" x1="286" y1="-21"/>
       <Trace x0="318" y0="11" x1="286" y1="11"/>
       <Trace x0="229" y0="41" x1="196" y1="41"/>
@@ -3602,9 +3601,9 @@
       <Trace x0="367" y0="236" x1="367" y1="234"/>
       <Trace x0="366" y0="236" x1="367" y1="236"/>
       <Trace x0="541" y0="174" x1="541" y1="185"/>
-      <Trace x0="560" y0="174" x1="541" y1="174"/>
-      <Trace x0="560" y0="175" x1="560" y1="174"/>
-      <Trace x0="568" y0="175" x1="560" y1="175"/>
+      <Trace x0="559" y0="174" x1="541" y1="174"/>
+      <Trace x0="559" y0="175" x1="559" y1="174"/>
+      <Trace x0="568" y0="175" x1="559" y1="175"/>
       <Trace x0="568" y0="227" x1="568" y1="175"/>
       <Trace x0="551" y0="227" x1="568" y1="227"/>
       <Trace x0="551" y0="225" x1="551" y1="227"/>

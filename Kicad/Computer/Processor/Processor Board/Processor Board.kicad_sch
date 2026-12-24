@@ -46418,7 +46418,7 @@
 		)
 		(uuid "57eeecb2-c9d2-4800-9438-08e9854aecf7")
 	)
-	(label "~{Main RD}"
+	(label "~{Main WD}"
 		(at 701.04 265.43 0)
 		(effects
 			(font
@@ -48958,7 +48958,7 @@
 		)
 		(uuid "9d3c8e25-6e3f-4e5c-ba68-1ce1e38577f5")
 	)
-	(label "~{Main WD}"
+	(label "~{Main RD}"
 		(at 701.04 262.89 0)
 		(effects
 			(font

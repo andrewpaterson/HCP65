@@ -16,6 +16,8 @@ data bus reaches the mainboard in the right bit order, even where a daughter boa
 
    Fix: swap the nets on B7 pins 60 and 61.
 
+   Fixed in the schematic 2026-12-24.  The PCB is still to be updated and routed.
+
 2. RDY is tied to 3.3V on a 5V processor (B1 pin 21)
 
    The W65C816 runs at 5V, and RDY's input-high threshold is 4.0V.  WAI drives RDY low straight into the 3.3V
