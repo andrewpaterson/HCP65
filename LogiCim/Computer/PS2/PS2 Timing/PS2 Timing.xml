@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/PS2/PS2 Timing/PS2 Timing.kicad_sch" madeWith="7" contents="-9095974154432311372" converted="3592122590576911025" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/PS2/PS2 Timing/PS2 Timing.kicad_sch" madeWith="7" contents="-9095974154432311372" converted="8045244895578179326" pinsPlaced="true">
       <Connector reference="J4" pins="6">
         <ConnectorPin number="6" x="27.940000000000001" y="36.829999999999998"/>
         <ConnectorPin number="4" x="27.940000000000001" y="39.369999999999997"/>
@@ -97,12 +97,13 @@
       <Pin name="Packet Pulse_{2}" x="54" y="121" rotation="East" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="7" inverting="false" clockNotch="false" connectorPins="J2 20"/>
       <Pin name="Packet Pulse" x="54" y="126" rotation="East" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="5" inverting="false" clockNotch="false" connectorPins="J2 19"/>
       <Pin name="~{Code Pulse}" x="54" y="131" rotation="East" schematicSymbol="9f5f3327-69f4-41a6-829e-fccbcc84377b" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="8" inverting="true" clockNotch="false" connectorPins="J2 18"/>
-      <Tunnel name="Data" x="46" y="35" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.3249999999999997" bottom="0.65000000000000002"/>
-      <RCFilter name="R5" x="54" y="29" rotation="East" schematicSymbol="30e8a125-996a-42d6-80c8-9a7d00004c90" schematicPins="In=1,Out=2" resistance="150" capacitance="16"/>
+      <Tunnel name="Clock" x="54" y="29" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="Clock" x="61" y="29" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="Data" x="46" y="33" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.3249999999999997" bottom="0.65000000000000002"/>
       <RCFilter name="R3" x="117" y="20" rotation="East" schematicSymbol="4539994e-fd4a-4f04-a21e-4f0fcf5ca3d3" schematicPins="In=1,Out=2" resistance="4700" capacitance="100000" diode="Rising"/>
       <RCFilter name="R1" x="117" y="39" rotation="East" schematicSymbol="6c6aff43-9f15-4030-8eed-0a02fc5de813" schematicPins="In=1,Out=2" resistance="5000" capacitance="1000000" diode="Rising"/>
       <Pull name="R8" x="41" y="34" rotation="East" schematicSymbol="249cedbe-2b37-4b1a-b34a-ce515cc1e89c" resistance="10000" direction="Up" rail="5V" capacitance="26"/>
-      <Pull name="R6" x="42" y="28" rotation="East" schematicSymbol="de1b1731-f84f-4061-9e59-d17353189665" resistance="10000" direction="Up" rail="5V" capacitance="13"/>
+      <Pull name="R6" x="42" y="28" rotation="East" schematicSymbol="de1b1731-f84f-4061-9e59-d17353189665" resistance="10000" direction="Up" rail="5V" capacitance="29"/>
       <PositivePower name="5V" x="24" y="61" rotation="East" riseTime="1000000" rail="5V" voltage="5"/>
       <Ground name="GND" x="45" y="69" rotation="West" rail="GND"/>
       <Tunnel name="RC Packet Pulse" x="27" y="106" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="9.5250000000000004" bottom="0.65000000000000002"/>
@@ -148,25 +149,26 @@
       <Trace x0="57" y0="126" x1="54" y1="126"/>
       <Trace x0="57" y0="111" x1="54" y1="111"/>
       <Trace x0="57" y0="131" x1="54" y1="131"/>
-      <Trace x0="50" y0="29" x1="51" y1="29"/>
-      <Trace x0="50" y0="28" x1="50" y1="29"/>
-      <Trace x0="44" y0="28" x1="50" y1="28"/>
       <Trace x0="120" y0="20" x1="129" y1="20"/>
       <Trace x0="120" y0="39" x1="129" y1="39"/>
+      <Trace x0="53" y0="29" x1="54" y1="29"/>
+      <Trace x0="53" y0="28" x1="53" y1="29"/>
+      <Trace x0="44" y0="28" x1="53" y1="28"/>
       <Trace x0="37" y0="39" x1="36" y1="39"/>
       <Trace x0="37" y0="36" x1="37" y1="39"/>
       <Trace x0="44" y0="36" x1="37" y1="36"/>
       <Trace x0="44" y0="34" x1="44" y1="36"/>
       <Trace x0="43" y0="34" x1="44" y1="34"/>
-      <Trace x0="46" y0="35" x1="44" y1="35"/>
+      <Trace x0="44" y0="33" x1="44" y1="34"/>
+      <Trace x0="46" y0="33" x1="44" y1="33"/>
+      <Trace x0="60" y0="30" x1="78" y1="30"/>
+      <Trace x0="60" y0="29" x1="60" y1="30"/>
+      <Trace x0="61" y0="29" x1="60" y1="29"/>
       <Trace x0="39" y0="29" x1="36" y1="29"/>
       <Trace x0="39" y0="30" x1="39" y1="29"/>
       <Trace x0="45" y0="30" x1="39" y1="30"/>
       <Trace x0="45" y0="29" x1="45" y1="30"/>
-      <Trace x0="51" y0="29" x1="45" y1="29"/>
-      <Trace x0="68" y0="30" x1="78" y1="30"/>
-      <Trace x0="68" y0="29" x1="68" y1="30"/>
-      <Trace x0="57" y0="29" x1="68" y1="29"/>
+      <Trace x0="54" y0="29" x1="45" y1="29"/>
       <Trace x0="114" y0="39" x1="99" y1="39"/>
       <Trace x0="106" y0="30" x1="89" y1="30"/>
       <Trace x0="106" y0="20" x1="106" y1="30"/>
