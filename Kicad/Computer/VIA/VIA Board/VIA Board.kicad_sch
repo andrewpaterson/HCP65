@@ -18764,7 +18764,7 @@
 		)
 		(uuid "a2b66e00-af55-499b-b57f-483e4da604ef")
 	)
-	(label "HD2"
+	(label "HD0"
 		(at 240.03 41.91 0)
 		(effects
 			(font
@@ -18834,7 +18834,7 @@
 		)
 		(uuid "a522113d-3d76-47fa-840f-2bbbdaaeacfd")
 	)
-	(label "HD0"
+	(label "HD2"
 		(at 240.03 46.99 0)
 		(effects
 			(font

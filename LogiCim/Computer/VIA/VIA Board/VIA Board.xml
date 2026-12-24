@@ -5,7 +5,7 @@
     <Include file="../../Component Boards/Device Decode stage A/Device Decode stage A.xml"/>
     <Include file="../VIA Breakout/VIA Breakout.xml"/>
     <Include file="../VIA Control/VIA Control.xml"/>
-    <Schematic file="../../../../Kicad/Computer/VIA/VIA Board/VIA Board.kicad_sch" madeWith="12" contents="-5770716218169182275" converted="-318319179735402246" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/VIA/VIA Board/VIA Board.kicad_sch" madeWith="12" contents="8503513093304523301" converted="725509766849324370" pinsPlaced="false">
       <Connector reference="J3" pins="20">
         <ConnectorPin number="1" x="116.84" y="124.45999999999999"/>
         <ConnectorPin number="2" x="116.84" y="127"/>
@@ -283,7 +283,6 @@
         <ConnectorPin number="20" x="116.84" y="231.14000000000001"/>
       </Connector>
     </Schematic>
-    <FaultMark mark="Recorded" fault="Bits out of order" part="B5" symbol="0c756081-7fdf-43d0-a8c4-c277d3811c4f" pin="56" text="1"/>
     <Circuit type="VIA Board">
       <Pin name="CE1" x="92" y="130" rotation="East" schematicSymbol="059065a9-a2d2-4eea-9cd4-f834c432a738" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="1" inverting="false" clockNotch="false" connectorPins="J3 1"/>
       <Pin name="CF1" x="92" y="135" rotation="East" schematicSymbol="059065a9-a2d2-4eea-9cd4-f834c432a738" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J3 2"/>
@@ -1140,12 +1139,12 @@
       <Tunnel name="~{CS}_{OP}" x="285" y="127" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.7035714285714287" bottom="0.82857142857142851"/>
       <Tunnel name="~{CS}_{CD}" x="181" y="13" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="3.6035714285714282" bottom="0.82857142857142851"/>
       <Tunnel name="~{CS}_{CD}" x="225" y="-2" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.6035714285714282" bottom="0.82857142857142851"/>
-      <Tunnel name="HD2" x="181" y="1" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="HD2" x="53" y="206" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="HD0" x="181" y="1" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="HD0" x="53" y="216" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="HD1" x="181" y="3" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="HD1" x="53" y="211" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="HD0" x="181" y="5" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="HD0" x="53" y="216" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="HD2" x="181" y="5" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="HD2" x="53" y="206" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="~{Reset}_{3V}" x="146" y="-1" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="5.003571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}_{3V}" x="183" y="137" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="5.003571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{Device Registers}" x="146" y="1" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="9.9035714285714302" bottom="0.82857142857142851"/>
