@@ -44,6 +44,7 @@
         <ConnectorPin number="5" x="168.91" y="36.829999999999998"/>
       </Connector>
     </Schematic>
+    <FaultMark mark="Recorded" fault="Wrong pinout" part="J2" symbol="f13972a2-fdfa-492f-a04a-32446dc76eab" pin="2" text="1"/>
     <Circuit type="Audio DAC">
       <Subcircuit name="IC6" x="42" y="21" rotation="East" schematicSymbol="017512b0-e302-4c89-864d-8f82cc8a45b5" type="MAX5102BEUE+T" comment="MAX5102BEUE+T" left="-10" top="-13" right="10" bottom="13" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2"/>
       <Pin name="J1-2" x="27" y="67" rotation="West" schematicSymbol="30c398ae-075c-4039-9c51-cb831f31da87" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J1 2"/>
