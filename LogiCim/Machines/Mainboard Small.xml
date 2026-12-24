@@ -20,6 +20,13 @@
       <Column pins="Processor Board/B6/PID0..PID7"/>
       <Row cells="=A5" time="700000" note="Every read was as it should be"/>
     </Test>
+    <Test name="Clock Device" circuit="Mainboard Small Machine">
+      <Part path="Processor Board/B4/IC46" contents="../Programs/Clock Device.bin"/>
+      <Part path="Mainboard Small/B16/IC2" resetTime="1500003"/>
+      <Part path="Mainboard Small/B8/IC8" resetTime="1000"/>
+      <Column pins="Processor Board/B6/PID0..PID7"/>
+      <Row cells="=A5" time="500000" note="Every read was as it should be"/>
+    </Test>
     <Circuit type="Mainboard Small Machine">
       <Subcircuit name="Mainboard Small" x="0" y="0" rotation="East" type="Mainboard Small" file="../Computer/Main/Mainboard Small/Mainboard Small.xml" left="-7" top="-2" right="14" bottom="3" typeY="-0.64999999999999991" nameY="0.85000000000000009">
         <Pins>

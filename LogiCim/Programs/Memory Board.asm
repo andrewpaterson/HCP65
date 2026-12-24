@@ -10,6 +10,7 @@ RESET_ENABLE		= 0x04
 
 		.include "Registers.inc"
 		.include "Device.inc"
+		.include "Device ROM.inc"
 
 		; Main memory: both of its chips, and an address line in each part of the address.
 		.word 0x0000, WRITE_MAIN, 0x11, 0

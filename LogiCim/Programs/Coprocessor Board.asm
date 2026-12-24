@@ -13,6 +13,7 @@ STATE_HIGH			= SLOT + 0x405
 
 		.include "Registers.inc"
 		.include "Device.inc"
+		.include "Device ROM.inc"
 
 		.word FLAGS, WRITE, 0x40, 0					; Enabled, every coprocessor in reset.
 		.word FLAGS, READ, 0x7F, 0x40				; 12

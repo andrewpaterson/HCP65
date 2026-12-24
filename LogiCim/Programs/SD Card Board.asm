@@ -12,6 +12,7 @@ FLAGS				= SLOT + 0x40C
 
 		.include "Registers.inc"
 		.include "Device.inc"
+		.include "Device ROM.inc"
 
 		.word FLAGS, WRITE, 0x02, 0					; Disabled, the third socket.
 		.word FLAGS, READ, 0x7F, 0x02				; 12

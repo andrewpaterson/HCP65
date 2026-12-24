@@ -29,7 +29,7 @@ def assemble(name):
 
 
 def device_rom():
-    """1KB of $FF but for the bytes Device.inc reads: address 0 and each address with one line high, all different."""
+    """1KB of $FF but for the bytes Device ROM.inc reads: address 0 and each address with one line high, all different."""
     rom = bytearray([0xFF] * 0x400)
     for address, value in zip([0] + [1 << line for line in range(10)],
                               [0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80, 0xFE, 0xFD, 0xFB]):

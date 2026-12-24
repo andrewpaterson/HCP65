@@ -13,6 +13,7 @@ SNES_2				= SLOT + 0x40A
 
 		.include "Registers.inc"
 		.include "Device.inc"
+		.include "Device ROM.inc"
 
 		.word DATA, WRITE, 0x5A, 0
 		.word DATA, READ, 0xFF, 0x5A				; 12

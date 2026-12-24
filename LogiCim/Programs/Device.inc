@@ -1,5 +1,5 @@
 ; A machine's test of one device board, from MPU ROM.  The board's program gives where its socket is, includes this and
-; follows it with the board's accesses.  It gives:
+; follows it with the board's accesses, beginning with Device ROM.inc if it has a ROM.  It gives:
 ;
 ;   SLOT			Where the socket's slot is in its bank, BANK.
 ;   RESET_REGISTER	The Device Reset register its socket is in, and RESET_ENABLE what takes only it out of reset.
@@ -100,16 +100,3 @@ Stopped:
 		.word 0x8000, WRITE_REGISTER, 0x60, 0
 		.word 0x8001, WRITE_REGISTER, 0xAF, 0
 		.word RESET_REGISTER, WRITE_REGISTER, RESET_ENABLE, 0
-
-		; The device ROM: a byte with none of its address lines high, and one for each of them (Device ROM.bin).
-		.word SLOT + 0x000, READ, 0xFF, 0x01	; 1
-		.word SLOT + 0x001, READ, 0xFF, 0x02
-		.word SLOT + 0x002, READ, 0xFF, 0x04
-		.word SLOT + 0x004, READ, 0xFF, 0x08
-		.word SLOT + 0x008, READ, 0xFF, 0x10
-		.word SLOT + 0x010, READ, 0xFF, 0x20
-		.word SLOT + 0x020, READ, 0xFF, 0x40
-		.word SLOT + 0x040, READ, 0xFF, 0x80
-		.word SLOT + 0x080, READ, 0xFF, 0xFE
-		.word SLOT + 0x100, READ, 0xFF, 0xFD
-		.word SLOT + 0x200, READ, 0xFF, 0xFB	; 11

@@ -13,6 +13,7 @@ PALETTE_BYTE		= SLOT + 0x416
 
 		.include "Registers.inc"
 		.include "Device.inc"
+		.include "Device ROM.inc"
 
 		.word CLOCK_SELECT, WRITE, 0x00, 0			; No pixel clock.
 		.word FLAGS, WRITE, 0x01, 0					; Disabled.

@@ -13,6 +13,7 @@ START_HIGH			= SLOT + 0x403
 
 		.include "Registers.inc"
 		.include "Device.inc"
+		.include "Device ROM.inc"
 
 		.word FLAGS, WRITE, 0x03, 0					; Disabled, at the slowest rate: 244us a sample.
 		.word FLAGS, READ, 0x7F, 0x03				; 12

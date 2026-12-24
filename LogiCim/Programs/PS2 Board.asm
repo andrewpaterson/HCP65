@@ -15,6 +15,7 @@ STATE				= SLOT + 0x404
 
 		.include "Registers.inc"
 		.include "Device.inc"
+		.include "Device ROM.inc"
 
 		.word FLAGS, WRITE, 0x2A, 0
 		.word FLAGS, READ, 0x7F, 0x2A				; 12
