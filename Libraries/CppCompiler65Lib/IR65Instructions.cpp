@@ -299,7 +299,6 @@ bool CIR65Selector::Commutes(uint16 uiOpcode)
 //////////////////////////////////////////////////////////////////////////
 bool CIR65Selector::ReadModifyWrite(SIRInstruction* psInstruction, SIRInstruction* psStore)
 {
-	SIRReference	sMemory;
 	SIRReference	sOther;
 	CChars			szAddress;
 	CChars			szOperand;
@@ -327,12 +326,10 @@ bool CIR65Selector::ReadModifyWrite(SIRInstruction* psInstruction, SIRInstructio
 	}
 	if (mpcBackend->mcPlaces.IsDeferred(psInstruction->asArguments[0]))
 	{
-		sMemory = psInstruction->asArguments[0];
 		sOther = psInstruction->asArguments[1];
 	}
 	else if (mpcBackend->mcPlaces.IsDeferred(psInstruction->asArguments[1]) && Commutes(psInstruction->uiOpcode))
 	{
-		sMemory = psInstruction->asArguments[1];
 		sOther = psInstruction->asArguments[0];
 	}
 	else
