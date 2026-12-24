@@ -586,6 +586,10 @@ A program's threads run on its own processor, which may be any processor of the 
 are only in programs that ask for threads, by a define hcp65build passes to the libraries a program links
 ([Kernel Calls](../kernel-calls.md#threads)).  A break stops every thread (all-stop).
 
+A program in C++ uses BaseLib's classes over these calls: [`CNativeThread`], [`CMutex`], [`CSharedMutex`] and
+[`CConditionVariable`].  Libc65 has no `<thread>`, `<mutex>` or `<condition_variable>`: a freestanding implementation
+needn't have them, and BaseLib's do the same work.
+
 A static local the threads share has a guard recording which thread makes it.  Another thread reaching it sleeps on
 the guard with the same wait on an address a lock uses, until the maker wakes it
 ([Objects at Run Time](../../compiler/reference/objects.md#static-local-guards)).
@@ -1005,7 +1009,6 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
 - The same file open twice is two [`CFatFile`]s, each with its own cluster buffer and size, so one may not see the
   other's writes.
 - The clock's alarm and periodic interrupts aren't used.
-- `<thread>`, `<mutex>` and `<condition_variable>` aren't built; they are to come with the rest of the library.
 - Start-up time hasn't been measured since the boot loader (2026-11-16) and the drivers on the card changed the
   boot path.  The levers left: a smaller modplay.exe (756,363 bytes on 2026-11-22: it links BaseLib, StandardLib
   and SupportLib) and a cluster map for seeks ([Libc65 Design](../../compiler/design/libc65.md#not-done)).
