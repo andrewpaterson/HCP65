@@ -899,7 +899,7 @@ _strcat.ax:
 		jsr FindEnd
 		brl CopyString
 
-; Strncpy32: char* strncpy(char* szDest, const char* szSource, unsigned long ulChars): the source's characters,
+; Strncpy32: char* strncpy(char* szDest, const char* szSource, unsigned long uiChars): the source's characters,
 ; then zeros, uiChars in all.
 Strncpy32:
 		.width (A, X), 16
@@ -962,7 +962,7 @@ StrncpyEnd:
 		.width X, 16
 		brl ReturnSaved
 
-; Strncat32: char* strncat(char* szDest, const char* szSource, unsigned long ulChars): at most uiChars of the
+; Strncat32: char* strncat(char* szDest, const char* szSource, unsigned long uiChars): at most uiChars of the
 ; source at the destination's end, then a zero.
 Strncat32:
 		.width (A, X), 16
@@ -1064,7 +1064,7 @@ StrcmpChar:
 		inc [D + Second + 2]
 		bra StrcmpChar
 
-; Strncmp32: int strncmp(const char* sz1, const char* sz2, unsigned long ulChars)
+; Strncmp32: int strncmp(const char* sz1, const char* sz2, unsigned long uiChars)
 Strncmp32:
 		.width (A, X), 16
 		phy
