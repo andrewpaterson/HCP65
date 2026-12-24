@@ -32,5 +32,6 @@ Only the boards of `Kicad/Computer` are here.  A schematic that is a sheet of a 
 |---|---|---|
 | `Computer/**/*.xml` | Generated | A board's schematic in `Kicad/Computer`, converted by LogiCim (File, Import KiCad Schematic, then Save Project).  Its tests and the marks on its faults are source, and a new conversion keeps them.  Anything else added to one in LogiCim after that is source too, but a new conversion loses it. |
 | `Machines/*.xml` | Source | Made in LogiCim: a mainboard, the boards plugged into it, and which connector or socket each goes to. |
-| `Programs/*.asm`, `*.inc` | Source | Test programs for the machines. |
+| `Programs/*.asm`, `Programs/*.inc` | Source | Test programs for the machines. |
+| `Programs/Programs.py` | Source | Assembles the test programs and writes `Device ROM.bin`. |
 | `Programs/*.bin` | Generated | Each program's image, and `Device ROM.bin`, what the tests put in a device board's ROM, by `Programs/Programs.py`, which needs HCP65-IDE's `hcp65build`.  Kept here so the tests run without it. |
