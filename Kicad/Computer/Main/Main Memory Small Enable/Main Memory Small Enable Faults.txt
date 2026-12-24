@@ -19,11 +19,14 @@ Found by the voltage check in LogiCim, 2026-12-24
 
 2. IC2's input high is below what the 74LVC1G04 needs at 5V (IC2, IC3)
 
-   IC2 runs from 5V and takes Pre-Main Memory from IC3 (74F30).  A 74LVC1G part at 5V needs 0.7 x VCC =
-   3.5V for a high.  The 74F30's high is only sure to be 2.5V (2.7V from a supply of 4.75V or more), and is typically
-   3.4V.
+   IC2 runs from 5V and takes Pre-Main Memory from IC3 (74F30).  A 74LVC1G part at 5V needs 0.7 x VCC = 3.5V for a
+   high.  The 74F30's high is only sure to be 2.5V (2.7V from a supply of 4.75V or more), and is typically 3.4V.
 
-   Effect: it isn't a valid high, though it will usually work, as a CMOS input switches nearer half its supply.  When it
-   doesn't, ~{Main Memory} stays high and the access is lost.  IC2 also draws extra current.
+   Effect: it isn't a valid high, though it will usually work, as a CMOS input switches nearer half its supply.
+   When it doesn't, ~{Main Memory} stays high and the access is lost.  IC2 also draws extra current.
 
-   Fix: a 74AHCT1G04 for IC2 (2.0V is a high, and the pins are the same).
+   Fix: run IC2 from 3.3V, where 2.0V is a high and its inputs may still go to 5V.  Or a 74AHCT1G04, which takes
+   2.0V as a high at 5V and has the same pins.
+
+   Fixed in the schematic 2026-12-24: IC2 pin 5, and C1 beside it, are on 3.3V.  The PCB is still to be updated and
+   routed.

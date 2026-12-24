@@ -4548,7 +4548,7 @@
 		)
 		(uuid "1558b03f-d660-4121-949a-078ac06d0c94")
 	)
-	(label "5V"
+	(label "3.3V"
 		(at 151.13 38.1 180)
 		(effects
 			(font
@@ -4968,7 +4968,7 @@
 		)
 		(uuid "d440fdc8-1955-4828-86e6-b21621d7e95b")
 	)
-	(label "5V"
+	(label "3.3V"
 		(at 118.11 76.2 0)
 		(effects
 			(font
