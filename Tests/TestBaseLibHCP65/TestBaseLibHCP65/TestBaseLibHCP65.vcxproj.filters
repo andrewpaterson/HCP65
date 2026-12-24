@@ -714,9 +714,6 @@
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestIndexString.cpp">
       <Filter>Source\Data\Map\Index\String</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestIndexTemplate.cpp">
-      <Filter>Source\Data\Map\Index</Filter>
-    </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestLogString.cpp">
       <Filter>Source\Error</Filter>
     </ClCompile>
