@@ -20,7 +20,10 @@ again keeps them.
 machine's test runs a program: `Programs` has them, in assembler and as the 64KB image that the test puts in the
 Processor Board's flash (B4's IC46) for its run.  A program checks its own results a step at a time and leaves how it
 went in the Process ID register, which the test reads: $A5 for all of its steps, or $80 and the first that failed.
-Such a test shortens the machine's reset from 150ms to 1.5ms, as late as the last of its supplies needs.
+A device board's program is a table of writes and of reads with what each should give, which `Device.inc` goes through:
+first the board's ROM through each of its address lines, then its registers and memories.  It makes every access
+whatever goes wrong, so a failing test's number is the first read that failed; the comments in the program number them.
+A machine's test shortens its reset from 150ms to 1.5ms, as late as the last of its supplies needs.
 
 Only the boards of `Kicad/Computer` are here.  A schematic that is a sheet of a board is in the board's file.
 
@@ -29,4 +32,4 @@ Only the boards of `Kicad/Computer` are here.  A schematic that is a sheet of a 
 | `Computer/**/*.xml` | Generated | A board's schematic in `Kicad/Computer`, converted by LogiCim (File, Import KiCad Schematic, then Save Project).  Its tests and the marks on its faults are source, and a new conversion keeps them.  Anything else added to one in LogiCim after that is source too, but a new conversion loses it. |
 | `Machines/*.xml` | Source | Made in LogiCim: a mainboard, the boards plugged into it, and which connector or socket each goes to. |
 | `Programs/*.asm`, `*.inc` | Source | Test programs for the machines. |
-| `Programs/*.bin` | Generated | Each program's image, by `Programs/Programs.py`, which needs HCP65-IDE's `hcp65build`.  Kept here so the tests run without it. |
+| `Programs/*.bin` | Generated | Each program's image, and `Device ROM.bin`, what the tests put in a device board's ROM, by `Programs/Programs.py`, which needs HCP65-IDE's `hcp65build`.  Kept here so the tests run without it. |

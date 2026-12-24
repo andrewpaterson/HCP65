@@ -1,0 +1,348 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Logicim version="2">
+  <Editor rotation="East"/>
+  <Circuits included="-2947477929339232141">
+    <Include file="../Computer/Main/Mainboard Small/Mainboard Small.xml"/>
+    <Include file="../Computer/Memory/Memory Board/Memory Board.xml"/>
+    <Include file="../Computer/PS2/PS2 Board/PS2 Board.xml"/>
+    <Include file="../Computer/Processor/Processor Board/Processor Board.xml"/>
+    <Test name="PS2 Board" circuit="Mainboard Small with PS2">
+      <Part path="Processor Board/B4/IC46" contents="../Programs/PS2 Board.bin"/>
+      <Part path="PS2 Board/IC1" contents="../Programs/Device ROM.bin"/>
+      <Part path="Mainboard Small/B16/IC2" resetTime="1500003"/>
+      <Column pins="Processor Board/B6/PID0..PID7"/>
+      <Row cells="=A5" time="600000" note="Every read was as it should be"/>
+    </Test>
+    <Circuit type="Mainboard Small with PS2">
+      <Subcircuit name="Mainboard Small" x="0" y="0" rotation="East" type="Mainboard Small" file="../Computer/Main/Mainboard Small/Mainboard Small.xml" left="-7" top="-2" right="14" bottom="3" typeY="-0.64999999999999991" nameY="0.85000000000000009">
+        <Pins>
+          <Pin name="18V Socket" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="18V Switched" alignment="right" anchour="negative" weight="2"/>
+          <Pin name="5V LED" alignment="right" anchour="negative" weight="4"/>
+          <Pin name="~{Reset Switch}" alignment="right" anchour="negative" weight="6"/>
+        </Pins>
+      </Subcircuit>
+      <Subcircuit name="Processor Board" x="60" y="0" rotation="East" type="Processor Board" file="../Computer/Processor/Processor Board/Processor Board.xml" left="-13" top="-35" right="14" bottom="36" typeY="-0.64999999999999991" nameY="0.85000000000000009">
+        <Pins>
+          <Pin name="~{IRQ}" alignment="right" anchour="negative" weight="2"/>
+          <Pin name="Main CLK" alignment="right" anchour="negative" weight="3"/>
+          <Pin name="~{Reset}" alignment="right" anchour="negative" weight="4"/>
+          <Pin name="~{NMI}" alignment="right" anchour="negative" weight="5"/>
+          <Pin name="Watchdog CLK" alignment="right" anchour="negative" weight="6"/>
+          <Pin name="~{Device}" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="Kernal" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="DA0" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="DA1" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="DA2" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="DA3" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="DA4" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="DA5" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="DA6" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="DA7" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="DA8" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="DA9" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="DA10" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="DA11" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="DA12" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="DA13" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="DA14" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="DA15" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="DA16" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="DD7" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="DD6" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="DD5" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="DD4" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="DD3" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="DD2" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="DD1" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="DD0" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="HD2" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="HD1" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="HD0" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="~{NMI}_{1}" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="~{NMI}_{2}" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="~{ABORT}" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="MPU1" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="MPU0" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="~{Main}" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="~{Main Access}" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="Native Latch" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="D~{RD}" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="D~{WD}" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="Device CLK" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="~{Device CLK}" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="~{Select} DEV19" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="~{Select} DEV18" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="~{Select} DEV17" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="~{Select} DEV16" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="~{Select} DEV7" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="~{Select} DEV6" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="~{Select} DEV5" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="~{Select} DEV4" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="~{Select} DEV3" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="~{Select} DEV2" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="~{Select} DEV1" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="MA23" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="MA22" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="MA21" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="MA20" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="MA19" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="MA18" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="MA17" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="MA16" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="MA15" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="MA14" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="MA13" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="MA12" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="MA11" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="MA10" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="MA9" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="MA8" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="MA7" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="MA6" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="MD7" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="MD6" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="MD5" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="MD4" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="MD3" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="MD2" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="MD1" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="MD0" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="~{Main RD}" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="~{Main WD}" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="MA5" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="MA4" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="MA3" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="MA2" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="MA1" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="MA0" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="~{Interrupt} DEV1" alignment="right" anchour="negative" weight="1"/>
+          <Pin name="~{Interrupt} DEV2" alignment="right" anchour="negative" weight="3"/>
+          <Pin name="~{Reset} DEV19" alignment="left" anchour="negative" weight="4"/>
+          <Pin name="~{Interrupt} DEV3" alignment="right" anchour="negative" weight="5"/>
+          <Pin name="~{Reset} DEV18" alignment="left" anchour="negative" weight="6"/>
+          <Pin name="~{Interrupt} DEV4" alignment="right" anchour="negative" weight="7"/>
+          <Pin name="~{Reset} DEV17" alignment="left" anchour="negative" weight="8"/>
+          <Pin name="~{Interrupt} DEV5" alignment="right" anchour="negative" weight="9"/>
+          <Pin name="~{Reset} DEV16" alignment="left" anchour="negative" weight="10"/>
+          <Pin name="~{Interrupt} DEV6" alignment="right" anchour="negative" weight="11"/>
+          <Pin name="~{Reset} DEV7" alignment="left" anchour="negative" weight="12"/>
+          <Pin name="~{Interrupt} DEV7" alignment="right" anchour="negative" weight="13"/>
+          <Pin name="~{Reset} DEV6" alignment="left" anchour="negative" weight="14"/>
+          <Pin name="~{Interrupt} DEV16" alignment="right" anchour="negative" weight="15"/>
+          <Pin name="~{Reset} DEV5" alignment="left" anchour="negative" weight="16"/>
+          <Pin name="~{Interrupt} DEV17" alignment="right" anchour="negative" weight="17"/>
+          <Pin name="~{Reset} DEV4" alignment="left" anchour="negative" weight="18"/>
+          <Pin name="~{Interrupt} DEV18" alignment="right" anchour="negative" weight="19"/>
+          <Pin name="~{Reset} DEV3" alignment="left" anchour="negative" weight="20"/>
+          <Pin name="~{Interrupt} DEV19" alignment="right" anchour="negative" weight="21"/>
+          <Pin name="~{Reset} DEV2" alignment="left" anchour="negative" weight="22"/>
+          <Pin name="~{Reset} DEV1" alignment="left" anchour="negative" weight="24"/>
+          <Pin name="~{Enable} DEV19" alignment="right" anchour="negative" weight="25"/>
+          <Pin name="~{Enable} DEV5" alignment="left" anchour="negative" weight="26"/>
+          <Pin name="~{Enable} DEV18" alignment="right" anchour="negative" weight="27"/>
+          <Pin name="~{Enable} DEV4" alignment="left" anchour="negative" weight="28"/>
+          <Pin name="~{Enable} DEV17" alignment="right" anchour="negative" weight="29"/>
+          <Pin name="~{Enable} DEV3" alignment="left" anchour="negative" weight="30"/>
+          <Pin name="~{Enable} DEV16" alignment="right" anchour="negative" weight="31"/>
+          <Pin name="~{Enable} DEV2" alignment="left" anchour="negative" weight="32"/>
+          <Pin name="~{Enable} DEV7" alignment="right" anchour="negative" weight="33"/>
+          <Pin name="~{Enable} DEV1" alignment="left" anchour="negative" weight="34"/>
+          <Pin name="~{Enable} DEV6" alignment="right" anchour="negative" weight="35"/>
+        </Pins>
+      </Subcircuit>
+      <Subcircuit name="Memory Board" x="-60" y="0" rotation="East" type="Memory Board" file="../Computer/Memory/Memory Board/Memory Board.xml" left="-13" top="-25" right="13" bottom="25" typeY="-0.64999999999999991" nameY="0.85000000000000009">
+        <Pins>
+          <Pin name="J1-B3" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-B4" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-B5" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-B6" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-B7" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-B8" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-B9" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-B11" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-B12" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="D~{RD}" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="D~{WD}" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="Device CLK" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-B16" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-B18" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-B19" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-B20" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="~{Select Device}" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-B22" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-B23" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-B25" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-B26" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-B27" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-B28" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="~{Memory A}" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="~{Memory B}" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="DM7" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="DM6" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="DM5" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="DM4" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="DM3" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="DM2" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="DM1" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="DM0" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="~{Main RD}" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="~{Main WD}" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="AM5" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="AM4" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="AM3" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="AM2" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="AM1" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="AM0" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="~{Reset System}" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="J1-A2" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="J1-A3" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AD0" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AD1" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AD2" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AD3" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AD4" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AD5" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AD6" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AD7" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AD8" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AD9" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AD10" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AD11" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AD12" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AD13" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AD14" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="J1-A19" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="J1-A20" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="DD7" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="DD6" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="DD5" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="DD4" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="DD3" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="DD2" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="DD1" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="DD0" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="HD2" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="HD1" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="HD0" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AM23" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AM22" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AM21" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AM20" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AM19" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AM18" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AM17" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AM16" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AM15" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AM14" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AM13" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AM12" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AM11" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AM10" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AM9" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AM8" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AM7" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AM6" alignment="right" anchour="negative" weight="0"/>
+        </Pins>
+      </Subcircuit>
+      <Subcircuit name="PS2 Board" x="0" y="80" rotation="East" type="PS2 Board" file="../Computer/PS2/PS2 Board/PS2 Board.xml" left="-13" top="-25" right="12" bottom="25" typeY="-0.64999999999999991" nameY="0.85000000000000009">
+        <Pins>
+          <Pin name="Main CLK" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-B4" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-B5" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-B6" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-B7" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-B8" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="~{Main}" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="~{Main Access}" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-B12" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="D~{RD}" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="D~{WD}" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="Device CLK" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="~{Device CLK}" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-B18" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="~{Device Interrupt}" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="~{Reset Device}" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="~{Select Device}" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="~{Device Enable}" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-B23" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-B25" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-B26" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-B27" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-B28" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="~{Memory A}" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="~{Memory B}" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-D1" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-D2" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-D3" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-D4" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-D5" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-D6" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-D7" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-D8" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-D10" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-D11" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-D12" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-D13" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-D14" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-D15" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-D16" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="J1-D17" alignment="left" anchour="negative" weight="0"/>
+          <Pin name="~{Reset System}" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="J1-A2" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="J1-A3" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AD0" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AD1" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AD2" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AD3" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AD4" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AD5" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AD6" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AD7" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AD8" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AD9" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AD10" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AD11" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AD12" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AD13" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AD14" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AD15" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="AD16" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="DD7" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="DD6" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="DD5" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="DD4" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="DD3" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="DD2" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="DD1" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="DD0" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="HD2" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="HD1" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="HD0" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="J1-C1" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="J1-C2" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="J1-C3" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="J1-C4" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="J1-C5" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="J1-C6" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="J1-C7" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="J1-C8" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="J1-C9" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="J1-C10" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="J1-C11" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="J1-C12" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="J1-C13" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="J1-C14" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="J1-C15" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="J1-C16" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="J1-C17" alignment="right" anchour="negative" weight="0"/>
+          <Pin name="J1-C18" alignment="right" anchour="negative" weight="0"/>
+        </Pins>
+      </Subcircuit>
+      <Plug name="" x="30" y="-8" rotation="East" board1="Processor Board" connector1="J5" board2="Mainboard Small" connector2="MPU0" left="-6.2999999999999998" top="-1.3" right="6.2999999999999998" bottom="1.3"/>
+      <Plug name="" x="30" y="8" rotation="East" board1="Processor Board" connector1="J1" board2="Mainboard Small" connector2="MPD0" left="-6.2999999999999998" top="-1.3" right="6.2999999999999998" bottom="1.3"/>
+      <Plug name="" x="-27" y="0" rotation="East" board1="Memory Board" connector1="J1" board2="Mainboard Small" connector2="DEV18" left="-6.5499999999999998" top="-1.3" right="6.5499999999999998" bottom="1.3"/>
+      <Plug name="" x="0" y="24" rotation="East" board1="PS2 Board" connector1="J1" board2="Mainboard Small" connector2="DEV19" left="-6.5499999999999998" top="-1.3" right="6.5499999999999998" bottom="1.3"/>
+    </Circuit>
+  </Circuits>
+</Logicim>
