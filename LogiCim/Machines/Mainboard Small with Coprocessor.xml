@@ -14,6 +14,14 @@
       <Column pins="Processor Board/B6/PID0..PID7"/>
       <Row cells="=A5" time="600000" note="Every read was as it should be"/>
     </Test>
+    <Test name="Coprocessor Board Run" circuit="Mainboard Small with Coprocessor">
+      <Part path="Processor Board/B4/IC46" contents="../Programs/Coprocessor Board Run.bin"/>
+      <Part path="Coprocessor Board - Main/IC1" contents="../Programs/Device ROM.bin"/>
+      <Part path="Coprocessor Board - Main/B1/IC4" contents="../Programs/Coprocessor.bin"/>
+      <Part path="Mainboard Small/B16/IC2" resetTime="1500003"/>
+      <Column pins="Processor Board/B6/PID0..PID7"/>
+      <Row cells="=A5" time="600000" note="Every read was as it should be"/>
+    </Test>
     <Circuit type="Mainboard Small with Coprocessor">
       <Subcircuit name="Mainboard Small" x="0" y="0" rotation="East" type="Mainboard Small" file="../Computer/Main/Mainboard Small/Mainboard Small.xml" left="-7" top="-2" right="14" bottom="3" typeY="-0.64999999999999991" nameY="0.85000000000000009">
         <Pins>
