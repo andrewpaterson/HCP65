@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Clock Hold Standard/Clock Hold Standard.kicad_sch" madeWith="12" contents="5949486547829964328" converted="4974322605483124435" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Clock Hold Standard/Clock Hold Standard.kicad_sch" madeWith="12" contents="-2629654832240522514" converted="3877200067354945422" pinsPlaced="true">
       <Connector reference="J1" pins="24">
         <ConnectorPin number="1" x="34.290000000000006" y="54.609999999999999" supply="5V"/>
         <ConnectorPin number="2" x="34.290000000000006" y="57.149999999999999"/>
@@ -29,8 +29,7 @@
         <ConnectorPin number="13" x="54.609999999999999" y="82.549999999999997" supply="5V"/>
       </Connector>
     </Schematic>
-    <FaultMark mark="Recorded" fault="Outputs fight" part="IC2" symbol="541ef819-7aa9-47ae-be75-90bbf8f2db5c" pin="3" text="1"/>
-    <FaultMark mark="Recorded" fault="Outputs fight" part="IC2" symbol="541ef819-7aa9-47ae-be75-90bbf8f2db5c" pin="7" text="1"/>
+    <FaultMark mark="Not a fault" fault="Outputs fight" part="IC2" symbol="541ef819-7aa9-47ae-be75-90bbf8f2db5c" pin="3" text="A few ns as one hold code follows another.  The Hold Count board gives the lines a clock to settle"/>
     <FaultMark mark="Not a fault" fault="Outputs fight" part="IC4" symbol="cfc5b6f1-84f5-424a-aee4-cecb2ce92228" pin="3" text="A few ns as one hold code follows another.  The Hold Count board gives the lines a clock to settle"/>
     <Test name="Hold codes" circuit="Clock Hold Standard">
       <Column pins="~{Device Select}"/>
@@ -68,7 +67,7 @@
       <Pin name="H0_{OUT}" x="47" y="75" rotation="East" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="6" inverting="false" clockNotch="false" connectorPins="J1 17"/>
       <Pin name="J1-15" x="47" y="85" rotation="East" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="15" inverting="false" clockNotch="false" connectorPins="J1 15"/>
       <Pin name="J1-14" x="47" y="90" rotation="East" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="14" inverting="false" clockNotch="false" connectorPins="J1 14"/>
-      <Logic74Package name="IC3" x="32" y="22" rotation="East" schematicSymbol="6b58e2e4-3e52-4ac0-98c1-520ec52d7e46" schematicPins="1A=1,1B=2,2A=5,2B=6,1Y=7,2Y=3" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="2G02" pinSpacing="2"/>
+      <Logic74Package name="IC3" x="32" y="22" rotation="East" schematicSymbol="6b58e2e4-3e52-4ac0-98c1-520ec52d7e46" schematicPins="1A=1,1B=2,2A=5,2B=6,1Y=7,2Y=3" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="2G32" pinSpacing="2"/>
       <Logic74Package name="IC5" x="83" y="64" rotation="East" schematicSymbol="792c0457-446a-4219-adc8-90121ac2998a" schematicPins="1OE=1,2OE=19,1A3=8,1A2=6,1A1=4,1A0=2,2A3=11,2A2=13,2A1=15,2A0=17,1Y3=12,1Y2=14,1Y1=16,1Y0=18,2Y3=9,2Y2=7,2Y1=5,2Y0=3" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="244" pinSpacing="2" pinLayout="1OE=L0,2OE=L2,1A3=L4,1A2=L6,1A1=L8,1A0=L10,2A3=L12,2A2=L14,2A1=L16,2A0=L18,1Y3=R4,1Y2=R6,1Y1=R8,1Y0=R10,2Y3=R12,2Y2=R14,2Y1=R16,2Y0=R18"/>
       <Logic74Package name="IC4" x="127" y="42" rotation="East" schematicSymbol="cfc5b6f1-84f5-424a-aee4-cecb2ce92228" schematicPins="OE=19,DIR=1,B7=11,B6=12,B5=13,B4=14,B3=15,B2=16,B1=17,B0=18,A7=9,A6=8,A5=7,A4=6,A3=5,A2=4,A1=3,A0=2" family="ABT" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="245" pinSpacing="2" pinLayout="OE=L0,DIR=L2,B7=L4,B6=L6,B5=L8,B4=L10,B3=L12,B2=L14,B1=L16,B0=L18,A7=R4,A6=R6,A5=R8,A4=R10,A3=R12,A2=R14,A1=R16,A0=R18"/>
       <Pull name="RN1.1" x="104" y="70" rotation="East" schematicSymbol="b0c4b598-013e-4a3e-b244-6aa2561b9754" resistance="4700" direction="Up" rail="3.3V" capacitance="3"/>

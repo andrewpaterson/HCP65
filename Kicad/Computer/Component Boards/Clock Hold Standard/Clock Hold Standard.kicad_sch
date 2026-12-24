@@ -2364,7 +2364,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Nexperia:74LVC2G02DP,125"
+		(symbol "Nexperia:74LVC2G32DP,125"
 			(pin_names
 				(offset 0.762)
 			)
@@ -2372,15 +2372,15 @@
 			(in_bom yes)
 			(on_board yes)
 			(property "Reference" "IC"
-				(at 12.7 5.08 0)
+				(at 12.7 6.35 0)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
 				)
 			)
-			(property "Value" "74LVC2G02DP,125"
-				(at 12.7 3.175 0)
+			(property "Value" "74LVC2G32DP,125"
+				(at 12.7 4.445 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -2389,7 +2389,7 @@
 				)
 			)
 			(property "Footprint" "SamacSys_Parts:SOP65P400X110-8N"
-				(at 21.59 -23.495 0)
+				(at 23.495 -19.685 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -2398,8 +2398,8 @@
 					(hide yes)
 				)
 			)
-			(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC2G02.pdf"
-				(at 21.59 -26.035 0)
+			(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC2G32.pdf"
+				(at 23.495 -22.225 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -2408,8 +2408,8 @@
 					(hide yes)
 				)
 			)
-			(property "Description" "2-input NOR gate"
-				(at 12.7 -14.605 0)
+			(property "Description" "2-input OR gate"
+				(at 12.7 -13.335 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -2417,27 +2417,7 @@
 				)
 			)
 			(property "Height" "1.1"
-				(at 21.59 -27.94 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-					(hide yes)
-				)
-			)
-			(property "Mouser Part Number" "771-LVC2G02DP125"
-				(at 21.59 -33.655 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-					(hide yes)
-				)
-			)
-			(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Nexperia/74LVC2G02DP125?qs=me8TqzrmIYWiSMBpOBB%252Bsg%3D%3D"
-				(at 21.59 -36.195 0)
+				(at 23.495 -27.305 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -2447,7 +2427,7 @@
 				)
 			)
 			(property "Manufacturer_Name" "Nexperia"
-				(at 21.59 -38.735 0)
+				(at 23.495 -29.845 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -2456,8 +2436,8 @@
 					(hide yes)
 				)
 			)
-			(property "Manufacturer_Part_Number" "74LVC2G02DP,125"
-				(at 21.59 -41.275 0)
+			(property "Manufacturer_Part_Number" "74LVC2G32DP,125"
+				(at 23.495 -32.385 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -2466,8 +2446,8 @@
 					(hide yes)
 				)
 			)
-			(property "Silkscreen" "74LVC2G02"
-				(at 21.59 -20.955 0)
+			(property "Mouser Part Number" "771-LVC2G32DP125"
+				(at 23.495 -34.925 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -2476,7 +2456,26 @@
 					(hide yes)
 				)
 			)
-			(property "Garbage" "74LVC2G02 - Dual 2-input NOR gate@en-us"
+			(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Nexperia/74LVC2G32DP125?qs=me8TqzrmIYW%2FQ9dGbQTEYg%3D%3D"
+				(at 23.495 -37.465 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Silkscreen" "'2G32"
+				(at 12.7 -15.875 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Garbage" "Nexperia 74LVC2G32DP,125, Dual 2-Input OR Logic Gate, 8-Pin TSSOP"
 				(at 0 0 0)
 				(effects
 					(font
@@ -2485,158 +2484,10 @@
 					(hide yes)
 				)
 			)
-			(symbol "74LVC2G02DP,125_0_0"
-				(pin input line
-					(at 0 -1.27 0)
-					(length 5.08)
-					(name "1A"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input line
-					(at 0 -3.81 0)
-					(length 5.08)
-					(name "1B"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input line
-					(at 0 -6.35 0)
-					(length 5.08)
-					(name "2A"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input line
-					(at 0 -8.89 0)
-					(length 5.08)
-					(name "2B"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "6"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 -11.43 0)
-					(length 5.08)
-					(hide yes)
-					(name "GND"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 25.4 0 180)
-					(length 5.08)
-					(hide yes)
-					(name "3V"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "8"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin output inverted
-					(at 25.4 -2.54 180)
-					(length 5.08)
-					(name "1Y"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "7"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin output inverted
-					(at 25.4 -7.62 180)
-					(length 5.08)
-					(name "2Y"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(symbol "74LVC2G02DP,125_0_1"
+			(symbol "74LVC2G32DP,125_0_1"
 				(polyline
 					(pts
-						(xy 5.08 1.905) (xy 20.32 1.905) (xy 20.32 -13.335) (xy 5.08 -13.335) (xy 5.08 1.905)
+						(xy 5.08 3.175) (xy 20.32 3.175) (xy 20.32 -12.065) (xy 5.08 -12.065) (xy 5.08 3.175)
 					)
 					(stroke
 						(width 0.1524)
@@ -2647,9 +2498,9 @@
 					)
 				)
 				(arc
-					(start 9.437 -0.635)
-					(mid 10.4969 -2.54)
-					(end 9.437 -4.445)
+					(start 9.437 0.635)
+					(mid 10.4969 -1.27)
+					(end 9.437 -3.175)
 					(stroke
 						(width 0.254)
 						(type default)
@@ -2659,9 +2510,9 @@
 					)
 				)
 				(arc
-					(start 9.437 -5.715)
-					(mid 10.4969 -7.62)
-					(end 9.437 -9.525)
+					(start 9.437 -4.445)
+					(mid 10.4969 -6.35)
+					(end 9.437 -8.255)
 					(stroke
 						(width 0.254)
 						(type default)
@@ -2672,7 +2523,7 @@
 				)
 				(polyline
 					(pts
-						(xy 8.802 -1.27) (xy 10.0719 -1.27)
+						(xy 8.802 0) (xy 10.0719 0)
 					)
 					(stroke
 						(width 0)
@@ -2684,7 +2535,7 @@
 				)
 				(polyline
 					(pts
-						(xy 8.802 -3.81) (xy 10.0719 -3.81)
+						(xy 8.802 -2.54) (xy 10.0719 -2.54)
 					)
 					(stroke
 						(width 0)
@@ -2696,7 +2547,7 @@
 				)
 				(polyline
 					(pts
-						(xy 8.802 -6.35) (xy 10.0719 -6.35)
+						(xy 8.802 -5.08) (xy 10.0719 -5.08)
 					)
 					(stroke
 						(width 0)
@@ -2708,7 +2559,7 @@
 				)
 				(polyline
 					(pts
-						(xy 8.802 -8.89) (xy 10.0719 -8.89)
+						(xy 8.802 -7.62) (xy 10.0719 -7.62)
 					)
 					(stroke
 						(width 0)
@@ -2720,7 +2571,19 @@
 				)
 				(polyline
 					(pts
-						(xy 11.977 -0.635) (xy 9.437 -0.635)
+						(xy 11.977 0.635) (xy 9.437 0.635)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy 11.977 -3.175) (xy 9.437 -3.175)
 					)
 					(stroke
 						(width 0.254)
@@ -2744,19 +2607,7 @@
 				)
 				(polyline
 					(pts
-						(xy 11.977 -5.715) (xy 9.437 -5.715)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(polyline
-					(pts
-						(xy 11.977 -9.525) (xy 9.437 -9.525)
+						(xy 11.977 -8.255) (xy 9.437 -8.255)
 					)
 					(stroke
 						(width 0.254)
@@ -2767,9 +2618,9 @@
 					)
 				)
 				(arc
-					(start 14.517 -2.54)
-					(mid 13.5755 -3.9305)
-					(end 11.977 -4.445)
+					(start 14.517 -1.27)
+					(mid 13.5755 -2.6605)
+					(end 11.977 -3.175)
 					(stroke
 						(width 0.254)
 						(type default)
@@ -2779,9 +2630,9 @@
 					)
 				)
 				(arc
-					(start 14.517 -7.62)
-					(mid 13.5755 -9.0105)
-					(end 11.977 -9.525)
+					(start 14.517 -6.35)
+					(mid 13.5755 -7.7405)
+					(end 11.977 -8.255)
 					(stroke
 						(width 0.254)
 						(type default)
@@ -2791,9 +2642,9 @@
 					)
 				)
 				(arc
-					(start 11.977 -0.635)
-					(mid 13.576 -1.1488)
-					(end 14.517 -2.54)
+					(start 11.977 0.635)
+					(mid 13.576 0.1212)
+					(end 14.517 -1.27)
 					(stroke
 						(width 0.254)
 						(type default)
@@ -2803,31 +2654,9 @@
 					)
 				)
 				(arc
-					(start 11.977 -5.715)
-					(mid 13.576 -6.2288)
-					(end 14.517 -7.62)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(circle
-					(center 15.24 -2.54)
-					(radius 0.508)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(circle
-					(center 15.24 -7.62)
-					(radius 0.508)
+					(start 11.977 -4.445)
+					(mid 13.576 -4.9588)
+					(end 14.517 -6.35)
 					(stroke
 						(width 0.254)
 						(type default)
@@ -2838,7 +2667,7 @@
 				)
 				(polyline
 					(pts
-						(xy 15.875 -2.54) (xy 17.057 -2.54)
+						(xy 14.605 -1.27) (xy 16.51 -1.27)
 					)
 					(stroke
 						(width 0)
@@ -2850,7 +2679,7 @@
 				)
 				(polyline
 					(pts
-						(xy 15.875 -7.62) (xy 17.057 -7.62)
+						(xy 14.605 -6.35) (xy 16.51 -6.35)
 					)
 					(stroke
 						(width 0)
@@ -2858,6 +2687,154 @@
 					)
 					(fill
 						(type none)
+					)
+				)
+			)
+			(symbol "74LVC2G32DP,125_1_0"
+				(pin input line
+					(at 0 0 0)
+					(length 5.08)
+					(name "1A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at 0 -2.54 0)
+					(length 5.08)
+					(name "1B"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at 0 -5.08 0)
+					(length 5.08)
+					(name "2A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at 0 -7.62 0)
+					(length 5.08)
+					(name "2B"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -10.16 0)
+					(length 5.08)
+					(hide yes)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 25.4 1.27 180)
+					(length 5.08)
+					(hide yes)
+					(name "VCC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output line
+					(at 25.4 -1.27 180)
+					(length 5.08)
+					(name "1Y"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output line
+					(at 25.4 -6.35 180)
+					(length 5.08)
+					(name "2Y"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
 					)
 				)
 			)
@@ -5138,8 +5115,8 @@
 		)
 	)
 	(symbol
-		(lib_id "Nexperia:74LVC2G02DP,125")
-		(at 31.75 22.86 0)
+		(lib_id "Nexperia:74LVC2G32DP,125")
+		(at 31.75 24.13 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -5147,15 +5124,15 @@
 		(dnp no)
 		(uuid "6b58e2e4-3e52-4ac0-98c1-520ec52d7e46")
 		(property "Reference" "IC3"
-			(at 44.45 17.78 0)
+			(at 44.45 19.05 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Value" "74LVC2G02DP,125"
-			(at 44.45 19.685 0)
+		(property "Value" "74LVC2G32DP,125"
+			(at 44.45 20.955 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5164,7 +5141,7 @@
 			)
 		)
 		(property "Footprint" "SamacSys_Parts:SOP65P400X110-8N"
-			(at 53.34 46.355 0)
+			(at 53.34 47.625 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5173,8 +5150,8 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC2G02.pdf"
-			(at 53.34 48.895 0)
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC2G32.pdf"
+			(at 53.34 50.165 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5183,8 +5160,8 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "2-input NOR gate"
-			(at 44.45 37.465 0)
+		(property "Description" "2-input OR gate"
+			(at 44.45 38.735 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5192,7 +5169,7 @@
 			)
 		)
 		(property "Height" "1.1"
-			(at 53.34 50.8 0)
+			(at 53.34 52.07 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5201,8 +5178,8 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Part Number" "771-LVC2G02DP125"
-			(at 53.34 56.515 0)
+		(property "Mouser Part Number" "771-LVC2G32DP125"
+			(at 53.34 57.785 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5211,8 +5188,8 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Nexperia/74LVC2G02DP125?qs=me8TqzrmIYWiSMBpOBB%252Bsg%3D%3D"
-			(at 53.34 59.055 0)
+		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Nexperia/74LVC2G32DP125?qs=me8TqzrmIYW%2FQ9dGbQTEYg%3D%3D"
+			(at 53.34 60.325 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5222,7 +5199,7 @@
 			)
 		)
 		(property "Manufacturer_Name" "Nexperia"
-			(at 53.34 61.595 0)
+			(at 53.34 62.865 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5231,8 +5208,8 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer_Part_Number" "74LVC2G02DP,125"
-			(at 53.34 64.135 0)
+		(property "Manufacturer_Part_Number" "74LVC2G32DP,125"
+			(at 53.34 65.405 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5241,8 +5218,8 @@
 				(hide yes)
 			)
 		)
-		(property "Silkscreen" "74LVC2G02"
-			(at 53.34 43.815 0)
+		(property "Silkscreen" "'2G32"
+			(at 53.34 45.085 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5251,8 +5228,8 @@
 				(hide yes)
 			)
 		)
-		(property "Garbage" "74LVC2G02 - Dual 2-input NOR gate@en-us"
-			(at 31.75 22.86 0)
+		(property "Garbage" "Nexperia 74LVC2G32DP,125, Dual 2-Input OR Logic Gate, 8-Pin TSSOP"
+			(at 31.75 24.13 0)
 			(effects
 				(font
 					(size 1.27 1.27)

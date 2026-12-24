@@ -35,6 +35,7 @@ Update and route
 Update only: a part has changed, on the same pads and nets
 ----------------------------------------------------------
 
+[ ] Computer/Component Boards/Clock Hold Standard
 [ ] Computer/Main/Processor Reset Device
 
 

@@ -24,6 +24,9 @@ HCP65 Clock Hold Standard - schematic faults
 
    Fix: IC3 a 74LVC2G32 (dual OR), same pinout.
 
+   Fixed in the schematic 2026-12-24.  The PCB only needs updating, as nothing has to be routed.  On a board that is
+   already made, swap IC3.
+
    Every board with a Clock Hold Standard has this: Audio Board, Blitter
    Board, Coprocessor Board - Main, Graphics Board, LCD Board, Default Board
    (Main), PS2 Board, SD Card Board, UART Board and Video Board - Signals.
