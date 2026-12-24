@@ -324,6 +324,9 @@
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestStoredObjects.cpp">
       <Filter>Source\Object\Object\IO</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestCheckpoint.cpp">
+      <Filter>Source\Object\Object\IO</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestTransientObjects.cpp">
       <Filter>Source\Object\Object</Filter>
     </ClCompile>
@@ -478,6 +481,9 @@
     </ClInclude>
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjectFreeOrdering.h">
       <Filter>Source\Object\Object\Free</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjectStore.h">
+      <Filter>Source\Object\Object\IO</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestSetObject.h">
       <Filter>Source\Object\Object\Collection\Set</Filter>
