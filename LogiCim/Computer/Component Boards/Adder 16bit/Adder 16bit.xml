@@ -1,6 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
+    <Test name="Adds" circuit="Adder 16bit">
+      <Column pins="A_{0}..A_{15}"/>
+      <Column pins="B_{0}..B_{15}"/>
+      <Column pins="S_{0}..S_{15}"/>
+      <Column pins="C_{15}"/>
+      <Row cells="0 0 =0000 L" note="Nothing"/>
+      <Row cells="1 1 =0002 L" note="One and one"/>
+      <Row cells="5555 AAAA =FFFF L" note="Every bit, no carry"/>
+      <Row cells="FFFF 1 =0000 H" note="A carry through every bit"/>
+      <Row cells="FFFF FFFF =FFFE H" note="The most"/>
+      <Row cells="F0F 101 =1010 L" note="Carries out of the low nibbles"/>
+      <Row cells="8080 8080 =0100 H" note="Carries out of the high bits"/>
+      <Row cells="5678 7B19 =D191 L" note="Any two"/>
+    </Test>
     <Schematic file="../../../../Kicad/Computer/Component Boards/Adder 16bit/Adder 16bit.kicad_sch" madeWith="4" contents="-1074014297273467820" converted="8360191284738879810" pinsPlaced="true">
       <Connector reference="J2" pins="56">
         <ConnectorPin number="1" x="20.32" y="31.75"/>

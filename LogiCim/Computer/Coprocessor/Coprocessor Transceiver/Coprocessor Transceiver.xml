@@ -1,6 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
+    <Test name="Joins" circuit="Coprocessor Transceiver">
+      <Column pins="M~{Memory0•1}"/>
+      <Column pins="M~{Memory2•3}"/>
+      <Column pins="DM0..DM7"/>
+      <Column pins="Q0D_{0}..Q0D_{7}"/>
+      <Column pins="Q1D_{0}..Q1D_{7}"/>
+      <Row cells="1 1 Z Z Z" note="Neither"/>
+      <Row cells="0 1 5A =5A Z" note="To 0"/>
+      <Row cells="0 1 =A5 A5 Z" note="From 0"/>
+      <Row cells="1 0 3C Z =3C" note="To 1"/>
+      <Row cells="1 0 =C3 Z C3" note="From 1"/>
+      <Row cells="1 1 Z Z Z"/>
+      <Row cells="1 1 5A Z Z"/>
+      <Row cells="1 1 Z A5 5A"/>
+    </Test>
     <Schematic file="../../../../Kicad/Computer/Coprocessor/Coprocessor Transceiver/Coprocessor Transceiver.kicad_sch" madeWith="4" contents="-2994695090545631616" converted="1712821865739267110" pinsPlaced="true">
       <Connector reference="J2" pins="32">
         <ConnectorPin number="1" x="35.560000000000002" y="41.909999999999997"/>

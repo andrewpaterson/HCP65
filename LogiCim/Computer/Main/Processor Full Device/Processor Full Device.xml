@@ -1,6 +1,115 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
+    <Test name="Resets, NMIs and interrupts" circuit="Processor Full Device">
+      <Column pins="~{Device Reset}"/>
+      <Column pins="~{Device Select}"/>
+      <Column pins="~{RD}"/>
+      <Column pins="~{WD}"/>
+      <Column pins="A0..A4"/>
+      <Column pins="D0..D7"/>
+      <Column pins="~{MPU1 IRQ}_{in}..~{MPU3 IRQ}_{in}"/>
+      <Column pins="~{MPU1 Reset}_{out}..~{MPU3 Reset}_{out}"/>
+      <Column pins="~{MPU1 NMI}_{out}..~{MPU3 NMI}_{out}"/>
+      <Column pins="~{MPU1 IRQ}_{out}..~{MPU3 IRQ}_{out}"/>
+      <Row cells="0 1 1 1 0 Z 7 =0 =7 =7" note="Reset: all held in reset"/>
+      <Row cells="1 1 1 1 0 Z 7 =0 =7 =7"/>
+      <Row cells="1 0 1 1 1 06 7 X X X"/>
+      <Row cells="1 0 1 0 1 06 7 X X X"/>
+      <Row cells="1 0 1 1 1 06 7 =1 =7 =7" note="MPU1 runs"/>
+      <Row cells="1 0 1 1 1 00 7 X X X"/>
+      <Row cells="1 0 1 0 1 00 7 X X X"/>
+      <Row cells="1 0 1 1 1 00 7 =7 =7 =7" note="all run"/>
+      <Row cells="1 0 1 1 2 01 7 X X X"/>
+      <Row cells="1 0 1 0 2 01 7 X X X"/>
+      <Row cells="1 0 1 1 2 01 7 =7 =6 =7" note="An NMI to MPU1"/>
+      <Row cells="1 0 1 1 2 04 7 X X X"/>
+      <Row cells="1 0 1 0 2 04 7 X X X"/>
+      <Row cells="1 0 1 1 2 04 7 =7 =3 =7" note="to MPU3"/>
+      <Row cells="1 0 1 1 2 00 7 X X X"/>
+      <Row cells="1 0 1 0 2 00 7 X X X"/>
+      <Row cells="1 0 1 1 2 00 7 =7 =7 =7"/>
+      <Row cells="1 0 1 1 3 02 7 X X X"/>
+      <Row cells="1 0 1 0 3 02 7 X X X"/>
+      <Row cells="1 0 1 1 3 02 7 =7 =7 =5" note="An IRQ to MPU2"/>
+      <Row cells="1 0 1 1 3 05 7 X X X"/>
+      <Row cells="1 0 1 0 3 05 7 X X X"/>
+      <Row cells="1 0 1 1 3 05 7 =7 =7 =2" note="to 1 and 3"/>
+      <Row cells="0 1 1 1 0 Z 7 =0 =7 =7" note="Reset"/>
+    </Test>
+    <Test name="Reads back" circuit="Processor Full Device">
+      <Column pins="~{Device Reset}"/>
+      <Column pins="~{Device Select}"/>
+      <Column pins="~{RD}"/>
+      <Column pins="~{WD}"/>
+      <Column pins="A0..A4"/>
+      <Column pins="D0..D7"/>
+      <Column pins="~{MPU1 IRQ}_{in}..~{MPU3 IRQ}_{in}"/>
+      <Column pins="~{MPU1 Reset}_{out}..~{MPU3 Reset}_{out}"/>
+      <Column pins="~{MPU1 NMI}_{out}..~{MPU3 NMI}_{out}"/>
+      <Column pins="~{MPU1 IRQ}_{out}..~{MPU3 IRQ}_{out}"/>
+      <Row cells="0 1 1 1 0 Z 7 =0 =7 =7" note="Reset: all held in reset"/>
+      <Row cells="1 1 1 1 0 Z 7 =0 =7 =7"/>
+      <Row cells="1 0 1 1 1 05 7 X X X"/>
+      <Row cells="1 0 1 0 1 05 7 X X X"/>
+      <Row cells="1 0 1 1 1 05 7 =2 =7 =7"/>
+      <Row cells="1 0 1 1 2 03 7 X X X"/>
+      <Row cells="1 0 1 0 2 03 7 X X X"/>
+      <Row cells="1 0 1 1 2 03 7 =2 =4 =7"/>
+      <Row cells="1 0 1 1 3 06 7 X X X"/>
+      <Row cells="1 0 1 0 3 06 7 X X X"/>
+      <Row cells="1 0 1 1 3 06 7 =2 =4 =1"/>
+      <Row cells="1 0 1 1 1 Z 7 =2 =4 =1"/>
+      <Row cells="1 0 0 1 1 =05 7 =2 =4 =1" note="The resets"/>
+      <Row cells="1 0 0 1 2 =03 7 =2 =4 =1" note="the NMIs"/>
+      <Row cells="1 0 0 1 3 =06 7 =2 =4 =1" note="the IRQs"/>
+      <Row cells="1 0 0 1 0 =00 7 =2 =4 =1" note="Their interrupts: none"/>
+      <Row cells="1 0 0 1 0 =01 6 =2 =4 =1" note="MPU1's"/>
+      <Row cells="1 0 0 1 0 =06 1 =2 =4 =1" note="MPU2's and MPU3's"/>
+    </Test>
+    <Test name="Keeps off the bus when another device is read" circuit="Processor Full Device">
+      <Column pins="~{Device Reset}"/>
+      <Column pins="~{Device Select}"/>
+      <Column pins="~{RD}"/>
+      <Column pins="~{WD}"/>
+      <Column pins="A0..A4"/>
+      <Column pins="D0..D7"/>
+      <Column pins="~{MPU1 IRQ}_{in}..~{MPU3 IRQ}_{in}"/>
+      <Column pins="~{MPU1 Reset}_{out}..~{MPU3 Reset}_{out}"/>
+      <Column pins="~{MPU1 NMI}_{out}..~{MPU3 NMI}_{out}"/>
+      <Column pins="~{MPU1 IRQ}_{out}..~{MPU3 IRQ}_{out}"/>
+      <Row cells="0 1 1 1 0 Z 7 =0 =7 =7" note="Reset: all held in reset"/>
+      <Row cells="1 1 1 1 0 Z 7 =0 =7 =7"/>
+      <Row cells="1 1 0 1 0 Z 7 =0 =7 =7" note="Another device"/>
+      <Row cells="1 1 0 1 1 Z 7 =0 =7 =7"/>
+    </Test>
+    <Test name="Takes the data at the end of the write" circuit="Processor Full Device">
+      <Column pins="~{Device Reset}"/>
+      <Column pins="~{Device Select}"/>
+      <Column pins="~{RD}"/>
+      <Column pins="~{WD}"/>
+      <Column pins="A0..A4"/>
+      <Column pins="D0..D7"/>
+      <Column pins="~{MPU1 IRQ}_{in}..~{MPU3 IRQ}_{in}"/>
+      <Column pins="~{MPU1 Reset}_{out}..~{MPU3 Reset}_{out}"/>
+      <Column pins="~{MPU1 NMI}_{out}..~{MPU3 NMI}_{out}"/>
+      <Column pins="~{MPU1 IRQ}_{out}..~{MPU3 IRQ}_{out}"/>
+      <Row cells="0 1 1 1 0 Z 7 =0 =7 =7" note="Reset: all held in reset"/>
+      <Row cells="1 1 1 1 0 Z 7 =0 =7 =7"/>
+      <Row cells="1 0 1 0 1 FF 7 X X X" note="~WD falls before the data is there"/>
+      <Row cells="1 0 1 0 1 02 7 X X X"/>
+      <Row cells="1 0 1 1 1 02 7 =5 =7 =7" note="~WD rises"/>
+    </Test>
+    <Test name="Interrupts MPU0" circuit="Processor Full Device">
+      <Column pins="~{MPU1 IRQ}_{in}..~{MPU3 IRQ}_{in}"/>
+      <Column pins="~{Device Interrupt}"/>
+      <Row cells="7 H"/>
+      <Row cells="6 L"/>
+      <Row cells="5 L"/>
+      <Row cells="3 L"/>
+      <Row cells="0 L"/>
+      <Row cells="7 H"/>
+    </Test>
     <Schematic file="../../../../Kicad/Computer/Main/Processor Full Device/Processor Full Device.kicad_sch" madeWith="4" contents="-570687589713270530" converted="-7062886826313455739" pinsPlaced="true">
       <Connector reference="J1" pins="40">
         <ConnectorPin number="1" x="41.909999999999997" y="191.77000000000001"/>

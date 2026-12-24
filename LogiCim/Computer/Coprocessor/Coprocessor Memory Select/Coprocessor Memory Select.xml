@@ -1,6 +1,36 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
+    <Test name="Decodes" circuit="Coprocessor Memory Select">
+      <Column pins="~{Memory A}"/>
+      <Column pins="~{Memory B}"/>
+      <Column pins="AM19..AM20"/>
+      <Column pins="M~{Memory0•1}"/>
+      <Column pins="M~{Memory2•3}"/>
+      <Column pins="M~{Memory4•5}"/>
+      <Column pins="M~{Memory6•7}"/>
+      <Column pins="M~{Memory0}..M~{Memory7}"/>
+      <Row cells="1 1 0 H H H H =FF" time="50" note="Not selected"/>
+      <Row cells="0 1 0 L H H H =FE" time="50" note="Coprocessor 0, chip 0"/>
+      <Row cells="0 1 1 L H H H =FD" time="50" note="Coprocessor 0, chip 1"/>
+      <Row cells="0 1 2 H L H H =FB" time="50" note="Coprocessor 1, chip 2"/>
+      <Row cells="0 1 3 H L H H =F7" time="50" note="Coprocessor 1, chip 3"/>
+      <Row cells="1 0 0 H H L H =EF" time="50" note="Coprocessor 2, chip 4"/>
+      <Row cells="1 0 1 H H L H =DF" time="50" note="Coprocessor 2, chip 5"/>
+      <Row cells="1 0 2 H H H L =BF" time="50" note="Coprocessor 3, chip 6"/>
+      <Row cells="1 0 3 H H H L =7F" time="50" note="Coprocessor 3, chip 7"/>
+    </Test>
+    <Test name="Interrupts" circuit="Coprocessor Memory Select">
+      <Column pins="~{INT0}..~{INT3}"/>
+      <Column pins="~{INT}"/>
+      <Row cells="F H" time="50" note="None"/>
+      <Row cells="E L" time="50" note="0"/>
+      <Row cells="D L" time="50" note="1"/>
+      <Row cells="B L" time="50" note="2"/>
+      <Row cells="7 L" time="50" note="3"/>
+      <Row cells="0 L" time="50" note="All"/>
+      <Row cells="F H" time="50"/>
+    </Test>
     <Schematic file="../../../../Kicad/Computer/Coprocessor/Coprocessor Memory Select/Coprocessor Memory Select.kicad_sch" madeWith="4" contents="-5828104781220157014" converted="8443254772716353408" pinsPlaced="true">
       <Connector reference="J2" pins="32">
         <ConnectorPin number="1" x="35.560000000000002" y="24.129999999999999"/>

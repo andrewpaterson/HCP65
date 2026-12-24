@@ -1,6 +1,36 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
+    <Test name="Strobes" circuit="Device Decode stage B">
+      <Column pins="~{Device Registers}"/>
+      <Column pins="~{E2}"/>
+      <Column pins="E3"/>
+      <Column pins="A0..A2"/>
+      <Column pins="~{RD}_{IN}"/>
+      <Column pins="~{WD}_{IN}"/>
+      <Column pins="Y0+R..Y7+R"/>
+      <Column pins="Y0+W..Y7+W"/>
+      <Row cells="0 0 1 0 0 1 =01 =00" note="Reads 0"/>
+      <Row cells="0 0 1 0 1 0 =00 =01" note="Writes 0"/>
+      <Row cells="0 0 1 1 0 1 =02 =00" note="Reads 1"/>
+      <Row cells="0 0 1 1 1 0 =00 =02" note="Writes 1"/>
+      <Row cells="0 0 1 2 0 1 =04 =00" note="Reads 2"/>
+      <Row cells="0 0 1 2 1 0 =00 =04" note="Writes 2"/>
+      <Row cells="0 0 1 3 0 1 =08 =00" note="Reads 3"/>
+      <Row cells="0 0 1 3 1 0 =00 =08" note="Writes 3"/>
+      <Row cells="0 0 1 4 0 1 =10 =00" note="Reads 4"/>
+      <Row cells="0 0 1 4 1 0 =00 =10" note="Writes 4"/>
+      <Row cells="0 0 1 5 0 1 =20 =00" note="Reads 5"/>
+      <Row cells="0 0 1 5 1 0 =00 =20" note="Writes 5"/>
+      <Row cells="0 0 1 6 0 1 =40 =00" note="Reads 6"/>
+      <Row cells="0 0 1 6 1 0 =00 =40" note="Writes 6"/>
+      <Row cells="0 0 1 7 0 1 =80 =00" note="Reads 7"/>
+      <Row cells="0 0 1 7 1 0 =00 =80" note="Writes 7"/>
+      <Row cells="0 0 1 3 1 1 =00 =00" note="Neither"/>
+      <Row cells="1 0 1 3 0 1 =00 =00" note="Not the registers"/>
+      <Row cells="0 1 1 3 0 1 =00 =00" note="Another block, ~E2"/>
+      <Row cells="0 0 0 3 1 0 =00 =00" note="Another block, E3"/>
+    </Test>
     <Schematic file="../../../../Kicad/Computer/Component Boards/Device Decode stage B/Device Decode stage B.kicad_sch" madeWith="4" contents="471105461048642891" converted="1746928252238934542" pinsPlaced="true">
       <Connector reference="J1" pins="32">
         <ConnectorPin number="1" x="27.940000000000001" y="60.960000000000001"/>

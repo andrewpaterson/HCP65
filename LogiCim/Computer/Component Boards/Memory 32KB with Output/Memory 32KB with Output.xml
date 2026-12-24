@@ -1,6 +1,46 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
+    <Test name="Writes, reads and latches" circuit="Memory 32KB with Output">
+      <Column pins="M0..M14"/>
+      <Column pins="M~{OE}"/>
+      <Column pins="M~{WE}"/>
+      <Column pins="T~{OE}"/>
+      <Column pins="TDIR"/>
+      <Column pins="D0..D7"/>
+      <Column pins="LLE"/>
+      <Column pins="L~{OE}"/>
+      <Column pins="LQ0..LQ7"/>
+      <Row cells="0 1 1 1 1 Z 0 1 Z" note="Nothing on either bus"/>
+      <Row cells="0 1 1 0 0 11 0 1 Z" note="Writes 11 to 0000"/>
+      <Row cells="0 1 0 0 0 . 0 1 Z"/>
+      <Row cells="0 1 1 0 0 . 0 1 Z"/>
+      <Row cells="1 1 1 0 0 22 0 1 Z" note="Writes 22 to 0001"/>
+      <Row cells="1 1 0 0 0 . 0 1 Z"/>
+      <Row cells="1 1 1 0 0 . 0 1 Z"/>
+      <Row cells="4000 1 1 0 0 33 0 1 Z" note="Writes 33 to 4000"/>
+      <Row cells="4000 1 0 0 0 . 0 1 Z"/>
+      <Row cells="4000 1 1 0 0 . 0 1 Z"/>
+      <Row cells="2AAA 1 1 0 0 5A 0 1 Z" note="Writes 5A to 2AAA"/>
+      <Row cells="2AAA 1 0 0 0 . 0 1 Z"/>
+      <Row cells="2AAA 1 1 0 0 . 0 1 Z"/>
+      <Row cells="5555 1 1 0 0 A5 0 1 Z" note="Writes A5 to 5555"/>
+      <Row cells="5555 1 0 0 0 . 0 1 Z"/>
+      <Row cells="5555 1 1 0 0 . 0 1 Z"/>
+      <Row cells="7FFF 1 1 0 0 EE 0 1 Z" note="Writes EE to 7FFF"/>
+      <Row cells="7FFF 1 0 0 0 . 0 1 Z"/>
+      <Row cells="7FFF 1 1 0 0 . 0 1 Z"/>
+      <Row cells="0 0 1 0 1 =11 0 1 Z" note="Reads 0000"/>
+      <Row cells="1 0 1 0 1 =22 0 1 Z" note="Reads 0001"/>
+      <Row cells="4000 0 1 0 1 =33 0 1 Z" note="Reads 4000"/>
+      <Row cells="2AAA 0 1 0 1 =5A 0 1 Z" note="Reads 2AAA"/>
+      <Row cells="5555 0 1 0 1 =A5 0 1 Z" note="Reads 5555"/>
+      <Row cells="7FFF 0 1 0 1 =EE 0 1 Z" note="Reads 7FFF"/>
+      <Row cells="5555 0 1 1 1 Z 1 0 =A5" note="Out through the latch"/>
+      <Row cells="5555 0 1 1 1 Z 0 0 =A5"/>
+      <Row cells="2AAA 0 1 1 1 Z 0 0 =A5" note="It holds"/>
+      <Row cells="2AAA 0 1 1 1 Z 1 0 =5A"/>
+    </Test>
     <Schematic file="../../../../Kicad/Computer/Component Boards/Memory 32KB with Output/Memory 32KB with Output.kicad_sch" madeWith="4" contents="-7385155058345896844" converted="7855807073856125225" pinsPlaced="true">
       <Connector reference="J1" pins="40">
         <ConnectorPin number="1" x="30.48" y="34.289999999999999"/>

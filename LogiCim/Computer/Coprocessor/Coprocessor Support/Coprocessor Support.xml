@@ -1,6 +1,61 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
+    <Test name="Interrupts" circuit="Coprocessor Support">
+      <Column pins="~{Reset}"/>
+      <Column pins="CLR"/>
+      <Column pins="CA0..CA19"/>
+      <Column pins="INT"/>
+      <Column pins="~{INT}"/>
+      <Row cells="0 0 0 L H" note="Reset"/>
+      <Row cells="1 0 0 L H"/>
+      <Row cells="1 0 FFFFF H L" note="Touched"/>
+      <Row cells="1 0 0 H L" note="It stays"/>
+      <Row cells="1 1 0 L H" note="Cleared"/>
+      <Row cells="1 0 0 L H"/>
+      <Row cells="1 0 FFFFF H L" note="Again"/>
+      <Row cells="1 0 1234 H L"/>
+      <Row cells="0 0 1234 L H" note="Reset clears it too"/>
+      <Row cells="1 0 1234 L H"/>
+    </Test>
+    <Test name="No other address interrupts" circuit="Coprocessor Support">
+      <Column pins="~{Reset}"/>
+      <Column pins="CLR"/>
+      <Column pins="CA0..CA19"/>
+      <Column pins="INT"/>
+      <Column pins="~{INT}"/>
+      <Row cells="0 0 0 L H" note="Reset"/>
+      <Row cells="1 0 0 L H"/>
+      <Row cells="1 0 FFFFE L H" note="But for bit 0"/>
+      <Row cells="1 0 FFFFD L H" note="But for bit 1"/>
+      <Row cells="1 0 FFFFB L H" note="But for bit 2"/>
+      <Row cells="1 0 FFFF7 L H" note="But for bit 3"/>
+      <Row cells="1 0 FFFEF L H" note="But for bit 4"/>
+      <Row cells="1 0 FFFDF L H" note="But for bit 5"/>
+      <Row cells="1 0 FFFBF L H" note="But for bit 6"/>
+      <Row cells="1 0 FFF7F L H" note="But for bit 7"/>
+      <Row cells="1 0 FFEFF L H" note="But for bit 8"/>
+      <Row cells="1 0 FFDFF L H" note="But for bit 9"/>
+      <Row cells="1 0 FFBFF L H" note="But for bit 10"/>
+      <Row cells="1 0 FF7FF L H" note="But for bit 11"/>
+      <Row cells="1 0 FEFFF L H" note="But for bit 12"/>
+      <Row cells="1 0 FDFFF L H" note="But for bit 13"/>
+      <Row cells="1 0 FBFFF L H" note="But for bit 14"/>
+      <Row cells="1 0 F7FFF L H" note="But for bit 15"/>
+      <Row cells="1 0 EFFFF L H" note="But for bit 16"/>
+      <Row cells="1 0 DFFFF L H" note="But for bit 17"/>
+      <Row cells="1 0 BFFFF L H" note="But for bit 18"/>
+      <Row cells="1 0 7FFFF L H" note="But for bit 19"/>
+    </Test>
+    <Test name="Chip selects" circuit="Coprocessor Support">
+      <Column pins="CA0..CA19"/>
+      <Column pins="CAMemory0"/>
+      <Column pins="CAMemory1"/>
+      <Row cells="0 L H"/>
+      <Row cells="7FFFF L H" note="The lower 512K"/>
+      <Row cells="80000 H L" note="The upper"/>
+      <Row cells="FFFFE H L"/>
+    </Test>
     <Schematic file="../../../../Kicad/Computer/Coprocessor/Coprocessor Support/Coprocessor Support.kicad_sch" madeWith="4" contents="-6144566209605007246" converted="-2895686659284310761" pinsPlaced="true">
       <Connector reference="J7" pins="32">
         <ConnectorPin number="1" x="160.02000000000001" y="45.719999999999999"/>

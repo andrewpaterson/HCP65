@@ -1,6 +1,49 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
+    <Test name="Finds two at once" circuit="Main Memory Full Abort">
+      <Column pins="~{Main}0..~{Main}7"/>
+      <Column pins="~{Set Contention}"/>
+      <Row cells="FF H" note="None"/>
+      <Row cells="FE H" note="Only 0"/>
+      <Row cells="FD H" note="Only 1"/>
+      <Row cells="FB H" note="Only 2"/>
+      <Row cells="F7 H" note="Only 3"/>
+      <Row cells="EF H" note="Only 4"/>
+      <Row cells="DF H" note="Only 5"/>
+      <Row cells="BF H" note="Only 6"/>
+      <Row cells="7F H" note="Only 7"/>
+      <Row cells="FC L" note="0 and 1"/>
+      <Row cells="FA L" note="0 and 2"/>
+      <Row cells="F6 L" note="0 and 3"/>
+      <Row cells="EE L" note="0 and 4"/>
+      <Row cells="DE L" note="0 and 5"/>
+      <Row cells="BE L" note="0 and 6"/>
+      <Row cells="7E L" note="0 and 7"/>
+      <Row cells="F9 L" note="1 and 2"/>
+      <Row cells="F5 L" note="1 and 3"/>
+      <Row cells="ED L" note="1 and 4"/>
+      <Row cells="DD L" note="1 and 5"/>
+      <Row cells="BD L" note="1 and 6"/>
+      <Row cells="7D L" note="1 and 7"/>
+      <Row cells="F3 L" note="2 and 3"/>
+      <Row cells="EB L" note="2 and 4"/>
+      <Row cells="DB L" note="2 and 5"/>
+      <Row cells="BB L" note="2 and 6"/>
+      <Row cells="7B L" note="2 and 7"/>
+      <Row cells="E7 L" note="3 and 4"/>
+      <Row cells="D7 L" note="3 and 5"/>
+      <Row cells="B7 L" note="3 and 6"/>
+      <Row cells="77 L" note="3 and 7"/>
+      <Row cells="CF L" note="4 and 5"/>
+      <Row cells="AF L" note="4 and 6"/>
+      <Row cells="6F L" note="4 and 7"/>
+      <Row cells="9F L" note="5 and 6"/>
+      <Row cells="5F L" note="5 and 7"/>
+      <Row cells="3F L" note="6 and 7"/>
+      <Row cells="0 L" note="All"/>
+      <Row cells="FF H"/>
+    </Test>
     <Schematic file="../../../../Kicad/Computer/Main/Main Memory Full Abort/Main Memory Full Abort.kicad_sch" madeWith="4" contents="5487072853864818285" converted="993861298602485320" pinsPlaced="true">
       <Connector reference="J4" pins="0"/>
       <Connector reference="J3" pins="16">

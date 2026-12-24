@@ -1,6 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
+    <Test name="Hold codes" circuit="Clock Hold Standard">
+      <Column pins="~{Device Select}"/>
+      <Column pins="~{Device RAM}"/>
+      <Column pins="~{Device Registers}"/>
+      <Column pins="~{Device ROM}"/>
+      <Column pins="~{RD}"/>
+      <Column pins="~{WD}"/>
+      <Column pins="H0_{REG}..H2_{REG}"/>
+      <Column pins="H0_{OUT}..H2_{OUT}"/>
+      <Row cells="1 1 1 1 1 1 5 Z" note="Not selected"/>
+      <Row cells="0 0 1 1 0 1 5 =1" note="RAM read"/>
+      <Row cells="0 0 1 1 1 0 5 =0" note="RAM write"/>
+      <Row cells="0 1 0 1 0 1 5 =5" note="Register read"/>
+      <Row cells="0 1 0 1 1 0 2 =2" note="Register write"/>
+      <Row cells="0 1 1 0 0 1 5 =3" note="ROM read"/>
+      <Row cells="0 1 1 1 1 1 5 =7" note="Selected, nothing chosen"/>
+    </Test>
     <Schematic file="../../../../Kicad/Computer/Component Boards/Clock Hold Standard/Clock Hold Standard.kicad_sch" madeWith="4" contents="5949486547829964328" converted="819229579843921845" pinsPlaced="true">
       <Connector reference="J1" pins="24">
         <ConnectorPin number="1" x="34.290000000000006" y="54.609999999999999"/>

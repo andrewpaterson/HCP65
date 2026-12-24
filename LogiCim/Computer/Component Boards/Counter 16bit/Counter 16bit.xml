@@ -1,6 +1,80 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
+    <Test name="Loads and counts" circuit="Counter 16bit">
+      <Column pins="~{Reset}"/>
+      <Column pins="CLK"/>
+      <Column pins="Count Enable"/>
+      <Column pins="D0..D7"/>
+      <Column pins="Latch High"/>
+      <Column pins="Latch Low"/>
+      <Column pins="C0..C15"/>
+      <Row cells="0 0 1 00 0 0 =0" note="Reset clears it"/>
+      <Row cells="1 C 1 . 0 0 =0001" note="Counts"/>
+      <Row cells="1 C 1 . 0 0 =0002"/>
+      <Row cells="1 C 1 . 0 0 =0003"/>
+      <Row cells="1 C 0 . 0 0 =0003" note="Held with Count Enable low"/>
+      <Row cells="1 C 0 00 1 0 X" note="Loads 00FE"/>
+      <Row cells="1 C 0 FE 0 1 X"/>
+      <Row cells="1 0 1 . 0 0 =00FE"/>
+      <Row cells="1 C 1 . 0 0 =00FF" note="Counts on"/>
+      <Row cells="1 C 1 . 0 0 =0100"/>
+      <Row cells="1 C 1 . 0 0 =0101"/>
+      <Row cells="1 C 0 0F 1 0 X" note="Loads 0FFE"/>
+      <Row cells="1 C 0 FE 0 1 X"/>
+      <Row cells="1 0 1 . 0 0 =0FFE"/>
+      <Row cells="1 C 1 . 0 0 =0FFF" note="Counts on"/>
+      <Row cells="1 C 1 . 0 0 =1000"/>
+      <Row cells="1 C 1 . 0 0 =1001"/>
+      <Row cells="1 C 0 34 1 0 X" note="Loads 3456"/>
+      <Row cells="1 C 0 56 0 1 X"/>
+      <Row cells="1 0 1 . 0 0 =3456"/>
+      <Row cells="1 C 1 . 0 0 =3457" note="Counts on"/>
+      <Row cells="1 C 1 . 0 0 =3458"/>
+      <Row cells="1 C 1 . 0 0 =3459"/>
+      <Row cells="1 C 0 FF 1 0 X" note="Loads FFFE"/>
+      <Row cells="1 C 0 FE 0 1 X"/>
+      <Row cells="1 0 1 . 0 0 =FFFE"/>
+      <Row cells="1 C 1 . 0 0 =FFFF" note="Counts on"/>
+      <Row cells="1 C 1 . 0 0 =0000"/>
+      <Row cells="1 C 1 . 0 0 =0001"/>
+      <Row cells="0 0 1 . 0 0 =0" note="Reset clears it again"/>
+    </Test>
+    <Test name="Holds at F" circuit="Counter 16bit">
+      <Column pins="~{Reset}"/>
+      <Column pins="CLK"/>
+      <Column pins="Count Enable"/>
+      <Column pins="D0..D7"/>
+      <Column pins="Latch High"/>
+      <Column pins="Latch Low"/>
+      <Column pins="C0..C15"/>
+      <Row cells="0 0 0 00 0 0 X" note="Reset"/>
+      <Row cells="1 C 0 02 1 0 X" note="Loads 023F"/>
+      <Row cells="1 C 0 3F 0 1 X"/>
+      <Row cells="1 C 0 . 0 0 =023F" note="Held, with the low nibble at F"/>
+      <Row cells="1 C 0 . 0 0 =023F" note="Held, with the low nibble at F"/>
+      <Row cells="1 C 0 . 0 0 =023F" note="Held, with the low nibble at F"/>
+    </Test>
+    <Test name="Carries out" circuit="Counter 16bit">
+      <Column pins="~{Reset}"/>
+      <Column pins="CLK"/>
+      <Column pins="Count Enable"/>
+      <Column pins="D0..D7"/>
+      <Column pins="Latch High"/>
+      <Column pins="Latch Low"/>
+      <Column pins="C0..C15"/>
+      <Column pins="TC_{0..3}"/>
+      <Column pins="TC_{12..15}"/>
+      <Row cells="0 0 0 00 0 0 X X X" note="Reset"/>
+      <Row cells="1 C 0 FF 1 0 X X X" note="Loads FFFE"/>
+      <Row cells="1 C 0 FE 0 1 X X X"/>
+      <Row cells="1 0 1 . 0 0 =FFFE L L" note="One short of the top"/>
+      <Row cells="1 C 1 . 0 0 =FFFF H H" note="The top: a counter after it counts next"/>
+      <Row cells="1 C 1 . 0 0 =0000 L L" note="and round"/>
+      <Row cells="1 C 0 FF 1 0 X X X" note="Loads FFF0"/>
+      <Row cells="1 C 0 F0 0 1 X X X"/>
+      <Row cells="1 0 1 . 0 0 =FFF0 L L" note="15 short of the top"/>
+    </Test>
     <Schematic file="../../../../Kicad/Computer/Component Boards/Counter 16bit/Counter 16bit.kicad_sch" madeWith="4" contents="9168969868674841177" converted="-8983500085667710942" pinsPlaced="true">
       <Connector reference="J1" pins="40">
         <ConnectorPin number="1" x="30.48" y="25.399999999999999"/>

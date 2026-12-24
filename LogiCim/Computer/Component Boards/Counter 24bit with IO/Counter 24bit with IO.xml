@@ -1,6 +1,97 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits powerUp="Random" powerUpSeed="1">
+    <Test name="Loads, counts and reads" circuit="Counter 24bit with IO">
+      <Column pins="~{Reset}"/>
+      <Column pins="CLK"/>
+      <Column pins="~{Load Count Start}"/>
+      <Column pins="Count Enable"/>
+      <Column pins="D0..D7"/>
+      <Column pins="Write Start Bank"/>
+      <Column pins="Write Start High"/>
+      <Column pins="Write Start Low"/>
+      <Column pins="Read Count Bank"/>
+      <Column pins="Read Count High"/>
+      <Column pins="Read Count Low"/>
+      <Column pins="Enable Latch Read Count"/>
+      <Column pins="C0..C23"/>
+      <Column pins="TC_{20..23}"/>
+      <Row cells="0 0 1 0 00 0 0 0 0 0 0 0 =0 X" note="Reset clears it"/>
+      <Row cells="1 0 1 0 34 1 0 0 0 0 0 0 X X" note="Writes the start 3456FE"/>
+      <Row cells="1 0 1 0 . 0 0 0 0 0 0 0 X X"/>
+      <Row cells="1 0 1 0 56 0 1 0 0 0 0 0 X X"/>
+      <Row cells="1 0 1 0 . 0 0 0 0 0 0 0 X X"/>
+      <Row cells="1 0 1 0 FE 0 0 1 0 0 0 0 X X"/>
+      <Row cells="1 0 1 0 . 0 0 0 0 0 0 0 X X"/>
+      <Row cells="1 C 0 0 FF 0 0 0 0 0 0 0 =3456FE X" note="and loads the count from it"/>
+      <Row cells="1 C 1 1 . 0 0 0 0 0 0 0 =3456FF L" note="Counts"/>
+      <Row cells="1 C 1 1 . 0 0 0 0 0 0 0 =345700 L"/>
+      <Row cells="1 C 1 1 . 0 0 0 0 0 0 0 =345701 L"/>
+      <Row cells="1 C 1 0 . 0 0 0 0 0 0 0 =345701 L" note="Held"/>
+      <Row cells="1 C 0 0 . 0 0 0 0 0 0 0 =3456FE L" note="The start is still there"/>
+      <Row cells="1 0 1 0 Z 0 0 0 0 0 0 1 X X" note="Nothing on the data bus between reads"/>
+      <Row cells="1 0 1 0 =FE 0 0 0 0 0 1 1 =3456FE X" note="Reads the low byte"/>
+      <Row cells="1 0 1 0 Z 0 0 0 0 0 0 1 X X"/>
+      <Row cells="1 0 1 0 =56 0 0 0 0 1 0 1 =3456FE X" note="Reads the high byte"/>
+      <Row cells="1 0 1 0 Z 0 0 0 0 0 0 1 X X"/>
+      <Row cells="1 0 1 0 =34 0 0 0 1 0 0 1 =3456FE X" note="Reads the bank byte"/>
+      <Row cells="1 0 1 0 Z 0 0 0 0 0 0 1 X X"/>
+      <Row cells="0 0 1 0 . 0 0 0 0 0 0 0 =0 X" note="Reset"/>
+    </Test>
+    <Test name="Holds at F" circuit="Counter 24bit with IO">
+      <Column pins="~{Reset}"/>
+      <Column pins="CLK"/>
+      <Column pins="~{Load Count Start}"/>
+      <Column pins="Count Enable"/>
+      <Column pins="D0..D7"/>
+      <Column pins="Write Start Bank"/>
+      <Column pins="Write Start High"/>
+      <Column pins="Write Start Low"/>
+      <Column pins="Read Count Bank"/>
+      <Column pins="Read Count High"/>
+      <Column pins="Read Count Low"/>
+      <Column pins="Enable Latch Read Count"/>
+      <Column pins="C0..C23"/>
+      <Column pins="TC_{20..23}"/>
+      <Row cells="0 0 1 0 00 0 0 0 0 0 0 0 X X" note="Reset"/>
+      <Row cells="1 0 1 0 00 1 0 0 0 0 0 0 X X" note="Writes the start 00023F"/>
+      <Row cells="1 0 1 0 . 0 0 0 0 0 0 0 X X"/>
+      <Row cells="1 0 1 0 02 0 1 0 0 0 0 0 X X"/>
+      <Row cells="1 0 1 0 . 0 0 0 0 0 0 0 X X"/>
+      <Row cells="1 0 1 0 3F 0 0 1 0 0 0 0 X X"/>
+      <Row cells="1 0 1 0 . 0 0 0 0 0 0 0 X X"/>
+      <Row cells="1 C 0 0 FF 0 0 0 0 0 0 0 =00023F X" note="and loads the count from it"/>
+      <Row cells="1 C 1 0 . 0 0 0 0 0 0 0 =00023F L" note="Held, with the low nibble at F"/>
+      <Row cells="1 C 1 0 . 0 0 0 0 0 0 0 =00023F L" note="Held, with the low nibble at F"/>
+      <Row cells="1 C 1 0 . 0 0 0 0 0 0 0 =00023F L" note="Held, with the low nibble at F"/>
+    </Test>
+    <Test name="Carries out" circuit="Counter 24bit with IO">
+      <Column pins="~{Reset}"/>
+      <Column pins="CLK"/>
+      <Column pins="~{Load Count Start}"/>
+      <Column pins="Count Enable"/>
+      <Column pins="D0..D7"/>
+      <Column pins="Write Start Bank"/>
+      <Column pins="Write Start High"/>
+      <Column pins="Write Start Low"/>
+      <Column pins="Read Count Bank"/>
+      <Column pins="Read Count High"/>
+      <Column pins="Read Count Low"/>
+      <Column pins="Enable Latch Read Count"/>
+      <Column pins="C0..C23"/>
+      <Column pins="TC_{20..23}"/>
+      <Row cells="0 0 1 0 00 0 0 0 0 0 0 0 X X" note="Reset"/>
+      <Row cells="1 0 1 0 FF 1 0 0 0 0 0 0 X X" note="Writes the start FFFFFE"/>
+      <Row cells="1 0 1 0 . 0 0 0 0 0 0 0 X X"/>
+      <Row cells="1 0 1 0 FF 0 1 0 0 0 0 0 X X"/>
+      <Row cells="1 0 1 0 . 0 0 0 0 0 0 0 X X"/>
+      <Row cells="1 0 1 0 FE 0 0 1 0 0 0 0 X X"/>
+      <Row cells="1 0 1 0 . 0 0 0 0 0 0 0 X X"/>
+      <Row cells="1 C 0 0 FF 0 0 0 0 0 0 0 =FFFFFE X" note="and loads the count from it"/>
+      <Row cells="1 0 1 1 . 0 0 0 0 0 0 0 =FFFFFE L" note="One short of the top"/>
+      <Row cells="1 C 1 1 . 0 0 0 0 0 0 0 =FFFFFF H" note="The top: a counter after it counts next"/>
+      <Row cells="1 C 1 1 . 0 0 0 0 0 0 0 =000000 L" note="and round"/>
+    </Test>
     <Schematic file="../../../../Kicad/Computer/Component Boards/Counter 24bit with IO/Counter 24bit with IO.kicad_sch" madeWith="4" contents="-3703932681273920439" converted="5058552342684164168" pinsPlaced="false">
       <Connector reference="J1" pins="64">
         <ConnectorPin number="1" x="257.81" y="22.859999999999999"/>

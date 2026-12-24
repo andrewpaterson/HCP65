@@ -1,6 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
+    <Test name="Holds and reads" circuit="Register 24bit with IO">
+      <Column pins="D0..D7"/>
+      <Column pins="Latch Bank"/>
+      <Column pins="Latch High"/>
+      <Column pins="Latch Low"/>
+      <Column pins="Read Bank"/>
+      <Column pins="Read High"/>
+      <Column pins="Read Low"/>
+      <Column pins="~{OE}"/>
+      <Column pins="Q0..Q23"/>
+      <Row cells="12 1 0 0 0 0 0 0 X"/>
+      <Row cells="12 0 0 0 0 0 0 0 X" note="Bank"/>
+      <Row cells="34 0 1 0 0 0 0 0 X"/>
+      <Row cells="34 0 0 0 0 0 0 0 X" note="High"/>
+      <Row cells="56 0 0 1 0 0 0 0 =123456"/>
+      <Row cells="56 0 0 0 0 0 0 0 =123456" note="Low"/>
+      <Row cells="FF 0 0 0 0 0 0 0 =123456" note="Holds"/>
+      <Row cells="Z 0 0 0 0 0 0 0 =123456" note="Nothing on the data bus"/>
+      <Row cells="=12 0 0 0 1 0 0 0 =123456" note="Reads the bank"/>
+      <Row cells="=34 0 0 0 0 1 0 0 =123456" note="the high byte"/>
+      <Row cells="=56 0 0 0 0 0 1 0 =123456" note="and the low"/>
+      <Row cells="Z 0 0 0 0 0 0 1 Z" note="Let go of"/>
+    </Test>
     <Schematic file="../../../../Kicad/Computer/Component Boards/Register 24bit with IO/Register 24bit with IO.kicad_sch" madeWith="4" contents="-1992008159485578782" converted="2576625005291930365" pinsPlaced="true">
       <Connector reference="J2" pins="56">
         <ConnectorPin number="1" x="39.370000000000005" y="62.229999999999997"/>

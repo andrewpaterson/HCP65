@@ -1,6 +1,88 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
+    <Test name="Drives and reads" circuit="GPIO 4bit">
+      <Column pins="Enable"/>
+      <Column pins="Write GD _{0..3}"/>
+      <Column pins="Read GD _{0..3}"/>
+      <Column pins="Read"/>
+      <Column pins="D0..D7"/>
+      <Column pins="GPIO0..GPIO3"/>
+      <Row cells="0 1 0 1 F5 Z"/>
+      <Row cells="0 0 0 1 F5 Z" note="Written, but not enabled"/>
+      <Row cells="1 0 0 1 F5 =5" note="Enabled: all four driven"/>
+      <Row cells="1 1 0 1 FA =A" note="Other values"/>
+      <Row cells="1 0 0 1 FA =A"/>
+      <Row cells="1 0 0 1 Z =A" note="Nothing on the data bus"/>
+      <Row cells="1 0 1 1 =0A =A" note="Read"/>
+      <Row cells="1 0 0 1 Z =A"/>
+      <Row cells="1 1 0 1 00 X"/>
+      <Row cells="1 0 0 1 00 Z" note="No output enables"/>
+      <Row cells="1 0 1 1 =06 6" note="Reads what drives the pins"/>
+      <Row cells="1 0 1 1 =09 9"/>
+      <Row cells="1 0 1 0 =09 9" note="Read falls"/>
+      <Row cells="1 0 1 0 =09 6" note="and it holds"/>
+    </Test>
+    <Test name="Pin 0 alone is driven" circuit="GPIO 4bit">
+      <Column pins="Enable"/>
+      <Column pins="Write GD _{0..3}"/>
+      <Column pins="Read GD _{0..3}"/>
+      <Column pins="Read"/>
+      <Column pins="D0..D7"/>
+      <Column pins="GPIO0"/>
+      <Column pins="GPIO1"/>
+      <Column pins="GPIO2"/>
+      <Column pins="GPIO3"/>
+      <Row cells="1 1 0 1 11 X X X X"/>
+      <Row cells="1 0 0 1 . H Z Z Z" note="High"/>
+      <Row cells="1 1 0 1 10 X X X X"/>
+      <Row cells="1 0 0 1 . L Z Z Z" note="Low"/>
+    </Test>
+    <Test name="Pin 1 alone is driven" circuit="GPIO 4bit">
+      <Column pins="Enable"/>
+      <Column pins="Write GD _{0..3}"/>
+      <Column pins="Read GD _{0..3}"/>
+      <Column pins="Read"/>
+      <Column pins="D0..D7"/>
+      <Column pins="GPIO0"/>
+      <Column pins="GPIO1"/>
+      <Column pins="GPIO2"/>
+      <Column pins="GPIO3"/>
+      <Row cells="1 1 0 1 22 X X X X"/>
+      <Row cells="1 0 0 1 . Z H Z Z" note="High"/>
+      <Row cells="1 1 0 1 20 X X X X"/>
+      <Row cells="1 0 0 1 . Z L Z Z" note="Low"/>
+    </Test>
+    <Test name="Pin 2 alone is driven" circuit="GPIO 4bit">
+      <Column pins="Enable"/>
+      <Column pins="Write GD _{0..3}"/>
+      <Column pins="Read GD _{0..3}"/>
+      <Column pins="Read"/>
+      <Column pins="D0..D7"/>
+      <Column pins="GPIO0"/>
+      <Column pins="GPIO1"/>
+      <Column pins="GPIO2"/>
+      <Column pins="GPIO3"/>
+      <Row cells="1 1 0 1 44 X X X X"/>
+      <Row cells="1 0 0 1 . Z Z H Z" note="High"/>
+      <Row cells="1 1 0 1 40 X X X X"/>
+      <Row cells="1 0 0 1 . Z Z L Z" note="Low"/>
+    </Test>
+    <Test name="Pin 3 alone is driven" circuit="GPIO 4bit">
+      <Column pins="Enable"/>
+      <Column pins="Write GD _{0..3}"/>
+      <Column pins="Read GD _{0..3}"/>
+      <Column pins="Read"/>
+      <Column pins="D0..D7"/>
+      <Column pins="GPIO0"/>
+      <Column pins="GPIO1"/>
+      <Column pins="GPIO2"/>
+      <Column pins="GPIO3"/>
+      <Row cells="1 1 0 1 88 X X X X"/>
+      <Row cells="1 0 0 1 . Z Z Z H" note="High"/>
+      <Row cells="1 1 0 1 80 X X X X"/>
+      <Row cells="1 0 0 1 . Z Z Z L" note="Low"/>
+    </Test>
     <Schematic file="../../../../Kicad/Computer/Component Boards/GPIO 4bit/GPIO 4bit.kicad_sch" madeWith="4" contents="8497792874935381197" converted="1098588630083743808" pinsPlaced="true">
       <Connector reference="J1" pins="32">
         <ConnectorPin number="1" x="30.48" y="83.819999999999993"/>

@@ -1,6 +1,83 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
+    <Test name="Loads, counts and reads" circuit="Counter 16bit with IO">
+      <Column pins="~{Reset}"/>
+      <Column pins="CLK"/>
+      <Column pins="~{Load Count Start}"/>
+      <Column pins="Count Enable"/>
+      <Column pins="D0..D7"/>
+      <Column pins="Write Start Address High"/>
+      <Column pins="Write Start Address Low"/>
+      <Column pins="Read Address High"/>
+      <Column pins="Read Address Low"/>
+      <Column pins="Latch Address Enable"/>
+      <Column pins="C0..C15"/>
+      <Column pins="TC_{12..15}"/>
+      <Row cells="0 0 1 0 00 0 0 0 0 0 =0 X" note="Reset clears it"/>
+      <Row cells="1 0 1 0 56 1 0 0 0 0 X X" note="Writes the start 56FE"/>
+      <Row cells="1 0 1 0 . 0 0 0 0 0 X X"/>
+      <Row cells="1 0 1 0 FE 0 1 0 0 0 X X"/>
+      <Row cells="1 0 1 0 . 0 0 0 0 0 X X"/>
+      <Row cells="1 C 0 0 FF 0 0 0 0 0 =56FE X" note="and loads the count from it"/>
+      <Row cells="1 C 1 1 . 0 0 0 0 0 =56FF L" note="Counts"/>
+      <Row cells="1 C 1 1 . 0 0 0 0 0 =5700 L"/>
+      <Row cells="1 C 1 1 . 0 0 0 0 0 =5701 L"/>
+      <Row cells="1 C 1 0 . 0 0 0 0 0 =5701 L" note="Held"/>
+      <Row cells="1 C 0 0 . 0 0 0 0 0 =56FE L" note="The start is still there"/>
+      <Row cells="1 0 1 0 Z 0 0 0 0 1 X X" note="Nothing on the data bus between reads"/>
+      <Row cells="1 0 1 0 =FE 0 0 0 1 1 =56FE X" note="Reads the low byte"/>
+      <Row cells="1 0 1 0 Z 0 0 0 0 1 X X"/>
+      <Row cells="1 0 1 0 =56 0 0 1 0 1 =56FE X" note="Reads the high byte"/>
+      <Row cells="1 0 1 0 Z 0 0 0 0 1 X X"/>
+      <Row cells="0 0 1 0 . 0 0 0 0 0 =0 X" note="Reset"/>
+    </Test>
+    <Test name="Holds at F" circuit="Counter 16bit with IO">
+      <Column pins="~{Reset}"/>
+      <Column pins="CLK"/>
+      <Column pins="~{Load Count Start}"/>
+      <Column pins="Count Enable"/>
+      <Column pins="D0..D7"/>
+      <Column pins="Write Start Address High"/>
+      <Column pins="Write Start Address Low"/>
+      <Column pins="Read Address High"/>
+      <Column pins="Read Address Low"/>
+      <Column pins="Latch Address Enable"/>
+      <Column pins="C0..C15"/>
+      <Column pins="TC_{12..15}"/>
+      <Row cells="0 0 1 0 00 0 0 0 0 0 X X" note="Reset"/>
+      <Row cells="1 0 1 0 02 1 0 0 0 0 X X" note="Writes the start 023F"/>
+      <Row cells="1 0 1 0 . 0 0 0 0 0 X X"/>
+      <Row cells="1 0 1 0 3F 0 1 0 0 0 X X"/>
+      <Row cells="1 0 1 0 . 0 0 0 0 0 X X"/>
+      <Row cells="1 C 0 0 FF 0 0 0 0 0 =023F X" note="and loads the count from it"/>
+      <Row cells="1 C 1 0 . 0 0 0 0 0 =023F L" note="Held, with the low nibble at F"/>
+      <Row cells="1 C 1 0 . 0 0 0 0 0 =023F L" note="Held, with the low nibble at F"/>
+      <Row cells="1 C 1 0 . 0 0 0 0 0 =023F L" note="Held, with the low nibble at F"/>
+    </Test>
+    <Test name="Carries out" circuit="Counter 16bit with IO">
+      <Column pins="~{Reset}"/>
+      <Column pins="CLK"/>
+      <Column pins="~{Load Count Start}"/>
+      <Column pins="Count Enable"/>
+      <Column pins="D0..D7"/>
+      <Column pins="Write Start Address High"/>
+      <Column pins="Write Start Address Low"/>
+      <Column pins="Read Address High"/>
+      <Column pins="Read Address Low"/>
+      <Column pins="Latch Address Enable"/>
+      <Column pins="C0..C15"/>
+      <Column pins="TC_{12..15}"/>
+      <Row cells="0 0 1 0 00 0 0 0 0 0 X X" note="Reset"/>
+      <Row cells="1 0 1 0 FF 1 0 0 0 0 X X" note="Writes the start FFFE"/>
+      <Row cells="1 0 1 0 . 0 0 0 0 0 X X"/>
+      <Row cells="1 0 1 0 FE 0 1 0 0 0 X X"/>
+      <Row cells="1 0 1 0 . 0 0 0 0 0 X X"/>
+      <Row cells="1 C 0 0 FF 0 0 0 0 0 =FFFE X" note="and loads the count from it"/>
+      <Row cells="1 0 1 1 . 0 0 0 0 0 =FFFE L" note="One short of the top"/>
+      <Row cells="1 C 1 1 . 0 0 0 0 0 =FFFF H" note="The top: a counter after it counts next"/>
+      <Row cells="1 C 1 1 . 0 0 0 0 0 =0000 L" note="and round"/>
+    </Test>
     <Schematic file="../../../../Kicad/Computer/Component Boards/Counter 16bit with IO/Counter 16bit with IO.kicad_sch" madeWith="4" contents="-4112740647583711937" converted="-8052809265259842852" pinsPlaced="true">
       <Connector reference="J2" pins="40">
         <ConnectorPin number="1" x="46.989999999999995" y="138.43000000000001"/>

@@ -1,6 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
+    <Test name="Drives and lets go" circuit="Address Buffer 16bit">
+      <Column pins="A0_{IN}..A15_{IN}"/>
+      <Column pins="Device ~{CS}"/>
+      <Column pins="A0_{s}..A15_{s}"/>
+      <Row cells="0 0 =0000" note="Selected"/>
+      <Row cells="5555 0 =5555"/>
+      <Row cells="AAAA 0 =AAAA"/>
+      <Row cells="3456 0 =3456"/>
+      <Row cells="FFFF 0 =FFFF"/>
+      <Row cells="0 1 Z" note="Not selected: only its pulls"/>
+      <Row cells="0 . =FFFF" note="which are up"/>
+      <Row cells="5A5A 0 =5A5A" note="Selected again"/>
+    </Test>
     <Schematic file="../../../../Kicad/Computer/Component Boards/Address Buffer 16bit/Address Buffer 16bit.kicad_sch" madeWith="4" contents="-5931960121341642023" converted="-3117102512940314617" pinsPlaced="true">
       <Connector reference="J1" pins="40">
         <ConnectorPin number="1" x="46.989999999999995" y="43.18"/>

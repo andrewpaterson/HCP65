@@ -1,6 +1,75 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
+    <Test name="Reads and writes in turn" circuit="Graphics Signals">
+      <Column pins="~{Done}"/>
+      <Column pins="Write Start"/>
+      <Column pins="Main CLK"/>
+      <Column pins="Transparent"/>
+      <Column pins="Counting"/>
+      <Column pins="~{Read}"/>
+      <Column pins="~{Write}"/>
+      <Column pins="~{Main}"/>
+      <Row cells="0 0 0 0 L H H H" note="Reset by ~Done"/>
+      <Row cells="1 0 0 0 L H H H" note="Idle"/>
+      <Row cells="1 0 C 0 L H H H" note="It stays so"/>
+      <Row cells="1 1 0 0 L H H H" note="Start"/>
+      <Row cells="1 0 0 0 L H H H"/>
+      <Row cells="1 0 1 0 L H H H" note="MCLK up"/>
+      <Row cells="1 0 0 0 H L H L" note="and down: the first read"/>
+      <Row cells="1 0 1 0 H L H L"/>
+      <Row cells="1 0 0 0 H H L L" note="Its write"/>
+      <Row cells="1 0 1 0 H H L L"/>
+      <Row cells="1 0 0 0 H L H L" note="The next read"/>
+      <Row cells="1 0 1 1 H L H L" note="It's transparent"/>
+      <Row cells="1 0 0 1 H H H H" note="so there's no write"/>
+      <Row cells="1 0 1 0 H H L L"/>
+      <Row cells="1 0 0 0 H L H L"/>
+      <Row cells="0 0 0 0 L H H H" note="Done"/>
+      <Row cells="1 0 0 0 L H H H"/>
+      <Row cells="1 0 C 0 L H H H" note="It has stopped"/>
+    </Test>
+    <Test name="Loads the counters as it starts" circuit="Graphics Signals">
+      <Column pins="~{Done}"/>
+      <Column pins="Write Start"/>
+      <Column pins="Main CLK"/>
+      <Column pins="~{Load Count Start}"/>
+      <Row cells="0 0 0 H" note="Reset by ~Done"/>
+      <Row cells="1 0 0 H"/>
+      <Row cells="1 1 0 L" note="Start: loads"/>
+      <Row cells="1 0 0 L"/>
+      <Row cells="1 0 1 X"/>
+      <Row cells="1 0 0 X"/>
+      <Row cells="1 0 1 H" note="Counting: no longer"/>
+      <Row cells="1 0 0 H"/>
+    </Test>
+    <Test name="Main strobes" circuit="Graphics Signals">
+      <Column pins="~{Done}"/>
+      <Column pins="Write Start"/>
+      <Column pins="Main CLK"/>
+      <Column pins="Transparent"/>
+      <Column pins="~{Main Access}"/>
+      <Column pins="~{Main RD}"/>
+      <Column pins="~{Main WD}"/>
+      <Column pins="~{Main Read}"/>
+      <Column pins="~{Main Write}"/>
+      <Row cells="0 0 0 0 1 Z Z H H" note="Not this board's turn"/>
+      <Row cells="1 1 0 0 0 H H H H" note="Start"/>
+      <Row cells="1 0 1 0 0 H H H H"/>
+      <Row cells="1 0 0 0 0 L H L H" note="Read"/>
+      <Row cells="1 0 0 0 1 Z Z H H" note="Not its turn"/>
+      <Row cells="1 0 1 0 0 L H L H"/>
+      <Row cells="1 0 0 0 0 H L H L" note="Write"/>
+      <Row cells="1 0 0 0 1 Z Z H H"/>
+    </Test>
+    <Test name="Clocks" circuit="Graphics Signals">
+      <Column pins="Main CLK"/>
+      <Column pins="MCLK"/>
+      <Column pins="~{MCLK}"/>
+      <Row cells="0 L H"/>
+      <Row cells="1 H L"/>
+      <Row cells="0 L H"/>
+    </Test>
     <Schematic file="../../../../Kicad/Computer/Graphics/Graphics Signals/Graphics Signals.kicad_sch" madeWith="4" contents="8270384950642119983" converted="3901099421505460523" pinsPlaced="true">
       <Connector reference="J7" pins="32">
         <ConnectorPin number="1" x="39.370000000000005" y="83.819999999999993"/>

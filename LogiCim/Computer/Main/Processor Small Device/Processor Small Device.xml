@@ -1,6 +1,45 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
+    <Test name="Interrupts" circuit="Processor Small Device">
+      <Column pins="~{Device Reset}"/>
+      <Column pins="~{Device Select}"/>
+      <Column pins="~{RD}"/>
+      <Column pins="~{WD}"/>
+      <Column pins="A0..A4"/>
+      <Column pins="D0..D7"/>
+      <Column pins="~{MPU0 IRQ_{out}}"/>
+      <Column pins="H0..H2"/>
+      <Row cells="0 1 1 1 0 Z H Z" note="Reset"/>
+      <Row cells="1 1 1 1 0 Z H Z"/>
+      <Row cells="1 0 1 1 0 01 H =1"/>
+      <Row cells="1 0 1 0 0 01 L =1" note="Writes 1: interrupts"/>
+      <Row cells="1 0 1 1 0 01 L =1"/>
+      <Row cells="1 1 1 1 0 Z L Z"/>
+      <Row cells="1 0 0 1 0 =01 L =1" note="Reads"/>
+      <Row cells="1 0 0 1 1 Z L =1" note="Another address"/>
+      <Row cells="1 0 0 1 8 Z L =1"/>
+      <Row cells="1 0 1 0 1 00 L =1"/>
+      <Row cells="1 0 1 1 0 00 L =1"/>
+      <Row cells="1 0 1 0 0 00 H =1" note="Writes 0"/>
+      <Row cells="1 0 1 1 0 00 H =1"/>
+      <Row cells="1 0 0 1 0 =00 H =1" note="Reads"/>
+    </Test>
+    <Test name="Takes the data at the end of the write" circuit="Processor Small Device">
+      <Column pins="~{Device Reset}"/>
+      <Column pins="~{Device Select}"/>
+      <Column pins="~{RD}"/>
+      <Column pins="~{WD}"/>
+      <Column pins="A0..A4"/>
+      <Column pins="D0..D7"/>
+      <Column pins="~{MPU0 IRQ_{out}}"/>
+      <Column pins="H0..H2"/>
+      <Row cells="0 1 1 1 0 Z H Z" note="Reset"/>
+      <Row cells="1 1 1 1 0 Z H Z"/>
+      <Row cells="1 0 1 0 0 00 X =1" note="~WD falls before the data is there"/>
+      <Row cells="1 0 1 0 0 01 X =1"/>
+      <Row cells="1 0 1 1 0 01 L =1" note="~WD rises"/>
+    </Test>
     <Schematic file="../../../../Kicad/Computer/Main/Processor Small Device/Processor Small Device.kicad_sch" madeWith="4" contents="1051260651034768937" converted="-6964632340646556457" pinsPlaced="true">
       <Connector reference="J1" pins="32">
         <ConnectorPin number="1" x="33.019999999999996" y="57.149999999999999"/>

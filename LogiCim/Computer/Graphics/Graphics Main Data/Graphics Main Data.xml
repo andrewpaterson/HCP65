@@ -1,6 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
+    <Test name="Reads and writes" circuit="Graphics Main Data">
+      <Column pins="~{Main Read}"/>
+      <Column pins="~{Main Write}"/>
+      <Column pins="D0..D7"/>
+      <Column pins="MD0..MD7"/>
+      <Row cells="1 1 Z Z" note="Neither"/>
+      <Row cells="0 1 =5A 5A" note="Reads"/>
+      <Row cells="0 1 =A5 A5"/>
+      <Row cells="1 1 Z Z"/>
+      <Row cells="1 0 3C =3C" note="Writes"/>
+      <Row cells="1 0 C3 =C3"/>
+      <Row cells="1 1 Z Z"/>
+    </Test>
     <Schematic file="../../../../Kicad/Computer/Graphics/Graphics Main Data/Graphics Main Data.kicad_sch" madeWith="4" contents="-5812251599619233721" converted="4959828426874262515" pinsPlaced="true">
       <Connector reference="J5" pins="32">
         <ConnectorPin number="1" x="33.019999999999996" y="24.129999999999999"/>

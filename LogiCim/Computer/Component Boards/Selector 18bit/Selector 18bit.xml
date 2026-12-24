@@ -1,6 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
+    <Test name="Selects" circuit="Selector 18bit">
+      <Column pins="S"/>
+      <Column pins="A0..A17"/>
+      <Column pins="B0..B17"/>
+      <Column pins="Y0..Y17"/>
+      <Row cells="0 1A5A5 23C3C =1A5A5" note="A"/>
+      <Row cells="1 . . =23C3C" note="B"/>
+      <Row cells="0 25A5A 1C3C3 =25A5A" note="A"/>
+      <Row cells="1 . . =1C3C3" note="B"/>
+      <Row cells="0 0 3FFFF =00000"/>
+      <Row cells="1 . . =3FFFF"/>
+    </Test>
     <Schematic file="../../../../Kicad/Computer/Component Boards/Selector 18bit/Selector 18bit.kicad_sch" madeWith="4" contents="2165104469454186493" converted="-8299114564806413507" pinsPlaced="true">
       <Connector reference="J2" pins="64">
         <ConnectorPin number="1" x="24.129999999999999" y="24.129999999999999"/>

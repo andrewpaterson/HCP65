@@ -1,6 +1,33 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits powerUp="Random" powerUpSeed="1">
+    <Test name="Changes over" circuit="Clock Transition">
+      <Column pins="~{Reset}"/>
+      <Column pins="Fast Clock"/>
+      <Column pins="Slow Clock"/>
+      <Column pins="~{Select Fast}"/>
+      <Column pins="Clock"/>
+      <Row cells="0 0 0 1 L" note="Reset stops the clock"/>
+      <Row cells="0 0 1 1 L" note="the slow clock too"/>
+      <Row cells="1 0 0 1 L" note="Out of reset, slow wanted"/>
+      <Row cells="1 0 C 1 L" note="Slow edge 1"/>
+      <Row cells="1 0 C 1 L" note="Slow edge 2: on from its next"/>
+      <Row cells="1 0 1 1 H" note="Slow passes"/>
+      <Row cells="1 0 0 1 L"/>
+      <Row cells="1 1 0 1 L" note="Fast does not"/>
+      <Row cells="1 0 1 1 H"/>
+      <Row cells="1 0 0 1 L"/>
+      <Row cells="1 0 0 0 L" note="Fast wanted"/>
+      <Row cells="1 0 C 0 L" note="Slow edge 1"/>
+      <Row cells="1 0 C 0 L" note="Slow edge 2: slow is off"/>
+      <Row cells="1 C 0 0 L" note="Fast edge 1"/>
+      <Row cells="1 C 0 0 L" note="Fast edge 2: on from its next"/>
+      <Row cells="1 1 0 0 H" note="Fast passes"/>
+      <Row cells="1 0 0 0 L"/>
+      <Row cells="1 0 1 0 L" note="Slow does not"/>
+      <Row cells="1 0 0 0 L"/>
+      <Row cells="1 1 0 0 H"/>
+    </Test>
     <Schematic file="../../../../Kicad/Computer/Component Boards/Clock Transition/Clock Transition.kicad_sch" madeWith="4" contents="-5233414610786103628" converted="-1304409476409368598" pinsPlaced="false">
       <Connector reference="J1" pins="12">
         <ConnectorPin number="1" x="39.370000000000005" y="146.05000000000001"/>

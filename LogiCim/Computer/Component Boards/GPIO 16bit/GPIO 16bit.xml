@@ -1,6 +1,40 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits powerUp="Random" powerUpSeed="1">
+    <Test name="Drives and reads" circuit="GPIO 16bit">
+      <Column pins="Enable"/>
+      <Column pins="Write"/>
+      <Column pins="Write GD _{0..7}"/>
+      <Column pins="Write GD _{8..15}"/>
+      <Column pins="Write OE _{0..7}"/>
+      <Column pins="Write OE _{8..15}"/>
+      <Column pins="Read GD _{0..7}"/>
+      <Column pins="Read GD _{8..15}"/>
+      <Column pins="Read"/>
+      <Column pins="D0..D7"/>
+      <Column pins="GPIO0..GPIO15"/>
+      <Row cells="0 0 0 0 1 0 0 0 1 FF Z"/>
+      <Row cells="0 0 0 0 0 0 0 0 1 FF Z" note="Enables 0-7"/>
+      <Row cells="0 0 0 0 0 1 0 0 1 FF Z"/>
+      <Row cells="0 0 0 0 0 0 0 0 1 FF Z" note="Enables 8-15"/>
+      <Row cells="0 0 1 0 0 0 0 0 1 5A Z"/>
+      <Row cells="0 0 0 0 0 0 0 0 1 5A Z" note="Values 0-7"/>
+      <Row cells="0 0 0 1 0 0 0 0 1 C3 Z"/>
+      <Row cells="0 0 0 0 0 0 0 0 1 C3 Z" note="Values 8-15"/>
+      <Row cells="0 1 0 0 0 0 0 0 1 C3 Z"/>
+      <Row cells="0 0 0 0 0 0 0 0 1 C3 Z" note="All of it together"/>
+      <Row cells="1 0 0 0 0 0 0 0 1 . =C35A" note="Enabled"/>
+      <Row cells="1 0 1 0 0 0 0 0 1 FF =C35A" note="Other values"/>
+      <Row cells="1 0 0 0 0 0 0 0 1 FF =C35A" note="not yet"/>
+      <Row cells="1 1 0 0 0 0 0 0 1 FF =C3FF" note="and now"/>
+      <Row cells="1 0 0 0 0 0 0 0 1 Z =C3FF" note="Nothing on the data bus"/>
+      <Row cells="1 0 0 0 0 0 1 0 1 =FF =C3FF" note="Reads 0-7"/>
+      <Row cells="1 0 0 0 0 0 0 1 1 =C3 =C3FF" note="Reads 8-15"/>
+      <Row cells="0 0 0 0 0 0 1 0 1 =34 1234" note="Reads what drives the pins"/>
+      <Row cells="0 0 0 0 0 0 0 1 1 =12 1234"/>
+      <Row cells="0 0 0 0 0 0 0 1 0 =12 1234" note="Read falls"/>
+      <Row cells="0 0 0 0 0 0 0 1 0 =12 5678" note="and it holds"/>
+    </Test>
     <Schematic file="../../../../Kicad/Computer/Component Boards/GPIO 16bit/GPIO 16bit.kicad_sch" madeWith="4" contents="881790958163856236" converted="2201062332167269329" pinsPlaced="false">
       <Connector reference="J2" pins="20">
         <ConnectorPin number="1" x="63.5" y="213.36000000000001"/>

@@ -1,6 +1,104 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
+    <Test name="Loads and counts" circuit="Counter 24bit">
+      <Column pins="~{Reset}"/>
+      <Column pins="CLK"/>
+      <Column pins="Count Enable"/>
+      <Column pins="D0..D7"/>
+      <Column pins="Latch Bank"/>
+      <Column pins="Latch High"/>
+      <Column pins="Latch Low"/>
+      <Column pins="C0..C23"/>
+      <Row cells="0 0 1 00 0 0 0 =0" note="Reset clears it"/>
+      <Row cells="1 C 1 . 0 0 0 =000001" note="Counts"/>
+      <Row cells="1 C 1 . 0 0 0 =000002"/>
+      <Row cells="1 C 1 . 0 0 0 =000003"/>
+      <Row cells="1 C 0 . 0 0 0 =000003" note="Held with Count Enable low"/>
+      <Row cells="1 C 0 00 1 0 0 X" note="Loads 0000FE"/>
+      <Row cells="1 C 0 00 0 1 0 X"/>
+      <Row cells="1 C 0 FE 0 0 1 X"/>
+      <Row cells="1 0 1 . 0 0 0 =0000FE"/>
+      <Row cells="1 C 1 . 0 0 0 =0000FF" note="Counts on"/>
+      <Row cells="1 C 1 . 0 0 0 =000100"/>
+      <Row cells="1 C 1 . 0 0 0 =000101"/>
+      <Row cells="1 C 0 00 1 0 0 X" note="Loads 000FFE"/>
+      <Row cells="1 C 0 0F 0 1 0 X"/>
+      <Row cells="1 C 0 FE 0 0 1 X"/>
+      <Row cells="1 0 1 . 0 0 0 =000FFE"/>
+      <Row cells="1 C 1 . 0 0 0 =000FFF" note="Counts on"/>
+      <Row cells="1 C 1 . 0 0 0 =001000"/>
+      <Row cells="1 C 1 . 0 0 0 =001001"/>
+      <Row cells="1 C 0 12 1 0 0 X" note="Loads 123456"/>
+      <Row cells="1 C 0 34 0 1 0 X"/>
+      <Row cells="1 C 0 56 0 0 1 X"/>
+      <Row cells="1 0 1 . 0 0 0 =123456"/>
+      <Row cells="1 C 1 . 0 0 0 =123457" note="Counts on"/>
+      <Row cells="1 C 1 . 0 0 0 =123458"/>
+      <Row cells="1 C 1 . 0 0 0 =123459"/>
+      <Row cells="1 C 0 FF 1 0 0 X" note="Loads FFFFFE"/>
+      <Row cells="1 C 0 FF 0 1 0 X"/>
+      <Row cells="1 C 0 FE 0 0 1 X"/>
+      <Row cells="1 0 1 . 0 0 0 =FFFFFE"/>
+      <Row cells="1 C 1 . 0 0 0 =FFFFFF" note="Counts on"/>
+      <Row cells="1 C 1 . 0 0 0 =000000"/>
+      <Row cells="1 C 1 . 0 0 0 =000001"/>
+      <Row cells="1 C 0 00 1 0 0 X" note="Loads 00FFFE"/>
+      <Row cells="1 C 0 FF 0 1 0 X"/>
+      <Row cells="1 C 0 FE 0 0 1 X"/>
+      <Row cells="1 0 1 . 0 0 0 =00FFFE"/>
+      <Row cells="1 C 1 . 0 0 0 =00FFFF" note="Counts on"/>
+      <Row cells="1 C 1 . 0 0 0 =010000"/>
+      <Row cells="1 C 1 . 0 0 0 =010001"/>
+      <Row cells="1 C 0 0F 1 0 0 X" note="Loads 0FFFFE"/>
+      <Row cells="1 C 0 FF 0 1 0 X"/>
+      <Row cells="1 C 0 FE 0 0 1 X"/>
+      <Row cells="1 0 1 . 0 0 0 =0FFFFE"/>
+      <Row cells="1 C 1 . 0 0 0 =0FFFFF" note="Counts on"/>
+      <Row cells="1 C 1 . 0 0 0 =100000"/>
+      <Row cells="1 C 1 . 0 0 0 =100001"/>
+      <Row cells="0 0 1 . 0 0 0 =0" note="Reset clears it again"/>
+    </Test>
+    <Test name="Holds at F" circuit="Counter 24bit">
+      <Column pins="~{Reset}"/>
+      <Column pins="CLK"/>
+      <Column pins="Count Enable"/>
+      <Column pins="D0..D7"/>
+      <Column pins="Latch Bank"/>
+      <Column pins="Latch High"/>
+      <Column pins="Latch Low"/>
+      <Column pins="C0..C23"/>
+      <Row cells="0 0 0 00 0 0 0 X" note="Reset"/>
+      <Row cells="1 C 0 00 1 0 0 X" note="Loads 00023F"/>
+      <Row cells="1 C 0 02 0 1 0 X"/>
+      <Row cells="1 C 0 3F 0 0 1 X"/>
+      <Row cells="1 C 0 . 0 0 0 =00023F" note="Held, with the low nibble at F"/>
+      <Row cells="1 C 0 . 0 0 0 =00023F" note="Held, with the low nibble at F"/>
+      <Row cells="1 C 0 . 0 0 0 =00023F" note="Held, with the low nibble at F"/>
+    </Test>
+    <Test name="Carries out" circuit="Counter 24bit">
+      <Column pins="~{Reset}"/>
+      <Column pins="CLK"/>
+      <Column pins="Count Enable"/>
+      <Column pins="D0..D7"/>
+      <Column pins="Latch Bank"/>
+      <Column pins="Latch High"/>
+      <Column pins="Latch Low"/>
+      <Column pins="C0..C23"/>
+      <Column pins="TC_{0..3}"/>
+      <Column pins="TC_{20..23}"/>
+      <Row cells="0 0 0 00 0 0 0 X X X" note="Reset"/>
+      <Row cells="1 C 0 FF 1 0 0 X X X" note="Loads FFFFFE"/>
+      <Row cells="1 C 0 FF 0 1 0 X X X"/>
+      <Row cells="1 C 0 FE 0 0 1 X X X"/>
+      <Row cells="1 0 1 . 0 0 0 =FFFFFE L L" note="One short of the top"/>
+      <Row cells="1 C 1 . 0 0 0 =FFFFFF H H" note="The top: a counter after it counts next"/>
+      <Row cells="1 C 1 . 0 0 0 =000000 L L" note="and round"/>
+      <Row cells="1 C 0 FF 1 0 0 X X X" note="Loads FFFFF0"/>
+      <Row cells="1 C 0 FF 0 1 0 X X X"/>
+      <Row cells="1 C 0 F0 0 0 1 X X X"/>
+      <Row cells="1 0 1 . 0 0 0 =FFFFF0 L L" note="15 short of the top"/>
+    </Test>
     <Schematic file="../../../../Kicad/Computer/Component Boards/Counter 24bit/Counter 24bit.kicad_sch" madeWith="4" contents="1109871467578955259" converted="8957627784791194220" pinsPlaced="true">
       <Connector reference="J1" pins="56">
         <ConnectorPin number="1" x="34.290000000000006" y="48.259999999999998"/>

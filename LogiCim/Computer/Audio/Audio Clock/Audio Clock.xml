@@ -1,6 +1,50 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
+    <Test name="8KHz" circuit="Audio Clock">
+      <Column pins="~{Reset}"/>
+      <Column pins="Clock Select _{S0}..Clock Select _{S1}"/>
+      <Column pins="CLK"/>
+      <Column pins="~{CLK}"/>
+      <Row cells="0 2 L H" time="1000" note="Reset"/>
+      <Row cells="1 2 L H" time="25000" note="Released: before the second 32KHz edge"/>
+      <Row cells="1 2 H L" time="40000" note="after it"/>
+      <Row cells="1 2 H L" time="20000" note="Half of 8KHz is 61us"/>
+      <Row cells="1 2 L H" time="41000"/>
+    </Test>
+    <Test name="4KHz" circuit="Audio Clock">
+      <Column pins="~{Reset}"/>
+      <Column pins="Clock Select _{S0}..Clock Select _{S1}"/>
+      <Column pins="CLK"/>
+      <Column pins="~{CLK}"/>
+      <Row cells="0 3 L H" time="1000" note="Reset"/>
+      <Row cells="1 3 L H" time="85000" note="Released: before the fourth 32KHz edge"/>
+      <Row cells="1 3 H L" time="40000" note="after it"/>
+    </Test>
+    <Test name="16KHz" circuit="Audio Clock">
+      <Column pins="~{Reset}"/>
+      <Column pins="Clock Select _{S0}..Clock Select _{S1}"/>
+      <Column pins="CLK"/>
+      <Column pins="~{CLK}"/>
+      <Row cells="0 1 L H" time="1000" note="Reset"/>
+      <Row cells="1 1 H L" time="31500" note="Released: after the first 32KHz edge"/>
+    </Test>
+    <Test name="Writes both channels" circuit="Audio Clock">
+      <Column pins="~{Reset}"/>
+      <Column pins="Clock Select _{S0}..Clock Select _{S1}"/>
+      <Column pins="CLK"/>
+      <Column pins="A0"/>
+      <Column pins="~{WR}_{A}"/>
+      <Column pins="~{WR}_{B}"/>
+      <Column pins="~{WR}"/>
+      <Row cells="0 1 L X H H H" time="2000" note="Reset"/>
+      <Row cells="1 1 H X H H H" time="31500" note="CLK is high"/>
+      <Row cells="0 1 L L L H L" time="110" note="It falls: channel A"/>
+      <Row cells="0 1 L X H H H" time="200"/>
+      <Row cells="0 1 L H H L L" time="200" note="Channel B"/>
+      <Row cells="0 1 L X H H H" time="400"/>
+      <Row cells="0 1 L X H H H" time="1000" note="No more"/>
+    </Test>
     <Schematic file="../../../../Kicad/Computer/Audio/Audio Clock/Audio Clock.kicad_sch" madeWith="4" contents="-3814381936164828132" converted="-3920304928463885869" pinsPlaced="true">
       <Connector reference="J2" pins="32">
         <ConnectorPin number="1" x="35.560000000000002" y="66.040000000000006"/>

@@ -1,6 +1,31 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
+    <Test name="Compares" circuit="Comparator 10bit">
+      <Column pins="D0..D7"/>
+      <Column pins="Write A Low"/>
+      <Column pins="Write A High"/>
+      <Column pins="C0..C9"/>
+      <Column pins="~{C=A}"/>
+      <Row cells="5A 1 0 0 X"/>
+      <Row cells="5A 0 0 . X" note="Low latched"/>
+      <Row cells="02 0 1 . X"/>
+      <Row cells="02 0 0 . X" note="High latched: 25A"/>
+      <Row cells="FF 0 0 25A L" note="The same"/>
+      <Row cells=". . . 25B H" note="Bit 0 differs"/>
+      <Row cells=". . . 258 H" note="Bit 1 differs"/>
+      <Row cells=". . . 25E H" note="Bit 2 differs"/>
+      <Row cells=". . . 252 H" note="Bit 3 differs"/>
+      <Row cells=". . . 24A H" note="Bit 4 differs"/>
+      <Row cells=". . . 27A H" note="Bit 5 differs"/>
+      <Row cells=". . . 21A H" note="Bit 6 differs"/>
+      <Row cells=". . . 2DA H" note="Bit 7 differs"/>
+      <Row cells=". . . 35A H" note="Bit 8 differs"/>
+      <Row cells=". . . 5A H" note="Bit 9 differs"/>
+      <Row cells=". . . 25A L"/>
+      <Row cells="01 0 1 . H" note="Another high: 15A"/>
+      <Row cells=". 0 0 15A L"/>
+    </Test>
     <Schematic file="../../../../Kicad/Computer/Component Boards/Comparator 10bit/Comparator 10bit.kicad_sch" madeWith="4" contents="6406485841924849971" converted="-5057952577688890142" pinsPlaced="true">
       <Connector reference="J1" pins="32">
         <ConnectorPin number="1" x="33.019999999999996" y="35.560000000000002"/>

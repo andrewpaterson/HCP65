@@ -1,6 +1,80 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
+    <Test name="Takes in two bytes" circuit="PS2 FIFO">
+      <Column pins="~{Reset}"/>
+      <Column pins="Data"/>
+      <Column pins="~{Clock}"/>
+      <Column pins="Packet Pulse"/>
+      <Column pins="~{Packet Pulse}"/>
+      <Column pins="Packet Pulse_{2}"/>
+      <Column pins="~{Code Pulse}"/>
+      <Column pins="Read"/>
+      <Column pins="Clear Packet Waiting"/>
+      <Column pins="Clear Code Waiting"/>
+      <Column pins="~{Packet Waiting}"/>
+      <Column pins="~{Code Waiting}"/>
+      <Column pins="Output Ready"/>
+      <Column pins="D0..D7"/>
+      <Row cells="0 1 0 0 1 0 1 0 0 0 H H L Z" note="Reset"/>
+      <Row cells="1 1 0 0 1 0 1 0 0 0 H H L Z"/>
+      <Row cells="1 0 1 0 1 0 1 0 0 0 H H L Z" note="A byte, 1C"/>
+      <Row cells="1 0 1 1 0 1 0 0 0 0 H H L Z" note="The packet starts with its first clock"/>
+      <Row cells="1 0 0 1 0 1 0 0 0 0 H H L Z"/>
+      <Row cells="1 0 C 1 0 1 0 0 0 0 H H L Z"/>
+      <Row cells="1 0 C 1 0 1 0 0 0 0 H H L Z"/>
+      <Row cells="1 1 C 1 0 1 0 0 0 0 H H L Z"/>
+      <Row cells="1 1 C 1 0 1 0 0 0 0 H H L Z"/>
+      <Row cells="1 1 C 1 0 1 0 0 0 0 H H L Z"/>
+      <Row cells="1 0 C 1 0 1 0 0 0 0 H H L Z"/>
+      <Row cells="1 0 C 1 0 1 0 0 0 0 H H L Z"/>
+      <Row cells="1 0 C 1 0 1 0 0 0 0 H H L Z"/>
+      <Row cells="1 0 C 1 0 1 0 0 0 0 H H L Z"/>
+      <Row cells="1 1 C 1 0 1 0 0 0 0 H H L Z"/>
+      <Row cells="1 1 0 0 1 0 0 0 0 0 L H H Z" note="and ends"/>
+      <Row cells="1 1 0 0 1 0 0 0 1 0 H H H Z" note="Clears packet waiting"/>
+      <Row cells="1 1 0 0 1 0 0 0 0 0 H H H Z"/>
+      <Row cells="1 0 1 0 1 0 0 0 0 0 H H H Z" note="Another, F2"/>
+      <Row cells="1 0 1 1 0 1 0 0 0 0 H H H Z" note="The packet starts with its first clock"/>
+      <Row cells="1 0 0 1 0 1 0 0 0 0 H H H Z"/>
+      <Row cells="1 0 C 1 0 1 0 0 0 0 H H H Z"/>
+      <Row cells="1 1 C 1 0 1 0 0 0 0 H H H Z"/>
+      <Row cells="1 0 C 1 0 1 0 0 0 0 H H H Z"/>
+      <Row cells="1 0 C 1 0 1 0 0 0 0 H H H Z"/>
+      <Row cells="1 1 C 1 0 1 0 0 0 0 H H H Z"/>
+      <Row cells="1 1 C 1 0 1 0 0 0 0 H H H Z"/>
+      <Row cells="1 1 C 1 0 1 0 0 0 0 H H H Z"/>
+      <Row cells="1 1 C 1 0 1 0 0 0 0 H H H Z"/>
+      <Row cells="1 0 C 1 0 1 0 0 0 0 H H H Z"/>
+      <Row cells="1 1 C 1 0 1 0 0 0 0 H H H Z"/>
+      <Row cells="1 1 0 0 1 0 0 0 0 0 L H H Z" note="and ends"/>
+      <Row cells="1 1 0 0 1 0 1 0 0 0 L L H Z" note="The code ends"/>
+      <Row cells="1 1 0 0 1 0 1 1 0 0 L L X =1C" note="Reads the first"/>
+      <Row cells="1 1 0 0 1 0 1 0 0 0 L L H Z"/>
+      <Row cells="1 1 0 0 1 0 1 1 0 0 L L X =F2" note="Reads the second"/>
+      <Row cells="1 1 0 0 1 0 1 0 0 0 L L L Z" note="It's empty"/>
+      <Row cells="1 1 0 0 1 0 1 0 1 0 H L L Z"/>
+      <Row cells="1 1 0 0 1 0 1 0 0 1 H H L Z"/>
+      <Row cells="1 1 0 0 1 0 1 0 0 0 H H L Z"/>
+    </Test>
+    <Test name="Packet and code waiting" circuit="PS2 FIFO">
+      <Column pins="~{Reset}"/>
+      <Column pins="~{Packet Pulse}"/>
+      <Column pins="~{Code Pulse}"/>
+      <Column pins="Clear Packet Waiting"/>
+      <Column pins="Clear Code Waiting"/>
+      <Column pins="~{Packet Waiting}"/>
+      <Column pins="~{Code Waiting}"/>
+      <Row cells="0 1 1 0 0 H H" note="Reset"/>
+      <Row cells="1 1 1 0 0 H H"/>
+      <Row cells="1 0 0 0 0 H H" note="A packet starts"/>
+      <Row cells="1 1 0 0 0 L H" note="It ends"/>
+      <Row cells="1 1 1 0 0 L L" note="The code ends"/>
+      <Row cells="1 1 1 1 0 H L" note="Cleared"/>
+      <Row cells="1 1 1 0 0 H L"/>
+      <Row cells="1 1 1 0 1 H H"/>
+      <Row cells="1 1 1 0 0 H H"/>
+    </Test>
     <Schematic file="../../../../Kicad/Computer/PS2/PS2 FIFO/PS2 FIFO.kicad_sch" madeWith="4" contents="681615710701186837" converted="-38925100404857874" pinsPlaced="true">
       <Connector reference="J1" pins="32">
         <ConnectorPin number="1" x="45.719999999999999" y="74.930000000000007"/>

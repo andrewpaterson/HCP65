@@ -1,6 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
+    <Test name="Holds and reads" circuit="Register 8bit with IO">
+      <Column pins="D0..D7"/>
+      <Column pins="Latch"/>
+      <Column pins="Read"/>
+      <Column pins="~{OE}"/>
+      <Column pins="Q0..Q7"/>
+      <Row cells="5A 1 0 0 =5A" note="Follows"/>
+      <Row cells="5A 0 0 0 =5A"/>
+      <Row cells="A5 0 0 0 =5A" note="Holds"/>
+      <Row cells="Z 0 0 0 =5A" note="Nothing on the data bus"/>
+      <Row cells="=5A 0 1 0 =5A" note="Read"/>
+      <Row cells="Z 0 0 0 =5A"/>
+      <Row cells="A5 1 0 0 =A5"/>
+      <Row cells="A5 0 0 0 =A5"/>
+      <Row cells="=A5 0 1 0 =A5" note="Read"/>
+      <Row cells="Z 0 0 1 Z" note="Let go of"/>
+    </Test>
     <Schematic file="../../../../Kicad/Computer/Component Boards/Register 8bit with IO/Register 8bit with IO.kicad_sch" madeWith="4" contents="617092488744548928" converted="2898736235568717804" pinsPlaced="true">
       <Connector reference="J2" pins="32">
         <ConnectorPin number="1" x="148.59" y="34.289999999999999"/>

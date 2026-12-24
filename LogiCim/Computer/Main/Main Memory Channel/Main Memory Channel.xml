@@ -1,6 +1,34 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
+    <Test name="Writes" circuit="Main Memory Channel">
+      <Column pins="~{Select}"/>
+      <Column pins="~{WD}"/>
+      <Column pins="A0..A2"/>
+      <Column pins="D0..D7"/>
+      <Column pins="Device_{(S)} 2MB Select_{0}..Device_{(S)} 2MB Select_{1}"/>
+      <Column pins="Device_{(T)} 2MB Select_{0}..Device_{(T)} 2MB Select_{1}"/>
+      <Column pins="Device_{(U)} 2MB Select_{0}..Device_{(U)} 2MB Select_{1}"/>
+      <Column pins="Device_{(V)} 2MB Select_{0}..Device_{(V)} 2MB Select_{1}"/>
+      <Column pins="Device_{(W)} 2MB Select_{0}..Device_{(W)} 2MB Select_{1}"/>
+      <Column pins="Device_{(X)} 2MB Select_{0}..Device_{(X)} 2MB Select_{1}"/>
+      <Column pins="Device_{(Y)} 2MB Select_{0}..Device_{(Y)} 2MB Select_{1}"/>
+      <Column pins="Device_{(Z)} 2MB Select_{0}..Device_{(Z)} 2MB Select_{1}"/>
+      <Column pins="WY_{2}..WY_{3}"/>
+      <Column pins="H0..H2"/>
+      <Row cells="1 1 0 E4 X X X X X X X X =0 Z" note="Not selected"/>
+      <Row cells="0 0 0 E4 =0 =1 =2 =3 X X X X =0 =1" note="Address 0"/>
+      <Row cells="0 1 0 E4 =0 =1 =2 =3 X X X X =0 =1"/>
+      <Row cells="0 1 1 1B =0 =1 =2 =3 X X X X =0 =1"/>
+      <Row cells="0 0 1 1B =0 =1 =2 =3 =3 =2 =1 =0 =0 =1" note="Address 1"/>
+      <Row cells="0 1 1 1B =0 =1 =2 =3 =3 =2 =1 =0 =0 =1"/>
+      <Row cells="0 1 2 FF =0 =1 =2 =3 =3 =2 =1 =0 =0 =1"/>
+      <Row cells="0 0 2 FF =0 =1 =2 =3 =3 =2 =1 =0 =1 =1" note="Address 2"/>
+      <Row cells="0 1 3 FF =0 =1 =2 =3 =3 =2 =1 =0 =0 =1"/>
+      <Row cells="0 0 3 FF =0 =1 =2 =3 =3 =2 =1 =0 =2 =1" note="Address 3"/>
+      <Row cells="0 1 0 FF =0 =1 =2 =3 =3 =2 =1 =0 =0 =1"/>
+      <Row cells="1 0 0 FF =0 =1 =2 =3 =3 =2 =1 =0 =0 Z" note="Another device's write"/>
+    </Test>
     <Schematic file="../../../../Kicad/Computer/Main/Main Memory Channel/Main Memory Channel.kicad_sch" madeWith="4" contents="-1333458261463925189" converted="-606506249920441946" pinsPlaced="true">
       <Connector reference="J4" pins="40">
         <ConnectorPin number="1" x="38.099999999999994" y="69.849999999999994"/>

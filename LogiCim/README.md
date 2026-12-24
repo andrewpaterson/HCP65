@@ -12,11 +12,15 @@ to: File, Convert Again from KiCad converts the board shown, and Convert Folder 
 folder, but those changed in LogiCim.  How that works is in LogiCim's design page
 (`LogiCim/Libraries/LogicimLib/Docs/logicim/design.md`, A file for each board).
 
+A board's file can hold tests of what the board is meant to do.  LogiCim's Test menu runs a board's, or those of every
+board under a folder.  A test that fails is a fault in the schematic, or a mistake in the test.  Converting the board
+again keeps them.
+
 `Machines` has whole computers: projects that include the boards and plug them together, a plug for each connector.
 
 Only the boards of `Kicad/Computer` are here.  A schematic that is a sheet of a board is in the board's file.
 
 | Files | Are | From |
 |---|---|---|
-| `Computer/**/*.xml` | Generated | A board's schematic in `Kicad/Computer`, converted by LogiCim (File, Import KiCad Schematic, then Save Project).  What is added to one in LogiCim after that is source, and a new conversion loses it. |
+| `Computer/**/*.xml` | Generated | A board's schematic in `Kicad/Computer`, converted by LogiCim (File, Import KiCad Schematic, then Save Project).  Its tests and the marks on its faults are source, and a new conversion keeps them.  Anything else added to one in LogiCim after that is source too, but a new conversion loses it. |
 | `Machines/*.xml` | Source | Made in LogiCim: a mainboard, the boards plugged into it, and which connector or socket each goes to. |

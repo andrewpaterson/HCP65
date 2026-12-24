@@ -1,6 +1,54 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
+    <Test name="Compares" circuit="Comparator 16bit">
+      <Column pins="D0..D7"/>
+      <Column pins="Write Compare Address Low"/>
+      <Column pins="Write Compare Address High"/>
+      <Column pins="~{OE}"/>
+      <Column pins="C0..C15"/>
+      <Column pins="~{P=Q}"/>
+      <Row cells="34 1 0 0 0 X"/>
+      <Row cells="34 0 0 0 . X"/>
+      <Row cells="12 0 1 0 . X"/>
+      <Row cells="FF 0 0 0 1234 X"/>
+      <Row cells=". . . . . L" note="The same"/>
+      <Row cells=". . . . 1235 H" note="Bit 0 differs"/>
+      <Row cells=". . . . 1236 H" note="Bit 1 differs"/>
+      <Row cells=". . . . 1230 H" note="Bit 2 differs"/>
+      <Row cells=". . . . 123C H" note="Bit 3 differs"/>
+      <Row cells=". . . . 1224 H" note="Bit 4 differs"/>
+      <Row cells=". . . . 1214 H" note="Bit 5 differs"/>
+      <Row cells=". . . . 1274 H" note="Bit 6 differs"/>
+      <Row cells=". . . . 12B4 H" note="Bit 7 differs"/>
+      <Row cells=". . . . 1334 H" note="Bit 8 differs"/>
+      <Row cells=". . . . 1034 H" note="Bit 9 differs"/>
+      <Row cells=". . . . 1634 H" note="Bit 10 differs"/>
+      <Row cells=". . . . 1A34 H" note="Bit 11 differs"/>
+      <Row cells=". . . . 0234 H" note="Bit 12 differs"/>
+      <Row cells=". . . . 3234 H" note="Bit 13 differs"/>
+      <Row cells=". . . . 5234 H" note="Bit 14 differs"/>
+      <Row cells=". . . . 9234 H" note="Bit 15 differs"/>
+      <Row cells=". . . 1 1234 H" note="Not enabled"/>
+      <Row cells=". . . 0 . L"/>
+    </Test>
+    <Test name="Each byte" circuit="Comparator 16bit">
+      <Column pins="D0..D7"/>
+      <Column pins="Write Compare Address Low"/>
+      <Column pins="Write Compare Address High"/>
+      <Column pins="~{OE}"/>
+      <Column pins="C0..C15"/>
+      <Column pins="~{PL=QL}"/>
+      <Column pins="~{PH=QH}"/>
+      <Row cells="34 1 0 0 0 X X"/>
+      <Row cells="34 0 0 0 . X X"/>
+      <Row cells="12 0 1 0 . X X"/>
+      <Row cells="FF 0 0 0 1234 X X"/>
+      <Row cells=". . . . 1234 L L" note="Both the same"/>
+      <Row cells=". . . . 1200 H L" note="The low byte differs"/>
+      <Row cells=". . . . 0034 L H" note="The high byte differs"/>
+      <Row cells=". . . . 0000 H H" note="Both"/>
+    </Test>
     <Schematic file="../../../../Kicad/Computer/Component Boards/Comparator 16bit/Comparator 16bit.kicad_sch" madeWith="4" contents="3291425305391725168" converted="6344803449140001367" pinsPlaced="true">
       <Connector reference="J2" pins="40">
         <ConnectorPin number="1" x="57.150000000000006" y="63.5"/>

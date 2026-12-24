@@ -1,6 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits powerUp="Random" powerUpSeed="1">
+    <Test name="Drives and lets go" circuit="Main Address Buffer">
+      <Column pins="~{OE}"/>
+      <Column pins="MT"/>
+      <Column pins="M~{RD}"/>
+      <Column pins="M~{WD}"/>
+      <Column pins="AM0..AM20"/>
+      <Column pins="ST"/>
+      <Column pins="S~{RD}"/>
+      <Column pins="S~{WD}"/>
+      <Column pins="AS0..AS20"/>
+      <Row cells="0 0 1 1 0 L H H =0"/>
+      <Row cells="0 1 0 1 155555 H L H =155555"/>
+      <Row cells="0 0 1 0 0AAAAA L H L =0AAAAA"/>
+      <Row cells="0 1 1 1 123456 H H H =123456"/>
+      <Row cells="1 1 1 1 123456 Z Z Z Z" note="Let go"/>
+    </Test>
     <Schematic file="../../../../Kicad/Computer/Component Boards/Main Address Buffer/Main Address Buffer.kicad_sch" madeWith="4" contents="-2324391854257230403" converted="1666018961508960643" pinsPlaced="false">
       <Connector reference="J2" pins="56">
         <ConnectorPin number="1" x="97.790000000000006" y="24.129999999999999"/>

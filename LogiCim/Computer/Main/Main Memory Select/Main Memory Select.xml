@@ -1,6 +1,57 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
+    <Test name="Selects" circuit="Main Memory Select">
+      <Column pins="~{Main}_{M}"/>
+      <Column pins="AM21..AM23"/>
+      <Column pins="Select 0_{ Device}X..Select 1_{ Device}X"/>
+      <Column pins="Select 0_{ Device}Y..Select 1_{ Device}Y"/>
+      <Column pins="~{Memory _{0..2MB}}_{ Device}X"/>
+      <Column pins="~{Memory _{2..4MB}}_{ Device}X"/>
+      <Column pins="~{Memory _{0..2MB}}_{ Device}Y"/>
+      <Column pins="~{Memory _{2..4MB}}_{ Device}Y"/>
+      <Row cells="0 0 0 1 L H H H" note="X at 0-4MB, Y at 4-8MB"/>
+      <Row cells="0 1 0 1 H L H H"/>
+      <Row cells="0 2 0 1 H H L H"/>
+      <Row cells="0 3 0 1 H H H L"/>
+      <Row cells="0 4 0 1 H H H H"/>
+      <Row cells="0 5 0 1 H H H H"/>
+      <Row cells="0 6 0 1 H H H H"/>
+      <Row cells="0 7 0 1 H H H H"/>
+      <Row cells="0 0 1 0 H H L H" note="X at 4-8MB, Y at 0-4MB"/>
+      <Row cells="0 1 1 0 H H H L"/>
+      <Row cells="0 2 1 0 L H H H"/>
+      <Row cells="0 3 1 0 H L H H"/>
+      <Row cells="0 4 1 0 H H H H"/>
+      <Row cells="0 5 1 0 H H H H"/>
+      <Row cells="0 6 1 0 H H H H"/>
+      <Row cells="0 7 1 0 H H H H"/>
+      <Row cells="0 0 2 3 H H H H" note="X at 8-12MB, Y at 12-16MB"/>
+      <Row cells="0 1 2 3 H H H H"/>
+      <Row cells="0 2 2 3 H H H H"/>
+      <Row cells="0 3 2 3 H H H H"/>
+      <Row cells="0 4 2 3 L H H H"/>
+      <Row cells="0 5 2 3 H L H H"/>
+      <Row cells="0 6 2 3 H H L H"/>
+      <Row cells="0 7 2 3 H H H L"/>
+      <Row cells="0 0 3 2 H H H H" note="X at 12-16MB, Y at 8-12MB"/>
+      <Row cells="0 1 3 2 H H H H"/>
+      <Row cells="0 2 3 2 H H H H"/>
+      <Row cells="0 3 3 2 H H H H"/>
+      <Row cells="0 4 3 2 H H L H"/>
+      <Row cells="0 5 3 2 H H H L"/>
+      <Row cells="0 6 3 2 L H H H"/>
+      <Row cells="0 7 3 2 H L H H"/>
+      <Row cells="0 0 0 0 L H L H" note="X at 0-4MB, Y at 0-4MB"/>
+      <Row cells="0 1 0 0 H L H L"/>
+      <Row cells="0 2 0 0 H H H H"/>
+      <Row cells="0 3 0 0 H H H H"/>
+      <Row cells="0 4 0 0 H H H H"/>
+      <Row cells="0 5 0 0 H H H H"/>
+      <Row cells="0 6 0 0 H H H H"/>
+      <Row cells="0 7 0 0 H H H H"/>
+      <Row cells="1 0 0 0 H H H H" note="Not main memory"/>
+    </Test>
     <Schematic file="../../../../Kicad/Computer/Main/Main Memory Select/Main Memory Select.kicad_sch" madeWith="4" contents="3220841317643516301" converted="-2806742859279189000" pinsPlaced="true">
       <Connector reference="J1" pins="56">
         <ConnectorPin number="1" x="44.450000000000003" y="54.609999999999999"/>

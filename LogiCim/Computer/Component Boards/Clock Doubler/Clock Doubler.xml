@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits powerUp="Random" powerUpSeed="1">
+    <Test name="A pulse at each edge" circuit="Clock Doubler">
+      <Column pins="Fast CLK"/>
+      <Column pins="2x Fast CLK"/>
+      <Row cells="0 H" time="200"/>
+      <Row cells="1 L" time="12" note="A rise"/>
+      <Row cells="1 H" time="60"/>
+      <Row cells="0 L" time="12" note="A fall"/>
+      <Row cells="0 H" time="60"/>
+    </Test>
     <Schematic file="../../../../Kicad/Computer/Component Boards/Clock Doubler/Clock Doubler.kicad_sch" madeWith="4" contents="4312800403938306496" converted="5162508363161373416" pinsPlaced="false">
       <Connector reference="J1" pins="24">
         <ConnectorPin number="1" x="34.290000000000006" y="78.739999999999995"/>

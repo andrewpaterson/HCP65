@@ -1,6 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
+    <Test name="Reads" circuit="State Reader 16bit">
+      <Column pins="S0..S15"/>
+      <Column pins="Read State Low"/>
+      <Column pins="Read State High"/>
+      <Column pins="D0..D7"/>
+      <Row cells="C35A 0 0 Z" note="Nothing on the data bus"/>
+      <Row cells="C35A 1 0 =5A" note="Reads the low byte"/>
+      <Row cells="1234 1 0 =5A" note="S has changed: the copy hasn't"/>
+      <Row cells="1234 0 0 Z"/>
+      <Row cells="1234 0 1 =12" note="Reads the high byte"/>
+      <Row cells="C35A 0 1 =12"/>
+      <Row cells=". 0 0 Z"/>
+      <Row cells=". 1 0 =5A"/>
+      <Row cells=". 0 0 Z"/>
+    </Test>
     <Schematic file="../../../../Kicad/Computer/Component Boards/State Reader 16bit/State Reader 16bit.kicad_sch" madeWith="4" contents="-2013738994132165082" converted="5076695924659658135" pinsPlaced="true">
       <Connector reference="J1" pins="32">
         <ConnectorPin number="1" x="36.829999999999998" y="36.829999999999998"/>

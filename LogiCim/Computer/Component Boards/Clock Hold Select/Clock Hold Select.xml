@@ -1,6 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits powerUp="Random" powerUpSeed="1">
+    <Test name="Every switch open" circuit="Clock Hold Select">
+      <Column pins="~{Device RAM}"/>
+      <Column pins="~{Device Registers}"/>
+      <Column pins="~{Device ROM}"/>
+      <Column pins="~{RD}"/>
+      <Column pins="~{WD}"/>
+      <Column pins="H0..H2"/>
+      <Row cells="1 1 1 1 1 Z" note="No device cycle"/>
+      <Row cells="0 1 1 0 1 =0" note="RAM read"/>
+      <Row cells="0 1 1 1 0 =0" note="RAM write"/>
+      <Row cells="1 0 1 0 1 =0" note="Register read"/>
+      <Row cells="1 0 1 1 0 =0" note="Register write"/>
+      <Row cells="1 1 0 0 1 =0" note="ROM read"/>
+      <Row cells="1 1 0 1 0 =0" note="ROM write"/>
+      <Row cells="0 1 1 1 1 Z" note="Selected, but no strobe"/>
+    </Test>
     <Schematic file="../../../../Kicad/Computer/Component Boards/Clock Hold Select/Clock Hold Select.kicad_sch" madeWith="4" contents="7201440692023219131" converted="1520807357817754444" pinsPlaced="false">
       <Connector reference="J1" pins="40">
         <ConnectorPin number="1" x="128.27000000000001" y="101.59999999999999"/>

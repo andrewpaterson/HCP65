@@ -1,6 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
+    <Test name="Clocks and lets go" circuit="D Flip Flop 16bit">
+      <Column pins="C0..C15"/>
+      <Column pins="CLK"/>
+      <Column pins="~{OE}"/>
+      <Column pins="VA0..VA15"/>
+      <Row cells="0 C 0 =0000" note="Clocked in"/>
+      <Row cells="5555 C 0 =5555"/>
+      <Row cells="AAAA C 0 =AAAA"/>
+      <Row cells="3456 C 0 =3456"/>
+      <Row cells="FFFF 0 0 =3456" note="Not without a clock"/>
+      <Row cells=". . 1 Z" note="Let go"/>
+      <Row cells=". C 1 Z" note="Clocked in all the same"/>
+      <Row cells="0 0 0 =FFFF"/>
+    </Test>
     <Schematic file="../../../../Kicad/Computer/Component Boards/D Flip Flop 16bit/D Flip Flop 16bit.kicad_sch" madeWith="4" contents="7104760171031770929" converted="-6517172345953912789" pinsPlaced="true">
       <Connector reference="J2" pins="40">
         <ConnectorPin number="1" x="34.290000000000006" y="31.75"/>

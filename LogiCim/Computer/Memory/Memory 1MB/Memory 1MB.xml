@@ -1,6 +1,65 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
+    <Test name="Writes and reads" circuit="Memory 1MB">
+      <Column pins="~{Memory A}"/>
+      <Column pins="~{Memory B}"/>
+      <Column pins="~{RD}"/>
+      <Column pins="~{WD}"/>
+      <Column pins="A0..A18"/>
+      <Column pins="D0..D7"/>
+      <Row cells="1 1 1 1 0 Z" note="Neither"/>
+      <Row cells="0 1 1 1 00000 11" note="Writes A"/>
+      <Row cells="0 1 1 0 . ."/>
+      <Row cells="0 1 1 1 . ."/>
+      <Row cells="0 1 1 1 00001 22"/>
+      <Row cells="0 1 1 0 . ."/>
+      <Row cells="0 1 1 1 . ."/>
+      <Row cells="0 1 1 1 2AAAA 5A"/>
+      <Row cells="0 1 1 0 . ."/>
+      <Row cells="0 1 1 1 . ."/>
+      <Row cells="0 1 1 1 55555 A5"/>
+      <Row cells="0 1 1 0 . ."/>
+      <Row cells="0 1 1 1 . ."/>
+      <Row cells="0 1 1 1 40000 33"/>
+      <Row cells="0 1 1 0 . ."/>
+      <Row cells="0 1 1 1 . ."/>
+      <Row cells="0 1 1 1 7FFFF EE"/>
+      <Row cells="0 1 1 0 . ."/>
+      <Row cells="0 1 1 1 . ."/>
+      <Row cells="1 0 1 1 00000 EE" note="Writes B"/>
+      <Row cells="1 0 1 0 . ."/>
+      <Row cells="1 0 1 1 . ."/>
+      <Row cells="1 0 1 1 00001 DD"/>
+      <Row cells="1 0 1 0 . ."/>
+      <Row cells="1 0 1 1 . ."/>
+      <Row cells="1 0 1 1 2AAAA A5"/>
+      <Row cells="1 0 1 0 . ."/>
+      <Row cells="1 0 1 1 . ."/>
+      <Row cells="1 0 1 1 55555 5A"/>
+      <Row cells="1 0 1 0 . ."/>
+      <Row cells="1 0 1 1 . ."/>
+      <Row cells="1 0 1 1 40000 CC"/>
+      <Row cells="1 0 1 0 . ."/>
+      <Row cells="1 0 1 1 . ."/>
+      <Row cells="1 0 1 1 7FFFF 11"/>
+      <Row cells="1 0 1 0 . ."/>
+      <Row cells="1 0 1 1 . ."/>
+      <Row cells="0 1 0 1 00000 =11" note="Reads A"/>
+      <Row cells="0 1 0 1 00001 =22"/>
+      <Row cells="0 1 0 1 2AAAA =5A"/>
+      <Row cells="0 1 0 1 55555 =A5"/>
+      <Row cells="0 1 0 1 40000 =33"/>
+      <Row cells="0 1 0 1 7FFFF =EE"/>
+      <Row cells="1 0 0 1 00000 =EE" note="Reads B"/>
+      <Row cells="1 0 0 1 00001 =DD"/>
+      <Row cells="1 0 0 1 2AAAA =A5"/>
+      <Row cells="1 0 0 1 55555 =5A"/>
+      <Row cells="1 0 0 1 40000 =CC"/>
+      <Row cells="1 0 0 1 7FFFF =11"/>
+      <Row cells="1 1 0 1 0 Z" note="Neither"/>
+      <Row cells="0 1 1 1 0 Z" note="No strobe"/>
+    </Test>
     <Schematic file="../../../../Kicad/Computer/Memory/Memory 1MB/Memory 1MB.kicad_sch" madeWith="4" contents="-4638072543047057713" converted="5476131977831301006" pinsPlaced="true">
       <Connector reference="J3" pins="40">
         <ConnectorPin number="1" x="29.209999999999997" y="29.210000000000001"/>

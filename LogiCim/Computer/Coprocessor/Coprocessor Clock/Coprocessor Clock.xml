@@ -1,6 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
+    <Test name="Runs and stops" circuit="Coprocessor Clock">
+      <Column pins="~{Reset}"/>
+      <Column pins="40MHz"/>
+      <Column pins="CRun0..CRun1"/>
+      <Column pins="CPHI2_{0}..CPHI2_{1}"/>
+      <Row cells="0 0 0 =3" note="Reset"/>
+      <Row cells="0 1 0 =0"/>
+      <Row cells="1 0 0 =3" note="Both run"/>
+      <Row cells="1 1 0 =0"/>
+      <Row cells="1 1 1 =0" note="Stop 0: not yet"/>
+      <Row cells="1 0 1 =3"/>
+      <Row cells="1 1 1 =1" note="now 0 stays high"/>
+      <Row cells="1 0 1 =3"/>
+      <Row cells="1 1 2 =1" note="Run 0 and stop 1"/>
+      <Row cells="1 0 2 =3"/>
+      <Row cells="1 1 2 =2"/>
+      <Row cells="1 0 0 =3"/>
+      <Row cells="1 1 0 =0" note="Both run"/>
+      <Row cells="1 0 3 =3"/>
+      <Row cells="1 1 3 =3" note="Both stopped"/>
+      <Row cells="0 0 3 =3" note="Reset"/>
+      <Row cells="0 1 3 =0" note="runs both"/>
+    </Test>
     <Schematic file="../../../../Kicad/Computer/Coprocessor/Coprocessor Clock/Coprocessor Clock.kicad_sch" madeWith="4" contents="2189930513324317933" converted="-7474808916096443393" pinsPlaced="true">
       <Connector reference="J2" pins="24">
         <ConnectorPin number="1" x="29.209999999999997" y="38.100000000000001"/>
