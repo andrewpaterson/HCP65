@@ -51,6 +51,8 @@
       </Connector>
     </Schematic>
     <FaultMark mark="Recorded" fault="Not driven" part="IC2" symbol="56160b16-f7a4-44ce-805d-f0bbb658110c" pin="24" text="1"/>
+    <FaultMark mark="Not a fault" fault="Control floats" part="IC2" symbol="56160b16-f7a4-44ce-805d-f0bbb658110c" pin="14" text="~{Reset} turns Y1 off, so XIN floats only while the UART is held in reset too"/>
+    <FaultMark mark="Not a fault" fault="Pulse too short" part="IC2" symbol="56160b16-f7a4-44ce-805d-f0bbb658110c" pin="14" text="The first pulse as Y1 starts after a reset, before anything is sent or received"/>
     <Test name="A byte sent and one received" circuit="RS232">
       <Column pins="~{Reset}"/>
       <Column pins="~{ADS}"/>
