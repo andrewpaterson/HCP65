@@ -80,3 +80,12 @@ Found comparing the Processor Board with Mainboard Small, 2026-11-23
 
    Mainboard Small's R4 pulls ~ABORT up to 5V, and it lands on the Breakout's 3.3V 74ALVC164245 input.  See Mainboard
    Small Faults.txt, fault 3.
+
+
+Changed for the Hold Count board, 2026-12-24
+--------------------------------------------
+
+12. The Hold Count board needs ~{RAM} (B23 pin 22), so that a RAM access has no hold
+
+   Changed in the schematic 2026-12-24: B23 pin 22, which was spare, is on /~{RAM}, the address decode's (B5 pin 32).
+   See Hold Count Faults.txt, fault 1.  The PCB is still to be updated and routed.

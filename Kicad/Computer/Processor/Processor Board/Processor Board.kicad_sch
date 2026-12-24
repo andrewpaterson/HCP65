@@ -7662,11 +7662,10 @@
 						)
 					)
 				)
-				(pin no_connect line
+				(pin input inverted
 					(at -5.08 -22.86 0)
 					(length 5.08)
-					(hide yes)
-					(name "N.C."
+					(name "~{RAM}"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -43059,6 +43058,16 @@
 		)
 		(uuid "ffe154bf-c529-4f70-ba5e-4b641fc6037d")
 	)
+	(wire
+		(pts
+			(xy 147.32 160.02) (xy 152.4 160.02)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5c930efe-854b-47fe-b553-59ce471f7283")
+	)
 	(label "~{Data Output}"
 		(at 219.71 54.61 180)
 		(effects
@@ -52358,6 +52367,16 @@
 			(justify right bottom)
 		)
 		(uuid "ffb975cf-18cb-40ee-8090-7fb4b38fae15")
+	)
+	(label "~{RAM}"
+		(at 152.4 160.02 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "87efc1d9-8a9a-452c-8b01-06e4ae66a771")
 	)
 	(global_label "HD1"
 		(shape tri_state)

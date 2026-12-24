@@ -6,7 +6,8 @@ From the review of the Processor Board's daughter boards, 2026-11-23.
 What the board does: IC23 (74LVC163) counts each CLK High Pulse from the Clock Hold board.  IC24 XORs each Count bit
 with Latch0-3 (Latch0-2 are H0-H2 on the Processor Board; Latch3 is tied to GND), and IC26 and IC28 reduce that to
 L=C (high when equal) and ~{L=C}.  ~{Reset Counter} = ~{L=C} OR ~{CLK High Pulse} goes to IC23's ~MR.  L=C is the
-Clock Hold board's ~{Hold High}.
+Clock Hold board's ~{Hold High}.  Since fault 1's fix L=C is high for a RAM access too, and the counter is loaded with 15
+at the end of every hold.
 
 1. The counter is never reset (IC23 ~MR, IC26 gate 4)
 
@@ -20,6 +21,18 @@ Clock Hold board's ~{Hold High}.
    Fix: drive ~MR straight from ~{L=C} (IC26 pin 8) and drop gate 4's CLK High Pulse gating.  Better still, together
    with W65C816 Clock Hold Faults.txt fault 1: clock the counter on CLK's falling edge and reset it synchronously
    while PHI2 is low.  That gives exactly H hold cycles, with L=C settled before each High Pulse.
+
+   Simulating the machine in LogiCim showed that neither is enough: H0-H2 only arrive 10 to 15ns after PHI2 rises (fault
+   3), too late for the first CLK of a hold.  So every access but RAM's has a CLK for them to settle in.
+
+   Fixed in the schematic 2026-12-24:
+   - IC23's ~PE (pin 9) is ~{Load}, and D0-D3 are 3.3V.  The CLK that ends a hold loads 15, and the next hold counts
+     from there, so a hold of N is N + 1 more CLKs.
+   - ~{RAM}, the address decode's (B5 pin 32 on the Processor Board), comes in on J1 pin 22, which was spare, and skips
+     the hold: a RAM access is one CLK.  IC28 is a 74LVC1G00, L=C = NAND(~{L=C}, ~{RAM}), and the new IC29 (74LVC1G08)
+     is ~{Load} = AND(~{L=C}, ~{RAM}).
+   In the simulation RAM keeps up with one CLK at 20MHz, but not at 22MHz: see the Triple MPU Clock Generator's fault 2.
+   The PCB is still to be updated and routed, with IC29 and its capacitor C58, and so is the Processor Board's.
 
 2. H0-H2 reach Latch0-2 in reverse bit order (on the Processor Board)
 
@@ -40,6 +53,8 @@ Clock Hold board's ~{Hold High}.
    H0-H2 must be stable about one CLK after PHI2 falls: the W65C816's address time (tADS, 30ns), plus the decode on
    MPU Memory or the device, plus about 10ns of compare here.  Near 14MHz that is marginal, and any glitch feeds the
    Clock Hold race (Clock Hold Faults.txt fault 1).
+
+   It is real: in the simulation they arrive 10 to 15ns after PHI2 rises.  Fault 1's fix leaves a CLK for it.
 
 4. Note: this board's presence pin (J1 pin 12) isn't read
 
