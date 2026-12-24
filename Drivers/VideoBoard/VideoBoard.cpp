@@ -30,6 +30,7 @@ uint32	gauiVideoLineCycles[VIDEO_NUM_MODES];
 // mode: the clock stopped and the output off.  The interrupt is trusted.
 //
 //////////////////////////////////////////////////////////////////////////
+//noinspection MemberNotInitialised: the text's are set as it starts, and mbText says whether it has.
 uint16 CKernalVideoBoard::Init(SKernalDevice* psDevice, uint16 uiSlot)
 {
 	uint16	uiResult;

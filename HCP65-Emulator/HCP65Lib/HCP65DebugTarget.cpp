@@ -7,6 +7,7 @@
 //
 //
 //////////////////////////////////////////////////////////////////////////
+//noinspection MemberNotInitialised: the decoder has nothing to set.
 void CHCP65DebugTarget::Init(CHCP65* pcHCP65)
 {
 	int		i;

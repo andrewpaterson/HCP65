@@ -1623,6 +1623,7 @@ int main(int argc, char** argv)
 	gcObjects.DisableValidation();
 	ImageChannelDescriptorInit();
 
+	//noinspection MallocObject: NewMalloc writes to what it is given without asking whether there was the memory.
 	psView = (SDRGView*)malloc(sizeof(SDRGView));
 	if (psView)
 	{
