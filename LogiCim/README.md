@@ -16,7 +16,10 @@ A board's file can hold tests of what the board is meant to do.  LogiCim's Test 
 board under a folder.  A test that fails is a fault in the schematic, or a mistake in the test.  Converting the board
 again keeps them.
 
-`Machines` has whole computers: projects that include the boards and plug them together, a plug for each connector.
+`Machines` has whole computers: projects that include the boards and plug them together, a plug for each connector.  A
+machine's test runs a program: `Programs` has them, in assembler and as the 64KB image that the test puts in the
+Processor Board's flash (B4's IC46) for its run.  A program checks its own results a step at a time and leaves how it
+went in the Process ID register, which the test reads: $A5 for all of its steps, or $80 and the first that failed.
 
 Only the boards of `Kicad/Computer` are here.  A schematic that is a sheet of a board is in the board's file.
 
@@ -24,3 +27,5 @@ Only the boards of `Kicad/Computer` are here.  A schematic that is a sheet of a 
 |---|---|---|
 | `Computer/**/*.xml` | Generated | A board's schematic in `Kicad/Computer`, converted by LogiCim (File, Import KiCad Schematic, then Save Project).  Its tests and the marks on its faults are source, and a new conversion keeps them.  Anything else added to one in LogiCim after that is source too, but a new conversion loses it. |
 | `Machines/*.xml` | Source | Made in LogiCim: a mainboard, the boards plugged into it, and which connector or socket each goes to. |
+| `Programs/*.asm`, `*.inc` | Source | Test programs for the machines. |
+| `Programs/*.bin` | Generated | Each program's image, by `Programs/Programs.py`, which needs HCP65-IDE's `hcp65build`.  Kept here so the tests run without it. |

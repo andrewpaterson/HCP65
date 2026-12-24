@@ -5,6 +5,14 @@
     <Include file="../Computer/Main/Mainboard Small/Mainboard Small.xml"/>
     <Include file="../Computer/Memory/Memory Board/Memory Board.xml"/>
     <Include file="../Computer/Processor/Processor Board/Processor Board.xml"/>
+    <Test name="Processor Board" circuit="Mainboard Small Machine">
+      <Part path="Processor Board/B4/IC46" contents="../Programs/Processor Board.bin"/>
+      <Part path="Mainboard Small/B16/IC2" resetTime="1000000"/>
+      <Column pins="Processor Board/B6/PID0..PID7"/>
+      <Column pins="Processor Board/B3/~{Reset}_{Device}1..~{Reset}_{Device}7"/>
+      <Column pins="Processor Board/B3/~{Reset}_{Device}16..~{Reset}_{Device}19"/>
+      <Row cells="=A5 =54 =5" time="200000" note="Every step passed; devices 1-7 are out of reset where $A8 is set, 16-19 where $05 is"/>
+    </Test>
     <Circuit type="Mainboard Small Machine">
       <Subcircuit name="Mainboard Small" x="0" y="0" rotation="East" type="Mainboard Small" file="../Computer/Main/Mainboard Small/Mainboard Small.xml" left="-7" top="-2" right="14" bottom="3" typeY="-0.64999999999999991" nameY="0.85000000000000009">
         <Pins>
