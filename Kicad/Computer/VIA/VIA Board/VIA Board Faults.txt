@@ -25,6 +25,9 @@ board hasn't been reviewed.
 
    Fix: 5V-tolerant isolation between IC3 and the 5V bus (for example a 74LVC245 on 3.3V), or run the VIAs at 3.3V.
 
+   Fixed in the schematic 2026-12-24, with fault 5: the VIAs' data is on a bus of its own, VD0-VD7, behind IC4.  The PCB
+   is still to be updated and routed.
+
 3. Possible: the VIAs' IRQ pull-ups push current into the 3.3V rail (B1, B4, B6, B7 pins 3 and 26)
 
    The W65C22S's IRQ output is push-pull at 5V, and RN1 (6.8k) pulls each line up to /3.3V.  Eight VIA outputs high push
@@ -37,3 +40,25 @@ board hasn't been reviewed.
    PHI2 is high.  The Device Buffer's IC4 drives local D (DIR = ~RD) whenever Device ~CS is low and ~RD is high.  If
    ~Select Device is low before ~RD or ~WD go low, or after they go high, the two fight.  The VIAs' PHI2 is a separate
    CLK/2 made on VIA Control, not tied to the strobes, so this depends on bus timing.
+
+   Since fault 5 was fixed it is IC4 that can fight the Device Buffer, as its direction also comes from ~{WD}, and it is
+   on whenever a VIA is selected.  In LogiCim they fight for about 2ns, as IC3 and the Device Buffer do (Device Buffer's
+   fault 1).
+
+
+Found by the voltage check and by simulating the machine in LogiCim, 2026-12-24
+-------------------------------------------------------------------------------
+
+5. The VIAs' data, addresses and R/~{W} aren't high enough (B1, B4, B6, B7, B2)
+
+   A W65C22S at 5V needs 4.0V for a high (0.8 of its supply).  D0-D7, A0-A3 and ~{WD} come from the Device Buffer's
+   74ABT245s, whose high is typically 3.4V and only sure to be 3.0V.
+
+   Effect: a VIA may take a high as a low, so that a write stores the wrong value, or in the wrong register.
+
+   Fix: a 5V buffer between the Device Buffer and the VIAs.
+
+   Fixed in the schematic 2026-12-24: IC4 and IC5 (74LVC4245A) are between the two, with their 5V side to the VIAs.
+   IC4 is the data, from the VIAs unless ~{WD} is low, and on while IC6 (74LVC1G32) has a VIA selected, which is
+   ~{Device Registers} and A7 both low.  IC5 is always on, and gives them A0-A3 as VA0-VA3 and ~{WD} as VR~{W}.  C6-C10
+   are their 1µF.  The PCB is still to be updated and routed.
