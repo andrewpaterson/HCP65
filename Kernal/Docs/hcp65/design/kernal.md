@@ -75,7 +75,8 @@ are:
 - What runs once as the kernal starts, after OS3.SYS is loaded: [`KernalReadStartUp`] (`STARTUP.TXT`), and on
   Mainboard Full [`KernalCheckMessages`] (the satellites checked) and [`KernalLoadSatelliteDrivers`] (their boards'
   drivers sent to them).
-- [`KernalDeviceInfoCall`] (a board's details, for a program that lists them).
+- [`KernalDeviceInfoCall`] (a board's details, for a program that lists them) and [`KernalMathTablesCall`] (the maths
+  tables, loaded once).
 
 With the write path go the files' dates: [`KernalClockNow`] and Libc65's calendar sums, which only the write path
 uses.
@@ -105,11 +106,14 @@ uses.
 | Debug, 2026-12-24 | 169 | 61,433 | 90,386 |
 | Release, and the loaders, the start and no logger | 37,787 | 61,417 | 101,012 |
 | Debug, and the loaders, the start and no logger | 20,706 | 61,438 | 108,792 |
+| Release, and the maths tables | 38,743 | 61,435 | 104,442 |
+| Debug, and the maths tables | 21,462 | 61,440 | 110,202 |
 
-The last two rows are with the program and driver loaders and the four entries after them seldom, and without
-BaseLib's logger ([Making room](#making-room)).  The rows before them are the same kernal without those: Debug had 169
-bytes left.  Free is measured to the end of the last segment hcp65build lists: the zeroed data after it may run on past
-`$40000`.
+The rows named for the loaders are with the program and driver loaders, what runs once as the kernal starts and
+[`KernalDeviceInfoCall`] seldom, and without BaseLib's logger ([Making room](#making-room)); the last two add
+[`KernalMathTablesCall`].  The two rows before all those are the same kernal without them: Debug had 169 bytes left.
+
+Free is measured to the end of the last segment hcp65build lists: the zeroed data after it may run on past `$40000`.
 
 The code that reads an object file can't be seldom, though the loaders that use it are: [`KernalLoadSeldom`] reads
 OS3.SYS itself with it.
@@ -163,6 +167,11 @@ returned, never initialised the logger: each message was written in the kernal's
 [`KernalLogger.cpp`] defines the logger's functions and the ones that write its messages, doing nothing, so the linker
 never takes BaseLib's.  That is 5,397 bytes of OS.SYS in Debug and 8,118 in Release, and 16KB of zeroed data
 ([`gaszLogToStringScratchPad`]), which leaves the drivers more MPU RAM.
+
+The largest saving left is the code that reads an object file, which stays in the image only because
+[`KernalLoadSeldom`] reads OS3.SYS with it.  If OS3.SYS were written in a simpler form, with a small loader of its own
+that checks it as the present one does, the reader could be seldom code too.  That is estimated to leave about 64,000
+bytes free in Debug and 73,000 in Release; it isn't built.
 
 ### Assembly start up, then C++
 

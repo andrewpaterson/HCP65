@@ -187,9 +187,10 @@ KERNAL_NO_INLINE static uint16 KernalReadFileToTables(const char* szPath, uint32
 // (UserStart), and so does INIT.  Read straight into their banks
 // (gauiKernalTableBanks), which every process maps at $FB0000, so it
 // needs no process: the kernal or a driver can ask (KernalCopyMathTables).
+// A seldom entry (Kernal.h).
 //
 //////////////////////////////////////////////////////////////////////////
-static uint16 KernalMathTablesCall(void)
+extern "C" KERNAL_NO_INLINE uint16 KernalMathTablesCall(void)
 {
 	uint16	uiResult;
 

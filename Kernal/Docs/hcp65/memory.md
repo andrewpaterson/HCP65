@@ -26,7 +26,7 @@ The kernel keeps a count of the banks for processes and of those free, and the b
 is free, so giving a bank out doesn't search the whole table.  Processes are given banks from the
 bottom of main memory up, the lowest free first; the kernel's heap takes them from the top down.
 With one Memory Board (window 1, `$400000`–`$7FFFFF`) the tables are banks `$40`–`$43`, the kernel's
-heap starts at `$7F`, the seldom code is below it (`$7D`–`$7E`: it is more than 64KB, 101,012 bytes in Release on
+heap starts at `$7F`, the seldom code is below it (`$7D`–`$7E`: it is more than 64KB, 104,442 bytes in Release on
 2026-12-24), and processes have the banks from `$44` up.  Those are physical banks: a process sees the tables at
 `$FB0000` whichever they are.
 
