@@ -53,6 +53,7 @@
 #define TEST_DRGVIEW_PS2			4
 #define TEST_DRGVIEW_FITTED			4			//Coprocessors fitted on the machine's Coprocessor Board.
 #define TEST_DRGVIEW_RUN_CYCLES		2000000
+#define TEST_DRGVIEW_SHORT_RUN_CYCLES	125000	//A run while the scene opened again is awaited on the screen, where it is for less than a run.
 #define TEST_DRGVIEW_MAX_RUNS		20000
 #define TEST_DRGVIEW_POSE_WALK		((float32)DRG_VIEW_TEST_POSE / DRG_VIEW_POSES)		//How far through the walk the test's pose is.
 #define TEST_DRGVIEW_SHOWN_FRAME	1			//the first after the first frame was painted (the window paints after the tick that drew it),
@@ -1473,6 +1474,7 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 	uint32*					puiAgainFrame;
 	bool					bAgainCaptured;
 	bool					bAgainStopped;
+	uint32					uiRunCycles;
 	uint64					auiAgainCycles[TEST_DRGVIEW_LOAD_STAGES];
 	int						aiLoadTicks[2];
 	int						iLoads;
@@ -1583,14 +1585,18 @@ void TestHCP65KernalDRGView(STestKernal* psKernal)
 	puiRAM = cHCP65.GetMPURAM();
 	for (i = 0; i < TEST_DRGVIEW_MAX_RUNS; i++)
 	{
+		//The scene opened again is drawn DRG_VIEW_TEST_AGAIN_FRAMES times, then the window closes: the frame's value
+		//that says it is on the screen is there for less than a run, and a run that began before it and ended after
+		//the window closed never saw it.  So the runs are short from the second load's end until it is captured.
+		uiRunCycles = ((aiLoadTicks[1] >= 0) && !bAgainCaptured) ? TEST_DRGVIEW_SHORT_RUN_CYCLES : TEST_DRGVIEW_RUN_CYCLES;
 		if (szProfile)
 		{
 			//Counted in the program's process, from its start.
-			cProfiler.Tick(TEST_DRGVIEW_RUN_CYCLES);
+			cProfiler.Tick(uiRunCycles);
 		}
 		else
 		{
-			cHCP65.Run(TEST_DRGVIEW_RUN_CYCLES);
+			cHCP65.Run(uiRunCycles);
 		}
 		if (!bMoved && cHCP65.GetDebugPort()->GetPointerPlace(&iPointerX, &iPointerY, &uiTaken))
 		{
