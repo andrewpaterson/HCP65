@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Processor/W65C816 Opcode Display/W65C816 Opcode Display.kicad_sch" madeWith="11" contents="6394739740330280188" converted="3541269784691009814" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Processor/W65C816 Opcode Display/W65C816 Opcode Display.kicad_sch" madeWith="12" contents="6394739740330280188" converted="3541269784691009814" pinsPlaced="true">
       <Connector reference="J1" pins="9">
         <ConnectorPin number="1" x="95.25" y="39.369999999999997" supply="GND"/>
         <ConnectorPin number="2" x="92.710000000000008" y="39.369999999999997"/>

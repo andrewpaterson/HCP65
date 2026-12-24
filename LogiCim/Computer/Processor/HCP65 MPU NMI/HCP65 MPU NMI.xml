@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 MPU NMI/HCP65 MPU NMI.kicad_sch" madeWith="11" contents="-2479821374199747923" converted="-1902939633584666327" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 MPU NMI/HCP65 MPU NMI.kicad_sch" madeWith="12" contents="-2479821374199747923" converted="-1902939633584666327" pinsPlaced="true">
       <Connector reference="J2" pins="32">
         <ConnectorPin number="1" x="31.749999999999996" y="116.84" supply="5V"/>
         <ConnectorPin number="2" x="31.749999999999996" y="119.38000000000001"/>

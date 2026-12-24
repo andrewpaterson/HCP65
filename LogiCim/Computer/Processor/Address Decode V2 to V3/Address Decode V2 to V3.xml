@@ -2,7 +2,7 @@
 <Logicim version="2">
   <Circuits powerUp="Random" powerUpSeed="1">
     <Include file="../HCP65 MPU Address Decode/HCP65 MPU Address Decode.xml"/>
-    <Schematic file="../../../../Kicad/Computer/Processor/Address Decode V2 to V3/Address Decode V2 to V3.kicad_sch" madeWith="11" contents="-4299082678313392522" converted="-6209291489826176517" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Processor/Address Decode V2 to V3/Address Decode V2 to V3.kicad_sch" madeWith="12" contents="-4299082678313392522" converted="-6209291489826176517" pinsPlaced="false">
       <Connector reference="J2" pins="56">
         <ConnectorPin number="1" x="46.989999999999995" y="58.420000000000002"/>
         <ConnectorPin number="2" x="46.989999999999995" y="60.960000000000001"/>

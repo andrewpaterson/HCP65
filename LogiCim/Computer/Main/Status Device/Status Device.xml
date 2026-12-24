@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Main/Status Device/Status Device.kicad_sch" madeWith="11" contents="7999215591952442577" converted="5633724010455444419" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Main/Status Device/Status Device.kicad_sch" madeWith="12" contents="7999215591952442577" converted="5633724010455444419" pinsPlaced="true">
       <Connector reference="J4" pins="0"/>
       <Connector reference="J2" pins="20">
         <ConnectorPin number="1" x="55.879999999999995" y="106.67999999999999"/>

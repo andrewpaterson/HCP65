@@ -10,7 +10,7 @@
     <Include file="../../Component Boards/State Reader 8bit/State Reader 8bit.xml"/>
     <Include file="../PS2 FIFO/PS2 FIFO.xml"/>
     <Include file="../PS2 Timing/PS2 Timing.xml"/>
-    <Schematic file="../../../../Kicad/Computer/PS2/PS2 Board/PS2 Board.kicad_sch" madeWith="11" contents="-3037298581013340152" converted="892541748624387800" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/PS2/PS2 Board/PS2 Board.kicad_sch" madeWith="12" contents="-3037298581013340152" converted="-6016289165318549277" pinsPlaced="false">
       <Connector reference="J1" pins="98">
         <ConnectorPin number="B1" x="38.100000000000001" y="30.48" supply="12V"/>
         <ConnectorPin number="B2" x="38.100000000000001" y="33.020000000000003" supply="GND"/>
@@ -721,6 +721,7 @@
       <Tunnel name="D0" x="154" y="174" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="D0" x="207" y="82" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="D0" x="206" y="151" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="~{Output Ready}_{ 2}" x="274" y="93" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="9.1035714285714295" bottom="0.82857142857142851"/>
       <Tunnel name="~{Output Ready}_{ 2}" x="131" y="155" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="9.1035714285714295" bottom="0.82857142857142851"/>
       <Tunnel name="~{Code Waiting}_{ 2}" x="274" y="91" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="8.8035714285714288" bottom="0.82857142857142851"/>
       <Tunnel name="~{Code Waiting}_{ 2}" x="131" y="157" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="8.8035714285714288" bottom="0.82857142857142851"/>
@@ -833,6 +834,7 @@
       <Tunnel name="HD1" x="49" y="169" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="HD0" x="212" y="19" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="HD0" x="49" y="174" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="~{Output Ready}_{ 1}" x="327" y="45" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="9.1035714285714295" bottom="0.82857142857142851"/>
       <Tunnel name="~{Output Ready}_{ 1}" x="131" y="163" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="9.1035714285714295" bottom="0.82857142857142851"/>
       <Tunnel name="~{Code Waiting}_{ 1}" x="327" y="43" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="8.8035714285714288" bottom="0.82857142857142851"/>
       <Tunnel name="~{Code Waiting}_{ 1}" x="131" y="165" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="8.8035714285714288" bottom="0.82857142857142851"/>

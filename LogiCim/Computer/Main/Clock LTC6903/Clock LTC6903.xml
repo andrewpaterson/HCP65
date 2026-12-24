@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits powerUp="Random" powerUpSeed="1">
-    <Schematic file="../../../../Kicad/Computer/Main/Clock LTC6903/Clock LTC6903.kicad_sch" madeWith="11" contents="-3866266309305731688" converted="-8731386096109509818" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Main/Clock LTC6903/Clock LTC6903.kicad_sch" madeWith="12" contents="-3866266309305731688" converted="-8731386096109509818" pinsPlaced="false">
       <Connector reference="J2" pins="3">
         <ConnectorPin number="1" x="85.090000000000003" y="39.369999999999997" supply="3.3V"/>
         <ConnectorPin number="2" x="85.090000000000003" y="41.909999999999997"/>

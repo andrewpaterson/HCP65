@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/State Reader 8bit/State Reader 8bit.kicad_sch" madeWith="11" contents="-7380031172005998072" converted="-3684408399461617903" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/State Reader 8bit/State Reader 8bit.kicad_sch" madeWith="12" contents="-7380031172005998072" converted="-3684408399461617903" pinsPlaced="true">
       <Connector reference="J1" pins="24">
         <ConnectorPin number="1" x="36.829999999999998" y="36.829999999999998" supply="5V"/>
         <ConnectorPin number="2" x="36.829999999999998" y="39.369999999999997"/>

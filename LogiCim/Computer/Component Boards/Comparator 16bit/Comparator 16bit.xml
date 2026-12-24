@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Comparator 16bit/Comparator 16bit.kicad_sch" madeWith="11" contents="3291425305391725168" converted="-5743543700673701363" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Comparator 16bit/Comparator 16bit.kicad_sch" madeWith="12" contents="3291425305391725168" converted="-5743543700673701363" pinsPlaced="true">
       <Connector reference="J2" pins="40">
         <ConnectorPin number="1" x="57.150000000000006" y="63.5"/>
         <ConnectorPin number="2" x="57.150000000000006" y="66.040000000000006"/>

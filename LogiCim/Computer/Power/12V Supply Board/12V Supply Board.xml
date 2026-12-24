@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits powerUp="Random" powerUpSeed="1">
-    <Schematic file="../../../../Kicad/Computer/Power/12V Supply Board/12V Supply Board.kicad_sch" madeWith="11" contents="3437898251768592891" converted="254577184871368499" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Power/12V Supply Board/12V Supply Board.kicad_sch" madeWith="12" contents="3437898251768592891" converted="254577184871368499" pinsPlaced="false">
       <Connector reference="J1" pins="6">
         <ConnectorPin number="1" x="27.940000000000005" y="73.659999999999997" supply="GND"/>
         <ConnectorPin number="2" x="27.940000000000005" y="76.199999999999989"/>

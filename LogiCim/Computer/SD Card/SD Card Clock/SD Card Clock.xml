@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/SD Card/SD Card Clock/SD Card Clock.kicad_sch" madeWith="11" contents="-4616207370092357568" converted="-7793523193075525270" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/SD Card/SD Card Clock/SD Card Clock.kicad_sch" madeWith="12" contents="-4616207370092357568" converted="-7793523193075525270" pinsPlaced="true">
       <Connector reference="J2" pins="24">
         <ConnectorPin number="1" x="27.940000000000001" y="31.75" supply="5V"/>
         <ConnectorPin number="2" x="27.940000000000001" y="34.289999999999999"/>

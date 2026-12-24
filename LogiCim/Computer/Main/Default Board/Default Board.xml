@@ -3,7 +3,7 @@
   <Circuits powerUp="Random" powerUpSeed="1">
     <Include file="../../Component Boards/Clock Hold Standard/Clock Hold Standard.xml"/>
     <Include file="../../Component Boards/Device Buffer/Device Buffer.xml"/>
-    <Schematic file="../../../../Kicad/Computer/Main/Default Board/Default Board.kicad_sch" madeWith="11" contents="3920048342436948654" converted="-6101129053640424736" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Main/Default Board/Default Board.kicad_sch" madeWith="12" contents="3920048342436948654" converted="-6101129053640424736" pinsPlaced="false">
       <Connector reference="J5" pins="98">
         <ConnectorPin number="B1" x="113.03" y="69.849999999999994" supply="12V"/>
         <ConnectorPin number="B2" x="113.03" y="72.390000000000001" supply="GND"/>

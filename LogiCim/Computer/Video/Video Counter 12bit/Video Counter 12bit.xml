@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Video/Video Counter 12bit/Video Counter 12bit.kicad_sch" madeWith="11" contents="4470121391617085189" converted="2687154375334035267" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Video/Video Counter 12bit/Video Counter 12bit.kicad_sch" madeWith="12" contents="4470121391617085189" converted="2687154375334035267" pinsPlaced="true">
       <Connector reference="J3" pins="40">
         <ConnectorPin number="1" x="48.260000000000005" y="97.790000000000006"/>
         <ConnectorPin number="2" x="48.260000000000005" y="100.33000000000001"/>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/PS2/PS2 FIFO/PS2 FIFO.kicad_sch" madeWith="11" contents="681615710701186837" converted="-4061634519386191431" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/PS2/PS2 FIFO/PS2 FIFO.kicad_sch" madeWith="12" contents="681615710701186837" converted="-4061634519386191431" pinsPlaced="true">
       <Connector reference="J1" pins="32">
         <ConnectorPin number="1" x="45.719999999999999" y="74.930000000000007" supply="5V"/>
         <ConnectorPin number="2" x="45.719999999999999" y="77.470000000000013"/>

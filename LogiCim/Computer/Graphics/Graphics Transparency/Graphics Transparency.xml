@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Graphics/Graphics Transparency/Graphics Transparency.kicad_sch" madeWith="11" contents="-3564130146286875660" converted="-3829868067862044497" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Graphics/Graphics Transparency/Graphics Transparency.kicad_sch" madeWith="12" contents="-3564130146286875660" converted="-3829868067862044497" pinsPlaced="true">
       <Connector reference="J7" pins="32">
         <ConnectorPin number="1" x="49.530000000000001" y="115.56999999999999" supply="5V"/>
         <ConnectorPin number="2" x="49.530000000000001" y="118.11"/>

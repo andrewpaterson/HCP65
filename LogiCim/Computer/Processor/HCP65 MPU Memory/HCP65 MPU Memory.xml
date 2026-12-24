@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 MPU Memory/HCP65 MPU Memory.kicad_sch" madeWith="11" contents="-4869984157034445502" converted="-1323150612709468173" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 MPU Memory/HCP65 MPU Memory.kicad_sch" madeWith="12" contents="-4869984157034445502" converted="-1323150612709468173" pinsPlaced="true">
       <Connector reference="J8" pins="48">
         <ConnectorPin number="1" x="25.400000000000002" y="118.11" supply="5V"/>
         <ConnectorPin number="2" x="25.400000000000002" y="120.65000000000001"/>

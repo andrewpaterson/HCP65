@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Register 8bit with IO/Register 8bit with IO.kicad_sch" madeWith="11" contents="617092488744548928" converted="-7765590242365925133" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Register 8bit with IO/Register 8bit with IO.kicad_sch" madeWith="12" contents="617092488744548928" converted="-7765590242365925133" pinsPlaced="true">
       <Connector reference="J2" pins="32">
         <ConnectorPin number="1" x="148.59" y="34.289999999999999" supply="5V"/>
         <ConnectorPin number="2" x="148.59" y="36.829999999999998"/>

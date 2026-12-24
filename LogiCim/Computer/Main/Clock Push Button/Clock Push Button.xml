@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits powerUp="Random" powerUpSeed="1">
-    <Schematic file="../../../../Kicad/Computer/Main/Clock Push Button/Clock Push Button.kicad_sch" madeWith="11" contents="9051679285804414911" converted="4935258459653507124" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Main/Clock Push Button/Clock Push Button.kicad_sch" madeWith="12" contents="9051679285804414911" converted="4935258459653507124" pinsPlaced="false">
       <Connector reference="J2" pins="3">
         <ConnectorPin number="1" x="111.76000000000001" y="30.480000000000004" supply="3.3V"/>
         <ConnectorPin number="2" x="111.76000000000001" y="33.020000000000003"/>
