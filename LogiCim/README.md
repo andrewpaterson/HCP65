@@ -24,7 +24,8 @@ A device board's program is a table of writes and of reads with what each should
 through: first the board's ROM through each of its address lines (`Device ROM.inc`), then its registers and memories.
 It makes every access whatever goes wrong, so a failing test's number is the first read that failed; the comments in
 the program number them.  A program that needs to do more first has its own start and includes `Device Accesses.inc`, the
-part of `Device.inc` that goes through the table, as `SDRAM Board Copy.asm` does to load the board's microcode.
+part of `Device.inc` that goes through the table, as `SDRAM Board Copy.asm` does to load the board's microcode and
+`SD Card Board Read.asm` to start its card.
 A machine's test shortens its reset from 150ms to 1.5ms, as late as the last of its supplies needs.
 
 Only the boards of `Kicad/Computer` are here.  A schematic that is a sheet of a board is in the board's file.
@@ -34,5 +35,5 @@ Only the boards of `Kicad/Computer` are here.  A schematic that is a sheet of a 
 | `Computer/**/*.xml` | Generated | A board's schematic in `Kicad/Computer`, converted by LogiCim (File, Import KiCad Schematic, then Save Project).  Its tests and the marks on its faults are source, and a new conversion keeps them.  Anything else added to one in LogiCim after that is source too, but a new conversion loses it. |
 | `Machines/*.xml` | Source | Made in LogiCim: a mainboard, the boards plugged into it, and which connector or socket each goes to. |
 | `Programs/*.asm`, `Programs/*.inc` | Source | Test programs for the machines. |
-| `Programs/Programs.py` | Source | Assembles the test programs and writes `Device ROM.bin`, the `SDRAM Microcode` files and the `Video Picture` files. |
-| `Programs/*.bin` | Generated | Each program's image, `Device ROM.bin`, what the tests put in a device board's ROM, and `SDRAM Microcode 0.bin` to `2.bin`, what a test puts in the SDRAM Board's microcode memory, made from `DeviceROM/Microcode/SDRAM Board.bin`, and the `Video Picture` files, what a test puts in the Video Board's memories, by `Programs/Programs.py`, which needs HCP65-IDE's `hcp65build`.  Kept here so the tests run without it. |
+| `Programs/Programs.py` | Source | Assembles the test programs and writes `Device ROM.bin`, the `SDRAM Microcode` files, the `Video Picture` files and `SD Card.bin`. |
+| `Programs/*.bin` | Generated | Each program's image, `Device ROM.bin`, what the tests put in a device board's ROM, `SDRAM Microcode 0.bin` to `2.bin`, what a test puts in the SDRAM Board's microcode memory, made from `DeviceROM/Microcode/SDRAM Board.bin`, the `Video Picture` files, what a test puts in the Video Board's memories, and `SD Card.bin`, what is on the SD card a test puts in the SD Card Board, by `Programs/Programs.py`, which needs HCP65-IDE's `hcp65build`.  Kept here so the tests run without it. |

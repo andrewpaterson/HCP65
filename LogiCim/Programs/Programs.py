@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Assembles each test program here, <name>.asm, into the 64KB image a machine's test loads into its flash, <name>.bin,
 and writes the device boards' ROM, Device ROM.bin, the SDRAM Board's microcode for its SRAMs, SDRAM Microcode 0.bin
-to 2.bin, and the Video Board's picture, the Video Picture files.
+to 2.bin, the Video Board's picture, the Video Picture files, and what is on a test's SD card, SD Card.bin.
 
     python3 Programs.py [name...]
 """
@@ -19,6 +19,8 @@ SIZE = "0x10000"
 MICROCODE = HERE.parents[1] / "DeviceROM" / "Microcode" / "SDRAM Board.bin"
 MICROCODE_AT = 0xA000       #In SDRAM Board Copy's image.
 MICROCODE_PAGE = 0x100      #What of it that program loads.
+CARD_CLOCKS_AT = 0xA000     #In SD Card Board Read's image.
+CARD_LET_GO = 0x80          #That many clocks with CMD let go; anything else is the GPIO register's value for one.
 
 
 def assemble(name):
@@ -33,6 +35,10 @@ def assemble(name):
         microcode = used_microcode()
         assert set(image[MICROCODE_AT:MICROCODE_AT + len(microcode)]) == {0xFF}, "the microcode's place isn't free"
         image[MICROCODE_AT:MICROCODE_AT + len(microcode)] = microcode
+    if name == "SD Card Board Read":
+        clocks = card_clocks()
+        assert set(image[CARD_CLOCKS_AT:CARD_CLOCKS_AT + len(clocks)]) == {0xFF}, "the clocks' place isn't free"
+        image[CARD_CLOCKS_AT:CARD_CLOCKS_AT + len(clocks)] = clocks
     (HERE / (name + ".bin")).write_bytes(image)
 
 
@@ -76,8 +82,40 @@ def video_picture():
         (HERE / ("Video Picture %s.bin" % name)).write_bytes(bytes(contents))
 
 
+def card_command(index, argument, response):
+    """A command's clocks, a bit a clock with CLK and CMD driven, and then those until the card's response is over."""
+    command = bytes([0x40 | index]) + argument.to_bytes(4, "big")
+    crc = 0
+    for bit in range(40):
+        crc = crc << 1 ^ (0x89 if (crc >> 6 ^ command[bit // 8] >> (7 - bit % 8)) & 1 else 0)
+    command += bytes([crc << 1 & 0xFE | 1])
+    clocks = bytearray(0x30 | (command[bit // 8] >> (7 - bit % 8) & 1) << 1 for bit in range(48))
+    while response:
+        clocks.append(CARD_LET_GO | min(response, 0x7F))
+        response -= min(response, 0x7F)
+    return clocks
+
+
+def card_clocks():
+    """The commands that take LogiCim's SD card from its power coming to sending its sector 1 on four data lines.  Its
+    responses are 48 bits, or 136 to CMD2, from 5 clocks after a command, and it's address 0x1234.  A command comes 8
+    clocks after the response before it, and the block has 8 before it starts.  The clocks before the first command
+    outlast the 200us that the board's 3.3V takes to come up."""
+    clocks = bytearray([CARD_LET_GO | 127])
+    for index, argument, response in ((0, 0, 8), (8, 0x1AA, 61), (55, 0, 61), (41, 0x40FF8000, 61), (2, 0, 149),
+                                      (3, 0, 61), (7, 0x12340000, 61), (55, 0x12340000, 61), (6, 2, 61), (17, 1, 53)):
+        clocks += card_command(index, argument, response)
+    return clocks + bytes(1)
+
+
+def card():
+    """An SD card's first two sectors: zeros, and one whose bytes are their places in it, 3 more in its second half."""
+    (HERE / "SD Card.bin").write_bytes(bytes(512) + bytes((place + (place >> 8) * 3) & 0xFF for place in range(512)))
+
+
 device_rom()
 microcode_lanes()
 video_picture()
+card()
 for program in sys.argv[1:] or sorted(path.stem for path in HERE.glob("*.asm")):
     assemble(program)
