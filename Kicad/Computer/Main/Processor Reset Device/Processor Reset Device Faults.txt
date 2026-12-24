@@ -19,3 +19,7 @@ selected.
 
    Fix: either a 74LVC1G32 (OR) for IC3, whose output is low only during the write, as the net's name has it; or a
    74LVC1G126 for IC8, whose enable is active high.  Both have the same pins as the part they replace.
+
+   Fixed in the schematic 2026-12-24: IC3 is a 74LVC1G32.  Its nets are on the same pins as before.  The PCB is still to
+   be updated from the schematic: the footprint and the tracks are the same, only the part's value changes.  On a board
+   that is already made, IC3 is the part to replace.
