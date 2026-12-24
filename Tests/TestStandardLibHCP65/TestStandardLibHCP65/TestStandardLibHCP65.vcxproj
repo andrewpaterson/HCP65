@@ -175,6 +175,7 @@
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjectsSimple.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestLayeredObjects.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestStoredObjects.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestCheckpoint.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestTransientObjects.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjectStack.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjectStackPointers.cpp" />
@@ -228,6 +229,7 @@
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestIndexObject.h" />
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestMapObject.h" />
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjectFreeOrdering.h" />
+    <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjectStore.h" />
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestSetObject.h" />
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\UnknownObjectHolderTestClasses.h" />
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\UnknownKillList.h" />
