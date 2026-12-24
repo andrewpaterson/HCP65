@@ -1771,11 +1771,10 @@
 						)
 					)
 				)
-				(pin no_connect line
+				(pin input inverted
 					(at -5.08 -22.86 0)
 					(length 5.08)
-					(hide yes)
-					(name "N.C."
+					(name "~{RAM}"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -2618,10 +2617,6 @@
 	(no_connect
 		(at 172.72 40.64)
 		(uuid "aa661d49-f7fe-4027-959c-e85891238ece")
-	)
-	(no_connect
-		(at 81.28 110.49)
-		(uuid "b48cd8dc-40d2-462f-b685-05cc9c2fc2a2")
 	)
 	(no_connect
 		(at 172.72 45.72)
@@ -3597,6 +3592,26 @@
 			(justify left bottom)
 		)
 		(uuid "fb19ed4e-5d1c-49ae-af2a-27ff1c8195e8")
+	)
+	(label "Presence"
+		(at 40.64 100.33 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "e0a6e2cc-6fb1-4757-bc00-a4b3d8156d99")
+	)
+	(label "Presence"
+		(at 81.28 110.49 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "892dc53f-ee1b-444d-bbc1-f59e37b0321b")
 	)
 	(global_label "CLK IN"
 		(shape input)

@@ -16,6 +16,7 @@ Update and route
 [ ] Computer/Component Boards/State Reader 8bit
 [ ] Computer/Main/Default Board
 [ ] Computer/Main/Triple MPU Clock Generator
+[ ] Computer/Processor/Clock Hold V1 to V2
 [ ] Computer/Processor/HCP65 Hold Count
 [ ] Computer/Processor/HCP65 Kernal Mode
 [ ] Computer/Processor/Processor Board

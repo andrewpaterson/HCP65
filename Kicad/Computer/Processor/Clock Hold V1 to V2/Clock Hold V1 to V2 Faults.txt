@@ -2,9 +2,9 @@ Clock Hold V1 to V2 - schematic faults
 ======================================
 
 From the socket review of 2026-11-23.  This adapter maps an old (V1) Clock Hold socket onto the current W65C816 Clock
-Hold (B22) and Hold Count (B23) boards.  Every input the two new boards need is mapped: CLK IN, ~Reset, ~Hold High
-(from B23's L=C), H0-H3, CHP and ~CHP, and power.  The old socket's pinout couldn't be checked: there is no symbol for
-it in the library.
+Hold (B22) and Hold Count (B23) boards.  Every input the two new boards needed then is mapped: CLK IN, ~Reset,
+~Hold High (from B23's L=C), H0-H3, CHP and ~CHP, and power.  The old socket's pinout couldn't be checked: there is
+no symbol for it in the library.
 
 1. Possible: ~Hold Low may float (B22 pin 12)
 
@@ -12,3 +12,13 @@ it in the library.
    output rather than a host supply, nothing drives it now and ~Hold Low floats.
 
    Fix: tie B22 pin 12 to B22 pin 18, which carries the Clock Hold board's own 3.3V.
+
+2. The Hold Count board's new ~{RAM} input floats (B23 pin 22)
+
+   Since 2026-12-24 a low on B23 pin 22 tells the Hold Count board that the access is RAM's, which skips the hold.  The
+   old socket has no such signal, and the adapter left the pin unjoined, so holds would be skipped at random.
+
+   Fix: tie it to B23 pin 12, the presence pin, which is the Hold Count board's own 3.3V.  Not to the adapter's 3.3V
+   net, which may have nothing driving it (fault 1).  Every access then has its hold, RAM's too.
+
+   Fixed in the schematic 2026-12-24.  The PCB is still to be updated and routed.

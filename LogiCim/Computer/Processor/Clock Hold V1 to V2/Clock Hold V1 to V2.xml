@@ -3,7 +3,7 @@
   <Circuits powerUp="Random" powerUpSeed="1">
     <Include file="../HCP65 Hold Count/HCP65 Hold Count.xml"/>
     <Include file="../W65C816 Clock Hold/W65C816 Clock Hold.xml"/>
-    <Schematic file="../../../../Kicad/Computer/Processor/Clock Hold V1 to V2/Clock Hold V1 to V2.kicad_sch" madeWith="12" contents="-2852277153741314778" converted="2163198022712484452" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Processor/Clock Hold V1 to V2/Clock Hold V1 to V2.kicad_sch" madeWith="12" contents="9100595719911916321" converted="6199149659788993719" pinsPlaced="false">
       <Connector reference="J1" pins="32">
         <ConnectorPin number="1" x="152.40000000000001" y="33.020000000000003" supply="5V"/>
         <ConnectorPin number="2" x="152.40000000000001" y="35.560000000000002"/>
@@ -52,7 +52,7 @@
           <Pin name="~{CLK High Pulse}" alignment="left" anchour="negative" weight="1" inverting="true" clockNotch="true"/>
           <Pin name="J1-24" alignment="right" anchour="negative" weight="24"/>
           <Pin name="J1-23" alignment="right" anchour="negative" weight="23"/>
-          <Pin name="J1-22" alignment="right" anchour="negative" weight="22"/>
+          <Pin name="~{RAM}" alignment="right" anchour="negative" weight="22"/>
           <Pin name="Count3" alignment="right" anchour="negative" weight="6"/>
           <Pin name="L=C" alignment="right" anchour="negative" weight="4"/>
           <Pin name="~{L=C}" alignment="right" anchour="negative" weight="5" inverting="true"/>
@@ -61,6 +61,7 @@
           <Pin name="Count2" alignment="right" anchour="negative" weight="7"/>
         </Pins>
       </Subcircuit>
+      <PositivePower name="3.3V" x="68" y="87" rotation="West" riseTime="1000000" voltage="3.29999995"/>
       <Pin name="CHP" x="120" y="31" rotation="West" schematicSymbol="6ec2fe1b-0ebb-4c1b-b4de-37a0ab9c0b6c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J1 2"/>
       <Pin name="CLK" x="120" y="36" rotation="West" schematicSymbol="6ec2fe1b-0ebb-4c1b-b4de-37a0ab9c0b6c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="3" inverting="false" clockNotch="false" connectorPins="J1 3"/>
       <Pin name="J1-4" x="120" y="41" rotation="West" schematicSymbol="6ec2fe1b-0ebb-4c1b-b4de-37a0ab9c0b6c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="4" inverting="false" clockNotch="false" connectorPins="J1 4"/>
@@ -149,6 +150,8 @@
       <Tunnel name="CLK" x="117" y="36" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
       <Tunnel name="C2" x="137" y="76" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="C2" x="48" y="59" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="Presence" x="48" y="65" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="5.7250000000000005" bottom="0.65000000000000002"/>
+      <Tunnel name="Presence" x="58" y="87" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="5.7250000000000005" bottom="0.65000000000000002"/>
       <Splitter name="" x="4" y="61" rotation="West" bitWidth="4" fanOut="4" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="3 2 1 0"/>
       <Trace x0="12" y0="59" x1="20" y1="59"/>
       <Trace x0="12" y0="61" x1="12" y1="59"/>
@@ -184,6 +187,11 @@
       <Trace x0="117" y0="36" x1="120" y1="36"/>
       <Trace x0="137" y0="76" x1="134" y1="76"/>
       <Trace x0="16" y0="11" x1="22" y1="11"/>
+      <Trace x0="65" y0="87" x1="67" y1="87"/>
+      <Trace x0="65" y0="88" x1="65" y1="87"/>
+      <Trace x0="57" y0="88" x1="65" y1="88"/>
+      <Trace x0="57" y0="87" x1="57" y1="88"/>
+      <Trace x0="58" y0="87" x1="57" y1="87"/>
       <Trace x0="9" y0="9" x1="22" y1="9"/>
       <Trace x0="19" y0="73" x1="19" y1="67"/>
       <Trace x0="28" y0="73" x1="19" y1="73"/>
