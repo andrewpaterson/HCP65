@@ -1,4 +1,5 @@
 #include <string.h>
+#include "BaseLib/CharHelper.h"
 #include "BaseLib/FatFile.h"
 #include "BaseLib/BankMallocator.h"
 #include "KernalDevices.h"
@@ -86,7 +87,7 @@ static void KernalReadSettings(const char* szText, bool* pbConsoleUART)
 	}
 	while (*pc != '\0')
 	{
-		while ((*pc == '\n') || (*pc == '\r') || (*pc == ' ') || (*pc == '\t'))
+		while (IsWhitespace(*pc))
 		{
 			pc++;
 		}
