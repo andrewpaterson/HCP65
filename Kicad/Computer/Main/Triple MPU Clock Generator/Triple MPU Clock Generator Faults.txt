@@ -3,7 +3,7 @@ Triple MPU Clock Generator - schematic faults
 
 From the comparison of the Processor Board with Mainboard Small, 2026-11-23.
 
-What the board does: Y1 (XLH735100, a 100MHz oscillator) is CLK.  Two rings of three D flip-flops each make the
+What the board does: Y1 (XLH735100, a 100MHz oscillator, until fault 2's fix; the times below are for it) is CLK.  Two rings of three D flip-flops each make the
 processor clocks and the main memory slots: ring A (IC2, IC4, IC6) steps on CLK rising, ring B (IC3, IC5, IC10) on CLK
 falling.  IC11 and IC7 (74LVC157, S = CLK) pick ring A while CLK is low and ring B while it is high, each half a CLK
 after it steps, giving ~MPU Clock0-2 and ~Main Access0-2 at half-CLK resolution.  ~Reset holds both rings in their start
@@ -45,6 +45,13 @@ So ~Main Access0 is low for the last 10ns of each MPU CLK high time, and rises a
 
    Fix: change Y1 to a 75MHz oscillator (an XLH735 at 75.000000MHz, same footprint).  At 25MHz the cycle is 40ns, so
    fault 1's 1/3 slot is 13.3ns: the slot timing still needs reworking rather than just the slower oscillator.
+
+   Fixed in the schematic 2026-12-24, but for 20MHz and not 25MHz: Y1 is an XLH735060.000000I (60MHz, same footprint).
+   Simulating the machine in LogiCim, a RAM access can be one clock at 20MHz, but not at 22MHz: above about 21MHz ~{WD}
+   is too short, and ends before the W65C816's write data has reached the RAM.  At 25MHz a RAM access would need two
+   clocks, 80ns, against 50ns.  See Hold Count Faults.txt, fault 1.
+   The cycle is 50ns, so fault 1's 1/3 slot is 16.7ns.  The PCB only needs updating from the schematic: Y1 has the same
+   pads and nets.
 
 3. Possible: the clock pattern depends on how reset is released
 
