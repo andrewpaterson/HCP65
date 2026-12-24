@@ -1,0 +1,16 @@
+VIA Control - schematic faults
+==============================
+
+Found by the voltage check and by simulating the machine in LogiCim, 2026-12-24.  The board's own circuit hasn't been
+reviewed.
+
+1. The 5V signals are only 3.3V (IC2, IC6)
+
+   IC2 and IC6 (74LVC4245A) are used from A to B, but B is the chip's 3.3V side.  So PHI2, ~{Reset} and the eight chip
+   selects, which are named 5V, go no higher than 3.3V.  A W65C22S at 5V needs 4.0V for a high (0.8 of its supply).
+
+   Effect: a VIA may not see its clock, its reset or that it isn't selected.
+
+   Fix: turn both chips round, with the 3.3V signals on B, the 5V signals on A, and DIR (pin 2) low.
+
+   Fixed in the schematic 2026-12-24.  The PCB is still to be updated and routed.

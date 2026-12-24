@@ -30,6 +30,7 @@ Update and route
 [ ] Computer/SDRAM/Microcode Memory
 [ ] Computer/UART/UART Board
 [ ] Computer/VIA/VIA Board
+[ ] Computer/VIA/VIA Control
 [ ] Programmers/EPM570 Programmer
 [ ] Speed/Speed
 [ ] Tester/LCD 14 Segment Tester
