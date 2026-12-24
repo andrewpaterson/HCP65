@@ -283,6 +283,7 @@
         <ConnectorPin number="20" x="116.84" y="231.14000000000001"/>
       </Connector>
     </Schematic>
+    <FaultMark mark="Recorded" fault="Pull-up too low" part="RN1" symbol="570c82d3-c4de-466d-b687-f981c3b48fd4" pin="2" text="3"/>
     <Circuit type="VIA Board">
       <Pin name="CE1" x="92" y="130" rotation="East" schematicSymbol="059065a9-a2d2-4eea-9cd4-f834c432a738" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="1" inverting="false" clockNotch="false" connectorPins="J3 1"/>
       <Pin name="CF1" x="92" y="135" rotation="East" schematicSymbol="059065a9-a2d2-4eea-9cd4-f834c432a738" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J3 2"/>

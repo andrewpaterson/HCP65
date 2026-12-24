@@ -48,6 +48,7 @@
     <FaultMark mark="Recorded" fault="High too low" part="IC2" symbol="bd1d8d92-a139-4d94-a532-eb51fd24762d" pin="29" text="1"/>
     <FaultMark mark="Recorded" fault="Outputs fight" part="IC2" symbol="bd1d8d92-a139-4d94-a532-eb51fd24762d" pin="29" text="W65C816 Breakout 3"/>
     <FaultMark mark="Not a fault" fault="Outputs fight" part="IC2" symbol="bd1d8d92-a139-4d94-a532-eb51fd24762d" pin="34" text="IC20 lets the W65C816 drive the bank straight out, against the latch&apos;s old value behind RN2&apos;s 220 ohms, until the latch follows.  The W65C816 drives hard and wins"/>
+    <FaultMark mark="Recorded" fault="Pull-up too low" part="R4" symbol="59c7975a-83ca-4276-a5e4-424953ccb895" pin="2" text="3"/>
     <Test name="Runs a program" circuit="W65C816 Minimal">
       <Column pins="~{Reset}"/>
       <Column pins="PHI2"/>
