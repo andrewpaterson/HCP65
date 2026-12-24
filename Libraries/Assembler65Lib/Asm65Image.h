@@ -41,10 +41,10 @@ typedef CArrayTemplate<SAsm65ImageRegion>	CArrayAsm65ImageRegions;
 
 //A linked program as a file of a fixed size: a ROM, or anything else loaded whole.  Each segment the linker output
 //goes where its region says; bytes nothing goes in are the fill (erased flash is $FF).  A segment not wholly inside
-//one region is an error.  The limit is the highest address the linker may place anything at (CCPP65Builder::
-//SetLimit, zero for none) and the load address is where a debugger writes the image.  The text address, if not zero,
-//is where the linker starts placing code (CAsm65Linker::SetAddress(ASK65_Text)), for an image that doesn't run from
-//$10000.  A build configuration describes one as
+//one region is an error, and so is a region that doesn't fit in the size.  The limit is the highest address the linker
+//may place anything at (CCPP65Builder::SetLimit, zero for none) and the load address is where a debugger writes the
+//image.  The text address, if not zero, is where the linker starts placing code (CAsm65Linker::SetAddress(ASK65_Text)),
+//for an image that doesn't run from $10000.  A build configuration describes one as
 //
 //	<Image File="Boot.rom" Size="0x80000" Fill="0xFF" Limit="0x60000" Load="0x0" Text="0x40000">
 //		<Region Start="0xFF00" End="0x10000" Offset="0xFF00"/>
@@ -144,6 +144,7 @@ public:
 
 protected:
 	SAsm65ImageRegion*	FindRegion(uint32 uiStart, uint32 uiEnd);
+	bool				CheckRegions(CChars* pszErrors);
 	void				BesidePath(const char* szFilename, const char* szFile, CChars* pszDest);
 };
 

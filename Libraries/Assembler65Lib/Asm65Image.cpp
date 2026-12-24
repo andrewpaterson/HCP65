@@ -208,9 +208,37 @@ SAsm65ImageRegion* CAsm65Image::FindRegion(uint32 uiStart, uint32 uiEnd)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether every region's bytes are in the image: from its offset, no
+// further than the image's size.  If not, the first that isn't is appended
+// to pszErrors.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CAsm65Image::CheckRegions(CChars* pszErrors)
+{
+	size				i;
+	SAsm65ImageRegion*	psRegion;
+	char				szError[128];
+
+	for (i = 0; i < masRegions.NumElements(); i++)
+	{
+		psRegion = masRegions.Get(i);
+		if ((psRegion->uiEnd < psRegion->uiStart) || (psRegion->uiOffset > muiSize) || (psRegion->uiEnd - psRegion->uiStart > muiSize - psRegion->uiOffset))
+		{
+			snprintf(szError, sizeof(szError), "The region 0x%X-0x%X@0x%X doesn't fit in the image's size, 0x%X.\n",
+					(unsigned int)psRegion->uiStart, (unsigned int)psRegion->uiEnd, (unsigned int)psRegion->uiOffset, (unsigned int)muiSize);
+			pszErrors->Append(szError);
+			return false;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The image of pcOutput's segments (GetImage), and of those in the late
 // region the late code (GetLate).  False, with why appended to pszErrors,
-// if a segment is outside the regions.
+// if a region doesn't fit in the image or a segment is outside the regions.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CAsm65Image::Make(CAsm65Output* pcOutput, CChars* pszErrors)
@@ -224,10 +252,15 @@ bool CAsm65Image::Make(CAsm65Output* pcOutput, CChars* pszErrors)
 
 	mbSeldomMade = false;
 	SafeFree(mpuiImage);
-	mpuiImage = (uint8*)malloc(muiSize);
-	memset(mpuiImage, muiFill, muiSize);
 	SafeFree(mpuiLate);
 	muiLateSize = 0;
+	if (!CheckRegions(pszErrors))
+	{
+		return false;
+	}
+
+	mpuiImage = (uint8*)malloc(muiSize);
+	memset(mpuiImage, muiFill, muiSize);
 	if (HasLate())
 	{
 		for (i = 0; i < pcOutput->NumSegments(); i++)

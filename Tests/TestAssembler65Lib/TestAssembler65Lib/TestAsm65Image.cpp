@@ -91,6 +91,45 @@ void TestAsm65ImageMake(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A region that reaches past the image's size, or ends before it starts, is
+// an error whether anything is placed in it or not, and leaves no image.
+// One that ends where the image does isn't.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestAsm65ImageRegion(bool bFits, uint32 uiStart, uint32 uiEnd, uint32 uiOffset, const char* szError)
+{
+	CAsm65Image		cImage;
+	CAsm65Output	cOutput;
+	CChars			szErrors;
+
+	cOutput.Init();
+	cOutput.Write(0x0010, 0x11);
+	cImage.Init("Image.rom", 0x40, 0xEA, 0x9000, 0x100);
+	cImage.AddRegion(0x0000, 0x0020, 0x0000);
+	cImage.AddRegion(uiStart, uiEnd, uiOffset);
+	szErrors.Init();
+	AssertBool(bFits, cImage.Make(&cOutput, &szErrors));
+	AssertString(szError, szErrors.Text());
+	AssertBool(bFits, cImage.GetImage() != NULL);
+	szErrors.Kill();
+	cImage.Kill();
+	cOutput.Kill();
+}
+
+
+void TestAsm65ImageRegions(void)
+{
+	TestAsm65ImageRegion(true, 0x8000, 0x8020, 0x20, "");
+	TestAsm65ImageRegion(true, 0x8000, 0x8000, 0x40, "");
+	TestAsm65ImageRegion(false, 0x8000, 0x8021, 0x20, "The region 0x8000-0x8021@0x20 doesn't fit in the image's size, 0x40.\n");
+	TestAsm65ImageRegion(false, 0x8000, 0x8001, 0x40, "The region 0x8000-0x8001@0x40 doesn't fit in the image's size, 0x40.\n");
+	TestAsm65ImageRegion(false, 0x8000, 0x8020, 0xFFFFFFF0, "The region 0x8000-0x8020@0xFFFFFFF0 doesn't fit in the image's size, 0x40.\n");
+	TestAsm65ImageRegion(false, 0x8020, 0x8000, 0x20, "The region 0x8020-0x8000@0x20 doesn't fit in the image's size, 0x40.\n");
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // An image with late code (CAsm65Linker::SetLate): the segments in the
 // late region go to the late file, from its start to the last one's end
 // with the fill between, written beside the image.
@@ -287,6 +326,7 @@ void TestAsm65Image(void)
 	BeginTests();
 
 	TestAsm65ImageMake();
+	TestAsm65ImageRegions();
 	TestAsm65ImageLate();
 	TestAsm65ImageSeldom();
 	TestAsm65ImageUnmade();

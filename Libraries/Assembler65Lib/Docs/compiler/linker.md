@@ -73,7 +73,8 @@ the MOD player's:
 A file of a fixed size, loaded whole: a ROM, or the kernal the boot loader reads into MPU RAM.  Each
 segment goes where its region says (`Regions`, `Start-End@Offset` separated by semicolons), and bytes
 nothing goes in are the fill (erased flash is `$FF`).  A segment not wholly inside one region is an
-error.  This is the HCP65's boot loader ROM, which runs from MPU RAM bank 4:
+error, and so is a region that reaches past the image's `Size`.  This is the HCP65's boot loader ROM,
+which runs from MPU RAM bank 4:
 
 ```xml
 <HCP65Link>
