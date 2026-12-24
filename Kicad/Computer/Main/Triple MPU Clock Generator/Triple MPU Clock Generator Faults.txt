@@ -5,9 +5,9 @@ From the comparison of the Processor Board with Mainboard Small, 2026-11-23.
 
 What the board does: Y1 (XLH735100, a 100MHz oscillator) is CLK.  Two rings of three D flip-flops each make the
 processor clocks and the main memory slots: ring A (IC2, IC4, IC6) steps on CLK rising, ring B (IC3, IC5, IC10) on CLK
-falling.  IC11 and IC7 (74LVC157, S = ~CLK) pick ring A while CLK is high and ring B while it is low, giving ~MPU
-Clock0-2 and ~Main Access0-2 at half-CLK resolution.  ~Reset holds both rings in their start states and stops their
-clocks (IC12).
+falling.  IC11 and IC7 (74LVC157, S = CLK) pick ring A while CLK is low and ring B while it is high, each half a CLK
+after it steps, giving ~MPU Clock0-2 and ~Main Access0-2 at half-CLK resolution.  ~Reset holds both rings in their start
+states and stops their clocks (IC12).
 
 Working through the reset states (ring A CK = 1,0,1 and MA = 1,1,0; ring B CK = 0,0,1 and MA = 1,1,0, and ring B
 always steps first after reset), slot 0 runs, in 5ns halves of CLK:
@@ -54,3 +54,20 @@ So ~Main Access0 is low for the last 10ns of each MPU CLK high time, and rises a
    recovery time, ring B misses the step and the pattern is wrong until the next reset.
 
    Fix: synchronise ~Reset to CLK (a flip-flop clocked on CLK rising) before it reaches the rings and IC12.
+
+
+Found by simulating the machine in LogiCim, 2026-12-24
+------------------------------------------------------
+
+4. The clocks have a false pulse in every cycle (IC11, IC7)
+
+   The multiplexers' S (pin 1) was R.CLK, ring B's clock.  So they picked ring A as CLK rose, about 6ns before ring A
+   itself had stepped, and ring B the same way as CLK fell.
+
+   Effect: ~MPU Clock0-2 and ~Main Access0-2 show the old state of the ring for 3 to 7ns.  The false pulse reaches the
+   Clock Hold board, and the Flags board of each device board on Main CLK, and the machine doesn't run.
+
+   Fix: S from !(R.CLK), ring A's clock, so that a ring is picked half a CLK after it steps.
+
+   Fixed in the schematic 2026-12-24: pin 1 of IC11 and IC7 is on !(R.CLK)_s.  The PCB is still to be updated and routed.
+   On a board that is already made, lift the two pins and join them to IC2 pin 3.

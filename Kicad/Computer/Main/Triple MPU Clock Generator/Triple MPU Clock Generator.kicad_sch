@@ -7676,7 +7676,7 @@
 		)
 		(uuid "1aa4f259-fee5-4e47-8031-5f2d924fa041")
 	)
-	(label "R•CLK_{s}"
+	(label "!(R•CLK)_{s}"
 		(at 269.24 114.3 180)
 		(effects
 			(font
@@ -9696,7 +9696,7 @@
 		)
 		(uuid "fd7e2b5c-c5c6-44b3-a2ab-ca733fc255c1")
 	)
-	(label "R•CLK_{s}"
+	(label "!(R•CLK)_{s}"
 		(at 269.24 66.04 180)
 		(effects
 			(font

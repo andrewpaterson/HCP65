@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Main/Triple MPU Clock Generator/Triple MPU Clock Generator.kicad_sch" madeWith="11" contents="-8861430394429197484" converted="7293298979496399605" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Main/Triple MPU Clock Generator/Triple MPU Clock Generator.kicad_sch" madeWith="11" contents="-7131988931819558156" converted="-7597731670546589255" pinsPlaced="true">
       <Connector reference="J4" pins="4">
         <ConnectorPin number="1" x="90.170000000000002" y="186.69" supply="5V"/>
         <ConnectorPin number="2" x="90.170000000000002" y="189.22999999999999"/>
@@ -244,7 +244,9 @@
       <Tunnel name="3.3V" x="162" y="49" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="3.3V" x="96" y="68" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="~{Main Access0}" x="35" y="148" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="8.3035714285714288" bottom="0.82857142857142851"/>
+      <Tunnel name="!(R•CLK)" x="217" y="90" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.2250000000000005" bottom="0.65000000000000002"/>
       <Tunnel name="!(R•CLK)" x="75" y="47" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.2250000000000005" bottom="0.65000000000000002"/>
+      <Tunnel name="!(R•CLK)" x="217" y="52" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.2250000000000005" bottom="0.65000000000000002"/>
       <Tunnel name="!(R•CLK)" x="119" y="85" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.2250000000000005" bottom="0.65000000000000002"/>
       <Tunnel name="!(R•CLK)" x="163" y="85" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.2250000000000005" bottom="0.65000000000000002"/>
       <Tunnel name="!(R•CLK)" x="75" y="85" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.2250000000000005" bottom="0.65000000000000002"/>
@@ -264,10 +266,8 @@
       <Tunnel name="MA_{3}" x="217" y="64" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.0249999999999999" bottom="0.65000000000000002"/>
       <Tunnel name="MA_{4}" x="75" y="51" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.0249999999999999" bottom="0.65000000000000002"/>
       <Tunnel name="MA_{4}" x="217" y="58" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.0249999999999999" bottom="0.65000000000000002"/>
-      <Tunnel name="R•CLK" x="217" y="90" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.0250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="R•CLK" x="97" y="100" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.0250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="R•CLK" x="185" y="62" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.0250000000000004" bottom="0.65000000000000002"/>
-      <Tunnel name="R•CLK" x="217" y="52" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.0250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="R•CLK" x="141" y="100" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.0250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="R•CLK" x="141" y="62" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.0250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="R•CLK" x="185" y="100" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.0250000000000004" bottom="0.65000000000000002"/>
