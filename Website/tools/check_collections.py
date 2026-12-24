@@ -7,8 +7,9 @@ BaseLib has, whether it is to be used and for what.  A collection written later 
 that leaves classes out stops being believed; so this check fails until the new class has its row.
 
 A collection class is a class whose name starts with C, declared (with its body) in a BaseLib header whose file name
-starts with one of PREFIXES.  It has a row when the page names it as a reference to code: [`CArrayBit`].  A row for
-a class that no longer exists is the reference check's to find (code_references.py), not this one's.
+starts with one of PREFIXES.  It has a row when a line of one of the page's tables starts with it as a reference to
+code: | [`CArrayBit`] |; a mention elsewhere isn't a row.  A row for a class that no longer exists is the reference
+check's to find (code_references.py), not this one's.
 
     check_collections.py        the classes with no row
 
@@ -27,8 +28,9 @@ PAGE = os.path.join(BASELIB, 'Docs', 'libraries', 'baselib', 'choosing.md')
 PREFIXES = ('Array', 'Map', 'Hash', 'Index', 'List', 'LinkedList', 'Set', 'Tree', 'Queue')
 NOT_COLLECTIONS = ('ListenSocket.h',)        # headers a prefix catches that hold no collection
 
-DECLARATION = re.compile(r'^(?:template\s*<[^>]*>\s*)?class\s+(C\w+)[^;{\n]*$', re.M)
-REFERENCE = re.compile(r'\[`(\w+)`\]')
+# A class's declaration, to the end of its line or to a body that starts on it (class CMapInt : public CMap<int> {};).
+DECLARATION = re.compile(r'^(?:template\s*<[^>]*>\s*)?class\s+(C\w+)[^;{\n]*(?=\{|$)', re.M)
+ROW = re.compile(r'^\|\s*\[`(\w+)`\]\s*\|', re.M)
 
 
 def header_classes(text):
@@ -54,12 +56,12 @@ def collection_classes(folder):
 
 
 def page_classes(text):
-    """The names the page gives as references to code."""
-    return set(REFERENCE.findall(text))
+    """The classes the page's tables have a row for."""
+    return set(ROW.findall(text))
 
 
 def problems(classes, named, page):
-    """An error line for each class the page doesn't name."""
+    """An error line for each class with no row on the page."""
     lines = []
     for found, path, line in classes:
         if found not in named:

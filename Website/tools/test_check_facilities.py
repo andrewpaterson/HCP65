@@ -40,10 +40,12 @@ class TestCheckFacilities(unittest.TestCase):
                 '//No mark here.\n'
                 'class CPlain : public CScratchPad\n{\n};\n'
                 '//Facility:\n'
-                'class CNoSection\n{\n};\n')
+                'class CNoSection\n{\n};\n'
+                '//Facility: Text\n'
+                'class COneLine : public CCharsBase<int> {};\n')
         self.assertEqual(check_facilities.marked_classes(text),
                          [('CScratchPad', 4, 'Memory kept from use to use'), ('CCharsBase', 10, 'Text'),
-                          ('CNoSection', 26, '')])
+                          ('CNoSection', 26, ''), ('COneLine', 30, 'Text')])
 
     def test_page_sections(self):
         headings, named = check_facilities.page_sections(PAGE)
