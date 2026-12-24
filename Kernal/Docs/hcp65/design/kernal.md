@@ -70,6 +70,12 @@ are:
   the satellites' requests, as seldom code can't lead to an interrupt's.
 - [`CKernalConsole::TakeVideo`] (the console taking the Video Board and loading its font) and
   [`CKernalConsole::Control`] (its size, clearing it, its mode and its colour).
+- The loaders: [`KernalLoadExecutable`] (a program), [`KernalLoadPlacedHere`] (a coprocessor's program) and
+  [`KernalLoadDriverFrom`] (a board's driver).
+- What runs once as the kernal starts, after OS3.SYS is loaded: [`KernalReadStartUp`] (`STARTUP.TXT`), and on
+  Mainboard Full [`KernalCheckMessages`] (the satellites checked) and [`KernalLoadSatelliteDrivers`] (their boards'
+  drivers sent to them).
+- [`KernalDeviceInfoCall`] (a board's details, for a program that lists them).
 
 With the write path go the files' dates: [`KernalClockNow`] and Libc65's calendar sums, which only the write path
 uses.
@@ -95,14 +101,18 @@ uses.
 | Debug, and a volume's details | 19,071 | 61,439 | 65,114 |
 | Release, and formatting a card | 24,131 | 61,439 | 69,200 |
 | Debug, and formatting a card | 18,987 | 61,439 | 74,305 |
-| Release, 2026-12-23 | 10,297 | 61,439 | 81,375 |
-| Debug, 2026-12-23 | 1,711 bytes over: it doesn't build | 61,436 | 84,812 |
+| Release, 2026-12-24 | 13,681 | 61,426 | 81,885 |
+| Debug, 2026-12-24 | 169 | 61,433 | 90,386 |
+| Release, and the loaders, the start and no logger | 37,787 | 61,417 | 101,012 |
+| Debug, and the loaders, the start and no logger | 20,706 | 61,438 | 108,792 |
 
-On 2026-12-23 the code that reads a chunk file's maps and arrays had grown with its checks for a damaged file, and
-the kernal no longer fitted: Release was 975 bytes too long, and Debug had been 1,295 too long already.  That code
-can't be seldom, as it reads OS3.SYS itself.  With the last three entries above Release has 4,305 bytes free after its
-code and Debug 1,581 (OS3.SYS 87,147 and 88,230).  This is measured to the end of the last segment hcp65build lists:
-the zeroed data after it fills whatever room is left, so the map's last section always ends near `$40000`.
+The last two rows are with the program and driver loaders and the four entries after them seldom, and without
+BaseLib's logger ([Making room](#making-room)).  The rows before them are the same kernal without those: Debug had 169
+bytes left.  Free is measured to the end of the last segment hcp65build lists: the zeroed data after it may run on past
+`$40000`.
+
+The code that reads an object file can't be seldom, though the loaders that use it are: [`KernalLoadSeldom`] reads
+OS3.SYS itself with it.
 
 OS2.SYS stays full: what leaves it for OS3.SYS is replaced by what had spilled into early code, so any change to the
 late code moves sections between it and OS.SYS.
@@ -146,8 +156,13 @@ BaseLib's [`NO_INLINE`]:
 - [`CMapBlock::Kill`] and [`CArrayBlockSorted::Kill`], which the reads call wherever they can fail: 1,828 bytes.
 - [`Asm65ReadText`], which each of an object's readers calls: 1,701 bytes.
 
-They made room in the Release kernal on 2026-12-23, when it had none.  They make none in a Debug one, which is the
-same size with them or without.
+They make room in a Release kernal.  They make none in a Debug one, where nothing is inlined.
+
+BaseLib's logger isn't linked.  BaseLib logs an error as well as returning it, and the kernal, which uses only what is
+returned, never initialised the logger: each message was written in the kernal's heap and then dropped.
+[`KernalLogger.cpp`] defines the logger's functions and the ones that write its messages, doing nothing, so the linker
+never takes BaseLib's.  That is 5,397 bytes of OS.SYS in Debug and 8,118 in Release, and 16KB of zeroed data
+([`gaszLogToStringScratchPad`]), which leaves the drivers more MPU RAM.
 
 ### Assembly start up, then C++
 
@@ -306,10 +321,10 @@ with the same loader as MPU0's, reading the module from memory instead of the ca
 above [`KERNAL_DEVICE_PROCESSOR_SHIFT`] in the socket.
 
 - A satellite that isn't up when MPU0 checks them (not fitted, or not answering) is left out, and so are its boards.
-- The loader is late code, as on MPU0, and a satellite runs no late code of its own to reach it: MPU0 puts the
-  satellite's handler's address in the shared area ([`SKernalShared`]'s `pfLoadDriver`), which is the same on every
-  processor, as they all run the same OS.SYS and OS2.SYS.  Called directly from a satellite's early code it moved the
-  loader and the object reading it uses out of the late code, about 4KB.
+- The loader is seldom code, so a satellite runs MPU0's copy in main memory.  What calls it on a satellite is late
+  code, which a satellite's early code doesn't call directly: MPU0 puts the satellite's handler's address in the shared
+  area ([`SKernalShared`]'s `pfLoadDriver`), which is the same on every processor, as they all run the same OS.SYS and
+  OS2.SYS.
 - MPU0 waits up to ten seconds for a satellite to load a driver.  One that doesn't answer may still be reading the
   file, so MPU0 keeps it rather than free memory in use.
 - Every program can open any board: an open's index and a handle have the processor whose board it is above

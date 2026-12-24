@@ -237,8 +237,8 @@ struct SKernalShared
 	uint8				auiTableBanks[KERNAL_NUM_TABLE_BANKS];	//MPU0's maths tables' banks, which every processor maps (C13).
 	uint32				uiSeldom;				//Where MPU0 put the seldom code (KernalLoadSeldom): one copy, which every processor
 												//runs, as it is only text and rodata; each fixes its own trampolines to it.
-	void				(*pfLoadDriver)(SKernalMessage* psMessage);	//What a satellite runs for KERNAL_MESSAGE_LOAD_DRIVER: late code, with
-																	//the driver loader it uses, at the same address on every processor;
+	void				(*pfLoadDriver)(SKernalMessage* psMessage);	//What a satellite runs for KERNAL_MESSAGE_LOAD_DRIVER: late code (the
+																	//driver loader it calls is seldom), at the same address on every processor;
 																	//a satellite runs no late code of its own to find it, so MPU0's sets it.
 	void				(*pfPrograms)(SKernalMessage* psMessage);	//Late code too: what a satellite's kernal context runs for a
 																	//KERNAL_MESSAGE_RUN_PROGRAM, and with NULL to tell MPU0 of its

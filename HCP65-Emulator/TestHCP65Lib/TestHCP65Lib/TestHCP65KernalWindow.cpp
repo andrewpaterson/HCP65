@@ -168,18 +168,21 @@ static bool TestKernalPutWindowFiles(bool bText)
 //////////////////////////////////////////////////////////////////////////
 //
 // The Window machine's drivers all loaded, where the debug port was told:
-// each in one bank of MPU RAM below the kernal's heap, none over another,
-// and the Graphics and PS2 Boards' (loaded after the Video Board's, which
-// is most of a bank) in the gap the Video Board's left at the end of the
-// kernal's bank (Kernal/KernalDriverLoader.cpp's KernalDriverMemory).
+// each in one bank of MPU RAM between the kernal and its heap, none over
+// another.  The Video Board's, most of a bank, starts one, and leaves a gap
+// at the end of the bank before: the Graphics Board's, loaded after it, is
+// in the gap, and the PS2 Board's too if the rest of it is enough
+// (Kernal/KernalDriverLoader.cpp's KernalDriverMemory).
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestKernalWindowDrivers(CHCP65* pcHCP65, STestKernalStatus* psStatus)
+static void TestKernalWindowDrivers(STestKernal* psKernal, CHCP65* pcHCP65, STestKernalStatus* psStatus)
 {
 	CHCP65DebugPort*	pcPort;
 	SHCP65DebugDriver*	psDriver;
 	SHCP65DebugDriver*	psOther;
 	SHCP65DebugDriver*	apsDrivers[TEST_HCP65_WINDOW_PS2 + 1];
+	uint32				uiGap;
+	bool				bFits;
 	size				ui;
 	size				uj;
 
@@ -189,7 +192,7 @@ static void TestKernalWindowDrivers(CHCP65* pcHCP65, STestKernalStatus* psStatus
 	for (ui = 0; ui < pcPort->NumDrivers(); ui++)
 	{
 		psDriver = pcPort->GetDriver(ui);
-		AssertTrue(psDriver->uiAddress >= 0x040000);
+		AssertTrue(psDriver->uiAddress >= psKernal->uiKernalEnd);
 		AssertTrue(psDriver->uiAddress + psDriver->uiSize <= 0x060000);
 		AssertInt(psDriver->uiAddress >> 16, (psDriver->uiAddress + psDriver->uiSize - 1) >> 16);
 		for (uj = 0; uj < ui; uj++)
@@ -210,7 +213,9 @@ static void TestKernalWindowDrivers(CHCP65* pcHCP65, STestKernalStatus* psStatus
 		return;
 	}
 	AssertTrue(apsDrivers[TEST_HCP65_WINDOW_GRAPHICS]->uiAddress < apsDrivers[TEST_HCP65_WINDOW_VIDEO]->uiAddress);
-	AssertTrue(apsDrivers[TEST_HCP65_WINDOW_PS2]->uiAddress < apsDrivers[TEST_HCP65_WINDOW_VIDEO]->uiAddress);
+	uiGap = (apsDrivers[TEST_HCP65_WINDOW_GRAPHICS]->uiAddress + apsDrivers[TEST_HCP65_WINDOW_GRAPHICS]->uiSize + 3) & ~(uint32)3;
+	bFits = uiGap + apsDrivers[TEST_HCP65_WINDOW_PS2]->uiSize <= apsDrivers[TEST_HCP65_WINDOW_VIDEO]->uiAddress;
+	AssertBool(bFits, apsDrivers[TEST_HCP65_WINDOW_PS2]->uiAddress < apsDrivers[TEST_HCP65_WINDOW_VIDEO]->uiAddress);
 }
 
 
@@ -360,7 +365,7 @@ static void TestKernalWindowBoxes(STestKernal* psKernal, uint16 uiArgument)
 	AssertInt(TEST_KERNAL_PROCESS_EXITED, sStatus.uiBootResult);
 	AssertInt(0, sStatus.uiExitCode);
 	AssertInt(2, iStep);
-	TestKernalWindowDrivers(&cHCP65, &sStatus);
+	TestKernalWindowDrivers(psKernal, &cHCP65, &sStatus);
 
 	//The boxes and the picture were the Graphics Board's work.
 	AssertTrue(pcGraphics->NumBytesCopied() > 100000);

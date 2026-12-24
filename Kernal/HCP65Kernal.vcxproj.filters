@@ -21,6 +21,9 @@
     <ClCompile Include="KernalStartUp.cpp">
       <Filter>Source\StartUp</Filter>
     </ClCompile>
+    <ClCompile Include="KernalLogger.cpp">
+      <Filter>Source\Memory</Filter>
+    </ClCompile>
     <ClCompile Include="KernalMemory.cpp">
       <Filter>Source\Memory</Filter>
     </ClCompile>

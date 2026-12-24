@@ -535,10 +535,10 @@ static uint16 KernalLoadModule(const char* szFile, uint16 uiSlot, const uint8* p
 // ROM names (loaded once, however many boards use it: each gets the next
 // driver it creates), from KERNAL_DRIVER_DIRECTORY, or from puiBytes (the
 // file's uiSize bytes) if they are given.  Returns KERNAL_LOAD_SUCCESS or
-// why it couldn't.
+// why it couldn't.  A seldom entry (Kernal.h).
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 KernalLoadDriverFrom(uint16 uiSlot, const uint8* puiBytes, uint32 uiSize)
+extern "C" uint16 KernalLoadDriverFrom(uint16 uiSlot, const uint8* puiBytes, uint32 uiSize)
 {
 	SKernalModule*	psModule;
 	CKernalDriver*	pcDriver;

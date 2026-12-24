@@ -121,10 +121,10 @@ static void KernalReadSettings(const char* szText, bool* pbConsoleUART)
 // to refuse, not cut.  The lines
 // after it are settings, one a line: KERNAL_STARTUP_CONSOLE_UART sets
 // *pbConsoleUART (the console's text goes to the UART as well).  Anything
-// else is ignored.
+// else is ignored.  A seldom entry (Kernal.h).
 //
 //////////////////////////////////////////////////////////////////////////
-static void KernalReadStartUp(char* szPath, char* szArguments, bool* pbConsoleUART)
+extern "C" KERNAL_NO_INLINE void KernalReadStartUp(char* szPath, char* szArguments, bool* pbConsoleUART)
 {
 	CFatFile	cFile;
 	char		szLine[KERNAL_STARTUP_READ];

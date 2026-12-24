@@ -65,7 +65,7 @@ void					(*gfKernalServeMessages)(void);
 
 static void	KernalSatelliteMessage(SKernalMessage* psMessage);
 static bool	KernalSatelliteAsk(uint8 uiType, uint8 uiData, uint8 uiAnswer, SKernalMessage* psMessage);
-static void	KernalCheckMessages(void);
+extern "C" KERNAL_NO_INLINE void	KernalCheckMessages(void);
 static void	KernalSatelliteLoadDriver(SKernalMessage* psMessage);
 static void	KernalSatelliteCheckTables(SKernalMessage* psMessage);
 static void	KernalRemoteAnswered(uint8 uiFrom, SKernalMessage* psMessage);
@@ -1240,8 +1240,8 @@ KERNAL_NO_INLINE static void KernalSatelliteCheckTables(SKernalMessage* psMessag
 //
 // A satellite, for MPU0: loads the driver of the board in the socket the
 // message names from the file MPU0 read into main memory, and answers
-// with the result.  Late code, as the driver loader is: the satellite
-// calls it through the shared area's pfLoadDriver.
+// with the result.  Late code: the satellite calls it through the shared
+// area's pfLoadDriver.  The driver loader it calls is seldom code.
 //
 //////////////////////////////////////////////////////////////////////////
 static void KernalSatelliteLoadDriver(SKernalMessage* psMessage)
@@ -1507,10 +1507,10 @@ static void KernalWaitTicks(uint16 uiTicks)
 // DMA is in MPU0's slot only, so they needn't stop (Q23).
 // KERNAL_MESSAGES_WROTE is set for one that was writing throughout, and
 // KERNAL_MESSAGES_HEAP for one whose heap ran its calls and asked for more
-// banks when it needed them (C9).
+// banks when it needed them (C9).  A seldom entry (Kernal.h).
 //
 //////////////////////////////////////////////////////////////////////////
-static void KernalCheckMessages(void)
+extern "C" KERNAL_NO_INLINE void KernalCheckMessages(void)
 {
 	SKernalMessage	sMessage;
 	CFatFile		cFile;
@@ -1685,10 +1685,10 @@ KERNAL_NO_INLINE static uint16 KernalSendDriver(uint8 uiProcessor, uint8 uiIndex
 // MPU0, once the satellites are checked: each satellite board's driver
 // file that it didn't start itself is sent to it (KernalSendDriver).
 // uiSatelliteDrivers says which were loaded; uiDriverError is the last
-// that failed's result.
+// that failed's result.  A seldom entry (Kernal.h).
 //
 //////////////////////////////////////////////////////////////////////////
-static void KernalLoadSatelliteDrivers(void)
+extern "C" KERNAL_NO_INLINE void KernalLoadSatelliteDrivers(void)
 {
 	SKernalSharedBoard*	psBoard;
 	uint16				uiResult;

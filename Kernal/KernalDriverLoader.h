@@ -69,7 +69,7 @@ extern "C" const uint16			guiKernalNumCallExports;
 
 void*	KernalFindExport(const char* szName);
 uint16	KernalLoadDriver(uint16 uiSlot);
-uint16	KernalLoadDriverFrom(uint16 uiSlot, const uint8* puiBytes, uint32 uiSize);
+extern "C" KERNAL_NO_INLINE uint16	KernalLoadDriverFrom(uint16 uiSlot, const uint8* puiBytes, uint32 uiSize);	//A seldom entry (Kernal.h).
 
 //The seldom code (Kernal.h's KERNAL_SELDOM_FILE), which main loads once the late code is: a late entry, so never inlined.
 extern "C" KERNAL_NO_INLINE uint16	KernalLoadSeldom(void);

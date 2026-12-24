@@ -118,10 +118,10 @@ KERNAL_NO_INLINE static uint16 KernalForwardDevice(uint16 uiTo)
 //////////////////////////////////////////////////////////////////////////
 //
 // The uiIndex'th board in the device sockets, written to the running
-// process's memory at uiAddress.
+// process's memory at uiAddress.  A seldom entry (Kernal.h).
 //
 //////////////////////////////////////////////////////////////////////////
-static uint16 KernalDeviceInfoCall(uint16 uiIndex, uint32 uiAddress)
+extern "C" KERNAL_NO_INLINE uint16 KernalDeviceInfoCall(uint16 uiIndex, uint32 uiAddress)
 {
 	SKernalDeviceInfo	sInfo;
 	SKernalDeviceROM*	psROM;

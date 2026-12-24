@@ -1177,10 +1177,10 @@ static bool KernalIsProcessSection(uint32 uiAt, uint32 uiSize)
 // (KernalIsProcessSection), or nothing is mapped and it is
 // KERNAL_PROCESS_BAD_ADDRESS; a UserHeapSize that doesn't fit between the
 // program and the tables is KERNAL_PROCESS_NO_MEMORY.  Puts the interrupt
-// frame RTI starts it with on its stack.
+// frame RTI starts it with on its stack.  A seldom entry (Kernal.h).
 //
 //////////////////////////////////////////////////////////////////////////
-static uint16 KernalLoadExecutable(const char* szPath, uint8 uiProcess, const uint8* puiBytes, uint32 uiSize)
+extern "C" KERNAL_NO_INLINE uint16 KernalLoadExecutable(const char* szPath, uint8 uiProcess, const uint8* puiBytes, uint32 uiSize)
 {
 	CFatFile			cFile;
 	CFatAbstractFile	cFatAbstractFile;
@@ -1249,7 +1249,7 @@ static uint16 KernalLoadExecutable(const char* szPath, uint8 uiProcess, const ui
 // (KernalOnFileStack), not the process's.
 //
 //////////////////////////////////////////////////////////////////////////
-static uint16 KernalLoadPlacedHere(const char* szPath, uint8* puiBase, uint32 uiLimit);
+extern "C" KERNAL_NO_INLINE uint16 KernalLoadPlacedHere(const char* szPath, uint8* puiBase, uint32 uiLimit);
 static const char*	gszKernalPlacedPath;	//KernalLoadPlacedObject's, for KernalLoadPlacedJob.
 static uint8*		gpuiKernalPlacedBase;
 static uint32		guiKernalPlacedLimit;
@@ -1274,10 +1274,11 @@ uint16 KernalLoadPlacedObject(const char* szPath, uint8* puiBase, uint32 uiLimit
 
 //////////////////////////////////////////////////////////////////////////
 //
-// KernalLoadPlacedObject's work, on the stack it is called on.
+// KernalLoadPlacedObject's work, on the stack it is called on.  A seldom
+// entry (Kernal.h).
 //
 //////////////////////////////////////////////////////////////////////////
-KERNAL_NO_INLINE static uint16 KernalLoadPlacedHere(const char* szPath, uint8* puiBase, uint32 uiLimit)
+extern "C" KERNAL_NO_INLINE uint16 KernalLoadPlacedHere(const char* szPath, uint8* puiBase, uint32 uiLimit)
 {
 	CFatFile			cFile;
 	CFatAbstractFile	cFatAbstractFile;
