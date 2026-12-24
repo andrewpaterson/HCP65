@@ -396,7 +396,7 @@ class CIR816BranchCode : public CIRBranchCode
 protected:
 	CIRW65C816Code*				mpcCode;
 	CArrayTemplate<size>		mauiLabelLines;		//Per local label number: its line + 1, 0 for none.
-	CArrayTemplate<uint8>		mabRemoved;			//Per line.
+	CArrayTemplate<bool>		mabRemoved;			//Per line.
 	CArrayTemplate<uint8>		mabNamed;			//Per local label number: named by a line that isn't a branch to it.
 	bool						mbRemoved;
 
@@ -631,7 +631,7 @@ bool CIR816BranchCode::Invert(size uiLine, size uiLabel)
 //////////////////////////////////////////////////////////////////////////
 void CIR816BranchCode::Remove(size uiLine)
 {
-	*mabRemoved.Get(uiLine) = 1;
+	*mabRemoved.Get(uiLine) = true;
 	mbRemoved = true;
 }
 

@@ -1261,8 +1261,7 @@ bool CIRW65C816Backend::PeepholeFlowRegisters(CIRW65C816Code* pcCode)
 	CArrayTemplate<SIR816FlowBlock>	asBlocks;
 	CArrayTemplate<int>				aiBlockOf;
 	CArrayIRHeldBlock				asHeldBlocks;
-	CArrayTemplate<uint8>			abLoads;
-	CArrayTemplate<bool>			abRemove;
+	CArrayTemplate<bool>			abLoads;
 	CIR816FlowHeld					cHeld;
 	SIR816FlowBlock*				psBlock;
 	SIRHeldBlock*					psHeldBlock;
@@ -1296,13 +1295,7 @@ bool CIRW65C816Backend::PeepholeFlowRegisters(CIRW65C816Code* pcCode)
 	bRemoved = IRFindHeldLoads(&cHeld, &asHeldBlocks, asLines.NumElements(), &abLoads, CIRW65C816Backend::GetScratch());
 	if (bRemoved)
 	{
-		abRemove.Init(CIRW65C816Backend::GetScratch());
-		for (ui = 0; ui < asLines.NumElements(); ui++)
-		{
-			abRemove.Add()[0] = *abLoads.Get(ui) != 0;
-		}
-		IR816WriteFlow(pcCode, &abRemove);
-		abRemove.Kill();
+		IR816WriteFlow(pcCode, &abLoads);
 	}
 	abLoads.Kill();
 	cHeld.Kill();

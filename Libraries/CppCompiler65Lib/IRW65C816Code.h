@@ -109,7 +109,6 @@ public:
 	bool		IsNumberLine(size uiLine, uint16 uiMnemonic, const char* szOpen, const char* szClose);
 
 	void		Remove(size uiLine);
-	void		RemoveMarked(CArrayTemplate<uint8>* pabRemove);
 	void		RemoveMarked(CArrayTemplate<bool>* pabRemove);
 	void		Append(const char* szText, size uiLength);
 	void		Append(const char* szText);

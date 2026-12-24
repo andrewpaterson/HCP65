@@ -286,7 +286,7 @@ void CIRW65C816Backend::RemoveUnreadStores(CIRW65C816Code* pcCode)
 	SIRW65C816Line			sLine;
 	uint8					abRead[IR816_DIRECT_PAGE];
 	size					ui;
-	CArrayTemplate<uint8>	abRemove;
+	CArrayTemplate<bool>	abRemove;
 
 	if (IR816FindReads(pcCode, 0, abRead))
 	{
@@ -300,7 +300,7 @@ void CIRW65C816Backend::RemoveUnreadStores(CIRW65C816Code* pcCode)
 		{
 			if (sLine.bDirect && (sLine.uiFlags & IR816MF_STORE) && (sLine.iOffset < IR816_DIRECT_PAGE - 1) && !abRead[sLine.iOffset] && !abRead[sLine.iOffset + 1])
 			{
-				*abRemove.Get(ui) = 1;
+				*abRemove.Get(ui) = true;
 			}
 		}
 	}
@@ -340,7 +340,7 @@ void CIRW65C816Backend::RemoveDeadStores(CChars* pszDest, size uiStart)
 //////////////////////////////////////////////////////////////////////////
 void CIRW65C816Backend::RemoveDeadStores(CIRW65C816Code* pcCode)
 {
-	CArrayTemplate<uint8>	abRemove;
+	CArrayTemplate<bool>	abRemove;
 	SIRW65C816Line			sLine;
 	size					ui;
 	bool					bRemoved;
@@ -353,18 +353,18 @@ void CIRW65C816Backend::RemoveDeadStores(CIRW65C816Code* pcCode)
 		abRemove.GrowToAtLeastNumElements(pcCode->NumLines(), false);
 		for (ui = 0; ui < pcCode->NumLines(); ui++)
 		{
-			*abRemove.Get(ui) = 0;
+			*abRemove.Get(ui) = false;
 			if (pcCode->IsTabbed(ui) && pcCode->Instruction(ui, &sLine))
 			{
 				if (sLine.bDirect && (sLine.uiFlags & IR816MF_STORE) && !pcCode->IsKept(sLine.iOffset, 2) && IR816DeadStore(pcCode, ui + 1, sLine.szOperand, sLine.uiOperand))
 				{
-					*abRemove.Get(ui) = 1;
+					*abRemove.Get(ui) = true;
 					bRemoved = true;
 					continue;
 				}
 				if ((sLine.uiMnemonic == IR816M_Lda) && (sLine.bDirect || ((sLine.uiOperand > 0) && (sLine.szOperand[0] != '['))) && IR816DeadLoad(pcCode, ui + 1))
 				{
-					*abRemove.Get(ui) = 1;
+					*abRemove.Get(ui) = true;
 					bRemoved = true;
 					continue;
 				}

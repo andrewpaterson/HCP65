@@ -862,39 +862,8 @@ void CIRW65C816Code::Remove(size uiLine)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The lines pabRemove marks (per line, 1 to take out) taken out at once,
-// their markers given to the next line kept.
-//
-//////////////////////////////////////////////////////////////////////////
-void CIRW65C816Code::RemoveMarked(CArrayTemplate<uint8>* pabRemove)
-{
-	size	ui;
-	size	uiKept;
-	int32	iCarried;
-
-	iCarried = IR_NO_MARKERS;
-	uiKept = 0;
-	for (ui = 0; ui < maiOrder.NumElements(); ui++)
-	{
-		if (!*pabRemove->Get(ui))
-		{
-			*maiOrder.Get(uiKept) = *maiOrder.Get(ui);
-			Line(uiKept)->iMarkers = JoinMarkers(iCarried, Line(uiKept)->iMarkers);
-			iCarried = IR_NO_MARKERS;
-			uiKept++;
-		}
-		else
-		{
-			iCarried = JoinMarkers(iCarried, Line(ui)->iMarkers);
-		}
-	}
-	maiOrder.FakeSetUsedElements(uiKept);
-	miTrailing = JoinMarkers(iCarried, miTrailing);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
+// The lines pabRemove marks taken out at once, their markers given to the
+// next line kept.
 //
 //////////////////////////////////////////////////////////////////////////
 void CIRW65C816Code::RemoveMarked(CArrayTemplate<bool>* pabRemove)
@@ -922,6 +891,7 @@ void CIRW65C816Code::RemoveMarked(CArrayTemplate<bool>* pabRemove)
 	maiOrder.FakeSetUsedElements(uiKept);
 	miTrailing = JoinMarkers(iCarried, miTrailing);
 }
+
 
 //////////////////////////////////////////////////////////////////////////
 //

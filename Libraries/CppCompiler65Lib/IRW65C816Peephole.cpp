@@ -500,7 +500,7 @@ void CIRW65C816Backend::PeepholeTransfers(CChars* pszDest, size uiStart)
 //////////////////////////////////////////////////////////////////////////
 void CIRW65C816Backend::PeepholeTransfers(CIRW65C816Code* pcCode)
 {
-	CArrayTemplate<uint8>	abRemove;
+	CArrayTemplate<bool>	abRemove;
 	SIRW65C816Line			sLine;
 	size					ui;
 	size					uiScan;
@@ -514,7 +514,7 @@ void CIRW65C816Backend::PeepholeTransfers(CIRW65C816Code* pcCode)
 		if (ui == uiTransfer)
 		{
 			//The txy that the tay before made.
-			*abRemove.Get(ui) = 1;
+			*abRemove.Get(ui) = true;
 			uiTransfer = IR816_NO_LINE;
 			continue;
 		}
@@ -694,7 +694,7 @@ void CIRW65C816Backend::PeepholeRegisters(CIRW65C816Code* pcCode)
 {
 	CIR816StraightHeld		cHeld;
 	CArrayIRHeldBlock		asBlocks;
-	CArrayTemplate<uint8>	abRemove;
+	CArrayTemplate<bool>	abRemove;
 	SIRHeldBlock*			psBlock;
 
 	cHeld.Init(pcCode);
@@ -741,7 +741,7 @@ void CIRW65C816Backend::PeepholeMasks(CChars* pszDest, size uiStart)
 //////////////////////////////////////////////////////////////////////////
 void CIRW65C816Backend::PeepholeMasks(CIRW65C816Code* pcCode)
 {
-	CArrayTemplate<uint8>	abRemove;
+	CArrayTemplate<bool>	abRemove;
 	size					ui;
 
 	abRemove.Init(CIRW65C816Backend::GetScratch());
@@ -750,7 +750,7 @@ void CIRW65C816Backend::PeepholeMasks(CIRW65C816Code* pcCode)
 	{
 		if (pcCode->IsWith(ui, IR816M_And, "0xFF") && IR816MaskRedone(pcCode, ui + 1))
 		{
-			*abRemove.Get(ui) = 1;
+			*abRemove.Get(ui) = true;
 		}
 	}
 	pcCode->RemoveMarked(&abRemove);

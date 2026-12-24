@@ -211,7 +211,7 @@ void CIR65Peephole::Optimise(CChars* pszCode, size uiStart, bool bHomeV)
 bool CIR65Peephole::RemoveCopies(void)
 {
 	CArrayIRHeldBlock		asBlocks;
-	CArrayTemplate<uint8>	abCopies;
+	CArrayTemplate<bool>	abCopies;
 	size					ui;
 	bool					bChanged;
 
