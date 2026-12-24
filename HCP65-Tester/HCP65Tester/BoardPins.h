@@ -91,6 +91,7 @@ public:
 
 	bool	Set(char* szPinName, bool bValue);
 	bool	Set(size iPinNumber, bool bValue);
+	//noinspection DeadCluster, UnusedResult: a board's test sets a bus, and the tester runs one board's test at a time, chosen in its code; false says the name is wrong, as Set's does.
 	bool	SetBus(char* szBusName, uint32 uiBusValues);
 
 	void	GenerateOutput(CChars* psz);
