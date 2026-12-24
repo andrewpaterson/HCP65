@@ -192,26 +192,6 @@ void CDeviceROM::SetChecksum(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Sets pszError to "<message><detail> (<tag> line <n>)" and returns false.
-//
-//////////////////////////////////////////////////////////////////////////
-static bool DeviceROMError(CChars* pszError, CMarkupTag* pcTag, const char* szMessage, const char* szDetail)
-{
-	char	szLine[96];
-
-	pszError->Set(szMessage);
-	if (szDetail)
-	{
-		pszError->Append(szDetail);
-	}
-	snprintf(szLine, sizeof(szLine), " (<%s> line %lld)", pcTag->GetName(), (long long)pcTag->GetLine() + 1);
-	pszError->Append(szLine);
-	return false;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // The number in pcTag's szName attribute (decimal or 0x hexadecimal), up
 // to uiMax; uiDefault if the attribute isn't there.
 //
@@ -231,7 +211,7 @@ static bool DeviceROMNumber(CMarkupTag* pcTag, const char* szName, uint32 uiMax,
 	lli = strtoll(szValue, &szEnd, 0);
 	if ((*szValue == '\0') || (*szEnd != '\0') || (lli < 0) || (lli > (long long)uiMax))
 	{
-		return DeviceROMError(pszError, pcTag, "Bad number in ", szName);
+		return pcTag->Error(pszError, "Bad number in ", szName);
 	}
 	*puiValue = (uint32)lli;
 	return true;
@@ -253,14 +233,14 @@ static bool DeviceROMString(CMarkupTag* pcTag, const char* szName, uint32 uiLeng
 	{
 		if (bRequired)
 		{
-			return DeviceROMError(pszError, pcTag, "Missing ", szName);
+			return pcTag->Error(pszError, "Missing ", szName);
 		}
 		*pszValue = "";
 		return true;
 	}
 	if (strlen(szValue) > uiLength - 1)
 	{
-		return DeviceROMError(pszError, pcTag, "Too long: ", szName);
+		return pcTag->Error(pszError, "Too long: ", szName);
 	}
 	*pszValue = szValue;
 	return true;
@@ -357,7 +337,7 @@ static bool DeviceROMMainBus(CMarkupTag* pcTag, const char* szMainBus, uint8* pu
 	bResult = DeviceROMParseMainBus(szMainBus, puiMainBus, &szUnknown);
 	if (!bResult)
 	{
-		DeviceROMError(pszError, pcTag, "Unknown MainBus: ", szUnknown.Text());
+		pcTag->Error(pszError, "Unknown MainBus: ", szUnknown.Text());
 	}
 	szUnknown.Kill();
 	return bResult;
@@ -392,7 +372,7 @@ bool CDeviceROM::LoadXML(CMarkupTag* pcTag, CChars* pszError)
 
 	if (StringCompare(pcTag->GetName(), DEVICE_ROM_XML_TAG) != 0)
 	{
-		return DeviceROMError(pszError, pcTag, "Expected <" DEVICE_ROM_XML_TAG ">", NULL);
+		return pcTag->Error(pszError, "Expected <" DEVICE_ROM_XML_TAG ">", NULL);
 	}
 	if (!DeviceROMString(pcTag, "Name", DEVICE_ROM_NAME_LENGTH, true, &szName, pszError) ||
 		!DeviceROMString(pcTag, "Manufacturer", DEVICE_ROM_MAKER_LENGTH, true, &szManufacturer, pszError) ||
@@ -417,7 +397,7 @@ bool CDeviceROM::LoadXML(CMarkupTag* pcTag, CChars* pszError)
 	}
 	else
 	{
-		return DeviceROMError(pszError, pcTag, "DeviceBus must be 32KB or 128KB", NULL);
+		return pcTag->Error(pszError, "DeviceBus must be 32KB or 128KB", NULL);
 	}
 
 	Init(szName, szManufacturer, (uint8)uiRevision, uiDeviceBus, uiMainBus, szDriver);
@@ -426,11 +406,11 @@ bool CDeviceROM::LoadXML(CMarkupTag* pcTag, CChars* pszError)
 	{
 		if (StringCompare(pcRegister->GetName(), DEVICE_ROM_XML_REGISTER_TAG) != 0)
 		{
-			return DeviceROMError(pszError, pcRegister, "Expected <" DEVICE_ROM_XML_REGISTER_TAG ">", NULL);
+			return pcRegister->Error(pszError, "Expected <" DEVICE_ROM_XML_REGISTER_TAG ">", NULL);
 		}
 		if (!pcRegister->GetStringAttribute("Offset"))
 		{
-			return DeviceROMError(pszError, pcRegister, "Missing Offset", NULL);
+			return pcRegister->Error(pszError, "Missing Offset", NULL);
 		}
 		if (!DeviceROMNumber(pcRegister, "Offset", 0xFFFF, 0, &uiOffset, pszError) ||
 			!DeviceROMNumber(pcRegister, "Count", 0xFFFF, 1, &uiCount, pszError))
@@ -439,7 +419,7 @@ bool CDeviceROM::LoadXML(CMarkupTag* pcTag, CChars* pszError)
 		}
 		if ((uiOffset < DEVICE_ROM_SIZE) || (uiCount == 0) || (uiOffset + uiCount > uiSlotEnd))
 		{
-			return DeviceROMError(pszError, pcRegister, "Registers must be after the ROM and inside the slot", NULL);
+			return pcRegister->Error(pszError, "Registers must be after the ROM and inside the slot", NULL);
 		}
 
 		szAccess = pcRegister->GetStringAttribute("Access");
@@ -447,7 +427,7 @@ bool CDeviceROM::LoadXML(CMarkupTag* pcTag, CChars* pszError)
 		bWrite = szAccess && ((StringCompare(szAccess, "Write") == 0) || (StringCompare(szAccess, "ReadWrite") == 0));
 		if (!bRead && !bWrite)
 		{
-			return DeviceROMError(pszError, pcRegister, "Access must be Read, Write or ReadWrite", NULL);
+			return pcRegister->Error(pszError, "Access must be Read, Write or ReadWrite", NULL);
 		}
 
 		for (i = 0; i < uiCount; i++)
@@ -455,7 +435,7 @@ bool CDeviceROM::LoadXML(CMarkupTag* pcTag, CChars* pszError)
 			if ((bRead && !AddRegister((uint16)(uiOffset + i), DEVICE_REGISTER_READ)) ||
 				(bWrite && !AddRegister((uint16)(uiOffset + i), DEVICE_REGISTER_WRITE)))
 			{
-				return DeviceROMError(pszError, pcRegister, (NumRegisters() >= DEVICE_ROM_MAX_REGISTERS) ? "Too many registers" : "Register listed twice", NULL);
+				return pcRegister->Error(pszError, (NumRegisters() >= DEVICE_ROM_MAX_REGISTERS) ? "Too many registers" : "Register listed twice", NULL);
 			}
 		}
 	}

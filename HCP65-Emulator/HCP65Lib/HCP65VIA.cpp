@@ -1189,7 +1189,7 @@ bool CHCP65VIABoard::LoadXML(CMarkupTag* pcTag, const char* szDirectory, CChars*
 	{
 		if (StringCompare(pcBreakout->GetName(), HCP65_VIA_BREAKOUT_XML_TAG) != 0)
 		{
-			return HCP65XMLError(pszError, pcBreakout, "Expected <" HCP65_VIA_BREAKOUT_XML_TAG ">", NULL);
+			return pcBreakout->Error(pszError, "Expected <" HCP65_VIA_BREAKOUT_XML_TAG ">", NULL);
 		}
 		if (!HCP65XMLNumber(pcBreakout, "Socket", true, HCP65_VIA_NUM_BREAKOUTS - 1, 0, &uiSocket, pszError))
 		{
@@ -1197,7 +1197,7 @@ bool CHCP65VIABoard::LoadXML(CMarkupTag* pcTag, const char* szDirectory, CChars*
 		}
 		if (abSeen[uiSocket])
 		{
-			return HCP65XMLError(pszError, pcBreakout, "A breakout is in this socket already", NULL);
+			return pcBreakout->Error(pszError, "A breakout is in this socket already", NULL);
 		}
 		abSeen[uiSocket] = true;
 		bAny = true;

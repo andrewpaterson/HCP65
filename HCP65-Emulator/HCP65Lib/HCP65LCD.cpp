@@ -932,7 +932,7 @@ bool CHCP65LCDBoard::LoadXML(CMarkupTag* pcTag, const char* szDirectory, CChars*
 	{
 		if (StringCompare(pcController->GetName(), HCP65_SNES_XML_TAG) != 0)
 		{
-			return HCP65XMLError(pszError, pcController, "Expected <" HCP65_SNES_XML_TAG ">", NULL);
+			return pcController->Error(pszError, "Expected <" HCP65_SNES_XML_TAG ">", NULL);
 		}
 		if (!HCP65XMLNumber(pcController, "Port", true, SNES_CONTROLLERS, 0, &uiPort, pszError))
 		{
@@ -941,7 +941,7 @@ bool CHCP65LCDBoard::LoadXML(CMarkupTag* pcTag, const char* szDirectory, CChars*
 		szKeys = pcController->GetStringAttribute("Keys");
 		if ((uiPort == 0) || !szKeys)
 		{
-			return HCP65XMLError(pszError, pcController, "Expected a Port of 1 or 2 and Keys", NULL);
+			return pcController->Error(pszError, "Expected a Port of 1 or 2 and Keys", NULL);
 		}
 		SetKeys((int)uiPort - 1, szKeys);
 	}

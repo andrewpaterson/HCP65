@@ -32,27 +32,6 @@ static const char*	gaszHCP65BoardTypes[] = { HCP65_SD_NAME, HCP65_UART_NAME, HCP
 
 //////////////////////////////////////////////////////////////////////////
 //
-// pszError is szMessage and szDetail, then pcTag and its line.  Always
-// false.
-//
-//////////////////////////////////////////////////////////////////////////
-bool HCP65XMLError(CChars* pszError, CMarkupTag* pcTag, const char* szMessage, const char* szDetail)
-{
-	char	szLine[96];
-
-	pszError->Set(szMessage);
-	if (szDetail)
-	{
-		pszError->Append(szDetail);
-	}
-	snprintf(szLine, sizeof(szLine), " (<%s> line %lld)", pcTag->GetName(), (long long)pcTag->GetLine() + 1);
-	pszError->Append(szLine);
-	return false;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // The number in pcTag's szName attribute (decimal or 0x hexadecimal), up
 // to uiMax; uiDefault if the attribute isn't there and isn't required.
 //
@@ -68,7 +47,7 @@ bool HCP65XMLNumber(CMarkupTag* pcTag, const char* szName, bool bRequired, uint3
 	{
 		if (bRequired)
 		{
-			return HCP65XMLError(pszError, pcTag, "Missing ", szName);
+			return pcTag->Error(pszError, "Missing ", szName);
 		}
 		*puiValue = uiDefault;
 		return true;
@@ -76,7 +55,7 @@ bool HCP65XMLNumber(CMarkupTag* pcTag, const char* szName, bool bRequired, uint3
 	lli = strtoll(szValue, &szEnd, 0);
 	if ((*szValue == '\0') || (*szEnd != '\0') || (lli < 0) || (lli > (long long)uiMax))
 	{
-		return HCP65XMLError(pszError, pcTag, "Bad number in ", szName);
+		return pcTag->Error(pszError, "Bad number in ", szName);
 	}
 	*puiValue = (uint32)lli;
 	return true;
@@ -242,12 +221,12 @@ bool CHCP65Mainboard::LoadXML(CMarkupTag* pcTag, const char* szDirectory, CChars
 
 	if (StringCompare(pcTag->GetName(), HCP65_MAINBOARD_XML_TAG) != 0)
 	{
-		return HCP65XMLError(pszError, pcTag, "Expected <" HCP65_MAINBOARD_XML_TAG ">", NULL);
+		return pcTag->Error(pszError, "Expected <" HCP65_MAINBOARD_XML_TAG ">", NULL);
 	}
 	szType = pcTag->GetStringAttribute("Type");
 	if (szType == NULL)
 	{
-		return HCP65XMLError(pszError, pcTag, "Missing Type", NULL);
+		return pcTag->Error(pszError, "Missing Type", NULL);
 	}
 	meType = HMB_Unknown;
 	for (i = 0; i < (int)(sizeof(gaszHCP65MainboardTypes) / sizeof(gaszHCP65MainboardTypes[0])); i++)
@@ -259,7 +238,7 @@ bool CHCP65Mainboard::LoadXML(CMarkupTag* pcTag, const char* szDirectory, CChars
 	}
 	if (meType == HMB_Unknown)
 	{
-		return HCP65XMLError(pszError, pcTag, "Type must be Any, Small or Full, not ", szType);
+		return pcTag->Error(pszError, "Type must be Any, Small or Full, not ", szType);
 	}
 	muiClockRate = 0;
 	if (pcTag->GetStringAttribute("ClockRate"))
@@ -270,7 +249,7 @@ bool CHCP65Mainboard::LoadXML(CMarkupTag* pcTag, const char* szDirectory, CChars
 		}
 		if (uiClockRate == 0)
 		{
-			return HCP65XMLError(pszError, pcTag, "Bad number in ", "ClockRate");
+			return pcTag->Error(pszError, "Bad number in ", "ClockRate");
 		}
 		muiClockRate = uiClockRate;
 	}
@@ -280,7 +259,7 @@ bool CHCP65Mainboard::LoadXML(CMarkupTag* pcTag, const char* szDirectory, CChars
 	{
 		if (meType != HMB_Full)
 		{
-			return HCP65XMLError(pszError, pcTag, "Only the Full Mainboard has processors to interleave", NULL);
+			return pcTag->Error(pszError, "Only the Full Mainboard has processors to interleave", NULL);
 		}
 		if (StringCompare(szType, "Instruction") == 0)
 		{
@@ -288,7 +267,7 @@ bool CHCP65Mainboard::LoadXML(CMarkupTag* pcTag, const char* szDirectory, CChars
 		}
 		else if (!HCP65XMLNumber(pcTag, "Interleave", true, 1000000, 0, &uiBurst, pszError) || (uiBurst == 0))
 		{
-			return HCP65XMLError(pszError, pcTag, "Interleave must be Instruction or a burst of cycles, not ", szType);
+			return pcTag->Error(pszError, "Interleave must be Instruction or a burst of cycles, not ", szType);
 		}
 		else
 		{
@@ -392,11 +371,11 @@ bool CHCP65Mainboard::LoadClock(CMarkupTag* pcTag, CChars* pszError)
 
 	if ((meType != HMB_Small) && (meType != HMB_Full))
 	{
-		return HCP65XMLError(pszError, pcTag, "Only the Small and Full Mainboards have the Clock Device", NULL);
+		return pcTag->Error(pszError, "Only the Small and Full Mainboards have the Clock Device", NULL);
 	}
 	if (mbClockDescribed)
 	{
-		return HCP65XMLError(pszError, pcTag, "The clock is described twice", NULL);
+		return pcTag->Error(pszError, "The clock is described twice", NULL);
 	}
 	mbClockDescribed = true;
 	miClockStart = miClockDefault;
@@ -407,7 +386,7 @@ bool CHCP65Mainboard::LoadClock(CMarkupTag* pcTag, CChars* pszError)
 			(iYear < 1) || (iYear > 9999) || (iMonth < 1) || (iMonth > 12) || (iDay < 1) || (iDay > CHCP65ClockDevice::DaysInMonth(iYear, iMonth)) ||
 			(iHour < 0) || (iHour > 23) || (iMinute < 0) || (iMinute > 59) || (iSecond < 0) || (iSecond > 59))
 		{
-			return HCP65XMLError(pszError, pcTag, "Start must be a date and time as 2026-12-11T14:35:02, not ", szStart);
+			return pcTag->Error(pszError, "Start must be a date and time as 2026-12-11T14:35:02, not ", szStart);
 		}
 		miClockStart = CHCP65ClockDevice::TimeFromCivil(iYear, iMonth, iDay, iHour, iMinute, iSecond);
 	}
@@ -420,7 +399,7 @@ bool CHCP65Mainboard::LoadClock(CMarkupTag* pcTag, CChars* pszError)
 		}
 		else if (StringCompare(szBattery, "Good") != 0)
 		{
-			return HCP65XMLError(pszError, pcTag, "Battery must be Good or Flat, not ", szBattery);
+			return pcTag->Error(pszError, "Battery must be Good or Flat, not ", szBattery);
 		}
 	}
 	return true;
@@ -498,7 +477,7 @@ bool CHCP65Mainboard::LoadProcessor(CMarkupTag* pcTag, const char* szDirectory, 
 
 	if (StringCompare(pcTag->GetName(), HCP65_MAINBOARD_PROCESSOR_TAG) != 0)
 	{
-		return HCP65XMLError(pszError, pcTag, "Expected <" HCP65_MAINBOARD_PROCESSOR_TAG ">", NULL);
+		return pcTag->Error(pszError, "Expected <" HCP65_MAINBOARD_PROCESSOR_TAG ">", NULL);
 	}
 	if (!HCP65XMLNumber(pcTag, "Index", false, HCP65_MAINBOARD_MAX_PROCESSORS - 1, 0, &uiIndex, pszError))
 	{
@@ -506,11 +485,11 @@ bool CHCP65Mainboard::LoadProcessor(CMarkupTag* pcTag, const char* szDirectory, 
 	}
 	if ((int)uiIndex >= NumProcessors(meType))
 	{
-		return HCP65XMLError(pszError, pcTag, "This mainboard has no such processor socket", NULL);
+		return pcTag->Error(pszError, "This mainboard has no such processor socket", NULL);
 	}
 	if (pbSeen[uiIndex])
 	{
-		return HCP65XMLError(pszError, pcTag, "The processor is described twice", NULL);
+		return pcTag->Error(pszError, "The processor is described twice", NULL);
 	}
 	pbSeen[uiIndex] = true;
 	mabFitted[uiIndex] = true;
@@ -541,7 +520,7 @@ bool CHCP65Mainboard::LoadBoard(CMarkupTag* pcTag, int iProcessor, const char* s
 
 	if (StringCompare(pcTag->GetName(), HCP65_MAINBOARD_BOARD_TAG) != 0)
 	{
-		return HCP65XMLError(pszError, pcTag, "Expected <" HCP65_MAINBOARD_BOARD_TAG ">", NULL);
+		return pcTag->Error(pszError, "Expected <" HCP65_MAINBOARD_BOARD_TAG ">", NULL);
 	}
 	if (!HCP65XMLNumber(pcTag, "Socket", true, HCP65_NUM_DEVICE_SLOTS - 1, 0, &uiSocket, pszError))
 	{
@@ -549,36 +528,36 @@ bool CHCP65Mainboard::LoadBoard(CMarkupTag* pcTag, int iProcessor, const char* s
 	}
 	if (!HasSocket(meType, iProcessor, uiSocket))
 	{
-		return HCP65XMLError(pszError, pcTag, "This mainboard has no such device socket", NULL);
+		return pcTag->Error(pszError, "This mainboard has no such device socket", NULL);
 	}
 	if (maapcBoards[iProcessor][uiSocket])
 	{
-		return HCP65XMLError(pszError, pcTag, "A board is in this socket already: ", maaszTypes[iProcessor][uiSocket]);
+		return pcTag->Error(pszError, "A board is in this socket already: ", maaszTypes[iProcessor][uiSocket]);
 	}
 	szType = pcTag->GetStringAttribute("Type");
 	if (szType == NULL)
 	{
-		return HCP65XMLError(pszError, pcTag, "Missing Type", NULL);
+		return pcTag->Error(pszError, "Missing Type", NULL);
 	}
 	if ((iProcessor != 0) && NeedsWindow(szType))
 	{
-		return HCP65XMLError(pszError, pcTag, "Only MPU0's sockets have memory windows, which this board needs: ", szType);
+		return pcTag->Error(pszError, "Only MPU0's sockets have memory windows, which this board needs: ", szType);
 	}
 	pcBoard = CreateBoard(szType, &szKnownType);
 	if (pcBoard == NULL)
 	{
-		return HCP65XMLError(pszError, pcTag, "Unknown board Type: ", szType);
+		return pcTag->Error(pszError, "Unknown board Type: ", szType);
 	}
 	maapcBoards[iProcessor][uiSocket] = pcBoard;
 	maaszTypes[iProcessor][uiSocket] = szKnownType;
 
 	if (pcBoard->GetMinimumSlotSize() > GetSocketSize(uiSocket))
 	{
-		return HCP65XMLError(pszError, pcTag, "The board needs a 128KB socket (16 to 19): ", szType);
+		return pcTag->Error(pszError, "The board needs a 128KB socket (16 to 19): ", szType);
 	}
 	if (DrivesMainMemory(pcBoard) && !CanDriveMainMemory(meType, iProcessor, (int)uiSocket))
 	{
-		return HCP65XMLError(pszError, pcTag, "This socket can't drive main memory, which this board does: ", szType);
+		return pcTag->Error(pszError, "This socket can't drive main memory, which this board does: ", szType);
 	}
 
 	//--card's image goes in the first SD Card Board, in place of its Card.
@@ -586,7 +565,7 @@ bool CHCP65Mainboard::LoadBoard(CMarkupTag* pcTag, int iProcessor, const char* s
 	{
 		if (!((CHCP65SDCard*)pcBoard)->InsertCard(mszCard.Text(), false))
 		{
-			return HCP65XMLError(pszError, pcTag, "Could not insert the SD card ", mszCard.Text());
+			return pcTag->Error(pszError, "Could not insert the SD card ", mszCard.Text());
 		}
 	}
 	return pcBoard->LoadXML(pcTag, szDirectory, pszError);

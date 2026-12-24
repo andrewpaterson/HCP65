@@ -101,7 +101,7 @@ bool CHCP65CoprocessorBoard::LoadXML(CMarkupTag* pcTag, const char* szDirectory,
 	}
 	if (uiClockRate == 0)
 	{
-		return HCP65XMLError(pszError, pcTag, "Bad number in ", "ClockRate");
+		return pcTag->Error(pszError, "Bad number in ", "ClockRate");
 	}
 	SetFitted((int)uiFitted);
 	SetClockRate(uiClockRate);

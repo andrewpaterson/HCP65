@@ -124,7 +124,7 @@ bool CHCP65SDCard::LoadXML(CMarkupTag* pcTag, const char* szDirectory, CChars* p
 	{
 		if (StringCompare(pcCard->GetName(), HCP65_SD_CARD_XML_TAG) != 0)
 		{
-			return HCP65XMLError(pszError, pcCard, "Expected <" HCP65_SD_CARD_XML_TAG ">", NULL);
+			return pcCard->Error(pszError, "Expected <" HCP65_SD_CARD_XML_TAG ">", NULL);
 		}
 		if (!HCP65XMLNumber(pcCard, "Socket", true, HCP65_SD_NUM_SOCKETS - 1, 0, &uiSocket, pszError))
 		{
@@ -132,7 +132,7 @@ bool CHCP65SDCard::LoadXML(CMarkupTag* pcTag, const char* szDirectory, CChars* p
 		}
 		if (abSeen[uiSocket])
 		{
-			return HCP65XMLError(pszError, pcCard, "A card is in this socket already", NULL);
+			return pcCard->Error(pszError, "A card is in this socket already", NULL);
 		}
 		abSeen[uiSocket] = true;
 		if ((masSockets[uiSocket].pcDrive == NULL) && !LoadCardXML(pcCard, uiSocket, szDirectory, pszError))
@@ -189,7 +189,7 @@ bool CHCP65SDCard::LoadCardXML(CMarkupTag* pcTag, int iSocket, const char* szDir
 	szFile = pcTag->GetStringAttribute("File");
 	if ((szFile == NULL) || (szFile[0] == '\0'))
 	{
-		return HCP65XMLError(pszError, pcTag, "Missing File", NULL);
+		return pcTag->Error(pszError, "Missing File", NULL);
 	}
 
 	szPath.Init();
@@ -201,7 +201,7 @@ bool CHCP65SDCard::LoadCardXML(CMarkupTag* pcTag, int iSocket, const char* szDir
 	bResult = InsertCard(szPath.Text(), false, iSocket);
 	if (!bResult)
 	{
-		HCP65XMLError(pszError, pcTag, "Could not insert the SD card ", szPath.Text());
+		pcTag->Error(pszError, "Could not insert the SD card ", szPath.Text());
 	}
 	szPath.Kill();
 	return bResult;
