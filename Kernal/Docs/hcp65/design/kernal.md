@@ -721,7 +721,9 @@ however many boards name it, and asks its `KernalCreateDriver(index)` for a driv
 A driver file is a relocatable module: an Assembler65Lib object with one section, `module`, whose imports are kernal
 names.  [`KernalPlaceDriver`] puts it in MPU RAM, reads its bytes straight from the card, relocates it and runs its
 globals' constructors.  Its place is after the kernal's bss and the drivers before it, within one bank and below the
-heap ([`KernalDriverMemory`]); drivers are never unloaded.
+heap ([`KernalDriverMemory`]); drivers are never unloaded.  A driver that fails to load (a short file, a name the kernal
+doesn't export, no room) gives its place back: [`KernalLoadModule`] keeps what room there was before it, and none of the
+driver has run by then.
 
 A driver that doesn't fit in the rest of a bank starts the next, and the rest is kept as a gap for a later driver that
 fits in it ([`KERNAL_DRIVER_GAPS`] of them).  Drivers load in slot order, and the Video Board's, most of a bank,
@@ -1002,9 +1004,6 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
 
 - The same file open twice is two [`CFatFile`]s, each with its own cluster buffer and size, so one may not see the
   other's writes.
-
-- A driver that fails after [`KernalDriverMemory`] gave it room (a short file, a missing export) keeps that MPU
-  RAM.
 - The clock's alarm and periodic interrupts aren't used.
 - `<thread>`, `<mutex>` and `<condition_variable>` aren't built; they are to come with the rest of the library.
 - Start-up time hasn't been measured since the boot loader (2026-11-16) and the drivers on the card changed the

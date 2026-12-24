@@ -40,16 +40,24 @@ struct SKernalModulePlace
 };
 
 
+//The MPU RAM left for drivers (KernalDriverMemory): the next free, 0 until the first, and the ends of banks a driver
+//skipped, their starts and ends, a start of 0 for none.
+struct SKernalDriverRoom
+{
+	uint32	uiNext;
+	uint32	aauiGaps[KERNAL_DRIVER_GAPS][2];
+};
+
+
 //Places a module read (KernalReadModule): KernalPlaceDriver or KernalPlaceSeldom.
 typedef uint16	(*KernalModulePlacer)(CAsm65Object* pcObject, CAbstractFile* pcFile, SKernalModulePlace* psPlace);
 
 
 extern "C" uint8	_end;		//The linker's __end: the end of the kernal's bss.
 
-static uint32		guiKernalDriverMemory;		//The next free MPU RAM for a driver, 0 until the first.
-static uint32		gauiKernalDriverGaps[KERNAL_DRIVER_GAPS][2];	//The ends of banks a driver skipped (KernalDriverMemory): their starts and ends, a start of 0 for none.
-static SKernalModule	gasKernalModules[KERNAL_MAX_MODULES];
-static uint16		guiKernalNumModules;
+static SKernalDriverRoom	gsKernalDriverRoom;
+static SKernalModule		gasKernalModules[KERNAL_MAX_MODULES];
+static uint16				guiKernalNumModules;
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -111,27 +119,27 @@ static uint8* KernalDriverMemory(uint32 uiSize)
 
 	for (i = 0; i < KERNAL_DRIVER_GAPS; i++)
 	{
-		uiStart = gauiKernalDriverGaps[i][0];
-		if ((uiStart != 0) && (uiStart + uiSize <= gauiKernalDriverGaps[i][1]))
+		uiStart = gsKernalDriverRoom.aauiGaps[i][0];
+		if ((uiStart != 0) && (uiStart + uiSize <= gsKernalDriverRoom.aauiGaps[i][1]))
 		{
-			gauiKernalDriverGaps[i][0] = (uiStart + uiSize + 3) & ~(uint32)3;
+			gsKernalDriverRoom.aauiGaps[i][0] = (uiStart + uiSize + 3) & ~(uint32)3;
 			return (uint8*)uiStart;
 		}
 	}
 
-	if (guiKernalDriverMemory == 0)
+	if (gsKernalDriverRoom.uiNext == 0)
 	{
-		guiKernalDriverMemory = (uint32)&_end;
+		gsKernalDriverRoom.uiNext = (uint32)&_end;
 	}
-	uiStart = (guiKernalDriverMemory + 3) & ~(uint32)3;
+	uiStart = (gsKernalDriverRoom.uiNext + 3) & ~(uint32)3;
 	if (((uiStart & 0xFFFF) + uiSize) > 0x10000)
 	{
 		for (i = 0; i < KERNAL_DRIVER_GAPS; i++)
 		{
-			if (gauiKernalDriverGaps[i][0] == 0)
+			if (gsKernalDriverRoom.aauiGaps[i][0] == 0)
 			{
-				gauiKernalDriverGaps[i][0] = uiStart;
-				gauiKernalDriverGaps[i][1] = (uiStart + 0xFFFF) & ~(uint32)0xFFFF;
+				gsKernalDriverRoom.aauiGaps[i][0] = uiStart;
+				gsKernalDriverRoom.aauiGaps[i][1] = (uiStart + 0xFFFF) & ~(uint32)0xFFFF;
 				break;
 			}
 		}
@@ -141,7 +149,7 @@ static uint8* KernalDriverMemory(uint32 uiSize)
 	{
 		return NULL;
 	}
-	guiKernalDriverMemory = uiStart + uiSize;
+	gsKernalDriverRoom.uiNext = uiStart + uiSize;
 	return (uint8*)uiStart;
 }
 
@@ -474,7 +482,8 @@ static uint16 KernalReadModuleFile(KernalModulePlacer fPlace, SKernalModulePlace
 //
 // The driver file szFile, loaded if it isn't already: from puiBytes (its
 // uiSize bytes) if they are given, else from KERNAL_DRIVER_DIRECTORY.
-// *ppsModule is NULL unless it is KERNAL_LOAD_SUCCESS.
+// Unless it is KERNAL_LOAD_SUCCESS *ppsModule is NULL, and any MPU RAM the
+// driver was given is free again (none of the driver has run).
 //
 //////////////////////////////////////////////////////////////////////////
 static uint16 KernalLoadModule(const char* szFile, uint16 uiSlot, const uint8* puiBytes, uint32 uiSize, SKernalModule** ppsModule)
@@ -482,6 +491,7 @@ static uint16 KernalLoadModule(const char* szFile, uint16 uiSlot, const uint8* p
 	char				szPath[KERNAL_DRIVER_PATH_LENGTH];
 	CKernalBytesFile	cBytesFile;
 	SKernalModulePlace	sPlace;
+	SKernalDriverRoom	sRoom;
 	SKernalModule*		psModule;
 	uint16				uiResult;
 	uint16				i;
@@ -507,6 +517,7 @@ static uint16 KernalLoadModule(const char* szFile, uint16 uiSlot, const uint8* p
 	sPlace.psModule = psModule;
 	sPlace.uiSlot = uiSlot;
 	sPlace.szPath = szPath;
+	sRoom = gsKernalDriverRoom;
 	if (puiBytes)
 	{
 		cBytesFile.Init(puiBytes, uiSize);
@@ -523,6 +534,10 @@ static uint16 KernalLoadModule(const char* szFile, uint16 uiSlot, const uint8* p
 		psModule->uiNumDrivers = 0;
 		guiKernalNumModules++;
 		*ppsModule = psModule;
+	}
+	else
+	{
+		gsKernalDriverRoom = sRoom;
 	}
 	return uiResult;
 }

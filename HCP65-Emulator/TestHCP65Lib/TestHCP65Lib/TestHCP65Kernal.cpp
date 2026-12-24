@@ -3114,40 +3114,9 @@ static bool TestKernalPutDamaged(const char* szFile, const char* szDamaged, int 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The kernal's heap used at the shell's first prompt, booted with the
-// Blitter Board's driver file as it is on the card, which must fail to
-// load.
-//
-//////////////////////////////////////////////////////////////////////////
-static uint32 TestKernalDamagedDriver(STestKernal* psKernal)
-{
-	STestShell			sShell;
-	STestKernalStatus	sStatus;
-	CChars				szOutput;
-	uint32				uiUsed;
-
-	uiUsed = 0;
-	szOutput.Init();
-	if (TestKernalStartShellOn(psKernal, &sShell, TEST_HCP65_DAMAGED_MACHINE, &szOutput))
-	{
-		TestKernalReadStatus(sShell.cHCP65.GetMPURAM(), sShell.uiStatus, &sStatus);
-		AssertInt(TEST_KERNAL_LOAD_BAD_FILE, sStatus.uiDriverError);
-		AssertInt(1 << TEST_HCP65_UART_SOCKET, sStatus.uiLoadedDrivers);
-		uiUsed = TestKernalHeapUsed(&sShell, &szOutput);
-		TestKernalStopShellOn(&sShell);
-	}
-	szOutput.Kill();
-	return uiUsed;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Damaged executables and drivers are refused, and the kernal's heap has
-// back all that reading them took.  Each damaged copy of print.exe is run
-// from the shell, again and again; a board's driver is loaded once, so the
-// machine is booted with each damaged copy of it, and has used as much as
-// with one that is a single byte, for which nothing is taken.
+// Damaged executables are refused, and the kernal's heap has back all that
+// reading them took: each damaged copy of print.exe is run from the shell,
+// again and again.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65KernalDamaged(STestKernal* psKernal)
@@ -3156,8 +3125,6 @@ void TestHCP65KernalDamaged(STestKernal* psKernal)
 	CChars		szOutput;
 	char		szCommand[16];
 	char		szRefused[40];
-	void*		pvDriver;
-	size		uiDriver;
 	uint32		uiUsed;
 	int			i;
 	int			j;
@@ -3194,15 +3161,159 @@ void TestHCP65KernalDamaged(STestKernal* psKernal)
 		TestKernalStopShellOn(&sShell);
 	}
 	szOutput.Kill();
+}
 
-	AssertTrue(FatGetFileFromImage(TEST_HCP65_SYSTEM_CARD_IMAGE, TEST_HCP65_BLITTER_DRIVER_PATH, &pvDriver, &uiDriver));
-	AssertTrue(FatPutFileOnImage(TEST_HCP65_SYSTEM_CARD_IMAGE, TEST_HCP65_BLITTER_DRIVER_PATH, pvDriver, 1));
-	uiUsed = TestKernalDamagedDriver(psKernal);
-	for (i = 1; i < TEST_KERNAL_DAMAGES; i += 3)
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The card's driver file szPath, changed: without a uiSize its first
+// relocation of the kind iDamage wants is spoilt, one that imports a name
+// (to one the kernal doesn't export) or one of the module's own places (to
+// a byte, which can't hold it), so it is refused once it has its MPU RAM;
+// with one its section is that big.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool TestKernalChangeDriver(const char* szPath, int iDamage, uint32 uiSize)
+{
+	CAsm65Object		cObject;
+	CArrayUint8			acFile;
+	SAsm65Relocation*	psRelocation;
+	void*				pvFile;
+	size				uiFile;
+	size				i;
+	bool				bChanged;
+
+	if (!FatGetFileFromImage(TEST_HCP65_SYSTEM_CARD_IMAGE, szPath, &pvFile, &uiFile))
 	{
-		AssertTrue(FatPutFileOnImage(TEST_HCP65_SYSTEM_CARD_IMAGE, TEST_HCP65_BLITTER_DRIVER_PATH, pvDriver, uiDriver));
-		AssertTrue(TestKernalPutDamaged(TEST_HCP65_BLITTER_DRIVER_PATH, TEST_HCP65_BLITTER_DRIVER_PATH, i));
-		AssertInt(uiUsed, TestKernalDamagedDriver(psKernal));
+		return false;
+	}
+	cObject.Init("");
+	bChanged = cObject.Read(MemoryFile(pvFile, uiFile)) && (cObject.NumSections() == 1);
+	if (bChanged && (uiSize != 0))
+	{
+		bChanged = (uiSize >= cObject.GetSection(0)->uiSize);
+		cObject.GetSection(0)->uiSize = uiSize;
+	}
+	else if (bChanged)
+	{
+		bChanged = false;
+		for (i = 0; (i < cObject.NumRelocations()) && !bChanged; i++)
+		{
+			psRelocation = cObject.GetRelocation(i);
+			if ((iDamage == TEST_KERNAL_LOAD_MISSING_EXPORT) && (psRelocation->iTargetSection == ASM65_TARGET_SYMBOL))
+			{
+				psRelocation->uiTargetSymbol = cObject.PutSymbol("_KernalNowhere");
+				bChanged = true;
+			}
+			else if ((iDamage == TEST_KERNAL_LOAD_BAD_RELOCATION) && (psRelocation->iTargetSection == 0) && (psRelocation->uiForm == ASM65RF_Plain) && !psRelocation->bRelative)
+			{
+				psRelocation->uiBytes = 1;
+				bChanged = true;
+			}
+		}
+	}
+	acFile.Init();
+	bChanged = bChanged && cObject.WriteBytes(&acFile);
+	bChanged = bChanged && FatPutFileOnImage(TEST_HCP65_SYSTEM_CARD_IMAGE, szPath, acFile.GetData(), acFile.NumElements());
+	acFile.Kill();
+	cObject.Kill();
+	free(pvFile);
+	return bChanged;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Boots to the shell's first prompt with the Blitter Board's driver file as
+// it is on the card, which must fail to load for the reason iError.  The
+// kernal's heap used then, and where the drivers loaded after it are.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestKernalDamagedDriver(STestKernal* psKernal, int iError, uint32* puiUsed, uint32* puiUART, uint32* puiSound)
+{
+	STestShell			sShell;
+	STestKernalStatus	sStatus;
+	CHCP65DebugPort*	pcPort;
+	CChars				szOutput;
+
+	*puiUsed = 0;
+	*puiUART = 0;
+	*puiSound = 0;
+	szOutput.Init();
+	if (TestKernalStartShellOn(psKernal, &sShell, TEST_HCP65_DAMAGED_MACHINE, &szOutput))
+	{
+		TestKernalReadStatus(sShell.cHCP65.GetMPURAM(), sShell.uiStatus, &sStatus);
+		AssertInt(iError, sStatus.uiDriverError);
+		AssertInt((1 << TEST_HCP65_UART_SOCKET) | (1 << TEST_HCP65_AUDIO2_SOCKET), sStatus.uiLoadedDrivers);
+		pcPort = sShell.cHCP65.GetDebugPort();
+		AssertSize(2, pcPort->NumDrivers());
+		if (pcPort->NumDrivers() == 2)
+		{
+			AssertString(TEST_HCP65_UART_DRIVER_PATH, pcPort->GetDriver(0)->szName);
+			AssertString(TEST_HCP65_SOUND_DRIVER_PATH, pcPort->GetDriver(1)->szName);
+			*puiUART = pcPort->GetDriver(0)->uiAddress;
+			*puiSound = pcPort->GetDriver(1)->uiAddress;
+		}
+		*puiUsed = TestKernalHeapUsed(&sShell, &szOutput);
+		TestKernalStopShellOn(&sShell);
+	}
+	szOutput.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A driver file that can't be loaded takes nothing from the drivers after
+// it: a board's driver is loaded once, so the machine is booted with each
+// damaged copy of the Blitter Board's, the first loaded.  The kernal's heap
+// has as much used, and the UART Board's and Audio Board's drivers are at
+// the same places, as when the file is a single byte, for which nothing is
+// taken.  The Audio Board's is made as big as the rest of the kernal's bank,
+// which the UART Board's is in: it must go in the next, though a driver too
+// big for any place was refused before them.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestHCP65KernalDamagedDrivers(STestKernal* psKernal)
+{
+	static const int	aiErrors[] = { TEST_KERNAL_LOAD_BAD_FILE, TEST_KERNAL_LOAD_BAD_FILE, TEST_KERNAL_LOAD_BAD_FILE, TEST_KERNAL_LOAD_MISSING_EXPORT, TEST_KERNAL_LOAD_BAD_RELOCATION, TEST_KERNAL_LOAD_NO_MEMORY };
+	void*				pvDriver;
+	size				uiDriver;
+	uint32				uiStart;
+	uint32				uiFirstUsed;
+	uint32				uiUsed;
+	uint32				uiUART;
+	uint32				uiSound;
+	int					i;
+
+	if (!TestKernalPutSystemFiles())
+	{
+		return;
+	}
+	uiStart = (psKernal->uiKernalEnd + 3) & ~(uint32)3;
+	AssertTrue(TestKernalChangeDriver(TEST_HCP65_SOUND_DRIVER_PATH, 0, 0x10000 - (uiStart & 0xFFFF)));
+	AssertTrue(FatGetFileFromImage(TEST_HCP65_SYSTEM_CARD_IMAGE, TEST_HCP65_BLITTER_DRIVER_PATH, &pvDriver, &uiDriver));
+
+	uiFirstUsed = 0;
+	for (i = 0; i < (int)(sizeof(aiErrors) / sizeof(aiErrors[0])); i++)
+	{
+		AssertTrue(FatPutFileOnImage(TEST_HCP65_SYSTEM_CARD_IMAGE, TEST_HCP65_BLITTER_DRIVER_PATH, pvDriver, (i == 0) ? 1 : uiDriver));
+		if ((i == 1) || (i == 2))
+		{
+			//Its own chunk isn't one, then the first in it isn't.
+			AssertTrue(TestKernalPutDamaged(TEST_HCP65_BLITTER_DRIVER_PATH, TEST_HCP65_BLITTER_DRIVER_PATH, (i == 1) ? 1 : 4));
+		}
+		else if (i > 2)
+		{
+			AssertTrue(TestKernalChangeDriver(TEST_HCP65_BLITTER_DRIVER_PATH, aiErrors[i], (aiErrors[i] == TEST_KERNAL_LOAD_NO_MEMORY) ? 0x20000 : 0));
+		}
+		TestKernalDamagedDriver(psKernal, aiErrors[i], &uiUsed, &uiUART, &uiSound);
+		if (i == 0)
+		{
+			uiFirstUsed = uiUsed;
+		}
+		AssertInt(uiFirstUsed, uiUsed);
+		AssertInt(uiStart, uiUART);
+		AssertInt((uiStart & 0xFF0000) + 0x10000, uiSound);
 	}
 	free(pvDriver);
 }
@@ -6127,6 +6238,7 @@ static const STestKernalGroup gasTestKernalGroups[] =
 	{ "LowCost", TestHCP65KernalLowCost },
 	{ "Profile", TestHCP65KernalProfile },
 	{ "Damaged", TestHCP65KernalDamaged },
+	{ "DamagedDrivers", TestHCP65KernalDamagedDrivers },
 };
 #define TEST_KERNAL_GROUPS	(sizeof(gasTestKernalGroups) / sizeof(gasTestKernalGroups[0]))
 
