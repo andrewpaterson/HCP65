@@ -1,4 +1,5 @@
 #include <string.h>
+#include "BaseLib/StringHelper.h"
 #include "HCP65User.h"
 #include "HCP65PS2Board.h"
 
@@ -135,7 +136,7 @@ uint16 PS2TestOpen(uint16* puiPort1, uint16* puiPort2)
 		{
 			return 1;
 		}
-		if ((strcmp(sInfo.szManufacturer, PS2_BOARD_MANUFACTURER) == 0) && (strcmp(sInfo.szName, PS2_BOARD_NAME) == 0))
+		if ((StringCompare(sInfo.szManufacturer, PS2_BOARD_MANUFACTURER) == 0) && (StringCompare(sInfo.szName, PS2_BOARD_NAME) == 0))
 		{
 			break;
 		}

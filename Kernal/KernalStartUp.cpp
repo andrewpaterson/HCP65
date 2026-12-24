@@ -1,4 +1,5 @@
 #include <string.h>
+#include "BaseLib/StringHelper.h"
 #include "BaseLib/TrueMallocator.h"
 #include "BaseLib/GlobalMemory.h"
 #include "KernalDevices.h"
@@ -22,7 +23,7 @@ CFatVolume			gcKernalVolume;
 //////////////////////////////////////////////////////////////////////////
 static CKernalDriver* KernalBuiltInDriver(const char* szName, uint16 uiIndex)
 {
-	if ((strcmp(szName, KERNAL_SD_CARD_NAME) == 0) && (uiIndex < KERNAL_SD_MAX_BOARDS))
+	if ((StringCompare(szName, KERNAL_SD_CARD_NAME) == 0) && (uiIndex < KERNAL_SD_MAX_BOARDS))
 	{
 		return &gacKernalSDCardBoards[uiIndex];
 	}
@@ -64,7 +65,7 @@ void KernalStartBuiltInDrivers(void)
 	for (uiSlot = 0; uiSlot < KERNAL_NUM_DEVICE_SLOTS; uiSlot++)
 	{
 		psROM = gasKernalDevices[uiSlot].psROM;
-		if (psROM && (strcmp(psROM->szManufacturer, KERNAL_DEVICE_MANUFACTURER) == 0))
+		if (psROM && (StringCompare(psROM->szManufacturer, KERNAL_DEVICE_MANUFACTURER) == 0))
 		{
 			pcDriver = KernalBuiltInDriver(psROM->szName, KernalNumDrivers(KERNAL_DEVICE_MANUFACTURER, psROM->szName));
 			if (pcDriver)

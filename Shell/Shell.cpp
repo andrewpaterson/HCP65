@@ -1,5 +1,6 @@
 #include <string.h>
 #include <time.h>
+#include "BaseLib/StringHelper.h"
 #include "HCP65User.h"
 
 
@@ -493,7 +494,7 @@ static bool ShellLs(uint16 uiWords, char** aszWords)
 	uint16					uiFirst;
 	bool					bLong;
 
-	bLong = (uiWords > 1) && (strcmp(aszWords[1], "-l") == 0);
+	bLong = (uiWords > 1) && (StringCompare(aszWords[1], "-l") == 0);
 	uiFirst = bLong ? 2 : 1;
 	if (!ShellPathOf((uiWords > uiFirst) ? aszWords[uiFirst] : ".", szPath))
 	{
@@ -851,7 +852,7 @@ static bool ShellMkfs(uint16 uiWords, char** aszWords)
 	uint16	uiFirst;
 
 	//noinspection HouseCalls: the shell is a Libc65 program without BaseLib's headers, and uses strcmp throughout.
-	uiFirst = ((uiWords > 1) && (strcmp(aszWords[1], "-y") == 0)) ? 2 : 1;
+	uiFirst = ((uiWords > 1) && (StringCompare(aszWords[1], "-y") == 0)) ? 2 : 1;
 	if (!ShellNeeds(uiWords, uiFirst, "mkfs [-y] <card> [label]") || !ShellPathOf(aszWords[uiFirst], szPath))
 	{
 		return true;
@@ -1003,7 +1004,7 @@ static bool ShellLsmod(uint16 uiWords, char** aszWords)
 		bShown = false;
 		for (uiOther = 0; uiOther < uiIndex; uiOther++)
 		{
-			if ((KernalDeviceInfo(uiOther, &sOther) == KERNAL_DEVICE_SUCCESS) && (sOther.uiNumUnits != 0) && (strcmp(sOther.szDriverFile, sInfo.szDriverFile) == 0))
+			if ((KernalDeviceInfo(uiOther, &sOther) == KERNAL_DEVICE_SUCCESS) && (sOther.uiNumUnits != 0) && (StringCompare(sOther.szDriverFile, sInfo.szDriverFile) == 0))
 			{
 				bShown = true;
 			}
@@ -1015,7 +1016,7 @@ static bool ShellLsmod(uint16 uiWords, char** aszWords)
 		uiBoards = 0;
 		for (uiOther = uiIndex; KernalDeviceInfo(uiOther, &sOther) == KERNAL_DEVICE_SUCCESS; uiOther++)
 		{
-			if ((sOther.uiNumUnits != 0) && (strcmp(sOther.szDriverFile, sInfo.szDriverFile) == 0))
+			if ((sOther.uiNumUnits != 0) && (StringCompare(sOther.szDriverFile, sInfo.szDriverFile) == 0))
 			{
 				uiBoards++;
 			}
@@ -1331,7 +1332,7 @@ static bool ShellDate(uint16 uiWords, char** aszWords)
 	struct tm*	psTime;
 	int16		iMinutes;
 
-	if ((uiWords > 1) && (strcmp(aszWords[1], "-zone") == 0))
+	if ((uiWords > 1) && (StringCompare(aszWords[1], "-zone") == 0))
 	{
 		ShellDateZone(uiWords, aszWords);
 		return true;
@@ -1750,7 +1751,7 @@ static bool ShellDo(char* szLine)
 	}
 	for (psCommand = gasShellCommands; psCommand->szName; psCommand++)
 	{
-		if (strcmp(aszWords[0], psCommand->szName) == 0)
+		if (StringCompare(aszWords[0], psCommand->szName) == 0)
 		{
 			return psCommand->fCommand(uiWords, aszWords);
 		}

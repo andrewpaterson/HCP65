@@ -1,4 +1,5 @@
 #include <string.h>
+#include "BaseLib/StringHelper.h"
 #include "KernalScheduler.h"
 #include "KernalInterrupts.h"
 #include "KernalDriver.h"
@@ -380,7 +381,7 @@ CKernalDriver* KernalFindDriver(const char* szManufacturer, const char* szName, 
 		if (gapcKernalDrivers[uiSlot])
 		{
 			psROM = gasKernalDevices[uiSlot].psROM;
-			if ((strcmp(psROM->szName, szName) == 0) && (strcmp(psROM->szManufacturer, szManufacturer) == 0))
+			if ((StringCompare(psROM->szName, szName) == 0) && (StringCompare(psROM->szManufacturer, szManufacturer) == 0))
 			{
 				if (uiIndex == 0)
 				{

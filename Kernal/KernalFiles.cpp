@@ -1,4 +1,5 @@
 #include <string.h>
+#include "BaseLib/StringHelper.h"
 #include "BaseLib/FatFile.h"
 #include "User/HCP65User.h"
 #include "KernalMemory.h"
@@ -392,7 +393,7 @@ static void KernalFindFile(uint16* puiFound, uint32* puiSize)
 	{
 		return;
 	}
-	if (strcmp(szPath, "\\") == 0)
+	if (StringCompare(szPath, "\\") == 0)
 	{
 		*puiFound = KERNAL_FIND_DIRECTORY;
 		return;

@@ -1,4 +1,4 @@
-#include <string.h>
+#include "BaseLib/StringHelper.h"
 #include "HCP65User.h"
 #include "HCP65VIABoard.h"
 
@@ -70,7 +70,7 @@ uint16 VIATestOpen(uint16* puiAB, uint16* puiXJ)
 		{
 			return 1;
 		}
-		if ((strcmp(sInfo.szManufacturer, VIA_BOARD_MANUFACTURER) == 0) && (strcmp(sInfo.szName, VIA_BOARD_NAME) == 0))
+		if ((StringCompare(sInfo.szManufacturer, VIA_BOARD_MANUFACTURER) == 0) && (StringCompare(sInfo.szName, VIA_BOARD_NAME) == 0))
 		{
 			break;
 		}

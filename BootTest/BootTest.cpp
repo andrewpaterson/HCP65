@@ -1,5 +1,6 @@
 #include <stddef.h>
 #include <string.h>
+#include "BaseLib/StringHelper.h"
 #include "HCP65User.h"
 #include "HCP65SoundBoard.h"
 #include "../Templates/Coprocessor/SquaresJob.h"
@@ -64,7 +65,7 @@ uint16 BootCheckDevices(void)
 		{
 			break;
 		}
-		if ((strcmp(sInfo.szManufacturer, SOUND_BOARD_MANUFACTURER) == 0) && (strcmp(sInfo.szName, SOUND_BOARD_NAME) == 0) && (sInfo.uiNumUnits == 2) && !sInfo.uiOpen)
+		if ((StringCompare(sInfo.szManufacturer, SOUND_BOARD_MANUFACTURER) == 0) && (StringCompare(sInfo.szName, SOUND_BOARD_NAME) == 0) && (sInfo.uiNumUnits == 2) && !sInfo.uiOpen)
 		{
 			uiSoundBoards++;
 		}

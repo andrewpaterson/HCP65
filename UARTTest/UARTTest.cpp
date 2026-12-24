@@ -1,4 +1,5 @@
 #include <string.h>
+#include "BaseLib/StringHelper.h"
 #include "HCP65User.h"
 #include "HCP65UARTBoard.h"
 
@@ -72,7 +73,7 @@ uint16 UARTTestOpen(uint16* puiTTL, uint16* puiRS232)
 		{
 			return 1;
 		}
-		if ((strcmp(sInfo.szManufacturer, UART_BOARD_MANUFACTURER) == 0) && (strcmp(sInfo.szName, UART_BOARD_NAME) == 0))
+		if ((StringCompare(sInfo.szManufacturer, UART_BOARD_MANUFACTURER) == 0) && (StringCompare(sInfo.szName, UART_BOARD_NAME) == 0))
 		{
 			break;
 		}

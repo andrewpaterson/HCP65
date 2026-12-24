@@ -40,6 +40,7 @@ extern "C" bool KernalDeviceIsOpen(const char* szManufacturer, const char* szNam
 
 	for (uiBoard = 0; KernalDeviceInfo(uiBoard, &sInfo) == KERNAL_DEVICE_SUCCESS; uiBoard++)
 	{
+		//noinspection HouseCalls: programs that build no BaseLib link this file (the coprocessor template, TestHCP65Lib's), so it has only strcmp.
 		if ((strcmp(sInfo.szManufacturer, szManufacturer) == 0) && (strcmp(sInfo.szName, szName) == 0))
 		{
 			if (uiIndex == 0)

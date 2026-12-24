@@ -1,4 +1,5 @@
 #include <string.h>
+#include "BaseLib/StringHelper.h"
 #include "BaseLib/FatFile.h"
 #include "BaseLib/BankMallocator.h"
 #include "User/HCP65User.h"
@@ -52,7 +53,7 @@ static uint16 KernalDirectoryCall(const char* szPath, uint16 uiIndex, uint32 uiA
 	{
 		return KERNAL_RESULT_NOT_FOUND;
 	}
-	bRoot = (pcVolume == &gcKernalVolume) && (strcmp(szPath, "\\") == 0);
+	bRoot = (pcVolume == &gcKernalVolume) && (StringCompare(szPath, "\\") == 0);
 	sQuery.Init();
 	uiResult = KERNAL_RESULT_NOT_FOUND;
 	eResult = pcVolume->FindFirstFATEntry((char*)szPath, 0, &psEntry, &sQuery);
@@ -64,7 +65,7 @@ static uint16 KernalDirectoryCall(const char* szPath, uint16 uiIndex, uint32 uiA
 			uiResult = KERNAL_RESULT_END;
 			break;
 		}
-		if ((strcmp(szName, ".") != 0) && (strcmp(szName, "..") != 0) && !(psEntry->uiAttributes & FAT_ATTR_VOLUME_ID) &&
+		if ((StringCompare(szName, ".") != 0) && (StringCompare(szName, "..") != 0) && !(psEntry->uiAttributes & FAT_ATTR_VOLUME_ID) &&
 			!(bRoot && KernalIsListedCardName(szName)))
 		{
 			if (uiIndex == 0)

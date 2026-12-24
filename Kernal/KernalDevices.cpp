@@ -1,4 +1,4 @@
-#include <string.h>
+#include "BaseLib/StringHelper.h"
 #include "KernalDevices.h"
 
 
@@ -126,7 +126,7 @@ SKernalDevice* KernalFindDevice(const char* szManufacturer, const char* szName)
 	for (uiSlot = 0; uiSlot < KERNAL_NUM_DEVICE_SLOTS; uiSlot++)
 	{
 		psDevice = &gasKernalDevices[uiSlot];
-		if (psDevice->psROM && (strcmp(psDevice->psROM->szName, szName) == 0) && (strcmp(psDevice->psROM->szManufacturer, szManufacturer) == 0))
+		if (psDevice->psROM && (StringCompare(psDevice->psROM->szName, szName) == 0) && (StringCompare(psDevice->psROM->szManufacturer, szManufacturer) == 0))
 		{
 			return psDevice;
 		}

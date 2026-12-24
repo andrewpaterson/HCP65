@@ -1,4 +1,5 @@
 #include <string.h>
+#include "BaseLib/StringHelper.h"
 #include "BaseLib/FatFile.h"
 #include "BaseLib/FatAbstractFile.h"
 #include "BaseLib/ChunkFile.h"
@@ -74,7 +75,7 @@ static void* KernalFindExportIn(const uint8* puiTable, uint16 uiNumExports, cons
 	psExport = (const SKernalExport*)puiTable;
 	for (i = 0; i < uiNumExports; i++)
 	{
-		if (strcmp(psExport[i].szName, szName) == 0)
+		if (StringCompare(psExport[i].szName, szName) == 0)
 		{
 			return psExport[i].pvAddress;
 		}
@@ -182,7 +183,7 @@ static int32 KernalModuleSymbol(CAsm65Object* pcObject, const char* szName)
 //////////////////////////////////////////////////////////////////////////
 static SAsm65Section* KernalModuleSection(CAsm65Object* pcObject)
 {
-	if ((pcObject->NumSections() != 1) || (strcmp(pcObject->GetSection(0)->szName.Text(), KERNAL_MODULE_SECTION) != 0))
+	if ((pcObject->NumSections() != 1) || (StringCompare(pcObject->GetSection(0)->szName.Text(), KERNAL_MODULE_SECTION) != 0))
 	{
 		return NULL;
 	}
@@ -499,7 +500,7 @@ static uint16 KernalLoadModule(const char* szFile, uint16 uiSlot, const uint8* p
 	*ppsModule = NULL;
 	for (i = 0; i < guiKernalNumModules; i++)
 	{
-		if (strcmp(gasKernalModules[i].szFile, szFile) == 0)
+		if (StringCompare(gasKernalModules[i].szFile, szFile) == 0)
 		{
 			*ppsModule = &gasKernalModules[i];
 			return KERNAL_LOAD_SUCCESS;

@@ -1,4 +1,5 @@
 #include <string.h>
+#include "BaseLib/StringHelper.h"
 #include "HCP65User.h"
 #include "HCP65SFT.h"
 #include "HCP65VideoBoard.h"
@@ -110,7 +111,7 @@ uint16 VideoTestOpen(uint16* puiPixels, uint16* puiPalettes, uint16* puiNumbers,
 		{
 			return 1;
 		}
-		if ((strcmp(sInfo.szManufacturer, VIDEO_BOARD_MANUFACTURER) == 0) && (strcmp(sInfo.szName, VIDEO_BOARD_NAME) == 0))
+		if ((StringCompare(sInfo.szManufacturer, VIDEO_BOARD_MANUFACTURER) == 0) && (StringCompare(sInfo.szName, VIDEO_BOARD_NAME) == 0))
 		{
 			break;
 		}
