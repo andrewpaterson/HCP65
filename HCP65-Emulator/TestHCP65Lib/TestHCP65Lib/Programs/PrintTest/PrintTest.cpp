@@ -22,6 +22,8 @@
 //own, from time() and localtime, and ends with 16 if they agree (its time in that minute or the next), else 70
 //(Kernal/HCP65CleanupPlan1.txt T14).
 //With argument 17 it prints the clock rate the kernal measured (KernalGetClockRate) and ends with 17.
+//With argument 18 and two files after it, it opens both for writing, puts a line on the card in the first and nothing
+//in the second, and sleeps with them open until it is ended: TestHCP65KernalShell's files in use.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -48,6 +50,7 @@ extern "C" void	__BreakGoesOnUnwatched(bool bGoOn) noexcept;
 #define PRINT_LEFT_OPEN	"\\left.txt"		//print.exe 8 on MPU1 leaves it open (PrintOnBoards).
 #define PRINT_LEFT_TEXT	"Left open"
 #define PRINT_PATH	"\\print.exe"		//Where TestHCP65Kernal puts it (TEST_HCP65_PRINT_PATH).
+#define PRINT_HELD_SLEEP	0x100000		//PrintHoldFiles' sleep, in ticks: longer than the test.
 #define PRINT_CLOCK_START	1767225600LL	//2026-01-01 00:00:00 UTC, where the tests' emulated clock starts.
 
 
@@ -644,6 +647,27 @@ static int PrintTimeAgrees(int argc, char** argv)
 }
 
 
+//Argument 18: the files argv[2] and argv[3] open for writing until it is ended.
+static int PrintHoldFiles(int argc, char** argv)
+{
+	FILE*	pfFirst;
+	FILE*	pfSecond;
+
+	if (argc != 4)
+	{
+		return 80;
+	}
+	pfSecond = fopen(argv[3], "w");
+	pfFirst = fopen(argv[2], "w");
+	if (!pfFirst || !pfSecond || (fputs("Held\n", pfFirst) < 0) || (fflush(pfFirst) != 0))
+	{
+		return 81;
+	}
+	KernalSleep(PRINT_HELD_SLEEP);
+	return ((fclose(pfFirst) == 0) && (fclose(pfSecond) == 0)) ? 18 : 82;
+}
+
+
 int main(int argc, char** argv)
 {
 	int		i;
@@ -661,6 +685,10 @@ int main(int argc, char** argv)
 	{
 		printf("Clock rate %lu\n", (unsigned long)KernalGetClockRate());
 		return 17;
+	}
+	if (guiArgument == 18)
+	{
+		return PrintHoldFiles(argc, argv);
 	}
 	if (guiArgument == 1)
 	{

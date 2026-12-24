@@ -2192,6 +2192,76 @@ static bool TestShellHas(CChars* pszText, const char* szPart)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Files a program started with & has open for writing (print.exe 18), one
+// with a line on the card and one with nothing on it yet: the shell says
+// each is in use, whatever it is asked to do with it, and does nothing to
+// it.  The program ended, they can be used.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestKernalShellInUse(STestShell* psShell, CChars* pszOutput)
+{
+	const char*	pc;
+	char		szKill[16];
+	uint16		i;
+
+	AssertTrue(TestShellCommand(psShell, "/print.exe 18 held.txt empty.txt &", pszOutput));
+	pc = strchr(pszOutput->Text(), '[');
+	AssertNotNull(pc);
+	sprintf(szKill, "kill %u", pc ? (unsigned int)atoi(pc + 1) : 0);
+
+	//held.txt is the second it opens.
+	for (i = 0; i < TEST_HCP65_SHELL_KILL_TRIES; i++)
+	{
+		AssertTrue(TestShellCommand(psShell, "cat held.txt", pszOutput));
+		if (!TestShellHas(pszOutput, "isn't there"))
+		{
+			break;
+		}
+	}
+	AssertTrue(TestShellHas(pszOutput, "\n/held.txt is in use.\n"));
+	AssertTrue(TestShellCommand(psShell, "cat empty.txt", pszOutput));
+	AssertTrue(TestShellHas(pszOutput, "\n/empty.txt is in use.\n"));
+	AssertTrue(TestShellCommand(psShell, "cp held.txt copy.txt", pszOutput));
+	AssertTrue(TestShellHas(pszOutput, "\n/held.txt is in use.\n"));
+	AssertTrue(TestShellCommand(psShell, "cp empty.txt copy.txt", pszOutput));
+	AssertTrue(TestShellHas(pszOutput, "\n/empty.txt is in use.\n"));
+	AssertTrue(TestShellCommand(psShell, "cat copy.txt", pszOutput));
+	AssertTrue(TestShellHas(pszOutput, "/copy.txt isn't there."));
+	AssertTrue(TestShellCommand(psShell, "cp hello.txt held.txt", pszOutput));
+	AssertTrue(TestShellHas(pszOutput, "\n/held.txt is in use.\n"));
+	AssertTrue(TestShellCommand(psShell, "rm held.txt", pszOutput));
+	AssertTrue(TestShellHas(pszOutput, "\n/held.txt is in use.\n"));
+	AssertTrue(TestShellCommand(psShell, "/held.txt", pszOutput));
+	AssertTrue(TestShellHas(pszOutput, "\n/held.txt is in use.\n"));
+	AssertTrue(TestShellCommand(psShell, "/held.txt &", pszOutput));
+	AssertTrue(TestShellHas(pszOutput, "\n/held.txt is in use.\n"));
+
+	//Its files are closed as it ends.
+	AssertTrue(TestShellCommand(psShell, szKill, pszOutput));
+	for (i = 0; i < TEST_HCP65_SHELL_KILL_TRIES; i++)
+	{
+		AssertTrue(TestShellCommand(psShell, "jobs", pszOutput));
+		if (!TestShellHas(pszOutput, "running"))
+		{
+			break;
+		}
+	}
+	AssertTrue(TestShellHas(pszOutput, " done"));
+	AssertTrue(TestShellCommand(psShell, "cat held.txt", pszOutput));
+	AssertTrue(TestShellHas(pszOutput, "\nHeld\n"));
+	AssertTrue(TestShellCommand(psShell, "cat empty.txt", pszOutput));
+	AssertFalse(TestShellHas(pszOutput, "/empty.txt"));
+	AssertTrue(TestShellCommand(psShell, "cp empty.txt copy.txt", pszOutput));
+	AssertTrue(TestShellHas(pszOutput, "\n0 bytes copied.\n"));
+	AssertTrue(TestShellCommand(psShell, "rm copy.txt", pszOutput));
+	AssertTrue(TestShellCommand(psShell, "rm empty.txt", pszOutput));
+	AssertTrue(TestShellCommand(psShell, "rm held.txt", pszOutput));
+	AssertFalse(TestShellHas(pszOutput, "/held.txt"));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Boots the system card (Output/SDCard.img) at the real board's 20MHz with
 // the SD Card Board, the UART Board and a Memory Board, and uses the shell
 // through the console, a terminal on the UART Board's TTL port.  The
@@ -2200,7 +2270,8 @@ static bool TestShellHas(CChars* pszText, const char* szPart)
 // copies and deletes files, makes a directory, says what the boards and
 // drivers are, what the memory is and how big the console is, refuses
 // what isn't a command or a program, runs print.exe with the rest of its
-// line as its arguments, and runs a program (itself).  "exit"
+// line as its arguments, says which files are in use
+// (TestKernalShellInUse), and runs a program (itself).  "exit"
 // ends it, and INIT.EXE starts it again.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -2313,6 +2384,8 @@ void TestHCP65KernalShell(STestKernal* psKernal)
 	//A program's arguments are the rest of its line, as typed: print.exe's argument 15 prints them.
 	AssertTrue(TestShellCommand(&sShell, "/print.exe 15 a \"b  c\"", &szOutput));
 	AssertTrue(TestShellHas(&szOutput, "4 [" TEST_HCP65_PRINT_PATH "] [15] [a] [b  c]\n"));
+
+	TestKernalShellInUse(&sShell, &szOutput);
 
 	//A program run from the shell: the shell itself, found in \OS, whose exit comes back here.
 	AssertTrue(TestShellCommand(&sShell, "shell", &szOutput));
@@ -3389,7 +3462,7 @@ void TestHCP65KernalExceptions(STestKernal* psKernal)
 // with the start up program's exit code (an emulator's --exit-when-done).
 //
 //////////////////////////////////////////////////////////////////////////
-static bool TestKernalBootLarge(STestKernal* psKernal, const char* szStartUp, uint64* puiStarted, STestKernalStatus* psStatus, const char* szImage = TEST_HCP65_LARGE_CARD_IMAGE, const char* szMachine = TEST_HCP65_LARGE_MACHINE, bool bWriteBack = false, STestLowInterrupts* psInterrupts = NULL)
+bool TestKernalBootLarge(STestKernal* psKernal, const char* szStartUp, uint64* puiStarted, STestKernalStatus* psStatus, const char* szImage, const char* szMachine, bool bWriteBack, STestLowInterrupts* psInterrupts)
 {
 	CHCP65				cHCP65;
 	CTestMainboard		cMainboard;
@@ -3561,9 +3634,10 @@ void TestHCP65KernalLarge(STestKernal* psKernal)
 // host.h on them: Programs/FileTest, run as \FILETEST\FILETEST.EXE on the
 // Large machine, writes, reads, seeks, appends, cuts, renames, lists and
 // removes files and folders relative to its folder, opens every handle
-// there is, runs TestLibc65's large stdio read and write over them, and
-// exits with the line of the check that failed (0 if none did).  The files
-// it leaves are read off the card.
+// there is, runs TestLibc65's large stdio read and write over them, copies
+// a file put here whose name has an accented letter, and exits with the
+// line of the check that failed (0 if none did).  The files it leaves are
+// read off the card.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65KernalFiles(STestKernal* psKernal)
@@ -3578,7 +3652,8 @@ void TestHCP65KernalFiles(STestKernal* psKernal)
 	uint32				ui;
 
 	if (!TestKernalCopyBlankCard(TEST_HCP65_FILES_CARD_IMAGE) ||
-		!TestKernalPutExe(TEST_HCP65_FILES_CARD_IMAGE, TEST_HCP65_FILES_PATH, TEST_HCP65_FILES_PROGRAM, NULL, HCP65_EXE_DEFAULT_HEAP, false))
+		!TestKernalPutExe(TEST_HCP65_FILES_CARD_IMAGE, TEST_HCP65_FILES_PATH, TEST_HCP65_FILES_PROGRAM, NULL, HCP65_EXE_DEFAULT_HEAP, false) ||
+		!FatPutFileOnImage(TEST_HCP65_FILES_CARD_IMAGE, "\\FILETEST\\" TEST_HCP65_FILES_NAME, (void*)"Put by a PC\n", 12))
 	{
 		AssertTrue(false);
 		return;
@@ -3630,6 +3705,16 @@ void TestHCP65KernalFiles(STestKernal* psKernal)
 	if (pvKept)
 	{
 		AssertMemory("Written at the end\n", pvKept, 19);
+		free(pvKept);
+	}
+
+	pvKept = NULL;
+	uiKept = 0;
+	AssertTrue(FatGetFileFromImage(TEST_HCP65_FILES_CARD_IMAGE, TEST_HCP65_FILES_NAME_COPY, &pvKept, &uiKept));
+	AssertSize(12, uiKept);
+	if (pvKept)
+	{
+		AssertMemory("Put by a PC\n", pvKept, 12);
 		free(pvKept);
 	}
 }
@@ -6231,6 +6316,7 @@ static const STestKernalGroup gasTestKernalGroups[] =
 	{ "Full", TestHCP65KernalFull },
 	{ "FullDebug", TestHCP65KernalFullDebug },
 	{ "Files", TestHCP65KernalFiles },
+	{ "Codabase", TestHCP65KernalCodabase },
 	{ "LowBanks", TestHCP65KernalLowBanks },
 	{ "LowBoards", TestHCP65KernalLowBoards },
 	{ "LowDebug", TestHCP65KernalLowDebug },

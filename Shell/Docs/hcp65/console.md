@@ -113,5 +113,8 @@ writes is dropped until `fg` gives it the console.  On Mainboard Full the job ma
 its own list of the jobs it started (up to 8 at once), as each processor lists only its own programs, and `fg` gives
 the console to a job wherever it runs.  Jobs left running when the shell exits run on until they end.
 
+A file a program is writing can't be shown, copied or run until the program closes it, and one a program has open at
+all can't be deleted or copied over: the shell says `/log.txt is in use.` ([Open files](kernel-calls.md#open-files)).
+
 The emulator's default machine (`Machines/Mainboard.xml`) has a Video Board and a PS2 Board,
 so it starts in the shell on its screen, with the host's keyboard.

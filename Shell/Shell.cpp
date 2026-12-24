@@ -579,7 +579,21 @@ static bool ShellPwd(uint16 uiWords, char** aszWords)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// cat file: the file's bytes, to the console.
+// Why something couldn't be done to the file szPath: it is in use (a
+// program has it open), or szFailed after its name.
+//
+//////////////////////////////////////////////////////////////////////////
+static void ShellWriteFileFailed(const char* szPath, uint16 uiResult, const char* szFailed)
+{
+	ShellWritePath(szPath);
+	ShellWrite((uiResult == KERNAL_RESULT_IN_USE) ? " is in use.\n" : szFailed);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// cat file: the file's bytes, to the console.  An empty file is read too:
+// one a program is writing may have none on the card yet, and is in use.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool ShellCat(uint16 uiWords, char** aszWords)
@@ -588,6 +602,7 @@ static bool ShellCat(uint16 uiWords, char** aszWords)
 	uint32	uiSize;
 	uint32	uiOffset;
 	uint32	uiChunk;
+	uint16	uiResult;
 
 	if (!ShellNeeds(uiWords, 1, "cat <file>") || !ShellPathOf(aszWords[1], szPath))
 	{
@@ -600,16 +615,24 @@ static bool ShellCat(uint16 uiWords, char** aszWords)
 		ShellWrite(" isn't there.\n");
 		return true;
 	}
-	for (uiOffset = 0; uiOffset < uiSize; uiOffset += uiChunk)
+	uiOffset = 0;
+	do
 	{
 		uiChunk = ((uiSize - uiOffset) < SHELL_READ_SIZE) ? (uiSize - uiOffset) : SHELL_READ_SIZE;
-		if (KernalFileRead(szPath, uiOffset, gauiShellBuffer, uiChunk) != KERNAL_RESULT_SUCCESS)
+		uiResult = KernalFileRead(szPath, uiOffset, gauiShellBuffer, uiChunk);
+		if (uiResult != KERNAL_RESULT_SUCCESS)
 		{
-			ShellWrite("\nIt couldn't be read.\n");
+			if (uiOffset > 0)
+			{
+				ShellWriteChar('\n');
+			}
+			ShellWriteFileFailed(szPath, uiResult, " couldn't be read.\n");
 			return true;
 		}
 		ShellWriteBytes(gauiShellBuffer, uiChunk);
+		uiOffset += uiChunk;
 	}
+	while (uiOffset < uiSize);
 	if ((uiSize > 0) && (gauiShellBuffer[uiChunk - 1] != '\n'))
 	{
 		ShellWriteChar('\n');
@@ -621,7 +644,7 @@ static bool ShellCat(uint16 uiWords, char** aszWords)
 //////////////////////////////////////////////////////////////////////////
 //
 // cp from to: a file of up to SHELL_COPY_SIZE bytes, replacing to if it
-// is there.
+// is there.  An empty one is read too, as cat does.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool ShellCp(uint16 uiWords, char** aszWords)
@@ -629,6 +652,7 @@ static bool ShellCp(uint16 uiWords, char** aszWords)
 	char	szFrom[SHELL_PATH_LENGTH];
 	char	szTo[SHELL_PATH_LENGTH];
 	uint32	uiSize;
+	uint16	uiResult;
 
 	if (!ShellNeeds(uiWords, 2, "cp <from> <to>") || !ShellPathOf(aszWords[1], szFrom) || !ShellPathOf(aszWords[2], szTo))
 	{
@@ -646,15 +670,16 @@ static bool ShellCp(uint16 uiWords, char** aszWords)
 		ShellWrite("It is too big to copy.\n");
 		return true;
 	}
-	if ((uiSize > 0) && (KernalFileRead(szFrom, 0, gauiShellBuffer, uiSize) != KERNAL_RESULT_SUCCESS))
+	uiResult = KernalFileRead(szFrom, 0, gauiShellBuffer, uiSize);
+	if (uiResult != KERNAL_RESULT_SUCCESS)
 	{
-		ShellWrite("It couldn't be read.\n");
+		ShellWriteFileFailed(szFrom, uiResult, " couldn't be read.\n");
 		return true;
 	}
-	if (KernalFileWrite(szTo, gauiShellBuffer, uiSize) != KERNAL_RESULT_SUCCESS)
+	uiResult = KernalFileWrite(szTo, gauiShellBuffer, uiSize);
+	if (uiResult != KERNAL_RESULT_SUCCESS)
 	{
-		ShellWritePath(szTo);
-		ShellWrite(" couldn't be written.\n");
+		ShellWriteFileFailed(szTo, uiResult, " couldn't be written.\n");
 		return true;
 	}
 	ShellWriteNumber(uiSize, 0);
@@ -671,15 +696,16 @@ static bool ShellCp(uint16 uiWords, char** aszWords)
 static bool ShellRm(uint16 uiWords, char** aszWords)
 {
 	char	szPath[SHELL_PATH_LENGTH];
+	uint16	uiResult;
 
 	if (!ShellNeeds(uiWords, 1, "rm <file>") || !ShellPathOf(aszWords[1], szPath))
 	{
 		return true;
 	}
-	if (KernalFileDelete(szPath) != KERNAL_RESULT_SUCCESS)
+	uiResult = KernalFileDelete(szPath);
+	if (uiResult != KERNAL_RESULT_SUCCESS)
 	{
-		ShellWritePath(szPath);
-		ShellWrite(" couldn't be deleted.\n");
+		ShellWriteFileFailed(szPath, uiResult, " couldn't be deleted.\n");
 	}
 	return true;
 }
@@ -1378,7 +1404,11 @@ static void ShellLoadZone(void)
 //////////////////////////////////////////////////////////////////////////
 static void ShellWriteEnded(const char* szPath, uint16 uiResult, uint16 uiExitCode)
 {
-	if (uiResult != KERNAL_RESULT_EXITED)
+	if (uiResult == KERNAL_RESULT_IN_USE)
+	{
+		ShellWriteFileFailed(szPath, uiResult, "");
+	}
+	else if (uiResult != KERNAL_RESULT_EXITED)
 	{
 		ShellWritePath(szPath);
 		ShellWrite(" couldn't be run (");
