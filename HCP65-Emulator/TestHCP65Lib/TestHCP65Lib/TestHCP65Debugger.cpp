@@ -8,6 +8,7 @@
 #include "HCP65Lib/HCP65DebugTarget.h"
 #include "HCP65Lib/HCP65DebugPort.h"
 #include "TestLib/Assert.h"
+#include "TestHCP65Channel.h"
 
 
 #define TEST_HCP65_DEBUG_CLOCK_RATE		10000000
@@ -808,8 +809,7 @@ void TestHCP65Debugger(void)
 	cTarget.Init(&cHCP65);
 	cServerChannel.Init();
 	cClientChannel.Init();
-	AssertTrue(cServerChannel.Create("TestHCP65Debugger"));
-	AssertTrue(cClientChannel.Connect("TestHCP65Debugger"));
+	AssertTrue(TestHCP65ConnectChannel(&cServerChannel, &cClientChannel, "TestHCP65Debugger"));
 	cServer.Init(&cServerChannel, &cTarget);
 	cClient.Init(&cClientChannel);
 

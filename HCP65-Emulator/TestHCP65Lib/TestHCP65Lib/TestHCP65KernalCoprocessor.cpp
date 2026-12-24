@@ -17,6 +17,7 @@
 #include "HCP65CoprocessorBuilder.h"
 #include "HCP65ExeBuilder.h"
 #include "TestHCP65Kernal.h"
+#include "TestHCP65Channel.h"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -494,8 +495,7 @@ void TestHCP65KernalCoprocessorDebug(STestKernal* psKernal)
 	cTarget.Init(&cHCP65);
 	cServerChannel.Init();
 	cClientChannel.Init();
-	AssertTrue(cServerChannel.Create("TestHCP65KernalCoprocDebug"));
-	AssertTrue(cClientChannel.Connect("TestHCP65KernalCoprocDebug"));
+	AssertTrue(TestHCP65ConnectChannel(&cServerChannel, &cClientChannel, "TestHCP65KernalCoprocDebug"));
 	cServer.Init(&cServerChannel, &cTarget);
 	cClient.Init(&cClientChannel);
 	AssertTrue(cClient.Hello());

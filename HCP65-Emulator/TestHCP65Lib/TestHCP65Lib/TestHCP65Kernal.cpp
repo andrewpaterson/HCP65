@@ -53,6 +53,7 @@
 #include "HCP65ExeBuilder.h"
 #include "HCP65DriverBuilder.h"
 #include "TestHCP65Kernal.h"
+#include "TestHCP65Channel.h"
 #include "TestHCP65KernalProfiler.h"
 
 
@@ -4065,8 +4066,7 @@ void TestHCP65KernalLowDebug(STestKernal* psKernal)
 	cTarget.Init(&cHCP65);
 	cServerChannel.Init();
 	cClientChannel.Init();
-	AssertTrue(cServerChannel.Create("TestHCP65KernalLowDebug"));
-	AssertTrue(cClientChannel.Connect("TestHCP65KernalLowDebug"));
+	AssertTrue(TestHCP65ConnectChannel(&cServerChannel, &cClientChannel, "TestHCP65KernalLowDebug"));
 	cServer.Init(&cServerChannel, &cTarget);
 	cClient.Init(&cClientChannel);
 	AssertTrue(cClient.Hello());
@@ -4423,8 +4423,7 @@ void TestHCP65KernalLowWatch(STestKernal* psKernal)
 	cTarget.Init(&cHCP65);
 	cServerChannel.Init();
 	cClientChannel.Init();
-	AssertTrue(cServerChannel.Create("TestHCP65KernalLowWatch"));
-	AssertTrue(cClientChannel.Connect("TestHCP65KernalLowWatch"));
+	AssertTrue(TestHCP65ConnectChannel(&cServerChannel, &cClientChannel, "TestHCP65KernalLowWatch"));
 	cServer.Init(&cServerChannel, &cTarget);
 	cClient.Init(&cClientChannel);
 	AssertTrue(cClient.Hello());

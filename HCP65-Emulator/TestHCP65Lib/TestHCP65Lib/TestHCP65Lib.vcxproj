@@ -116,6 +116,7 @@
     <ClCompile Include="TestHCP65KernalSharedCopies.cpp" />
     <ClCompile Include="TestHCP65KernalFrames.cpp" />
     <ClCompile Include="TestHCP65KernalProfiler.cpp" />
+    <ClCompile Include="TestHCP65Channel.cpp" />
     <ClCompile Include="..\..\..\Libraries\Raster65Lib\Raster65Geometry.cpp" />
     <ClCompile Include="..\..\..\Libraries\Raster65Lib\Raster65Bin.cpp" />
     <ClCompile Include="..\..\..\Libraries\Raster65Lib\Raster65Shared.cpp" />
@@ -137,6 +138,7 @@
     <ClInclude Include="TestHCP65KernalCopies.h" />
     <ClInclude Include="TestHCP65KernalFrames.h" />
     <ClInclude Include="TestHCP65KernalProfiler.h" />
+    <ClInclude Include="TestHCP65Channel.h" />
     <ClInclude Include="HCP65ExeBuilder.h" />
     <ClInclude Include="HCP65DriverBuilder.h" />
     <ClInclude Include="HCP65CoprocessorBuilder.h" />
