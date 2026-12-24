@@ -46,6 +46,12 @@ Kernal/KernalProcess.cpp).
    74LVC1G02: A pin 1, B pin 2, Y pin 4), so Kernal Mode is Kernal Mode PART
    or not Native Latch: forced before the latch is set, the count after.
 
+   Fixed in the schematic 2026-12-24: IC1 is a 74LVC1G00.  Its nets are on
+   the same pins as before.  The PCB is still to be updated from the
+   schematic: the footprint and the tracks are the same, only the part's
+   value changes.  On a board that is already made, IC1 is the part to
+   replace.
+
 3. The bank byte switches a cycle before the rest of the board's mode does
    (IC7, IC8)
 
