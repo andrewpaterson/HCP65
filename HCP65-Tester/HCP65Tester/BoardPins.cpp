@@ -368,6 +368,7 @@ void CBoardPins::GenerateLeft(CArrayBit* psArray, CChars* psz)
 
 	uiHalfPins = miNumPins / 2;
 	iCount = 0;
+	uiValue = 0;
 	for (ui = uiHalfPins-1; ui != SIZE_MAX ; ui--)
 	{
 		bValue = psArray->Get(ui);
@@ -413,6 +414,7 @@ void CBoardPins::GenerateRight(CArrayBit* psArray, CChars* psz)
 
 	uiHalfPins = miNumPins / 2;
 	iCount = 0;
+	uiValue = 0;
 	for (ui = uiHalfPins; ui < miNumPins; ui++)
 	{
 		bValue = psArray->Get(ui);

@@ -86,6 +86,7 @@ bool TestBoardLoop(char* szComPort, size uiBoardPins)
 	cUART.Init(szComPort);
 	if (!cUART.Open())
 	{
+		cUART.Kill();
 		return false;
 	}
 
@@ -98,6 +99,9 @@ bool TestBoardLoop(char* szComPort, size uiBoardPins)
 
 	if (!SetupCommands(&cBoard, &cUART))
 	{
+		cBoard.Kill();
+		cUART.Close();
+		cUART.Kill();
 		return false;
 	}
 

@@ -128,7 +128,6 @@ void TestHCP65GraphicsBoard(void)
 	AssertInt(0x5A, puiDest[0]);
 
 	//The count is 15 bits: bit 15 of its start and stop is ignored, and it wraps from 32767 to 0.
-	puiSource = TestHCP65Main(&cHCP65, 0x201000);
 	cGraphics.SetOffset(32766, 3);
 	cGraphics.SetOffset(32767, 2);
 	cGraphics.SetOffset(0, 1);

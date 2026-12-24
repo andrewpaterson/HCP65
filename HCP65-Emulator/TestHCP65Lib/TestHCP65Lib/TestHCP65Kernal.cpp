@@ -5674,6 +5674,8 @@ void TestConsoleSprites(STestConsole* psConsole, const uint8* puiStage, bool bGr
 
 	TestConsoleType(psConsole, "sprites\r");
 	bShown = false;
+	iLeft = 0;
+	iRight = 0;
 	for (i = 0; (i < 4000) && !bShown; i++)
 	{
 		psConsole->cHCP65.Run(TEST_UART_RUN_CYCLES);

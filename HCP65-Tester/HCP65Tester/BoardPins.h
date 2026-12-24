@@ -69,7 +69,6 @@ protected:
 	CMapIntString		mmPinBusses;
 
 	size				miNumPins;
-	bool				mbDone;
 
 	CArrayBit			msWriteValues;
 	CArrayBit			msReadValues;

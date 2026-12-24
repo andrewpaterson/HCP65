@@ -1,5 +1,6 @@
 #include <stdlib.h>
 #include <string.h>
+#include "BaseLib/ConstructorCall.h"
 #include "BaseLib/PointerFunctions.h"
 #include "HCP65.h"
 #include "EmulatorDebugLib/FlatW65C816DebugTarget.h"
@@ -540,7 +541,7 @@ CBreakpoints* CHCP65::GetProcessBreakpoints(uint8 uiProcess)
 {
 	if (mapcProcessBreakpoints[uiProcess] == NULL)
 	{
-		mapcProcessBreakpoints[uiProcess] = (CBreakpoints*)malloc(sizeof(CBreakpoints));
+		mapcProcessBreakpoints[uiProcess] = NewMalloc<CBreakpoints>();
 		mapcProcessBreakpoints[uiProcess]->Init();
 		UseModeBreakpoints();
 	}

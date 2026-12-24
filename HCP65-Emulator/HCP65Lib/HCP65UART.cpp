@@ -14,6 +14,10 @@ void CHCP65UART::Init(EHCP65UARTModule eModule)
 	muiDivisor = 1;
 	muiSCR = 0;
 	muiTick = 0;
+	muiShiftByte = 0;
+	muiShiftDone = 0;
+	muiReceiveByte = 0;
+	muiReceiveDone = 0;
 	macHostSend.Init();
 	muiHostSendIndex = 0;
 	macHostReceived.Init();
