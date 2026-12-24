@@ -192,7 +192,11 @@ bool CAsm65Library::Read(CAbstractFile* pcFile)
 	uint32			i;
 	bool			bResult;
 
-	if ((mapcObjects.NumElements() != 0) || !cPackFiles.Init(pcFile, PFM_Read))
+	if (mapcObjects.NumElements() != 0)
+	{
+		return false;
+	}
+	if (!cPackFiles.Init(pcFile, PFM_Read))
 	{
 		return false;
 	}

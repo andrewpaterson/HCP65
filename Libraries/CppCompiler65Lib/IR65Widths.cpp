@@ -90,6 +90,7 @@ static bool IR65WidthsCopy(CIR65Code* pcCode, size uiLine, int iDestination, int
 void CIR65Widths::Init(void)
 {
 	mpcCode = NULL;
+	memset(&msActual, 0, sizeof(msActual));
 	mauiDemand.Init();
 	masLive.Init();
 	masEntries.Init();

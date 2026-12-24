@@ -68,6 +68,8 @@ void CIR65Backend::Init(CIRModule* pcModule, int* piLabels, CScratchPadAllocator
 	mbRightImmediate = false;
 	mszAddress = "B";
 	mbCopyAddress = false;
+	muiWeightV = 0;
+	mbFrameOnly = false;
 	mcCode.Init();
 	mcHead.Init();
 	mpcWriting = &mcCode;

@@ -80,9 +80,9 @@ void CCPP65Builder::Kill(void)
 	mszMachineDefine.Kill();
 	maszOutsideLibraries.Kill();
 	maszOutsideProjects.Kill();
+	mcProgram.Kill();
 	mszWarnings.Kill();
 	mszErrors.Kill();
-	mcProgram.Kill();
 	mcProject.Kill();
 	mcBuild.Kill();
 }

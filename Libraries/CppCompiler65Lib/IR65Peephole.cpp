@@ -117,6 +117,7 @@ static void IR65PeepholeOperands(CIR65Code* pcCode, size uiLine, const char** ps
 void CIR65Peephole::Init(void)
 {
 	mpcCode = NULL;
+	mbHomeV = false;
 	maszValues.Init();
 	mmValues.Init();
 	masValues.Init();

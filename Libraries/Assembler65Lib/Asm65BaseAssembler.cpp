@@ -29,6 +29,7 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 //
 //
 //////////////////////////////////////////////////////////////////////////
+//noinspection MemberNotInitialised: Assemble and AssembleObject init mcTextSource round each text they read.
 void CAsm65BaseAssembler::Init(void)
 {
 	mcErrors.Init();
@@ -52,6 +53,7 @@ void CAsm65BaseAssembler::Init(void)
 	mbRelative = false;
 	muiInstruction = 0;
 	muiPasses = 0;
+	miLabelShift = 0;
 
 	mbObject = false;
 	mpcObject = NULL;
