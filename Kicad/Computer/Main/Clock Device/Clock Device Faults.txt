@@ -1,0 +1,17 @@
+Clock Device - schematic faults
+===============================
+
+Found by simulating the machine in LogiCim, 2026-12-24.  The board's own circuit hasn't been reviewed.
+
+1. The hold is too short for a write to the clock chip (IC1, IC8)
+
+   IC8 (BQ4802LY) needs ~{WE} low for at least 280ns at 3.3V (tWP).  IC1 asked for a hold of 4, with which it is
+   low for about 240ns at 20MHz.  A read needs 150ns, and gets it.
+
+   Effect: a write to the clock can be missed, or can store the wrong value.
+
+   Fix: a longer hold.
+
+   Fixed in the schematic 2026-12-24: IC1's A0 and A1 (pins 2 and 3) are on 3.3V and not on GND, for a hold of 7.
+   ~{WE} is then low for about 420ns.  It needs HCP65 Hold Count's fault 2 fixed as well, or the processor sees a
+   shorter hold.  The PCB is still to be updated and routed.

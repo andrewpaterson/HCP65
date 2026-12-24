@@ -4026,7 +4026,7 @@
 		)
 		(uuid "19ce5bef-707b-44ec-b744-ddc36c424989")
 	)
-	(label "GND"
+	(label "3.3V"
 		(at 22.86 52.07 180)
 		(effects
 			(font
@@ -4056,7 +4056,7 @@
 		)
 		(uuid "29878674-2b6d-4e23-89a5-b49508444db7")
 	)
-	(label "GND"
+	(label "3.3V"
 		(at 22.86 49.53 180)
 		(effects
 			(font
