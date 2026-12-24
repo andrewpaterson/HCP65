@@ -1003,10 +1003,6 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
 - The same file open twice is two [`CFatFile`]s, each with its own cluster buffer and size, so one may not see the
   other's writes.
 
-- When [`CChunkFile::ReadOpen`] succeeds part way, or the object's chunks fail to read, [`KernalLoadExecutable`]
-  and [`KernalLoadModule`] skip [`CChunkFile::ReadClose`] (they call it only `if (bLoaded)`), so the chunk stack
-  and names it allocated stay in the kernal's 64KB heap; [`CChunkFile::Kill`] doesn't free them.  A bad executable
-  or driver file leaks a little each time.
 - A driver that fails after [`KernalDriverMemory`] gave it room (a short file, a missing export) keeps that MPU
   RAM.
 - The clock's alarm and periodic interrupts aren't used.

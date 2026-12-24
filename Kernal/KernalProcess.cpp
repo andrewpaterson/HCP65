@@ -1221,10 +1221,7 @@ extern "C" KERNAL_NO_INLINE uint16 KernalLoadExecutable(const char* szPath, uint
 	bLoaded = cChunkFile.ReadOpen();
 	bLoaded = bLoaded && cObject.ReadChunks(&cChunkFile);
 	uiResult = KernalLoadExecutableObject(&cObject, pcFile, uiProcess, bLoaded);
-	if (bLoaded)
-	{
-		cChunkFile.ReadClose();
-	}
+	cChunkFile.ReadClose();		//Frees what a read that failed allocated too.
 	cChunkFile.Kill();
 	cObject.Kill();
 	if (!puiBytes)
@@ -1285,7 +1282,6 @@ extern "C" KERNAL_NO_INLINE uint16 KernalLoadPlacedHere(const char* szPath, uint
 	CAsm65Object		cObject;
 	CChunkFile			cChunkFile;
 	SAsm65Section*		psSection;
-	bool				bLoaded;
 	uint16				uiResult;
 	size				i;
 
@@ -1297,8 +1293,7 @@ extern "C" KERNAL_NO_INLINE uint16 KernalLoadPlacedHere(const char* szPath, uint
 	cObject.Init("");
 	cObject.SetSkipSectionBytes(true);
 	cChunkFile.Init(&cFatAbstractFile);
-	bLoaded = cChunkFile.ReadOpen();
-	uiResult = (bLoaded && cObject.ReadChunks(&cChunkFile)) ? KERNAL_PROCESS_NONE : KERNAL_PROCESS_BAD_FILE;
+	uiResult = (cChunkFile.ReadOpen() && cObject.ReadChunks(&cChunkFile)) ? KERNAL_PROCESS_NONE : KERNAL_PROCESS_BAD_FILE;
 	for (i = 0; (i < cObject.NumSections()) && (uiResult == KERNAL_PROCESS_NONE); i++)
 	{
 		psSection = cObject.GetSection(i);
@@ -1323,10 +1318,7 @@ extern "C" KERNAL_NO_INLINE uint16 KernalLoadPlacedHere(const char* szPath, uint
 			KernalClearPlaced(puiBase + psSection->uiAt + psSection->uiNumBytes, psSection->uiSize - psSection->uiNumBytes);
 		}
 	}
-	if (bLoaded)
-	{
-		cChunkFile.ReadClose();
-	}
+	cChunkFile.ReadClose();		//Frees what a read that failed allocated too.
 	cChunkFile.Kill();
 	cObject.Kill();
 	cFile.Close();

@@ -440,10 +440,7 @@ KERNAL_NO_INLINE static uint16 KernalReadModule(CAbstractFile* pcFile, KernalMod
 	bLoaded = cChunkFile.ReadOpen();
 	bLoaded = bLoaded && cObject.ReadChunks(&cChunkFile);
 	uiResult = bLoaded ? fPlace(&cObject, pcFile, psPlace) : KERNAL_LOAD_BAD_FILE;
-	if (bLoaded)
-	{
-		cChunkFile.ReadClose();
-	}
+	cChunkFile.ReadClose();		//Frees what a read that failed allocated too.
 	cChunkFile.Kill();
 	cObject.Kill();
 	return uiResult;

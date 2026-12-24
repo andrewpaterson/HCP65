@@ -299,6 +299,7 @@ const char* TestKernalOutput(const char* szName);
 #define TEST_HCP65_CLOCK_HOUR_MINUTE	(14 << 6 | 35)							//and 14:35 (its time without the seconds).
 #define TEST_HCP65_CLOCK_FLOOR_DATE		(1 << 5 | 1)							//1980-01-01, the date with no clock.
 #define TEST_HCP65_CARDS_MACHINE		TEST_HCP65_MACHINES _FS_ "Cards.xml"
+#define TEST_HCP65_DAMAGED_MACHINE	TEST_HCP65_MACHINES _FS_ "Damaged.xml"
 #define TEST_HCP65_CARDS_PROGRAM		"Programs" _FS_ "CardsTest" _FS_ "CardsTest.vcxproj"
 #define TEST_HCP65_CARDS_PATH			"\\CARDSTST\\CARDS.EXE"
 #define TEST_HCP65_CARDS_DATA_IMAGE		TestKernalOutput("CardsData.img")		//Socket 1 of the first SD Card Board: \DATA.TXT.

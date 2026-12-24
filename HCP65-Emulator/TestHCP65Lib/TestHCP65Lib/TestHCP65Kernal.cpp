@@ -1,6 +1,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stddef.h>
+#include "BaseLib/ChunkFileHeader.h"
+#include "BaseLib/ChunkFileIndex.h"
 #include "BaseLib/FileUtil.h"
 #include "BaseLib/FatImageFile.h"
 #include "BaseLib/ArrayUint8.h"
@@ -3034,6 +3037,179 @@ void TestHCP65KernalCards(STestKernal* psKernal)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// puiFile, a chunk file as an executable or a driver is, damaged so that
+// each part of reading it fails: its first uiSize bytes that are left.
+//
+//////////////////////////////////////////////////////////////////////////
+#define TEST_KERNAL_DAMAGES			5
+#define TEST_KERNAL_RESULT_BAD_FILE	2		//HCP65User.h's KERNAL_RESULT_BAD_FILE.
+
+
+static size TestKernalDamage(uint8* puiFile, size uiSize, int iDamage)
+{
+	CChunkHeader*	psFile;
+	CChunkHeader*	psFirst;
+	SChunkIndex*	psIndex;
+	filePos			iData;
+	size			ui;
+
+	psFile = (CChunkHeader*)&puiFile[sizeof(SChunkFileHeader)];
+	psFirst = &psFile[1];
+	switch (iDamage)
+	{
+	case 0:		//Cut short: the names, at its end, can't be read.
+		return uiSize / 2;
+
+	case 1:		//The file's own chunk isn't one.
+		psFile->muiMagic++;
+		break;
+
+	case 2:		//Its index can't be read.
+		psFile->miChunkIndexPos = (filePos)uiSize;
+		break;
+
+	case 3:		//The first chunk in it isn't one.
+		psFirst->muiMagic++;
+		break;
+
+	default:	//The index says the first is at the file's end, where there isn't room for a chunk's header.
+		iData = (filePos)(sizeof(SChunkFileHeader) + 2 * sizeof(CChunkHeader));
+		for (ui = (size)psFile->miChunkIndexPos; ui + sizeof(filePos) <= uiSize; ui++)
+		{
+			if (memcmp(&puiFile[ui], &iData, sizeof(filePos)) == 0)
+			{
+				psIndex = (SChunkIndex*)&puiFile[ui - offsetof(SChunkIndex, miChunkDataPos)];
+				iData = (filePos)(uiSize + sizeof(CChunkHeader) / 2);
+				memcpy(&psIndex->miChunkDataPos, &iData, sizeof(filePos));
+				return uiSize;
+			}
+		}
+		AssertTrue(false);
+	}
+	return uiSize;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The card's szFile written on it as szDamaged, damaged.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool TestKernalPutDamaged(const char* szFile, const char* szDamaged, int iDamage)
+{
+	void*	pvFile;
+	size	uiSize;
+	bool	bResult;
+
+	if (!FatGetFileFromImage(TEST_HCP65_SYSTEM_CARD_IMAGE, szFile, &pvFile, &uiSize))
+	{
+		return false;
+	}
+	uiSize = TestKernalDamage((uint8*)pvFile, uiSize, iDamage);
+	bResult = FatPutFileOnImage(TEST_HCP65_SYSTEM_CARD_IMAGE, szDamaged, pvFile, uiSize);
+	free(pvFile);
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The kernal's heap used at the shell's first prompt, booted with the
+// Blitter Board's driver file as it is on the card, which must fail to
+// load.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint32 TestKernalDamagedDriver(STestKernal* psKernal)
+{
+	STestShell			sShell;
+	STestKernalStatus	sStatus;
+	CChars				szOutput;
+	uint32				uiUsed;
+
+	uiUsed = 0;
+	szOutput.Init();
+	if (TestKernalStartShellOn(psKernal, &sShell, TEST_HCP65_DAMAGED_MACHINE, &szOutput))
+	{
+		TestKernalReadStatus(sShell.cHCP65.GetMPURAM(), sShell.uiStatus, &sStatus);
+		AssertInt(TEST_KERNAL_LOAD_BAD_FILE, sStatus.uiDriverError);
+		AssertInt(1 << TEST_HCP65_UART_SOCKET, sStatus.uiLoadedDrivers);
+		uiUsed = TestKernalHeapUsed(&sShell, &szOutput);
+		TestKernalStopShellOn(&sShell);
+	}
+	szOutput.Kill();
+	return uiUsed;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Damaged executables and drivers are refused, and the kernal's heap has
+// back all that reading them took.  Each damaged copy of print.exe is run
+// from the shell, again and again; a board's driver is loaded once, so the
+// machine is booted with each damaged copy of it, and has used as much as
+// with one that is a single byte, for which nothing is taken.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestHCP65KernalDamaged(STestKernal* psKernal)
+{
+	STestShell	sShell;
+	CChars		szOutput;
+	char		szCommand[16];
+	char		szRefused[40];
+	void*		pvDriver;
+	size		uiDriver;
+	uint32		uiUsed;
+	int			i;
+	int			j;
+
+	if (!TestKernalPutSystemFiles())
+	{
+		return;
+	}
+	for (i = 0; i < TEST_KERNAL_DAMAGES; i++)
+	{
+		sprintf(szCommand, "\\bad%d.exe", i);
+		AssertTrue(TestKernalPutDamaged(TEST_HCP65_PRINT_PATH, szCommand, i));
+	}
+
+	szOutput.Init();
+	if (TestKernalStartShellOn(psKernal, &sShell, TEST_HCP65_SHELL_MACHINE, &szOutput))
+	{
+		AssertTrue(TestShellCommand(&sShell, "/print.exe 15", &szOutput));
+		uiUsed = TestKernalHeapUsed(&sShell, &szOutput);
+		for (i = 0; i < TEST_KERNAL_DAMAGES; i++)
+		{
+			sprintf(szCommand, "/bad%d.exe", i);
+			sprintf(szRefused, "/bad%d.exe couldn't be run (%d).", i, TEST_KERNAL_RESULT_BAD_FILE);
+			for (j = 0; j < 3; j++)
+			{
+				AssertTrue(TestShellCommand(&sShell, szCommand, &szOutput));
+				AssertTrue(TestShellHas(&szOutput, szRefused));
+			}
+			AssertInt(uiUsed, TestKernalHeapUsed(&sShell, &szOutput));
+		}
+		AssertTrue(TestShellCommand(&sShell, "/print.exe 15 a", &szOutput));
+		AssertTrue(TestShellHas(&szOutput, "3 [" TEST_HCP65_PRINT_PATH "] [15] [a]\n"));
+		AssertInt(uiUsed, TestKernalHeapUsed(&sShell, &szOutput));
+		TestKernalStopShellOn(&sShell);
+	}
+	szOutput.Kill();
+
+	AssertTrue(FatGetFileFromImage(TEST_HCP65_SYSTEM_CARD_IMAGE, TEST_HCP65_BLITTER_DRIVER_PATH, &pvDriver, &uiDriver));
+	AssertTrue(FatPutFileOnImage(TEST_HCP65_SYSTEM_CARD_IMAGE, TEST_HCP65_BLITTER_DRIVER_PATH, pvDriver, 1));
+	uiUsed = TestKernalDamagedDriver(psKernal);
+	for (i = 1; i < TEST_KERNAL_DAMAGES; i += 3)
+	{
+		AssertTrue(FatPutFileOnImage(TEST_HCP65_SYSTEM_CARD_IMAGE, TEST_HCP65_BLITTER_DRIVER_PATH, pvDriver, uiDriver));
+		AssertTrue(TestKernalPutDamaged(TEST_HCP65_BLITTER_DRIVER_PATH, TEST_HCP65_BLITTER_DRIVER_PATH, i));
+		AssertInt(uiUsed, TestKernalDamagedDriver(psKernal));
+	}
+	free(pvDriver);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A program built with exceptions (Programs/ExceptionsTest), run by the
 // kernal from Output/ExceptionsCard.img as \excepts.exe: it catches an
 // exception thrown two calls down, then lets one leave main, which the
@@ -5950,6 +6126,7 @@ static const STestKernalGroup gasTestKernalGroups[] =
 	{ "LowWatch", TestHCP65KernalLowWatch },
 	{ "LowCost", TestHCP65KernalLowCost },
 	{ "Profile", TestHCP65KernalProfile },
+	{ "Damaged", TestHCP65KernalDamaged },
 };
 #define TEST_KERNAL_GROUPS	(sizeof(gasTestKernalGroups) / sizeof(gasTestKernalGroups[0]))
 
