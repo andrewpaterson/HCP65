@@ -48,6 +48,7 @@
       <Column pins="Transparent"/>
       <Row cells="1 1 0 1 1 5A 0 X"/>
       <Row cells="1 0 0 1 1 5A 0 L" note="Written: 5A"/>
+      <Row cells="1 0 0 0 1 Z 0 X"/>
       <Row cells="1 0 0 0 1 Z 5A H" note="The byte is it"/>
       <Row cells="1 0 0 0 1 Z 5B L" note="It isn&apos;t"/>
       <Row cells="1 0 0 0 1 Z DA L"/>
@@ -66,6 +67,7 @@
       <Column pins="Transparent"/>
       <Row cells="0 1 0 1 1 0 Z X"/>
       <Row cells="0 0 0 1 1 0 Z X"/>
+      <Row cells="0 0 0 1 1 Z 3C X"/>
       <Row cells="0 0 0 0 1 Z 3C L" note="Reads"/>
       <Row cells="0 0 0 1 0 Z =3C L" note="and writes it back"/>
       <Row cells="0 0 0 1 1 Z Z X"/>

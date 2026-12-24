@@ -55,6 +55,7 @@
       <Row cells="34 1 0 0 0 X"/>
       <Row cells="34 0 0 0 . X"/>
       <Row cells="12 0 1 0 . X"/>
+      <Row cells="12 0 0 0 . X"/>
       <Row cells="FF 0 0 0 1234 X"/>
       <Row cells=". . . . . L" note="The same"/>
       <Row cells=". . . . 1235 H" note="Bit 0 differs"/>
@@ -87,6 +88,7 @@
       <Row cells="34 1 0 0 0 X X"/>
       <Row cells="34 0 0 0 . X X"/>
       <Row cells="12 0 1 0 . X X"/>
+      <Row cells="12 0 0 0 . X X"/>
       <Row cells="FF 0 0 0 1234 X X"/>
       <Row cells=". . . . 1234 L L" note="Both the same"/>
       <Row cells=". . . . 1200 H L" note="The low byte differs"/>

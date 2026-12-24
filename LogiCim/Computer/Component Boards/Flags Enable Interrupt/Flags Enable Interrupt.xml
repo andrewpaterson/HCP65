@@ -52,6 +52,7 @@
       <Column pins="Interrupt"/>
       <Column pins="~{Interrupt}"/>
       <Row cells="0 0 1 0 0 0 00 L H X L H" note="Reset: disabled, no interrupt"/>
+      <Row cells="1 0 1 0 0 0 D5 L H X L H"/>
       <Row cells="1 0 1 0 1 0 D5 H L =15 L H" note="Writes the flags, both enables on"/>
       <Row cells="1 0 1 0 0 0 D5 H L =15 L H"/>
       <Row cells="1 0 1 0 0 0 00 H L =15 L H" note="They hold"/>
@@ -80,6 +81,7 @@
       <Column pins="Interrupt"/>
       <Column pins="~{Interrupt}"/>
       <Row cells="0 0 1 0 0 0 00 L H X L H" note="Reset"/>
+      <Row cells="1 0 1 0 0 0 C0 L H X L H"/>
       <Row cells="1 0 1 0 1 0 C0 H L X L H" note="Both enables on"/>
       <Row cells="1 0 1 0 0 0 C0 H L X L H"/>
       <Row cells="1 C 1 0 0 0 . H L X L H" note="Not set"/>
@@ -103,6 +105,7 @@
       <Column pins="Interrupt"/>
       <Column pins="~{Interrupt}"/>
       <Row cells="0 0 1 0 0 0 00 L H X L H" note="Reset"/>
+      <Row cells="1 0 1 0 0 0 C0 L H X L H"/>
       <Row cells="1 0 1 0 1 0 C0 H L X L H" note="Both enables on"/>
       <Row cells="1 0 1 0 0 0 C0 H L X L H"/>
       <Row cells="1 C 1 0 0 0 . H L X L H" note="Not set"/>
@@ -127,6 +130,7 @@
       <Column pins="Interrupt"/>
       <Column pins="~{Interrupt}"/>
       <Row cells="0 0 1 0 0 0 00 L H X L H" note="Reset"/>
+      <Row cells="1 0 1 0 0 0 40 L H X L H"/>
       <Row cells="1 0 1 0 1 0 40 H L X L H" note="Enable only"/>
       <Row cells="1 0 1 0 0 0 40 H L X L H"/>
       <Row cells="1 C 0 0 0 0 . H L X L H"/>

@@ -54,34 +54,56 @@
       <Column pins="D0..D7"/>
       <Row cells="0 1 0 0 1 0 1 0 0 0 H H L Z" note="Reset"/>
       <Row cells="1 1 0 0 1 0 1 0 0 0 H H L Z"/>
-      <Row cells="1 0 1 0 1 0 1 0 0 0 H H L Z" note="A byte, 1C"/>
+      <Row cells="1 0 0 0 1 0 1 0 0 0 H H L Z" note="A byte, 1C"/>
+      <Row cells="1 0 1 0 1 0 1 0 0 0 H H L Z"/>
       <Row cells="1 0 1 1 0 1 0 0 0 0 H H L Z" note="The packet starts with its first clock"/>
       <Row cells="1 0 0 1 0 1 0 0 0 0 H H L Z"/>
+      <Row cells="1 0 0 1 0 1 0 0 0 0 H H L Z"/>
       <Row cells="1 0 C 1 0 1 0 0 0 0 H H L Z"/>
+      <Row cells="1 0 0 1 0 1 0 0 0 0 H H L Z"/>
       <Row cells="1 0 C 1 0 1 0 0 0 0 H H L Z"/>
+      <Row cells="1 1 0 1 0 1 0 0 0 0 H H L Z"/>
       <Row cells="1 1 C 1 0 1 0 0 0 0 H H L Z"/>
+      <Row cells="1 1 0 1 0 1 0 0 0 0 H H L Z"/>
       <Row cells="1 1 C 1 0 1 0 0 0 0 H H L Z"/>
+      <Row cells="1 1 0 1 0 1 0 0 0 0 H H L Z"/>
       <Row cells="1 1 C 1 0 1 0 0 0 0 H H L Z"/>
+      <Row cells="1 0 0 1 0 1 0 0 0 0 H H L Z"/>
       <Row cells="1 0 C 1 0 1 0 0 0 0 H H L Z"/>
+      <Row cells="1 0 0 1 0 1 0 0 0 0 H H L Z"/>
       <Row cells="1 0 C 1 0 1 0 0 0 0 H H L Z"/>
+      <Row cells="1 0 0 1 0 1 0 0 0 0 H H L Z"/>
       <Row cells="1 0 C 1 0 1 0 0 0 0 H H L Z"/>
+      <Row cells="1 0 0 1 0 1 0 0 0 0 H H L Z"/>
       <Row cells="1 0 C 1 0 1 0 0 0 0 H H L Z"/>
+      <Row cells="1 1 0 1 0 1 0 0 0 0 H H L Z"/>
       <Row cells="1 1 C 1 0 1 0 0 0 0 H H L Z"/>
       <Row cells="1 1 0 0 1 0 0 0 0 0 L H H Z" note="and ends"/>
       <Row cells="1 1 0 0 1 0 0 0 1 0 H H H Z" note="Clears packet waiting"/>
       <Row cells="1 1 0 0 1 0 0 0 0 0 H H H Z"/>
-      <Row cells="1 0 1 0 1 0 0 0 0 0 H H H Z" note="Another, F2"/>
+      <Row cells="1 0 0 0 1 0 0 0 0 0 H H H Z" note="Another, F2"/>
+      <Row cells="1 0 1 0 1 0 0 0 0 0 H H H Z"/>
       <Row cells="1 0 1 1 0 1 0 0 0 0 H H H Z" note="The packet starts with its first clock"/>
       <Row cells="1 0 0 1 0 1 0 0 0 0 H H H Z"/>
+      <Row cells="1 0 0 1 0 1 0 0 0 0 H H H Z"/>
       <Row cells="1 0 C 1 0 1 0 0 0 0 H H H Z"/>
+      <Row cells="1 1 0 1 0 1 0 0 0 0 H H H Z"/>
       <Row cells="1 1 C 1 0 1 0 0 0 0 H H H Z"/>
+      <Row cells="1 0 0 1 0 1 0 0 0 0 H H H Z"/>
       <Row cells="1 0 C 1 0 1 0 0 0 0 H H H Z"/>
+      <Row cells="1 0 0 1 0 1 0 0 0 0 H H H Z"/>
       <Row cells="1 0 C 1 0 1 0 0 0 0 H H H Z"/>
+      <Row cells="1 1 0 1 0 1 0 0 0 0 H H H Z"/>
       <Row cells="1 1 C 1 0 1 0 0 0 0 H H H Z"/>
+      <Row cells="1 1 0 1 0 1 0 0 0 0 H H H Z"/>
       <Row cells="1 1 C 1 0 1 0 0 0 0 H H H Z"/>
+      <Row cells="1 1 0 1 0 1 0 0 0 0 H H H Z"/>
       <Row cells="1 1 C 1 0 1 0 0 0 0 H H H Z"/>
+      <Row cells="1 1 0 1 0 1 0 0 0 0 H H H Z"/>
       <Row cells="1 1 C 1 0 1 0 0 0 0 H H H Z"/>
+      <Row cells="1 0 0 1 0 1 0 0 0 0 H H H Z"/>
       <Row cells="1 0 C 1 0 1 0 0 0 0 H H H Z"/>
+      <Row cells="1 1 0 1 0 1 0 0 0 0 H H H Z"/>
       <Row cells="1 1 C 1 0 1 0 0 0 0 H H H Z"/>
       <Row cells="1 1 0 0 1 0 0 0 0 0 L H H Z" note="and ends"/>
       <Row cells="1 1 0 0 1 0 1 0 0 0 L L H Z" note="The code ends"/>

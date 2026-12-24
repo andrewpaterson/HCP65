@@ -36,7 +36,9 @@
       <Column pins="MD0..MD3"/>
       <Column pins="MD4..MD7"/>
       <Row cells="0 0 0 X X"/>
+      <Row cells="0 0 A X X"/>
       <Row cells="1 0 A X =A" note="The high half"/>
+      <Row cells="0 0 A X =A"/>
       <Row cells="0 0 5 X =A"/>
       <Row cells="0 1 5 =5 =A" note="The low"/>
       <Row cells="0 0 F =5 =A"/>
