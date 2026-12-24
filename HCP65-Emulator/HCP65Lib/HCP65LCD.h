@@ -97,7 +97,6 @@ public:
 	bool	IsBusy(uint64 uiCycle) const;
 	uint8	GetAddress(void) const;
 	uint8	GetDDRAM(uint8 uiAddress) const;
-	uint8	GetCGRAM(uint8 uiAddress) const;
 	uint64	NumIgnored(void) const;
 	void	GetPicture(SHCP65LCDPicture* psPicture, uint64 uiCycle) const;
 

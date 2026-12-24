@@ -121,9 +121,6 @@ void CHCP65PS2Port::SetDevice(CHCP65PS2Device* pcDevice)
 
 
 CHCP65PS2Device* CHCP65PS2Port::GetDevice(void) const { return mpcDevice; }
-bool CHCP65PS2Port::IsPlugged(void) const { return mbPlugged; }
-
-
 //////////////////////////////////////////////////////////////////////////
 //
 // Something is plugged into the port (the far end), or nothing is.

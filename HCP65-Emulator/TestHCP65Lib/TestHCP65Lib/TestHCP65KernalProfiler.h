@@ -43,7 +43,6 @@ public:
 
 	CDebugClient*	GetClient(void);
 	CAsmProfile*	GetProfile(void);
-	bool			IsProfiled(void);
 	uint64			NumCountedCycles(void);
 };
 

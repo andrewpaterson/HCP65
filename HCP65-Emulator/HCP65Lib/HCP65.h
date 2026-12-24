@@ -177,7 +177,6 @@ public:
 	void				UpdateNMI(void);
 
 	void				SetMemoryFill(bool bFill, uint8 uiFillByte = HCP65_DEBUG_FILL_BYTE);
-	bool				IsMemoryFill(void) const;
 	void				FillMainMemoryBank(uint8 uiBank);
 	void				SetMainMemoryBusy(uint64 uiUntil);
 	uint8				ReadMainAsMaster(uint32 uiPhysical);

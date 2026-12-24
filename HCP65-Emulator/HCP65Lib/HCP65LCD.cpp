@@ -630,7 +630,6 @@ bool CHCP65LCDController::IsBusy(uint64 uiCycle) const
 
 uint8 CHCP65LCDController::GetAddress(void) const { return muiAddress; }
 uint8 CHCP65LCDController::GetDDRAM(uint8 uiAddress) const { return mauiDDRAM[DDRAMIndex(uiAddress)]; }
-uint8 CHCP65LCDController::GetCGRAM(uint8 uiAddress) const { return mauiCGRAM[uiAddress & 0x3F]; }
 uint64 CHCP65LCDController::NumIgnored(void) const { return muiIgnored; }
 
 

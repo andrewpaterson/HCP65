@@ -99,57 +99,6 @@ void IR816AddFrameExit(CIRW65C816Code* pcCode, int32 iFrameBytes)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The frame's set up (IR816AddFrameEntry) as text, for DropFrame and
-// AlignFrame, which find it and replace it.
-//
-//////////////////////////////////////////////////////////////////////////
-void IR816AppendFrameEntry(CChars* psz, int32 iFrameBytes)
-{
-	CIRW65C816Code	cCode;
-
-	cCode.Init();
-	IR816AddFrameEntry(&cCode, iFrameBytes);
-	cCode.Write(psz, psz->Length());
-	cCode.Kill();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// A register function's frame set up (IR816AddRegisterFrameEntry) as text,
-// for AlignFrame.
-//
-//////////////////////////////////////////////////////////////////////////
-void IR816AppendRegisterFrameEntry(CChars* psz, int32 iRegisterWords, int32 iFrameBytes)
-{
-	CIRW65C816Code	cCode;
-
-	cCode.Init();
-	IR816AddRegisterFrameEntry(&cCode, iRegisterWords, iFrameBytes);
-	cCode.Write(psz, psz->Length());
-	cCode.Kill();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The frame's removal (IR816AddFrameExit) as text, for DropFrame and
-// AlignFrame.
-//
-//////////////////////////////////////////////////////////////////////////
-void IR816AppendFrameExit(CChars* psz, int32 iFrameBytes)
-{
-	CIRW65C816Code	cCode;
-
-	cCode.Init();
-	IR816AddFrameExit(&cCode, iFrameBytes);
-	cCode.Write(psz, psz->Length());
-	cCode.Kill();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // The exits of the function's code keep A in Y while S moves back only
 // when they must.  An exit is
 //

@@ -57,7 +57,6 @@ static const STestFatW65C816Value gasTestFatW65C816Values[] =
 	FAT_W65C816_MEMBER(CFatVolume, muiBytesPerSectorShift),
 	FAT_W65C816_MEMBER(CFatVolume, muiBytesPerClusterShift),
 	FAT_W65C816_MEMBER(CFatVolume, muiSectorsPerClusterShift),
-	FAT_W65C816_MEMBER(CFatVolume, mbUseLongFilenames),
 	FAT_W65C816_MEMBER(CFatVolume, meFileSystem),
 	FAT_W65C816_MEMBER(CFatVolume, muiNoOfFatTables),
 	FAT_W65C816_MEMBER(CFatVolume, mszLabel),

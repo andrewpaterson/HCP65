@@ -132,7 +132,6 @@ public:
 	void	SetBoardDrive(bool bClockLow, bool bDataLow);
 	void	SetDevice(CHCP65PS2Device* pcDevice);
 	void	SetPlugged(bool bPlugged);
-	bool	IsPlugged(void) const;
 	CHCP65PS2Device*	GetDevice(void) const;
 
 	void	CatchUp(uint64 uiTick);

@@ -122,7 +122,6 @@ public:
 	void					SetCoprocessor(bool bCoprocessor);
 	void					SetThreads(bool bThreads);
 	void					SetMachineDefine(const char* szDefine);
-	bool					IsThreads(void);
 	CAsmLineTable*			GetLineTable(void);
 	CAsmDebugInfo*			GetDebugInfo(void);
 

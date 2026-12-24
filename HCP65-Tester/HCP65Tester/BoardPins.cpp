@@ -297,16 +297,6 @@ bool CBoardPins::Set(char* szPinName, bool bValue)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CBoardPins::SetZero(void)
-{
-	msWriteValues.Zero();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
 bool CBoardPins::SetBus(char* szBusName, uint32 uiBusValues)
 {
 	int				iPinNumber;
@@ -875,45 +865,6 @@ uint32 CBoardPins::GetBus(char* szBusName)
 	while (bHasNext)
 	{
 		bValue = Get(iPinNumber);
-		if (bValue)
-		{
-			uiMask = 1 << iBusOffset;
-			uiBusValues = uiMask | uiBusValues;
-		}
-		bHasNext = pcBus->Iterate(&sIter, &iPinNumber, &iBusOffset);
-	}
-
-	return uiBusValues;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-uint32 CBoardPins::GetBusWrite(char* szBusName)
-{
-	int				iPinNumber;
-	int				iBusOffset;
-	CBusPins*		pcBus;
-	SMapIterator	sIter;
-	bool			bHasNext;
-	uint32			uiMask;
-	bool			bValue;
-	uint32			uiBusValues;
-
-	pcBus = mmBusses.Get(szBusName);
-	if (pcBus == NULL)
-	{
-		gcLogger.Error2(__METHOD__, " Cannot find a Bus named [", szBusName, "].");
-		return 0;
-	}
-
-	uiBusValues = 0;
-	bHasNext = pcBus->StartIteration(&sIter, &iPinNumber, &iBusOffset);
-	while (bHasNext)
-	{
-		bValue = GetWrite(iPinNumber);
 		if (bValue)
 		{
 			uiMask = 1 << iBusOffset;

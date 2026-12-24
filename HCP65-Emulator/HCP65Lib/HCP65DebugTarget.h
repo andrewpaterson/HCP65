@@ -68,8 +68,6 @@ public:
 	void			Init(CHCP65* pcHCP65);
 	void			Kill(void);
 	void			SetMachine(CHCP65Machine* pcMachine);
-	size			NumMPUs(void) const;
-	CHCP65*			GetMPUComputer(size uiMPU) const;
 
 	const char*		GetProcessorName(void) const override;
 	size			NumAddressBits(void) const override;

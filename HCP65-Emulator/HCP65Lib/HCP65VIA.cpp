@@ -501,27 +501,6 @@ void CHCP65VIA::HostSetCA1(bool bHigh)
 
 //////////////////////////////////////////////////////////////////////////
 //
-//
-//////////////////////////////////////////////////////////////////////////
-void CHCP65VIA::HostSetCA2(bool bHigh)
-{
-	uint8	uiMode;
-
-	if (bHigh == mbHostCA2)
-	{
-		return;
-	}
-	mbHostCA2 = bHigh;
-	uiMode = CA2Mode();
-	if (!(uiMode & HCP65_VIA_C2_OUTPUT) && (bHigh == ((uiMode & HCP65_VIA_C2_POSITIVE) != 0)))
-	{
-		muiIFR |= HCP65_VIA_INT_CA2;
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // Ignored while CB1 is the shift register's clock.  Otherwise its active
 // edge sets its flag, latches port B if latching is on and ends CB2's
 // handshake; with the shift register on an external clock CB2 changes on
@@ -705,7 +684,6 @@ bool CHCP65VIA::GetCB2(void)
 //
 //////////////////////////////////////////////////////////////////////////
 uint64 CHCP65VIA::NumCA2Pulses(void) const { return muiCA2Pulses; }
-uint64 CHCP65VIA::NumCB2Pulses(void) const { return muiCB2Pulses; }
 uint16 CHCP65VIA::GetT1Counter(void) { return T1Value(muiTick); }
 uint16 CHCP65VIA::GetT2Counter(void) { return T2Value(muiTick); }
 uint64 CHCP65VIA::GetTick(void) const { return muiTick; }

@@ -167,5 +167,3 @@ void CHCP65LCDDraw::SetLCD(CHCP65LCDBoard* pcLCD)
 	mpcLCD = pcLCD;
 }
 
-
-bool CHCP65LCDDraw::HasLCD(void) const { return mpcLCD != NULL; }

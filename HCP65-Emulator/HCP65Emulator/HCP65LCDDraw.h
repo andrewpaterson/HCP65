@@ -29,7 +29,6 @@ public:
 	SInt32Vec2	GetDesiredSize(void) override;
 
 	void		SetLCD(CHCP65LCDBoard* pcLCD);
-	bool		HasLCD(void) const;
 };
 
 

@@ -92,7 +92,6 @@ public:
 	bool	Set(char* szPinName, bool bValue);
 	bool	Set(size iPinNumber, bool bValue);
 	bool	SetBus(char* szBusName, uint32 uiBusValues);
-	void	SetZero(void);
 
 	void	GenerateOutput(CChars* psz);
 	void	GenerateWrite(CChars* psz);
@@ -116,7 +115,6 @@ public:
 	bool	Get(size iPinNumber);
 	uint32	GetBus(char* szBusName);
 	bool	GetWrite(size iPinNumber);
-	uint32	GetBusWrite(char* szBusName);
 
 	bool	PrintRead(CChars* psz, bool bOnlyActive);
 	void	PrintWrite(CChars* psz, bool bOnlyActive);

@@ -334,12 +334,3 @@ void CHCP65Registers::SetMPUID(uint8 uiMPUID)
 	muiMPUID = (uint8)(uiMPUID & 3);
 }
 
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-void CHCP65Registers::SetBoardPresence(uint16 uiPresence)
-{
-	muiBoardPresence = (uint16)(uiPresence & 0xFFF);
-}

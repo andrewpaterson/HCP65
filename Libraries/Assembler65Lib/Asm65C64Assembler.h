@@ -161,7 +161,6 @@ protected:
 	bool			Branch(uint16 uiCondition);
 	bool			BranchEqual(uint16 uiSub);
 	bool			CopyExtend(void);
-	bool			BranchAlways(void);
 	bool			NoOperation(void);
 	bool			MultiplyDivide(uint16 uiSub);
 	bool			NegateAbsolute(uint16 uiSub);

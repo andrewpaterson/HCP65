@@ -68,10 +68,6 @@ void CHCP65DebugTarget::SetMachine(CHCP65Machine* pcMachine)
 }
 
 
-size CHCP65DebugTarget::NumMPUs(void) const						{ return muiMPUs; }
-CHCP65* CHCP65DebugTarget::GetMPUComputer(size uiMPU) const		{ return (uiMPU < muiMPUs) ? mapcMPUs[uiMPU] : NULL; }
-
-
 //////////////////////////////////////////////////////////////////////////
 //
 // The chosen MPU's computer: the main one if a coprocessor is chosen.

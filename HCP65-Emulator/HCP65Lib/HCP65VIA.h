@@ -163,7 +163,6 @@ public:
 	void	HostDrivePortA(uint8 uiLevels, uint8 uiMask);
 	void	HostDrivePortB(uint8 uiLevels, uint8 uiMask);
 	void	HostSetCA1(bool bHigh);
-	void	HostSetCA2(bool bHigh);
 	void	HostSetCB1(bool bHigh);
 	void	HostSetCB2(bool bHigh);
 	uint8	GetPortA(void) const;
@@ -172,7 +171,6 @@ public:
 	bool	GetCB1(void);
 	bool	GetCB2(void);
 	uint64	NumCA2Pulses(void) const;
-	uint64	NumCB2Pulses(void) const;
 	uint16	GetT1Counter(void);
 	uint16	GetT2Counter(void);
 	uint64	GetTick(void) const;

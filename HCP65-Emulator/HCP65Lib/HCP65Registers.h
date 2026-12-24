@@ -70,7 +70,6 @@ public:
 	bool	IsNMILow(void) const;
 	void	SetNMIEnabled(bool bEnabled);
 	void	SetMPUID(uint8 uiMPUID);
-	void	SetBoardPresence(uint16 uiPresence);
 
 protected:
 	uint64	TimerPeriod(void);

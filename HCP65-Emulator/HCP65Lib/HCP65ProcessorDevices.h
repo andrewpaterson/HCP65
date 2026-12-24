@@ -52,7 +52,6 @@ public:
 	bool	IsInterrupting(void) override;
 
 	bool	IsInterruptingOther(int iMPU) const;
-	bool	IsHoldingInReset(int iMPU) const;
 	void	RequestChanged(void);
 
 protected:
