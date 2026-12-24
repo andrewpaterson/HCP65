@@ -15,6 +15,7 @@ Update and route
 [ ] Computer/Component Boards/Counter 16bit
 [ ] Computer/Component Boards/State Reader 8bit
 [ ] Computer/Coprocessor/Coprocessor Clock
+[ ] Computer/Main/Clock Push Button
 [ ] Computer/Main/Default Board
 [ ] Computer/Main/Main Memory Full Enable
 [ ] Computer/Main/Main Memory Small Enable
