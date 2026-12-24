@@ -13396,7 +13396,7 @@
 		)
 		(uuid "f3f8c160-82d6-4cfe-acf8-f100f9c52004")
 	)
-	(label "GND"
+	(label "3.3V"
 		(at 367.03 66.04 0)
 		(effects
 			(font

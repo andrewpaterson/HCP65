@@ -159,6 +159,10 @@ all still in the schematic)
 
    Fix: connect pin 8 to 3.3V.
 
+   Fixed in the schematic 2026-12-24: pin 8 is on 3.3V.  The PCB is still to
+   be updated and routed.  On a board that is already made, lift the pin from
+   GND and join it to 3.3V.
+
 9. Possible: A_OUT16-23 have two drivers for an instant when the mode
    changes (IC7, IC8)
 
