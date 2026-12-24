@@ -9,7 +9,7 @@
 class CKernalSoundBoard : public CKernalDriver
 {
 protected:
-	volatile uint8	mbInterrupt;
+	volatile bool	mbInterrupt;
 
 public:
 	uint16	Init(SKernalDevice* psDevice, uint16 uiSlot) override;

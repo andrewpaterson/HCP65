@@ -25,7 +25,7 @@ uint16 CKernalSoundBoard::Init(SKernalDevice* psDevice, uint16 uiSlot)
 	uint16	uiResult;
 
 	uiResult = CKernalDriver::Init(psDevice, uiSlot);
-	mbInterrupt = 0;
+	mbInterrupt = false;
 	SetInterrupt(&mpuiRegisters[SOUND_BOARD_FLAGS], true);
 	return uiResult;
 }
@@ -52,7 +52,7 @@ void CKernalSoundBoard::Interrupt(void)
 {
 	mpuiRegisters[SOUND_BOARD_FLAGS] = (uint8)(mpuiRegisters[SOUND_BOARD_FLAGS] & ~SOUND_BOARD_FLAG_INTERRUPT);
 	mpuiRegisters[SOUND_BOARD_CLEAR_INTERRUPT] = 0;
-	mbInterrupt = 1;
+	mbInterrupt = true;
 }
 
 
@@ -122,7 +122,7 @@ uint16 CKernalSoundBoard::Wait(uint16 uiUnit, uint32 uiValue, uint16 uiTicks)
 {
 	uint16	uiResult;
 
-	mbInterrupt = 0;
+	mbInterrupt = false;
 	mpuiRegisters[SOUND_BOARD_INTERRUPT_LOW] = (uint8)uiValue;
 	mpuiRegisters[SOUND_BOARD_INTERRUPT_HIGH] = (uint8)(uiValue >> 8);
 	mpuiRegisters[SOUND_BOARD_FLAGS] = (uint8)(mpuiRegisters[SOUND_BOARD_FLAGS] | SOUND_BOARD_FLAG_INTERRUPT);
@@ -140,7 +140,7 @@ uint16 CKernalSoundBoard::Wait(uint16 uiUnit, uint32 uiValue, uint16 uiTicks)
 //////////////////////////////////////////////////////////////////////////
 bool CKernalSoundBoard::IsWaitOver(uint16 uiUnit, uint32 uiValue)
 {
-	return mbInterrupt != 0;
+	return mbInterrupt;
 }
 
 
