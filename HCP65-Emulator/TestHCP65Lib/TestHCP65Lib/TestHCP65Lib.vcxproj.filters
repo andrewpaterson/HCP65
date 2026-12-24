@@ -124,6 +124,9 @@
     <ClCompile Include="TestHCP65KernalProfiler.cpp">
       <Filter>Source\Kernal\Profiler</Filter>
     </ClCompile>
+    <ClCompile Include="TestHCP65Channel.cpp">
+      <Filter>Source\Debug</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\Libraries\Raster65Lib\Raster65Geometry.cpp">
       <Filter>Source\Raster65Lib</Filter>
     </ClCompile>
@@ -221,6 +224,9 @@
     </ClInclude>
     <ClInclude Include="TestHCP65KernalProfiler.h">
       <Filter>Source\Kernal\Profiler</Filter>
+    </ClInclude>
+    <ClInclude Include="TestHCP65Channel.h">
+      <Filter>Source\Debug</Filter>
     </ClInclude>
     <ClInclude Include="TestWinHCP65.h">
       <Filter>Source\Windows</Filter>

@@ -15,6 +15,7 @@
 #include "HCP65Lib/HCP65UARTPrinter.h"
 #include "HCP65ExeBuilder.h"
 #include "TestHCP65Kernal.h"
+#include "TestHCP65Channel.h"
 #include "TestHCP65KernalCopies.h"
 
 
@@ -657,8 +658,7 @@ void TestHCP65KernalFullDebug(STestKernal* psKernal)
 	cTarget.SetMachine(&sFull.cMachine);
 	cServerChannel.Init();
 	cClientChannel.Init();
-	AssertTrue(cServerChannel.Create("TestHCP65KernalFullDebug"));
-	AssertTrue(cClientChannel.Connect("TestHCP65KernalFullDebug"));
+	AssertTrue(TestHCP65ConnectChannel(&cServerChannel, &cClientChannel, "TestHCP65KernalFullDebug"));
 	cServer.Init(&cServerChannel, &cTarget);
 	cClient.Init(&cClientChannel);
 	AssertTrue(cClient.Hello());
