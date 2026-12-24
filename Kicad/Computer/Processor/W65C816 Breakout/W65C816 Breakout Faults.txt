@@ -29,6 +29,8 @@ What the board does:
    5V.  If RDY ever has to be driven, use an open-drain driver.  BE (pin 20) goes through IC1's 5V port and is fine
    at 3.3V.
 
+   Fixed in the Processor Board's schematic 2026-12-24 (its fault 2).  Its PCB is still to be updated and routed.
+
 2. Opcode Valid misses opcode fetches (IC9A, IC18, IC7)
 
    Opcode Valid is VPA.VDA ANDed with "A0 changed since the last cycle".  IC9A latches the previous cycle's A0 on

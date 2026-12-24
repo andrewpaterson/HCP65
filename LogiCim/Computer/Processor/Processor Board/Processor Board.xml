@@ -22,7 +22,7 @@
     <Include file="../W65C816 Latch/W65C816 Latch.xml"/>
     <Include file="../W65C816 Opcode Display/W65C816 Opcode Display.xml"/>
     <Include file="../W65C816 Power/W65C816 Power.xml"/>
-    <Schematic file="../../../../Kicad/Computer/Processor/Processor Board/Processor Board.kicad_sch" madeWith="12" contents="-751164769541194187" converted="2417849582826081279" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Processor/Processor Board/Processor Board.kicad_sch" madeWith="12" contents="4927289397658852599" converted="1509211411416727476" pinsPlaced="false">
       <Connector reference="J2" pins="8">
         <ConnectorPin number="1" x="167.64000000000001" y="397.50999999999999" supply="GND"/>
         <ConnectorPin number="2" x="167.64000000000001" y="400.05000000000001"/>
@@ -1250,7 +1250,6 @@
       <Tunnel name="3.3V" x="437" y="119" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="3.3V" x="110" y="62" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="3.3V" x="163" y="-5" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="3.3V" x="163" y="-7" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="3.3V" x="179" y="417" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="3.3V" x="261" y="190" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="~{Device}" x="274" y="271" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.6035714285714286" bottom="0.82857142857142851"/>

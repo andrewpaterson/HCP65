@@ -70,7 +70,6 @@
       </Connector>
     </Schematic>
     <FaultMark mark="Recorded" fault="High too high" part="IC1" symbol="8173fbed-aa99-43e1-861e-c48cedfce6bc" pin="32" text="Mainboard Small 3"/>
-    <FaultMark mark="Recorded" fault="High too low" part="IC2" symbol="bd1d8d92-a139-4d94-a532-eb51fd24762d" pin="3" text="1"/>
     <FaultMark mark="Recorded" fault="Outputs fight" part="IC1" symbol="eeb384c4-3285-4cc4-bd9a-ff138e647c1b" pin="2" text="3"/>
     <Test name="Runs a program" circuit="W65C816 Breakout">
       <Column pins="~{Reset}"/>

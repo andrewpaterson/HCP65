@@ -25,6 +25,8 @@ data bus reaches the mainboard in the right bit order, even where a daughter boa
 
    Fix: leave B1 pin 21 unconnected (the Breakout's R1 pulls it up to 5V).  BE (B1 pin 20) is fine at 3.3V.
 
+   Fixed in the schematic 2026-12-24.  The PCB is still to be updated and routed.
+
 3. The Debug Display's BE and RDY inputs float (B13 pins 36 and 43)
 
    The nets /BE and /RDY have only B13 on them.  The "BE" and "RDY" labels near B1 aren't on the 3.3V wire, so they
