@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Assembles each test program here, <name>.asm, into the 64KB image a machine's test loads into its flash, <name>.bin,
-and writes the device boards' ROM, Device ROM.bin, and the SDRAM Board's microcode for its SRAMs, SDRAM Microcode 0.bin
-to 2.bin.
+and writes the device boards' ROM, Device ROM.bin, the SDRAM Board's microcode for its SRAMs, SDRAM Microcode 0.bin
+to 2.bin, and the Video Board's picture, the Video Picture files.
 
     python3 Programs.py [name...]
 """
@@ -62,7 +62,22 @@ def microcode_lanes():
         (HERE / ("SDRAM Microcode %d.bin" % lane)).write_bytes(microcode[lane::4])
 
 
+def video_picture():
+    """What Video Board Picture's test puts in the Video Board's memories: 16 rows of 8 pixels, each a colour of its own.
+    The rows' start addresses are 0x4000 into their SRAM, where the processor's window on it is."""
+    colours = range(16 * 8)
+    files = {"Pixels": colours,
+             "Palette Numbers": [0] * len(colours),
+             "Rows": [0] * 0x4000 + [byte for row in range(16) for byte in (row * 8, 0, 0, 0)],
+             "Red": [(colour & 7) * 0x24 for colour in colours],
+             "Green": [(colour >> 3 & 3) * 0x55 for colour in colours],
+             "Blue": [(colour >> 5) * 0x55 for colour in colours]}
+    for name, contents in files.items():
+        (HERE / ("Video Picture %s.bin" % name)).write_bytes(bytes(contents))
+
+
 device_rom()
 microcode_lanes()
+video_picture()
 for program in sys.argv[1:] or sorted(path.stem for path in HERE.glob("*.asm")):
     assemble(program)

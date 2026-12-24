@@ -14,6 +14,19 @@
       <Column pins="Processor Board/B6/PID0..PID7"/>
       <Row cells="=A5" time="900000" note="Every read was as it should be"/>
     </Test>
+    <Test name="Video Board Picture" circuit="Mainboard Small with Video">
+      <Part path="Processor Board/B4/IC46" contents="../Programs/Video Board Picture.bin"/>
+      <Part path="Video Board - Signals/IC2" contents="../Programs/Device ROM.bin"/>
+      <Part path="Video Board - Memory/B4/IC3" contents="../Programs/Video Picture Pixels.bin"/>
+      <Part path="Video Board - Memory/B18/IC3" contents="../Programs/Video Picture Palette Numbers.bin"/>
+      <Part path="Video Board - Memory/B28/IC1" contents="../Programs/Video Picture Rows.bin"/>
+      <Part path="Video Board - Memory/B33/IC1" contents="../Programs/Video Picture Red.bin"/>
+      <Part path="Video Board - Memory/B30/IC1" contents="../Programs/Video Picture Green.bin"/>
+      <Part path="Video Board - Memory/B27/IC1" contents="../Programs/Video Picture Blue.bin"/>
+      <Part path="Mainboard Small/B16/IC2" resetTime="1500003"/>
+      <Column pins="Processor Board/B6/PID0..PID7"/>
+      <Row cells="=A5" time="600000" note="Every read was as it should be"/>
+    </Test>
     <Circuit type="Mainboard Small with Video">
       <Subcircuit name="Mainboard Small" x="0" y="0" rotation="East" type="Mainboard Small" file="../Computer/Main/Mainboard Small/Mainboard Small.xml" left="-7" top="-2" right="14" bottom="3" typeY="-0.64999999999999991" nameY="0.85000000000000009">
         <Pins>
