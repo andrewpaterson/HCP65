@@ -37,6 +37,7 @@
         <ConnectorPin number="32" x="55.879999999999995" y="66.040000000000006"/>
       </Connector>
     </Schematic>
+    <FaultMark mark="Not a fault" fault="Setup too short" part="IC6" symbol="a83b9989-c79e-4133-94f0-fd85e41c8826" pin="1" text="~{CLK} can change at any moment against the 10MHz.  Only one bit of the count changes then, so at worst a sample starts 100ns late"/>
     <Test name="8KHz" circuit="Audio Clock">
       <Column pins="~{Reset}"/>
       <Column pins="Clock Select _{S0}..Clock Select _{S1}"/>

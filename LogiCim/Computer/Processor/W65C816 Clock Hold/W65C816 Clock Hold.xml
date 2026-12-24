@@ -29,6 +29,7 @@
         <ConnectorPin number="13" x="59.689999999999998" y="185.41999999999999" supply="5V"/>
       </Connector>
     </Schematic>
+    <FaultMark mark="Not a fault" fault="Not reset" part="IC29" symbol="4bdedf1a-45cf-4e7a-b0cf-b6a72705a061" pin="4" text="CLK sets it within a clock of starting, as ~{Hold Low} is tied high"/>
     <Test name="PHI2" circuit="W65C816 Clock Hold">
       <Column pins="CLK IN"/>
       <Column pins="~{Hold High}"/>

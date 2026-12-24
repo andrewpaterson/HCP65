@@ -90,3 +90,10 @@ Found by simulating the machine in LogiCim, 2026-12-24
 
    Fixed in the schematic 2026-12-24: pin 1 of IC11 and IC7 is on !(R.CLK)_s.  The PCB is still to be updated and routed.
    On a board that is already made, lift the two pins and join them to IC2 pin 3.
+
+5. Not a fault: the processor clocks stand still while ~Reset is low (IC12, and the rings' set and clear)
+
+   The W65C816's datasheet asks for two clocks while RESB is low, with the clock running before RESB goes high.  Here
+   the clocks only start as ~Reset ends, so it gets none.
+
+   Effect: none.  I confirm that the W65C816 resets well on the boards without them.

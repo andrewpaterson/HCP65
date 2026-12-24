@@ -31,6 +31,7 @@
     </Schematic>
     <FaultMark mark="Recorded" fault="Outputs fight" part="IC2" symbol="541ef819-7aa9-47ae-be75-90bbf8f2db5c" pin="3" text="1"/>
     <FaultMark mark="Recorded" fault="Outputs fight" part="IC2" symbol="541ef819-7aa9-47ae-be75-90bbf8f2db5c" pin="7" text="1"/>
+    <FaultMark mark="Not a fault" fault="Outputs fight" part="IC4" symbol="cfc5b6f1-84f5-424a-aee4-cecb2ce92228" pin="3" text="A few ns as one hold code follows another.  The Hold Count board gives the lines a clock to settle"/>
     <Test name="Hold codes" circuit="Clock Hold Standard">
       <Column pins="~{Device Select}"/>
       <Column pins="~{Device RAM}"/>
