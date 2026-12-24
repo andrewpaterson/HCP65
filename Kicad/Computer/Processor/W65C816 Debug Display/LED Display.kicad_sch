@@ -3681,6 +3681,16 @@
 				(hide yes)
 			)
 		)
+		(property "Contents" "../../../../SevenSegment/16V8/HEX7SEG.jed"
+			(at 83.82 172.72 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
 		(pin "15"
 			(uuid "87618dcf-c75c-4bdf-abf3-95459bf70d13")
 		)
@@ -4067,6 +4077,16 @@
 				(font
 					(size 1.27 1.27)
 				)
+				(hide yes)
+			)
+		)
+		(property "Contents" "../../../../SevenSegment/16V8/HEX7SEG.jed"
+			(at 83.82 101.6 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
 				(hide yes)
 			)
 		)

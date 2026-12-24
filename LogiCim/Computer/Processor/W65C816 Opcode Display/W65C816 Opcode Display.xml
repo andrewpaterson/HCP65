@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Processor/W65C816 Opcode Display/W65C816 Opcode Display.kicad_sch" madeWith="12" contents="6394739740330280188" converted="3541269784691009814" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Processor/W65C816 Opcode Display/W65C816 Opcode Display.kicad_sch" madeWith="12" contents="4445785088887465805" converted="1072483816506621242" pinsPlaced="true">
       <Connector reference="J1" pins="9">
         <ConnectorPin number="1" x="95.25" y="39.369999999999997" supply="GND"/>
         <ConnectorPin number="2" x="92.710000000000008" y="39.369999999999997"/>
@@ -47,10 +47,6 @@
     </Schematic>
     <FaultMark mark="Recorded" fault="Wrong pinout" part="DS1" symbol="63aced3b-fa91-4e25-9577-7e83cd1158ed" pin="14" text="1"/>
     <Test name="The count is shown in hex" circuit="W65C816 Opcode Display">
-      <Part path="Low Count Display/IC6" contents="../../../../SevenSegment/16V8/HEX7SEG.jed"/>
-      <Part path="Low Count Display/IC14" contents="../../../../SevenSegment/16V8/HEX7SEG.jed"/>
-      <Part path="High Count Display/IC7" contents="../../../../SevenSegment/16V8/HEX7SEG.jed"/>
-      <Part path="High Count Display/IC15" contents="../../../../SevenSegment/16V8/HEX7SEG.jed"/>
       <Column pins="S2"/>
       <Column pins="IC0..IC15" volts="5"/>
       <Column pins="OP0..OP7" volts="5"/>
@@ -291,9 +287,9 @@
       <Trace x0="74" y0="133" x1="34" y1="133"/>
     </Circuit>
     <Circuit type="High Count Display" leftPositions="13">
-      <ProgrammableLogic name="IC7" x="60" y="110" rotation="East" schematicSymbol="9480445a-d327-472b-9f36-313b6d4147ef" schematicPins="IN0=1,IN1=2,IN2=3,IN3=4,IN4=5,IN5=6,IN6=7,IN7=8,IN8=9,IN9=11,IO0=12,IO1=13,IO2=14,IO3=15,IO4=16,IO5=17,IO6=18,IO7=19" family="LVC" explicitPowerPorts="false" vccRail="5V" gndRail="GND" seriesResistors="IO3=220,IO4=220,IO5=220,IO6=220,IO0=220,IO1=220,IO2=220" pinSpacing="2" pinLayout="IN0=L0,IN1=L2,IN2=L4,IN3=L6,IN4=L8,IN5=L10,IN6=L12,IN7=L14,IN8=L16,IN9=L18,IO0=R4,IO1=R6,IO2=R8,IO3=R10,IO4=R12,IO5=R14,IO6=R16,IO7=R18"/>
+      <ProgrammableLogic name="IC7" x="60" y="110" rotation="East" schematicSymbol="9480445a-d327-472b-9f36-313b6d4147ef" schematicPins="IN0=1,IN1=2,IN2=3,IN3=4,IN4=5,IN5=6,IN6=7,IN7=8,IN8=9,IN9=11,IO0=12,IO1=13,IO2=14,IO3=15,IO4=16,IO5=17,IO6=18,IO7=19" family="LVC" explicitPowerPorts="false" vccRail="5V" gndRail="GND" seriesResistors="IO3=220,IO4=220,IO5=220,IO6=220,IO0=220,IO1=220,IO2=220" pinSpacing="2" pinLayout="IN0=L0,IN1=L2,IN2=L4,IN3=L6,IN4=L8,IN5=L10,IN6=L12,IN7=L14,IN8=L16,IN9=L18,IO0=R4,IO1=R6,IO2=R8,IO3=R10,IO4=R12,IO5=R14,IO6=R16,IO7=R18" contents="../../../../SevenSegment/16V8/HEX7SEG.jed"/>
       <SegmentDisplay name="DS3" x="139" y="101" rotation="East" schematicSymbol="cac378d5-1da3-41ca-930c-138402acb869" schematicPins="1E=1,1D=2,1COM=3,1C=4,1DP=5,2E=6,2D=7,2COM=8,2C=9,2DP=10,1G=20,1F=19,1A=17,1B=16,2G=15,2F=14,2A=12,2B=11" digits="2" fourteenSegments="false" commonAnode="false"/>
-      <ProgrammableLogic name="IC15" x="60" y="54" rotation="East" schematicSymbol="e9afe307-7330-480b-876b-51785aba35ce" schematicPins="IN0=1,IN1=2,IN2=3,IN3=4,IN4=5,IN5=6,IN6=7,IN7=8,IN8=9,IN9=11,IO0=12,IO1=13,IO2=14,IO3=15,IO4=16,IO5=17,IO6=18,IO7=19" family="LVC" explicitPowerPorts="false" vccRail="5V" gndRail="GND" seriesResistors="IO0=220,IO1=220,IO2=220,IO3=220,IO4=220,IO5=220,IO6=220" pinSpacing="2" pinLayout="IN0=L0,IN1=L2,IN2=L4,IN3=L6,IN4=L8,IN5=L10,IN6=L12,IN7=L14,IN8=L16,IN9=L18,IO0=R4,IO1=R6,IO2=R8,IO3=R10,IO4=R12,IO5=R14,IO6=R16,IO7=R18"/>
+      <ProgrammableLogic name="IC15" x="60" y="54" rotation="East" schematicSymbol="e9afe307-7330-480b-876b-51785aba35ce" schematicPins="IN0=1,IN1=2,IN2=3,IN3=4,IN4=5,IN5=6,IN6=7,IN7=8,IN8=9,IN9=11,IO0=12,IO1=13,IO2=14,IO3=15,IO4=16,IO5=17,IO6=18,IO7=19" family="LVC" explicitPowerPorts="false" vccRail="5V" gndRail="GND" seriesResistors="IO0=220,IO1=220,IO2=220,IO3=220,IO4=220,IO5=220,IO6=220" pinSpacing="2" pinLayout="IN0=L0,IN1=L2,IN2=L4,IN3=L6,IN4=L8,IN5=L10,IN6=L12,IN7=L14,IN8=L16,IN9=L18,IO0=R4,IO1=R6,IO2=R8,IO3=R10,IO4=R12,IO5=R14,IO6=R16,IO7=R18" contents="../../../../SevenSegment/16V8/HEX7SEG.jed"/>
       <Pin name="~{Digit Enable}" x="27" y="84" rotation="East" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false"/>
       <Pin name="Digit L bit 3" x="25" y="54" rotation="East" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="2" inverting="false" clockNotch="false"/>
       <Pin name="Digit L bit 2" x="14" y="52" rotation="East" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="3" inverting="false" clockNotch="false"/>
@@ -597,9 +593,9 @@
       <Trace x0="79" y0="44" x1="88" y1="44"/>
     </Circuit>
     <Circuit type="Low Count Display" leftPositions="13">
-      <ProgrammableLogic name="IC6" x="60" y="110" rotation="East" schematicSymbol="9480445a-d327-472b-9f36-313b6d4147ef" schematicPins="IN0=1,IN1=2,IN2=3,IN3=4,IN4=5,IN5=6,IN6=7,IN7=8,IN8=9,IN9=11,IO0=12,IO1=13,IO2=14,IO3=15,IO4=16,IO5=17,IO6=18,IO7=19" family="LVC" explicitPowerPorts="false" vccRail="5V" gndRail="GND" seriesResistors="IO3=220,IO4=220,IO5=220,IO6=220,IO0=220,IO1=220,IO2=220" pinSpacing="2" pinLayout="IN0=L0,IN1=L2,IN2=L4,IN3=L6,IN4=L8,IN5=L10,IN6=L12,IN7=L14,IN8=L16,IN9=L18,IO0=R4,IO1=R6,IO2=R8,IO3=R10,IO4=R12,IO5=R14,IO6=R16,IO7=R18"/>
+      <ProgrammableLogic name="IC6" x="60" y="110" rotation="East" schematicSymbol="9480445a-d327-472b-9f36-313b6d4147ef" schematicPins="IN0=1,IN1=2,IN2=3,IN3=4,IN4=5,IN5=6,IN6=7,IN7=8,IN8=9,IN9=11,IO0=12,IO1=13,IO2=14,IO3=15,IO4=16,IO5=17,IO6=18,IO7=19" family="LVC" explicitPowerPorts="false" vccRail="5V" gndRail="GND" seriesResistors="IO3=220,IO4=220,IO5=220,IO6=220,IO0=220,IO1=220,IO2=220" pinSpacing="2" pinLayout="IN0=L0,IN1=L2,IN2=L4,IN3=L6,IN4=L8,IN5=L10,IN6=L12,IN7=L14,IN8=L16,IN9=L18,IO0=R4,IO1=R6,IO2=R8,IO3=R10,IO4=R12,IO5=R14,IO6=R16,IO7=R18" contents="../../../../SevenSegment/16V8/HEX7SEG.jed"/>
       <SegmentDisplay name="DS2" x="139" y="101" rotation="East" schematicSymbol="cac378d5-1da3-41ca-930c-138402acb869" schematicPins="1E=1,1D=2,1COM=3,1C=4,1DP=5,2E=6,2D=7,2COM=8,2C=9,2DP=10,1G=20,1F=19,1A=17,1B=16,2G=15,2F=14,2A=12,2B=11" digits="2" fourteenSegments="false" commonAnode="false"/>
-      <ProgrammableLogic name="IC14" x="60" y="54" rotation="East" schematicSymbol="e9afe307-7330-480b-876b-51785aba35ce" schematicPins="IN0=1,IN1=2,IN2=3,IN3=4,IN4=5,IN5=6,IN6=7,IN7=8,IN8=9,IN9=11,IO0=12,IO1=13,IO2=14,IO3=15,IO4=16,IO5=17,IO6=18,IO7=19" family="LVC" explicitPowerPorts="false" vccRail="5V" gndRail="GND" seriesResistors="IO0=220,IO1=220,IO2=220,IO3=220,IO4=220,IO5=220,IO6=220" pinSpacing="2" pinLayout="IN0=L0,IN1=L2,IN2=L4,IN3=L6,IN4=L8,IN5=L10,IN6=L12,IN7=L14,IN8=L16,IN9=L18,IO0=R4,IO1=R6,IO2=R8,IO3=R10,IO4=R12,IO5=R14,IO6=R16,IO7=R18"/>
+      <ProgrammableLogic name="IC14" x="60" y="54" rotation="East" schematicSymbol="e9afe307-7330-480b-876b-51785aba35ce" schematicPins="IN0=1,IN1=2,IN2=3,IN3=4,IN4=5,IN5=6,IN6=7,IN7=8,IN8=9,IN9=11,IO0=12,IO1=13,IO2=14,IO3=15,IO4=16,IO5=17,IO6=18,IO7=19" family="LVC" explicitPowerPorts="false" vccRail="5V" gndRail="GND" seriesResistors="IO0=220,IO1=220,IO2=220,IO3=220,IO4=220,IO5=220,IO6=220" pinSpacing="2" pinLayout="IN0=L0,IN1=L2,IN2=L4,IN3=L6,IN4=L8,IN5=L10,IN6=L12,IN7=L14,IN8=L16,IN9=L18,IO0=R4,IO1=R6,IO2=R8,IO3=R10,IO4=R12,IO5=R14,IO6=R16,IO7=R18" contents="../../../../SevenSegment/16V8/HEX7SEG.jed"/>
       <Pin name="~{Digit Enable}" x="27" y="84" rotation="East" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false"/>
       <Pin name="Digit L bit 3" x="25" y="54" rotation="East" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="2" inverting="false" clockNotch="false"/>
       <Pin name="Digit L bit 2" x="14" y="52" rotation="East" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="3" inverting="false" clockNotch="false"/>

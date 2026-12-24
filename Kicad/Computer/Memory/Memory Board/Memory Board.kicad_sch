@@ -11131,6 +11131,16 @@
 				(hide yes)
 			)
 		)
+		(property "Contents" "../../../../LogiCim/Programs/Device ROM.bin"
+			(at 273.685 109.855 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
 		(pin "16"
 			(uuid "06ff2646-206f-4722-8029-ce7a628f39b4")
 		)
