@@ -16,6 +16,7 @@ Update and route
 [ ] Computer/Component Boards/State Reader 8bit
 [ ] Computer/Coprocessor/Coprocessor Clock
 [ ] Computer/Main/Default Board
+[ ] Computer/Main/Main Memory Full Enable
 [ ] Computer/Main/Main Memory Small Enable
 [ ] Computer/Main/Triple MPU Clock Generator
 [ ] Computer/Processor/Clock Hold V1 to V2
