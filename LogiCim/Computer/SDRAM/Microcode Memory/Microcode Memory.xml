@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/SDRAM/Microcode Memory/Microcode Memory.kicad_sch" madeWith="12" contents="9171638459534572156" converted="5150812854978584527" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/SDRAM/Microcode Memory/Microcode Memory.kicad_sch" madeWith="12" contents="4856120461524048826" converted="189383717373828671" pinsPlaced="true">
       <Connector reference="J1" pins="56">
         <ConnectorPin number="1" x="39.370000000000005" y="26.670000000000002"/>
         <ConnectorPin number="2" x="39.370000000000005" y="29.210000000000001"/>
@@ -306,6 +306,7 @@
       <Logic74Package name="IC9" x="236" y="44" rotation="East" schematicSymbol="eb9f308f-c683-5b0f-bfbc-28c16ee93b57" schematicPins="Q0=2,D0=3,D1=4,Q1=5,Q2=6,D2=7,D3=8,Q3=9,CP=11,Q4=12,D4=13,D5=14,Q5=15,Q6=16,D6=17,D7=18,Q7=19,MR=1" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="273" pinSpacing="2" pinLayout="Q0=R14,D0=L14,D1=L12,Q1=R12,Q2=R10,D2=L10,D3=L8,Q3=R8,CP=L16,Q4=R6,D4=L6,D5=L4,Q5=R4,Q6=R2,D6=L2,D7=L0,Q7=R0,MR=L18"/>
       <Logic74Package name="IC6" x="182" y="40" rotation="East" schematicSymbol="f0de28fc-be7c-5c6e-9316-54b0d006130a" schematicPins="OE1=1,A0=2,A1=3,A2=4,A3=5,A4=6,A5=7,A6=8,A7=9,Y7=11,Y6=12,Y5=13,Y4=14,Y3=15,Y2=16,Y1=17,Y0=18,OE2=19" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="541" pinSpacing="2" pinLayout="OE1=L0,A0=L18,A1=L16,A2=L14,A3=L12,A4=L10,A5=L8,A6=L6,A7=L4,Y7=R4,Y6=R6,Y5=R8,Y4=R10,Y3=R12,Y2=R14,Y1=R16,Y0=R18,OE2=L2"/>
       <Logic74Package name="IC10" x="234" y="175" rotation="East" schematicSymbol="faf6c38c-de29-58e0-a3da-7c8919ee5f32" schematicPins="Q0=2,D0=3,D1=4,Q1=5,Q2=6,D2=7,D3=8,Q3=9,CP=11,Q4=12,D4=13,D5=14,Q5=15,Q6=16,D6=17,D7=18,Q7=19,MR=1" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="273" pinSpacing="2" pinLayout="Q0=R14,D0=L14,D1=L12,Q1=R12,Q2=R10,D2=L10,D3=L8,Q3=R8,CP=L16,Q4=R6,D4=L6,D5=L4,Q5=R4,Q6=R2,D6=L2,D7=L0,Q7=R0,MR=L18"/>
+      <Logic74Package name="IC13" x="295" y="64" rotation="East" schematicSymbol="61910cea-d188-493c-82b6-9466b72ef190" schematicPins="1A=1,2A=3,3A=6,1Y=7,2Y=5,3Y=2" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="3G17" pinSpacing="2"/>
       <PositivePower name="5V" x="37" y="175" rotation="East" riseTime="1000000" rail="5V" voltage="5"/>
       <Ground name="GND" x="50" y="175" rotation="West" rail="GND"/>
       <Regulator name="IC12" x="57" y="139" rotation="East" schematicSymbol="40ea6cd7-8032-5cf7-8d24-3a5fc1e4b63d" riseTime="200000" rail="3.3V" voltage="3.29999995" dropout="0.300000012" part="AP7365-33WG-7"/>
@@ -358,13 +359,11 @@
       <Tunnel name="Microcode 1 D3" x="187" y="44" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="9.0250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="Microcode 1 D3" x="137" y="176" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="9.0250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="5V" x="53" y="139" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
-      <Tunnel name="GND" x="176" y="96" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="57" y="141" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="127" y="47" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="127" y="45" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="127" y="49" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="126" y="39" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="GND" x="176" y="165" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="127" y="178" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="127" y="176" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="127" y="180" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
@@ -375,7 +374,6 @@
       <Tunnel name="GND" x="127" y="107" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="127" y="111" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="126" y="101" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="GND" x="176" y="34" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="3.3V" x="61" y="139" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="3.3V" x="61" y="107" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="Run" x="176" y="94" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
@@ -385,6 +383,7 @@
       <Tunnel name="Run" x="230" y="54" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="Run" x="176" y="32" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="Run" x="228" y="185" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="Run" x="290" y="62" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="D0" x="177" y="112" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="D0" x="177" y="181" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="D0" x="31" y="46" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
@@ -417,6 +416,10 @@
       <Tunnel name="D7" x="177" y="167" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="D7" x="31" y="86" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="D7" x="177" y="36" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="Run Delayed" x="176" y="96" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="7.6250000000000009" bottom="0.65000000000000002"/>
+      <Tunnel name="Run Delayed" x="176" y="165" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="7.6250000000000009" bottom="0.65000000000000002"/>
+      <Tunnel name="Run Delayed" x="176" y="34" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="7.6250000000000009" bottom="0.65000000000000002"/>
+      <Tunnel name="Run Delayed" x="301" y="66" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="7.6250000000000009" bottom="0.65000000000000002"/>
       <Tunnel name="~{Run}" x="126" y="41" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.3035714285714284" bottom="0.82857142857142851"/>
       <Tunnel name="~{Run}" x="126" y="172" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.3035714285714284" bottom="0.82857142857142851"/>
       <Tunnel name="~{Run}" x="31" y="76" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.3035714285714284" bottom="0.82857142857142851"/>
@@ -536,6 +539,10 @@
       <Tunnel name="~{Microcode Write}" x="295" y="39" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="9.6035714285714295" bottom="0.82857142857142851"/>
       <Tunnel name="~{Microcode WE0}" x="73" y="99" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="9.2035714285714292" bottom="0.82857142857142851"/>
       <Tunnel name="~{Microcode WE0}" x="126" y="105" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="9.2035714285714292" bottom="0.82857142857142851"/>
+      <Tunnel name="Run Delay 1" x="290" y="64" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="7.2250000000000005" bottom="0.65000000000000002"/>
+      <Tunnel name="Run Delay 1" x="301" y="62" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="7.2250000000000005" bottom="0.65000000000000002"/>
+      <Tunnel name="Run Delay 2" x="290" y="66" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="7.2250000000000005" bottom="0.65000000000000002"/>
+      <Tunnel name="Run Delay 2" x="301" y="64" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="7.2250000000000005" bottom="0.65000000000000002"/>
       <Trace x0="229" y0="167" x1="187" y1="167"/>
       <Trace x0="229" y0="169" x1="187" y1="169"/>
       <Trace x0="229" y0="171" x1="187" y1="171"/>

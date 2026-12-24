@@ -10,7 +10,24 @@ microcode.  While Run is low the 74LVC541s (IC5-IC7) drive D0-D7 to all three, t
 register is cleared.  While Run is high the SRAMs are read at A0-A11 and the 74LVC273s (IC8-IC10) take the word on
 each rising CLK: Q0-Q23.
 
-No faults found.
+No faults were found in that review.
+
+
+Found by the board's tests in LogiCim, 2026-12-24
+-------------------------------------------------
+
+1. The 74LVC541s turn on before the SRAMs have let go (IC5-IC7, IC2-IC4)
+
+   As Run goes low both change over at once.  A 74LVC541 turns on in 2 to 3ns, and an IS61C256AL may take 6ns to let go.
+
+   Effect: both drive the microcode's data for about 4.5ns each time Run goes low.  It costs current; nothing is written
+   and the register is held clear, so no data goes wrong.
+
+   Fix: turn the 74LVC541s on later than the SRAMs turn off.
+
+   Fixed in the schematic 2026-12-24: IC13, a 74LVC3G17 with its three buffers in a row, delays Run by about 11ns for
+   ~{OE2} of IC5-IC7 (pin 19, which was on GND).  ~{OE1} is still Run itself, so they turn off as fast as before.  C14 is
+   IC13's 1µF.  The PCB is still to be updated and routed.
 
 
 Checked and found right

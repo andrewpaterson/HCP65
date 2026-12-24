@@ -22,6 +22,7 @@ Update and route
 [ ] Computer/Processor/Processor Board
 [ ] Computer/Processor/W65C816 Breakout
 [ ] Computer/SD Card/SD Card Board
+[ ] Computer/SDRAM/Microcode Memory
 [ ] Computer/UART/UART Board
 [ ] Computer/VIA/VIA Board
 [ ] Programmers/EPM570 Programmer
