@@ -32,3 +32,20 @@ pinouts agree with the datasheets.
    result.  The Run gating here doesn't depend on the frequency.
 
    Note: the coprocessors' supply is only 5.0V, not the ~5.3V the overclock needs (W65C816 Power Faults.txt, fault 3).
+
+
+Found by simulating the machine in LogiCim, 2026-12-24
+------------------------------------------------------
+
+2. CRun0 and CRun1 are taken in by one flip-flop each (IC10)
+
+   They come from the processor's clock, and change at any moment against the 40MHz.  Now and then one changes just as
+   IC10 takes it in, and the flip-flop can then take a while to settle.  It has half a clock, 12.5ns at 40MHz.
+
+   Effect: if it ever took longer, the coprocessor would get a clock pulse that is too short as it starts or stops, and
+   could crash.  It is very unlikely, but every start and stop is a chance.
+
+   Fix: a second flip-flop in a row for each, so that the first has a whole clock to settle before the second takes it.
+
+   Fixed in the schematic 2026-12-24: IC12, a 74LVC74, takes in CRun0 and CRun1, and IC10 takes them from it.  C5 is its
+   1µF.  A coprocessor now starts and stops one clock later (25ns at 40MHz).  The PCB is still to be updated and routed.

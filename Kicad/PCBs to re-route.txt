@@ -14,6 +14,7 @@ Update and route
 [ ] Computer/Blitter/Blitter Board
 [ ] Computer/Component Boards/Counter 16bit
 [ ] Computer/Component Boards/State Reader 8bit
+[ ] Computer/Coprocessor/Coprocessor Clock
 [ ] Computer/Main/Default Board
 [ ] Computer/Main/Triple MPU Clock Generator
 [ ] Computer/Processor/Clock Hold V1 to V2

@@ -3226,6 +3226,14 @@
 		(at 49.53 43.18)
 		(uuid "f6116857-75f7-4b64-b1a4-9cd54c06943d")
 	)
+	(no_connect
+		(at 92.71 66.04)
+		(uuid "9b55bb96-41ed-4eb7-944d-467bbb40b90f")
+	)
+	(no_connect
+		(at 92.71 76.2)
+		(uuid "ef380e7d-637c-4ec3-b977-2ca297fbc32e")
+	)
 	(wire
 		(pts
 			(xy 68.58 105.41) (xy 68.58 100.33)
@@ -3416,7 +3424,7 @@
 		)
 		(uuid "f5e66536-a10f-4d34-bdba-880b91dc9c29")
 	)
-	(label "CRun1"
+	(label "CRun1_{s}"
 		(at 109.22 76.2 180)
 		(effects
 			(font
@@ -3636,7 +3644,7 @@
 		)
 		(uuid "8515069e-6323-4e31-8ffe-782bdd9662a3")
 	)
-	(label "CRun0"
+	(label "CRun0_{s}"
 		(at 109.22 66.04 180)
 		(effects
 			(font
@@ -3775,6 +3783,146 @@
 			(justify right bottom)
 		)
 		(uuid "e2c4d32d-6f8d-4a7c-abc5-fabb954e7e41")
+	)
+	(label "3.3V"
+		(at 67.31 73.66 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "0c8fe717-1106-4499-b8c9-82bd0032a574")
+	)
+	(label "CRun0"
+		(at 67.31 66.04 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "c87d090c-ab52-4efd-8e31-61aae283d5dc")
+	)
+	(label "40MHz_{0,1}"
+		(at 67.31 60.96 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "07546116-582e-4716-8c6d-629318a22684")
+	)
+	(label "3.3V"
+		(at 67.31 63.5 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "b9ed58ee-f672-4022-9829-ad0b3e42ca63")
+	)
+	(label "40MHz_{0,1}"
+		(at 67.31 71.12 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "da8a8b2c-38cc-4d4a-b1ff-d98257f9de0e")
+	)
+	(label "CRun1"
+		(at 67.31 76.2 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "300af520-d811-49fd-8acf-ffc6a2afae15")
+	)
+	(label "~{Reset}"
+		(at 67.31 78.74 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "59aba496-cc52-4f69-9787-c128b73987eb")
+	)
+	(label "~{Reset}"
+		(at 67.31 68.58 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "88c51ece-cb64-4837-8ec1-d4a2c30c1c6e")
+	)
+	(label "GND"
+		(at 67.31 81.28 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "30a3c7b7-f196-4463-ad37-b8251e778f52")
+	)
+	(label "3.3V"
+		(at 92.71 60.96 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "ddb6acaa-27e0-420b-a818-e9df0b127261")
+	)
+	(label "CRun0_{s}"
+		(at 92.71 63.5 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "040d43aa-0d8f-4885-9323-d2a429a440a6")
+	)
+	(label "CRun1_{s}"
+		(at 92.71 73.66 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "f508f113-d8bf-47f4-8960-5c68b6532cdf")
+	)
+	(label "3.3V"
+		(at 78.74 114.3 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "23828f6f-a3ff-4ddc-bf14-8b67ad76bc7a")
+	)
+	(label "GND"
+		(at 83.82 114.3 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "d5d8678b-5baa-4fbb-8c2b-fdf98f7f94ae")
 	)
 	(global_label "40MHz"
 		(shape input)
@@ -5426,6 +5574,247 @@
 			(project "Sound Board"
 				(path "/8357857d-ab8c-4646-b786-aad4001c0a6b"
 					(reference "C23")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Nexperia:74LVC74APW,118")
+		(at 67.31 60.96 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "16994fe6-9b78-4bc8-8a83-85b8139d1ec8")
+		(property "Reference" "IC12"
+			(at 79.375 55.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "74LVC74APW,118"
+			(at 80.01 57.785 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+					(bold yes)
+				)
+			)
+		)
+		(property "Footprint" "SamacSys_Parts:SOP65P640X110-14N"
+			(at 92.075 86.36 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC74A.pdf"
+			(at 92.075 88.9 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Description" "D-type flip-flop"
+			(at 80.01 84.455 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Height" "1.1"
+			(at 92.075 93.98 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Mouser Part Number" "771-74LVC74APW-T"
+			(at 92.075 96.52 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Nexperia/74LVC74APW118?qs=me8TqzrmIYVtXwVfet0lzw%3D%3D"
+			(at 92.075 99.06 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer_Name" "Nexperia"
+			(at 92.075 101.6 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer_Part_Number" "74LVC74APW,118"
+			(at 92.075 104.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Silkscreen" "74LVC74"
+			(at 80.01 86.995 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Garbage" "74LVC74A - Dual D-type flip-flop with set and reset; positive-edge trigger@en-us"
+			(at 67.31 60.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "14"
+			(uuid "35f6979c-cb95-4abc-83a2-8051b473df43")
+		)
+		(pin "13"
+			(uuid "36d3668b-4460-4cfd-b9e9-82bc52580d68")
+		)
+		(pin "3"
+			(uuid "13b8c481-5af9-490a-9fe7-67a7a35e4e10")
+		)
+		(pin "6"
+			(uuid "570a5942-3623-42cc-8d26-71f5b4583bb8")
+		)
+		(pin "2"
+			(uuid "2b2f050f-9e31-4162-970e-db70fd39e4b0")
+		)
+		(pin "5"
+			(uuid "7e974146-b6e3-41d8-a3de-7b3d7a642216")
+		)
+		(pin "10"
+			(uuid "6e52e37d-4022-4b3d-a15b-beb3fdb4b563")
+		)
+		(pin "7"
+			(uuid "ae0f4278-252d-4d79-8c38-7b6c6ee2d66b")
+		)
+		(pin "9"
+			(uuid "8055e459-5f51-419e-bf06-72decf066080")
+		)
+		(pin "1"
+			(uuid "27833cb4-bdeb-4231-95e1-ec6d5175e9f5")
+		)
+		(pin "4"
+			(uuid "65bd101c-b2ce-47ac-9ad8-4ffc54eff5bb")
+		)
+		(pin "8"
+			(uuid "30894d7e-39ac-4c3b-b61b-189c48dac6ec")
+		)
+		(pin "12"
+			(uuid "36dafd33-fc5c-4aa8-8185-239b9f6833ce")
+		)
+		(pin "11"
+			(uuid "703e7ce5-cea7-40c4-b8ac-6105f928d6bf")
+		)
+		(instances
+			(project "Coprocessor Clock"
+				(path "/337b5f72-8be1-4121-9dc6-479b565482b2"
+					(reference "IC12")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "HCP65:C_0805")
+		(at 78.74 114.3 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "86a7b873-ffa4-470c-9427-e93524deb013")
+		(property "Reference" "C5"
+			(at 81.026 111.76 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1μF"
+			(at 81.28 116.84 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "SamacSys_Parts:C_0805"
+			(at 95.504 121.92 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 80.9625 113.9825 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 78.74 114.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "96bd25f3-29ba-413e-8a9c-9b9ba1cdf5f7")
+		)
+		(pin "2"
+			(uuid "eded1e67-75e9-463a-8848-98664ee9e490")
+		)
+		(instances
+			(project "Coprocessor Clock"
+				(path "/337b5f72-8be1-4121-9dc6-479b565482b2"
+					(reference "C5")
 					(unit 1)
 				)
 			)

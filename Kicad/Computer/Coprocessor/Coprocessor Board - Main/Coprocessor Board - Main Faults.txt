@@ -130,7 +130,8 @@ their own.
    When CAccess then goes to 1, the 74LVC157s switch the SRAM's address, ~{Memory} and ~{WD} from the coprocessor's to
    the main bus's at once.  Any skew that changes an address line before ~{WE} or ~{CE} rises writes the byte
    somewhere else.  Nothing in hardware makes CAccess wait for the clock to stop either: a single write that sets
-   CRun and CAccess together switches the memory up to 25ns before the clock stops.
+   CRun and CAccess together switches the memory up to 50ns before the clock stops (25ns until the Coprocessor
+   Clock's fault 2 was fixed).
 
    Effect: an occasional corrupted byte in the coprocessor's memory on a hand-over; a hand-over in the same write as
    the stop can break a running cycle.
