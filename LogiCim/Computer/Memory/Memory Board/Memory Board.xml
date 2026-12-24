@@ -3,7 +3,7 @@
   <Circuits powerUp="Random" powerUpSeed="1">
     <Include file="../../Component Boards/Device Buffer/Device Buffer.xml"/>
     <Include file="../Memory 4MB/Memory 4MB.xml"/>
-    <Schematic file="../../../../Kicad/Computer/Memory/Memory Board/Memory Board.kicad_sch" madeWith="6" contents="-4933075566800152049" converted="-4168144653053575864" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Memory/Memory Board/Memory Board.kicad_sch" madeWith="7" contents="-4933075566800152049" converted="-3596545006298235773" pinsPlaced="false">
       <Connector reference="J1" pins="98">
         <ConnectorPin number="B1" x="36.829999999999998" y="39.369999999999997"/>
         <ConnectorPin number="B2" x="36.829999999999998" y="41.909999999999997"/>
@@ -234,7 +234,7 @@
       <Pin name="AM8" x="51" y="261" rotation="East" schematicSymbol="7a0941ba-a127-4b30-9aa2-f5b42dd5746d" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J1 C16"/>
       <Pin name="AM7" x="51" y="266" rotation="East" schematicSymbol="7a0941ba-a127-4b30-9aa2-f5b42dd5746d" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J1 C17"/>
       <Pin name="AM6" x="51" y="271" rotation="East" schematicSymbol="7a0941ba-a127-4b30-9aa2-f5b42dd5746d" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J1 C18"/>
-      <Memory name="IC5" x="191" y="65" rotation="East" schematicSymbol="99e32ea0-5a91-4a48-a625-00126012066c" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partNumber="SST39VF010-70-4I-NHE" pinSpacing="2" singlePins="false" pinLayout="A=L22,D=R0,CE=L4,OE=L0,WE=L2"/>
+      <Memory name="IC5" x="191" y="65" rotation="East" schematicSymbol="99e32ea0-5a91-4a48-a625-00126012066c" schematicPins="CE=22,OE=24,WE=31,A16=2,A15=3,A14=29,A13=28,A12=4,A11=25,A10=23,A9=26,A8=27,A7=5,A6=6,A5=7,A4=8,A3=9,A2=10,A1=11,A0=12,D7=21,D6=20,D5=19,D4=18,D3=17,D2=15,D1=14,D0=13" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partNumber="SST39VF010-70-4I-NHE" pinSpacing="2" singlePins="false" pinLayout="A=L22,D=R0,CE=L4,OE=L0,WE=L2"/>
       <Subcircuit name="B1" x="130" y="32" rotation="East" schematicSymbol="f0135ef7-b5b6-4648-84b3-353a2ab2a945" type="Device Buffer" file="../../Component Boards/Device Buffer/Device Buffer.xml" comment="Device Buffer" left="-12" top="-38" right="11" bottom="38" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2">
         <Pins leftPositions="37" rightPositions="37">
           <Pin name="A0_{IN}" alignment="left" anchour="negative" weight="25"/>
@@ -297,7 +297,7 @@
           <Pin name="Device ~{CS}" alignment="right" anchour="negative" weight="4" inverting="true"/>
         </Pins>
       </Subcircuit>
-      <Logic74Package name="IC2" x="198" y="105" rotation="East" schematicSymbol="fc3406bb-08f5-4bbd-b9cf-39a10b9847ef" family="ABT" explicitPowerPorts="false" impliedVCC="5" vccRail="5V" gndRail="GND" partType="245" pinSpacing="2" pinLayout="OE=L0,DIR=L2,B7=L4,B6=L6,B5=L8,B4=L10,B3=L12,B2=L14,B1=L16,B0=L18,A7=R4,A6=R6,A5=R8,A4=R10,A3=R12,A2=R14,A1=R16,A0=R18"/>
+      <Logic74Package name="IC2" x="198" y="105" rotation="East" schematicSymbol="fc3406bb-08f5-4bbd-b9cf-39a10b9847ef" schematicPins="OE=19,DIR=1,B7=11,B6=12,B5=13,B4=14,B3=15,B2=16,B1=17,B0=18,A7=9,A6=8,A5=7,A4=6,A3=5,A2=4,A1=3,A0=2" family="ABT" explicitPowerPorts="false" impliedVCC="5" vccRail="5V" gndRail="GND" partType="245" pinSpacing="2" pinLayout="OE=L0,DIR=L2,B7=L4,B6=L6,B5=L8,B4=L10,B3=L12,B2=L14,B1=L16,B0=L18,A7=R4,A6=R6,A5=R8,A4=R10,A3=R12,A2=R14,A1=R16,A0=R18"/>
       <Ground name="GND" x="23" y="91" rotation="East" rail="GND"/>
       <PositivePower name="12V" x="70" y="135" rotation="East" riseTime="1000000" rail="12V" voltage="12"/>
       <Regulator name="IC3" x="85" y="135" rotation="East" schematicSymbol="37a74024-c882-46b7-ba59-a2867ee6755a" riseTime="1000000" rail="5V" voltage="5" dropout="1.10000002" part="LD1117S50C"/>

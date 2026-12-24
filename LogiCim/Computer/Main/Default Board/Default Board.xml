@@ -3,7 +3,7 @@
   <Circuits powerUp="Random" powerUpSeed="1">
     <Include file="../../Component Boards/Clock Hold Standard/Clock Hold Standard.xml"/>
     <Include file="../../Component Boards/Device Buffer/Device Buffer.xml"/>
-    <Schematic file="../../../../Kicad/Computer/Main/Default Board/Default Board.kicad_sch" madeWith="6" contents="3920048342436948654" converted="-6813900558687280845" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Main/Default Board/Default Board.kicad_sch" madeWith="7" contents="3920048342436948654" converted="-6101129053640424736" pinsPlaced="false">
       <Connector reference="J5" pins="98">
         <ConnectorPin number="B1" x="113.03" y="69.849999999999994"/>
         <ConnectorPin number="B2" x="113.03" y="72.390000000000001"/>
@@ -106,7 +106,7 @@
       </Connector>
     </Schematic>
     <Circuit type="Default Board">
-      <Memory name="IC2" x="197" y="175" rotation="East" schematicSymbol="2fca72c0-66b4-479d-9175-5b5f7b6eebbc" family="LVC" explicitPowerPorts="false" vccRail="3.3V" gndRail="GND" partNumber="SST39VF010-70-4I-NHE" pinSpacing="2" singlePins="false" pinLayout="A=L22,D=R0,CE=L4,OE=L0,WE=L2"/>
+      <Memory name="IC2" x="197" y="175" rotation="East" schematicSymbol="2fca72c0-66b4-479d-9175-5b5f7b6eebbc" schematicPins="CE=22,OE=24,WE=31,A16=2,A15=3,A14=29,A13=28,A12=4,A11=25,A10=23,A9=26,A8=27,A7=5,A6=6,A5=7,A4=8,A3=9,A2=10,A1=11,A0=12,D7=21,D6=20,D5=19,D4=18,D3=17,D2=15,D1=14,D0=13" family="LVC" explicitPowerPorts="false" vccRail="3.3V" gndRail="GND" partNumber="SST39VF010-70-4I-NHE" pinSpacing="2" singlePins="false" pinLayout="A=L22,D=R0,CE=L4,OE=L0,WE=L2"/>
       <Subcircuit name="B2" x="134" y="148" rotation="East" schematicSymbol="b5674f6e-0825-4ab5-b04c-6f294a417a50" type="Clock Hold Standard" file="../../Component Boards/Clock Hold Standard/Clock Hold Standard.xml" comment="Clock Hold Standard" left="-17" top="-13" right="11" bottom="13" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2">
         <Pins leftPositions="12">
           <Pin name="~{Device RAM}" alignment="left" anchour="negative" weight="3" inverting="true"/>

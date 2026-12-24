@@ -17,7 +17,7 @@
     <Include file="../Coprocessor Memory Select/Coprocessor Memory Select.xml"/>
     <Include file="../Coprocessor Support/Coprocessor Support.xml"/>
     <Include file="../Coprocessor Transceiver/Coprocessor Transceiver.xml"/>
-    <Schematic file="../../../../Kicad/Computer/Coprocessor/Coprocessor Board - Main/Coprocessor Board - Main.kicad_sch" madeWith="6" contents="100550562946928688" converted="-6818253870249519652" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Coprocessor/Coprocessor Board - Main/Coprocessor Board - Main.kicad_sch" madeWith="7" contents="100550562946928688" converted="-4649954123236938651" pinsPlaced="false">
       <Connector reference="J4" pins="20">
         <ConnectorPin number="1" x="34.289999999999999" y="182.88"/>
         <ConnectorPin number="2" x="34.289999999999999" y="185.42000000000002"/>
@@ -528,7 +528,7 @@
           <Pin name="Q1D_{4}" alignment="right" anchour="negative" weight="8"/>
         </Pins>
       </Subcircuit>
-      <Memory name="IC1" x="78" y="262" rotation="East" schematicSymbol="802a5f2d-d276-4b92-9872-312abf14141a" family="LVC" explicitPowerPorts="false" vccRail="3.3V" gndRail="GND" partNumber="SST39VF010-70-4I-NHE" pinSpacing="2" pinLayout="OE=L0,WE=L2,CE=L4,A16=L6,A15=L8,A14=L10,A13=L12,A12=L14,A11=L16,A10=L18,A9=L20,A8=L22,A7=L24,A6=L26,A5=L28,A4=L30,A3=L32,A2=L34,A1=L36,A0=L38,D7=R14,D6=R12,D5=R10,D4=R8,D3=R6,D2=R4,D1=R2,D0=R0"/>
+      <Memory name="IC1" x="78" y="262" rotation="East" schematicSymbol="802a5f2d-d276-4b92-9872-312abf14141a" schematicPins="OE=24,WE=31,CE=22,A16=2,A15=3,A14=29,A13=28,A12=4,A11=25,A10=23,A9=26,A8=27,A7=5,A6=6,A5=7,A4=8,A3=9,A2=10,A1=11,A0=12,D7=21,D6=20,D5=19,D4=18,D3=17,D2=15,D1=14,D0=13" family="LVC" explicitPowerPorts="false" vccRail="3.3V" gndRail="GND" partNumber="SST39VF010-70-4I-NHE" pinSpacing="2" pinLayout="OE=L0,WE=L2,CE=L4,A16=L6,A15=L8,A14=L10,A13=L12,A12=L14,A11=L16,A10=L18,A9=L20,A8=L22,A7=L24,A6=L26,A5=L28,A4=L30,A3=L32,A2=L34,A1=L36,A0=L38,D7=R14,D6=R12,D5=R10,D4=R8,D3=R6,D2=R4,D1=R2,D0=R0"/>
       <Subcircuit name="B2" x="291" y="25" rotation="East" schematicSymbol="87185725-212d-4527-97cd-543035f43122" type="W65C816 Minimal" file="../../Processor/W65C816 Minimal/W65C816 Minimal.xml" comment="W65C816 Minimal" left="-15" top="-27" right="11" bottom="29" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2">
         <Pins leftPositions="27" rightPositions="27" bottomPositions="8">
           <Pin name="A0" alignment="right" anchour="negative" weight="23"/>

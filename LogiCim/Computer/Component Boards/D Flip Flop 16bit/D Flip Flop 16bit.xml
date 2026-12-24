@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/D Flip Flop 16bit/D Flip Flop 16bit.kicad_sch" madeWith="6" contents="7104760171031770929" converted="-6517172345953912789" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/D Flip Flop 16bit/D Flip Flop 16bit.kicad_sch" madeWith="7" contents="7104760171031770929" converted="-5798619747286037209" pinsPlaced="true">
       <Connector reference="J2" pins="40">
         <ConnectorPin number="1" x="34.290000000000006" y="31.75"/>
         <ConnectorPin number="2" x="34.290000000000006" y="34.289999999999999"/>
@@ -60,8 +60,8 @@
       <Row cells="0 0 0 =FFFF"/>
     </Test>
     <Circuit type="D Flip Flop 16bit" leftPositions="22" rightPositions="22">
-      <Logic74Package name="IC2" x="124" y="40" rotation="East" schematicSymbol="4bf80114-648f-4abc-ac7b-82f676119f10" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="574" pinSpacing="2" singlePins="false" pinLayout="D=L12,Q=R12,CP=L2,OE=L0"/>
-      <Logic74Package name="IC1" x="82" y="40" rotation="East" schematicSymbol="b1d387f6-cafe-4d4a-a099-05f4d19f5993" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="574" pinSpacing="2" singlePins="false" pinLayout="D=L12,Q=R12,CP=L2,OE=L0"/>
+      <Logic74Package name="IC2" x="124" y="40" rotation="East" schematicSymbol="4bf80114-648f-4abc-ac7b-82f676119f10" schematicPins="CP=11,OE=1,D7=9,D6=8,D5=7,D4=6,D3=5,D2=4,D1=3,D0=2,Q6=13,Q5=14,Q4=15,Q3=16,Q2=17,Q1=18,Q0=19,Q7=12" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="574" pinSpacing="2" singlePins="false" pinLayout="D=L12,Q=R12,CP=L2,OE=L0"/>
+      <Logic74Package name="IC1" x="82" y="40" rotation="East" schematicSymbol="b1d387f6-cafe-4d4a-a099-05f4d19f5993" schematicPins="CP=11,OE=1,D7=9,D6=8,D5=7,D4=6,D3=5,D2=4,D1=3,D0=2,Q6=13,Q5=14,Q4=15,Q3=16,Q2=17,Q1=18,Q0=19,Q7=12" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="574" pinSpacing="2" singlePins="false" pinLayout="D=L12,Q=R12,CP=L2,OE=L0"/>
       <Pin name="~{OE}" x="27" y="25" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="true" clockNotch="false" connectorPins="J2 1"/>
       <Pin name="C15" x="27" y="30" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="4" inverting="false" clockNotch="false" connectorPins="J2 2"/>
       <Pin name="C14" x="27" y="40" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="5" inverting="false" clockNotch="false" connectorPins="J2 4"/>

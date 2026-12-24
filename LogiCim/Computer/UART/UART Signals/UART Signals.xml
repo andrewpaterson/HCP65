@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/UART/UART Signals/UART Signals.kicad_sch" madeWith="6" contents="4867162893472090468" converted="2434503660290070300" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/UART/UART Signals/UART Signals.kicad_sch" madeWith="7" contents="4867162893472090468" converted="-6916006831017464728" pinsPlaced="true">
       <Connector reference="J1" pins="12">
         <ConnectorPin number="1" x="40.640000000000001" y="62.229999999999997"/>
         <ConnectorPin number="2" x="40.640000000000001" y="64.769999999999996"/>
@@ -39,7 +39,7 @@
       <Row cells="0 L 0 L" note="Both"/>
     </Test>
     <Circuit type="UART Signals" leftPositions="7" rightPositions="7">
-      <Logic74Unit name="IC2" x="121" y="27" rotation="East" schematicSymbol="54f855b3-e82a-45c5-97a3-0b2837593528" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G08" unit="A" pinSpacing="2"/>
+      <Logic74Unit name="IC2" x="121" y="27" rotation="East" schematicSymbol="54f855b3-e82a-45c5-97a3-0b2837593528" schematicPins="Input 0=2,Input 1=1,Output=4" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G08" unit="A" pinSpacing="2"/>
       <Pin name="~{Device Registers}" x="32" y="49" rotation="West" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="true" clockNotch="false" connectorPins="J1 1"/>
       <Pin name="A3" x="32" y="54" rotation="West" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J1 2"/>
       <Pin name="~{INT2}" x="32" y="59" rotation="West" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="5" inverting="true" clockNotch="false" connectorPins="J1 3"/>
@@ -50,7 +50,7 @@
       <Pin name="~{UART2}_{SEL}" x="57" y="64" rotation="East" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="2" inverting="true" clockNotch="false" connectorPins="J1 9"/>
       <Pin name="~{Device Enable}" x="57" y="69" rotation="East" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="4" inverting="true" clockNotch="false" connectorPins="J1 8"/>
       <Pin name="~{Device Interrupt}" x="57" y="74" rotation="East" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="5" inverting="true" clockNotch="false" connectorPins="J1 7"/>
-      <Logic74Package name="IC4" x="80" y="29" rotation="East" schematicSymbol="e66ad3e8-c9b1-42a1-a007-b7cf4e3c99dc" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="32" pinSpacing="2"/>
+      <Logic74Package name="IC4" x="80" y="29" rotation="East" schematicSymbol="e66ad3e8-c9b1-42a1-a007-b7cf4e3c99dc" schematicPins="1A=1,1B=2,2A=4,2B=5,3A=9,3B=10,4A=12,4B=13,1Y=3,2Y=6,3Y=8,4Y=11" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="32" pinSpacing="2"/>
       <PositivePower name="5V" x="14" y="86" rotation="East" riseTime="1000000" rail="5V" voltage="5"/>
       <Ground name="GND" x="53" y="49" rotation="West" rail="GND"/>
       <Regulator name="IC1" x="31" y="86" rotation="East" schematicSymbol="09de8696-17ce-4427-b3a9-64c4fd6f5397" riseTime="200000" rail="3.3V" voltage="3.29999995" dropout="0.300000012" part="AP7365-33WG-7"/>

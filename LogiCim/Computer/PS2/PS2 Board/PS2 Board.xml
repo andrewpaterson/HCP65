@@ -10,7 +10,7 @@
     <Include file="../../Component Boards/State Reader 8bit/State Reader 8bit.xml"/>
     <Include file="../PS2 FIFO/PS2 FIFO.xml"/>
     <Include file="../PS2 Timing/PS2 Timing.xml"/>
-    <Schematic file="../../../../Kicad/Computer/PS2/PS2 Board/PS2 Board.kicad_sch" madeWith="6" contents="-3037298581013340152" converted="966173248828402251" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/PS2/PS2 Board/PS2 Board.kicad_sch" madeWith="7" contents="-3037298581013340152" converted="892541748624387800" pinsPlaced="false">
       <Connector reference="J1" pins="98">
         <ConnectorPin number="B1" x="38.100000000000001" y="30.48"/>
         <ConnectorPin number="B2" x="38.100000000000001" y="33.020000000000003"/>
@@ -114,7 +114,7 @@
     </Schematic>
     <FaultMark mark="Recorded" fault="Signal left open" part="B9" symbol="fdcc689c-ce0d-4317-910f-025c499178e4" pin="32" text="1"/>
     <Circuit type="PS2 Board">
-      <Logic74Unit name="IC5" x="155" y="120" rotation="East" schematicSymbol="091443b8-844b-4f7e-8b85-63da4273a0da" family="LVC" explicitPowerPorts="false" vccRail="3.3V" gndRail="GND" partType="1G08" unit="A" pinSpacing="2"/>
+      <Logic74Unit name="IC5" x="155" y="120" rotation="East" schematicSymbol="091443b8-844b-4f7e-8b85-63da4273a0da" schematicPins="Input 0=2,Input 1=1,Output=4" family="LVC" explicitPowerPorts="false" vccRail="3.3V" gndRail="GND" partType="1G08" unit="A" pinSpacing="2"/>
       <Subcircuit name="B7" x="261" y="161" rotation="East" schematicSymbol="55e92a74-6a61-44ad-ad0c-7692daec8189" type="PS2 Timing" file="../PS2 Timing/PS2 Timing.xml" comment="PS2 Timing" left="-14" top="-17" right="13" bottom="17" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2">
         <Pins>
           <Pin name="J4-6" alignment="left" anchour="negative" weight="6"/>
@@ -243,8 +243,8 @@
           <Pin name="D0" alignment="left" anchour="negative" weight="17"/>
         </Pins>
       </Subcircuit>
-      <Memory name="IC1" x="88" y="166" rotation="East" schematicSymbol="802a5f2d-d276-4b92-9872-312abf14141a" family="LVC" explicitPowerPorts="false" vccRail="3.3V" gndRail="GND" partNumber="SST39VF010-70-4I-NHE" pinSpacing="2" pinLayout="OE=L0,WE=L2,CE=L4,A16=L6,A15=L8,A14=L10,A13=L12,A12=L14,A11=L16,A10=L18,A9=L20,A8=L22,A7=L24,A6=L26,A5=L28,A4=L30,A3=L32,A2=L34,A1=L36,A0=L38,D7=R14,D6=R12,D5=R10,D4=R8,D3=R6,D2=R4,D1=R2,D0=R0"/>
-      <Logic74Unit name="IC4" x="155" y="128" rotation="East" schematicSymbol="8a30b420-2434-40f4-acf5-3cb886511c5d" family="LVC" explicitPowerPorts="false" vccRail="3.3V" gndRail="GND" partType="1G32" unit="A" pinSpacing="2"/>
+      <Memory name="IC1" x="88" y="166" rotation="East" schematicSymbol="802a5f2d-d276-4b92-9872-312abf14141a" schematicPins="OE=24,WE=31,CE=22,A16=2,A15=3,A14=29,A13=28,A12=4,A11=25,A10=23,A9=26,A8=27,A7=5,A6=6,A5=7,A4=8,A3=9,A2=10,A1=11,A0=12,D7=21,D6=20,D5=19,D4=18,D3=17,D2=15,D1=14,D0=13" family="LVC" explicitPowerPorts="false" vccRail="3.3V" gndRail="GND" partNumber="SST39VF010-70-4I-NHE" pinSpacing="2" pinLayout="OE=L0,WE=L2,CE=L4,A16=L6,A15=L8,A14=L10,A13=L12,A12=L14,A11=L16,A10=L18,A9=L20,A8=L22,A7=L24,A6=L26,A5=L28,A4=L30,A3=L32,A2=L34,A1=L36,A0=L38,D7=R14,D6=R12,D5=R10,D4=R8,D3=R6,D2=R4,D1=R2,D0=R0"/>
+      <Logic74Unit name="IC4" x="155" y="128" rotation="East" schematicSymbol="8a30b420-2434-40f4-acf5-3cb886511c5d" schematicPins="Input 0=2,Input 1=1,Output=4" family="LVC" explicitPowerPorts="false" vccRail="3.3V" gndRail="GND" partType="1G32" unit="A" pinSpacing="2"/>
       <Subcircuit name="B12" x="139" y="67" rotation="East" schematicSymbol="8e447d6c-6cd8-44c8-9601-494cebe7f05c" type="Device Decode stage B" file="../../Component Boards/Device Decode stage B/Device Decode stage B.xml" comment="Device Decode Stage B" left="-17" top="-18" right="11" bottom="18" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2">
         <Pins>
           <Pin name="Y7+R" alignment="right" anchour="negative" weight="11"/>

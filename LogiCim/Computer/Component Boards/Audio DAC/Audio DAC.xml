@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Audio DAC/Audio DAC.kicad_sch" madeWith="6" contents="-3079362417126690198" converted="1387721321677376434" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Audio DAC/Audio DAC.kicad_sch" madeWith="7" contents="-3079362417126690198" converted="3389011144219090572" pinsPlaced="true">
       <Connector reference="J1" pins="32">
         <ConnectorPin number="1" x="34.290000000000006" y="78.739999999999995"/>
         <ConnectorPin number="2" x="34.290000000000006" y="81.280000000000001"/>
@@ -78,14 +78,14 @@
       <Pin name="Line Out Left" x="140" y="27" rotation="West" schematicSymbol="f13972a2-fdfa-492f-a04a-32446dc76eab" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="3" inverting="false" clockNotch="false" connectorPins="J2 3"/>
       <Pin name="J2-4" x="140" y="42" rotation="West" schematicSymbol="f13972a2-fdfa-492f-a04a-32446dc76eab" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="4" inverting="false" clockNotch="false" connectorPins="J2 4"/>
       <Pin name="J2-5" x="140" y="32" rotation="West" schematicSymbol="f13972a2-fdfa-492f-a04a-32446dc76eab" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="5" inverting="false" clockNotch="false" connectorPins="J2 5"/>
-      <RCFilter name="R5" x="90" y="23" rotation="East" schematicSymbol="63752447-aaab-4db4-a692-f8ed6e898a48" resistance="100" capacitance="100000"/>
-      <RCFilter name="R8" x="104" y="37" rotation="East" schematicSymbol="6fde708f-30ff-4183-9010-d761220a6015" resistance="540" capacitance="13"/>
-      <RCFilter name="R11" x="90" y="40" rotation="East" schematicSymbol="b8618c87-2f7f-4b74-8b8b-104b471e7e60" resistance="100" capacitance="100000"/>
-      <RCFilter name="R4" x="81" y="23" rotation="East" schematicSymbol="be5a99fd-6e28-4b46-b2ff-cb63bde6d8c0" resistance="100" capacitance="100000"/>
-      <RCFilter name="R6" x="125" y="27" rotation="East" schematicSymbol="cd0b84eb-1912-4ac5-b152-428373a3364d" resistance="540" capacitance="13"/>
-      <RCFilter name="R3" x="72" y="23" rotation="East" schematicSymbol="d78f71fe-3ab0-491c-8f26-9c9dea28b103" resistance="100" capacitance="100000"/>
-      <RCFilter name="R9" x="75" y="40" rotation="East" schematicSymbol="f18b82b2-0134-4cac-80ff-ba632f7e268a" resistance="100" capacitance="100000"/>
-      <RCFilter name="R10" x="66" y="40" rotation="East" schematicSymbol="f945fc95-393b-4175-93d7-2c14d5d172e5" resistance="100" capacitance="100000"/>
+      <RCFilter name="R5" x="90" y="23" rotation="East" schematicSymbol="63752447-aaab-4db4-a692-f8ed6e898a48" schematicPins="In=2,Out=1" resistance="100" capacitance="100000"/>
+      <RCFilter name="R8" x="104" y="37" rotation="East" schematicSymbol="6fde708f-30ff-4183-9010-d761220a6015" schematicPins="In=1,Out=2" resistance="540" capacitance="13"/>
+      <RCFilter name="R11" x="90" y="40" rotation="East" schematicSymbol="b8618c87-2f7f-4b74-8b8b-104b471e7e60" schematicPins="In=2,Out=1" resistance="100" capacitance="100000"/>
+      <RCFilter name="R4" x="81" y="23" rotation="East" schematicSymbol="be5a99fd-6e28-4b46-b2ff-cb63bde6d8c0" schematicPins="In=2,Out=1" resistance="100" capacitance="100000"/>
+      <RCFilter name="R6" x="125" y="27" rotation="East" schematicSymbol="cd0b84eb-1912-4ac5-b152-428373a3364d" schematicPins="In=1,Out=2" resistance="540" capacitance="13"/>
+      <RCFilter name="R3" x="72" y="23" rotation="East" schematicSymbol="d78f71fe-3ab0-491c-8f26-9c9dea28b103" schematicPins="In=1,Out=2" resistance="100" capacitance="100000"/>
+      <RCFilter name="R9" x="75" y="40" rotation="East" schematicSymbol="f18b82b2-0134-4cac-80ff-ba632f7e268a" schematicPins="In=1,Out=2" resistance="100" capacitance="100000"/>
+      <RCFilter name="R10" x="66" y="40" rotation="East" schematicSymbol="f945fc95-393b-4175-93d7-2c14d5d172e5" schematicPins="In=2,Out=1" resistance="100" capacitance="100000"/>
       <Pull name="R2" x="21" y="19" rotation="East" schematicSymbol="0bdfad5a-8734-4061-9f79-1b1431779126" resistance="3300" direction="Down" rail="GND" capacitance="100000"/>
       <Pull name="R1" x="21" y="14" rotation="East" schematicSymbol="a0fc0a6b-019f-4498-a8c5-786b6dc428ef" resistance="4700" direction="Up" voltage="5" capacitance="100000"/>
       <Ground name="GND" x="21" y="24" rotation="East" rail="GND"/>

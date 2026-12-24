@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits powerUp="Random" powerUpSeed="1">
-    <Schematic file="../../../../Kicad/Computer/Power/12V Supply Board/12V Supply Board.kicad_sch" madeWith="6" contents="3437898251768592891" converted="-7468728931940867526" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Power/12V Supply Board/12V Supply Board.kicad_sch" madeWith="7" contents="3437898251768592891" converted="3453545159850968096" pinsPlaced="false">
       <Connector reference="J1" pins="6">
         <ConnectorPin number="1" x="27.940000000000005" y="73.659999999999997"/>
         <ConnectorPin number="2" x="27.940000000000005" y="76.199999999999989"/>
@@ -38,12 +38,12 @@
       <Subcircuit name="Q1" x="179" y="60" rotation="South" schematicSymbol="808819c5-950a-437a-a6ae-ca04bd989d27" type="SUD50P04-08-BE3" comment="SUD50P04-08-BE3" left="-8" top="-3" right="7" bottom="3" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2"/>
       <Pin name="12V_{0}" x="210" y="47" rotation="West" schematicSymbol="8a601bf1-672b-4896-980f-2e90207c5885" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J2 2,J2 3"/>
       <Subcircuit name="U3" x="46" y="87" rotation="East" schematicSymbol="f64ad814-29cd-4e1b-848e-ac489189c0c4" type="AP63300WU-7" comment="AP63300WU-7" left="-9" top="-4" right="8" bottom="4" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2"/>
-      <RCFilter name="R7" x="87" y="91" rotation="East" schematicSymbol="0f6a1a41-92c6-4b19-8368-d1c0cf4997c5" resistance="470000" capacitance="44000000"/>
-      <RCFilter name="R5" x="87" y="30" rotation="East" schematicSymbol="20b2cb58-44aa-47c8-916f-50f4cd9526eb" resistance="470000" capacitance="44000000"/>
-      <RCFilter name="R4" x="98" y="85" rotation="East" schematicSymbol="72333b8c-90b5-4e58-9b8e-ecc7eb517ed7" resistance="4700" capacitance="44000000"/>
-      <RCFilter name="R6" x="87" y="61" rotation="East" schematicSymbol="77830743-8268-45a1-947f-4b895ae1fdc3" resistance="470000" capacitance="44000000"/>
-      <RCFilter name="R2" x="98" y="24" rotation="East" schematicSymbol="7eea29b2-a3fa-498f-9786-751bcd4c4d8b" resistance="4700" capacitance="44000000"/>
-      <RCFilter name="R3" x="98" y="55" rotation="East" schematicSymbol="b9ad8b53-740b-474b-a8ba-2a462a95ca72" resistance="4700" capacitance="44000000"/>
+      <RCFilter name="R7" x="87" y="91" rotation="East" schematicSymbol="0f6a1a41-92c6-4b19-8368-d1c0cf4997c5" schematicPins="In=2,Out=1" resistance="470000" capacitance="44000000"/>
+      <RCFilter name="R5" x="87" y="30" rotation="East" schematicSymbol="20b2cb58-44aa-47c8-916f-50f4cd9526eb" schematicPins="In=2,Out=1" resistance="470000" capacitance="44000000"/>
+      <RCFilter name="R4" x="98" y="85" rotation="East" schematicSymbol="72333b8c-90b5-4e58-9b8e-ecc7eb517ed7" schematicPins="In=2,Out=1" resistance="4700" capacitance="44000000"/>
+      <RCFilter name="R6" x="87" y="61" rotation="East" schematicSymbol="77830743-8268-45a1-947f-4b895ae1fdc3" schematicPins="In=2,Out=1" resistance="470000" capacitance="44000000"/>
+      <RCFilter name="R2" x="98" y="24" rotation="East" schematicSymbol="7eea29b2-a3fa-498f-9786-751bcd4c4d8b" schematicPins="In=2,Out=1" resistance="4700" capacitance="44000000"/>
+      <RCFilter name="R3" x="98" y="55" rotation="East" schematicSymbol="b9ad8b53-740b-474b-a8ba-2a462a95ca72" schematicPins="In=2,Out=1" resistance="4700" capacitance="44000000"/>
       <Pull name="R8" x="87" y="37" rotation="East" schematicSymbol="040d5bac-0c5b-41b3-adb2-7e480ad3218b" resistance="33000" direction="Down" capacitance="8"/>
       <Pull name="R9" x="87" y="68" rotation="East" schematicSymbol="59f8c350-950d-44ca-a2d7-b5b71e3a7d86" resistance="33000" direction="Down" capacitance="8"/>
       <Pull name="R10" x="87" y="98" rotation="East" schematicSymbol="a4f99cae-b853-4ad5-81c2-beabae2a5e39" resistance="33000" direction="Down" capacitance="8"/>

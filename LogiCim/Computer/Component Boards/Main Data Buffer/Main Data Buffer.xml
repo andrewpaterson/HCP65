@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits powerUp="Random" powerUpSeed="1">
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Main Data Buffer/Main Data Buffer.kicad_sch" madeWith="6" contents="-2310980420893484918" converted="-4971099287689381118" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Main Data Buffer/Main Data Buffer.kicad_sch" madeWith="7" contents="-2310980420893484918" converted="-6851000129560197056" pinsPlaced="false">
       <Connector reference="J5" pins="32">
         <ConnectorPin number="1" x="27.940000000000001" y="24.129999999999999"/>
         <ConnectorPin number="2" x="27.940000000000001" y="26.669999999999998"/>
@@ -52,7 +52,7 @@
       <Row cells="1 1 0 Z H Z" note="Neither"/>
     </Test>
     <Circuit type="Main Data Buffer">
-      <Logic74Unit name="IC7" x="87" y="29" rotation="East" schematicSymbol="1dda1f6a-86cd-4508-8923-0243cf018d25" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G08" unit="A" pinSpacing="2"/>
+      <Logic74Unit name="IC7" x="87" y="29" rotation="East" schematicSymbol="1dda1f6a-86cd-4508-8923-0243cf018d25" schematicPins="Input 0=2,Input 1=1,Output=4" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G08" unit="A" pinSpacing="2"/>
       <Pin name="~{Memory A}" x="22" y="24" rotation="West" schematicSymbol="47568689-24ca-4886-ac30-0844d4277d27" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J5 2"/>
       <Pin name="J5-3" x="22" y="29" rotation="West" schematicSymbol="47568689-24ca-4886-ac30-0844d4277d27" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="3" inverting="false" clockNotch="false" connectorPins="J5 3"/>
       <Pin name="~{Memory B}" x="22" y="34" rotation="West" schematicSymbol="47568689-24ca-4886-ac30-0844d4277d27" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="4" inverting="false" clockNotch="false" connectorPins="J5 4"/>
@@ -79,7 +79,7 @@
       <Pin name="DS2" x="41" y="79" rotation="East" schematicSymbol="47568689-24ca-4886-ac30-0844d4277d27" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="20" inverting="false" clockNotch="false" connectorPins="J5 20"/>
       <Pin name="DS1" x="41" y="84" rotation="East" schematicSymbol="47568689-24ca-4886-ac30-0844d4277d27" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="19" inverting="false" clockNotch="false" connectorPins="J5 19"/>
       <Pin name="DS0" x="41" y="89" rotation="East" schematicSymbol="47568689-24ca-4886-ac30-0844d4277d27" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="18" inverting="false" clockNotch="false" connectorPins="J5 18"/>
-      <Logic74Package name="IC6" x="90" y="51" rotation="East" schematicSymbol="c3354197-d1a8-42ba-b50a-d6797a498e4e" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="245" pinSpacing="2" pinLayout="OE=L0,DIR=L2,A7=L4,A6=L6,A5=L8,A4=L10,A3=L12,A2=L14,A1=L16,A0=L18,B7=R4,B6=R6,B5=R8,B4=R10,B3=R12,B2=R14,B1=R16,B0=R18"/>
+      <Logic74Package name="IC6" x="90" y="51" rotation="East" schematicSymbol="c3354197-d1a8-42ba-b50a-d6797a498e4e" schematicPins="OE=19,DIR=1,A7=9,A6=8,A5=7,A4=6,A3=5,A2=4,A1=3,A0=2,B7=11,B6=12,B5=13,B4=14,B3=15,B2=16,B1=17,B0=18" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="245" pinSpacing="2" pinLayout="OE=L0,DIR=L2,A7=L4,A6=L6,A5=L8,A4=L10,A3=L12,A2=L14,A1=L16,A0=L18,B7=R4,B6=R6,B5=R8,B4=R10,B3=R12,B2=R14,B1=R16,B0=R18"/>
       <PositivePower name="5V" x="15" y="82" rotation="East" riseTime="1000000" rail="5V" voltage="5"/>
       <Ground name="GND" x="17" y="29" rotation="East" rail="GND"/>
       <Regulator name="IC5" x="51" y="82" rotation="East" schematicSymbol="b4ee3465-e6d3-4314-a2ec-3e4d6aa12bf0" riseTime="200000" rail="3.3V" voltage="3.29999995" dropout="0.300000012" part="AP7365-33WG-7"/>

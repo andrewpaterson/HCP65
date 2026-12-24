@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/SDRAM/SDRAM 64MB/SDRAM 64MB.kicad_sch" madeWith="6" contents="-1351221390284619668" converted="2874949223341698847" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/SDRAM/SDRAM 64MB/SDRAM 64MB.kicad_sch" madeWith="7" contents="-1351221390284619668" converted="-6440687739639222015" pinsPlaced="true">
       <Connector reference="J1" pins="56">
         <ConnectorPin number="1" x="26.669999999999998" y="33.020000000000003"/>
         <ConnectorPin number="2" x="26.669999999999998" y="35.560000000000002"/>
@@ -112,9 +112,9 @@
       <Pin name="D6" x="35" y="31" rotation="East" schematicSymbol="2fbdacf5-487a-594b-ba69-fd6ca800c3a3" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="bottom" anchour="negative" weight="6" inverting="false" clockNotch="false" connectorPins="J1 55"/>
       <Pin name="D7" x="35" y="26" rotation="East" schematicSymbol="2fbdacf5-487a-594b-ba69-fd6ca800c3a3" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="bottom" anchour="negative" weight="7" inverting="false" clockNotch="false" connectorPins="J1 56"/>
       <Subcircuit name="IC1" x="58" y="20" rotation="East" schematicSymbol="36b38872-566b-5a7e-946d-2e30755e82cd" type="AS4C32M8SA-6TIN" comment="AS4C32M8SA-6TIN" left="-12" top="-22" right="9" bottom="24" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2"/>
-      <Logic74Package name="IC3" x="88" y="114" rotation="East" schematicSymbol="4bc5d0fa-1c8f-5cd9-921a-5f5e54183805" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="138" pinSpacing="2" pinLayout="E3=L4,A2=L8,A1=L10,A0=L12,Y0=R2,Y1=R4,Y2=R6,Y3=R8,Y4=R10,Y5=R12,Y6=R14,Y7=R16,E1=L0,E2=L2"/>
+      <Logic74Package name="IC3" x="88" y="114" rotation="East" schematicSymbol="4bc5d0fa-1c8f-5cd9-921a-5f5e54183805" schematicPins="E3=6,A2=3,A1=2,A0=1,Y0=15,Y1=14,Y2=13,Y3=12,Y4=11,Y5=10,Y6=9,Y7=7,E1=4,E2=5" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="138" pinSpacing="2" pinLayout="E3=L4,A2=L8,A1=L10,A0=L12,Y0=R2,Y1=R4,Y2=R6,Y3=R8,Y4=R10,Y5=R12,Y6=R14,Y7=R16,E1=L0,E2=L2"/>
       <Subcircuit name="IC2" x="108" y="20" rotation="East" schematicSymbol="55ceadaa-a912-5b45-b56f-5efb64928e67" type="AS4C32M8SA-6TIN" comment="AS4C32M8SA-6TIN" left="-12" top="-22" right="9" bottom="24" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2"/>
-      <Logic74Package name="IC4" x="136" y="109" rotation="East" schematicSymbol="b3d94b81-52be-51a5-b596-dcd7fc2853c6" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="2G08" pinSpacing="2"/>
+      <Logic74Package name="IC4" x="136" y="109" rotation="East" schematicSymbol="b3d94b81-52be-51a5-b596-dcd7fc2853c6" schematicPins="1A=1,1B=2,2Y=3,2A=5,2B=6,1Y=7" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="2G08" pinSpacing="2"/>
       <PositivePower name="5V" x="15" y="106" rotation="East" riseTime="1000000" rail="5V" voltage="5"/>
       <Ground name="GND" x="98" y="142" rotation="West" rail="GND"/>
       <Regulator name="IC5" x="34" y="117" rotation="East" schematicSymbol="fbc976bc-7ef2-5783-960b-9147e74ca4ce" riseTime="200000" rail="3.3V" voltage="3.29999995" dropout="0.300000012" part="AP7365-33WG-7"/>

@@ -7,7 +7,7 @@
     <Include file="../../SNES/SNES Controller Clock/SNES Controller Clock.xml"/>
     <Include file="../../SNES/SNES Controller Reader/SNES Controller Reader.xml"/>
     <Include file="../LCD Display/LCD Display.xml"/>
-    <Schematic file="../../../../Kicad/Computer/LCD/LCD Board/LCD Board.kicad_sch" madeWith="6" contents="-310405072539500898" converted="1518208786955568480" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/LCD/LCD Board/LCD Board.kicad_sch" madeWith="7" contents="-310405072539500898" converted="262271361249564051" pinsPlaced="false">
       <Connector reference="J1" pins="98">
         <ConnectorPin number="A1" x="55.880000000000003" y="57.149999999999999"/>
         <ConnectorPin number="A2" x="55.880000000000003" y="59.689999999999998"/>
@@ -308,7 +308,7 @@
           <Pin name="Device ~{CS}" alignment="right" anchour="negative" weight="4" inverting="true"/>
         </Pins>
       </Subcircuit>
-      <Memory name="IC1" x="206" y="202" rotation="East" schematicSymbol="c13ce9aa-bdbf-44ad-bb50-32055d34a238" family="LVC" explicitPowerPorts="false" vccRail="3.3V" gndRail="GND" partNumber="SST39VF010-70-4I-NHE" pinSpacing="2" pinLayout="A16=L6,A15=L8,A12=L14,A7=L24,A6=L26,A5=L28,A4=L30,A3=L32,A2=L34,A1=L36,A0=L38,D0=R0,D1=R2,D2=R4,D3=R6,D4=R8,D5=R10,D6=R12,D7=R14,CE=L4,A10=L18,OE=L0,A11=L16,A9=L20,A8=L22,A13=L12,A14=L10,WE=L2"/>
+      <Memory name="IC1" x="206" y="202" rotation="East" schematicSymbol="c13ce9aa-bdbf-44ad-bb50-32055d34a238" schematicPins="A16=2,A15=3,A12=4,A7=5,A6=6,A5=7,A4=8,A3=9,A2=10,A1=11,A0=12,D0=13,D1=14,D2=15,D3=17,D4=18,D5=19,D6=20,D7=21,CE=22,A10=23,OE=24,A11=25,A9=26,A8=27,A13=28,A14=29,WE=31" family="LVC" explicitPowerPorts="false" vccRail="3.3V" gndRail="GND" partNumber="SST39VF010-70-4I-NHE" pinSpacing="2" pinLayout="A16=L6,A15=L8,A12=L14,A7=L24,A6=L26,A5=L28,A4=L30,A3=L32,A2=L34,A1=L36,A0=L38,D0=R0,D1=R2,D2=R4,D3=R6,D4=R8,D5=R10,D6=R12,D7=R14,CE=L4,A10=L18,OE=L0,A11=L16,A9=L20,A8=L22,A13=L12,A14=L10,WE=L2"/>
       <Subcircuit name="B5" x="312" y="185" rotation="East" schematicSymbol="c3b4e4be-e1be-4ce4-bb0d-9b88583b201d" type="SNES Controller Reader" file="../../SNES/SNES Controller Reader/SNES Controller Reader.xml" comment="SNES Controller Reader" left="-16" top="-7" right="15" bottom="9" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2">
         <Pins bottomPositions="8">
           <Pin name="Serial Data _{IN}" alignment="left" anchour="negative" weight="5"/>

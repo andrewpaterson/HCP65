@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Memory/Memory 1MB/Memory 1MB.kicad_sch" madeWith="6" contents="-4638072543047057713" converted="5476131977831301006" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Memory/Memory 1MB/Memory 1MB.kicad_sch" madeWith="7" contents="-4638072543047057713" converted="-8755343690189011674" pinsPlaced="true">
       <Connector reference="J3" pins="40">
         <ConnectorPin number="1" x="29.209999999999997" y="29.210000000000001"/>
         <ConnectorPin number="2" x="29.209999999999997" y="31.75"/>
@@ -107,7 +107,7 @@
       <Row cells="0 1 1 1 0 Z" note="No strobe"/>
     </Test>
     <Circuit type="Memory 1MB" leftPositions="25" bottomPositions="8">
-      <Memory name="IC7" x="68" y="59" rotation="East" schematicSymbol="71a23bb1-4016-413b-bb3b-e2de80972b18" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partNumber="IS61WV5128FBLL-10TLI" pinSpacing="2" singlePins="false" pinLayout="A=L24,D=R0,CE=L0,OE=L2,WE=L4"/>
+      <Memory name="IC7" x="68" y="59" rotation="East" schematicSymbol="71a23bb1-4016-413b-bb3b-e2de80972b18" schematicPins="CE=8,OE=37,WE=15,A18=41,A17=40,A16=39,A15=38,A14=30,A13=29,A12=28,A11=27,A10=26,A9=20,A8=19,A7=18,A6=17,A5=16,A4=7,A3=6,A2=5,A1=4,A0=3,D7=36,D6=35,D5=32,D4=31,D3=14,D2=13,D1=10,D0=9" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partNumber="IS61WV5128FBLL-10TLI" pinSpacing="2" singlePins="false" pinLayout="A=L24,D=R0,CE=L0,OE=L2,WE=L4"/>
       <Pin name="A0" x="23" y="23" rotation="West" schematicSymbol="a31bbfc4-4728-43e3-8387-96e09d24bcc7" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="22" inverting="false" clockNotch="false" connectorPins="J3 1"/>
       <Pin name="A1" x="23" y="28" rotation="West" schematicSymbol="a31bbfc4-4728-43e3-8387-96e09d24bcc7" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="21" inverting="false" clockNotch="false" connectorPins="J3 2"/>
       <Pin name="A2" x="23" y="38" rotation="West" schematicSymbol="a31bbfc4-4728-43e3-8387-96e09d24bcc7" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="20" inverting="false" clockNotch="false" connectorPins="J3 4"/>
@@ -142,7 +142,7 @@
       <Pin name="A12" x="39" y="103" rotation="East" schematicSymbol="a31bbfc4-4728-43e3-8387-96e09d24bcc7" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="10" inverting="false" clockNotch="false" connectorPins="J3 24"/>
       <Pin name="A11" x="39" y="113" rotation="East" schematicSymbol="a31bbfc4-4728-43e3-8387-96e09d24bcc7" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="11" inverting="false" clockNotch="false" connectorPins="J3 22"/>
       <Pin name="A10" x="39" y="118" rotation="East" schematicSymbol="a31bbfc4-4728-43e3-8387-96e09d24bcc7" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="12" inverting="false" clockNotch="false" connectorPins="J3 21"/>
-      <Memory name="IC4" x="121" y="59" rotation="East" schematicSymbol="b8020f98-40a0-49c7-8377-e0eb77c9d648" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partNumber="IS61WV5128FBLL-10TLI" pinSpacing="2" singlePins="false" pinLayout="A=L24,D=R0,CE=L0,OE=L2,WE=L4"/>
+      <Memory name="IC4" x="121" y="59" rotation="East" schematicSymbol="b8020f98-40a0-49c7-8377-e0eb77c9d648" schematicPins="CE=8,OE=37,WE=15,A18=41,A17=40,A16=39,A15=38,A14=30,A13=29,A12=28,A11=27,A10=26,A9=20,A8=19,A7=18,A6=17,A5=16,A4=7,A3=6,A2=5,A1=4,A0=3,D7=36,D6=35,D5=32,D4=31,D3=14,D2=13,D1=10,D0=9" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partNumber="IS61WV5128FBLL-10TLI" pinSpacing="2" singlePins="false" pinLayout="A=L24,D=R0,CE=L0,OE=L2,WE=L4"/>
       <Ground name="GND" x="18" y="49" rotation="East" rail="GND"/>
       <PositivePower name="5V" x="46" y="57" rotation="West" riseTime="1000000" rail="5V" voltage="5"/>
       <Regulator name="IC36" x="48" y="79" rotation="East" schematicSymbol="9e90223d-43a4-4e87-9d92-f9ee8d2077e3" riseTime="200000" rail="3.3V" voltage="3.29999995" dropout="0.300000012" part="AP7365-33WG-7"/>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Processor/W65C816 Breakout/W65C816 Breakout.kicad_sch" madeWith="6" contents="7507302735012215375" converted="8110977383751391745" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Processor/W65C816 Breakout/W65C816 Breakout.kicad_sch" madeWith="7" contents="7507302735012215375" converted="4548372976676432660" pinsPlaced="true">
       <Connector reference="J7" pins="64">
         <ConnectorPin number="1" x="49.530000000000001" y="149.86000000000001"/>
         <ConnectorPin number="2" x="49.530000000000001" y="152.40000000000001"/>
@@ -71,6 +71,8 @@
     </Schematic>
     <FaultMark mark="Recorded" fault="High too high" part="IC1" symbol="8173fbed-aa99-43e1-861e-c48cedfce6bc" pin="32" text="Mainboard Small 3"/>
     <FaultMark mark="Recorded" fault="High too low" part="IC2" symbol="bd1d8d92-a139-4d94-a532-eb51fd24762d" pin="3" text="1"/>
+    <FaultMark mark="Recorded" fault="Outputs fight" part="IC1" symbol="eeb384c4-3285-4cc4-bd9a-ff138e647c1b" pin="2" text="3"/>
+    <FaultMark mark="Not a fault" fault="Outputs fight" part="IC2" symbol="bd1d8d92-a139-4d94-a532-eb51fd24762d" pin="29" text="IC20 lets the W65C816 drive the bank straight out, against the latch&apos;s old value behind RN2&apos;s 220 ohms, until the latch follows.  The W65C816 drives hard and wins"/>
     <Test name="Runs a program" circuit="W65C816 Breakout">
       <Column pins="~{Reset}"/>
       <Column pins="PHI2"/>
@@ -105,133 +107,133 @@
       <Row cells="0 1 0 1 1 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
       <Row cells="0 0 1 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
       <Row cells="0 1 0 1 1 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
-      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z X X X X X X H X X X X X X H H 1 1 1 1" note="It starts"/>
-      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
-      <Row cells="1 1 0 0 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
-      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1" time="8"/>
+      <Row cells="1 1 0 0 1 00 X X X X X X H X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 00 X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z X X X X X X H X X X X X X H H 1 1 1 1"/>
-      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
-      <Row cells="1 1 0 0 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
-      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1" time="8"/>
+      <Row cells="1 1 0 0 1 00 X X X X X X H X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 00 X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z X X X X X X H X X X X X X H H 1 1 1 1"/>
-      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
-      <Row cells="1 1 0 0 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
-      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1" time="8"/>
+      <Row cells="1 1 0 0 1 00 X X X X X X H X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 00 X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z X X X X X X H X X X X X X H H 1 1 1 1"/>
-      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
-      <Row cells="1 1 0 0 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
-      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1" time="8"/>
+      <Row cells="1 1 0 0 1 00 X X X X X X H X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 00 X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z X X X X X X H X X X X X X H H 1 1 1 1"/>
-      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
-      <Row cells="1 1 0 0 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
-      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1" time="8"/>
+      <Row cells="1 1 0 0 1 00 X X X X X X H X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 00 X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z =FFFC =00 L H H L L L H H L X X H H 1 1 1 1" note="The reset vector"/>
-      <Row cells="1 1 0 1 1 Z =FFFC =00 L H H L L L H H L X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =FFFC =00 L H H L L L H H L X X X X 1 1 1 1" time="8"/>
       <Row cells="1 1 0 0 1 34 =FFFC =00 L H H L L L H H L X X L H 1 1 1 1"/>
-      <Row cells="1 0 0 0 0 34 X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 34 X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z =FFFD =00 L H H L L L H H L X X H H 1 1 1 1"/>
-      <Row cells="1 1 0 1 1 Z =FFFD =00 L H H L L L H H L X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =FFFD =00 L H H L L L H H L X X X X 1 1 1 1" time="8"/>
       <Row cells="1 1 0 0 1 12 =FFFD =00 L H H L L L H H L X X L H 1 1 1 1"/>
-      <Row cells="1 0 0 0 0 12 X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 12 X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z =1234 =00 H H H H H L H H L X X H H 1 1 1 1" note="CLC"/>
-      <Row cells="1 1 0 1 1 Z =1234 =00 H H H H H L H H L X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =1234 =00 H H H H H L H H L X X X X 1 1 1 1" time="8"/>
       <Row cells="1 1 0 0 1 18 =1234 =00 H H H H H L H H L X X L H 1 1 1 1"/>
-      <Row cells="1 0 0 0 0 18 X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 18 X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z X =00 L L L L H X H H L X X H H 1 1 1 1"/>
-      <Row cells="1 1 0 1 1 Z X =00 L L L L H X H H L X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z X =00 L L L L H X H H L X X X X 1 1 1 1" time="8"/>
       <Row cells="1 1 0 0 1 Z X =00 L L L L H X H H L X X H H 1 1 1 1"/>
-      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z =1235 =00 H H H H H L H H L X X H H 1 1 1 1" note="XCE: native mode"/>
-      <Row cells="1 1 0 1 1 Z =1235 =00 H H H H H L H H L X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =1235 =00 H H H H H L H H L X X X X 1 1 1 1" time="8"/>
       <Row cells="1 1 0 0 1 FB =1235 =00 H H H H H L H H L X X L H 1 1 1 1"/>
-      <Row cells="1 0 0 0 0 FB X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 FB X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z X =00 L L L L H X H X X X X H H 1 1 1 1"/>
-      <Row cells="1 1 0 1 1 Z X =00 L L L L H X H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z X =00 L L L L H X H X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 1 0 0 1 Z X =00 L L L L H X H X X X X H H 1 1 1 1"/>
-      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z =1236 =00 H H H H H L H L H X X H H 1 1 1 1" note="REP #20: M clear, X set"/>
-      <Row cells="1 1 0 1 1 Z =1236 =00 H H H H H L H L H X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =1236 =00 H H H H H L H L H X X X X 1 1 1 1" time="8"/>
       <Row cells="1 1 0 0 1 C2 =1236 =00 H H H H H L H L H X X L H 1 1 1 1"/>
-      <Row cells="1 0 0 0 0 C2 X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 C2 X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z =1237 =00 H L H L H L H L H X X H H 1 1 1 1"/>
-      <Row cells="1 1 0 1 1 Z =1237 =00 H L H L H L H L H X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =1237 =00 H L H L H L H L H X X X X 1 1 1 1" time="8"/>
       <Row cells="1 1 0 0 1 20 =1237 =00 H L H L H L H L H X X L H 1 1 1 1"/>
-      <Row cells="1 0 0 0 0 20 X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 20 X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z X =00 L L L L H X H X X X X H H 1 1 1 1"/>
-      <Row cells="1 1 0 1 1 Z X =00 L L L L H X H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z X =00 L L L L H X H X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 1 0 0 1 Z X =00 L L L L H X H X X X X H H 1 1 1 1"/>
-      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z =1238 =00 H H H H H L H L H X X H H 1 1 1 1" note="LDA #A55A"/>
-      <Row cells="1 1 0 1 1 Z =1238 =00 H H H H H L H L H X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =1238 =00 H H H H H L H L H X X X X 1 1 1 1" time="8"/>
       <Row cells="1 1 0 0 1 A9 =1238 =00 H H H H H L H L H X X L H 1 1 1 1"/>
-      <Row cells="1 0 0 0 0 A9 X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 A9 X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z =1239 =00 H L H L H L H L X L H H H 1 1 1 1"/>
-      <Row cells="1 1 0 1 1 Z =1239 =00 H L H L H L H L X L H X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =1239 =00 H L H L H L H L X L H X X 1 1 1 1" time="8"/>
       <Row cells="1 1 0 0 1 5A =1239 =00 H L H L H L H L X L H L H 1 1 1 1"/>
-      <Row cells="1 0 0 0 0 5A X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 5A X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z =123A =00 H L H L H L H X X L H H H 1 1 1 1"/>
-      <Row cells="1 1 0 1 1 Z =123A =00 H L H L H L H X X L H X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =123A =00 H L H L H L H X X L H X X 1 1 1 1" time="8"/>
       <Row cells="1 1 0 0 1 A5 =123A =00 H L H L H L H X X L H L H 1 1 1 1"/>
-      <Row cells="1 0 0 0 0 A5 X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 A5 X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z =123B =00 H H H H H L H X X L H H H 1 1 1 1" note="STA 5678"/>
-      <Row cells="1 1 0 1 1 Z =123B =00 H H H H H L H X X L H X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =123B =00 H H H H H L H X X L H X X 1 1 1 1" time="8"/>
       <Row cells="1 1 0 0 1 8D =123B =00 H H H H H L H X X L H L H 1 1 1 1"/>
-      <Row cells="1 0 0 0 0 8D X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 8D X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z =123C =00 H L H L H L H X X X X H H 1 1 1 1"/>
-      <Row cells="1 1 0 1 1 Z =123C =00 H L H L H L H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =123C =00 H L H L H L H X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 1 0 0 1 78 =123C =00 H L H L H L H X X X X L H 1 1 1 1"/>
-      <Row cells="1 0 0 0 0 78 X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 78 X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z =123D =00 H L H L H L H X X X X H H 1 1 1 1"/>
-      <Row cells="1 1 0 1 1 Z =123D =00 H L H L H L H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =123D =00 H L H L H L H X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 1 0 0 1 56 =123D =00 H L H L H L H X X X X L H 1 1 1 1"/>
-      <Row cells="1 0 0 0 0 56 X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 56 X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z =5678 =00 L H H L H L L X X X X H H 1 1 1 1" note="It writes"/>
-      <Row cells="1 1 0 1 1 Z =5678 =00 L H H L H L L X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =5678 =00 L H H L H L L X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 1 0 0 1 =5A =5678 =00 L H H L H L L X X X X H L 1 1 1 1"/>
-      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z =5679 =00 L H H L H L L X X X X H H 1 1 1 1"/>
-      <Row cells="1 1 0 1 1 Z =5679 =00 L H H L H L L X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =5679 =00 L H H L H L L X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 1 0 0 1 =A5 =5679 =00 L H H L H L L X X X X H L 1 1 1 1"/>
-      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z =123E =00 H H H H H L H X X X X H H 1 1 1 1" note="JML 123456"/>
-      <Row cells="1 1 0 1 1 Z =123E =00 H H H H H L H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =123E =00 H H H H H L H X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 1 0 0 1 5C =123E =00 H H H H H L H X X X X L H 1 1 1 1"/>
-      <Row cells="1 0 0 0 0 5C X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 5C X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z =123F =00 H L H L H L H X X X X H H 1 1 1 1"/>
-      <Row cells="1 1 0 1 1 Z =123F =00 H L H L H L H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =123F =00 H L H L H L H X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 1 0 0 1 56 =123F =00 H L H L H L H X X X X L H 1 1 1 1"/>
-      <Row cells="1 0 0 0 0 56 X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 56 X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z =1240 =00 H L H L H L H X X X X H H 1 1 1 1"/>
-      <Row cells="1 1 0 1 1 Z =1240 =00 H L H L H L H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =1240 =00 H L H L H L H X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 1 0 0 1 34 =1240 =00 H L H L H L H X X X X L H 1 1 1 1"/>
-      <Row cells="1 0 0 0 0 34 X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 34 X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z =1241 =00 H L H L H L H X X X X H H 1 1 1 1"/>
-      <Row cells="1 1 0 1 1 Z =1241 =00 H L H L H L H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =1241 =00 H L H L H L H X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 1 0 0 1 12 =1241 =00 H L H L H L H X X X X L H 1 1 1 1"/>
-      <Row cells="1 0 0 0 0 12 X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 12 X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z =3456 =12 H H H H H H H X X X X H H 1 1 1 1" note="Bank 12: LDA 9ABC"/>
-      <Row cells="1 1 0 1 1 Z =3456 =12 H H H H H H H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =3456 =12 H H H H H H H X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 1 0 0 1 AD =3456 =12 H H H H H H H X X X X L H 1 1 1 1"/>
-      <Row cells="1 0 0 0 0 AD X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 AD X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z =3457 =12 H L H L H H H X X X X H H 1 1 1 1"/>
-      <Row cells="1 1 0 1 1 Z =3457 =12 H L H L H H H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =3457 =12 H L H L H H H X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 1 0 0 1 BC =3457 =12 H L H L H H H X X X X L H 1 1 1 1"/>
-      <Row cells="1 0 0 0 0 BC X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 BC X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z =3458 =12 H L H L H H H X X X X H H 1 1 1 1"/>
-      <Row cells="1 1 0 1 1 Z =3458 =12 H L H L H H H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =3458 =12 H L H L H H H X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 1 0 0 1 9A =3458 =12 H L H L H H H X X X X L H 1 1 1 1"/>
-      <Row cells="1 0 0 0 0 9A X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 9A X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z =9ABC =00 L H H L H L H X X X X H H 1 1 1 1" note="Data from bank 0"/>
-      <Row cells="1 1 0 1 1 Z =9ABC =00 L H H L H L H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =9ABC =00 L H H L H L H X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 1 0 0 1 3C =9ABC =00 L H H L H L H X X X X L H 1 1 1 1"/>
-      <Row cells="1 0 0 0 0 3C X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 3C X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z =9ABD =00 L H H L H L H X X X X H H 1 1 1 1"/>
-      <Row cells="1 1 0 1 1 Z =9ABD =00 L H H L H L H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =9ABD =00 L H H L H L H X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 1 0 0 1 C3 =9ABD =00 L H H L H L H X X X X L H 1 1 1 1"/>
-      <Row cells="1 0 0 0 0 C3 X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 C3 X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z =3459 =12 H H H H H H H X X X X H H 1 1 1 1" note="and back"/>
-      <Row cells="1 1 0 1 1 Z =3459 =12 H H H H H H H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =3459 =12 H H H H H H H X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 1 0 0 1 EA =3459 =12 H H H H H H H X X X X L H 1 1 1 1"/>
     </Test>
     <Test name="Takes an NMI" circuit="W65C816 Breakout">
@@ -268,73 +270,73 @@
       <Row cells="0 1 0 1 1 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
       <Row cells="0 0 1 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
       <Row cells="0 1 0 1 1 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
-      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z X X X X X X H X X X X X X H H 1 1 1 1" note="It starts"/>
-      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
-      <Row cells="1 1 0 0 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
-      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1" time="8"/>
+      <Row cells="1 1 0 0 1 00 X X X X X X H X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 00 X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z X X X X X X H X X X X X X H H 1 1 1 1"/>
-      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
-      <Row cells="1 1 0 0 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
-      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1" time="8"/>
+      <Row cells="1 1 0 0 1 00 X X X X X X H X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 00 X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z X X X X X X H X X X X X X H H 1 1 1 1"/>
-      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
-      <Row cells="1 1 0 0 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
-      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1" time="8"/>
+      <Row cells="1 1 0 0 1 00 X X X X X X H X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 00 X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z X X X X X X H X X X X X X H H 1 1 1 1"/>
-      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
-      <Row cells="1 1 0 0 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
-      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1" time="8"/>
+      <Row cells="1 1 0 0 1 00 X X X X X X H X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 00 X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z X X X X X X H X X X X X X H H 1 1 1 1"/>
-      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
-      <Row cells="1 1 0 0 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
-      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1" time="8"/>
+      <Row cells="1 1 0 0 1 00 X X X X X X H X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 00 X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z =FFFC =00 L H H L L L H X X X X H H 1 1 1 1" note="The reset vector"/>
-      <Row cells="1 1 0 1 1 Z =FFFC =00 L H H L L L H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =FFFC =00 L H H L L L H X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 1 0 0 1 34 =FFFC =00 L H H L L L H X X X X L H 1 1 1 1"/>
-      <Row cells="1 0 0 0 0 34 X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 34 X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z =FFFD =00 L H H L L L H X X X X H H 1 1 1 1"/>
-      <Row cells="1 1 0 1 1 Z =FFFD =00 L H H L L L H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =FFFD =00 L H H L L L H X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 1 0 0 1 12 =FFFD =00 L H H L L L H X X X X L H 1 1 1 1"/>
-      <Row cells="1 0 0 0 0 12 X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 12 X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z =1234 =00 H H H H H L H X X X X H H 1 1 1 1" note="NOP"/>
-      <Row cells="1 1 0 1 1 Z =1234 =00 H H H H H L H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =1234 =00 H H H H H L H X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 1 0 0 1 EA =1234 =00 H H H H H L H X X X X L H 1 1 1 1"/>
-      <Row cells="1 0 0 0 0 EA X X X X X X X X X X X X X X X 1 1 1 0"/>
+      <Row cells="1 0 0 0 0 EA X X X X X X X X X X X X X X X 1 1 1 0" time="8"/>
       <Row cells="1 0 1 1 0 Z X =00 L L L L H X H X X X X H H 1 1 1 0" note="~NMI falls"/>
-      <Row cells="1 1 0 1 1 Z X =00 L L L L H X H X X X X X X 1 1 1 0"/>
+      <Row cells="1 1 0 1 1 Z X =00 L L L L H X H X X X X X X 1 1 1 0" time="8"/>
       <Row cells="1 1 0 0 1 Z X =00 L L L L H X H X X X X H H 1 1 1 0"/>
-      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z =1235 =00 H H H H H L H X X X X H H 1 1 1 1" note="The next opcode is dropped"/>
-      <Row cells="1 1 0 1 1 Z =1235 =00 H H H H H L H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =1235 =00 H H H H H L H X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 1 0 0 1 EA =1235 =00 H H H H H L H X X X X L H 1 1 1 1"/>
-      <Row cells="1 0 0 0 0 EA X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 EA X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z X =00 L L L L H X H X X X X H H 1 1 1 1"/>
-      <Row cells="1 1 0 1 1 Z X =00 L L L L H X H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z X =00 L L L L H X H X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 1 0 0 1 Z X =00 L L L L H X H X X X X H H 1 1 1 1"/>
-      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z X =00 L H H L H X L X X X X H H 1 1 1 1" note="It pushes where it was and P"/>
-      <Row cells="1 1 0 1 1 Z X =00 L H H L H X L X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z X =00 L H H L H X L X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 1 0 0 1 =12 X =00 L H H L H X L X X X X H L 1 1 1 1"/>
-      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z X =00 L H H L H X L X X X X H H 1 1 1 1"/>
-      <Row cells="1 1 0 1 1 Z X =00 L H H L H X L X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z X =00 L H H L H X L X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 1 0 0 1 =35 X =00 L H H L H X L X X X X H L 1 1 1 1"/>
-      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z X =00 L H H L H X L X X X X H H 1 1 1 1"/>
-      <Row cells="1 1 0 1 1 Z X =00 L H H L H X L X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z X =00 L H H L H X L X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 1 0 0 1 X X =00 L H H L H X L X X X X H L 1 1 1 1"/>
-      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z =FFFA =00 L H H L L L H X X X X H H 1 1 1 1" note="The NMI vector"/>
-      <Row cells="1 1 0 1 1 Z =FFFA =00 L H H L L L H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =FFFA =00 L H H L L L H X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 1 0 0 1 00 =FFFA =00 L H H L L L H X X X X L H 1 1 1 1"/>
-      <Row cells="1 0 0 0 0 00 X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 00 X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z =FFFB =00 L H H L L L H X X X X H H 1 1 1 1"/>
-      <Row cells="1 1 0 1 1 Z =FFFB =00 L H H L L L H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =FFFB =00 L H H L L L H X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 1 0 0 1 20 =FFFB =00 L H H L L L H X X X X L H 1 1 1 1"/>
-      <Row cells="1 0 0 0 0 20 X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 20 X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z =2000 =00 H H H H H L H X X X X H H 1 1 1 1" note="The handler"/>
-      <Row cells="1 1 0 1 1 Z =2000 =00 H H H H H L H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =2000 =00 H H H H H L H X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 1 0 0 1 EA =2000 =00 H H H H H L H X X X X L H 1 1 1 1"/>
     </Test>
     <Test name="BE" circuit="W65C816 Breakout">
@@ -371,37 +373,37 @@
       <Row cells="0 1 0 1 1 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
       <Row cells="0 0 1 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
       <Row cells="0 1 0 1 1 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
-      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z X X X X X X H X X X X X X H H 1 1 1 1" note="It starts"/>
-      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
-      <Row cells="1 1 0 0 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
-      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1" time="8"/>
+      <Row cells="1 1 0 0 1 00 X X X X X X H X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 00 X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z X X X X X X H X X X X X X H H 1 1 1 1"/>
-      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
-      <Row cells="1 1 0 0 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
-      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1" time="8"/>
+      <Row cells="1 1 0 0 1 00 X X X X X X H X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 00 X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z X X X X X X H X X X X X X H H 1 1 1 1"/>
-      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
-      <Row cells="1 1 0 0 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
-      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1" time="8"/>
+      <Row cells="1 1 0 0 1 00 X X X X X X H X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 00 X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z X X X X X X H X X X X X X H H 1 1 1 1"/>
-      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
-      <Row cells="1 1 0 0 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
-      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1" time="8"/>
+      <Row cells="1 1 0 0 1 00 X X X X X X H X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 00 X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z X X X X X X H X X X X X X H H 1 1 1 1"/>
-      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
-      <Row cells="1 1 0 0 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
-      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1" time="8"/>
+      <Row cells="1 1 0 0 1 00 X X X X X X H X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 00 X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z =FFFC =00 L H H L L L H X X X X H H 1 1 1 1" note="The reset vector"/>
-      <Row cells="1 1 0 1 1 Z =FFFC =00 L H H L L L H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =FFFC =00 L H H L L L H X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 1 0 0 1 34 =FFFC =00 L H H L L L H X X X X L H 1 1 1 1"/>
-      <Row cells="1 0 0 0 0 34 X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 34 X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z =FFFD =00 L H H L L L H X X X X H H 1 1 1 1"/>
-      <Row cells="1 1 0 1 1 Z =FFFD =00 L H H L L L H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =FFFD =00 L H H L L L H X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 1 0 0 1 12 =FFFD =00 L H H L L L H X X X X L H 1 1 1 1"/>
-      <Row cells="1 0 0 0 0 12 X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 12 X X X X X X X X X X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 0 1 1 0 Z =1234 =00 H H H H H L H X X X X H H 1 1 1 1" note="NOP"/>
-      <Row cells="1 1 0 1 1 Z =1234 =00 H H H H H L H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =1234 =00 H H H H H L H X X X X X X 1 1 1 1" time="8"/>
       <Row cells="1 1 0 0 1 EA =1234 =00 H H H H H L H X X X X L H 1 1 1 1"/>
       <Row cells="1 1 0 1 1 Z Z Z X X X X X X H X X X X Z Z 0 1 1 1" note="BE low: it lets go of the bus"/>
       <Row cells="1 0 0 1 0 Z Z Z X X X X X X H X X X X Z Z 0 1 1 1" note="PHI2 falls"/>
@@ -442,75 +444,75 @@
       <Row cells="0 1 0 1 1 Z X X X X X X X X X X X X X X X 1 1 1 1 X"/>
       <Row cells="0 0 1 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1 X"/>
       <Row cells="0 1 0 1 1 Z X X X X X X X X X X X X X X X 1 1 1 1 X"/>
-      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1 X" time="8"/>
       <Row cells="1 0 1 1 0 Z X X X X X X H X X X X X X H H 1 1 1 1 X" note="It starts"/>
-      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1 X"/>
-      <Row cells="1 1 0 0 1 Z X X X X X X H X X X X X X X X 1 1 1 1 X"/>
-      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1 X" time="8"/>
+      <Row cells="1 1 0 0 1 00 X X X X X X H X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 0 0 0 0 00 X X X X X X X X X X X X X X X 1 1 1 1 X" time="8"/>
       <Row cells="1 0 1 1 0 Z X X X X X X H X X X X X X H H 1 1 1 1 X"/>
-      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1 X"/>
-      <Row cells="1 1 0 0 1 Z X X X X X X H X X X X X X X X 1 1 1 1 X"/>
-      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1 X" time="8"/>
+      <Row cells="1 1 0 0 1 00 X X X X X X H X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 0 0 0 0 00 X X X X X X X X X X X X X X X 1 1 1 1 X" time="8"/>
       <Row cells="1 0 1 1 0 Z X X X X X X H X X X X X X H H 1 1 1 1 X"/>
-      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1 X"/>
-      <Row cells="1 1 0 0 1 Z X X X X X X H X X X X X X X X 1 1 1 1 X"/>
-      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1 X" time="8"/>
+      <Row cells="1 1 0 0 1 00 X X X X X X H X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 0 0 0 0 00 X X X X X X X X X X X X X X X 1 1 1 1 X" time="8"/>
       <Row cells="1 0 1 1 0 Z X X X X X X H X X X X X X H H 1 1 1 1 X"/>
-      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1 X"/>
-      <Row cells="1 1 0 0 1 Z X X X X X X H X X X X X X X X 1 1 1 1 X"/>
-      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1 X" time="8"/>
+      <Row cells="1 1 0 0 1 00 X X X X X X H X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 0 0 0 0 00 X X X X X X X X X X X X X X X 1 1 1 1 X" time="8"/>
       <Row cells="1 0 1 1 0 Z X X X X X X H X X X X X X H H 1 1 1 1 X"/>
-      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1 X"/>
-      <Row cells="1 1 0 0 1 Z X X X X X X H X X X X X X X X 1 1 1 1 X"/>
-      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1 X" time="8"/>
+      <Row cells="1 1 0 0 1 00 X X X X X X H X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 0 0 0 0 00 X X X X X X X X X X X X X X X 1 1 1 1 X" time="8"/>
       <Row cells="1 0 1 1 0 Z =FFFC =00 L H H L L L H X X X X H H 1 1 1 1 X" note="The reset vector"/>
-      <Row cells="1 1 0 1 1 Z =FFFC =00 L H H L L L H X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 1 0 1 1 Z =FFFC =00 L H H L L L H X X X X X X 1 1 1 1 X" time="8"/>
       <Row cells="1 1 0 0 1 34 =FFFC =00 L H H L L L H X X X X L H 1 1 1 1 X"/>
-      <Row cells="1 0 0 0 0 34 X X X X X X X X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 0 0 0 0 34 X X X X X X X X X X X X X X X 1 1 1 1 X" time="8"/>
       <Row cells="1 0 1 1 0 Z =FFFD =00 L H H L L L H X X X X H H 1 1 1 1 X"/>
-      <Row cells="1 1 0 1 1 Z =FFFD =00 L H H L L L H X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 1 0 1 1 Z =FFFD =00 L H H L L L H X X X X X X 1 1 1 1 X" time="8"/>
       <Row cells="1 1 0 0 1 12 =FFFD =00 L H H L L L H X X X X L H 1 1 1 1 X"/>
-      <Row cells="1 0 0 0 0 12 X X X X X X X X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 0 0 0 0 12 X X X X X X X X X X X X X X X 1 1 1 1 X" time="8"/>
       <Row cells="1 0 1 1 0 Z =1234 =00 H H H H H L H X X X X H H 1 1 1 1 H" note="LDA #42"/>
-      <Row cells="1 1 0 1 1 Z =1234 =00 H H H H H L H X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 1 0 1 1 Z =1234 =00 H H H H H L H X X X X X X 1 1 1 1 X" time="8"/>
       <Row cells="1 1 0 0 1 A9 =1234 =00 H H H H H L H X X X X L H 1 1 1 1 H"/>
-      <Row cells="1 0 0 0 0 A9 X X X X X X X X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 0 0 0 0 A9 X X X X X X X X X X X X X X X 1 1 1 1 X" time="8"/>
       <Row cells="1 0 1 1 0 Z =1235 =00 H L H L H L H X X X X H H 1 1 1 1 L"/>
-      <Row cells="1 1 0 1 1 Z =1235 =00 H L H L H L H X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 1 0 1 1 Z =1235 =00 H L H L H L H X X X X X X 1 1 1 1 X" time="8"/>
       <Row cells="1 1 0 0 1 42 =1235 =00 H L H L H L H X X X X L H 1 1 1 1 L"/>
-      <Row cells="1 0 0 0 0 42 X X X X X X X X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 0 0 0 0 42 X X X X X X X X X X X X X X X 1 1 1 1 X" time="8"/>
       <Row cells="1 0 1 1 0 Z =1236 =00 H H H H H L H X X X X H H 1 1 1 1 H" note="LDA #43"/>
-      <Row cells="1 1 0 1 1 Z =1236 =00 H H H H H L H X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 1 0 1 1 Z =1236 =00 H H H H H L H X X X X X X 1 1 1 1 X" time="8"/>
       <Row cells="1 1 0 0 1 A9 =1236 =00 H H H H H L H X X X X L H 1 1 1 1 H"/>
-      <Row cells="1 0 0 0 0 A9 X X X X X X X X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 0 0 0 0 A9 X X X X X X X X X X X X X X X 1 1 1 1 X" time="8"/>
       <Row cells="1 0 1 1 0 Z =1237 =00 H L H L H L H X X X X H H 1 1 1 1 L"/>
-      <Row cells="1 1 0 1 1 Z =1237 =00 H L H L H L H X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 1 0 1 1 Z =1237 =00 H L H L H L H X X X X X X 1 1 1 1 X" time="8"/>
       <Row cells="1 1 0 0 1 43 =1237 =00 H L H L H L H X X X X L H 1 1 1 1 L"/>
-      <Row cells="1 0 0 0 0 43 X X X X X X X X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 0 0 0 0 43 X X X X X X X X X X X X X X X 1 1 1 1 X" time="8"/>
       <Row cells="1 0 1 1 0 Z =1238 =00 H H H H H L H X X X X H H 1 1 1 1 H" note="NOP"/>
-      <Row cells="1 1 0 1 1 Z =1238 =00 H H H H H L H X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 1 0 1 1 Z =1238 =00 H H H H H L H X X X X X X 1 1 1 1 X" time="8"/>
       <Row cells="1 1 0 0 1 EA =1238 =00 H H H H H L H X X X X L H 1 1 1 1 H"/>
-      <Row cells="1 0 0 0 0 EA X X X X X X X X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 0 0 0 0 EA X X X X X X X X X X X X X X X 1 1 1 1 X" time="8"/>
       <Row cells="1 0 1 1 0 Z X =00 L L L L H X H X X X X H H 1 1 1 1 L"/>
-      <Row cells="1 1 0 1 1 Z X =00 L L L L H X H X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 1 0 1 1 Z X =00 L L L L H X H X X X X X X 1 1 1 1 X" time="8"/>
       <Row cells="1 1 0 0 1 Z X =00 L L L L H X H X X X X H H 1 1 1 1 L"/>
-      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1 X" time="8"/>
       <Row cells="1 0 1 1 0 Z =1239 =00 H H H H H L H X X X X H H 1 1 1 1 H" note="The opcode after it"/>
-      <Row cells="1 1 0 1 1 Z =1239 =00 H H H H H L H X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 1 0 1 1 Z =1239 =00 H H H H H L H X X X X X X 1 1 1 1 X" time="8"/>
       <Row cells="1 1 0 0 1 EA =1239 =00 H H H H H L H X X X X L H 1 1 1 1 H"/>
-      <Row cells="1 0 0 0 0 EA X X X X X X X X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 0 0 0 0 EA X X X X X X X X X X X X X X X 1 1 1 1 X" time="8"/>
       <Row cells="1 0 1 1 0 Z X =00 L L L L H X H X X X X H H 1 1 1 1 L"/>
-      <Row cells="1 1 0 1 1 Z X =00 L L L L H X H X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 1 0 1 1 Z X =00 L L L L H X H X X X X X X 1 1 1 1 X" time="8"/>
       <Row cells="1 1 0 0 1 Z X =00 L L L L H X H X X X X H H 1 1 1 1 L"/>
-      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1 X" time="8"/>
       <Row cells="1 0 1 1 0 Z =123A =00 H H H H H L H X X X X H H 1 1 1 1 H"/>
-      <Row cells="1 1 0 1 1 Z =123A =00 H H H H H L H X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 1 0 1 1 Z =123A =00 H H H H H L H X X X X X X 1 1 1 1 X" time="8"/>
       <Row cells="1 1 0 0 1 EA =123A =00 H H H H H L H X X X X L H 1 1 1 1 H"/>
     </Test>
     <Circuit type="W65C816 Breakout" leftPositions="46" rightPositions="46" bottomPositions="8">
-      <Logic74Package name="IC19" x="301" y="128" rotation="East" schematicSymbol="01455a2d-420b-463a-a43b-6f0f32f5af3b" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="2G125" pinSpacing="2" pinLayout="1OE=L0,1A=L2,2OE=L4,2A=L6,1Y=R2,2Y=R6"/>
-      <Logic74Package name="IC3" x="371" y="75" rotation="East" schematicSymbol="084ab911-e33a-42f4-b205-45b789849f08" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="139" pinSpacing="2" pinLayout="2E=L0,2A1=L2,2A0=L4,2Y0=R2,2Y1=R4,2Y2=R6,2Y3=R8"/>
-      <Logic74Unit name="IC4" x="373" y="147" rotation="East" schematicSymbol="1d83bc0f-c981-497e-b3e2-524d18ab19f6" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G00" unit="A" pinSpacing="2"/>
+      <Logic74Package name="IC19" x="301" y="128" rotation="East" schematicSymbol="01455a2d-420b-463a-a43b-6f0f32f5af3b" schematicPins="1OE=1,1A=2,2OE=7,2A=5,1Y=6,2Y=3" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="2G125" pinSpacing="2" pinLayout="1OE=L0,1A=L2,2OE=L4,2A=L6,1Y=R2,2Y=R6"/>
+      <Logic74Package name="IC3" x="371" y="75" rotation="East" schematicSymbol="084ab911-e33a-42f4-b205-45b789849f08" schematicPins="2E=15,2A1=13,2A0=14,2Y0=12,2Y1=11,2Y2=10,2Y3=9" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="139" pinSpacing="2" pinLayout="2E=L0,2A1=L2,2A0=L4,2Y0=R2,2Y1=R4,2Y2=R6,2Y3=R8"/>
+      <Logic74Unit name="IC4" x="373" y="147" rotation="East" schematicSymbol="1d83bc0f-c981-497e-b3e2-524d18ab19f6" schematicPins="Input 0=2,Input 1=1,Output=4" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G00" unit="A" pinSpacing="2"/>
       <Pin name="Opcode Valid" x="39" y="118" rotation="West" schematicSymbol="3a9dff24-2ab0-4071-a485-b2c82e8677cf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="38" inverting="false" clockNotch="false" connectorPins="J7 1"/>
       <Pin name="A0" x="39" y="123" rotation="West" schematicSymbol="3a9dff24-2ab0-4071-a485-b2c82e8677cf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="27" inverting="false" clockNotch="false" connectorPins="J7 2"/>
       <Pin name="A1" x="39" y="133" rotation="West" schematicSymbol="3a9dff24-2ab0-4071-a485-b2c82e8677cf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="26" inverting="false" clockNotch="false" connectorPins="J7 4"/>
@@ -569,25 +571,25 @@
       <Pin name="BA2" x="60" y="258" rotation="East" schematicSymbol="3a9dff24-2ab0-4071-a485-b2c82e8677cf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="9" inverting="false" clockNotch="false" connectorPins="J7 36"/>
       <Pin name="BA3" x="60" y="268" rotation="East" schematicSymbol="3a9dff24-2ab0-4071-a485-b2c82e8677cf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="8" inverting="false" clockNotch="false" connectorPins="J7 34"/>
       <Pin name="~{BANK 0}" x="60" y="273" rotation="East" schematicSymbol="3a9dff24-2ab0-4071-a485-b2c82e8677cf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="42" inverting="true" clockNotch="false" connectorPins="J7 33"/>
-      <Logic74Unit name="IC9" x="389" y="217" rotation="East" schematicSymbol="4183090d-5855-46a6-9304-0163746e9272" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="74" unit="B" pinSpacing="2"/>
-      <Logic74Unit name="IC8" x="235" y="124" rotation="East" schematicSymbol="4b717c78-164d-4fc5-9874-db4e68b6bd27" family="LVC" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="1G02" unit="A" pinSpacing="2"/>
-      <Logic74Unit name="IC11" x="146" y="190" rotation="East" schematicSymbol="4f294437-fa78-4b22-9dc8-72c1c69fe7d0" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="2G04" unit="A" pinSpacing="2"/>
-      <Logic74Unit name="IC11" x="180" y="183" rotation="East" schematicSymbol="57b1cbf4-ba59-49e4-94e1-bbc222d59c36" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="2G04" unit="B" pinSpacing="2"/>
-      <Logic74Package name="IC6" x="267" y="172" rotation="East" schematicSymbol="6c43318c-9651-4e23-b4c0-e437f552b1cf" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="74" pinSpacing="2" pinLayout="1CP=L0,1SD=L2,1D=L4,1RD=L6,2CP=L8,2SD=L10,2D=L12,2RD=L14,1Q=R2,1QB=R4,2Q=R10,2QB=R12"/>
-      <Logic74Unit name="IC14" x="288" y="215" rotation="East" schematicSymbol="70e6319d-4dcf-4fd3-b6ca-62708260ceba" family="LVC" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="1G332" unit="A" pinSpacing="2"/>
-      <Logic74Package name="IC3" x="269" y="132" rotation="East" schematicSymbol="7321ad13-76db-4eb9-bfeb-3bb5ec008a30" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="139" pinSpacing="2" pinLayout="1A1=L2,1Y0=R2,1Y1=R4,1Y2=R6,1Y3=R8,1E=L0,1A0=L4"/>
-      <Logic74Package name="IC7" x="261" y="93" rotation="East" schematicSymbol="776b3560-e570-41a3-9d1e-312673053ff7" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="2G08" pinSpacing="2"/>
-      <Logic74Package name="IC18" x="266" y="70" rotation="East" schematicSymbol="7f01f11d-3da4-4cbb-89f5-b9f87fd2b2ac" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="2G86" pinSpacing="2"/>
-      <Logic74Unit name="IC12" x="258" y="231" rotation="East" schematicSymbol="7f1d5a67-884c-4aed-b488-874fc19807db" family="LVC" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="1G332" unit="A" pinSpacing="2"/>
-      <Logic74Package name="IC1" x="159" y="180" rotation="East" schematicSymbol="8173fbed-aa99-43e1-861e-c48cedfce6bc" family="ALVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" vccBRail="5V" partType="164245" pinSpacing="2" pinLayout="2OE=R0,2DIR=R2,2B7=R4,2B6=R6,2B5=R8,2B4=R10,2B3=R12,2B2=R14,2B1=R16,2B0=R18,2A7=L4,2A6=L6,2A5=L8,2A4=L10,2A3=L12,2A2=L14,2A1=L16,2A0=L18"/>
-      <W65C816 name="IC2" x="154" y="117" rotation="East" schematicSymbol="bd1d8d92-a139-4d94-a532-eb51fd24762d" family="LVC" explicitPowerPorts="false" vccRail="5V" gndRail="GND" pinSpacing="2" pinLayout="PHI2=L0,RESB=L2,NMIB=L4,IRQB=L6,ABORTB=L8,RDY=L10,BE=L12,RWB=R4,VDA=R6,VPA=R8,VPB=R10,Address =R28,MLB=R44,E=R46,MX=R48,Data =L24"/>
-      <Logic74Unit name="IC16" x="297" y="78" rotation="East" schematicSymbol="cdccec30-8cef-4adb-ab66-3f42533cbdf3" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G32" unit="A" pinSpacing="2"/>
-      <Logic74Unit name="IC10" x="257" y="208" rotation="East" schematicSymbol="d3c06198-63cb-4ce8-9743-3e1cef9fd9dc" family="LVC" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="1G332" unit="A" pinSpacing="2"/>
-      <Logic74Unit name="IC13" x="235" y="220" rotation="East" schematicSymbol="e726b29b-0a4c-4751-bb98-da2f9092d9be" family="LVC" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="1G332" unit="A" pinSpacing="2"/>
-      <Logic74Package name="IC1" x="407" y="97" rotation="East" schematicSymbol="eeb384c4-3285-4cc4-bd9a-ff138e647c1b" family="ALVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" vccBRail="5V" partType="164245" pinSpacing="2" pinLayout="1OE=L0,1DIR=L2,1B7=L4,1B6=L6,1B5=L8,1B4=L10,1B3=L12,1B2=L14,1B1=L16,1B0=L18,1A7=R4,1A6=R6,1A5=R8,1A4=R10,1A3=R12,1A2=R14,1A1=R16,1A0=R18"/>
-      <Logic74Package name="IC5" x="371" y="121" rotation="East" schematicSymbol="f466b26b-db53-410a-86ce-e21b113f267d" family="VHCT" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="573" pinSpacing="2" pinLayout="OE=L0,LE=L2,D7=L4,D6=L6,D5=L8,D4=L10,D3=L12,D2=L14,D1=L16,D0=L18,Q7=R4,Q6=R6,Q5=R8,Q4=R10,Q3=R12,Q2=R14,Q1=R16,Q0=R18"/>
-      <Logic74Package name="IC20" x="410" y="163" rotation="East" schematicSymbol="f9ffa1b8-d3f9-4f94-b4b8-34dd1e83b0b8" family="CBT" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="3244" pinSpacing="2" pinLayout="1OE=L0,1A0=L2,1A1=L4,1A2=L6,1A3=L8,2OE=L10,2A0=L12,2A1=L14,2A2=L16,2A3=L18,1B0=R2,1B1=R4,1B2=R6,1B3=R8,2B0=R12,2B1=R14,2B2=R16,2B3=R18"/>
-      <Logic74Unit name="IC9" x="240" y="69" rotation="East" schematicSymbol="fdb31ac9-eaa5-4f99-8ace-6f3db53874f6" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="74" unit="A" pinSpacing="2"/>
+      <Logic74Unit name="IC9" x="389" y="217" rotation="East" schematicSymbol="4183090d-5855-46a6-9304-0163746e9272" schematicPins="CP=11,SD=10,D=12,RD=13,Q=9,QB=8" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="74" unit="B" pinSpacing="2"/>
+      <Logic74Unit name="IC8" x="235" y="124" rotation="East" schematicSymbol="4b717c78-164d-4fc5-9874-db4e68b6bd27" schematicPins="Input 0=2,Input 1=1,Output=4" family="LVC" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="1G02" unit="A" pinSpacing="2"/>
+      <Logic74Unit name="IC11" x="146" y="190" rotation="East" schematicSymbol="4f294437-fa78-4b22-9dc8-72c1c69fe7d0" schematicPins="Input=1,Output=6" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="2G04" unit="A" pinSpacing="2"/>
+      <Logic74Unit name="IC11" x="180" y="183" rotation="East" schematicSymbol="57b1cbf4-ba59-49e4-94e1-bbc222d59c36" schematicPins="Input=3,Output=4" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="2G04" unit="B" pinSpacing="2"/>
+      <Logic74Package name="IC6" x="267" y="172" rotation="East" schematicSymbol="6c43318c-9651-4e23-b4c0-e437f552b1cf" schematicPins="1CP=3,1SD=4,1D=2,1RD=1,2CP=11,2SD=10,2D=12,2RD=13,1Q=5,1QB=6,2Q=9,2QB=8" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="74" pinSpacing="2" pinLayout="1CP=L0,1SD=L2,1D=L4,1RD=L6,2CP=L8,2SD=L10,2D=L12,2RD=L14,1Q=R2,1QB=R4,2Q=R10,2QB=R12"/>
+      <Logic74Unit name="IC14" x="288" y="215" rotation="East" schematicSymbol="70e6319d-4dcf-4fd3-b6ca-62708260ceba" schematicPins="Input 0=1,Input 1=3,Input 2=6,Output=4" family="LVC" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="1G332" unit="A" pinSpacing="2"/>
+      <Logic74Package name="IC3" x="269" y="132" rotation="East" schematicSymbol="7321ad13-76db-4eb9-bfeb-3bb5ec008a30" schematicPins="1A1=3,1Y0=4,1Y1=5,1Y2=6,1Y3=7,1E=1,1A0=2" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="139" pinSpacing="2" pinLayout="1A1=L2,1Y0=R2,1Y1=R4,1Y2=R6,1Y3=R8,1E=L0,1A0=L4"/>
+      <Logic74Package name="IC7" x="261" y="93" rotation="East" schematicSymbol="776b3560-e570-41a3-9d1e-312673053ff7" schematicPins="1A=1,1B=2,2A=5,2B=6,1Y=7,2Y=3" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="2G08" pinSpacing="2"/>
+      <Logic74Package name="IC18" x="266" y="70" rotation="East" schematicSymbol="7f01f11d-3da4-4cbb-89f5-b9f87fd2b2ac" schematicPins="1A=1,1B=2,2A=5,2B=6,1Y=7,2Y=3" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="2G86" pinSpacing="2"/>
+      <Logic74Unit name="IC12" x="258" y="231" rotation="East" schematicSymbol="7f1d5a67-884c-4aed-b488-874fc19807db" schematicPins="Input 0=1,Input 1=3,Input 2=6,Output=4" family="LVC" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="1G332" unit="A" pinSpacing="2"/>
+      <Logic74Package name="IC1" x="159" y="180" rotation="East" schematicSymbol="8173fbed-aa99-43e1-861e-c48cedfce6bc" schematicPins="2OE=25,2DIR=24,2B7=23,2B6=22,2B5=20,2B4=19,2B3=17,2B2=16,2B1=14,2B0=13,2A7=26,2A6=27,2A5=29,2A4=30,2A3=32,2A2=33,2A1=35,2A0=36" family="ALVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" vccBRail="5V" partType="164245" pinSpacing="2" pinLayout="2OE=R0,2DIR=R2,2B7=R4,2B6=R6,2B5=R8,2B4=R10,2B3=R12,2B2=R14,2B1=R16,2B0=R18,2A7=L4,2A6=L6,2A5=L8,2A4=L10,2A3=L12,2A2=L14,2A1=L16,2A0=L18"/>
+      <W65C816 name="IC2" x="154" y="117" rotation="East" schematicSymbol="bd1d8d92-a139-4d94-a532-eb51fd24762d" schematicPins="PHI2=41,RESB=44,NMIB=7,IRQB=5,ABORTB=4,RDY=3,BE=40,RWB=38,VDA=43,VPA=8,VPB=2,MLB=6,E=39,MX=42,Data 7=29,Data 6=30,Data 5=31,Data 4=32,Data 3=33,Data 2=34,Data 1=35,Data 0=36,Address 15=28,Address 14=27,Address 13=26,Address 12=25,Address 11=22,Address 10=21,Address 9=20,Address 8=19,Address 7=18,Address 6=17,Address 5=16,Address 4=15,Address 3=14,Address 2=13,Address 1=11,Address 0=10" family="LVC" explicitPowerPorts="false" vccRail="5V" gndRail="GND" pinSpacing="2" pinLayout="PHI2=L0,RESB=L2,NMIB=L4,IRQB=L6,ABORTB=L8,RDY=L10,BE=L12,RWB=R4,VDA=R6,VPA=R8,VPB=R10,Address =R28,MLB=R44,E=R46,MX=R48,Data =L24"/>
+      <Logic74Unit name="IC16" x="297" y="78" rotation="East" schematicSymbol="cdccec30-8cef-4adb-ab66-3f42533cbdf3" schematicPins="Input 0=2,Input 1=1,Output=4" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G32" unit="A" pinSpacing="2"/>
+      <Logic74Unit name="IC10" x="257" y="208" rotation="East" schematicSymbol="d3c06198-63cb-4ce8-9743-3e1cef9fd9dc" schematicPins="Input 0=1,Input 1=3,Input 2=6,Output=4" family="LVC" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="1G332" unit="A" pinSpacing="2"/>
+      <Logic74Unit name="IC13" x="235" y="220" rotation="East" schematicSymbol="e726b29b-0a4c-4751-bb98-da2f9092d9be" schematicPins="Input 0=1,Input 1=3,Input 2=6,Output=4" family="LVC" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="1G332" unit="A" pinSpacing="2"/>
+      <Logic74Package name="IC1" x="407" y="97" rotation="East" schematicSymbol="eeb384c4-3285-4cc4-bd9a-ff138e647c1b" schematicPins="1OE=48,1DIR=1,1B7=12,1B6=11,1B5=9,1B4=8,1B3=6,1B2=5,1B1=3,1B0=2,1A7=37,1A6=38,1A5=40,1A4=41,1A3=43,1A2=44,1A1=46,1A0=47" family="ALVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" vccBRail="5V" partType="164245" pinSpacing="2" pinLayout="1OE=L0,1DIR=L2,1B7=L4,1B6=L6,1B5=L8,1B4=L10,1B3=L12,1B2=L14,1B1=L16,1B0=L18,1A7=R4,1A6=R6,1A5=R8,1A4=R10,1A3=R12,1A2=R14,1A1=R16,1A0=R18"/>
+      <Logic74Package name="IC5" x="371" y="121" rotation="East" schematicSymbol="f466b26b-db53-410a-86ce-e21b113f267d" schematicPins="OE=1,LE=11,D7=9,D6=8,D5=7,D4=6,D3=5,D2=4,D1=3,D0=2,Q7=12,Q6=13,Q5=14,Q4=15,Q3=16,Q2=17,Q1=18,Q0=19" family="VHCT" explicitPowerPorts="false" vccRail="5V" gndRail="GND" seriesResistors="Q4=220,Q5=220,Q6=220,Q7=220,Q0=220,Q1=220,Q2=220,Q3=220" partType="573" pinSpacing="2" pinLayout="OE=L0,LE=L2,D7=L4,D6=L6,D5=L8,D4=L10,D3=L12,D2=L14,D1=L16,D0=L18,Q7=R4,Q6=R6,Q5=R8,Q4=R10,Q3=R12,Q2=R14,Q1=R16,Q0=R18"/>
+      <Logic74Package name="IC20" x="410" y="163" rotation="East" schematicSymbol="f9ffa1b8-d3f9-4f94-b4b8-34dd1e83b0b8" schematicPins="1OE=1,1A0=2,1A1=4,1A2=6,1A3=8,2OE=19,2A0=11,2A1=13,2A2=15,2A3=17,1B0=18,1B1=16,1B2=14,1B3=12,2B0=9,2B1=7,2B2=5,2B3=3" family="CBT" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="3244" pinSpacing="2" pinLayout="1OE=L0,1A0=L2,1A1=L4,1A2=L6,1A3=L8,2OE=L10,2A0=L12,2A1=L14,2A2=L16,2A3=L18,1B0=R2,1B1=R4,1B2=R6,1B3=R8,2B0=R12,2B1=R14,2B2=R16,2B3=R18"/>
+      <Logic74Unit name="IC9" x="240" y="69" rotation="East" schematicSymbol="fdb31ac9-eaa5-4f99-8ace-6f3db53874f6" schematicPins="CP=3,SD=4,D=2,RD=1,Q=5,QB=6" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="74" unit="A" pinSpacing="2"/>
       <Tunnel name="BA4" x="400" y="129" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="BA4" x="416" y="129" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="BA5" x="400" y="132" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>

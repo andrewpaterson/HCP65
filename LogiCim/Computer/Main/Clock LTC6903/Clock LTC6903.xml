@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits powerUp="Random" powerUpSeed="1">
-    <Schematic file="../../../../Kicad/Computer/Main/Clock LTC6903/Clock LTC6903.kicad_sch" madeWith="6" contents="-3866266309305731688" converted="2361400465025089054" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Main/Clock LTC6903/Clock LTC6903.kicad_sch" madeWith="7" contents="-3866266309305731688" converted="-8731386096109509818" pinsPlaced="false">
       <Connector reference="J2" pins="3">
         <ConnectorPin number="1" x="85.090000000000003" y="39.369999999999997"/>
         <ConnectorPin number="2" x="85.090000000000003" y="41.909999999999997"/>
@@ -26,7 +26,7 @@
       <Pin name="SDI" x="82" y="48" rotation="East" schematicSymbol="5f31ecaa-bc1b-4185-9574-01c07dbe6fb4" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="1" inverting="false" clockNotch="false" connectorPins="J3 1"/>
       <Pin name="SCK" x="82" y="53" rotation="East" schematicSymbol="5f31ecaa-bc1b-4185-9574-01c07dbe6fb4" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J3 2"/>
       <Pin name="~{SEN}" x="82" y="58" rotation="East" schematicSymbol="5f31ecaa-bc1b-4185-9574-01c07dbe6fb4" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="3" inverting="false" clockNotch="false" connectorPins="J3 3"/>
-      <LTC6903 name="IC1" x="101" y="53" rotation="East" schematicSymbol="9bbaa77b-9981-49af-9fe8-81904fca9317" family="LVC" explicitPowerPorts="false" vccRail="3.3V" gndRail="GND" pinSpacing="2" pinLayout="SDI=L0,SCK=L2,SEN=L4,OE=R2,CLK=R4,CLKB=R6"/>
+      <LTC6903 name="IC1" x="101" y="53" rotation="East" schematicSymbol="9bbaa77b-9981-49af-9fe8-81904fca9317" schematicPins="SDI=2,SCK=3,SEN=4,OE=7,CLK=6,CLKB=5" family="LVC" explicitPowerPorts="false" vccRail="3.3V" gndRail="GND" pinSpacing="2" pinLayout="SDI=L0,SCK=L2,SEN=L4,OE=R2,CLK=R4,CLKB=R6"/>
       <PositivePower name="3.3V" x="72" y="31" rotation="West" riseTime="1000000" rail="3.3V" voltage="3.29999995"/>
       <Ground name="GND" x="39" y="35" rotation="East" rail="GND"/>
       <Tunnel name="3.3V" x="106" y="53" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>

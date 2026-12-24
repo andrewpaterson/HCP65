@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits powerUp="Random" powerUpSeed="1">
-    <Schematic file="../../../../Kicad/Computer/Power/Power and Reset/Power and Reset.kicad_sch" madeWith="6" contents="-1971245186500204938" converted="162462688632886799" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Power/Power and Reset/Power and Reset.kicad_sch" madeWith="7" contents="-1971245186500204938" converted="-5133084927672170314" pinsPlaced="false">
       <Connector reference="J2" pins="20">
         <ConnectorPin number="1" x="36.829999999999998" y="124.45999999999999"/>
         <ConnectorPin number="2" x="36.829999999999998" y="127"/>
@@ -72,9 +72,9 @@
       <Pin name="J2-18" x="29" y="183" rotation="West" schematicSymbol="0ec32ab8-8026-46f7-ac42-a97714f37ae9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="18" inverting="false" clockNotch="false" connectorPins="J2 18"/>
       <Pin name="J2-19" x="29" y="188" rotation="West" schematicSymbol="0ec32ab8-8026-46f7-ac42-a97714f37ae9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="19" inverting="false" clockNotch="false" connectorPins="J2 19"/>
       <Pin name="J2-20" x="29" y="193" rotation="West" schematicSymbol="0ec32ab8-8026-46f7-ac42-a97714f37ae9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="20" inverting="false" clockNotch="false" connectorPins="J2 20"/>
-      <ResetSupervisor name="IC3" x="24" y="63" rotation="East" schematicSymbol="14c68f18-bbe4-4279-bbe8-dd120d31c01c" family="LVC" explicitPowerPorts="false" impliedVCC="5" vccRail="5V" gndRail="GND" tripVoltage="4.3499999" resetTime="150000000"/>
-      <Logic74Unit name="IC4" x="75" y="63" rotation="East" schematicSymbol="52afa400-6be3-46b7-8fe0-211a2ee43c7d" family="LVC" explicitPowerPorts="false" impliedVCC="5" vccRail="5V" gndRail="GND" partType="1G17" unit="A" pinSpacing="2"/>
-      <Logic74Unit name="IC7" x="109" y="63" rotation="East" schematicSymbol="773b4cc5-537e-4680-9451-6dcdcc5e07eb" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G17" unit="A" pinSpacing="2"/>
+      <ResetSupervisor name="IC3" x="24" y="63" rotation="East" schematicSymbol="14c68f18-bbe4-4279-bbe8-dd120d31c01c" schematicPins="RST=1" family="LVC" explicitPowerPorts="false" impliedVCC="5" vccRail="5V" gndRail="GND" tripVoltage="4.3499999" resetTime="150000000"/>
+      <Logic74Unit name="IC4" x="75" y="63" rotation="East" schematicSymbol="52afa400-6be3-46b7-8fe0-211a2ee43c7d" schematicPins="Input=2,Output=4" family="LVC" explicitPowerPorts="false" impliedVCC="5" vccRail="5V" gndRail="GND" partType="1G17" unit="A" pinSpacing="2"/>
+      <Logic74Unit name="IC7" x="109" y="63" rotation="East" schematicSymbol="773b4cc5-537e-4680-9451-6dcdcc5e07eb" schematicPins="Input=2,Output=4" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G17" unit="A" pinSpacing="2"/>
       <Pin name="J3-1" x="60" y="190" rotation="East" schematicSymbol="774efff1-6a3d-444a-90ed-08664e1eb6af" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="1" inverting="false" clockNotch="false" connectorPins="J3 1"/>
       <Pin name="J3-2" x="60" y="185" rotation="East" schematicSymbol="774efff1-6a3d-444a-90ed-08664e1eb6af" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J3 2"/>
       <Pin name="J3-4" x="60" y="175" rotation="East" schematicSymbol="774efff1-6a3d-444a-90ed-08664e1eb6af" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="4" inverting="false" clockNotch="false" connectorPins="J3 4"/>

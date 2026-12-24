@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits powerUp="Random" powerUpSeed="1">
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Clock Doubler/Clock Doubler.kicad_sch" madeWith="6" contents="4312800403938306496" converted="5162508363161373416" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Clock Doubler/Clock Doubler.kicad_sch" madeWith="7" contents="4312800403938306496" converted="1588429004170348011" pinsPlaced="false">
       <Connector reference="J1" pins="24">
         <ConnectorPin number="1" x="34.290000000000006" y="78.739999999999995"/>
         <ConnectorPin number="2" x="34.290000000000006" y="81.280000000000001"/>
@@ -40,7 +40,7 @@
       <Row cells="0 H" time="60"/>
     </Test>
     <Circuit type="Clock Doubler">
-      <Logic74Package name="IC3" x="129" y="28" rotation="East" schematicSymbol="0e732218-eb09-4142-aebd-3665f3b455e1" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="2G86" pinSpacing="2"/>
+      <Logic74Package name="IC3" x="129" y="28" rotation="East" schematicSymbol="0e732218-eb09-4142-aebd-3665f3b455e1" schematicPins="1A=1,1B=2,2A=5,2B=6,1Y=7,2Y=3" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="2G86" pinSpacing="2"/>
       <Pin name="J1-2" x="27" y="67" rotation="West" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J1 2"/>
       <Pin name="J1-3" x="27" y="72" rotation="West" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="3" inverting="false" clockNotch="false" connectorPins="J1 3"/>
       <Pin name="Fast CLK" x="27" y="82" rotation="West" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="5" inverting="false" clockNotch="false" connectorPins="J1 5"/>
@@ -59,9 +59,9 @@
       <Pin name="J1-17" x="46" y="97" rotation="East" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="17" inverting="false" clockNotch="false" connectorPins="J1 17"/>
       <Pin name="J1-15" x="46" y="107" rotation="East" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="15" inverting="false" clockNotch="false" connectorPins="J1 15"/>
       <Pin name="J1-14" x="46" y="112" rotation="East" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="14" inverting="false" clockNotch="false" connectorPins="J1 14"/>
-      <AnalogComparator name="IC2" x="84" y="25" rotation="East" schematicSymbol="8737251b-7a3b-44e4-b3a9-39bcfe06db09" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND"/>
-      <Logic74Unit name="IC4" x="37" y="41" rotation="East" schematicSymbol="ce2a74d4-0148-409b-b74e-aeb0629057be" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G17" unit="A" pinSpacing="2"/>
-      <RCFilter name="R1" x="70" y="28" rotation="East" schematicSymbol="c9104bcc-de0b-49a7-aadc-d142b0822e63" resistance="750" capacitance="16"/>
+      <AnalogComparator name="IC2" x="84" y="25" rotation="East" schematicSymbol="8737251b-7a3b-44e4-b3a9-39bcfe06db09" schematicPins="IN+=3,IN-=4,OUT=1" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND"/>
+      <Logic74Unit name="IC4" x="37" y="41" rotation="East" schematicSymbol="ce2a74d4-0148-409b-b74e-aeb0629057be" schematicPins="Input=2,Output=4" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G17" unit="A" pinSpacing="2"/>
+      <RCFilter name="R1" x="70" y="28" rotation="East" schematicSymbol="c9104bcc-de0b-49a7-aadc-d142b0822e63" schematicPins="In=2,Out=1" resistance="750" capacitance="16"/>
       <PositivePower name="1.6V" x="67" y="24" rotation="West" riseTime="1000000" voltage="1.60000002"/>
       <Ground name="GND" x="117" y="25" rotation="West" rail="GND"/>
       <PositivePower name="5V" x="96" y="66" rotation="East" riseTime="1000000" rail="5V" voltage="5"/>

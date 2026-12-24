@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Data and Signal Buffer/Data and Signal Buffer.kicad_sch" madeWith="6" contents="-8679753925117904526" converted="-3288745134074906948" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Data and Signal Buffer/Data and Signal Buffer.kicad_sch" madeWith="7" contents="-8679753925117904526" converted="-5718713211142798964" pinsPlaced="true">
       <Connector reference="J2" pins="40">
         <ConnectorPin number="1" x="38.099999999999994" y="109.22"/>
         <ConnectorPin number="2" x="38.099999999999994" y="111.76000000000001"/>
@@ -64,8 +64,8 @@
       <Row cells="1 0 1 1 0 Z Z Z Z Z" note="Not selected again"/>
     </Test>
     <Circuit type="Data and Signal Buffer" leftPositions="23" rightPositions="23">
-      <Logic74Package name="IC1" x="80" y="40" rotation="East" schematicSymbol="5adb38fa-f969-47fa-b17c-306a6a6cd0f4" family="ABT" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="245" pinSpacing="2" pinLayout="OE=R0,DIR=R2,B7=R4,B6=R6,B5=R8,B4=R10,B3=R12,B2=R14,B1=R16,B0=R18,A7=L4,A6=L6,A5=L8,A4=L10,A3=L12,A2=L14,A1=L16,A0=L18"/>
-      <Logic74Package name="IC2" x="80" y="101" rotation="East" schematicSymbol="a7a8edcb-eb8a-4206-9001-882f7c59d4ae" family="ABT" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="245" pinSpacing="2" pinLayout="OE=R0,DIR=R2,B7=R4,B6=R6,B5=R8,B4=R10,B3=R12,B2=R14,B1=R16,B0=R18,A7=L4,A6=L6,A5=L8,A4=L10,A3=L12,A2=L14,A1=L16,A0=L18"/>
+      <Logic74Package name="IC1" x="80" y="40" rotation="East" schematicSymbol="5adb38fa-f969-47fa-b17c-306a6a6cd0f4" schematicPins="OE=19,DIR=1,B7=11,B6=12,B5=13,B4=14,B3=15,B2=16,B1=17,B0=18,A7=9,A6=8,A5=7,A4=6,A3=5,A2=4,A1=3,A0=2" family="ABT" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="245" pinSpacing="2" pinLayout="OE=R0,DIR=R2,B7=R4,B6=R6,B5=R8,B4=R10,B3=R12,B2=R14,B1=R16,B0=R18,A7=L4,A6=L6,A5=L8,A4=L10,A3=L12,A2=L14,A1=L16,A0=L18"/>
+      <Logic74Package name="IC2" x="80" y="101" rotation="East" schematicSymbol="a7a8edcb-eb8a-4206-9001-882f7c59d4ae" schematicPins="OE=19,DIR=1,B7=11,B6=12,B5=13,B4=14,B3=15,B2=16,B1=17,B0=18,A7=9,A6=8,A5=7,A4=6,A3=5,A2=4,A1=3,A0=2" family="ABT" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="245" pinSpacing="2" pinLayout="OE=R0,DIR=R2,B7=R4,B6=R6,B5=R8,B4=R10,B3=R12,B2=R14,B1=R16,B0=R18,A7=L4,A6=L6,A5=L8,A4=L10,A3=L12,A2=L14,A1=L16,A0=L18"/>
       <Pin name="S7_{IN}" x="30" y="98" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="4" inverting="false" clockNotch="false" connectorPins="J2 1"/>
       <Pin name="S6_{IN}" x="30" y="103" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="5" inverting="false" clockNotch="false" connectorPins="J2 2"/>
       <Pin name="S5_{IN}" x="30" y="113" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="6" inverting="false" clockNotch="false" connectorPins="J2 4"/>

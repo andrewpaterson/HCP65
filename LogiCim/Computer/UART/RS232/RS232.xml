@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/UART/RS232/RS232.kicad_sch" madeWith="6" contents="-4814930873762519466" converted="5927863758412886207" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/UART/RS232/RS232.kicad_sch" madeWith="7" contents="-4814930873762519466" converted="140885202537122183" pinsPlaced="true">
       <Connector reference="J1" pins="32">
         <ConnectorPin number="1" x="22.860000000000003" y="147.31999999999999"/>
         <ConnectorPin number="2" x="22.860000000000003" y="149.85999999999999"/>
@@ -39,9 +39,9 @@
     </Schematic>
     <FaultMark mark="Recorded" fault="Not driven" part="IC2" symbol="56160b16-f7a4-44ce-805d-f0bbb658110c" pin="24" text="1"/>
     <Circuit type="RS232" bottomPositions="8">
-      <Clock name="Y1" x="22" y="59" rotation="East" schematicSymbol="07b383ee-1f99-45ca-9db2-dff59d92a394" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" frequency="1843200" inverseOut="false" enable="true"/>
+      <Clock name="Y1" x="22" y="59" rotation="East" schematicSymbol="07b383ee-1f99-45ca-9db2-dff59d92a394" schematicPins="Output=3,Enable=1" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" frequency="1843200" inverseOut="false" enable="true"/>
       <Subcircuit name="IC3" x="148" y="77" rotation="East" schematicSymbol="45046d45-7f56-40a1-8e33-94c47cff1718" type="MAX232ECDR" comment="MAX232ECDR" left="-9" top="-9" right="10" bottom="9" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2"/>
-      <Logic74Package name="IC5" x="119" y="21" rotation="East" schematicSymbol="49cc81f3-f9c8-4331-a029-495ad439596a" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="04" pinSpacing="2"/>
+      <Logic74Package name="IC5" x="119" y="21" rotation="East" schematicSymbol="49cc81f3-f9c8-4331-a029-495ad439596a" schematicPins="1A=1,2A=3,3A=5,4A=9,5A=11,6A=13,1Y=2,2Y=4,3Y=6,4Y=8,5Y=10,6Y=12" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="04" pinSpacing="2"/>
       <Subcircuit name="IC2" x="66" y="35" rotation="East" schematicSymbol="56160b16-f7a4-44ce-805d-f0bbb658110c" type="TL16C550DPTR" comment="TL16C550DPTR" left="-14" top="-20" right="13" bottom="22" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2"/>
       <Pin name="J1-2" x="18" y="121" rotation="West" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J1 2"/>
       <Pin name="~{ADS}" x="18" y="126" rotation="West" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="9" inverting="true" clockNotch="false" connectorPins="J1 3"/>

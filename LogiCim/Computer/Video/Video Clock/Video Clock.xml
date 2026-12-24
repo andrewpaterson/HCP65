@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Video/Video Clock/Video Clock.kicad_sch" madeWith="6" contents="97204295789918929" converted="-1910337155604562340" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Video/Video Clock/Video Clock.kicad_sch" madeWith="7" contents="97204295789918929" converted="-7787637698542463605" pinsPlaced="true">
       <Connector reference="J4" pins="40">
         <ConnectorPin number="1" x="35.560000000000002" y="40.640000000000001"/>
         <ConnectorPin number="2" x="35.560000000000002" y="43.18"/>
@@ -72,14 +72,14 @@
       <Row cells="1 0 08 X X" time="200"/>
       <Row cells="1 1 08 X X" time="100" note="Selected"/>
       <Row cells="1 0 08 X X" time="164.5"/>
-      <Row cells="1 0 08 =F =0" time="39.722"/>
-      <Row cells="1 0 08 =0 =F" time="39.722"/>
-      <Row cells="1 0 08 =F =0" time="39.722"/>
-      <Row cells="1 0 08 =0 =F" time="39.722"/>
-      <Row cells="1 0 08 =F =0" time="39.722"/>
-      <Row cells="1 0 08 =0 =F" time="39.722"/>
-      <Row cells="1 0 08 =F =0" time="39.722"/>
-      <Row cells="1 0 08 =0 =F" time="39.722"/>
+      <Row cells="1 0 08 =F =0" time="39.7216796875"/>
+      <Row cells="1 0 08 =0 =F" time="39.7216796875"/>
+      <Row cells="1 0 08 =F =0" time="39.7216796875"/>
+      <Row cells="1 0 08 =0 =F" time="39.7216796875"/>
+      <Row cells="1 0 08 =F =0" time="39.7216796875"/>
+      <Row cells="1 0 08 =0 =F" time="39.7216796875"/>
+      <Row cells="1 0 08 =F =0" time="39.7216796875"/>
+      <Row cells="1 0 08 =0 =F" time="39.7216796875"/>
     </Test>
     <Test name="20MHz" circuit="Video Clock">
       <Column pins="~{Reset}"/>
@@ -91,14 +91,14 @@
       <Row cells="1 0 09 X X" time="200"/>
       <Row cells="1 1 09 X X" time="100" note="Selected"/>
       <Row cells="1 0 09 X X" time="125"/>
-      <Row cells="1 0 09 =F =0" time="25.000"/>
-      <Row cells="1 0 09 =0 =F" time="25.000"/>
-      <Row cells="1 0 09 =F =0" time="25.000"/>
-      <Row cells="1 0 09 =0 =F" time="25.000"/>
-      <Row cells="1 0 09 =F =0" time="25.000"/>
-      <Row cells="1 0 09 =0 =F" time="25.000"/>
-      <Row cells="1 0 09 =F =0" time="25.000"/>
-      <Row cells="1 0 09 =0 =F" time="25.000"/>
+      <Row cells="1 0 09 =F =0" time="25"/>
+      <Row cells="1 0 09 =0 =F" time="25"/>
+      <Row cells="1 0 09 =F =0" time="25"/>
+      <Row cells="1 0 09 =0 =F" time="25"/>
+      <Row cells="1 0 09 =F =0" time="25"/>
+      <Row cells="1 0 09 =0 =F" time="25"/>
+      <Row cells="1 0 09 =F =0" time="25"/>
+      <Row cells="1 0 09 =0 =F" time="25"/>
     </Test>
     <Test name="25.175MHz" circuit="Video Clock">
       <Column pins="~{Reset}"/>
@@ -109,15 +109,15 @@
       <Row cells="0 0 00 X X" time="200" note="Reset"/>
       <Row cells="1 0 0A X X" time="200"/>
       <Row cells="1 1 0A X X" time="100" note="Selected"/>
-      <Row cells="1 0 0A X X" time="129.8"/>
-      <Row cells="1 0 0A =F =0" time="19.861"/>
-      <Row cells="1 0 0A =0 =F" time="19.861"/>
-      <Row cells="1 0 0A =F =0" time="19.861"/>
-      <Row cells="1 0 0A =0 =F" time="19.861"/>
-      <Row cells="1 0 0A =F =0" time="19.861"/>
-      <Row cells="1 0 0A =0 =F" time="19.861"/>
-      <Row cells="1 0 0A =F =0" time="19.861"/>
-      <Row cells="1 0 0A =0 =F" time="19.861"/>
+      <Row cells="1 0 0A X X" time="129.7998046875"/>
+      <Row cells="1 0 0A =F =0" time="19.8603515625"/>
+      <Row cells="1 0 0A =0 =F" time="19.8603515625"/>
+      <Row cells="1 0 0A =F =0" time="19.8603515625"/>
+      <Row cells="1 0 0A =0 =F" time="19.8603515625"/>
+      <Row cells="1 0 0A =F =0" time="19.8603515625"/>
+      <Row cells="1 0 0A =0 =F" time="19.8603515625"/>
+      <Row cells="1 0 0A =F =0" time="19.8603515625"/>
+      <Row cells="1 0 0A =0 =F" time="19.8603515625"/>
     </Test>
     <Test name="32.5MHz" circuit="Video Clock">
       <Column pins="~{Reset}"/>
@@ -128,15 +128,15 @@
       <Row cells="0 0 00 X X" time="200" note="Reset"/>
       <Row cells="1 0 0B X X" time="200"/>
       <Row cells="1 1 0B X X" time="100" note="Selected"/>
-      <Row cells="1 0 0B X X" time="101.9"/>
-      <Row cells="1 0 0B =F =0" time="15.385"/>
-      <Row cells="1 0 0B =0 =F" time="15.385"/>
-      <Row cells="1 0 0B =F =0" time="15.385"/>
-      <Row cells="1 0 0B =0 =F" time="15.385"/>
-      <Row cells="1 0 0B =F =0" time="15.385"/>
-      <Row cells="1 0 0B =0 =F" time="15.385"/>
-      <Row cells="1 0 0B =F =0" time="15.385"/>
-      <Row cells="1 0 0B =0 =F" time="15.385"/>
+      <Row cells="1 0 0B X X" time="101.8994140625"/>
+      <Row cells="1 0 0B =F =0" time="15.384765625"/>
+      <Row cells="1 0 0B =0 =F" time="15.384765625"/>
+      <Row cells="1 0 0B =F =0" time="15.384765625"/>
+      <Row cells="1 0 0B =0 =F" time="15.384765625"/>
+      <Row cells="1 0 0B =F =0" time="15.384765625"/>
+      <Row cells="1 0 0B =0 =F" time="15.384765625"/>
+      <Row cells="1 0 0B =F =0" time="15.384765625"/>
+      <Row cells="1 0 0B =0 =F" time="15.384765625"/>
     </Test>
     <Test name="37.125MHz" circuit="Video Clock">
       <Column pins="~{Reset}"/>
@@ -147,15 +147,15 @@
       <Row cells="0 0 00 X X" time="200" note="Reset"/>
       <Row cells="1 0 0C X X" time="200"/>
       <Row cells="1 1 0C X X" time="100" note="Selected"/>
-      <Row cells="1 0 0C X X" time="106.7"/>
-      <Row cells="1 0 0C =F =0" time="13.468"/>
-      <Row cells="1 0 0C =0 =F" time="13.468"/>
-      <Row cells="1 0 0C =F =0" time="13.468"/>
-      <Row cells="1 0 0C =0 =F" time="13.468"/>
-      <Row cells="1 0 0C =F =0" time="13.468"/>
-      <Row cells="1 0 0C =0 =F" time="13.468"/>
-      <Row cells="1 0 0C =F =0" time="13.468"/>
-      <Row cells="1 0 0C =0 =F" time="13.468"/>
+      <Row cells="1 0 0C X X" time="106.69921875"/>
+      <Row cells="1 0 0C =F =0" time="13.4677734375"/>
+      <Row cells="1 0 0C =0 =F" time="13.4677734375"/>
+      <Row cells="1 0 0C =F =0" time="13.4677734375"/>
+      <Row cells="1 0 0C =0 =F" time="13.4677734375"/>
+      <Row cells="1 0 0C =F =0" time="13.4677734375"/>
+      <Row cells="1 0 0C =0 =F" time="13.4677734375"/>
+      <Row cells="1 0 0C =F =0" time="13.4677734375"/>
+      <Row cells="1 0 0C =0 =F" time="13.4677734375"/>
     </Test>
     <Test name="40MHz" circuit="Video Clock">
       <Column pins="~{Reset}"/>
@@ -166,15 +166,15 @@
       <Row cells="0 0 00 X X" time="200" note="Reset"/>
       <Row cells="1 0 0D X X" time="200"/>
       <Row cells="1 1 0D X X" time="100" note="Selected"/>
-      <Row cells="1 0 0D X X" time="103.1"/>
-      <Row cells="1 0 0D =F =0" time="12.500"/>
-      <Row cells="1 0 0D =0 =F" time="12.500"/>
-      <Row cells="1 0 0D =F =0" time="12.500"/>
-      <Row cells="1 0 0D =0 =F" time="12.500"/>
-      <Row cells="1 0 0D =F =0" time="12.500"/>
-      <Row cells="1 0 0D =0 =F" time="12.500"/>
-      <Row cells="1 0 0D =F =0" time="12.500"/>
-      <Row cells="1 0 0D =0 =F" time="12.500"/>
+      <Row cells="1 0 0D X X" time="103.099609375"/>
+      <Row cells="1 0 0D =F =0" time="12.5"/>
+      <Row cells="1 0 0D =0 =F" time="12.5"/>
+      <Row cells="1 0 0D =F =0" time="12.5"/>
+      <Row cells="1 0 0D =0 =F" time="12.5"/>
+      <Row cells="1 0 0D =F =0" time="12.5"/>
+      <Row cells="1 0 0D =0 =F" time="12.5"/>
+      <Row cells="1 0 0D =F =0" time="12.5"/>
+      <Row cells="1 0 0D =0 =F" time="12.5"/>
     </Test>
     <Test name="65MHz" circuit="Video Clock">
       <Column pins="~{Reset}"/>
@@ -185,15 +185,15 @@
       <Row cells="0 0 00 X X" time="200" note="Reset"/>
       <Row cells="1 0 0E X X" time="200"/>
       <Row cells="1 1 0E X X" time="100" note="Selected"/>
-      <Row cells="1 0 0E X X" time="102.9"/>
-      <Row cells="1 0 0E =F =0" time="7.692"/>
-      <Row cells="1 0 0E =0 =F" time="7.692"/>
-      <Row cells="1 0 0E =F =0" time="7.692"/>
-      <Row cells="1 0 0E =0 =F" time="7.692"/>
-      <Row cells="1 0 0E =F =0" time="7.692"/>
-      <Row cells="1 0 0E =0 =F" time="7.692"/>
-      <Row cells="1 0 0E =F =0" time="7.692"/>
-      <Row cells="1 0 0E =0 =F" time="7.692"/>
+      <Row cells="1 0 0E X X" time="102.8994140625"/>
+      <Row cells="1 0 0E =F =0" time="7.69140625"/>
+      <Row cells="1 0 0E =0 =F" time="7.69140625"/>
+      <Row cells="1 0 0E =F =0" time="7.69140625"/>
+      <Row cells="1 0 0E =0 =F" time="7.69140625"/>
+      <Row cells="1 0 0E =F =0" time="7.69140625"/>
+      <Row cells="1 0 0E =0 =F" time="7.69140625"/>
+      <Row cells="1 0 0E =F =0" time="7.69140625"/>
+      <Row cells="1 0 0E =0 =F" time="7.69140625"/>
     </Test>
     <Test name="74.25MHz" circuit="Video Clock">
       <Column pins="~{Reset}"/>
@@ -204,25 +204,25 @@
       <Row cells="0 0 00 X X" time="200" note="Reset"/>
       <Row cells="1 0 0F X X" time="200"/>
       <Row cells="1 1 0F X X" time="100" note="Selected"/>
-      <Row cells="1 0 0F X X" time="105.9"/>
-      <Row cells="1 0 0F =F =0" time="6.734"/>
-      <Row cells="1 0 0F =0 =F" time="6.734"/>
-      <Row cells="1 0 0F =F =0" time="6.734"/>
-      <Row cells="1 0 0F =0 =F" time="6.734"/>
-      <Row cells="1 0 0F =F =0" time="6.734"/>
-      <Row cells="1 0 0F =0 =F" time="6.734"/>
-      <Row cells="1 0 0F =F =0" time="6.734"/>
-      <Row cells="1 0 0F =0 =F" time="6.734"/>
+      <Row cells="1 0 0F X X" time="105.8994140625"/>
+      <Row cells="1 0 0F =F =0" time="6.7333984375"/>
+      <Row cells="1 0 0F =0 =F" time="6.7333984375"/>
+      <Row cells="1 0 0F =F =0" time="6.7333984375"/>
+      <Row cells="1 0 0F =0 =F" time="6.7333984375"/>
+      <Row cells="1 0 0F =F =0" time="6.7333984375"/>
+      <Row cells="1 0 0F =0 =F" time="6.7333984375"/>
+      <Row cells="1 0 0F =F =0" time="6.7333984375"/>
+      <Row cells="1 0 0F =0 =F" time="6.7333984375"/>
     </Test>
     <Circuit type="Video Clock" bottomPositions="8">
-      <Clock name="Y3" x="64" y="81" rotation="East" schematicSymbol="09719be6-5a85-463b-948b-2e7c38d16bba" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" frequency="65000000" inverseOut="false"/>
-      <Clock name="Y4" x="64" y="95" rotation="East" schematicSymbol="0ef47738-8ff5-4636-92e3-2e9817ad7ad8" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" frequency="74250000" inverseOut="false"/>
-      <Logic74Package name="IC3" x="165" y="79" rotation="East" schematicSymbol="2b13b52c-f2a0-4302-8dad-4dbfdd3b569d" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="541" pinSpacing="2" pinLayout="OE1=L0,OE2=L2,A7=L4,A6=L6,A5=L8,A4=L10,A3=L12,A2=L14,A1=L16,A0=L18,Y7=R4,Y6=R6,Y5=R8,Y4=R10,Y3=R12,Y2=R14,Y1=R16,Y0=R18"/>
-      <Clock name="Y2" x="64" y="67" rotation="East" schematicSymbol="74c470f5-326b-44c1-a575-854b7f8d6625" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" frequency="40000000" inverseOut="false"/>
-      <Logic74Package name="IC1" x="162" y="30" rotation="East" schematicSymbol="94c0cbc0-e486-4b97-bda2-4d1823b6ee4a" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="574" pinSpacing="2" pinLayout="OE=L0,CP=L2,D7=L4,D6=L6,D5=L8,D4=L10,D3=L12,D2=L14,D1=L16,D0=L18,Q6=R6,Q5=R8,Q4=R10,Q3=R12,Q2=R14,Q1=R16,Q0=R18,Q7=R4"/>
-      <Logic74Package name="IC4" x="68" y="129" rotation="East" schematicSymbol="af937b81-346a-4b78-973f-f5b474c09e80" family="PI3B" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="3251" pinSpacing="2" pinLayout="S2=L2,S1=L4,S0=L6,I7=L8,I6=L10,I5=L12,I4=L14,I3=L16,I2=L18,I1=L20,I0=L22,E=L0,Y=R10"/>
-      <Logic74Package name="IC2" x="117" y="63" rotation="East" schematicSymbol="b033eddb-2b39-499b-9248-a392ac1407fb" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="74" pinSpacing="2" pinLayout="1CP=L0,1SD=L2,1D=L4,1RD=L6,2CP=L8,2SD=L10,2D=L12,2RD=L14,1Q=R2,1QB=R4,2Q=R10,2QB=R12"/>
-      <Clock name="Y1" x="64" y="53" rotation="East" schematicSymbol="b3cd2cfd-2ba2-4e98-92c3-d469b206c7d9" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" frequency="25175000" inverseOut="false"/>
+      <Clock name="Y3" x="64" y="81" rotation="East" schematicSymbol="09719be6-5a85-463b-948b-2e7c38d16bba" schematicPins="Output=4" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" frequency="65000000" inverseOut="false"/>
+      <Clock name="Y4" x="64" y="95" rotation="East" schematicSymbol="0ef47738-8ff5-4636-92e3-2e9817ad7ad8" schematicPins="Output=4" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" frequency="74250000" inverseOut="false"/>
+      <Logic74Package name="IC3" x="165" y="79" rotation="East" schematicSymbol="2b13b52c-f2a0-4302-8dad-4dbfdd3b569d" schematicPins="OE1=1,OE2=19,A7=9,A6=8,A5=7,A4=6,A3=5,A2=4,A1=3,A0=2,Y7=11,Y6=12,Y5=13,Y4=14,Y3=15,Y2=16,Y1=17,Y0=18" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="541" pinSpacing="2" pinLayout="OE1=L0,OE2=L2,A7=L4,A6=L6,A5=L8,A4=L10,A3=L12,A2=L14,A1=L16,A0=L18,Y7=R4,Y6=R6,Y5=R8,Y4=R10,Y3=R12,Y2=R14,Y1=R16,Y0=R18"/>
+      <Clock name="Y2" x="64" y="67" rotation="East" schematicSymbol="74c470f5-326b-44c1-a575-854b7f8d6625" schematicPins="Output=4" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" frequency="40000000" inverseOut="false"/>
+      <Logic74Package name="IC1" x="162" y="30" rotation="East" schematicSymbol="94c0cbc0-e486-4b97-bda2-4d1823b6ee4a" schematicPins="OE=1,CP=11,D7=9,D6=8,D5=7,D4=6,D3=5,D2=4,D1=3,D0=2,Q6=13,Q5=14,Q4=15,Q3=16,Q2=17,Q1=18,Q0=19,Q7=12" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="574" pinSpacing="2" pinLayout="OE=L0,CP=L2,D7=L4,D6=L6,D5=L8,D4=L10,D3=L12,D2=L14,D1=L16,D0=L18,Q6=R6,Q5=R8,Q4=R10,Q3=R12,Q2=R14,Q1=R16,Q0=R18,Q7=R4"/>
+      <Logic74Package name="IC4" x="68" y="129" rotation="East" schematicSymbol="af937b81-346a-4b78-973f-f5b474c09e80" schematicPins="S2=9,S1=10,S0=11,I7=12,I6=13,I5=14,I4=15,I3=1,I2=2,I1=3,I0=4,E=7,Y=5" family="PI3B" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="3251" pinSpacing="2" pinLayout="S2=L2,S1=L4,S0=L6,I7=L8,I6=L10,I5=L12,I4=L14,I3=L16,I2=L18,I1=L20,I0=L22,E=L0,Y=R10"/>
+      <Logic74Package name="IC2" x="117" y="63" rotation="East" schematicSymbol="b033eddb-2b39-499b-9248-a392ac1407fb" schematicPins="1CP=3,1SD=4,1D=2,1RD=1,2CP=11,2SD=10,2D=12,2RD=13,1Q=5,1QB=6,2Q=9,2QB=8" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="74" pinSpacing="2" pinLayout="1CP=L0,1SD=L2,1D=L4,1RD=L6,2CP=L8,2SD=L10,2D=L12,2RD=L14,1Q=R2,1QB=R4,2Q=R10,2QB=R12"/>
+      <Clock name="Y1" x="64" y="53" rotation="East" schematicSymbol="b3cd2cfd-2ba2-4e98-92c3-d469b206c7d9" schematicPins="Output=4" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" frequency="25175000" inverseOut="false"/>
       <Pin name="J4-1" x="28" y="32" rotation="West" schematicSymbol="da38f21d-cac3-4e24-af90-b324843ff761" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="1" inverting="false" clockNotch="false" connectorPins="J4 1"/>
       <Pin name="J4-2" x="28" y="37" rotation="West" schematicSymbol="da38f21d-cac3-4e24-af90-b324843ff761" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J4 2"/>
       <Pin name="~{Reset}" x="28" y="47" rotation="West" schematicSymbol="da38f21d-cac3-4e24-af90-b324843ff761" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="true" clockNotch="false" connectorPins="J4 4"/>
@@ -257,8 +257,8 @@
       <Pin name="J4-24" x="50" y="112" rotation="East" schematicSymbol="da38f21d-cac3-4e24-af90-b324843ff761" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="24" inverting="false" clockNotch="false" connectorPins="J4 24"/>
       <Pin name="J4-22" x="50" y="122" rotation="East" schematicSymbol="da38f21d-cac3-4e24-af90-b324843ff761" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="22" inverting="false" clockNotch="false" connectorPins="J4 22"/>
       <Pin name="J4-21" x="50" y="127" rotation="East" schematicSymbol="da38f21d-cac3-4e24-af90-b324843ff761" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="21" inverting="false" clockNotch="false" connectorPins="J4 21"/>
-      <Logic74Package name="IC6" x="117" y="91" rotation="East" schematicSymbol="e919b838-80a0-48bd-81aa-95dc4ac72f64" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="74" pinSpacing="2" pinLayout="1CP=L0,1SD=L2,1D=L4,1RD=L6,2CP=L8,2SD=L10,2D=L12,2RD=L14,1Q=R2,1QB=R4,2Q=R10,2QB=R12"/>
-      <Logic74Package name="IC5" x="101" y="128" rotation="East" schematicSymbol="f8c06f20-6f70-4d04-9f12-06c57b301ec8" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1GX04" pinSpacing="2" pinLayout="A=L1,Y0=R0,Y1=R2"/>
+      <Logic74Package name="IC6" x="117" y="91" rotation="East" schematicSymbol="e919b838-80a0-48bd-81aa-95dc4ac72f64" schematicPins="1CP=3,1SD=4,1D=2,1RD=1,2CP=11,2SD=10,2D=12,2RD=13,1Q=5,1QB=6,2Q=9,2QB=8" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="74" pinSpacing="2" pinLayout="1CP=L0,1SD=L2,1D=L4,1RD=L6,2CP=L8,2SD=L10,2D=L12,2RD=L14,1Q=R2,1QB=R4,2Q=R10,2QB=R12"/>
+      <Logic74Package name="IC5" x="101" y="128" rotation="East" schematicSymbol="f8c06f20-6f70-4d04-9f12-06c57b301ec8" schematicPins="A=3,Y0=6,Y1=4" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1GX04" pinSpacing="2" pinLayout="A=L1,Y0=R0,Y1=R2"/>
       <Tunnel name="20MHZ" x="129" y="69" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="4.5250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="~{Pixel CLK}" x="118" y="133" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="6.2035714285714283" bottom="0.82857142857142851"/>
       <Tunnel name="74.25MHz" x="93" y="93" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="5.9250000000000007" bottom="0.65000000000000002"/>

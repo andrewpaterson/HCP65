@@ -19,7 +19,7 @@
     <Include file="../Graphics Main Data/Graphics Main Data.xml"/>
     <Include file="../Graphics Signals/Graphics Signals.xml"/>
     <Include file="../Graphics Transparency/Graphics Transparency.xml"/>
-    <Schematic file="../../../../Kicad/Computer/Graphics/Graphics Board/Graphics Board.kicad_sch" madeWith="6" contents="-732667172117201153" converted="5712867853904220486" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Graphics/Graphics Board/Graphics Board.kicad_sch" madeWith="7" contents="-732667172117201153" converted="-8515390152648478281" pinsPlaced="false">
       <Connector reference="J5" pins="98">
         <ConnectorPin number="B1" x="33.020000000000003" y="92.709999999999994"/>
         <ConnectorPin number="B2" x="33.020000000000003" y="95.25"/>
@@ -896,7 +896,7 @@
           <Pin name="C0" alignment="right" anchour="negative" weight="19"/>
         </Pins>
       </Subcircuit>
-      <Memory name="IC2" x="154" y="173" rotation="East" schematicSymbol="c13ce9aa-bdbf-44ad-bb50-32055d34a238" family="LVC" explicitPowerPorts="false" vccRail="3.3V" gndRail="GND" partNumber="SST39VF010-70-4I-NHE" pinSpacing="2" pinLayout="OE=L0,WE=L2,CE=L4,A16=L6,A15=L8,A14=L10,A13=L12,A12=L14,A11=L16,A10=L18,A9=L20,A8=L22,A7=L24,A6=L26,A5=L28,A4=L30,A3=L32,A2=L34,A1=L36,A0=L38,D7=R14,D6=R12,D5=R10,D4=R8,D3=R6,D2=R4,D1=R2,D0=R0"/>
+      <Memory name="IC2" x="154" y="173" rotation="East" schematicSymbol="c13ce9aa-bdbf-44ad-bb50-32055d34a238" schematicPins="OE=24,WE=31,CE=22,A16=2,A15=3,A14=29,A13=28,A12=4,A11=25,A10=23,A9=26,A8=27,A7=5,A6=6,A5=7,A4=8,A3=9,A2=10,A1=11,A0=12,D7=21,D6=20,D5=19,D4=18,D3=17,D2=15,D1=14,D0=13" family="LVC" explicitPowerPorts="false" vccRail="3.3V" gndRail="GND" partNumber="SST39VF010-70-4I-NHE" pinSpacing="2" pinLayout="OE=L0,WE=L2,CE=L4,A16=L6,A15=L8,A14=L10,A13=L12,A12=L14,A11=L16,A10=L18,A9=L20,A8=L22,A7=L24,A6=L26,A5=L28,A4=L30,A3=L32,A2=L34,A1=L36,A0=L38,D7=R14,D6=R12,D5=R10,D4=R8,D3=R6,D2=R4,D1=R2,D0=R0"/>
       <Subcircuit name="B20" x="154" y="237" rotation="East" schematicSymbol="c8f516ae-dd68-416d-b395-4bfe7ab17ba4" type="Graphics Transparency" file="../Graphics Transparency/Graphics Transparency.xml" comment="Graphics Transparency" left="-22" top="-15" right="15" bottom="17" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2">
         <Pins leftPositions="15" bottomPositions="8">
           <Pin name="~{Main Read}" alignment="left" anchour="negative" weight="3" inverting="true"/>

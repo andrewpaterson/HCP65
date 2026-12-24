@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Audio/Audio Address Decode/Audio Address Decode.kicad_sch" madeWith="6" contents="2435693846761252788" converted="-7301292758058499760" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Audio/Audio Address Decode/Audio Address Decode.kicad_sch" madeWith="7" contents="2435693846761252788" converted="-7597894731513451565" pinsPlaced="true">
       <Connector reference="J1" pins="24">
         <ConnectorPin number="1" x="38.099999999999994" y="46.990000000000002"/>
         <ConnectorPin number="2" x="38.099999999999994" y="49.530000000000001"/>
@@ -62,10 +62,10 @@
       <Row cells="0 0 L"/>
     </Test>
     <Circuit type="Audio Address Decode">
-      <Logic74Unit name="IC4" x="85" y="71" rotation="East" schematicSymbol="0ff06f77-aeeb-4040-8f2d-f3653c28b231" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="08" unit="D" pinSpacing="2"/>
-      <Logic74Unit name="IC4" x="117" y="21" rotation="East" schematicSymbol="257fc2ee-9a15-4e9a-b85c-e7a92d822761" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="08" unit="A" pinSpacing="2"/>
-      <Logic74Unit name="IC4" x="117" y="36" rotation="East" schematicSymbol="25ec3e18-6516-41c2-a8fb-b84409b07afd" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="08" unit="B" pinSpacing="2"/>
-      <Logic74Package name="IC1" x="77" y="27" rotation="East" schematicSymbol="cc8c469d-5eb5-49f7-bd44-f8a3f5ee9f40" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="138" pinSpacing="2" pinLayout="E3=L4,A2=L8,A1=L10,A0=L12,Y0=R2,Y1=R4,Y2=R6,Y3=R8,Y4=R10,Y5=R12,Y6=R14,Y7=R16,E1=L0,E2=L2"/>
+      <Logic74Unit name="IC4" x="85" y="71" rotation="East" schematicSymbol="0ff06f77-aeeb-4040-8f2d-f3653c28b231" schematicPins="Input 0=12,Input 1=13,Output=11" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="08" unit="D" pinSpacing="2"/>
+      <Logic74Unit name="IC4" x="117" y="21" rotation="East" schematicSymbol="257fc2ee-9a15-4e9a-b85c-e7a92d822761" schematicPins="Input 0=1,Input 1=2,Output=3" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="08" unit="A" pinSpacing="2"/>
+      <Logic74Unit name="IC4" x="117" y="36" rotation="East" schematicSymbol="25ec3e18-6516-41c2-a8fb-b84409b07afd" schematicPins="Input 0=4,Input 1=5,Output=6" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="08" unit="B" pinSpacing="2"/>
+      <Logic74Package name="IC1" x="77" y="27" rotation="East" schematicSymbol="cc8c469d-5eb5-49f7-bd44-f8a3f5ee9f40" schematicPins="E3=6,A2=3,A1=2,A0=1,Y0=15,Y1=14,Y2=13,Y3=12,Y4=11,Y5=10,Y6=9,Y7=7,E1=4,E2=5" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="138" pinSpacing="2" pinLayout="E3=L4,A2=L8,A1=L10,A0=L12,Y0=R2,Y1=R4,Y2=R6,Y3=R8,Y4=R10,Y5=R12,Y6=R14,Y7=R16,E1=L0,E2=L2"/>
       <Pin name="~{Device RAM}" x="30" y="42" rotation="West" schematicSymbol="d50f9102-7076-4f47-8215-d605a3b514c5" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="6" inverting="false" clockNotch="false" connectorPins="J1 2"/>
       <Pin name="Device ~{CS}" x="30" y="47" rotation="West" schematicSymbol="d50f9102-7076-4f47-8215-d605a3b514c5" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="true" clockNotch="false" connectorPins="J1 3"/>
       <Pin name="~{RD}" x="30" y="57" rotation="West" schematicSymbol="d50f9102-7076-4f47-8215-d605a3b514c5" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="1" inverting="true" clockNotch="false" connectorPins="J1 5"/>
@@ -84,7 +84,7 @@
       <Pin name="CPU B ~{OE}" x="52" y="72" rotation="East" schematicSymbol="d50f9102-7076-4f47-8215-d605a3b514c5" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="9" inverting="true" clockNotch="false" connectorPins="J1 17"/>
       <Pin name="CPU B ~{WE}" x="52" y="82" rotation="East" schematicSymbol="d50f9102-7076-4f47-8215-d605a3b514c5" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="10" inverting="true" clockNotch="false" connectorPins="J1 15"/>
       <Pin name="J1-14" x="52" y="87" rotation="East" schematicSymbol="d50f9102-7076-4f47-8215-d605a3b514c5" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="14" inverting="false" clockNotch="false" connectorPins="J1 14"/>
-      <Logic74Unit name="IC4" x="85" y="54" rotation="East" schematicSymbol="dda23c40-f892-440e-bd63-15d0ff983282" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="08" unit="C" pinSpacing="2"/>
+      <Logic74Unit name="IC4" x="85" y="54" rotation="East" schematicSymbol="dda23c40-f892-440e-bd63-15d0ff983282" schematicPins="Input 0=9,Input 1=10,Output=8" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="08" unit="C" pinSpacing="2"/>
       <PositivePower name="5V" x="24" y="37" rotation="East" riseTime="1000000" rail="5V" voltage="5"/>
       <Ground name="GND" x="20" y="43" rotation="East" rail="GND"/>
       <Regulator name="IC5" x="23" y="93" rotation="East" schematicSymbol="b4ee3465-e6d3-4314-a2ec-3e4d6aa12bf0" riseTime="200000" rail="3.3V" voltage="3.29999995" dropout="0.300000012" part="AP7365-33WG-7"/>

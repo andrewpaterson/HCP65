@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Adder 16bit/Adder 16bit.kicad_sch" madeWith="6" contents="-1074014297273467820" converted="8360191284738879810" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Adder 16bit/Adder 16bit.kicad_sch" madeWith="7" contents="-1074014297273467820" converted="-4288208655134838154" pinsPlaced="true">
       <Connector reference="J2" pins="56">
         <ConnectorPin number="1" x="20.32" y="31.75"/>
         <ConnectorPin number="2" x="20.32" y="34.289999999999999"/>
@@ -76,8 +76,8 @@
       <Row cells="5678 7B19 =D191 L" note="Any two"/>
     </Test>
     <Circuit type="Adder 16bit" leftPositions="33">
-      <Logic74Package name="IC3" x="80" y="48" rotation="East" schematicSymbol="79834b08-ee83-48df-adc6-db79dae73c6b" family="F" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="283" pinSpacing="2" pinLayout="S1=R9,B1=L14,A1=L4,S0=R11,A0=L6,B0=L16,CI=L19,CO=R19,S3=R5,B3=L10,A3=L0,S2=R7,A2=L2,B2=L12"/>
-      <Logic74Package name="IC4" x="52" y="48" rotation="East" schematicSymbol="c238e8b6-2d4c-4555-9777-58fc9f1e6726" family="F" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="283" pinSpacing="2" pinLayout="S1=R9,B1=L14,A1=L4,S0=R11,A0=L6,B0=L16,CI=L19,CO=R19,S3=R5,B3=L10,A3=L0,S2=R7,A2=L2,B2=L12"/>
+      <Logic74Package name="IC3" x="80" y="48" rotation="East" schematicSymbol="79834b08-ee83-48df-adc6-db79dae73c6b" schematicPins="S1=1,B1=2,A1=3,S0=4,A0=5,B0=6,CI=7,CO=9,S3=10,B3=11,A3=12,S2=13,A2=14,B2=15" family="F" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="283" pinSpacing="2" pinLayout="S1=R9,B1=L14,A1=L4,S0=R11,A0=L6,B0=L16,CI=L19,CO=R19,S3=R5,B3=L10,A3=L0,S2=R7,A2=L2,B2=L12"/>
+      <Logic74Package name="IC4" x="52" y="48" rotation="East" schematicSymbol="c238e8b6-2d4c-4555-9777-58fc9f1e6726" schematicPins="S1=1,B1=2,A1=3,S0=4,A0=5,B0=6,CI=7,CO=9,S3=10,B3=11,A3=12,S2=13,A2=14,B2=15" family="F" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="283" pinSpacing="2" pinLayout="S1=R9,B1=L14,A1=L4,S0=R11,A0=L6,B0=L16,CI=L19,CO=R19,S3=R5,B3=L10,A3=L0,S2=R7,A2=L2,B2=L12"/>
       <Pin name="A_{12}" x="16" y="25" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="3" inverting="false" clockNotch="false" connectorPins="J2 1"/>
       <Pin name="A_{11}" x="16" y="30" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="4" inverting="false" clockNotch="false" connectorPins="J2 2"/>
       <Pin name="A_{10}" x="16" y="40" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="5" inverting="false" clockNotch="false" connectorPins="J2 4"/>
@@ -128,8 +128,8 @@
       <Pin name="A_{15}" x="28" y="35" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J2 54"/>
       <Pin name="A_{14}" x="28" y="30" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="1" inverting="false" clockNotch="false" connectorPins="J2 55"/>
       <Pin name="A_{13}" x="28" y="25" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J2 56"/>
-      <Logic74Package name="IC1" x="138" y="48" rotation="East" schematicSymbol="d793996a-708d-49ef-89d5-f5778088da16" family="F" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="283" pinSpacing="2" pinLayout="S1=R9,B1=L14,A1=L4,S0=R11,A0=L6,B0=L16,CI=L19,CO=R19,S3=R5,B3=L10,A3=L0,S2=R7,A2=L2,B2=L12"/>
-      <Logic74Package name="IC2" x="108" y="48" rotation="East" schematicSymbol="df3ede76-873c-4c00-abf9-2c804d78dba6" family="F" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="283" pinSpacing="2" pinLayout="S1=R9,B1=L14,A1=L4,S0=R11,A0=L6,B0=L16,CI=L19,CO=R19,S3=R5,B3=L10,A3=L0,S2=R7,A2=L2,B2=L12"/>
+      <Logic74Package name="IC1" x="138" y="48" rotation="East" schematicSymbol="d793996a-708d-49ef-89d5-f5778088da16" schematicPins="S1=1,B1=2,A1=3,S0=4,A0=5,B0=6,CI=7,CO=9,S3=10,B3=11,A3=12,S2=13,A2=14,B2=15" family="F" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="283" pinSpacing="2" pinLayout="S1=R9,B1=L14,A1=L4,S0=R11,A0=L6,B0=L16,CI=L19,CO=R19,S3=R5,B3=L10,A3=L0,S2=R7,A2=L2,B2=L12"/>
+      <Logic74Package name="IC2" x="108" y="48" rotation="East" schematicSymbol="df3ede76-873c-4c00-abf9-2c804d78dba6" schematicPins="S1=1,B1=2,A1=3,S0=4,A0=5,B0=6,CI=7,CO=9,S3=10,B3=11,A3=12,S2=13,A2=14,B2=15" family="F" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="283" pinSpacing="2" pinLayout="S1=R9,B1=L14,A1=L4,S0=R11,A0=L6,B0=L16,CI=L19,CO=R19,S3=R5,B3=L10,A3=L0,S2=R7,A2=L2,B2=L12"/>
       <Ground name="GND" x="37" y="63" rotation="West" rail="GND"/>
       <PositivePower name="5V" x="38" y="75" rotation="West" riseTime="1000000" rail="5V" voltage="5"/>
       <Tunnel name="S_{8}" x="33" y="90" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.0249999999999999" bottom="0.65000000000000002"/>

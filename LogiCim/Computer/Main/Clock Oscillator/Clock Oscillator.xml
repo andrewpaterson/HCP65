@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits powerUp="Random" powerUpSeed="1">
-    <Schematic file="../../../../Kicad/Computer/Main/Clock Oscillator/Clock Oscillator.kicad_sch" madeWith="6" contents="8575873964791223880" converted="-9205016869175110007" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Main/Clock Oscillator/Clock Oscillator.kicad_sch" madeWith="7" contents="8575873964791223880" converted="2940586122258553957" pinsPlaced="false">
       <Connector reference="J2" pins="3">
         <ConnectorPin number="1" x="88.899999999999991" y="68.579999999999998"/>
         <ConnectorPin number="2" x="88.899999999999991" y="71.120000000000005"/>
@@ -18,7 +18,7 @@
       <Pin name="CLK" x="70" y="61" rotation="East" schematicSymbol="090d9d5d-1a7c-49ee-81d6-6f2936916bd4" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="3" inverting="false" clockNotch="false" connectorPins="J2 3"/>
       <Pin name="~{Reset}" x="46" y="54" rotation="West" schematicSymbol="438ef4db-20ac-42e2-8e52-b92b5d5c9068" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="1" inverting="false" clockNotch="false" connectorPins="J1 1"/>
       <Pin name="J1-2" x="46" y="59" rotation="West" schematicSymbol="438ef4db-20ac-42e2-8e52-b92b5d5c9068" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J1 2"/>
-      <Clock name="Y1" x="93" y="54" rotation="East" schematicSymbol="c9706dd7-8709-41ee-a0fd-6eb81a01e015" family="LVC" explicitPowerPorts="false" vccRail="3.3V" gndRail="GND" frequency="100000000" inverseOut="false"/>
+      <Clock name="Y1" x="93" y="54" rotation="East" schematicSymbol="c9706dd7-8709-41ee-a0fd-6eb81a01e015" schematicPins="Output=4" family="LVC" explicitPowerPorts="false" vccRail="3.3V" gndRail="GND" frequency="100000000" inverseOut="false"/>
       <PositivePower name="3.3V" x="75" y="54" rotation="West" riseTime="1000000" rail="3.3V" voltage="3.29999995"/>
       <Ground name="GND" x="42" y="58" rotation="East" rail="GND"/>
       <Tunnel name="CLK" x="70" y="61" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>

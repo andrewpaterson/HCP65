@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/State Reader 8bit/State Reader 8bit.kicad_sch" madeWith="6" contents="-7380031172005998072" converted="-6490263555074848102" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/State Reader 8bit/State Reader 8bit.kicad_sch" madeWith="7" contents="-7380031172005998072" converted="-3684408399461617903" pinsPlaced="true">
       <Connector reference="J1" pins="24">
         <ConnectorPin number="1" x="36.829999999999998" y="36.829999999999998"/>
         <ConnectorPin number="2" x="36.829999999999998" y="39.369999999999997"/>
@@ -59,8 +59,8 @@
       <Pin name="S1" x="45" y="64" rotation="East" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="7" inverting="false" clockNotch="false" connectorPins="J1 17"/>
       <Pin name="S0" x="45" y="74" rotation="East" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="8" inverting="false" clockNotch="false" connectorPins="J1 15"/>
       <Pin name="J1-14" x="45" y="79" rotation="East" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="14" inverting="false" clockNotch="false" connectorPins="J1 14"/>
-      <Logic74Unit name="IC3" x="79" y="44" rotation="East" schematicSymbol="b724abc2-49c5-451d-9eb4-3d870e15fee3" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G04" unit="A" pinSpacing="2"/>
-      <Logic74Package name="IC2" x="130" y="27" rotation="East" schematicSymbol="f5c71f4c-2488-45df-b947-9f13865fc4a1" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="574" pinSpacing="2" singlePins="false" pinLayout="D=L12,Q=R12,CP=L2,OE=L0"/>
+      <Logic74Unit name="IC3" x="79" y="44" rotation="East" schematicSymbol="b724abc2-49c5-451d-9eb4-3d870e15fee3" schematicPins="Input=2,Output=4" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G04" unit="A" pinSpacing="2"/>
+      <Logic74Package name="IC2" x="130" y="27" rotation="East" schematicSymbol="f5c71f4c-2488-45df-b947-9f13865fc4a1" schematicPins="CP=11,OE=1,D7=9,D6=8,D5=7,D4=6,D3=5,D2=4,D1=3,D0=2,Q6=13,Q5=14,Q4=15,Q3=16,Q2=17,Q1=18,Q0=19,Q7=12" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="574" pinSpacing="2" singlePins="false" pinLayout="D=L12,Q=R12,CP=L2,OE=L0"/>
       <Ground name="GND" x="24" y="39" rotation="East" rail="GND"/>
       <PositivePower name="5V" x="51" y="51" rotation="West" riseTime="1000000" rail="5V" voltage="5"/>
       <Regulator name="IC5" x="32" y="92" rotation="East" schematicSymbol="b4ee3465-e6d3-4314-a2ec-3e4d6aa12bf0" riseTime="200000" rail="3.3V" voltage="3.29999995" dropout="0.300000012" part="AP7365-33WG-7"/>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Video/Video Signals Output/Video Signals Output.kicad_sch" madeWith="6" contents="1511289670299898646" converted="-8273581131542003516" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Video/Video Signals Output/Video Signals Output.kicad_sch" madeWith="7" contents="1511289670299898646" converted="5247561816846447920" pinsPlaced="true">
       <Connector reference="J1" pins="32">
         <ConnectorPin number="1" x="39.370000000000005" y="39.369999999999997"/>
         <ConnectorPin number="2" x="39.370000000000005" y="41.909999999999997"/>
@@ -107,9 +107,9 @@
       <Pin name="Last Row + 1 _{HALF CYCLE}" x="64" y="91" rotation="East" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="7" inverting="false" clockNotch="false" connectorPins="J1 20"/>
       <Pin name="J1-19" x="64" y="96" rotation="East" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="19" inverting="false" clockNotch="false" connectorPins="J1 19"/>
       <Pin name="J1-18" x="64" y="101" rotation="East" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="18" inverting="false" clockNotch="false" connectorPins="J1 18"/>
-      <Logic74Package name="IC2" x="115" y="22" rotation="East" schematicSymbol="8235e725-df71-48e8-a85c-3489fd7dcd81" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G157" pinSpacing="2" pinLayout="S=L0,I0=L2,I1=L4,Y=R3"/>
-      <Logic74Package name="IC3" x="115" y="38" rotation="East" schematicSymbol="8b07e6b3-0170-404e-a7c9-2cc81d287dd1" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G157" pinSpacing="2" pinLayout="S=L0,I0=L2,I1=L4,Y=R3"/>
-      <Logic74Package name="IC1" x="115" y="63" rotation="East" schematicSymbol="b019127a-ae14-420d-bbb2-444c884af04e" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="574" pinSpacing="2" pinLayout="OE=L0,CP=L2,D7=L4,D6=L6,D5=L8,D4=L10,D3=L12,D2=L14,D1=L16,D0=L18,Q6=R6,Q5=R8,Q4=R10,Q3=R12,Q2=R14,Q1=R16,Q0=R18,Q7=R4"/>
+      <Logic74Package name="IC2" x="115" y="22" rotation="East" schematicSymbol="8235e725-df71-48e8-a85c-3489fd7dcd81" schematicPins="S=6,I0=3,I1=1,Y=4" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G157" pinSpacing="2" pinLayout="S=L0,I0=L2,I1=L4,Y=R3"/>
+      <Logic74Package name="IC3" x="115" y="38" rotation="East" schematicSymbol="8b07e6b3-0170-404e-a7c9-2cc81d287dd1" schematicPins="S=6,I0=3,I1=1,Y=4" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G157" pinSpacing="2" pinLayout="S=L0,I0=L2,I1=L4,Y=R3"/>
+      <Logic74Package name="IC1" x="115" y="63" rotation="East" schematicSymbol="b019127a-ae14-420d-bbb2-444c884af04e" schematicPins="OE=1,CP=11,D7=9,D6=8,D5=7,D4=6,D3=5,D2=4,D1=3,D0=2,Q6=13,Q5=14,Q4=15,Q3=16,Q2=17,Q1=18,Q0=19,Q7=12" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="574" pinSpacing="2" pinLayout="OE=L0,CP=L2,D7=L4,D6=L6,D5=L8,D4=L10,D3=L12,D2=L14,D1=L16,D0=L18,Q6=R6,Q5=R8,Q4=R10,Q3=R12,Q2=R14,Q1=R16,Q0=R18,Q7=R4"/>
       <PositivePower name="5V" x="15" y="72" rotation="East" riseTime="1000000" rail="5V" voltage="5"/>
       <Ground name="GND" x="55" y="97" rotation="West" rail="GND"/>
       <Regulator name="IC4" x="16" y="78" rotation="East" schematicSymbol="8c8e9b3f-8968-40af-9584-196f352e7269" riseTime="200000" rail="3.3V" voltage="3.29999995" dropout="0.300000012" part="AP7365-33WG-7"/>

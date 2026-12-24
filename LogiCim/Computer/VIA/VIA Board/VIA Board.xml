@@ -5,7 +5,7 @@
     <Include file="../../Component Boards/Device Decode stage A/Device Decode stage A.xml"/>
     <Include file="../VIA Breakout/VIA Breakout.xml"/>
     <Include file="../VIA Control/VIA Control.xml"/>
-    <Schematic file="../../../../Kicad/Computer/VIA/VIA Board/VIA Board.kicad_sch" madeWith="6" contents="5655307064794795452" converted="6569850331765494132" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/VIA/VIA Board/VIA Board.kicad_sch" madeWith="7" contents="5655307064794795452" converted="3259964050215497799" pinsPlaced="false">
       <Connector reference="J3" pins="20">
         <ConnectorPin number="1" x="116.84" y="124.45999999999999"/>
         <ConnectorPin number="2" x="116.84" y="127"/>
@@ -360,7 +360,7 @@
           <Pin name="J3-29" alignment="right" anchour="negative" weight="29"/>
         </Pins>
       </Subcircuit>
-      <Memory name="IC3" x="168" y="205" rotation="East" schematicSymbol="100a7ed8-2e17-4cc8-abe9-2e03877d90f9" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partNumber="SST39VF010-70-4I-NHE" pinSpacing="2" pinLayout="A16=L6,A15=L8,A12=L14,A7=L24,A6=L26,A5=L28,A4=L30,A3=L32,A2=L34,A1=L36,A0=L38,D0=R0,D1=R2,D2=R4,D3=R6,D4=R8,D5=R10,D6=R12,D7=R14,CE=L4,A10=L18,OE=L0,A11=L16,A9=L20,A8=L22,A13=L12,A14=L10,WE=L2"/>
+      <Memory name="IC3" x="168" y="205" rotation="East" schematicSymbol="100a7ed8-2e17-4cc8-abe9-2e03877d90f9" schematicPins="A16=2,A15=3,A12=4,A7=5,A6=6,A5=7,A4=8,A3=9,A2=10,A1=11,A0=12,D0=13,D1=14,D2=15,D3=17,D4=18,D5=19,D6=20,D7=21,CE=22,A10=23,OE=24,A11=25,A9=26,A8=27,A13=28,A14=29,WE=31" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partNumber="SST39VF010-70-4I-NHE" pinSpacing="2" pinLayout="A16=L6,A15=L8,A12=L14,A7=L24,A6=L26,A5=L28,A4=L30,A3=L32,A2=L34,A1=L36,A0=L38,D0=R0,D1=R2,D2=R4,D3=R6,D4=R8,D5=R10,D6=R12,D7=R14,CE=L4,A10=L18,OE=L0,A11=L16,A9=L20,A8=L22,A13=L12,A14=L10,WE=L2"/>
       <Subcircuit name="B3" x="161" y="107" rotation="East" schematicSymbol="154a3d0b-4b69-417d-bf6e-febfc214e12a" type="Device Decode stage A" file="../../Component Boards/Device Decode stage A/Device Decode stage A.xml" comment="Device Decode Stage A" left="-15" top="-14" right="17" bottom="14" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2">
         <Pins>
           <Pin name="~{Device Select}" alignment="left" anchour="negative" weight="0" inverting="true"/>

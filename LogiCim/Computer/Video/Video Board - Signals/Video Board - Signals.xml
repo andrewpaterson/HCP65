@@ -17,7 +17,7 @@
     <Include file="../Video Pixel Advance/Video Pixel Advance.xml"/>
     <Include file="../Video Signal Dragger/Video Signal Dragger.xml"/>
     <Include file="../Video Signals Output/Video Signals Output.xml"/>
-    <Schematic file="../../../../Kicad/Computer/Video/Video Board - Signals/Video Board - Signals.kicad_sch" madeWith="6" contents="-1430836086121840654" converted="-8863638055332987869" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Video/Video Board - Signals/Video Board - Signals.kicad_sch" madeWith="7" contents="-1430836086121840654" converted="-8058349852755583612" pinsPlaced="false">
       <Connector reference="J4" pins="40">
         <ConnectorPin number="1" x="802.63999999999999" y="368.30000000000001"/>
         <ConnectorPin number="2" x="802.63999999999999" y="370.84000000000003"/>
@@ -383,7 +383,7 @@
           <Pin name="J1-18" alignment="right" anchour="negative" weight="18"/>
         </Pins>
       </Subcircuit>
-      <Logic74Package name="IC3" x="295" y="501" rotation="East" schematicSymbol="165bd824-65ac-449f-b3f0-23eb2cee949d" family="LVC" explicitPowerPorts="false" vccRail="3.3V" gndRail="GND" partType="573" pinSpacing="2" singlePins="false" pinLayout="D=L12,Q=R12,LE=L2,OE=L0"/>
+      <Logic74Package name="IC3" x="295" y="501" rotation="East" schematicSymbol="165bd824-65ac-449f-b3f0-23eb2cee949d" schematicPins="LE=11,OE=1,D7=9,D6=8,D5=7,D4=6,D3=5,D2=4,D1=3,D0=2,Q7=12,Q6=13,Q5=14,Q4=15,Q3=16,Q2=17,Q1=18,Q0=19" family="LVC" explicitPowerPorts="false" vccRail="3.3V" gndRail="GND" partType="573" pinSpacing="2" singlePins="false" pinLayout="D=L12,Q=R12,LE=L2,OE=L0"/>
       <Subcircuit name="B2" x="438" y="260" rotation="East" schematicSymbol="1972f0d3-4170-44d9-a085-60b19561392e" type="Video Counter 12bit" file="../Video Counter 12bit/Video Counter 12bit.xml" comment="Video Counter 12bit" left="-21" top="-16" right="12" bottom="18" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2">
         <Pins bottomPositions="8">
           <Pin name="~{Reset}" alignment="left" anchour="negative" weight="0" inverting="true"/>
@@ -1147,7 +1147,7 @@
           <Pin name="J1-18" alignment="right" anchour="negative" weight="18"/>
         </Pins>
       </Subcircuit>
-      <Memory name="IC2" x="221" y="129" rotation="East" schematicSymbol="c13ce9aa-bdbf-44ad-bb50-32055d34a238" family="LVC" explicitPowerPorts="false" vccRail="3.3V" gndRail="GND" partNumber="SST39VF010-70-4I-NHE" pinSpacing="2" pinLayout="OE=L0,WE=L2,CE=L4,A16=L6,A15=L8,A14=L10,A13=L12,A12=L14,A11=L16,A10=L18,A9=L20,A8=L22,A7=L24,A6=L26,A5=L28,A4=L30,A3=L32,A2=L34,A1=L36,A0=L38,D7=R14,D6=R12,D5=R10,D4=R8,D3=R6,D2=R4,D1=R2,D0=R0"/>
+      <Memory name="IC2" x="221" y="129" rotation="East" schematicSymbol="c13ce9aa-bdbf-44ad-bb50-32055d34a238" schematicPins="OE=24,WE=31,CE=22,A16=2,A15=3,A14=29,A13=28,A12=4,A11=25,A10=23,A9=26,A8=27,A7=5,A6=6,A5=7,A4=8,A3=9,A2=10,A1=11,A0=12,D7=21,D6=20,D5=19,D4=18,D3=17,D2=15,D1=14,D0=13" family="LVC" explicitPowerPorts="false" vccRail="3.3V" gndRail="GND" partNumber="SST39VF010-70-4I-NHE" pinSpacing="2" pinLayout="OE=L0,WE=L2,CE=L4,A16=L6,A15=L8,A14=L10,A13=L12,A12=L14,A11=L16,A10=L18,A9=L20,A8=L22,A7=L24,A6=L26,A5=L28,A4=L30,A3=L32,A2=L34,A1=L36,A0=L38,D7=R14,D6=R12,D5=R10,D4=R8,D3=R6,D2=R4,D1=R2,D0=R0"/>
       <Subcircuit name="B13" x="514" y="83" rotation="East" schematicSymbol="cd3cf68a-de2e-4203-8d49-eb0687183125" type="Comparator 10bit" file="../../Component Boards/Comparator 10bit/Comparator 10bit.xml" comment="Comparator 10bit" left="-15" top="-13" right="12" bottom="15" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2">
         <Pins bottomPositions="8">
           <Pin name="J1-2" alignment="left" anchour="negative" weight="2"/>

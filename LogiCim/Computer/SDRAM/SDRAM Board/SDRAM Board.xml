@@ -17,7 +17,7 @@
     <Include file="../SDRAM Clock/SDRAM Clock.xml"/>
     <Include file="../SDRAM Conditions/SDRAM Conditions.xml"/>
     <Include file="../SDRAM Data Path/SDRAM Data Path.xml"/>
-    <Schematic file="../../../../Kicad/Computer/SDRAM/SDRAM Board/SDRAM Board.kicad_sch" madeWith="6" contents="3488244059122258036" converted="6676363591335031160" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/SDRAM/SDRAM Board/SDRAM Board.kicad_sch" madeWith="7" contents="3488244059122258036" converted="-3853037475294557837" pinsPlaced="false">
       <Connector reference="J1" pins="98">
         <ConnectorPin number="A1" x="60.960000000000001" y="50.799999999999997"/>
         <ConnectorPin number="A2" x="60.960000000000001" y="53.339999999999996"/>
@@ -971,7 +971,7 @@
           <Pin name="C15" alignment="right" anchour="negative" weight="4"/>
         </Pins>
       </Subcircuit>
-      <Memory name="IC3" x="179" y="171" rotation="East" schematicSymbol="cc8b51f8-ff0f-4a9e-86b8-28d19dd2df85" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partNumber="SST39VF010-70-4I-NHE" pinSpacing="2" pinLayout="A16=L6,A15=L8,A12=L14,A7=L24,A6=L26,A5=L28,A4=L30,A3=L32,A2=L34,A1=L36,A0=L38,D0=R0,D1=R2,D2=R4,D3=R6,D4=R8,D5=R10,D6=R12,D7=R14,CE=L4,A10=L18,OE=L0,A11=L16,A9=L20,A8=L22,A13=L12,A14=L10,WE=L2"/>
+      <Memory name="IC3" x="179" y="171" rotation="East" schematicSymbol="cc8b51f8-ff0f-4a9e-86b8-28d19dd2df85" schematicPins="A16=2,A15=3,A12=4,A7=5,A6=6,A5=7,A4=8,A3=9,A2=10,A1=11,A0=12,D0=13,D1=14,D2=15,D3=17,D4=18,D5=19,D6=20,D7=21,CE=22,A10=23,OE=24,A11=25,A9=26,A8=27,A13=28,A14=29,WE=31" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partNumber="SST39VF010-70-4I-NHE" pinSpacing="2" pinLayout="A16=L6,A15=L8,A12=L14,A7=L24,A6=L26,A5=L28,A4=L30,A3=L32,A2=L34,A1=L36,A0=L38,D0=R0,D1=R2,D2=R4,D3=R6,D4=R8,D5=R10,D6=R12,D7=R14,CE=L4,A10=L18,OE=L0,A11=L16,A9=L20,A8=L22,A13=L12,A14=L10,WE=L2"/>
       <Subcircuit name="B24" x="247" y="169" rotation="East" schematicSymbol="d16dbaf0-ed75-557b-aeb2-ed6d11f0a98d" type="State Reader 8bit" file="../../Component Boards/State Reader 8bit/State Reader 8bit.xml" comment="State Reader 8bit" left="-15" top="-11" right="12" bottom="13" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2">
         <Pins leftPositions="11" bottomPositions="8">
           <Pin name="Read State" alignment="left" anchour="negative" weight="0"/>
