@@ -17,7 +17,7 @@
     <Include file="../Coprocessor Memory Select/Coprocessor Memory Select.xml"/>
     <Include file="../Coprocessor Support/Coprocessor Support.xml"/>
     <Include file="../Coprocessor Transceiver/Coprocessor Transceiver.xml"/>
-    <Schematic file="../../../../Kicad/Computer/Coprocessor/Coprocessor Board - Main/Coprocessor Board - Main.kicad_sch" madeWith="7" contents="100550562946928688" converted="-4649954123236938651" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Coprocessor/Coprocessor Board - Main/Coprocessor Board - Main.kicad_sch" madeWith="8" contents="100550562946928688" converted="-4649954123236938651" pinsPlaced="false">
       <Connector reference="J4" pins="20">
         <ConnectorPin number="1" x="34.289999999999999" y="182.88"/>
         <ConnectorPin number="2" x="34.289999999999999" y="185.42000000000002"/>

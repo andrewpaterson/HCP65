@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Data and Signal Buffer/Data and Signal Buffer.kicad_sch" madeWith="7" contents="-8679753925117904526" converted="-5718713211142798964" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Data and Signal Buffer/Data and Signal Buffer.kicad_sch" madeWith="8" contents="-8679753925117904526" converted="-5718713211142798964" pinsPlaced="true">
       <Connector reference="J2" pins="40">
         <ConnectorPin number="1" x="38.099999999999994" y="109.22"/>
         <ConnectorPin number="2" x="38.099999999999994" y="111.76000000000001"/>

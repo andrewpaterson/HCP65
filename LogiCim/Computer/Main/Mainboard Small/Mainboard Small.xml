@@ -9,7 +9,7 @@
     <Include file="../Processor Reset Device/Processor Reset Device.xml"/>
     <Include file="../Status Device/Status Device.xml"/>
     <Include file="../Triple MPU Clock Generator/Triple MPU Clock Generator.xml"/>
-    <Schematic file="../../../../Kicad/Computer/Main/Mainboard Small/Mainboard Small.kicad_sch" madeWith="7" contents="6284516649058871949" converted="-4220322175696550853" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Main/Mainboard Small/Mainboard Small.kicad_sch" madeWith="8" contents="6284516649058871949" converted="-1112840478726620760" pinsPlaced="false">
       <Connector reference="J3" pins="3">
         <ConnectorPin number="INNER" x="314.95999999999998" y="309.88"/>
         <ConnectorPin number="SHL1" x="281.94" y="308.61000000000001"/>
@@ -25,9 +25,24 @@
       </Connector>
     </Schematic>
     <FaultMark mark="Recorded" fault="Signal on another pin" part="B5" symbol="d6834b25-8141-4d54-b870-3dd793985bf2" pin="19" text="1"/>
+    <Test name="The reset and NMI buttons" circuit="Mainboard Small">
+      <Part path="B16/IC2" resetTime="1000000"/>
+      <Part path="IC7" debounceTime="10000"/>
+      <Column pins="S2"/>
+      <Column pins="S3"/>
+      <Column pins="MPU0/A1"/>
+      <Column pins="MPU0/B5"/>
+      <Row cells="0 0 X X" time="4000000" note="Power on"/>
+      <Row cells="0 0 H H" time="1000000" note="Running"/>
+      <Row cells="1 0 L H" time="100000" note="The reset button pressed"/>
+      <Row cells="0 0 L H" time="500000" note="Let go: reset for as long again"/>
+      <Row cells="0 0 H H" time="1500000" note="Running"/>
+      <Row cells="0 1 H L" time="100000" note="The NMI button pressed"/>
+      <Row cells="0 0 H H" time="100000" note="Let go"/>
+    </Test>
     <Circuit type="Mainboard Small">
       <Subcircuit name="DEV18" x="94" y="158" rotation="East" schematicSymbol="03bbcbcd-6c6e-4875-9be1-86d10d489d9b" type="395-098-520-350" comment="395-098-520-350" left="-8" top="-50" right="8" bottom="50" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2"/>
-      <Subcircuit name="S2" x="357" y="302" rotation="East" schematicSymbol="19b8462f-6ada-48c0-88bf-276754b3f5fd" type="DTS-62N-V" comment="DTS-62N-V" left="-7" top="-3" right="7" bottom="3" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2"/>
+      <Switch name="S2" x="357" y="302" rotation="East" schematicSymbol="19b8462f-6ada-48c0-88bf-276754b3f5fd" schematicPins="A=1,B=3" contacts="1" closed="0"/>
       <Pin name="18V Socket" x="252" y="256" rotation="East" schematicSymbol="3194e45e-d479-4fcf-95ff-242a3d23b0dd" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J3 INNER,J1 1"/>
       <Subcircuit name="DEV17" x="48" y="158" rotation="East" schematicSymbol="31f3eb0d-65e0-4047-8c5a-a54c4892615e" type="395-098-520-350" comment="395-098-520-350" left="-8" top="-50" right="8" bottom="50" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2"/>
       <Subcircuit name="B7" x="53" y="279" rotation="East" schematicSymbol="394d94fc-f585-40d8-9268-d1b6c40e383b" type="Main Memory Full Abort" file="../Main Memory Full Abort/Main Memory Full Abort.xml" comment="Main Memory Full Abort" left="-12" top="-14" right="17" bottom="14" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2">
@@ -60,7 +75,7 @@
           <Pin name="J1-16" alignment="left" anchour="negative" weight="16"/>
         </Pins>
       </Subcircuit>
-      <Subcircuit name="IC7" x="312" y="300" rotation="East" schematicSymbol="4386a225-3357-4e58-a930-4aa801986667" type="MAX6816EUS+T" comment="MAX6816EUS+T" left="-9" top="-3" right="9" bottom="3" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2"/>
+      <SwitchDebouncer name="IC7" x="312" y="300" rotation="East" schematicSymbol="4386a225-3357-4e58-a930-4aa801986667" schematicPins="IN=2,OUT=3" family="LVC" explicitPowerPorts="false" impliedVCC="5" vccRail="5V" gndRail="GND" debounceTime="50000000"/>
       <Pin name="18V Switched" x="322" y="322" rotation="East" schematicSymbol="45895e53-e267-42d4-bc03-448373510e6a" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J1 2"/>
       <Pin name="5V LED" x="322" y="327" rotation="East" schematicSymbol="45895e53-e267-42d4-bc03-448373510e6a" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="4" inverting="false" clockNotch="false" connectorPins="J1 4"/>
       <Pin name="~{Reset Switch}" x="322" y="332" rotation="East" schematicSymbol="45895e53-e267-42d4-bc03-448373510e6a" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="6" inverting="false" clockNotch="false" connectorPins="J1 6"/>
@@ -124,7 +139,7 @@
           <Pin name="J1-14" alignment="right" anchour="negative" weight="14"/>
         </Pins>
       </Subcircuit>
-      <Subcircuit name="S1" x="222" y="234" rotation="East" schematicSymbol="5eb71eab-2d51-4869-bb08-0924530630d3" type="GPTS203211B" comment="GPTS203211B" left="-7" top="-3" right="7" bottom="3" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2"/>
+      <Switch name="S1" x="222" y="234" rotation="East" schematicSymbol="5eb71eab-2d51-4869-bb08-0924530630d3" schematicPins="A=1,B=2" contacts="1" closed="0"/>
       <Subcircuit name="B2" x="395" y="125" rotation="East" schematicSymbol="689eb429-b197-4ec3-920d-445b80b97a9b" type="Main Memory Select" file="../Main Memory Select/Main Memory Select.xml" comment="Main Memory Select" left="-16" top="-26" right="18" bottom="26" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2">
         <Pins>
           <Pin name="J1-1" alignment="left" anchour="negative" weight="1"/>
@@ -315,7 +330,7 @@
           <Pin name="J2-29" alignment="right" anchour="negative" weight="29"/>
         </Pins>
       </Subcircuit>
-      <Subcircuit name="S3" x="288" y="302" rotation="East" schematicSymbol="a5185c0d-7e30-4ea2-9094-4ffe75469fe7" type="DTS-62N-V" comment="DTS-62N-V" left="-7" top="-3" right="7" bottom="3" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2"/>
+      <Switch name="S3" x="288" y="300" rotation="East" schematicSymbol="a5185c0d-7e30-4ea2-9094-4ffe75469fe7" schematicPins="A=1,B=3" contacts="1" closed="0"/>
       <Subcircuit name="DEV4" x="94" y="35" rotation="East" schematicSymbol="c26ace9d-1d6d-40d4-a384-0c16e6529491" type="395-098-520-350" comment="395-098-520-350" left="-8" top="-50" right="8" bottom="50" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2"/>
       <Subcircuit name="DEV19" x="142" y="158" rotation="East" schematicSymbol="d12625c2-ba81-4c19-a601-d8716813a6a5" type="395-098-520-350" comment="395-098-520-350" left="-8" top="-50" right="8" bottom="50" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2"/>
       <Subcircuit name="B5" x="118" y="279" rotation="East" schematicSymbol="d6834b25-8141-4d54-b870-3dd793985bf2" type="Main Memory Small Enable" file="../Main Memory Small Enable/Main Memory Small Enable.xml" comment="Main Memory Small Enable" left="-18" top="-14" right="17" bottom="14" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2">
@@ -525,7 +540,7 @@
       <Tunnel name="GND" x="85" y="170" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="85" y="188" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="85" y="206" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="GND" x="349" y="301" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="355" y="302" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="39" y="112" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="39" y="128" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="39" y="142" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
@@ -533,7 +548,6 @@
       <Tunnel name="GND" x="39" y="170" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="39" y="188" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="39" y="206" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="GND" x="302" y="299" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="133" y="-11" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="133" y="5" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="133" y="19" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
@@ -548,7 +562,7 @@
       <Tunnel name="GND" x="215" y="41" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="215" y="59" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="215" y="77" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="GND" x="280" y="301" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="286" y="300" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="85" y="-11" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="85" y="5" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="85" y="19" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
@@ -576,12 +590,11 @@
       <Tunnel name="~{Enable} DEV2" x="274" y="201" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="7.8035714285714288" bottom="0.82857142857142851"/>
       <Tunnel name="~{Enable} DEV2" x="250" y="161" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.8035714285714288" bottom="0.82857142857142851"/>
       <Tunnel name="5V" x="259" y="206" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
-      <Tunnel name="5V" x="322" y="299" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="~{NMI1}" x="147" y="269" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="3.7035714285714287" bottom="0.82857142857142851"/>
       <Tunnel name="~{NMI1}" x="215" y="-13" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.7035714285714287" bottom="0.82857142857142851"/>
       <Tunnel name="~{NMI2}" x="215" y="-11" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.7035714285714287" bottom="0.82857142857142851"/>
-      <Tunnel name="~{NMI2}" x="322" y="301" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="3.7035714285714287" bottom="0.82857142857142851"/>
-      <Tunnel name="18V Switched" x="210" y="233" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="8.0250000000000004" bottom="0.65000000000000002"/>
+      <Tunnel name="~{NMI2}" x="315" y="300" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="3.7035714285714287" bottom="0.82857142857142851"/>
+      <Tunnel name="18V Switched" x="228" y="234" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="8.0250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="18V Switched" x="322" y="322" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="8.0250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="~{Main}17" x="39" y="126" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.8035714285714288" bottom="0.82857142857142851"/>
       <Tunnel name="~{Main}17" x="40" y="283" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.8035714285714288" bottom="0.82857142857142851"/>
@@ -1232,7 +1245,7 @@
       <Tunnel name="AM0" x="85" y="81" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
       <Tunnel name="AM0" x="133" y="204" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
       <Tunnel name="AM0" x="39" y="81" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
-      <Tunnel name="~{Reset Switch}" x="365" y="301" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="8.0035714285714281" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Reset Switch}" x="359" y="302" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="8.0035714285714281" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset Switch}" x="322" y="332" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="8.0035714285714281" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset Switch}" x="372" y="264" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="8.0035714285714281" bottom="0.82857142857142851"/>
       <Tunnel name="~{Interrupt} DEV17" x="39" y="146" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="9.4035714285714302" bottom="0.82857142857142851"/>
@@ -1367,10 +1380,6 @@
       <Trace x0="302" y0="127" x1="302" y1="116"/>
       <Trace x0="306" y0="127" x1="302" y1="127"/>
       <Trace x0="255" y0="256" x1="252" y1="256"/>
-      <Trace x0="211" y0="233" x1="214" y1="233"/>
-      <Trace x0="211" y0="232" x1="211" y1="233"/>
-      <Trace x0="210" y0="232" x1="211" y1="232"/>
-      <Trace x0="210" y0="233" x1="210" y1="232"/>
       <Trace x0="259" y0="211" x1="258" y1="211"/>
       <Trace x0="259" y0="213" x1="259" y1="211"/>
       <Trace x0="257" y0="213" x1="259" y1="213"/>
@@ -1381,12 +1390,15 @@
       <Trace x0="240" y0="232" x1="235" y1="232"/>
       <Trace x0="240" y0="234" x1="240" y1="232"/>
       <Trace x0="241" y0="234" x1="240" y1="234"/>
-      <Trace x0="296" y0="301" x1="302" y1="301"/>
       <Trace x0="298" y0="25" x1="297" y1="25"/>
       <Trace x0="298" y0="23" x1="298" y1="25"/>
       <Trace x0="292" y0="23" x1="298" y1="23"/>
       <Trace x0="292" y0="25" x1="292" y1="23"/>
       <Trace x0="290" y0="25" x1="292" y1="25"/>
+      <Trace x0="219" y0="234" x1="220" y1="234"/>
+      <Trace x0="219" y0="232" x1="219" y1="234"/>
+      <Trace x0="228" y0="232" x1="219" y1="232"/>
+      <Trace x0="228" y0="234" x1="228" y1="232"/>
       <Trace x0="296" y0="8" x1="304" y1="8"/>
       <Trace x0="225" y0="206" x1="215" y1="206"/>
       <Trace x0="242" y0="240" x1="242" y1="244"/>
@@ -1409,6 +1421,7 @@
       <Trace x0="46" y0="295" x1="39" y1="295"/>
       <Trace x0="46" y0="297" x1="46" y1="295"/>
       <Trace x0="45" y0="297" x1="46" y1="297"/>
+      <Trace x0="290" y0="300" x1="309" y1="300"/>
       <Trace x0="284" y0="2" x1="304" y1="2"/>
       <Trace x0="284" y0="6" x1="304" y1="6"/>
       <Trace x0="270" y0="234" x1="249" y1="234"/>
@@ -1416,15 +1429,17 @@
       <Trace x0="85" y0="271" x1="71" y1="271"/>
       <Trace x0="85" y0="269" x1="85" y1="271"/>
       <Trace x0="99" y0="269" x1="85" y1="269"/>
-      <Trace x0="254" y0="254" x1="254" y1="256"/>
-      <Trace x0="231" y0="254" x1="254" y1="254"/>
-      <Trace x0="231" y0="233" x1="231" y1="254"/>
-      <Trace x0="230" y0="233" x1="231" y1="233"/>
       <Trace x0="443" y0="202" x1="442" y1="202"/>
       <Trace x0="443" y0="186" x1="443" y1="202"/>
       <Trace x0="391" y0="186" x1="443" y1="186"/>
       <Trace x0="391" y0="202" x1="391" y1="186"/>
       <Trace x0="390" y0="202" x1="391" y1="202"/>
+      <Trace x0="254" y0="254" x1="254" y1="256"/>
+      <Trace x0="224" y0="254" x1="254" y1="254"/>
+      <Trace x0="224" y0="235" x1="224" y1="254"/>
+      <Trace x0="225" y0="235" x1="224" y1="235"/>
+      <Trace x0="225" y0="234" x1="225" y1="235"/>
+      <Trace x0="224" y0="234" x1="225" y1="234"/>
       <Trace x0="205" y0="-13" x1="215" y1="-13"/>
       <Trace x0="205" y0="29" x1="205" y1="-13"/>
       <Trace x0="203" y0="29" x1="205" y1="29"/>
@@ -1571,22 +1586,6 @@
       <Pin name="D16" x="0" y="285" rotation="East" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="hexadecimal" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="46" inverting="false" clockNotch="false"/>
       <Pin name="D17" x="0" y="288" rotation="East" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="hexadecimal" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="47" inverting="false" clockNotch="false"/>
       <Pin name="D18" x="0" y="291" rotation="East" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="hexadecimal" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="48" inverting="false" clockNotch="false"/>
-    </Circuit>
-    <Circuit type="DTS-62N-V">
-      <Pin name="C1" x="0" y="0" rotation="East" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="hexadecimal" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false"/>
-      <Pin name="C2" x="0" y="3" rotation="East" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="hexadecimal" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="1" inverting="false" clockNotch="false"/>
-      <Pin name="N1" x="0" y="6" rotation="East" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="hexadecimal" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false"/>
-      <Pin name="N2" x="0" y="9" rotation="East" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="hexadecimal" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="1" inverting="false" clockNotch="false"/>
-    </Circuit>
-    <Circuit type="MAX6816EUS+T">
-      <Pin name="GND" x="0" y="0" rotation="East" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="hexadecimal" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false"/>
-      <Pin name="IN" x="0" y="3" rotation="East" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="hexadecimal" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="1" inverting="false" clockNotch="false"/>
-      <Pin name="OUT" x="0" y="6" rotation="East" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="hexadecimal" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="1" inverting="false" clockNotch="false"/>
-      <Pin name="VCC" x="0" y="9" rotation="East" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="hexadecimal" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false"/>
-    </Circuit>
-    <Circuit type="GPTS203211B">
-      <Pin name="1" x="0" y="0" rotation="East" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="hexadecimal" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false"/>
-      <Pin name="2" x="0" y="3" rotation="East" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="hexadecimal" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false"/>
     </Circuit>
     <Circuit type="2-5530843-7">
       <Pin name="1" x="0" y="0" rotation="East" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="hexadecimal" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false"/>

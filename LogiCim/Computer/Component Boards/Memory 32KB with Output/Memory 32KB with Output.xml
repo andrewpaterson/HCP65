@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Memory 32KB with Output/Memory 32KB with Output.kicad_sch" madeWith="7" contents="-7385155058345896844" converted="-7466591890530810856" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Memory 32KB with Output/Memory 32KB with Output.kicad_sch" madeWith="8" contents="-7385155058345896844" converted="-7466591890530810856" pinsPlaced="true">
       <Connector reference="J1" pins="40">
         <ConnectorPin number="1" x="30.48" y="34.289999999999999"/>
         <ConnectorPin number="2" x="30.48" y="36.829999999999998"/>

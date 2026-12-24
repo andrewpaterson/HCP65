@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 Board Presence/HCP65 Board Presence.kicad_sch" madeWith="7" contents="-8623332094601820654" converted="-6542696963211220207" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 Board Presence/HCP65 Board Presence.kicad_sch" madeWith="8" contents="-8623332094601820654" converted="-6542696963211220207" pinsPlaced="true">
       <Connector reference="J1" pins="24">
         <ConnectorPin number="1" x="26.669999999999998" y="38.100000000000001"/>
         <ConnectorPin number="2" x="26.669999999999998" y="40.640000000000001"/>

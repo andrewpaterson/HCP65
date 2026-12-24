@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Counter 24bit/Counter 24bit.kicad_sch" madeWith="7" contents="1109871467578955259" converted="-3516516348464983272" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Counter 24bit/Counter 24bit.kicad_sch" madeWith="8" contents="1109871467578955259" converted="-3516516348464983272" pinsPlaced="true">
       <Connector reference="J1" pins="56">
         <ConnectorPin number="1" x="34.290000000000006" y="48.259999999999998"/>
         <ConnectorPin number="2" x="34.290000000000006" y="50.799999999999997"/>

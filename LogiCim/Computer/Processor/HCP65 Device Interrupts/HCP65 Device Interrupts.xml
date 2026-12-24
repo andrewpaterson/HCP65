@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 Device Interrupts/HCP65 Device Interrupts.kicad_sch" madeWith="7" contents="8415919057753855019" converted="-8382157733073815714" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 Device Interrupts/HCP65 Device Interrupts.kicad_sch" madeWith="8" contents="8415919057753855019" converted="-8382157733073815714" pinsPlaced="true">
       <Connector reference="J2" pins="40">
         <ConnectorPin number="1" x="41.909999999999997" y="21.59"/>
         <ConnectorPin number="2" x="41.909999999999997" y="24.129999999999999"/>

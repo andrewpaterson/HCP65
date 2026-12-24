@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/LCD/LCD Display/LCD Display.kicad_sch" madeWith="7" contents="881159452834217786" converted="-2498744253372195595" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/LCD/LCD Display/LCD Display.kicad_sch" madeWith="8" contents="881159452834217786" converted="-2498744253372195595" pinsPlaced="true">
       <Connector reference="J1" pins="32">
         <ConnectorPin number="1" x="52.069999999999993" y="97.790000000000006"/>
         <ConnectorPin number="2" x="52.069999999999993" y="100.33000000000001"/>

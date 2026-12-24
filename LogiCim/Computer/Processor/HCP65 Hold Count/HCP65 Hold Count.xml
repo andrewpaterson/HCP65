@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 Hold Count/HCP65 Hold Count.kicad_sch" madeWith="7" contents="4602096589202925072" converted="-4483580873564234872" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 Hold Count/HCP65 Hold Count.kicad_sch" madeWith="8" contents="4602096589202925072" converted="-4483580873564234872" pinsPlaced="true">
       <Connector reference="J1" pins="24">
         <ConnectorPin number="1" x="30.48" y="31.75"/>
         <ConnectorPin number="2" x="30.48" y="34.289999999999999"/>

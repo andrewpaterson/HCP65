@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Video/Video Pixel Advance/Video Pixel Advance.kicad_sch" madeWith="7" contents="2935087504440728428" converted="2725205233846985763" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Video/Video Pixel Advance/Video Pixel Advance.kicad_sch" madeWith="8" contents="2935087504440728428" converted="2725205233846985763" pinsPlaced="true">
       <Connector reference="J1" pins="32">
         <ConnectorPin number="1" x="39.370000000000005" y="114.3"/>
         <ConnectorPin number="2" x="39.370000000000005" y="116.84"/>

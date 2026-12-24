@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Main/Clock Device/Clock Device.kicad_sch" madeWith="7" contents="-7044530942351579419" converted="7239284479886781337" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Main/Clock Device/Clock Device.kicad_sch" madeWith="8" contents="-7044530942351579419" converted="7239284479886781337" pinsPlaced="true">
       <Connector reference="J4" pins="0"/>
       <Connector reference="J2" pins="20">
         <ConnectorPin number="1" x="45.719999999999999" y="68.579999999999998"/>

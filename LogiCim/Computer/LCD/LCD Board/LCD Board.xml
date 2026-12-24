@@ -7,7 +7,7 @@
     <Include file="../../SNES/SNES Controller Clock/SNES Controller Clock.xml"/>
     <Include file="../../SNES/SNES Controller Reader/SNES Controller Reader.xml"/>
     <Include file="../LCD Display/LCD Display.xml"/>
-    <Schematic file="../../../../Kicad/Computer/LCD/LCD Board/LCD Board.kicad_sch" madeWith="7" contents="-310405072539500898" converted="262271361249564051" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/LCD/LCD Board/LCD Board.kicad_sch" madeWith="8" contents="-310405072539500898" converted="262271361249564051" pinsPlaced="false">
       <Connector reference="J1" pins="98">
         <ConnectorPin number="A1" x="55.880000000000003" y="57.149999999999999"/>
         <ConnectorPin number="A2" x="55.880000000000003" y="59.689999999999998"/>

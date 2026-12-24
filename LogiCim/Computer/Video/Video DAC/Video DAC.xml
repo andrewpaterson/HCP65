@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Video/Video DAC/Video DAC.kicad_sch" madeWith="7" contents="973659637177292645" converted="5895171451636043901" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Video/Video DAC/Video DAC.kicad_sch" madeWith="8" contents="973659637177292645" converted="5895171451636043901" pinsPlaced="true">
       <Connector reference="J3" pins="40">
         <ConnectorPin number="1" x="35.560000000000002" y="49.530000000000001"/>
         <ConnectorPin number="2" x="35.560000000000002" y="52.07"/>

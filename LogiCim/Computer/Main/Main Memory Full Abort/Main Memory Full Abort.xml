@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Main/Main Memory Full Abort/Main Memory Full Abort.kicad_sch" madeWith="7" contents="5487072853864818285" converted="-7248196941444745652" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Main/Main Memory Full Abort/Main Memory Full Abort.kicad_sch" madeWith="8" contents="5487072853864818285" converted="-7248196941444745652" pinsPlaced="true">
       <Connector reference="J4" pins="0"/>
       <Connector reference="J3" pins="16">
         <ConnectorPin number="1" x="45.719999999999999" y="113.03"/>

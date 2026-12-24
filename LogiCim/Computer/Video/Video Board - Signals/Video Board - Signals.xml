@@ -17,7 +17,7 @@
     <Include file="../Video Pixel Advance/Video Pixel Advance.xml"/>
     <Include file="../Video Signal Dragger/Video Signal Dragger.xml"/>
     <Include file="../Video Signals Output/Video Signals Output.xml"/>
-    <Schematic file="../../../../Kicad/Computer/Video/Video Board - Signals/Video Board - Signals.kicad_sch" madeWith="7" contents="-1430836086121840654" converted="-8058349852755583612" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Video/Video Board - Signals/Video Board - Signals.kicad_sch" madeWith="8" contents="-1430836086121840654" converted="-8058349852755583612" pinsPlaced="false">
       <Connector reference="J4" pins="40">
         <ConnectorPin number="1" x="802.63999999999999" y="368.30000000000001"/>
         <ConnectorPin number="2" x="802.63999999999999" y="370.84000000000003"/>

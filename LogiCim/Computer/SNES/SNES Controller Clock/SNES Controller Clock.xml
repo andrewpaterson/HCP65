@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/SNES/SNES Controller Clock/SNES Controller Clock.kicad_sch" madeWith="7" contents="-4291593361718348792" converted="6219568411216285132" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/SNES/SNES Controller Clock/SNES Controller Clock.kicad_sch" madeWith="8" contents="-4291593361718348792" converted="6219568411216285132" pinsPlaced="true">
       <Connector reference="J2" pins="32">
         <ConnectorPin number="1" x="38.099999999999994" y="43.18"/>
         <ConnectorPin number="2" x="38.099999999999994" y="45.719999999999999"/>

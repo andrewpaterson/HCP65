@@ -19,7 +19,7 @@
     <Include file="../Graphics Main Data/Graphics Main Data.xml"/>
     <Include file="../Graphics Signals/Graphics Signals.xml"/>
     <Include file="../Graphics Transparency/Graphics Transparency.xml"/>
-    <Schematic file="../../../../Kicad/Computer/Graphics/Graphics Board/Graphics Board.kicad_sch" madeWith="7" contents="-732667172117201153" converted="-8515390152648478281" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Graphics/Graphics Board/Graphics Board.kicad_sch" madeWith="8" contents="-732667172117201153" converted="-8515390152648478281" pinsPlaced="false">
       <Connector reference="J5" pins="98">
         <ConnectorPin number="B1" x="33.020000000000003" y="92.709999999999994"/>
         <ConnectorPin number="B2" x="33.020000000000003" y="95.25"/>

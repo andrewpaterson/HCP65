@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Video/Video Memory 2MB/Video Memory 2MB.kicad_sch" madeWith="7" contents="-7662374967146582989" converted="3713874428524628423" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Video/Video Memory 2MB/Video Memory 2MB.kicad_sch" madeWith="8" contents="-7662374967146582989" converted="3713874428524628423" pinsPlaced="true">
       <Connector reference="J3" pins="72">
         <ConnectorPin number="1" x="38.099999999999994" y="30.48"/>
         <ConnectorPin number="2" x="38.099999999999994" y="33.020000000000003"/>

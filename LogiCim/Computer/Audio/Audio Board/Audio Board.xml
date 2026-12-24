@@ -13,7 +13,7 @@
     <Include file="../../Component Boards/Selector 12bit/Selector 12bit.xml"/>
     <Include file="../Audio Address Decode/Audio Address Decode.xml"/>
     <Include file="../Audio Clock/Audio Clock.xml"/>
-    <Schematic file="../../../../Kicad/Computer/Audio/Audio Board/Audio Board.kicad_sch" madeWith="7" contents="-8242000589850233758" converted="451741003285166781" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Audio/Audio Board/Audio Board.kicad_sch" madeWith="8" contents="-8242000589850233758" converted="451741003285166781" pinsPlaced="false">
       <Connector reference="J5" pins="98">
         <ConnectorPin number="A1" x="57.149999999999999" y="128.27000000000001"/>
         <ConnectorPin number="A2" x="57.149999999999999" y="130.81"/>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits powerUp="Random" powerUpSeed="1">
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Counter 24bit with IO/Counter 24bit with IO.kicad_sch" madeWith="7" contents="-3703932681273920439" converted="2496802446271652328" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Counter 24bit with IO/Counter 24bit with IO.kicad_sch" madeWith="8" contents="-3703932681273920439" converted="2496802446271652328" pinsPlaced="false">
       <Connector reference="J1" pins="64">
         <ConnectorPin number="1" x="257.81" y="22.859999999999999"/>
         <ConnectorPin number="2" x="257.81" y="25.399999999999999"/>
