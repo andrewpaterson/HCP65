@@ -1,0 +1,52 @@
+PCBs to re-route
+================
+
+Boards whose schematic was changed after the PCB was routed.  For each: Tools > Update PCB from Schematic, then route.
+Put an x in the box when it's done.  A board's Faults file says what was changed.
+
+Last checked against every schematic 2026-12-24.
+
+
+Update and route
+----------------
+
+[ ] Computer/Audio/Audio Board
+[ ] Computer/Blitter/Blitter Board
+[ ] Computer/Component Boards/Counter 16bit
+[ ] Computer/Component Boards/State Reader 8bit
+[ ] Computer/Main/Default Board
+[ ] Computer/Main/Triple MPU Clock Generator
+[ ] Computer/Processor/HCP65 Hold Count
+[ ] Computer/Processor/HCP65 Kernal Mode
+[ ] Computer/Processor/Processor Board
+[ ] Computer/Processor/W65C816 Breakout
+[ ] Computer/SD Card/SD Card Board
+[ ] Computer/UART/UART Board
+[ ] Computer/VIA/VIA Board
+[ ] Programmers/EPM570 Programmer
+[ ] Speed/Speed
+[ ] Tester/LCD 14 Segment Tester
+[ ] Tester/LCD Dual 7 Segment Tester
+
+
+Update only: a part has changed, on the same pads and nets
+----------------------------------------------------------
+
+[ ] Computer/Main/Processor Reset Device
+
+
+Not routed yet
+--------------
+
+[ ] Computer/SDRAM/SDRAM 64MB
+[ ] Computer/SDRAM/SDRAM Board
+[ ] Computer/SDRAM/SDRAM Clock
+[ ] Computer/SDRAM/SDRAM Conditions
+[ ] Computer/SDRAM/SDRAM Data Path
+
+
+Differs, though not because of a fix: check whether it matters
+--------------------------------------------------------------
+
+[ ] Computer/Component Boards/Clock Hold Select    (IC7 is in the schematic with nothing joined to it, and not on the PCB)
+[ ] Computer/Component Boards/Comparator 16bit     (J1 and J3 are on the PCB and not in the schematic)

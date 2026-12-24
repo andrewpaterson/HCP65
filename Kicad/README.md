@@ -27,7 +27,8 @@ left one with pin 1 at the top.  A board that is neither has a `Pinout` field on
 the order of the symbol's pins, as `J4 8-1, J2 1, J3 24-1, J1 1, J5 15-1`.  `W65C816_Debug_Instruction`,
 `W65C816_Debug_Display` and `Board_Presence` have one, each worked out from the board's PCB.
 
-A board's `<board> Faults.txt` (and `Symbols/Symbol Faults.txt`) lists what a review found wrong with it.  Export
+A board's `<board> Faults.txt` (and `Symbols/Symbol Faults.txt`) lists what a review found wrong with it.
+`PCBs to re-route.txt` is a list to tick off: the boards whose schematic was changed after their PCB was routed.  Export
 from a copy of a project, not the project itself: `kicad-cli` rewrites the `.kicad_prl` beside every schematic it
 reads.
 
