@@ -28,7 +28,7 @@ class TestCheckCollections(unittest.TestCase):
                 'template<class K, class V> class CMapPair\n{\n};\n'
                 'class CMapIntInt : public CMapTemplate<int> {};\n')
         self.assertEqual(check_collections.header_classes(text),
-                         [('CMapBlock', 5), ('CMapTemplate', 9), ('CMapPair', 12)])
+                         [('CMapBlock', 5), ('CMapTemplate', 9), ('CMapPair', 12), ('CMapIntInt', 15)])
 
     def test_collection_classes(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -42,7 +42,8 @@ class TestCheckCollections(unittest.TestCase):
                          [('CMapBlock', 'MapBlock.h', 1), ('CQueueTemplate', 'QueueTemplate.h', 2)])
 
     def test_problems(self):
-        named = check_collections.page_classes('| [`CMapBlock`] | Part | the map |\n`CQueueTemplate` and [`CFreeList`]\n')
+        named = check_collections.page_classes('| [`CMapBlock`] | Part | the map |\n[`CQueueTemplate`] in text\n'
+                                               '| A need | [`CQueueTemplate`] |\n| [`CFreeList`] | Use | |\n')
         self.assertEqual(named, {'CMapBlock', 'CFreeList'})
         classes = [('CMapBlock', 'MapBlock.h', 1), ('CQueueTemplate', 'QueueTemplate.h', 2)]
         self.assertEqual(check_collections.problems(classes, named, 'choosing.md'),

@@ -31,7 +31,7 @@ import site_sources  # noqa: E402
 
 PAGE = os.path.join(site_sources.ROOT, 'CommonLibraries', 'Libraries', 'BaseLib', 'Docs', 'libraries', 'facilities.md')
 
-DECLARATION = re.compile(r'^(template\s*<[^>]*>\s*)?class\s+(C\w+)[^;{\n]*$', re.M)
+DECLARATION = re.compile(r'^(template\s*<[^>]*>\s*)?class\s+(C\w+)[^;{\n]*(?=\{|$)', re.M)
 MARK = re.compile(r'^\s*//\s*Facility:\s*(.*?)\s*$')
 COMMENT = re.compile(r'^\s*//')
 HEADING = re.compile(r'^##\s+(.*?)\s*$')
