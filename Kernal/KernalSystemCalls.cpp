@@ -3,6 +3,7 @@
 #include "BaseLib/BankMallocator.h"
 #include "User/HCP65User.h"
 #include "KernalProcessors.h"
+#include "KernalFiles.h"
 #include "KernalMemory.h"
 #include "KernalProcess.h"
 #include "KernalStartUp.h"
@@ -108,12 +109,14 @@ static uint16 KernalDirectoryCall(const char* szPath, uint16 uiIndex, uint32 uiA
 static uint16 KernalFileWriteCall(const char* szPath, uint32 uiAddress, uint32 uiLength)
 {
 	CFatFile	cFile;
+	EFatCode	eResult;
 	uint32		uiChunk;
 	uint16		uiResult;
 
-	if (KernalOpenPath(&cFile, szPath, FAT_FILE_ACCESS_WRITE | FAT_FILE_ACCESS_CREATE_OR_OVERWRITE) != FAT_SUCCESS)
+	eResult = KernalOpenPath(&cFile, szPath, FAT_FILE_ACCESS_WRITE | FAT_FILE_ACCESS_CREATE_OR_OVERWRITE);
+	if (eResult != FAT_SUCCESS)
 	{
-		return KERNAL_RESULT_NOT_FOUND;
+		return KernalOpenResult(eResult, KERNAL_RESULT_NOT_FOUND);
 	}
 	uiResult = KERNAL_RESULT_SUCCESS;
 	while (uiLength > 0)
@@ -312,6 +315,10 @@ extern "C" KERNAL_NO_INLINE uint16 KernalSeldomSystemCall(SKernalSystemCall* psC
 		if (!pcVolume)
 		{
 			return KERNAL_RESULT_NOT_FOUND;
+		}
+		if (KernalPathInUse(pcVolume, szPath))
+		{
+			return KERNAL_RESULT_IN_USE;		//Its clusters would be another file's while its handle writes them.
 		}
 		eResult = pcVolume->Delete(szPath);
 		if (eResult == FAT_SUCCESS)

@@ -847,6 +847,21 @@ beside the volume's assembly.
 the position in the open file's slot and leaves the file at its end; [`KernalFileTell`] gives the kept position, a
 read there reads nothing, and the next write fills the gap with zeros first.
 
+A file is open any number of times for reading or once for writing, and any other use of it is refused with
+[`KERNAL_RESULT_IN_USE`]:
+
+- [`KernalOpenUnused`] looks the file's directory entry up and asks [`KernalFileInUse`] whether an open file's is at the
+  same place on the volume.  Every open by a program goes through it, by handle or by path ([`KernalOpenPath`]): the
+  file, load, read, write and touch calls and a program being run.
+- Deleting and renaming ask [`KernalPathInUse`], which refuses a file open in any way.
+
+Each open file is a [`CFatFile`] of its own, with its own buffer, size and copy of the directory entry, so two of one
+file would undo each other's writes.  A file deleted while it was open gave its place in the directory, and its
+clusters, to the next file made, which the open one then wrote over.
+
+[`KernalFileSize`] and [`KernalFileFind`] aren't refused: they give the size on the card.  The kernal's own reads of its
+system files ([`KernalOpenOn`]) don't ask.
+
 A process's start directory is its executable's folder (2026-12-03); the kernal has no current directory, only
 [`KernalProgramPath`]'s answer, and Libc65 keeps the directory and resolves relative paths.
 
@@ -1006,8 +1021,8 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
 
 ## Not done
 
-- The same file open twice is two [`CFatFile`]s, each with its own cluster buffer and size, so one may not see the
-  other's writes.
+- A file being written can't be read by another handle or program until it is closed ([Open files](#open-files)).
+  Handles sharing one [`CFatFile`], each with its own position, would allow it.
 - The clock's alarm and periodic interrupts aren't used.
 - Start-up time hasn't been measured since the boot loader (2026-11-16) and the drivers on the card changed the
   boot path.  The levers left: a smaller modplay.exe (756,363 bytes on 2026-11-22: it links BaseLib, StandardLib

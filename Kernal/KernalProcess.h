@@ -63,6 +63,7 @@
 #define KERNAL_PROCESS_NO_PROCESSOR		18		//A start on a processor that isn't up, or didn't answer.
 #define KERNAL_PROCESS_NO_CLOCK			19		//A time call with no clock, or one not set (KernalClock.h).
 #define KERNAL_PROCESS_BAD_TIME			20		//A time or zone the clock doesn't keep.
+#define KERNAL_PROCESS_IN_USE			21		//A program has the file open for writing (KernalOpenResult).
 #define KERNAL_PROCESS_BAD_ARGUMENTS	22		//A command line KERNAL_COMMAND_LINE_SIZE or longer, or not in the caller's memory.
 
 

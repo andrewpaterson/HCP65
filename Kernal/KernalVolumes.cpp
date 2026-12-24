@@ -65,17 +65,71 @@ EFatCode KernalOpenOn(CFatFile* pcFile, CFatVolume* pcVolume, const char* szPath
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Opens the file szPath on the volume pcFile was made for with FAT's
+// uiAccessFlags, or FAT_FILE_HANDLE_IN_USE if a program has it open and
+// either would write it (KernalFileInUse): two CFatFiles don't share a
+// buffer, a size or a chain of clusters.  The caller closes pcFile if it
+// fails.
+//
+//////////////////////////////////////////////////////////////////////////
+KERNAL_NO_INLINE EFatCode KernalOpenUnused(CFatFile* pcFile, const char* szPath, uint8 uiAccessFlags)
+{
+	SFatDirectoryEntry	sEntry;
+	EFatCode			eResult;
+
+	eResult = pcFile->GetVolume()->GetFileEntry(szPath, &sEntry);
+	if (eResult != FAT_SUCCESS)
+	{
+		return eResult;
+	}
+	if (sEntry.szName[0] == '\0')
+	{
+		return pcFile->Open(szPath, uiAccessFlags);		//Not there: made, or not found.
+	}
+	if (KernalFileInUse(pcFile->GetVolume(), &sEntry, (uiAccessFlags & ~FAT_FILE_ACCESS_READ) != 0))
+	{
+		return FAT_FILE_HANDLE_IN_USE;
+	}
+	return pcFile->Open(&sEntry, uiAccessFlags);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The KERNAL_RESULT_* of an open that failed with eResult:
+// KERNAL_RESULT_IN_USE if a program has the file open, else uiResult.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 KernalOpenResult(EFatCode eResult, uint16 uiResult)
+{
+	return (eResult == FAT_FILE_HANDLE_IN_USE) ? KERNAL_RESULT_IN_USE : uiResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Opens the file szPath, a kernal path on any card, as pcFile with FAT's
-// uiAccessFlags (KernalOpenOn).  FAT_FILE_NOT_FOUND if it names a card
-// that isn't there.
+// uiAccessFlags (KernalOpenUnused), closed again if it can't be.
+// FAT_FILE_NOT_FOUND if it names a card that isn't there.
 //
 //////////////////////////////////////////////////////////////////////////
 EFatCode KernalOpenPath(CFatFile* pcFile, const char* szPath, uint8 uiAccessFlags)
 {
 	CFatVolume*	pcVolume;
+	EFatCode	eResult;
 
 	pcVolume = KernalPathVolume(&szPath);
-	return pcVolume ? KernalOpenOn(pcFile, pcVolume, szPath, uiAccessFlags) : FAT_FILE_NOT_FOUND;
+	if (!pcVolume)
+	{
+		return FAT_FILE_NOT_FOUND;
+	}
+	pcFile->Init(pcVolume);
+	eResult = KernalOpenUnused(pcFile, szPath, uiAccessFlags);
+	if (eResult != FAT_SUCCESS)
+	{
+		pcFile->Close();
+	}
+	return eResult;
 }
 
 

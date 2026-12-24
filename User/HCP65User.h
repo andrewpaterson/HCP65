@@ -31,7 +31,8 @@
 #define KERNAL_RESULT_NO_PROCESSOR	18		//KernalStartProgram: the processor it names isn't up, or didn't answer.
 #define KERNAL_RESULT_NO_CLOCK		19		//KernalGetTime and KernalSetTime: the machine has no clock, or it isn't set.
 #define KERNAL_RESULT_BAD_TIME		20		//KernalSetTime and KernalSetZone: a time or zone the clock doesn't keep.
-#define KERNAL_RESULT_IN_USE		21		//KernalUnmount and KernalFormat: a file on the card is open.
+#define KERNAL_RESULT_IN_USE		21		//KernalUnmount and KernalFormat: a file on the card is open.  A file's calls, and running
+											//one: it is open for writing, or would be changed while it is open.
 #define KERNAL_RESULT_BAD_ARGUMENTS	22		//KernalExecute and KernalStartProgram: the arguments are KERNAL_COMMAND_LINE_SIZE
 											//or longer, or not in the caller's memory.
 
@@ -541,7 +542,8 @@ extern "C" uint16	KernalLoadMathTables(void);
 //host.h joins relative ones to the program's folder.  Files are at most 4GB (FAT's), and offsets 32 bit.  At most
 //KERNAL_MAX_OPEN_FILES are open at once among all the programs: each is a CFatFile and its cluster's buffer in the
 //kernal's main memory heap (Kernal/Docs/hcp65/design/kernal.md, Open files).  TestBaseLib has up to 48 open at
-//once.
+//once.  A file is open any number of times for reading or once for writing: any other use of it, by handle or path, is
+//KERNAL_RESULT_IN_USE, and so is deleting or renaming one that is open.
 #define KERNAL_MAX_OPEN_FILES		64
 
 #define KERNAL_FILE_READ			0x01		//KernalFileOpen's modes (Libc65's host.h's HOST_*).

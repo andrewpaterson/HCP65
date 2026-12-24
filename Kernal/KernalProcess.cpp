@@ -1183,6 +1183,7 @@ static bool KernalIsProcessSection(uint32 uiAt, uint32 uiSize)
 extern "C" KERNAL_NO_INLINE uint16 KernalLoadExecutable(const char* szPath, uint8 uiProcess, const uint8* puiBytes, uint32 uiSize)
 {
 	CFatFile			cFile;
+	EFatCode			eResult;
 	CFatAbstractFile	cFatAbstractFile;
 	CKernalBytesFile	cBytesFile;
 	CAbstractFile*		pcFile;
@@ -1204,9 +1205,10 @@ extern "C" KERNAL_NO_INLINE uint16 KernalLoadExecutable(const char* szPath, uint
 		{
 			return KERNAL_PROCESS_NOT_FOUND;
 		}
-		if (KernalOpenPath(&cFile, szPath, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
+		eResult = KernalOpenPath(&cFile, szPath, FAT_FILE_ACCESS_READ);
+		if (eResult != FAT_SUCCESS)
 		{
-			return KERNAL_PROCESS_NOT_FOUND;
+			return KernalOpenResult(eResult, KERNAL_PROCESS_NOT_FOUND);
 		}
 		cFatAbstractFile.Init(&cFile);
 		pcFile = &cFatAbstractFile;
@@ -1278,6 +1280,7 @@ uint16 KernalLoadPlacedObject(const char* szPath, uint8* puiBase, uint32 uiLimit
 extern "C" KERNAL_NO_INLINE uint16 KernalLoadPlacedHere(const char* szPath, uint8* puiBase, uint32 uiLimit)
 {
 	CFatFile			cFile;
+	EFatCode			eResult;
 	CFatAbstractFile	cFatAbstractFile;
 	CAsm65Object		cObject;
 	CChunkFile			cChunkFile;
@@ -1285,9 +1288,10 @@ extern "C" KERNAL_NO_INLINE uint16 KernalLoadPlacedHere(const char* szPath, uint
 	uint16				uiResult;
 	size				i;
 
-	if (KernalOpenPath(&cFile, szPath, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
+	eResult = KernalOpenPath(&cFile, szPath, FAT_FILE_ACCESS_READ);
+	if (eResult != FAT_SUCCESS)
 	{
-		return KERNAL_PROCESS_NOT_FOUND;
+		return KernalOpenResult(eResult, KERNAL_PROCESS_NOT_FOUND);
 	}
 	cFatAbstractFile.Init(&cFile);
 	cObject.Init("");
@@ -2013,12 +2017,17 @@ KERNAL_NO_INLINE static void KernalCallFileSize(void)
 {
 	char		szPath[KERNAL_MAX_PATH];
 	CFatFile	cFile;
+	CFatVolume*	pcVolume;
+	const char*	szFile;
 	uint32		uiSize;
 
 	uiSize = 0xFFFFFFFF;
 	if (KernalUserString(KernalArgumentLong(0), szPath, KERNAL_MAX_PATH))
 	{
-		if (KernalOpenPath(&cFile, szPath, FAT_FILE_ACCESS_READ) == FAT_SUCCESS)
+		//Its size on the card, whoever has it open.
+		szFile = szPath;
+		pcVolume = KernalPathVolume(&szFile);
+		if (pcVolume && (KernalOpenOn(&cFile, pcVolume, szFile, FAT_FILE_ACCESS_READ) == FAT_SUCCESS))
 		{
 			uiSize = cFile.Size();
 			cFile.Close();
@@ -2038,6 +2047,7 @@ KERNAL_NO_INLINE static uint16 KernalCallFileLoad(void)
 {
 	char		szPath[KERNAL_MAX_PATH];
 	CFatFile	cFile;
+	EFatCode	eResult;
 	uint32		uiDest;
 	uint32		uiMax;
 	uint32		uiSize;
@@ -2050,9 +2060,10 @@ KERNAL_NO_INLINE static uint16 KernalCallFileLoad(void)
 	uiDest = KernalArgumentLong(4);
 	uiMax = KernalArgumentLong(8);
 
-	if (KernalOpenPath(&cFile, szPath, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
+	eResult = KernalOpenPath(&cFile, szPath, FAT_FILE_ACCESS_READ);
+	if (eResult != FAT_SUCCESS)
 	{
-		return KERNAL_PROCESS_NOT_FOUND;
+		return KernalOpenResult(eResult, KERNAL_PROCESS_NOT_FOUND);
 	}
 	uiSize = cFile.Size();
 	uiResult = (uiSize <= uiMax) ? KERNAL_PROCESS_NONE : KERNAL_PROCESS_NO_MEMORY;
@@ -2076,6 +2087,7 @@ KERNAL_NO_INLINE static uint16 KernalCallFileRead(void)
 {
 	char		szPath[KERNAL_MAX_PATH];
 	CFatFile	cFile;
+	EFatCode	eResult;
 	uint32		uiOffset;
 	uint32		uiDest;
 	uint32		uiSize;
@@ -2090,9 +2102,10 @@ KERNAL_NO_INLINE static uint16 KernalCallFileRead(void)
 	uiDest = KernalArgumentLong(8);
 	uiSize = KernalArgumentLong(12);
 
-	if (KernalOpenPath(&cFile, szPath, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
+	eResult = KernalOpenPath(&cFile, szPath, FAT_FILE_ACCESS_READ);
+	if (eResult != FAT_SUCCESS)
 	{
-		return KERNAL_PROCESS_NOT_FOUND;
+		return KernalOpenResult(eResult, KERNAL_PROCESS_NOT_FOUND);
 	}
 	uiFileSize = cFile.Size();
 	if ((uiOffset > uiFileSize) || (uiSize > uiFileSize - uiOffset) || (cFile.Seek(uiOffset, FAT_SEEK_START) != FAT_SUCCESS))

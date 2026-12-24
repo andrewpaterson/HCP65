@@ -1967,14 +1967,16 @@ static void KernalRemoteAnswered(uint8 uiFrom, SKernalMessage* psMessage)
 static void KernalReadRemoteJob(void)
 {
 	CFatFile	cFile;
+	EFatCode	eResult;
 	lsize		uiRead;
 	uint32		uiDone;
 	uint32		uiPiece;
 
 	gpuiKernalRemoteBytes = NULL;
-	guiKernalRemoteResult = KERNAL_PROCESS_NOT_FOUND;
-	if (KernalOpenPath(&cFile, gszKernalRemotePath, FAT_FILE_ACCESS_READ) != FAT_SUCCESS)
+	eResult = KernalOpenPath(&cFile, gszKernalRemotePath, FAT_FILE_ACCESS_READ);
+	if (eResult != FAT_SUCCESS)
 	{
+		guiKernalRemoteResult = KernalOpenResult(eResult, KERNAL_PROCESS_NOT_FOUND);
 		return;
 	}
 	guiKernalRemoteSize = cFile.Size();

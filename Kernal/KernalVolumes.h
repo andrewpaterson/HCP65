@@ -25,6 +25,8 @@ KERNAL_NO_INLINE CFatVolume*	KernalPathVolume(const char** pszPath);
 void							KernalFlushVolumes(void);
 EFatCode						KernalOpenOn(CFatFile* pcFile, CFatVolume* pcVolume, const char* szPath, uint8 uiAccessFlags);
 EFatCode						KernalOpenPath(CFatFile* pcFile, const char* szPath, uint8 uiAccessFlags);
+EFatCode						KernalOpenUnused(CFatFile* pcFile, const char* szPath, uint8 uiAccessFlags);
+uint16							KernalOpenResult(EFatCode eResult, uint16 uiResult);
 void							KernalMountReadyCards(void);
 uint16							KernalCardDirectoryEntry(uint16 uiIndex, char* szName);
 bool							KernalIsListedCardName(const char* szName);

@@ -16,6 +16,10 @@ uint16	KernalCallFile(uint32 uiAddress);
 extern "C" KERNAL_NO_INLINE uint16	KernalSeldomFileCall(SKernalFileCall* psCall);
 void	KernalCloseFiles(uint16 uiCaller);
 bool	KernalVolumeHasOpenFiles(CFatVolume* pcVolume);
+//A file is open any number of times for reading or once for writing: whether a use of it must wait for a program to
+//close it (KERNAL_RESULT_IN_USE).  KernalOpenPath asks for the files it opens.
+bool	KernalFileInUse(CFatVolume* pcVolume, const SFatDirectoryEntry* psEntry, bool bChange);
+bool	KernalPathInUse(CFatVolume* pcVolume, const char* szPath);
 
 
 #endif // __KERNAL_FILES_H__

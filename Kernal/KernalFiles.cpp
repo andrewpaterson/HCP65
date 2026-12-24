@@ -131,13 +131,13 @@ static uint16 KernalOpenFile(uint16 uiMode, uint16* puiHandle)
 
 	pcFile->Init(pcVolume);
 	pcFile->SetCache((uint8*)pcFile + sizeof(CFatFile));
-	eResult = pcFile->Open(szPath, uiAccess);
+	eResult = KernalOpenUnused(pcFile, szPath, uiAccess);
 	if (eResult != FAT_SUCCESS)
 	{
 		//Close gives back the cache Open set up.
 		pcFile->Close();
 		KernalMainFree(pcFile);
-		return (eResult == FAT_FILE_NOT_FOUND) ? KERNAL_RESULT_NOT_FOUND : KERNAL_RESULT_BAD_FILE;
+		return KernalOpenResult(eResult, (eResult == FAT_FILE_NOT_FOUND) ? KERNAL_RESULT_NOT_FOUND : KERNAL_RESULT_BAD_FILE);
 	}
 
 	psFile->pcFile = pcFile;
@@ -422,7 +422,7 @@ static uint16 KernalTouchFile(void)
 	eResult = KernalOpenPath(&cFile, gszKernalFilePath, FAT_FILE_ACCESS_WRITE | FAT_FILE_ACCESS_CREATE_OR_OVERWRITE);
 	if (eResult != FAT_SUCCESS)
 	{
-		return (eResult == FAT_FILE_NOT_FOUND) ? KERNAL_RESULT_NOT_FOUND : KERNAL_RESULT_BAD_FILE;
+		return KernalOpenResult(eResult, (eResult == FAT_FILE_NOT_FOUND) ? KERNAL_RESULT_NOT_FOUND : KERNAL_RESULT_BAD_FILE);
 	}
 	return (cFile.Close() == FAT_SUCCESS) ? KERNAL_RESULT_SUCCESS : KERNAL_RESULT_BAD_FILE;
 }
@@ -505,6 +505,10 @@ extern "C" KERNAL_NO_INLINE uint16 KernalSeldomFileCall(SKernalFileCall* psCall)
 		if (!pcVolume || (pcVolume != pcOtherVolume))
 		{
 			return KERNAL_RESULT_BAD_FILE;
+		}
+		if (KernalPathInUse(pcVolume, szPath))
+		{
+			return KERNAL_RESULT_IN_USE;		//Its handle writes its directory entry where it was.
 		}
 		return (pcVolume->Rename(szPath, szOther) == FAT_SUCCESS) ? KERNAL_RESULT_SUCCESS : KERNAL_RESULT_BAD_FILE;
 
@@ -676,3 +680,47 @@ bool KernalVolumeHasOpenFiles(CFatVolume* pcVolume)
 	return false;
 }
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a program has the file whose directory entry on pcVolume is
+// psEntry open for writing, or, if it is to be changed (bChange), open at
+// all.  A file is known by where its directory entry is, whatever path it
+// was opened by.
+//
+//////////////////////////////////////////////////////////////////////////
+bool KernalFileInUse(CFatVolume* pcVolume, const SFatDirectoryEntry* psEntry, bool bChange)
+{
+	CFatFile*					pcFile;
+	const SFatDirectoryEntry*	psOpen;
+	uint16						i;
+
+	for (i = 0; i < KERNAL_MAX_OPEN_FILES; i++)
+	{
+		pcFile = gasKernalFiles[i].pcFile;
+		if (pcFile && (pcFile->GetVolume() == pcVolume))
+		{
+			psOpen = pcFile->GetDirectoryEntry();
+			if ((psOpen->uiSectorAddress == psEntry->uiSectorAddress) && (psOpen->uiSectorOffset == psEntry->uiSectorOffset) &&
+				(bChange || (pcFile->GetAccessFlags() & FAT_FILE_ACCESS_WRITE)))
+			{
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a program has the file szPath on pcVolume open: it can't be
+// deleted or renamed then.
+//
+//////////////////////////////////////////////////////////////////////////
+KERNAL_NO_INLINE bool KernalPathInUse(CFatVolume* pcVolume, const char* szPath)
+{
+	SFatDirectoryEntry	sEntry;
+
+	return (pcVolume->GetFileEntry(szPath, &sEntry) == FAT_SUCCESS) && (sEntry.szName[0] != '\0') && KernalFileInUse(pcVolume, &sEntry, true);
+}

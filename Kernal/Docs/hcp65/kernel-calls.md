@@ -90,7 +90,7 @@ The program, file and memory calls return a `KERNAL_RESULT_*`:
 | [`KERNAL_RESULT_NO_PROCESSOR`] | 18 | [`KernalStartProgram`]: the processor it names isn't up, or didn't answer |
 | [`KERNAL_RESULT_NO_CLOCK`] | 19 | [`KernalGetTime`], [`KernalSetTime`]: the machine has no clock, or it isn't set |
 | [`KERNAL_RESULT_BAD_TIME`] | 20 | [`KernalSetTime`], [`KernalSetZone`]: a time or zone the clock doesn't keep |
-| [`KERNAL_RESULT_IN_USE`] | 21 | [`KernalUnmount`], [`KernalFormat`]: a file on the card is open |
+| [`KERNAL_RESULT_IN_USE`] | 21 | [`KernalUnmount`], [`KernalFormat`]: a file on the card is open; a call on a file, or running one: [it is open](#open-files) |
 | [`KERNAL_RESULT_BAD_ARGUMENTS`] | 22 | [`KernalExecute`], [`KernalStartProgram`]: the arguments are 128 bytes long or more, or aren't in the caller's memory |
 
 The device and screen calls return a `KERNAL_DEVICE_*`:
@@ -300,8 +300,12 @@ program that opened it.  Each open file has its cluster's buffer (4KB on a 512MB
 32GB one) in the kernel's main memory heap, not its 64KB heap in MPU RAM.  When a program ends, the kernel
 closes the files it left open.
 
-The same file opened twice is two files, which may not see each other's writes until they are closed:
-open a file once if it is written.
+A file can be open any number of times for reading, or once for writing, by all the programs together.
+Anything else is refused with [`KERNAL_RESULT_IN_USE`]: opening a file to write it (or to create or
+empty it) while it is open, opening it at all while it is open for writing, and reading, loading or
+running it by its path then.  An open file can't be written by its path, emptied, renamed or deleted.
+[`KernalFileSize`] and [`KernalFileFind`] still answer, with the size on the card, which is the size
+when the file was last flushed.
 
 ## Memory
 

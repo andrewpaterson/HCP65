@@ -13,6 +13,9 @@
 
 #define FILE_TEST_SIZE		5000		//More than a 4KB cluster.
 #define FILE_TEST_HANDLES	64			//KERNAL_MAX_OPEN_FILES.
+#define FILE_TEST_SHARED	"\\FILETEST\\Output\\Shared.txt"		//TestSharing's files.
+#define FILE_TEST_OTHER		"\\FILETEST\\Output\\Other.txt"
+#define FILE_TEST_RENAMED	"\\FILETEST\\Output\\Renamed.txt"
 #define CHECK(b)			do { if (!(b)) { printf("filetest.exe: check on line %d failed\n", __LINE__); return __LINE__; } } while (0)
 
 
@@ -423,6 +426,73 @@ static int TestUser(void)
 }
 
 
+//A file open for writing is that one handle's, and one open for reading can't be changed: any other use of it is refused
+//(KERNAL_RESULT_IN_USE), by handle or by path.
+static int TestSharing(void)
+{
+	char		szText[16];
+	uint16		uiHandle;
+	uint16		uiOther;
+	uint16		uiResult;
+	uint32		uiDone;
+
+	//Deleted while it is open, then another file made: what is written to the first mustn't reach the second.
+	CHECK(KernalFileOpen(FILE_TEST_SHARED, KERNAL_FILE_WRITE | KERNAL_FILE_CREATE | KERNAL_FILE_TRUNCATE, &uiHandle) == KERNAL_RESULT_SUCCESS);
+	CHECK(KernalFileWriteHandle(uiHandle, "Shared\n", 7, &uiDone) == KERNAL_RESULT_SUCCESS);
+	CHECK(KernalFileFlush(uiHandle) == KERNAL_RESULT_SUCCESS);
+	uiResult = KernalFileDelete(FILE_TEST_SHARED);
+	CHECK(KernalFileWrite(FILE_TEST_OTHER, "Other\n", 6) == KERNAL_RESULT_SUCCESS);
+	CHECK(KernalFileWriteHandle(uiHandle, "More\n", 5, &uiDone) == KERNAL_RESULT_SUCCESS);
+	CHECK(KernalFileFlush(uiHandle) == KERNAL_RESULT_SUCCESS);
+	CHECK(KernalFileRead(FILE_TEST_OTHER, 0, szText, 6) == KERNAL_RESULT_SUCCESS);
+	CHECK(memcmp(szText, "Other\n", 6) == 0);
+	CHECK(uiResult == KERNAL_RESULT_IN_USE);
+
+	//The rest of what can be done to a file open for writing.  Its name isn't case sensitive.
+	CHECK(KernalFileOpen(FILE_TEST_SHARED, KERNAL_FILE_READ, &uiOther) == KERNAL_RESULT_IN_USE);
+	CHECK(KernalFileOpen("\\filetest\\OUTPUT\\shared.TXT", KERNAL_FILE_READ, &uiOther) == KERNAL_RESULT_IN_USE);
+	CHECK(KernalFileOpen(FILE_TEST_SHARED, KERNAL_FILE_WRITE, &uiOther) == KERNAL_RESULT_IN_USE);
+	CHECK(KernalFileOpen(FILE_TEST_SHARED, KERNAL_FILE_WRITE | KERNAL_FILE_CREATE | KERNAL_FILE_TRUNCATE, &uiOther) == KERNAL_RESULT_IN_USE);
+	CHECK(KernalFileWrite(FILE_TEST_SHARED, "New\n", 4) == KERNAL_RESULT_IN_USE);
+	CHECK(KernalFileTouch(FILE_TEST_SHARED) == KERNAL_RESULT_IN_USE);
+	CHECK(KernalFileRename(FILE_TEST_SHARED, FILE_TEST_RENAMED) == KERNAL_RESULT_IN_USE);
+	CHECK(KernalFileRead(FILE_TEST_SHARED, 0, szText, 7) == KERNAL_RESULT_IN_USE);
+	CHECK(KernalFileLoad(FILE_TEST_SHARED, szText, sizeof(szText)) == KERNAL_RESULT_IN_USE);
+	CHECK(KernalExecute(FILE_TEST_SHARED, "", &uiResult) == KERNAL_RESULT_IN_USE);
+	CHECK(HostOpen("Output/Shared.txt", HOST_READ) == 0);
+	CHECK(KernalFileSize(FILE_TEST_SHARED) == 12);
+
+	//None of it changed the file, and closing it lets it go.
+	CHECK(KernalFileClose(uiHandle) == KERNAL_RESULT_SUCCESS);
+	CHECK(KernalFileRead(FILE_TEST_SHARED, 0, szText, 12) == KERNAL_RESULT_SUCCESS);
+	CHECK(memcmp(szText, "Shared\nMore\n", 12) == 0);
+
+	//Any number of handles may read it, but nothing may change it until the last is closed.
+	CHECK(KernalFileOpen(FILE_TEST_SHARED, KERNAL_FILE_READ, &uiHandle) == KERNAL_RESULT_SUCCESS);
+	CHECK(KernalFileOpen(FILE_TEST_SHARED, KERNAL_FILE_READ, &uiOther) == KERNAL_RESULT_SUCCESS);
+	CHECK(KernalFileRead(FILE_TEST_SHARED, 7, szText, 5) == KERNAL_RESULT_SUCCESS);
+	CHECK(KernalFileOpen(FILE_TEST_SHARED, KERNAL_FILE_WRITE, &uiResult) == KERNAL_RESULT_IN_USE);
+	CHECK(KernalFileOpen(FILE_TEST_SHARED, KERNAL_FILE_READ | KERNAL_FILE_CREATE, &uiResult) == KERNAL_RESULT_IN_USE);
+	CHECK(KernalFileClose(uiOther) == KERNAL_RESULT_SUCCESS);
+	CHECK(KernalFileWrite(FILE_TEST_SHARED, "New\n", 4) == KERNAL_RESULT_IN_USE);
+	CHECK(KernalFileTouch(FILE_TEST_SHARED) == KERNAL_RESULT_IN_USE);
+	CHECK(KernalFileDelete(FILE_TEST_SHARED) == KERNAL_RESULT_IN_USE);
+	CHECK(KernalFileRename(FILE_TEST_SHARED, FILE_TEST_RENAMED) == KERNAL_RESULT_IN_USE);
+	CHECK(KernalFileReadHandle(uiHandle, szText, 16, &uiDone) == KERNAL_RESULT_SUCCESS);
+	CHECK((uiDone == 12) && (memcmp(szText, "Shared\nMore\n", 12) == 0));
+
+	//Another file isn't affected.
+	CHECK(KernalFileOpen(FILE_TEST_OTHER, KERNAL_FILE_WRITE, &uiOther) == KERNAL_RESULT_SUCCESS);
+	CHECK(KernalFileClose(uiOther) == KERNAL_RESULT_SUCCESS);
+	CHECK(KernalFileDelete(FILE_TEST_OTHER) == KERNAL_RESULT_SUCCESS);
+
+	CHECK(KernalFileClose(uiHandle) == KERNAL_RESULT_SUCCESS);
+	CHECK(KernalFileRename(FILE_TEST_SHARED, FILE_TEST_RENAMED) == KERNAL_RESULT_SUCCESS);
+	CHECK(KernalFileDelete(FILE_TEST_RENAMED) == KERNAL_RESULT_SUCCESS);
+	return 0;
+}
+
+
 int main(void)
 {
 	int		iLine;
@@ -435,6 +505,10 @@ int main(void)
 	if (iLine == 0)
 	{
 		iLine = TestBuffers();
+	}
+	if (iLine == 0)
+	{
+		iLine = TestSharing();
 	}
 	if (iLine == 0)
 	{
