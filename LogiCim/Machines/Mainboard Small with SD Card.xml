@@ -13,6 +13,13 @@
       <Column pins="Processor Board/B6/PID0..PID7"/>
       <Row cells="=A5" time="500000" note="Every read was as it should be"/>
     </Test>
+    <Test name="SD Card Board Read" circuit="Mainboard Small with SD Card">
+      <Part path="Processor Board/B4/IC46" contents="../Programs/SD Card Board Read.bin"/>
+      <Part path="SD Card Board/B18/J2" contents="../Programs/SD Card.bin"/>
+      <Part path="Mainboard Small/B16/IC2" resetTime="1500003"/>
+      <Column pins="Processor Board/B6/PID0..PID7"/>
+      <Row cells="=A5" time="2500000" note="The card's sector was copied"/>
+    </Test>
     <Circuit type="Mainboard Small with SD Card">
       <Subcircuit name="Mainboard Small" x="0" y="0" rotation="East" type="Mainboard Small" file="../Computer/Main/Mainboard Small/Mainboard Small.xml" left="-7" top="-2" right="14" bottom="3" typeY="-0.64999999999999991" nameY="0.85000000000000009">
         <Pins>
