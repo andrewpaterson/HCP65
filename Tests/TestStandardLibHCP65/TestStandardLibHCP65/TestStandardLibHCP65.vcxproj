@@ -140,6 +140,7 @@
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestFreeObjects.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestOrderer.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestTextDiff.cpp" />
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestTextMerge.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestIndexObject.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestIndexUnknown.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestMapObject.cpp" />

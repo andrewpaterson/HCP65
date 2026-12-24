@@ -219,6 +219,9 @@
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestTextDiff.cpp">
       <Filter>Source\Diff</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestTextMerge.cpp">
+      <Filter>Source\Diff</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestIndexObject.cpp">
       <Filter>Source\Object\Object\Collection\Index</Filter>
     </ClCompile>
