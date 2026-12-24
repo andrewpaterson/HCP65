@@ -478,7 +478,7 @@ uint32_t HostWrite(int iHandle, const void* pvBuffer, uint32_t uiBytes) noexcept
 }
 
 
-int HostSeek(int iHandle, long long llOffset, int iOrigin) noexcept
+int HostSeek(int iHandle, long long iOffset, int iOrigin) noexcept
 {
 #if defined(__W65C816__)
 	bool		bDone;
@@ -490,31 +490,31 @@ int HostSeek(int iHandle, long long llOffset, int iOrigin) noexcept
 		//is a signed 32 bits.  A position past 4GB or before the start is refused here, where the kernal would be given
 		//only the offset's low half; an offset from where the file is or from its end that is too long for the call is
 		//made one from the start.
-		if ((llOffset > 0xFFFFFFFFLL) || (llOffset < -0xFFFFFFFFLL))
+		if ((iOffset > 0xFFFFFFFFLL) || (iOffset < -0xFFFFFFFFLL))
 		{
 			return 0;
 		}
-		if (((iOrigin == HOST_SEEK_CUR) || (iOrigin == HOST_SEEK_END)) && ((llOffset > 0x7FFFFFFFLL) || (llOffset < -0x80000000LL)))
+		if (((iOrigin == HOST_SEEK_CUR) || (iOrigin == HOST_SEEK_END)) && ((iOffset > 0x7FFFFFFFLL) || (iOffset < -0x80000000LL)))
 		{
 			uiBase = KernalHandleCall((iOrigin == HOST_SEEK_CUR) ? HOST_FILE_CALL_TELL : HOST_FILE_CALL_SIZE, iHandle, 0, 0, 0, &bDone);
 			if (!bDone)
 			{
 				return 0;
 			}
-			llOffset += (long long)uiBase;
+			iOffset += (long long)uiBase;
 			iOrigin = HOST_SEEK_SET;
 		}
-		if ((iOrigin == HOST_SEEK_SET) && ((llOffset < 0) || (llOffset > 0xFFFFFFFFLL)))
+		if ((iOrigin == HOST_SEEK_SET) && ((iOffset < 0) || (iOffset > 0xFFFFFFFFLL)))
 		{
 			return 0;
 		}
-		KernalHandleCall(HOST_FILE_CALL_SEEK, iHandle, 0, (uint32_t)iOrigin, (uint32_t)llOffset, &bDone);
+		KernalHandleCall(HOST_FILE_CALL_SEEK, iHandle, 0, (uint32_t)iOrigin, (uint32_t)iOffset, &bDone);
 		return bDone ? 1 : 0;
 	}
 #endif
 	HOST_ARGUMENT_0 = (uint32_t)iHandle;
-	HOST_ARGUMENT_1 = (uint32_t)llOffset;
-	HOST_ARGUMENT_2 = (uint32_t)((unsigned long long)llOffset >> 32);
+	HOST_ARGUMENT_1 = (uint32_t)iOffset;
+	HOST_ARGUMENT_2 = (uint32_t)((unsigned long long)iOffset >> 32);
 	HOST_ARGUMENT_3 = (uint32_t)iOrigin;
 	return (int)Command(HOST_SEEK);
 }
@@ -554,24 +554,24 @@ long long HostSize(int iHandle) noexcept
 }
 
 
-int HostTruncate(int iHandle, long long llSize) noexcept
+int HostTruncate(int iHandle, long long iSize) noexcept
 {
 #if defined(__W65C816__)
 	bool	bDone;
 
 	if (IsKernal())
 	{
-		if ((llSize < 0) || (llSize > 0xFFFFFFFFLL))
+		if ((iSize < 0) || (iSize > 0xFFFFFFFFLL))
 		{
 			return 0;	//The kernal's sizes are 32 bits, as a FAT file's are.
 		}
-		KernalHandleCall(HOST_FILE_CALL_TRUNCATE, iHandle, 0, 0, (uint32_t)llSize, &bDone);
+		KernalHandleCall(HOST_FILE_CALL_TRUNCATE, iHandle, 0, 0, (uint32_t)iSize, &bDone);
 		return bDone ? 1 : 0;
 	}
 #endif
 	HOST_ARGUMENT_0 = (uint32_t)iHandle;
-	HOST_ARGUMENT_1 = (uint32_t)llSize;
-	HOST_ARGUMENT_2 = (uint32_t)((unsigned long long)llSize >> 32);
+	HOST_ARGUMENT_1 = (uint32_t)iSize;
+	HOST_ARGUMENT_2 = (uint32_t)((unsigned long long)iSize >> 32);
 	return (int)Command(HOST_TRUNCATE_FILE);
 }
 

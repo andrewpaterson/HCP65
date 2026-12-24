@@ -24,9 +24,9 @@ void	free(void* pv) noexcept;
 #if defined(__W65C816__)
 //32 bit sizes, for blocks of more than 64KB: those have whole banks of their own (see stdlib.cpp).  free and realloc
 //take either kind of block.
-void*	malloc32(unsigned long ulBytes) noexcept;
-void*	calloc32(unsigned long ulCount, unsigned long ulBytes) noexcept;
-void*	realloc32(void* pv, unsigned long ulBytes) noexcept;
+void*	malloc32(unsigned long uiBytes) noexcept;
+void*	calloc32(unsigned long uiCount, unsigned long uiBytes) noexcept;
+void*	realloc32(void* pv, unsigned long uiBytes) noexcept;
 #endif // __W65C816__
 
 char*	getenv(const char* szName) noexcept;

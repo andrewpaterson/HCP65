@@ -85,33 +85,33 @@ double trunc(double x) noexcept
 
 double floor(double x) noexcept
 {
-	double	dTruncated;
+	double	fTruncated;
 
-	dTruncated = trunc(x);
-	return (dTruncated > x) ? dTruncated - 1.0 : dTruncated;
+	fTruncated = trunc(x);
+	return (fTruncated > x) ? fTruncated - 1.0 : fTruncated;
 }
 
 
 double ceil(double x) noexcept
 {
-	double	dTruncated;
+	double	fTruncated;
 
-	dTruncated = trunc(x);
-	return (dTruncated < x) ? dTruncated + 1.0 : dTruncated;
+	fTruncated = trunc(x);
+	return (fTruncated < x) ? fTruncated + 1.0 : fTruncated;
 }
 
 
 //Halves away from zero.  x minus its truncation is exact.
 double round(double x) noexcept
 {
-	double	dTruncated;
+	double	fTruncated;
 
-	dTruncated = trunc(x);
-	if (fabs(x - dTruncated) >= 0.5)
+	fTruncated = trunc(x);
+	if (fabs(x - fTruncated) >= 0.5)
 	{
-		return (x > 0) ? dTruncated + 1.0 : dTruncated - 1.0;
+		return (x > 0) ? fTruncated + 1.0 : fTruncated - 1.0;
 	}
-	return dTruncated;
+	return fTruncated;
 }
 
 
@@ -167,21 +167,21 @@ double frexp(double x, int* piExponent) noexcept
 
 
 //The fraction has x's sign, even when it is zero.
-double modf(double x, double* pdInteger) noexcept
+double modf(double x, double* pfInteger) noexcept
 {
-	double	dFraction;
+	double	fFraction;
 
-	*pdInteger = trunc(x);
+	*pfInteger = trunc(x);
 	if (IsNaNOrInfinity(x) && (x == x))
 	{
 		return BitsDouble(DoubleBits(x) & 0x8000000000000000ULL);
 	}
-	dFraction = x - *pdInteger;
-	if (dFraction == 0)
+	fFraction = x - *pfInteger;
+	if (fFraction == 0)
 	{
 		return BitsDouble(DoubleBits(x) & 0x8000000000000000ULL);
 	}
-	return dFraction;
+	return fFraction;
 }
 
 
@@ -211,30 +211,30 @@ static int TopExponent(double d)
 //multiple of y.
 double fmod(double x, double y) noexcept
 {
-	double	dRemainder;
-	double	dDivisor;
-	double	dPart;
+	double	fRemainder;
+	double	fDivisor;
+	double	fPart;
 
 	if ((y == 0) || IsNaNOrInfinity(x) || (y != y))
 	{
 		return (x - x) / (y - y + 0.0 * x);
 	}
-	dRemainder = fabs(x);
-	dDivisor = fabs(y);
-	if (IsNaNOrInfinity(y) || (dRemainder < dDivisor))
+	fRemainder = fabs(x);
+	fDivisor = fabs(y);
+	if (IsNaNOrInfinity(y) || (fRemainder < fDivisor))
 	{
 		return x;
 	}
-	while (dRemainder >= dDivisor)
+	while (fRemainder >= fDivisor)
 	{
-		dPart = ldexp(dDivisor, TopExponent(dRemainder) - TopExponent(dDivisor));
-		if (dPart > dRemainder)
+		fPart = ldexp(fDivisor, TopExponent(fRemainder) - TopExponent(fDivisor));
+		if (fPart > fRemainder)
 		{
-			dPart = dPart / 2;
+			fPart = fPart / 2;
 		}
-		dRemainder -= dPart;
+		fRemainder -= fPart;
 	}
-	return (x < 0) ? -dRemainder : dRemainder;
+	return (x < 0) ? -fRemainder : fRemainder;
 }
 
 
@@ -251,12 +251,12 @@ float frexpf(float x, int* piExponent) noexcept			{ return (float)frexp((double)
 
 float modff(float x, float* pfInteger) noexcept
 {
-	double	dInteger;
-	double	dFraction;
+	double	fInteger;
+	double	fFraction;
 
-	dFraction = modf((double)x, &dInteger);
-	*pfInteger = (float)dInteger;
-	return (float)dFraction;
+	fFraction = modf((double)x, &fInteger);
+	*pfInteger = (float)fInteger;
+	return (float)fFraction;
 }
 
 
@@ -288,8 +288,8 @@ static const double	PIO2_2 = 6.077100506303966e-11;
 static const double	PIO2_3 = 2.0222662487111665e-21;
 static const double	PIO2_4 = 8.478427660348229e-32;
 static const double	PIO2_5 = 2.0670321098263988e-43;
-static const double	gadAtanHi[9] = { 0.0, 0.12435499454676144, 0.24497866312686414, 0.35877067027057225, 0.4636476090008061, 0.5585993153435624, 0.6435011087932844, 0.7188299996216245, 0.7853981633974483 };
-static const double	gadAtanLo[9] = { 0.0, -3.1253241424539383e-18, 1.0698755618734451e-17, -2.4623815582638635e-17, 2.2698777452961687e-17, -5.4556305485916264e-18, 1.5834785051444286e-17, -2.1478388444456983e-17, 3.061616997868383e-17 };
+static const double	gafAtanHi[9] = { 0.0, 0.12435499454676144, 0.24497866312686414, 0.35877067027057225, 0.4636476090008061, 0.5585993153435624, 0.6435011087932844, 0.7188299996216245, 0.7853981633974483 };
+static const double	gafAtanLo[9] = { 0.0, -3.1253241424539383e-18, 1.0698755618734451e-17, -2.4623815582638635e-17, 2.2698777452961687e-17, -5.4556305485916264e-18, 1.5834785051444286e-17, -2.1478388444456983e-17, 3.061616997868383e-17 };
 static const uint32_t	gauiTwoOverPi[38] =
 {
 	0xA2F9836E, 0x4E441529, 0xFC2757D1, 0xF534DDC0, 0xDB629599, 0x3C439041,
@@ -300,13 +300,13 @@ static const uint32_t	gauiTwoOverPi[38] =
 	0x7527BAC7, 0xEBE5F17B, 0x3D0739F7, 0x8A5292EA, 0x6BFB5FB1, 0x1F8D5D08,
 	0x56033046, 0xFC7B6BAB
 };
-static const double	gadSin[8] = { -0.16666666666666666, 0.008333333333333333, -0.0001984126984126984, 2.7557319223985893e-06, -2.505210838544172e-08, 1.6059043836821613e-10, -7.647163731819816e-13, 2.8114572543455206e-15 };
-static const double	gadCos[8] = { 0.041666666666666664, -0.001388888888888889, 2.48015873015873e-05, -2.755731922398589e-07, 2.08767569878681e-09, -1.1470745597729725e-11, 4.779477332387385e-14, -1.5619206968586225e-16 };
-static const double	gadLog[12] = { 0.6666666666666666, 0.4, 0.2857142857142857, 0.2222222222222222, 0.18181818181818182, 0.15384615384615385, 0.13333333333333333, 0.11764705882352941, 0.10526315789473684, 0.09523809523809523, 0.08695652173913043, 0.08 };
-static const double	gadAtan[9] = { -0.3333333333333333, 0.2, -0.14285714285714285, 0.1111111111111111, -0.09090909090909091, 0.07692307692307693, -0.06666666666666667, 0.058823529411764705, -0.05263157894736842 };
-static const double	gadAsin[29] = { 0.16666666666666666, 0.075, 0.044642857142857144, 0.030381944444444444, 0.022372159090909092, 0.017352764423076924, 0.01396484375, 0.011551800896139705, 0.009761609529194078, 0.008390335809616815, 0.0073125258735988454, 0.006447210311889649, 0.005740037670841924, 0.005153309682319905, 0.004660143486915096, 0.004240907093679363, 0.003880964558837669, 0.0035692053938259347, 0.003297059503473485, 0.0030578216492580306, 0.002846178401108942, 0.00265787063820729, 0.0024894486782468836, 0.002338091892111975, 0.0022014739737101384, 0.0020776610325181676, 0.0019650336162772837, 0.0018622264064031275, 0.0017680811205154183 };
-static const double	gadExp[7] = { 0.16666666666666666, -0.002777777777777778, 6.613756613756614e-05, -1.6534391534391535e-06, 4.17535139757362e-08, -1.0568380277374986e-09, 2.6765073061369358e-11 };
-static const double	gadLogHi[65] =
+static const double	gafSin[8] = { -0.16666666666666666, 0.008333333333333333, -0.0001984126984126984, 2.7557319223985893e-06, -2.505210838544172e-08, 1.6059043836821613e-10, -7.647163731819816e-13, 2.8114572543455206e-15 };
+static const double	gafCos[8] = { 0.041666666666666664, -0.001388888888888889, 2.48015873015873e-05, -2.755731922398589e-07, 2.08767569878681e-09, -1.1470745597729725e-11, 4.779477332387385e-14, -1.5619206968586225e-16 };
+static const double	gafLog[12] = { 0.6666666666666666, 0.4, 0.2857142857142857, 0.2222222222222222, 0.18181818181818182, 0.15384615384615385, 0.13333333333333333, 0.11764705882352941, 0.10526315789473684, 0.09523809523809523, 0.08695652173913043, 0.08 };
+static const double	gafAtan[9] = { -0.3333333333333333, 0.2, -0.14285714285714285, 0.1111111111111111, -0.09090909090909091, 0.07692307692307693, -0.06666666666666667, 0.058823529411764705, -0.05263157894736842 };
+static const double	gafAsin[29] = { 0.16666666666666666, 0.075, 0.044642857142857144, 0.030381944444444444, 0.022372159090909092, 0.017352764423076924, 0.01396484375, 0.011551800896139705, 0.009761609529194078, 0.008390335809616815, 0.0073125258735988454, 0.006447210311889649, 0.005740037670841924, 0.005153309682319905, 0.004660143486915096, 0.004240907093679363, 0.003880964558837669, 0.0035692053938259347, 0.003297059503473485, 0.0030578216492580306, 0.002846178401108942, 0.00265787063820729, 0.0024894486782468836, 0.002338091892111975, 0.0022014739737101384, 0.0020776610325181676, 0.0019650336162772837, 0.0018622264064031275, 0.0017680811205154183 };
+static const double	gafExp[7] = { 0.16666666666666666, -0.002777777777777778, 6.613756613756614e-05, -1.6534391534391535e-06, 4.17535139757362e-08, -1.0568380277374986e-09, 2.6765073061369358e-11 };
+static const double	gafLogHi[65] =
 {
 	0.0, 0.015504186535965254, 0.030771658666753687, 0.0458095360312942,
 	0.06062462181643484, 0.07522342123758753, 0.08961215868968714, 0.10379679368164356,
@@ -326,7 +326,7 @@ static const double	gadLogHi[65] =
 	0.661398482245365, 0.6694306539426292, 0.6773988235918061, 0.6853040030989194,
 	0.6931471805599453
 };
-static const double	gadLogLo[65] =
+static const double	gafLogLo[65] =
 {
 	0.0, -3.278321022892429e-19, 1.0431732029005968e-18, 1.902959866474257e-18,
 	2.6424025938726934e-18, -5.930604196293241e-18, -5.4268129336647135e-18, 5.47772415726659e-18,
@@ -346,8 +346,8 @@ static const double	gadLogLo[65] =
 	-7.603333785634003e-18, 2.823733943928343e-17, -2.0978183882652005e-18, 4.893484946270261e-17,
 	2.3190468138462996e-17
 };
-static const double	gadLog1p[9] = { 0.3333333333333333, -0.25, 0.2, -0.16666666666666666, 0.14285714285714285, -0.125, 0.1111111111111111, -0.1, 0.09090909090909091 };
-static const double	gadExp2Hi[64] =
+static const double	gafLog1p[9] = { 0.3333333333333333, -0.25, 0.2, -0.16666666666666666, 0.14285714285714285, -0.125, 0.1111111111111111, -0.1, 0.09090909090909091 };
+static const double	gafExp2Hi[64] =
 {
 	1.0, 1.0108892860517005, 1.0218971486541166, 1.0330248790212284,
 	1.0442737824274138, 1.0556451783605572, 1.0671404006768237, 1.0787607977571199,
@@ -366,7 +366,7 @@ static const double	gadExp2Hi[64] =
 	1.8340080864093424, 1.8539791250833855, 1.8741676341103, 1.8945759815869656,
 	1.9152065613971474, 1.9360617934922943, 1.9571441241754002, 1.978456026387951
 };
-static const double	gadExp2Lo[64] =
+static const double	gafExp2Lo[64] =
 {
 	0.0, -1.5234778603368577e-17, 5.109225028973444e-17, 7.600838874027088e-18,
 	8.551889705537965e-17, 1.759325738772092e-18, -7.899853966841582e-17, -6.656660436056593e-17,
@@ -385,8 +385,8 @@ static const double	gadExp2Lo[64] =
 	3.283107224245627e-17, 9.761887490727594e-17, -6.122763413004143e-17, 3.4034035352165297e-17,
 	-1.0619946056195963e-16, 1.0332385960676326e-16, 8.960767791036668e-17, 4.0388753109278167e-17
 };
-static const double	gadExpSeries[5] = { 0.5, 0.16666666666666666, 0.041666666666666664, 0.008333333333333333, 0.001388888888888889 };
-static const double	gadAtanLong[13] = { -0.3333333333333333, 0.2, -0.14285714285714285, 0.1111111111111111, -0.09090909090909091, 0.07692307692307693, -0.06666666666666667, 0.058823529411764705, -0.05263157894736842, 0.047619047619047616, -0.043478260869565216, 0.04, -0.037037037037037035 };
+static const double	gafExpSeries[5] = { 0.5, 0.16666666666666666, 0.041666666666666664, 0.008333333333333333, 0.001388888888888889 };
+static const double	gafAtanLong[13] = { -0.3333333333333333, 0.2, -0.14285714285714285, 0.1111111111111111, -0.09090909090909091, 0.07692307692307693, -0.06666666666666667, 0.058823529411764705, -0.05263157894736842, 0.047619047619047616, -0.043478260869565216, 0.04, -0.037037037037037035 };
 static const double	LN2_OVER_64_HI = 0.01083042469326756;
 static const double	LN2_OVER_64_LO = 2.9815858269852933e-12;
 static const double	SIXTY_FOUR_OVER_LN2 = 92.33248261689366;
@@ -400,11 +400,11 @@ static double Infinity(void)
 //An invalid operation: the default NaN (0 / 0).
 static double InvalidNaN(void)
 {
-	double	dZero;
+	double	fZero;
 
-	dZero = 0.0;
+	fZero = 0.0;
 	//noinspection RedundantExpression: 0 / 0 is the invalid operation wanted.
-	return dZero / dZero;
+	return fZero / fZero;
 }
 
 
@@ -469,21 +469,21 @@ static double ExpExtended(double hi, double lo)
 {
 	int		k;
 	int		j;
-	double	dK;
+	double	fK;
 	double	r;
 	double	rLow;
 	double	p;
-	double	dTableHi;
-	double	dTableLo;
+	double	fTableHi;
+	double	fTableLo;
 
 	k = (int)(hi * SIXTY_FOUR_OVER_LN2 + ((hi < 0) ? -0.5 : 0.5));
-	dK = k;
-	TwoSum(hi - dK * LN2_OVER_64_HI, lo - dK * LN2_OVER_64_LO, &r, &rLow);
-	p = r + r * r * (gadExpSeries[0] + r * (gadExpSeries[1] + r * (gadExpSeries[2] + r * (gadExpSeries[3] + r * gadExpSeries[4])))) + rLow;
+	fK = k;
+	TwoSum(hi - fK * LN2_OVER_64_HI, lo - fK * LN2_OVER_64_LO, &r, &rLow);
+	p = r + r * r * (gafExpSeries[0] + r * (gafExpSeries[1] + r * (gafExpSeries[2] + r * (gafExpSeries[3] + r * gafExpSeries[4])))) + rLow;
 	j = k & 63;
-	dTableHi = gadExp2Hi[j];
-	dTableLo = gadExp2Lo[j];
-	return Scale(dTableHi + (dTableLo + dTableHi * p + dTableLo * p), (k - j) / 64);
+	fTableHi = gafExp2Hi[j];
+	fTableLo = gafExp2Lo[j];
+	return Scale(fTableHi + (fTableLo + fTableHi * p + fTableLo * p), (k - j) / 64);
 }
 
 
@@ -530,9 +530,9 @@ static void LogExtended(double x, double* phi, double* plo)
 	double		e;
 	double		hu;
 	double		hl;
-	double		dSeries;
-	double		dHigh;
-	double		dLow;
+	double		fSeries;
+	double		fHigh;
+	double		fLow;
 	double		s;
 	double		t;
 
@@ -566,24 +566,24 @@ static void LogExtended(double x, double* phi, double* plo)
 	TwoProduct(u, u, &hu, &hl);
 	hu *= 0.5;
 	hl *= 0.5;
-	dSeries = u * u * u * (gadLog1p[0] + u * (gadLog1p[1] + u * (gadLog1p[2] + u * (gadLog1p[3] + u * (gadLog1p[4] + u * (gadLog1p[5] + u * gadLog1p[6]))))));
-	dSeries += uLow - u * uLow;
+	fSeries = u * u * u * (gafLog1p[0] + u * (gafLog1p[1] + u * (gafLog1p[2] + u * (gafLog1p[3] + u * (gafLog1p[4] + u * (gafLog1p[5] + u * gafLog1p[6]))))));
+	fSeries += uLow - u * uLow;
 
 	//k ln2 + log c + u - u^2/2 + the rest, the large parts added exactly.
-	TwoSum(k * LN2_HI, gadLogHi[j], &dHigh, &dLow);
-	dLow += k * LN2_LO + gadLogLo[j];
-	TwoSum(dHigh, u, &s, &t);
-	dLow += t;
-	TwoSum(s, -hu, &dHigh, &t);
-	dLow += t - hl + dSeries;
-	TwoSum(dHigh, dLow, phi, plo);
+	TwoSum(k * LN2_HI, gafLogHi[j], &fHigh, &fLow);
+	fLow += k * LN2_LO + gafLogLo[j];
+	TwoSum(fHigh, u, &s, &t);
+	fLow += t;
+	TwoSum(s, -hu, &fHigh, &t);
+	fLow += t - hl + fSeries;
+	TwoSum(fHigh, fLow, phi, plo);
 }
 
 
 double log(double x) noexcept
 {
-	double	dHigh;
-	double	dLow;
+	double	fHigh;
+	double	fLow;
 
 	if (x != x)
 	{
@@ -601,15 +601,15 @@ double log(double x) noexcept
 	{
 		return x;
 	}
-	LogExtended(x, &dHigh, &dLow);
-	return dHigh + dLow;
+	LogExtended(x, &fHigh, &fLow);
+	return fHigh + fLow;
 }
 
 
 double log10(double x) noexcept
 {
-	double	dHigh;
-	double	dLow;
+	double	fHigh;
+	double	fLow;
 	double	p;
 	double	e;
 
@@ -617,9 +617,9 @@ double log10(double x) noexcept
 	{
 		return log(x);
 	}
-	LogExtended(x, &dHigh, &dLow);
-	TwoProduct(dHigh, INV_LN10, &p, &e);
-	e += dHigh * INV_LN10_LO + dLow * INV_LN10;
+	LogExtended(x, &fHigh, &fLow);
+	TwoProduct(fHigh, INV_LN10, &p, &e);
+	e += fHigh * INV_LN10_LO + fLow * INV_LN10;
 	return p + e;
 }
 
@@ -644,11 +644,11 @@ static bool IsOddInteger(double y)
 
 double pow(double x, double y) noexcept
 {
-	double	dHigh;
-	double	dLow;
+	double	fHigh;
+	double	fLow;
 	double	p;
 	double	e;
-	double	dResult;
+	double	fResult;
 	bool	bNegative;
 	bool	bOdd;
 
@@ -701,29 +701,29 @@ double pow(double x, double y) noexcept
 		x = -x;
 	}
 
-	LogExtended(x, &dHigh, &dLow);
-	TwoProduct(y, dHigh, &p, &e);
-	e += y * dLow;
+	LogExtended(x, &fHigh, &fLow);
+	TwoProduct(y, fHigh, &p, &e);
+	e += y * fLow;
 	TwoSum(p, e, &p, &e);
 	if (p > 709.79)
 	{
-		dResult = Infinity();
+		fResult = Infinity();
 	}
 	else if (p < -745.2)
 	{
-		dResult = 0.0;
+		fResult = 0.0;
 	}
 	else
 	{
-		dResult = ExpExtended(p, e);
+		fResult = ExpExtended(p, e);
 	}
-	return bNegative ? -dResult : dResult;
+	return bNegative ? -fResult : fResult;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// x mod pi/2 as *py0 + *py1, from -pi/4 to pi/4, and how many quarter turns were
+// x mod pi/2 as *pfY0 + *pfY1, from -pi/4 to pi/4, and how many quarter turns were
 // taken off.  Below 2^19 pi/2 is taken off in exact 33 bit pieces (Cody-Waite).
 // Above, x (2/pi) is worked out with integers from 2/pi's bits (Payne-Hanek).
 //
@@ -779,7 +779,7 @@ static uint64_t ProductBits(uint32_t* auiProduct, int iLow)
 }
 
 
-static int ReduceLarge(double x, double* py0, double* py1)
+static int ReduceLarge(double x, double* pfY0, double* pfY1)
 {
 	uint64_t	ulliBits;
 	uint64_t	ulliSignificand;
@@ -799,8 +799,8 @@ static int ReduceLarge(double x, double* py0, double* py1)
 	int			n;
 	int			iZeros;
 	bool		bNegative;
-	double		dHigh;
-	double		dLow;
+	double		fHigh;
+	double		fLow;
 	double		p;
 	double		e;
 
@@ -844,8 +844,8 @@ static int ReduceLarge(double x, double* py0, double* py1)
 
 	if ((ulliHigh == 0) && (ulliLow == 0))
 	{
-		*py0 = 0.0;
-		*py1 = 0.0;
+		*pfY0 = 0.0;
+		*pfY1 = 0.0;
 		return n;
 	}
 	iZeros = (ulliHigh != 0) ? __builtin_clzll(ulliHigh) : 64 + __builtin_clzll(ulliLow);
@@ -861,55 +861,55 @@ static int ReduceLarge(double x, double* py0, double* py1)
 	}
 	ulliTop = ulliHigh >> 11;
 	ulliNext = ((ulliHigh & 0x7FF) << 42) | (ulliLow >> 22);
-	dHigh = ldexp((double)ulliTop, 75 - 128 - iZeros);
-	dLow = ldexp((double)ulliNext, 22 - 128 - iZeros);
+	fHigh = ldexp((double)ulliTop, 75 - 128 - iZeros);
+	fLow = ldexp((double)ulliNext, 22 - 128 - iZeros);
 
 	//Turns to radians.
-	TwoProduct(dHigh, PIO2_HI, &p, &e);
-	e += dHigh * PIO2_LO + dLow * PIO2_HI;
-	TwoSum(p, e, py0, py1);
+	TwoProduct(fHigh, PIO2_HI, &p, &e);
+	e += fHigh * PIO2_LO + fLow * PIO2_HI;
+	TwoSum(p, e, pfY0, pfY1);
 	if (bNegative)
 	{
-		*py0 = -*py0;
-		*py1 = -*py1;
+		*pfY0 = -*pfY0;
+		*pfY1 = -*pfY1;
 	}
 	return n;
 }
 
 
-static int Reduce(double x, double* py0, double* py1)
+static int Reduce(double x, double* pfY0, double* pfY1)
 {
-	double	dAbsolute;
-	double	dN;
-	double	dHigh;
-	double	dLow;
+	double	fAbsolute;
+	double	fN;
+	double	fHigh;
+	double	fLow;
 	double	e;
 	int32_t	n;
 
-	dAbsolute = fabs(x);
-	if (dAbsolute >= 524288.0)
+	fAbsolute = fabs(x);
+	if (fAbsolute >= 524288.0)
 	{
-		n = ReduceLarge(dAbsolute, py0, py1);
+		n = ReduceLarge(fAbsolute, pfY0, pfY1);
 	}
 	else
 	{
 		//Up to 333,773 quarter turns: more than the W65C816's 16-bit int holds.
-		n = (int32_t)(dAbsolute * TWO_OVER_PI + 0.5);
-		dN = n;
-		dHigh = dAbsolute - dN * PIO2_1;
-		dLow = 0.0;
-		TwoSum(dHigh, -dN * PIO2_2, &dHigh, &e);
-		dLow += e;
-		TwoSum(dHigh, -dN * PIO2_3, &dHigh, &e);
-		dLow += e;
-		TwoSum(dHigh, -dN * PIO2_4, &dHigh, &e);
-		dLow += e - dN * PIO2_5;
-		TwoSum(dHigh, dLow, py0, py1);
+		n = (int32_t)(fAbsolute * TWO_OVER_PI + 0.5);
+		fN = n;
+		fHigh = fAbsolute - fN * PIO2_1;
+		fLow = 0.0;
+		TwoSum(fHigh, -fN * PIO2_2, &fHigh, &e);
+		fLow += e;
+		TwoSum(fHigh, -fN * PIO2_3, &fHigh, &e);
+		fLow += e;
+		TwoSum(fHigh, -fN * PIO2_4, &fHigh, &e);
+		fLow += e - fN * PIO2_5;
+		TwoSum(fHigh, fLow, pfY0, pfY1);
 	}
 	if (x < 0)
 	{
-		*py0 = -*py0;
-		*py1 = -*py1;
+		*pfY0 = -*pfY0;
+		*pfY1 = -*pfY1;
 		n = -n;
 	}
 	return (int)(n & 3);
@@ -926,20 +926,20 @@ static double SinKernelParts(double x, double y, double* plo)
 
 	z = x * x;
 	v = z * x;
-	r = gadSin[1] + z * (gadSin[2] + z * (gadSin[3] + z * (gadSin[4] + z * (gadSin[5] + z * (gadSin[6] + z * gadSin[7])))));
-	*plo = -((z * (0.5 * y - v * r) - y) - v * gadSin[0]);
+	r = gafSin[1] + z * (gafSin[2] + z * (gafSin[3] + z * (gafSin[4] + z * (gafSin[5] + z * (gafSin[6] + z * gafSin[7])))));
+	*plo = -((z * (0.5 * y - v * r) - y) - v * gafSin[0]);
 	return x;
 }
 
 
 static double SinKernel(double x, double y)
 {
-	double	dHigh;
-	double	dLow;
+	double	fHigh;
+	double	fLow;
 
-	//Two statements: in one expression the call and the read of dLow are unsequenced, and dLow may be read first.
-	dHigh = SinKernelParts(x, y, &dLow);
-	return dHigh + dLow;
+	//Two statements: in one expression the call and the read of fLow are unsequenced, and fLow may be read first.
+	fHigh = SinKernelParts(x, y, &fLow);
+	return fHigh + fLow;
 }
 
 
@@ -953,7 +953,7 @@ static double CosKernelParts(double x, double y, double* plo)
 	double	hz;
 
 	z = x * x;
-	r = z * (gadCos[0] + z * (gadCos[1] + z * (gadCos[2] + z * (gadCos[3] + z * (gadCos[4] + z * (gadCos[5] + z * (gadCos[6] + z * gadCos[7])))))));
+	r = z * (gafCos[0] + z * (gafCos[1] + z * (gafCos[2] + z * (gafCos[3] + z * (gafCos[4] + z * (gafCos[5] + z * (gafCos[6] + z * gafCos[7])))))));
 	if (fabs(x) < 0.3)
 	{
 		*plo = -(0.5 * z - (z * r - x * y));
@@ -977,12 +977,12 @@ static double CosKernelParts(double x, double y, double* plo)
 
 static double CosKernel(double x, double y)
 {
-	double	dHigh;
-	double	dLow;
+	double	fHigh;
+	double	fLow;
 
-	//Two statements: in one expression the call and the read of dLow are unsequenced, and dLow may be read first.
-	dHigh = CosKernelParts(x, y, &dLow);
-	return dHigh + dLow;
+	//Two statements: in one expression the call and the read of fLow are unsequenced, and fLow may be read first.
+	fHigh = CosKernelParts(x, y, &fLow);
+	return fHigh + fLow;
 }
 
 
@@ -990,39 +990,39 @@ static double CosKernel(double x, double y)
 //division's error put back.
 static double TanKernel(double x, double y, bool bInverse)
 {
-	double	dSinHi;
-	double	dSinLo;
-	double	dCosHi;
-	double	dCosLo;
-	double	dNumeratorHi;
-	double	dNumeratorLo;
-	double	dDenominatorHi;
-	double	dDenominatorLo;
+	double	fSinHi;
+	double	fSinLo;
+	double	fCosHi;
+	double	fCosLo;
+	double	fNumeratorHi;
+	double	fNumeratorLo;
+	double	fDenominatorHi;
+	double	fDenominatorLo;
 	double	q;
 	double	p;
 	double	e;
 
-	dSinHi = SinKernelParts(x, y, &dSinLo);
-	dCosHi = CosKernelParts(x, y, &dCosLo);
+	fSinHi = SinKernelParts(x, y, &fSinLo);
+	fCosHi = CosKernelParts(x, y, &fCosLo);
 	if (bInverse)
 	{
-		dNumeratorHi = -dCosHi;
-		dNumeratorLo = -dCosLo;
-		dDenominatorHi = dSinHi;
-		dDenominatorLo = dSinLo;
+		fNumeratorHi = -fCosHi;
+		fNumeratorLo = -fCosLo;
+		fDenominatorHi = fSinHi;
+		fDenominatorLo = fSinLo;
 	}
 	else
 	{
-		dNumeratorHi = dSinHi;
-		dNumeratorLo = dSinLo;
-		dDenominatorHi = dCosHi;
-		dDenominatorLo = dCosLo;
+		fNumeratorHi = fSinHi;
+		fNumeratorLo = fSinLo;
+		fDenominatorHi = fCosHi;
+		fDenominatorLo = fCosLo;
 	}
-	TwoSum(dNumeratorHi, dNumeratorLo, &dNumeratorHi, &dNumeratorLo);
-	TwoSum(dDenominatorHi, dDenominatorLo, &dDenominatorHi, &dDenominatorLo);
-	q = dNumeratorHi / dDenominatorHi;
-	TwoProduct(q, dDenominatorHi, &p, &e);
-	return q + ((((dNumeratorHi - p) - e) + dNumeratorLo - q * dDenominatorLo) / dDenominatorHi);
+	TwoSum(fNumeratorHi, fNumeratorLo, &fNumeratorHi, &fNumeratorLo);
+	TwoSum(fDenominatorHi, fDenominatorLo, &fDenominatorHi, &fDenominatorLo);
+	q = fNumeratorHi / fDenominatorHi;
+	TwoProduct(q, fDenominatorHi, &p, &e);
+	return q + ((((fNumeratorHi - p) - e) + fNumeratorLo - q * fDenominatorLo) / fDenominatorHi);
 }
 
 
@@ -1116,7 +1116,7 @@ static double AtanSeries(double t)
 	double	z;
 
 	z = t * t;
-	return t + t * z * (gadAtan[0] + z * (gadAtan[1] + z * (gadAtan[2] + z * (gadAtan[3] + z * (gadAtan[4] + z * (gadAtan[5] + z * gadAtan[6]))))));
+	return t + t * z * (gafAtan[0] + z * (gafAtan[1] + z * (gafAtan[2] + z * (gafAtan[3] + z * (gafAtan[4] + z * (gafAtan[5] + z * gafAtan[6]))))));
 }
 
 
@@ -1130,47 +1130,47 @@ static double AtanUnitParts(double a, double* plo)
 	double	tLow;
 	double	z;
 	double	r;
-	double	dNumerator;
-	double	dDenominator;
-	double	dDenominatorLow;
+	double	fNumerator;
+	double	fDenominator;
+	double	fDenominatorLow;
 	double	p;
 	double	e;
 
 	if (a < 0.1875)
 	{
 		z = a * a;
-		r = gadAtanLong[12];
+		r = gafAtanLong[12];
 		for (i = 11; i >= 0; i--)
 		{
-			r = gadAtanLong[i] + z * r;
+			r = gafAtanLong[i] + z * r;
 		}
 		*plo = a * z * r;
 		return a;
 	}
 	k = (int)(a * 8.0 + 0.5);
 	c = k / 8.0;
-	dNumerator = a - c;
+	fNumerator = a - c;
 	TwoProduct(a, c, &p, &e);
-	TwoSum(1.0, p, &dDenominator, &dDenominatorLow);
-	dDenominatorLow += e;
-	t = dNumerator / dDenominator;
-	TwoProduct(t, dDenominator, &p, &e);
-	tLow = (((dNumerator - p) - e) - t * dDenominatorLow) / dDenominator;
-	*plo = gadAtanLo[k] + (AtanSeries(t) + tLow / (1.0 + t * t));
-	return gadAtanHi[k];
+	TwoSum(1.0, p, &fDenominator, &fDenominatorLow);
+	fDenominatorLow += e;
+	t = fNumerator / fDenominator;
+	TwoProduct(t, fDenominator, &p, &e);
+	tLow = (((fNumerator - p) - e) - t * fDenominatorLow) / fDenominator;
+	*plo = gafAtanLo[k] + (AtanSeries(t) + tLow / (1.0 + t * t));
+	return gafAtanHi[k];
 }
 
 
-//atan(a + aLow) for a >= 0 and aLow much smaller, as the returned part and *plo.
+//atan(a + fALow) for a >= 0 and fALow much smaller, as the returned part and *plo.
 //Above 1 it is pi/2 - atan(1/a), 1/a with its rounding error.
-static double AtanExtended(double a, double aLow, double* plo)
+static double AtanExtended(double a, double fALow, double* plo)
 {
 	double	r;
 	double	rLow;
 	double	p;
 	double	e;
-	double	dHigh;
-	double	dLow;
+	double	fHigh;
+	double	fLow;
 	double	s;
 
 	if (a > 7.378697629483821e19)
@@ -1182,23 +1182,23 @@ static double AtanExtended(double a, double aLow, double* plo)
 	{
 		r = 1.0 / a;
 		TwoProduct(r, a, &p, &e);
-		rLow = (((1.0 - p) - e) - r * aLow) / a;
-		dHigh = AtanUnitParts(r, &dLow);
-		TwoSum(PIO2_HI, -dHigh, &s, &e);
-		*plo = e + (PIO2_LO - dLow - rLow / (1.0 + r * r));
+		rLow = (((1.0 - p) - e) - r * fALow) / a;
+		fHigh = AtanUnitParts(r, &fLow);
+		TwoSum(PIO2_HI, -fHigh, &s, &e);
+		*plo = e + (PIO2_LO - fLow - rLow / (1.0 + r * r));
 		return s;
 	}
-	dHigh = AtanUnitParts(a, &dLow);
-	*plo = dLow + aLow / (1.0 + a * a);
-	return dHigh;
+	fHigh = AtanUnitParts(a, &fLow);
+	*plo = fLow + fALow / (1.0 + a * a);
+	return fHigh;
 }
 
 
 double atan(double x) noexcept
 {
 	double	a;
-	double	dResult;
-	double	dLow;
+	double	fResult;
+	double	fLow;
 
 	if (x != x)
 	{
@@ -1209,9 +1209,9 @@ double atan(double x) noexcept
 	{
 		return x;
 	}
-	dResult = AtanExtended(a, 0.0, &dLow);
-	dResult += dLow;
-	return (x < 0) ? -dResult : dResult;
+	fResult = AtanExtended(a, 0.0, &fLow);
+	fResult += fLow;
+	return (x < 0) ? -fResult : fResult;
 }
 
 
@@ -1227,10 +1227,10 @@ static double AsinRest(double x)
 	int		i;
 
 	z = x * x;
-	r = gadAsin[28];
+	r = gafAsin[28];
 	for (i = 27; i >= 0; i--)
 	{
-		r = gadAsin[i] + z * r;
+		r = gafAsin[i] + z * r;
 	}
 	return x * z * r;
 }
@@ -1243,7 +1243,7 @@ double asin(double x) noexcept
 	double	s;
 	double	w;
 	double	c;
-	double	dResult;
+	double	fResult;
 
 	if (x != x)
 	{
@@ -1272,8 +1272,8 @@ double asin(double x) noexcept
 	s = sqrt(t);
 	w = BitsDouble(DoubleBits(s) & 0xFFFFFFFF00000000ULL);
 	c = (t - w * w) / (s + w);
-	dResult = (PIO2_HI - 2.0 * w) - (2.0 * (c + AsinRest(s)) - PIO2_LO);
-	return (x < 0) ? -dResult : dResult;
+	fResult = (PIO2_HI - 2.0 * w) - (2.0 * (c + AsinRest(s)) - PIO2_LO);
+	return (x < 0) ? -fResult : fResult;
 }
 
 
@@ -1331,7 +1331,7 @@ double acos(double x) noexcept
 double atan2(double y, double x) noexcept
 {
 	double	z;
-	double	dLow;
+	double	fLow;
 	double	ax;
 	double	ay;
 	double	q;
@@ -1393,25 +1393,25 @@ double atan2(double y, double x) noexcept
 	if ((q > 7.378697629483821e19) || IsNaNOrInfinity(q))
 	{
 		z = PIO2_HI;
-		dLow = PIO2_LO;
+		fLow = PIO2_LO;
 	}
 	else if (q < 1e-300)
 	{
 		z = q;
-		dLow = 0.0;
+		fLow = 0.0;
 	}
 	else
 	{
 		TwoProduct(q, ax, &p, &e);
-		z = AtanExtended(q, ((ay - p) - e) / ax, &dLow);
+		z = AtanExtended(q, ((ay - p) - e) / ax, &fLow);
 	}
 	if (x < 0)
 	{
 		//pi - atan, rounded once.
 		TwoSum(PI_HI, -z, &z, &e);
-		dLow = e + (PI_LO - dLow);
+		fLow = e + (PI_LO - fLow);
 	}
-	z += dLow;
+	z += fLow;
 	return (y < 0) ? -z : z;
 }
 

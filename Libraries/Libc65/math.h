@@ -41,7 +41,7 @@ double	ceil(double x) noexcept;
 float	ceilf(float x) noexcept;
 double	fmod(double x, double y) noexcept;
 float	fmodf(float x, float y) noexcept;
-double	modf(double x, double* pdInteger) noexcept;
+double	modf(double x, double* pfInteger) noexcept;
 double	ldexp(double x, int iExponent) noexcept;
 double	frexp(double x, int* piExponent) noexcept;
 float	modff(float x, float* pfInteger) noexcept;

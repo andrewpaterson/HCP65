@@ -225,33 +225,33 @@ static void* HeapRealloc(void* pv, uint32_t uiBytes)
 }
 
 
-void* malloc32(unsigned long ulBytes) noexcept
+void* malloc32(unsigned long uiBytes) noexcept
 {
-	return HeapMalloc(ulBytes);
+	return HeapMalloc(uiBytes);
 }
 
 
-void* calloc32(unsigned long ulCount, unsigned long ulBytes) noexcept
+void* calloc32(unsigned long uiCount, unsigned long uiBytes) noexcept
 {
 	void*	pv;
 
-	//ulCount * ulBytes must not wrap.
-	if ((ulBytes != 0) && (ulCount > 0xFFFFFFFFUL / ulBytes))
+	//uiCount * uiBytes must not wrap.
+	if ((uiBytes != 0) && (uiCount > 0xFFFFFFFFUL / uiBytes))
 	{
 		return NULL;
 	}
-	pv = HeapMalloc(ulCount * ulBytes);
+	pv = HeapMalloc(uiCount * uiBytes);
 	if (pv)
 	{
-		memset32(pv, 0, ulCount * ulBytes);
+		memset32(pv, 0, uiCount * uiBytes);
 	}
 	return pv;
 }
 
 
-void* realloc32(void* pv, unsigned long ulBytes) noexcept
+void* realloc32(void* pv, unsigned long uiBytes) noexcept
 {
-	return HeapRealloc(pv, ulBytes);
+	return HeapRealloc(pv, uiBytes);
 }
 
 #else
@@ -437,12 +437,12 @@ static int DigitValue(char c)
 
 //Reads the sign and magnitude of a number for strtol and strtoul.  *pbOverflow is set if the magnitude doesn't
 //fit in an unsigned long.  Without any digits *pszEnd is sz and false is returned.
-//Parses an integer of at most ullMaximum (its sign is in *pbNegative).  *pbOverflow is set if it is bigger.
-static bool ParseInteger(const char* sz, char** pszEnd, int iBase, unsigned long long ullMaximum, unsigned long long* pullValue, bool* pbNegative, bool* pbOverflow)
+//Parses an integer of at most uiMaximum (its sign is in *pbNegative).  *pbOverflow is set if it is bigger.
+static bool ParseInteger(const char* sz, char** pszEnd, int iBase, unsigned long long uiMaximum, unsigned long long* puiValue, bool* pbNegative, bool* pbOverflow)
 {
 	const char*			szStart;
-	unsigned long long	ullValue;
-	unsigned long long	ullLimit;
+	unsigned long long	uiValue;
+	unsigned long long	uiLimit;
 	int					iLimitDigit;
 	int					iDigit;
 	bool				bDigits;
@@ -470,9 +470,9 @@ static bool ParseInteger(const char* sz, char** pszEnd, int iBase, unsigned long
 		iBase = (sz[0] == '0') ? 8 : 10;
 	}
 
-	ullLimit = ullMaximum / (unsigned)iBase;
-	iLimitDigit = (int)(ullMaximum % (unsigned)iBase);
-	ullValue = 0;
+	uiLimit = uiMaximum / (unsigned)iBase;
+	iLimitDigit = (int)(uiMaximum % (unsigned)iBase);
+	uiValue = 0;
 	bDigits = false;
 	*pbOverflow = false;
 	for (;;)
@@ -482,13 +482,13 @@ static bool ParseInteger(const char* sz, char** pszEnd, int iBase, unsigned long
 		{
 			break;
 		}
-		if ((ullValue > ullLimit) || ((ullValue == ullLimit) && (iDigit > iLimitDigit)))
+		if ((uiValue > uiLimit) || ((uiValue == uiLimit) && (iDigit > iLimitDigit)))
 		{
 			*pbOverflow = true;
 		}
 		else
 		{
-			ullValue = ullValue * (unsigned)iBase + (unsigned)iDigit;
+			uiValue = uiValue * (unsigned)iBase + (unsigned)iDigit;
 		}
 		bDigits = true;
 		sz++;
@@ -498,7 +498,7 @@ static bool ParseInteger(const char* sz, char** pszEnd, int iBase, unsigned long
 	{
 		*pszEnd = (char*)(bDigits ? sz : szStart);
 	}
-	*pullValue = ullValue;
+	*puiValue = uiValue;
 	return bDigits;
 }
 
@@ -506,40 +506,40 @@ static bool ParseInteger(const char* sz, char** pszEnd, int iBase, unsigned long
 //Out of range values are LONG_MIN or LONG_MAX, and errno is ERANGE.
 long strtol(const char* sz, char** pszEnd, int iBase) noexcept
 {
-	unsigned long long	ullValue;
+	unsigned long long	uiValue;
 	bool				bNegative;
 	bool				bOverflow;
 
-	if (!ParseInteger(sz, pszEnd, iBase, ULONG_MAX, &ullValue, &bNegative, &bOverflow))
+	if (!ParseInteger(sz, pszEnd, iBase, ULONG_MAX, &uiValue, &bNegative, &bOverflow))
 	{
 		return 0;
 	}
 	if (bNegative)
 	{
-		if (bOverflow || (ullValue > (unsigned long)LONG_MAX + 1))
+		if (bOverflow || (uiValue > (unsigned long)LONG_MAX + 1))
 		{
 			errno = ERANGE;
 			return LONG_MIN;
 		}
-		return (long)((unsigned long)0 - (unsigned long)ullValue);
+		return (long)((unsigned long)0 - (unsigned long)uiValue);
 	}
-	if (bOverflow || (ullValue > (unsigned long)LONG_MAX))
+	if (bOverflow || (uiValue > (unsigned long)LONG_MAX))
 	{
 		errno = ERANGE;
 		return LONG_MAX;
 	}
-	return (long)ullValue;
+	return (long)uiValue;
 }
 
 
 //Out of range values are ULONG_MAX, and errno is ERANGE.  A negative number is negated as an unsigned long.
 unsigned long strtoul(const char* sz, char** pszEnd, int iBase) noexcept
 {
-	unsigned long long	ullValue;
+	unsigned long long	uiValue;
 	bool				bNegative;
 	bool				bOverflow;
 
-	if (!ParseInteger(sz, pszEnd, iBase, ULONG_MAX, &ullValue, &bNegative, &bOverflow))
+	if (!ParseInteger(sz, pszEnd, iBase, ULONG_MAX, &uiValue, &bNegative, &bOverflow))
 	{
 		return 0;
 	}
@@ -548,47 +548,47 @@ unsigned long strtoul(const char* sz, char** pszEnd, int iBase) noexcept
 		errno = ERANGE;
 		return ULONG_MAX;
 	}
-	return bNegative ? (unsigned long)0 - (unsigned long)ullValue : (unsigned long)ullValue;
+	return bNegative ? (unsigned long)0 - (unsigned long)uiValue : (unsigned long)uiValue;
 }
 
 
 //Out of range values are LLONG_MIN or LLONG_MAX, and errno is ERANGE.
 long long strtoll(const char* sz, char** pszEnd, int iBase) noexcept
 {
-	unsigned long long	ullValue;
+	unsigned long long	uiValue;
 	bool				bNegative;
 	bool				bOverflow;
 
-	if (!ParseInteger(sz, pszEnd, iBase, ULLONG_MAX, &ullValue, &bNegative, &bOverflow))
+	if (!ParseInteger(sz, pszEnd, iBase, ULLONG_MAX, &uiValue, &bNegative, &bOverflow))
 	{
 		return 0;
 	}
 	if (bNegative)
 	{
-		if (bOverflow || (ullValue > (unsigned long long)LLONG_MAX + 1))
+		if (bOverflow || (uiValue > (unsigned long long)LLONG_MAX + 1))
 		{
 			errno = ERANGE;
 			return LLONG_MIN;
 		}
-		return (long long)((unsigned long long)0 - ullValue);
+		return (long long)((unsigned long long)0 - uiValue);
 	}
-	if (bOverflow || (ullValue > (unsigned long long)LLONG_MAX))
+	if (bOverflow || (uiValue > (unsigned long long)LLONG_MAX))
 	{
 		errno = ERANGE;
 		return LLONG_MAX;
 	}
-	return (long long)ullValue;
+	return (long long)uiValue;
 }
 
 
 //Out of range values are ULLONG_MAX, and errno is ERANGE.  A negative number is negated as an unsigned long long.
 unsigned long long strtoull(const char* sz, char** pszEnd, int iBase) noexcept
 {
-	unsigned long long	ullValue;
+	unsigned long long	uiValue;
 	bool				bNegative;
 	bool				bOverflow;
 
-	if (!ParseInteger(sz, pszEnd, iBase, ULLONG_MAX, &ullValue, &bNegative, &bOverflow))
+	if (!ParseInteger(sz, pszEnd, iBase, ULLONG_MAX, &uiValue, &bNegative, &bOverflow))
 	{
 		return 0;
 	}
@@ -597,7 +597,7 @@ unsigned long long strtoull(const char* sz, char** pszEnd, int iBase) noexcept
 		errno = ERANGE;
 		return ULLONG_MAX;
 	}
-	return bNegative ? (unsigned long long)0 - ullValue : ullValue;
+	return bNegative ? (unsigned long long)0 - uiValue : uiValue;
 }
 
 
@@ -636,16 +636,16 @@ double strtod(const char* sz, char** pszEnd) noexcept
 {
 	const char*			szStart;
 	const char*			szExponent;
-	unsigned long long	ullDigits;
+	unsigned long long	uiDigits;
 	int					iDigits;
 	int					iExponent;
 	int					iExponentValue;
 	bool				bNegative;
 	bool				bNegativeExponent;
 	bool				bAny;
-	double				dValue;
-	double				dScale;
-	double				dPower;
+	double				fValue;
+	double				fScale;
+	double				fPower;
 	int					iPower;
 
 	szStart = sz;
@@ -675,12 +675,12 @@ double strtod(const char* sz, char** pszEnd) noexcept
 		{
 			*pszEnd = (char*)(sz + 3);
 		}
-		ullDigits = 0x7FF8000000000000ULL;
-		memcpy(&dValue, &ullDigits, sizeof(double));
-		return dValue;
+		uiDigits = 0x7FF8000000000000ULL;
+		memcpy(&fValue, &uiDigits, sizeof(double));
+		return fValue;
 	}
 
-	ullDigits = 0;
+	uiDigits = 0;
 	iDigits = 0;
 	iExponent = 0;
 	bAny = false;
@@ -688,8 +688,8 @@ double strtod(const char* sz, char** pszEnd) noexcept
 	{
 		if (iDigits < 19)
 		{
-			ullDigits = ullDigits * 10 + (unsigned)(*sz - '0');
-			if (ullDigits != 0)
+			uiDigits = uiDigits * 10 + (unsigned)(*sz - '0');
+			if (uiDigits != 0)
 			{
 				iDigits++;
 			}
@@ -708,8 +708,8 @@ double strtod(const char* sz, char** pszEnd) noexcept
 		{
 			if (iDigits < 19)
 			{
-				ullDigits = ullDigits * 10 + (unsigned)(*sz - '0');
-				if (ullDigits != 0)
+				uiDigits = uiDigits * 10 + (unsigned)(*sz - '0');
+				if (uiDigits != 0)
 				{
 					iDigits++;
 				}
@@ -761,20 +761,20 @@ double strtod(const char* sz, char** pszEnd) noexcept
 		*pszEnd = (char*)sz;
 	}
 
-	dValue = (double)ullDigits;
-	if (dValue != 0.0)
+	fValue = (double)uiDigits;
+	if (fValue != 0.0)
 	{
 		//10^|exponent| by squaring, then one multiply or divide.
 		iPower = (iExponent < 0) ? -iExponent : iExponent;
-		dScale = 1.0;
-		dPower = 10.0;
+		fScale = 1.0;
+		fPower = 10.0;
 		while (iPower > 0)
 		{
 			if (iPower & 1)
 			{
-				dScale *= dPower;
+				fScale *= fPower;
 			}
-			dPower *= dPower;
+			fPower *= fPower;
 			iPower >>= 1;
 		}
 		if (iExponent < 0)
@@ -782,21 +782,21 @@ double strtod(const char* sz, char** pszEnd) noexcept
 			//Very small values are divided in two steps so the scale doesn't overflow first.
 			if (iExponent < -300)
 			{
-				dValue /= 1e300;
-				dScale /= 1e300;
+				fValue /= 1e300;
+				fScale /= 1e300;
 			}
-			dValue /= dScale;
+			fValue /= fScale;
 		}
 		else
 		{
-			dValue *= dScale;
+			fValue *= fScale;
 		}
-		if ((dValue == 0.0) || (dValue > 1.7976931348623157e308))
+		if ((fValue == 0.0) || (fValue > 1.7976931348623157e308))
 		{
 			errno = ERANGE;
 		}
 	}
-	return bNegative ? -dValue : dValue;
+	return bNegative ? -fValue : fValue;
 }
 
 

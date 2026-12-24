@@ -103,13 +103,13 @@ __attribute__((weak)) void* operator new[](size_t uiBytes)
 }
 
 
-__attribute__((weak)) void* operator new(size_t uiBytes, const std::nothrow_t& cNothrow) noexcept
+__attribute__((weak)) void* operator new(size_t uiBytes, const std::nothrow_t& sNothrow) noexcept
 {
 	return AllocateOrNull(uiBytes);
 }
 
 
-__attribute__((weak)) void* operator new[](size_t uiBytes, const std::nothrow_t& cNothrow) noexcept
+__attribute__((weak)) void* operator new[](size_t uiBytes, const std::nothrow_t& sNothrow) noexcept
 {
 	return AllocateOrNull(uiBytes);
 }
@@ -140,13 +140,13 @@ __attribute__((weak)) void operator delete[](void* pv, size_t uiBytes) noexcept
 }
 
 
-__attribute__((weak)) void operator delete(void* pv, const std::nothrow_t& cNothrow) noexcept
+__attribute__((weak)) void operator delete(void* pv, const std::nothrow_t& sNothrow) noexcept
 {
 	free(pv);
 }
 
 
-__attribute__((weak)) void operator delete[](void* pv, const std::nothrow_t& cNothrow) noexcept
+__attribute__((weak)) void operator delete[](void* pv, const std::nothrow_t& sNothrow) noexcept
 {
 	free(pv);
 }

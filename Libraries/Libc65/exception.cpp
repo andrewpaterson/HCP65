@@ -34,7 +34,7 @@
 struct STypeInfo
 {
 	const char*		szName;
-	unsigned long	ulKind;
+	unsigned long	uiKind;
 };
 
 
@@ -49,12 +49,12 @@ struct SPointerTypeInfo
 
 
 //After a class's header: an entry for each subobject of an object of the class, the object itself first, ended by a
-//NULL psClass.  lOffset is where the subobject is in a complete object.
+//NULL psClass.  iOffset is where the subobject is in a complete object.
 struct SClassEntry
 {
 	const STypeInfo*	psClass;
-	long				lOffset;
-	unsigned long		ulFlags;
+	long				iOffset;
+	unsigned long		uiFlags;
 };
 
 
@@ -113,7 +113,7 @@ static SExceptionPoolBlock	gasExceptionPool[EXCEPTION_POOL_BLOCKS];
 
 
 //The null pointer to a member function, which is two pointers' size, or to data, which is one's.
-static const unsigned long	gaulNullMember[2] = { 0, 0 };
+static const unsigned long	gauiNullMember[2] = { 0, 0 };
 
 
 static void	DestroyIfDone(SException* psException);
@@ -349,7 +349,7 @@ static const STypeInfo* TypeInfoOf(const std::type_info& cType)
 
 static unsigned int KindOf(const STypeInfo* psType)
 {
-	return (unsigned int)(psType->ulKind & TYPE_INFO_KIND_MASK);
+	return (unsigned int)(psType->uiKind & TYPE_INFO_KIND_MASK);
 }
 
 
@@ -379,7 +379,7 @@ static const SClassEntry* PublicBaseOf(const STypeInfo* psClass, const STypeInfo
 			psFound = psEntry;
 		}
 	}
-	return (psFound && (psFound->ulFlags & TYPE_INFO_PUBLIC)) ? psFound : NULL;
+	return (psFound && (psFound->uiFlags & TYPE_INFO_PUBLIC)) ? psFound : NULL;
 }
 
 
@@ -391,15 +391,15 @@ static void* SubobjectOf(void* pvObject, const STypeInfo* psClass, const SClassE
 	const SClassEntry*	psFirst;
 	const SClassEntry*	psVirtual;
 	unsigned int		uiVirtual;
-	unsigned long		ulVtable;
+	unsigned long		uiVtable;
 	char*				pcVtablePointer;
-	long*				plVtable;
-	long				lDistance;
+	long*				piVtable;
+	long				iDistance;
 
-	uiVirtual = (unsigned int)((psEntry->ulFlags >> TYPE_INFO_IN_VIRTUAL_SHIFT) & TYPE_INFO_IN_VIRTUAL_MASK);
+	uiVirtual = (unsigned int)((psEntry->uiFlags >> TYPE_INFO_IN_VIRTUAL_SHIFT) & TYPE_INFO_IN_VIRTUAL_MASK);
 	if (uiVirtual == 0)
 	{
-		return (char*)pvObject + psEntry->lOffset;
+		return (char*)pvObject + psEntry->iOffset;
 	}
 
 	//The virtual base it is, or is in: that one's entry has the same index and the flag.
@@ -407,37 +407,37 @@ static void* SubobjectOf(void* pvObject, const STypeInfo* psClass, const SClassE
 	psVirtual = NULL;
 	for (psVirtual = psFirst; psVirtual->psClass; psVirtual++)
 	{
-		if ((psVirtual->ulFlags & TYPE_INFO_VIRTUAL) && (((psVirtual->ulFlags >> TYPE_INFO_IN_VIRTUAL_SHIFT) & TYPE_INFO_IN_VIRTUAL_MASK) == uiVirtual))
+		if ((psVirtual->uiFlags & TYPE_INFO_VIRTUAL) && (((psVirtual->uiFlags >> TYPE_INFO_IN_VIRTUAL_SHIFT) & TYPE_INFO_IN_VIRTUAL_MASK) == uiVirtual))
 		{
 			break;
 		}
 	}
-	ulVtable = psFirst->ulFlags >> TYPE_INFO_VTABLE_SHIFT;
-	if (!psVirtual->psClass || (ulVtable == 0))
+	uiVtable = psFirst->uiFlags >> TYPE_INFO_VTABLE_SHIFT;
+	if (!psVirtual->psClass || (uiVtable == 0))
 	{
-		return (char*)pvObject + psEntry->lOffset;
+		return (char*)pvObject + psEntry->iOffset;
 	}
 
 	//Before a vtable part's header (two words), the distances to the class's virtual bases, the first nearest.
-	pcVtablePointer = (char*)pvObject + (long)(ulVtable - 1);
-	plVtable = *(long**)pcVtablePointer;
-	lDistance = plVtable[-2 - (long)uiVirtual];
-	return (char*)pvObject + lDistance + (psEntry->lOffset - psVirtual->lOffset);
+	pcVtablePointer = (char*)pvObject + (long)(uiVtable - 1);
+	piVtable = *(long**)pcVtablePointer;
+	iDistance = piVtable[-2 - (long)uiVirtual];
+	return (char*)pvObject + iDistance + (psEntry->iOffset - psVirtual->iOffset);
 }
 
 
-//[conv.qual]: a pointer to psThrown (with ulThrown's const and volatile) can be given to a pointer to psHandler (with
-//ulHandler's) when each level has at least the thrown one's, and where a level differs every level above it (bConst:
+//[conv.qual]: a pointer to psThrown (with uiThrown's const and volatile) can be given to a pointer to psHandler (with
+//uiHandler's) when each level has at least the thrown one's, and where a level differs every level above it (bConst:
 //so far) is const.  The types under the levels must be one type.
-static bool Qualifies(const STypeInfo* psThrown, unsigned long ulThrown, const STypeInfo* psHandler, unsigned long ulHandler, bool bConst)
+static bool Qualifies(const STypeInfo* psThrown, unsigned long uiThrown, const STypeInfo* psHandler, unsigned long uiHandler, bool bConst)
 {
-	ulThrown &= TYPE_INFO_POINTEE_CV;
-	ulHandler &= TYPE_INFO_POINTEE_CV;
-	if ((ulThrown & ~ulHandler) != 0)
+	uiThrown &= TYPE_INFO_POINTEE_CV;
+	uiHandler &= TYPE_INFO_POINTEE_CV;
+	if ((uiThrown & ~uiHandler) != 0)
 	{
 		return false;
 	}
-	if ((ulThrown != ulHandler) && !bConst)
+	if ((uiThrown != uiHandler) && !bConst)
 	{
 		return false;
 	}
@@ -447,12 +447,12 @@ static bool Qualifies(const STypeInfo* psThrown, unsigned long ulThrown, const S
 	}
 	if ((KindOf(psThrown) == TYPE_INFO_KIND_POINTER) && (KindOf(psHandler) == TYPE_INFO_KIND_POINTER))
 	{
-		return Qualifies(((const SPointerTypeInfo*)psThrown)->psPointee, psThrown->ulKind, ((const SPointerTypeInfo*)psHandler)->psPointee, psHandler->ulKind, bConst && ((ulHandler & TYPE_INFO_POINTEE_CONST) != 0));
+		return Qualifies(((const SPointerTypeInfo*)psThrown)->psPointee, psThrown->uiKind, ((const SPointerTypeInfo*)psHandler)->psPointee, psHandler->uiKind, bConst && ((uiHandler & TYPE_INFO_POINTEE_CONST) != 0));
 	}
 	if ((KindOf(psThrown) == TYPE_INFO_KIND_MEMBER_POINTER) && (KindOf(psHandler) == TYPE_INFO_KIND_MEMBER_POINTER) &&
 		(((const SPointerTypeInfo*)psThrown)->psClass == ((const SPointerTypeInfo*)psHandler)->psClass))
 	{
-		return Qualifies(((const SPointerTypeInfo*)psThrown)->psPointee, psThrown->ulKind, ((const SPointerTypeInfo*)psHandler)->psPointee, psHandler->ulKind, bConst && ((ulHandler & TYPE_INFO_POINTEE_CONST) != 0));
+		return Qualifies(((const SPointerTypeInfo*)psThrown)->psPointee, psThrown->uiKind, ((const SPointerTypeInfo*)psHandler)->psPointee, psHandler->uiKind, bConst && ((uiHandler & TYPE_INFO_POINTEE_CONST) != 0));
 	}
 	return false;
 }
@@ -485,13 +485,13 @@ static void* Match(SException* psException, const STypeInfo* psHandler)
 	if ((uiThrown == TYPE_INFO_KIND_CLASS) && (uiHandler == TYPE_INFO_KIND_CLASS))
 	{
 		psEntry = PublicBaseOf(psThrown, psHandler);
-		return psEntry ? (char*)pvObject + psEntry->lOffset : NULL;
+		return psEntry ? (char*)pvObject + psEntry->iOffset : NULL;
 	}
 
 	//nullptr, for a handler of any pointer or pointer to member.  One to a member function is wider than a pointer.
 	if ((uiThrown == TYPE_INFO_KIND_NULL_POINTER) && (uiHandler == TYPE_INFO_KIND_MEMBER_POINTER))
 	{
-		return (void*)gaulNullMember;
+		return (void*)gauiNullMember;
 	}
 	if ((uiThrown == TYPE_INFO_KIND_NULL_POINTER) && (uiHandler == TYPE_INFO_KIND_POINTER))
 	{
@@ -503,7 +503,7 @@ static void* Match(SException* psException, const STypeInfo* psHandler)
 	{
 		psThrownPointer = (const SPointerTypeInfo*)psThrown;
 		psHandlerPointer = (const SPointerTypeInfo*)psHandler;
-		if ((psThrownPointer->psClass == psHandlerPointer->psClass) && Qualifies(psThrownPointer->psPointee, psThrown->ulKind, psHandlerPointer->psPointee, psHandler->ulKind, true))
+		if ((psThrownPointer->psClass == psHandlerPointer->psClass) && Qualifies(psThrownPointer->psPointee, psThrown->uiKind, psHandlerPointer->psPointee, psHandler->uiKind, true))
 		{
 			return pvObject;
 		}
@@ -518,11 +518,11 @@ static void* Match(SException* psException, const STypeInfo* psHandler)
 	psHandlerPointer = (const SPointerTypeInfo*)psHandler;
 
 	//The same thing pointed to, with const or volatile added.
-	if (Qualifies(psThrownPointer->psPointee, psThrown->ulKind, psHandlerPointer->psPointee, psHandler->ulKind, true))
+	if (Qualifies(psThrownPointer->psPointee, psThrown->uiKind, psHandlerPointer->psPointee, psHandler->uiKind, true))
 	{
 		return pvObject;
 	}
-	if ((psThrown->ulKind & TYPE_INFO_POINTEE_CV & ~psHandler->ulKind) != 0)
+	if ((psThrown->uiKind & TYPE_INFO_POINTEE_CV & ~psHandler->uiKind) != 0)
 	{
 		return NULL;
 	}
@@ -741,7 +741,7 @@ namespace std
 
 
 	exception_ptr::exception_ptr(void) noexcept : mpvObject(NULL) {}
-	exception_ptr::exception_ptr(const __ExceptionPtrNull* pcNull) noexcept : mpvObject(NULL) {}
+	exception_ptr::exception_ptr(const __ExceptionPtrNull* psNull) noexcept : mpvObject(NULL) {}
 	exception_ptr::exception_ptr(void* pvObject, bool bHeld) noexcept : mpvObject(pvObject) {}
 	exception_ptr::exception_ptr(const exception_ptr& cOther) noexcept : mpvObject(cOther.mpvObject) { __ExceptionPtrCopy(mpvObject); }
 	exception_ptr::~exception_ptr(void) { __ExceptionPtrRelease(mpvObject); }
@@ -761,10 +761,10 @@ namespace std
 
 	bool operator==(const exception_ptr& cLeft, const exception_ptr& cRight) noexcept { return cLeft.Object() == cRight.Object(); }
 	bool operator!=(const exception_ptr& cLeft, const exception_ptr& cRight) noexcept { return cLeft.Object() != cRight.Object(); }
-	bool operator==(const exception_ptr& cLeft, const __ExceptionPtrNull* pcNull) noexcept { return cLeft.Object() == NULL; }
-	bool operator==(const __ExceptionPtrNull* pcNull, const exception_ptr& cRight) noexcept { return cRight.Object() == NULL; }
-	bool operator!=(const exception_ptr& cLeft, const __ExceptionPtrNull* pcNull) noexcept { return cLeft.Object() != NULL; }
-	bool operator!=(const __ExceptionPtrNull* pcNull, const exception_ptr& cRight) noexcept { return cRight.Object() != NULL; }
+	bool operator==(const exception_ptr& cLeft, const __ExceptionPtrNull* psNull) noexcept { return cLeft.Object() == NULL; }
+	bool operator==(const __ExceptionPtrNull* psNull, const exception_ptr& cRight) noexcept { return cRight.Object() == NULL; }
+	bool operator!=(const exception_ptr& cLeft, const __ExceptionPtrNull* psNull) noexcept { return cLeft.Object() != NULL; }
+	bool operator!=(const __ExceptionPtrNull* psNull, const exception_ptr& cRight) noexcept { return cRight.Object() != NULL; }
 
 
 	exception_ptr current_exception(void) noexcept

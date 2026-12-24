@@ -175,47 +175,47 @@ static int DaysBeforeMonth(int iYear, int iMonth)
 struct tm* gmtime(const time_t* ptTime) noexcept
 {
 	time_t	tDays;
-	long	lDays;
-	long	lSeconds;
+	long	iDays;
+	long	iSeconds;
 	int		iYear;
 	int		iMonth;
 	int		iYearDay;
 
 	//One 64 bit divide; the rest is in 32 bits and less.
 	tDays = *ptTime / TIME_SECONDS_PER_DAY;
-	lSeconds = (long)(*ptTime - tDays * TIME_SECONDS_PER_DAY);
-	if (lSeconds < 0)
+	iSeconds = (long)(*ptTime - tDays * TIME_SECONDS_PER_DAY);
+	if (iSeconds < 0)
 	{
-		lSeconds += TIME_SECONDS_PER_DAY;
+		iSeconds += TIME_SECONDS_PER_DAY;
 		tDays--;
 	}
 	if ((tDays > TIME_MAX_DAYS) || (tDays < -TIME_MAX_DAYS))
 	{
 		return NULL;
 	}
-	lDays = (long)tDays;
-	gsTime.tm_sec = (int)(lSeconds % 60);
-	gsTime.tm_min = (int)((lSeconds / 60) % 60);
-	gsTime.tm_hour = (int)(lSeconds / 3600);
+	iDays = (long)tDays;
+	gsTime.tm_sec = (int)(iSeconds % 60);
+	gsTime.tm_min = (int)((iSeconds / 60) % 60);
+	gsTime.tm_hour = (int)(iSeconds / 3600);
 
 	//1970-01-01 was a Thursday.
-	gsTime.tm_wday = (int)((lDays + 4) % 7);
+	gsTime.tm_wday = (int)((iDays + 4) % 7);
 	if (gsTime.tm_wday < 0)
 	{
 		gsTime.tm_wday += 7;
 	}
 
 	//365 days a year is near enough to start from; the leap days move it a year at most.
-	iYear = (int)(1970 + ((lDays >= 0) ? lDays / 365 : -((364 - lDays) / 365)));
-	while (DaysBeforeYear(iYear) > lDays)
+	iYear = (int)(1970 + ((iDays >= 0) ? iDays / 365 : -((364 - iDays) / 365)));
+	while (DaysBeforeYear(iYear) > iDays)
 	{
 		iYear--;
 	}
-	while (DaysBeforeYear(iYear + 1) <= lDays)
+	while (DaysBeforeYear(iYear + 1) <= iDays)
 	{
 		iYear++;
 	}
-	iYearDay = (int)(lDays - DaysBeforeYear(iYear));
+	iYearDay = (int)(iDays - DaysBeforeYear(iYear));
 	gsTime.tm_year = iYear - 1900;
 	gsTime.tm_yday = iYearDay;
 	for (iMonth = 11; DaysBeforeMonth(iYear, iMonth) > iYearDay; iMonth--)
@@ -242,7 +242,7 @@ __attribute__((weak)) struct tm* localtime(const time_t* ptTime) noexcept
 //of *psTime is set from the time, so it is normalised and has tm_wday and tm_yday.
 time_t mktime(struct tm* psTime) noexcept
 {
-	long		lDays;
+	long		iDays;
 	int			iYear;
 	int			iMonths;
 	time_t		tTime;
@@ -256,8 +256,8 @@ time_t mktime(struct tm* psTime) noexcept
 		iYear--;
 	}
 
-	lDays = DaysBeforeYear(iYear) + DaysBeforeMonth(iYear, iMonths) + psTime->tm_mday - 1;
-	tTime = (((time_t)lDays * 24 + psTime->tm_hour) * 60 + psTime->tm_min) * 60 + psTime->tm_sec;
+	iDays = DaysBeforeYear(iYear) + DaysBeforeMonth(iYear, iMonths) + psTime->tm_mday - 1;
+	tTime = (((time_t)iDays * 24 + psTime->tm_hour) * 60 + psTime->tm_min) * 60 + psTime->tm_sec;
 	psNormal = gmtime(&tTime);
 	if (psNormal == NULL)
 	{

@@ -564,15 +564,15 @@ size_t fwrite(const void* pv, size_t uiSize, size_t uiCount, FILE* pcFile) noexc
 
 
 #if defined(__W65C816__)
-unsigned long fread32(void* pv, unsigned long ulSize, unsigned long ulCount, FILE* pcFile) noexcept
+unsigned long fread32(void* pv, unsigned long uiSize, unsigned long uiCount, FILE* pcFile) noexcept
 {
-	return FileRead(pv, ulSize, ulCount, pcFile);
+	return FileRead(pv, uiSize, uiCount, pcFile);
 }
 
 
-unsigned long fwrite32(const void* pv, unsigned long ulSize, unsigned long ulCount, FILE* pcFile) noexcept
+unsigned long fwrite32(const void* pv, unsigned long uiSize, unsigned long uiCount, FILE* pcFile) noexcept
 {
-	return FileWrite(pv, ulSize, ulCount, pcFile);
+	return FileWrite(pv, uiSize, uiCount, pcFile);
 }
 #endif // __W65C816__
 
@@ -774,7 +774,7 @@ static void EmitField(SFormatOutput* psOutput, const char* szPrefix, const char*
 }
 
 
-static void FormatInteger(SFormatOutput* psOutput, unsigned long long ullValue, bool bNegative, int iBase, int iWidth, int iPrecision, int iFlags)
+static void FormatInteger(SFormatOutput* psOutput, unsigned long long uiValue, bool bNegative, int iBase, int iWidth, int iPrecision, int iFlags)
 {
 	char		acDigits[24];
 	char		szPrefix[4];
@@ -785,10 +785,10 @@ static void FormatInteger(SFormatOutput* psOutput, unsigned long long ullValue, 
 
 	szAlphabet = (iFlags & FORMAT_UPPER) ? "0123456789ABCDEF" : "0123456789abcdef";
 	iDigits = 0;
-	while (ullValue != 0)
+	while (uiValue != 0)
 	{
-		iDigit = (int)(ullValue % (unsigned)iBase);
-		ullValue /= (unsigned)iBase;
+		iDigit = (int)(uiValue % (unsigned)iBase);
+		uiValue /= (unsigned)iBase;
 		acDigits[sizeof(acDigits) - 1 - iDigits] = szAlphabet[iDigit];
 		iDigits++;
 	}
@@ -835,45 +835,45 @@ static void FormatInteger(SFormatOutput* psOutput, unsigned long long ullValue, 
 
 //The decimal digits of a positive finite double: *piExponent is the power of ten of the first digit.  Each digit
 //is worked out from the remainder, so digits past the 17th are not exact.
-static void DecimalDigits(double dValue, char* acDigits, int iCount, int* piExponent)
+static void DecimalDigits(double fValue, char* acDigits, int iCount, int* piExponent)
 {
 	int		iExponent;
 	int		i;
 	int		iDigit;
 
 	iExponent = 0;
-	if (dValue != 0.0)
+	if (fValue != 0.0)
 	{
-		while (dValue >= 1e16)
+		while (fValue >= 1e16)
 		{
-			dValue /= 1e16;
+			fValue /= 1e16;
 			iExponent += 16;
 		}
-		while (dValue >= 10.0)
+		while (fValue >= 10.0)
 		{
-			dValue /= 10.0;
+			fValue /= 10.0;
 			iExponent++;
 		}
-		while (dValue < 1e-16)
+		while (fValue < 1e-16)
 		{
-			dValue *= 1e16;
+			fValue *= 1e16;
 			iExponent -= 16;
 		}
-		while (dValue < 1.0)
+		while (fValue < 1.0)
 		{
-			dValue *= 10.0;
+			fValue *= 10.0;
 			iExponent--;
 		}
 	}
 	for (i = 0; i < iCount; i++)
 	{
-		iDigit = (int)dValue;
+		iDigit = (int)fValue;
 		if (iDigit > 9)
 		{
 			iDigit = 9;
 		}
 		acDigits[i] = (char)('0' + iDigit);
-		dValue = (dValue - iDigit) * 10.0;
+		fValue = (fValue - iDigit) * 10.0;
 	}
 	*piExponent = iExponent;
 }
@@ -909,7 +909,7 @@ static bool RoundDigits(char* acDigits, int iKeep, int iCount)
 #define FORMAT_FLOAT_DIGITS	40
 
 
-static void FormatFloat(SFormatOutput* psOutput, double dValue, char cConversion, int iWidth, int iPrecision, int iFlags)
+static void FormatFloat(SFormatOutput* psOutput, double fValue, char cConversion, int iWidth, int iPrecision, int iFlags)
 {
 	char		acDigits[FORMAT_FLOAT_DIGITS + 2];
 	char		acText[FORMAT_FLOAT_DIGITS * 2 + 400];
@@ -934,27 +934,27 @@ static void FormatFloat(SFormatOutput* psOutput, double dValue, char cConversion
 		iPrecision = 6;
 	}
 
-	bNegative = (dValue < 0.0) || ((dValue == 0.0) && (1.0 / dValue < 0.0));
+	bNegative = (fValue < 0.0) || ((fValue == 0.0) && (1.0 / fValue < 0.0));
 	if (bNegative)
 	{
-		dValue = -dValue;
+		fValue = -fValue;
 	}
 	szPrefix[0] = bNegative ? '-' : (iFlags & FORMAT_PLUS) ? '+' : (iFlags & FORMAT_SPACE) ? ' ' : 0;
 	szPrefix[1] = 0;
 
-	if (dValue != dValue)
+	if (fValue != fValue)
 	{
 		EmitField(psOutput, szPrefix, (iFlags & FORMAT_UPPER) ? "NAN" : "nan", 3, 0, iWidth, iFlags & ~FORMAT_ZERO);
 		return;
 	}
-	if (dValue > 1.7976931348623157e308)
+	if (fValue > 1.7976931348623157e308)
 	{
 		EmitField(psOutput, szPrefix, (iFlags & FORMAT_UPPER) ? "INF" : "inf", 3, 0, iWidth, iFlags & ~FORMAT_ZERO);
 		return;
 	}
 
-	DecimalDigits(dValue, acDigits, FORMAT_FLOAT_DIGITS, &iExponent);
-	if (dValue == 0.0)
+	DecimalDigits(fValue, acDigits, FORMAT_FLOAT_DIGITS, &iExponent);
+	if (fValue == 0.0)
 	{
 		iExponent = 0;
 	}
@@ -1082,8 +1082,8 @@ static int Format(SFormatOutput* psOutput, const char* szFormat, va_list vaArgum
 	int					iPrecision;
 	int					iLength;
 	char				c;
-	long long			llValue;
-	unsigned long long	ullValue;
+	long long			iValue;
+	unsigned long long	uiValue;
 	const char*			sz;
 	int					iBytes;
 	char				szChar[2];
@@ -1186,26 +1186,26 @@ static int Format(SFormatOutput* psOutput, const char* szFormat, va_list vaArgum
 		case 'i':
 			if (iBytes == (int)sizeof(long long))
 			{
-				llValue = va_arg(vaArguments, long long);
+				iValue = va_arg(vaArguments, long long);
 			}
 			else if (iBytes == (int)sizeof(int))
 			{
-				llValue = va_arg(vaArguments, int);
+				iValue = va_arg(vaArguments, int);
 			}
 			else
 			{
-				llValue = va_arg(vaArguments, long);
+				iValue = va_arg(vaArguments, long);
 			}
 			if (iLength == 'h')
 			{
-				llValue = (short)llValue;
+				iValue = (short)iValue;
 			}
 			else if (iLength == 'H')
 			{
-				llValue = (signed char)llValue;
+				iValue = (signed char)iValue;
 			}
-			ullValue = (llValue < 0) ? (unsigned long long)0 - (unsigned long long)llValue : (unsigned long long)llValue;
-			FormatInteger(psOutput, ullValue, llValue < 0, 10, iWidth, iPrecision, iFlags);
+			uiValue = (iValue < 0) ? (unsigned long long)0 - (unsigned long long)iValue : (unsigned long long)iValue;
+			FormatInteger(psOutput, uiValue, iValue < 0, 10, iWidth, iPrecision, iFlags);
 			break;
 
 		case 'u':
@@ -1215,34 +1215,34 @@ static int Format(SFormatOutput* psOutput, const char* szFormat, va_list vaArgum
 		case 'b':
 			if (iBytes == (int)sizeof(long long))
 			{
-				ullValue = va_arg(vaArguments, unsigned long long);
+				uiValue = va_arg(vaArguments, unsigned long long);
 			}
 			else if (iBytes == (int)sizeof(int))
 			{
-				ullValue = va_arg(vaArguments, unsigned int);
+				uiValue = va_arg(vaArguments, unsigned int);
 			}
 			else
 			{
-				ullValue = va_arg(vaArguments, unsigned long);
+				uiValue = va_arg(vaArguments, unsigned long);
 			}
 			if (iLength == 'h')
 			{
-				ullValue = (unsigned short)ullValue;
+				uiValue = (unsigned short)uiValue;
 			}
 			else if (iLength == 'H')
 			{
-				ullValue = (unsigned char)ullValue;
+				uiValue = (unsigned char)uiValue;
 			}
 			if (c == 'X')
 			{
 				iFlags |= FORMAT_UPPER;
 			}
-			FormatInteger(psOutput, ullValue, false, (c == 'u') ? 10 : (c == 'o') ? 8 : (c == 'b') ? 2 : 16, iWidth, iPrecision, iFlags & ~(FORMAT_PLUS | FORMAT_SPACE));
+			FormatInteger(psOutput, uiValue, false, (c == 'u') ? 10 : (c == 'o') ? 8 : (c == 'b') ? 2 : 16, iWidth, iPrecision, iFlags & ~(FORMAT_PLUS | FORMAT_SPACE));
 			break;
 
 		case 'p':
-			ullValue = (unsigned long long)(unsigned long)va_arg(vaArguments, void*);  //Pointers and long are 32 bits.
-			FormatInteger(psOutput, ullValue, false, 16, iWidth, 8, (iFlags & FORMAT_LEFT) | FORMAT_ALTERNATE);
+			uiValue = (unsigned long long)(unsigned long)va_arg(vaArguments, void*);  //Pointers and long are 32 bits.
+			FormatInteger(psOutput, uiValue, false, 16, iWidth, 8, (iFlags & FORMAT_LEFT) | FORMAT_ALTERNATE);
 			break;
 
 		case 'c':
@@ -1422,35 +1422,35 @@ static int ScanDigit(char c)
 
 
 //Stores an integer conversion's value where the next argument points, as the length says it is.
-static void ScanStoreInteger(void* pv, int iLength, unsigned long long ullValue)
+static void ScanStoreInteger(void* pv, int iLength, unsigned long long uiValue)
 {
 	if (iLength == SCAN_LENGTH_CHAR)
 	{
-		*(unsigned char*)pv = (unsigned char)ullValue;
+		*(unsigned char*)pv = (unsigned char)uiValue;
 	}
 	else if (iLength == SCAN_LENGTH_SHORT)
 	{
-		*(unsigned short*)pv = (unsigned short)ullValue;
+		*(unsigned short*)pv = (unsigned short)uiValue;
 	}
 	else if (iLength == SCAN_LENGTH_INT)
 	{
-		*(unsigned int*)pv = (unsigned int)ullValue;
+		*(unsigned int*)pv = (unsigned int)uiValue;
 	}
 	else if (iLength == SCAN_LENGTH_LONG)
 	{
-		*(unsigned long*)pv = (unsigned long)ullValue;
+		*(unsigned long*)pv = (unsigned long)uiValue;
 	}
 	else if (iLength == SCAN_LENGTH_LONG_LONG)
 	{
-		*(unsigned long long*)pv = ullValue;
+		*(unsigned long long*)pv = uiValue;
 	}
 	else if (iLength == SCAN_LENGTH_SIZE)
 	{
-		*(size_t*)pv = (size_t)ullValue;
+		*(size_t*)pv = (size_t)uiValue;
 	}
 	else
 	{
-		*(ptrdiff_t*)pv = (ptrdiff_t)ullValue;
+		*(ptrdiff_t*)pv = (ptrdiff_t)uiValue;
 	}
 }
 
@@ -1458,9 +1458,9 @@ static void ScanStoreInteger(void* pv, int iLength, unsigned long long ullValue)
 //An integer of at most iWidth characters at sz: a sign, 0x where the base takes it (base 0 is chosen by the prefix),
 //digits.  Returns how many characters it is, 0 when there are no digits.  A 0x with no digit after it is taken, x
 //and all, as 0, as glibc's is (strtol leaves the x).
-static int ScanInteger(const char* sz, int iWidth, int iBase, unsigned long long* pullValue)
+static int ScanInteger(const char* sz, int iWidth, int iBase, unsigned long long* puiValue)
 {
-	unsigned long long	ullValue;
+	unsigned long long	uiValue;
 	int					iUsed;
 	int					iDigits;
 	int					iDigit;
@@ -1474,7 +1474,7 @@ static int ScanInteger(const char* sz, int iWidth, int iBase, unsigned long long
 		iUsed++;
 	}
 
-	ullValue = 0;
+	uiValue = 0;
 	iDigits = 0;
 	if (((iBase == 0) || (iBase == 16)) && (iUsed + 1 < iWidth) && (sz[iUsed] == '0')
 		&& ((sz[iUsed + 1] == 'x') || (sz[iUsed + 1] == 'X')))
@@ -1495,7 +1495,7 @@ static int ScanInteger(const char* sz, int iWidth, int iBase, unsigned long long
 		{
 			break;
 		}
-		ullValue = ullValue * (unsigned)iBase + (unsigned)iDigit;
+		uiValue = uiValue * (unsigned)iBase + (unsigned)iDigit;
 		iUsed++;
 		iDigits++;
 	}
@@ -1503,7 +1503,7 @@ static int ScanInteger(const char* sz, int iWidth, int iBase, unsigned long long
 	{
 		return 0;
 	}
-	*pullValue = bNegative ? (0 - ullValue) : ullValue;
+	*puiValue = bNegative ? (0 - uiValue) : uiValue;
 	return iUsed;
 }
 
@@ -1511,7 +1511,7 @@ static int ScanInteger(const char* sz, int iWidth, int iBase, unsigned long long
 //A floating point number of at most iWidth characters at sz: a sign, digits with a point, an exponent; or inf,
 //infinity or nan.  Returns how many characters it is, 0 when it isn't one.  An exponent's e and sign with no digit
 //after them are taken and the number is what came before, as glibc's is (strtod leaves the e).
-static int ScanFloat(const char* sz, int iWidth, double* pdValue)
+static int ScanFloat(const char* sz, int iWidth, double* pfValue)
 {
 	char	szNumber[SCAN_FLOAT_TEXT];
 	char*	szEnd;
@@ -1541,7 +1541,7 @@ static int ScanFloat(const char* sz, int iWidth, double* pdValue)
 			iUsed++;
 		}
 		szNumber[iUsed] = 0;
-		*pdValue = strtod(szNumber, &szEnd);
+		*pfValue = strtod(szNumber, &szEnd);
 		return (int)(szEnd - szNumber);
 	}
 
@@ -1584,7 +1584,7 @@ static int ScanFloat(const char* sz, int iWidth, double* pdValue)
 
 	memcpy(szNumber, sz, (size_t)iNumber);
 	szNumber[iNumber] = 0;
-	*pdValue = strtod(szNumber, NULL);
+	*pfValue = strtod(szNumber, NULL);
 	return iUsed;
 }
 
@@ -1644,8 +1644,8 @@ int vsscanf(const char* szText, const char* szFormat, va_list vaArguments) noexc
 {
 	const char*			sz;
 	unsigned char		auiSet[32];
-	unsigned long long	ullValue;
-	double				dValue;
+	unsigned long long	uiValue;
+	double				fValue;
 	char*				szDest;
 	void*				pv;
 	int					iAssigned;
@@ -1799,7 +1799,7 @@ int vsscanf(const char* szText, const char* szFormat, va_list vaArguments) noexc
 			{
 				iBase = 16;
 			}
-			iUsed = ScanInteger(sz, (iWidth == 0) ? 0x7FFF : iWidth, iBase, &ullValue);
+			iUsed = ScanInteger(sz, (iWidth == 0) ? 0x7FFF : iWidth, iBase, &uiValue);
 			if (iUsed == 0)
 			{
 				break;
@@ -1807,13 +1807,13 @@ int vsscanf(const char* szText, const char* szFormat, va_list vaArguments) noexc
 			sz += iUsed;
 			if (!bSuppress)
 			{
-				ScanStoreInteger(va_arg(vaArguments, void*), iLength, ullValue);
+				ScanStoreInteger(va_arg(vaArguments, void*), iLength, uiValue);
 				iAssigned++;
 			}
 		}
 		else if ((c == 'e') || (c == 'f') || (c == 'g') || (c == 'a') || (c == 'E') || (c == 'F') || (c == 'G') || (c == 'A'))
 		{
-			iUsed = ScanFloat(sz, (iWidth == 0) ? 0x7FFF : iWidth, &dValue);
+			iUsed = ScanFloat(sz, (iWidth == 0) ? 0x7FFF : iWidth, &fValue);
 			if (iUsed == 0)
 			{
 				break;
@@ -1824,11 +1824,11 @@ int vsscanf(const char* szText, const char* szFormat, va_list vaArguments) noexc
 				pv = va_arg(vaArguments, void*);
 				if ((iLength == SCAN_LENGTH_LONG) || bLongDouble)
 				{
-					*(double*)pv = dValue;
+					*(double*)pv = fValue;
 				}
 				else
 				{
-					*(float*)pv = (float)dValue;
+					*(float*)pv = (float)fValue;
 				}
 				iAssigned++;
 			}

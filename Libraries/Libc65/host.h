@@ -29,10 +29,10 @@ int				HostOpen(const char* szPath, int iMode) noexcept;
 int				HostClose(int iHandle) noexcept;
 uint32_t		HostRead(int iHandle, void* pvBuffer, uint32_t uiBytes) noexcept;
 uint32_t		HostWrite(int iHandle, const void* pvBuffer, uint32_t uiBytes) noexcept;
-int				HostSeek(int iHandle, long long llOffset, int iOrigin) noexcept;
+int				HostSeek(int iHandle, long long iOffset, int iOrigin) noexcept;
 long long		HostTell(int iHandle) noexcept;
 long long		HostSize(int iHandle) noexcept;
-int				HostTruncate(int iHandle, long long llSize) noexcept;
+int				HostTruncate(int iHandle, long long iSize) noexcept;
 int				HostFlush(int iHandle) noexcept;
 
 int				HostDelete(const char* szPath) noexcept;

@@ -7463,7 +7463,7 @@ _ldexp:
 		sta [D + IndexI]
 		jmp LdexpOp
 
-; double modf(double x, double* pdInteger)
+; double modf(double x, double* pfInteger)
 _modf:
 		.width (A, X), 16
 		phd
@@ -7583,7 +7583,7 @@ _ldexp.axssssy:
 		jsr LoadDoubleA
 		jmp LdexpOp
 
-; double modf(double x, double* pdInteger)
+; double modf(double x, double* pfInteger)
 _modf.ax:
 		.width (A, X), 16
 		phd
@@ -7711,7 +7711,7 @@ LdexpAdd:
 		jsr RoundPack
 		jmp ReturnResult
 
-; modf: *pdInteger (Product) = trunc(x) (an infinity or NaN as it is), and x less it, exactly: 0
+; modf: *pfInteger (Product) = trunc(x) (an infinity or NaN as it is), and x less it, exactly: 0
 ; with x's sign when there is no fraction (or x is infinite), a NaN quietened.
 ModfOp:
 		; trunc(x) into RawB.

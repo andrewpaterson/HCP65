@@ -50,14 +50,14 @@ namespace std
 
 void*	operator new(size_t uiBytes);
 void*	operator new[](size_t uiBytes);
-void*	operator new(size_t uiBytes, const std::nothrow_t& cNothrow) noexcept;
-void*	operator new[](size_t uiBytes, const std::nothrow_t& cNothrow) noexcept;
+void*	operator new(size_t uiBytes, const std::nothrow_t& sNothrow) noexcept;
+void*	operator new[](size_t uiBytes, const std::nothrow_t& sNothrow) noexcept;
 void	operator delete(void* pv) noexcept;
 void	operator delete[](void* pv) noexcept;
 void	operator delete(void* pv, size_t uiBytes) noexcept;
 void	operator delete[](void* pv, size_t uiBytes) noexcept;
-void	operator delete(void* pv, const std::nothrow_t& cNothrow) noexcept;
-void	operator delete[](void* pv, const std::nothrow_t& cNothrow) noexcept;
+void	operator delete(void* pv, const std::nothrow_t& sNothrow) noexcept;
+void	operator delete[](void* pv, const std::nothrow_t& sNothrow) noexcept;
 
 inline void*	operator new(size_t uiBytes, void* pv) noexcept { return pv; }
 inline void*	operator new[](size_t uiBytes, void* pv) noexcept { return pv; }

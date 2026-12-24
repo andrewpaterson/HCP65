@@ -67,7 +67,7 @@ namespace std
 
 	public:
 		exception_ptr(void) noexcept;
-		exception_ptr(const __ExceptionPtrNull* pcNull) noexcept;	//From nullptr.
+		exception_ptr(const __ExceptionPtrNull* psNull) noexcept;	//From nullptr.
 		exception_ptr(void* pvObject, bool bHeld) noexcept;		//The runtime's: the object, already counted.
 		exception_ptr(const exception_ptr& cOther) noexcept;
 		~exception_ptr(void);
@@ -82,10 +82,10 @@ namespace std
 	bool	operator!=(const exception_ptr& cLeft, const exception_ptr& cRight) noexcept;
 
 	//With nullptr (which becomes a pointer to the null type).
-	bool	operator==(const exception_ptr& cLeft, const __ExceptionPtrNull* pcNull) noexcept;
-	bool	operator==(const __ExceptionPtrNull* pcNull, const exception_ptr& cRight) noexcept;
-	bool	operator!=(const exception_ptr& cLeft, const __ExceptionPtrNull* pcNull) noexcept;
-	bool	operator!=(const __ExceptionPtrNull* pcNull, const exception_ptr& cRight) noexcept;
+	bool	operator==(const exception_ptr& cLeft, const __ExceptionPtrNull* psNull) noexcept;
+	bool	operator==(const __ExceptionPtrNull* psNull, const exception_ptr& cRight) noexcept;
+	bool	operator!=(const exception_ptr& cLeft, const __ExceptionPtrNull* psNull) noexcept;
+	bool	operator!=(const __ExceptionPtrNull* psNull, const exception_ptr& cRight) noexcept;
 
 
 	exception_ptr	current_exception(void) noexcept;

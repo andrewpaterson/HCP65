@@ -104,7 +104,7 @@ _memset32:
 		ply
 		rtl
 
-; void* memcpy32(void* pvDest, const void* pvSource, unsigned long ulBytes)
+; void* memcpy32(void* pvDest, const void* pvSource, unsigned long uiBytes)
 ; Up to SmallBytes bytes are copied here, last first, by a byte (if odd) then words through the
 ; pointers ([[D + n]:24 + Y] crosses banks), with D at the stack: D + 1 the caller's D, D + 3
 ; the destination (A and X), D + 7 the return address, D + 10 the source, D + 14 the size.
@@ -174,7 +174,7 @@ MemcpyLarge:
 		jsr Arguments
 		brl MoveUp
 
-; void* memmove32(void* pvDest, const void* pvSource, unsigned long ulBytes): up unless the destination
+; void* memmove32(void* pvDest, const void* pvSource, unsigned long uiBytes): up unless the destination
 ; is above the source and in it.
 _memmove32.ax:
 		.width (A, X), 16
@@ -221,7 +221,7 @@ ToUp:
 		.width (A, X), 16
 		brl MoveUp
 
-; void* memset32(void* pvDest, int iValue, unsigned long ulBytes): within one bank, without a frame
+; void* memset32(void* pvDest, int iValue, unsigned long uiBytes): within one bank, without a frame
 ; (the arguments are read from S), the data bank set to the destination's and the value's
 ; byte twice in a word stored 16 bytes at a time (sta [n + Y], about 4 cycles a byte), then
 ; the words and the byte left; otherwise (or for 0 bytes) the first byte, then each from the
@@ -1141,7 +1141,7 @@ Difference:
 		tya
 		rtl
 
-; int memcmp32(const void* pv1, const void* pv2, unsigned long ulBytes): words while there are two
+; int memcmp32(const void* pv1, const void* pv2, unsigned long uiBytes): words while there are two
 ; bytes left, then the byte left; the bytes of a word that differs are compared first to
 ; last.  One byte (CNumber compares a digit at a time) is compared straight away.
 _memcmp32.ax:
@@ -1229,7 +1229,7 @@ MemcmpDifference:
 		.width X, 16
 		brl Difference
 
-; void* memchr32(const void* pv, int iValue, unsigned long ulBytes): iValue as an unsigned char.
+; void* memchr32(const void* pv, int iValue, unsigned long uiBytes): iValue as an unsigned char.
 _memchr32.axy:
 		.width (A, X), 16
 		phy
