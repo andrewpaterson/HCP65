@@ -162,6 +162,9 @@
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\NamedObjectTestClasses.cpp">
       <Filter>Source\Object\Object\TestClasses</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\PortableStoreTestClasses.cpp">
+      <Filter>Source\Object\Object\TestClasses</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\DescribedObjectTestClasses.cpp">
       <Filter>Source\Object\Object\TestClasses</Filter>
     </ClCompile>
@@ -259,6 +262,9 @@
       <Filter>Source\Object\Object</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestDescribedObject.cpp">
+      <Filter>Source\Object\Object\IO</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestPortableStore.cpp">
       <Filter>Source\Object\Object\IO</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\TestObjectSchema.cpp">
@@ -429,6 +435,9 @@
       <Filter>Source\Object\Object\TestClasses</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\NamedObjectTestClasses.h">
+      <Filter>Source\Object\Object\TestClasses</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\PortableStoreTestClasses.h">
       <Filter>Source\Object\Object\TestClasses</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestStandardLib\TestStandardLib\DescribedObjectTestClasses.h">
