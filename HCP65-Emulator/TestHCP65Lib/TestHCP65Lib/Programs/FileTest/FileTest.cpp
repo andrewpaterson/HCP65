@@ -1,8 +1,8 @@
 //filetest.exe, TestHCP65KernalFiles's program: the kernal's file calls (COP 16) over the SD card's FAT, through
 //Libc65's host.h as BaseLib uses them and through HCP65/User's KernalFile* (HCP65-IDE's TestBaseLibOnHCP65Plan.txt T4).
 //It is run as \FILETEST\FILETEST.EXE, so its current directory is /FILETEST.  It checks itself and exits with the
-//line of the first check that failed, 0 if none did; it leaves Output/Kept.txt and Output/Count.bin for the test to
-//read off the card.  TestStdio is TestLibc65's TestLibc65StdioLargeReadWrite (TestLibc65Stdio.cpp), which runs on the
+//line of the first check that failed, 0 if none did; it leaves Output/Kept.txt, Output/Count.bin and TestNames' copy
+//for the test to read off the card.  TestStdio is TestLibc65's TestLibc65StdioLargeReadWrite (TestLibc65Stdio.cpp), which runs on the
 //bare simulator with the host file device: here its files are the card's.
 #include <stdio.h>
 #include <stdlib.h>
@@ -16,6 +16,7 @@
 #define FILE_TEST_SHARED	"\\FILETEST\\Output\\Shared.txt"		//TestSharing's files.
 #define FILE_TEST_OTHER		"\\FILETEST\\Output\\Other.txt"
 #define FILE_TEST_RENAMED	"\\FILETEST\\Output\\Renamed.txt"
+#define FILE_TEST_NAME		"Fran\xE7" "ais.txt"		//TestNames' file, which the test puts on the card: its c has a cedilla.
 #define CHECK(b)			do { if (!(b)) { printf("filetest.exe: check on line %d failed\n", __LINE__); return __LINE__; } } while (0)
 
 
@@ -493,6 +494,40 @@ static int TestSharing(void)
 }
 
 
+//Names with accented letters, which are Latin-1: a file a PC put on the card is listed and opened, whatever the letter's
+//case, and copied under such a name.
+static int TestNames(void)
+{
+	char	szName[64];
+	char	szText[12];
+	int		i;
+	int		iFound;
+
+	i = 0;
+	do
+	{
+		iFound = HostFindFile(".", (uint32_t)i, szName, sizeof(szName));
+		CHECK(iFound != HOST_FIND_NONE);
+		i++;
+	}
+	while (strcmp(szName, FILE_TEST_NAME) != 0);
+	CHECK(iFound == HOST_FIND_FILE);
+
+	CHECK(KernalFileSize("\\FILETEST\\FRAN\xC7" "AIS.TXT") == 12);
+	CHECK(KernalFileRead("\\FILETEST\\" FILE_TEST_NAME, 0, szText, 12) == KERNAL_RESULT_SUCCESS);
+	CHECK(memcmp(szText, "Put by a PC\n", 12) == 0);
+
+	CHECK(HostMakeDir("Output/\xC9t\xE9") == 1);
+	CHECK(KernalFileWrite("\\FILETEST\\Output\\\xE9T\xC9\\Copy.txt", szText, 12) == KERNAL_RESULT_SUCCESS);
+	CHECK(HostRename("Output/\xC9t\xE9/Copy.txt", "Output/\xC9t\xE9/" FILE_TEST_NAME) == 1);
+	CHECK(HostExists("Output/\xC9T\xC9/" FILE_TEST_NAME) != 0);
+
+	//0x80 to 0x9F are Latin-1's control characters.
+	CHECK(KernalFileWrite("\\FILETEST\\Output\\a\x85.txt", szText, 12) != KERNAL_RESULT_SUCCESS);
+	return 0;
+}
+
+
 int main(void)
 {
 	int		iLine;
@@ -513,6 +548,10 @@ int main(void)
 	if (iLine == 0)
 	{
 		iLine = TestUser();
+	}
+	if (iLine == 0)
+	{
+		iLine = TestNames();
 	}
 	return iLine;
 }

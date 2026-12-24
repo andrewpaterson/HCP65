@@ -238,15 +238,16 @@ carried there.  The shell's `date` shows and sets them ([Console and Shell](cons
 
 ## Files
 
-Every SD card is a FAT volume.  A path is from the root, with backslashes (`\OS\INIT.EXE`); names are
-FAT's, so case doesn't matter.  The root is the card the machine started from, the system card.  Each other
-card is a directory of the root, listed after the root's own entries: `\SDn` for the card in socket `n` of
-the first SD Card Board, `\SDb.n` for socket `n` of a later board `b` (`\SD1.1`), and the system card's own
-socket has no name.  A card is mounted the first time a path reaches it, so a card put in while the machine
-runs is found then; listing the root doesn't mount one, and lists a card without a volume until a path into it
-finds none; [`KernalUnmount`] lets it go to be taken out.  A file can't be renamed from one card to
-another: copy it.  The calls by path and the system calls take paths of up to 260 characters (FAT's longest);
-[`KernalExecute`]'s path is up to 127.
+Every SD card is a FAT volume.  A path is from the root, with backslashes (`\OS\INIT.EXE`); names are FAT's, so case
+doesn't matter.  They are in Latin-1, as the console is, so an accented letter is one byte and a PC reads the same
+name; its case doesn't matter either.  The root is the card the machine started from, the system card.  Each other
+card is a directory of the root, listed after the root's own entries: `\SDn` for the card in socket `n` of the first
+SD Card Board, `\SDb.n` for socket `n` of a later board `b` (`\SD1.1`), and the system card's own socket has no
+name.  A card is mounted the first time a path reaches it, so a card put in while the machine runs is found then;
+listing the root doesn't mount one, and lists a card without a volume until a path into it finds none;
+[`KernalUnmount`] lets it go to be taken out.  A file can't be renamed from one card to another: copy it.  The calls
+by path and the system calls take paths of up to 260 characters (FAT's longest); [`KernalExecute`]'s path is up to
+127.
 
 | Call | What it does |
 |---|---|

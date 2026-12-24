@@ -201,6 +201,8 @@ const char* TestKernalOutput(const char* szName);
 #define TEST_HCP65_FILES_KEPT		"\\FILETEST\\Output\\Kept.txt"
 #define TEST_HCP65_FILES_COUNT		"\\FILETEST\\Output\\Count.bin"	//170,000 bytes of FileTest.cpp's pattern.
 #define TEST_HCP65_FILES_UNCLOSED	"\\FILETEST\\Output\\Unclosed.txt"	//Libc65 writes a FILE's buffer when the program ends.
+#define TEST_HCP65_FILES_NAME		"Fran\xC3\xA7" "ais.txt"		//An accented letter, in UTF-8 here and Latin-1 on the card.
+#define TEST_HCP65_FILES_NAME_COPY	"\\FILETEST\\Output\\\xC3\x89t\xC3\xA9\\" TEST_HCP65_FILES_NAME
 #define TEST_HCP65_FILES_SAVED		TestKernalOutput("FilesSaved.img")	//CHCP65SDCard::SaveCard's copy, deleted once compared.
 #define TEST_HCP65_LOW_CARD_IMAGE	TestKernalOutput("LowBanksCard.img")
 #define TEST_HCP65_LOW_PROGRAM		"Programs" _FS_ "LowBanksTest" _FS_ "LowBanksTest.vcxproj"
