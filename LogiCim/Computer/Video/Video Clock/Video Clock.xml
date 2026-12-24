@@ -45,6 +45,7 @@
         <ConnectorPin number="21" x="55.879999999999995" y="88.900000000000006"/>
       </Connector>
     </Schematic>
+    <FaultMark mark="Recorded" fault="Not reset" part="IC1" symbol="94c0cbc0-e486-4b97-bda2-4d1823b6ee4a" pin="12" text="3"/>
     <Test name="Stopped" circuit="Video Clock">
       <Column pins="~{Reset}"/>
       <Column pins="Write Clock Select"/>

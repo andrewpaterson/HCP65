@@ -38,6 +38,8 @@
       </Connector>
     </Schematic>
     <FaultMark mark="Recorded" fault="Wrong pinout" part="IC6" symbol="b26f591b-4b0d-4a82-97cc-b3ddaa837cd8" pin="1" text="1"/>
+    <FaultMark mark="Recorded" fault="Not reset" part="IC8" symbol="1a89a605-1995-41f0-b0d2-e4c97bb98b77" pin="5" text="2"/>
+    <FaultMark mark="Recorded" fault="Not reset" part="IC13" symbol="ab2f1f82-c5fa-4a8d-b25b-3705480d0682" pin="5" text="2"/>
     <Test name="Flags" circuit="HCP65 MPU NMI">
       <Column pins="~{Reset}"/>
       <Column pins="~{NMI State}"/>
