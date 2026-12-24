@@ -168,11 +168,6 @@ returned, never initialised the logger: each message was written in the kernal's
 never takes BaseLib's.  That is 5,397 bytes of OS.SYS in Debug and 8,118 in Release, and 16KB of zeroed data
 ([`gaszLogToStringScratchPad`]), which leaves the drivers more MPU RAM.
 
-The largest saving left is the code that reads an object file, which stays in the image only because
-[`KernalLoadSeldom`] reads OS3.SYS with it.  If OS3.SYS were written in a simpler form, with a small loader of its own
-that checks it as the present one does, the reader could be seldom code too.  That is estimated to leave about 64,000
-bytes free in Debug and 73,000 in Release; it isn't built.
-
 ### Assembly start up, then C++
 
 [`Start.asm`] clears the remap table's pages for process IDs `$F0` to `$FF` and goes on in
