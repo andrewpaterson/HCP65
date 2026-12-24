@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/SDRAM/SDRAM Clock/SDRAM Clock.kicad_sch" madeWith="12" contents="-3024834730482012942" converted="-7235767150308557101" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/SDRAM/SDRAM Clock/SDRAM Clock.kicad_sch" madeWith="12" contents="3281758832947879139" converted="-3357111754715213307" pinsPlaced="true">
       <Connector reference="J1" pins="24">
         <ConnectorPin number="1" x="40.640000000000001" y="50.799999999999997" supply="5V"/>
         <ConnectorPin number="2" x="40.640000000000001" y="53.339999999999996"/>
@@ -40,7 +40,7 @@
       <Column pins="~{Main Window}"/>
       <Column pins="Run"/>
       <Column pins="~{Run}"/>
-      <Row cells="0 0 0 L H H X X L H" note="Reset (which half comes first is from the starting state)"/>
+      <Row cells="0 0 0 L H H X X L H" note="Reset holds Half CLK low"/>
       <Row cells="1 0 1 H L L X X L H"/>
       <Row cells="1 0 0 H L L L H L H"/>
       <Row cells="1 0 1 L H H L H L H"/>
@@ -56,7 +56,9 @@
       <Row cells="1 1 1 H L L H L L H"/>
       <Row cells="1 1 0 H L L L H L H"/>
       <Row cells="1 1 1 L H H L H H L"/>
-      <Row cells="0 1 1 L H H L H L H" note="Reset"/>
+      <Row cells="1 1 0 L H H H L H L"/>
+      <Row cells="1 1 1 H L L H L H L"/>
+      <Row cells="0 1 1 L H H H L L H" note="Reset, which takes Half CLK low"/>
     </Test>
     <Circuit type="SDRAM Clock">
       <Pin name="~{Reset}" x="32" y="45" rotation="West" schematicSymbol="1978645d-a7be-5404-aa75-66f0aa8b53f7" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="1" inverting="false" clockNotch="false" connectorPins="J1 2"/>
@@ -87,6 +89,7 @@
       <Regulator name="IC6" x="40" y="158" rotation="East" schematicSymbol="b4f36a0b-abd5-5476-afbc-945daf35fe86" riseTime="200000" rail="3.3V" voltage="3.29999995" dropout="0.300000012" part="AP7365-33WG-7"/>
       <Tunnel name="5V" x="36" y="158" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="~{Reset}" x="32" y="45" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Reset}" x="104" y="46" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}" x="103" y="82" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="Enable" x="32" y="50" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.5250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="Enable" x="104" y="80" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.5250000000000004" bottom="0.65000000000000002"/>
@@ -107,7 +110,6 @@
       <Tunnel name="Run" x="53" y="90" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="Run" x="110" y="78" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="3.3V" x="104" y="42" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="3.3V" x="104" y="46" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="3.3V" x="104" y="50" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="3.3V" x="104" y="54" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="3.3V" x="103" y="78" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>

@@ -9,7 +9,21 @@ inverts it twice as Sequencer CLK and Counter CLK, each through 33 ohms (R1-R3) 
 flip-flop, on Main CLK falling (IC5), makes Main Window.  IC2 takes Enable on Sequencer CLK as Run, cleared by
 ~Reset.
 
-No faults found.
+No faults were found in that review.
+
+
+Found by the board's tests in LogiCim, 2026-12-24
+-------------------------------------------------
+
+1. Half CLK has no reset, so either half can come first (IC1)
+
+   Effect: after power-up SDRAM CLK, Sequencer CLK, Counter CLK and Main Window are at one of two phases against Main CLK.
+   The SDRAM Board works at either (SDRAM Board Faults.txt, fault 7), but it needn't be one or the other by chance.
+
+   Fix: ~{Reset} on IC1 pin 1.
+
+   Fixed in the schematic 2026-12-24: IC1 pin 1 is on ~{Reset}, which was on the board already, and not on 3.3V.  The PCB
+   isn't routed yet.
 
 
 Checked and found right

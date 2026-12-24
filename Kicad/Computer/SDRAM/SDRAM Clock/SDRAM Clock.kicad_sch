@@ -3336,7 +3336,7 @@
 		(at 76.2 205.74)
 		(uuid "7e9f4876-83ea-4bf5-9d4d-8c312636445b")
 	)
-	(text "Halves Main CLK into the SDRAM's clock (SDRAM CLK) and, inverted, the sequencer's (Sequencer CLK, Counter CLK), each\nthrough 33 ohms; Main Window is high for the Main CLK in the middle of each Sequencer CLK.  Run is Enable taken on\nSequencer CLK, cleared by ~Reset.\n\nOne 1µF beside each IC (C3-C7), IC6's 10µFs C1 and C2.\n\nMoved from the SDRAM Board (SDRAMBoardPlan.txt section H), its references then: IC1 IC9, IC2 IC7, IC3 IC6, IC4 IC8 gates 5-6, IC5 IC8 gate 1, R1 R2, R2 R3, R3 R4."
+	(text "Halves Main CLK into the SDRAM's clock (SDRAM CLK) and, inverted, the sequencer's (Sequencer CLK, Counter CLK), each\nthrough 33 ohms; Main Window is high for the Main CLK in the middle of each Sequencer CLK.  Run is Enable taken on\nSequencer CLK.  ~Reset clears it, and holds Half CLK low.\n\nOne 1µF beside each IC (C3-C7), IC6's 10µFs C1 and C2.\n\nMoved from the SDRAM Board (SDRAMBoardPlan.txt section H), its references then: IC1 IC9, IC2 IC7, IC3 IC6, IC4 IC8 gates 5-6, IC5 IC8 gate 1, R1 R2, R2 R3, R3 R4."
 		(exclude_from_sim no)
 		(at 30.48 269.24 0)
 		(effects
@@ -3537,7 +3537,7 @@
 		)
 		(uuid "1695c562-e307-4532-9199-dcc7a320b548")
 	)
-	(label "3.3V"
+	(label "~{Reset}"
 		(at 127 58.42 180)
 		(effects
 			(font
