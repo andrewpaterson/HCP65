@@ -18,15 +18,22 @@
 CLogger		gcLogger;
 
 
+//noinspection StubBody: the kernal has no log.
 void CLogger::Add(const char* szText) {}
+//noinspection StubBody: the kernal has no log.
 void CLogger::Break(void) {}
+//noinspection StubBody: the kernal has no log.
 bool CLogger::Error(const char* szText) { return false; }
+//noinspection StubBody: the kernal has no log.
 bool CLogger::Error2(const char* szText, ...) { return false; }
 
 
 static char	gszKernalNoText[1];
 
 
+//noinspection UnusedParameter: BaseLib's function, whose text the kernal drops.
 char* MethodToString(const char* szFile, size iLine, const char* szFunction) { return gszKernalNoText; }
+//noinspection UnusedParameter: BaseLib's function, whose text the kernal drops.
 char* SizeToString(size i, uint16 uiBase) { return gszKernalNoText; }
+//noinspection UnusedParameter: BaseLib's function, whose text the kernal drops.
 char* StringToString(const char* szSource) { return gszKernalNoText; }
