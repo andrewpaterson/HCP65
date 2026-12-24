@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Main/Processor Reset Device/Processor Reset Device.kicad_sch" madeWith="7" contents="-757596173137111741" converted="6391372273339443993" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Main/Processor Reset Device/Processor Reset Device.kicad_sch" madeWith="7" contents="1329758933685600117" converted="8065996519273917129" pinsPlaced="true">
       <Connector reference="J4" pins="0"/>
       <Connector reference="J1" pins="24">
         <ConnectorPin number="1" x="48.260000000000005" y="66.040000000000006"/>
@@ -40,17 +40,17 @@
       <Row cells="1 1 0 Z H Z" time="300000000" note="Up, after 300ms"/>
       <Row cells="0 1 8 X H =1" note="Selected"/>
       <Row cells="0 0 8 X L =1" note="Written: reset"/>
-      <Row cells="1 1 0 X L Z" note="It lasts"/>
+      <Row cells="1 1 0 X L Z" time="90000000" note="It lasts"/>
       <Row cells="1 1 0 X H Z" time="300000000" note="and ends"/>
       <Row cells="0 0 0 X H =1" note="Another address"/>
       <Row cells="0 0 18 X H =1"/>
       <Row cells="1 0 8 X H Z" note="Another device"/>
       <Row cells="1 1 0 0 L Z" note="The switch"/>
-      <Row cells="1 1 0 X L Z"/>
+      <Row cells="1 1 0 X L Z" time="90000000" note="It lasts"/>
       <Row cells="1 1 0 X H Z" time="300000000"/>
     </Test>
     <Circuit type="Processor Reset Device">
-      <Logic74Unit name="IC3" x="79" y="24" rotation="East" schematicSymbol="4d54700b-6e95-4966-9b52-42ddaf7aa6da" schematicPins="Input 0=2,Input 1=1,Output=4" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G02" unit="A" pinSpacing="2"/>
+      <Logic74Unit name="IC3" x="79" y="24" rotation="East" schematicSymbol="4d54700b-6e95-4966-9b52-42ddaf7aa6da" schematicPins="Input 0=2,Input 1=1,Output=4" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G32" unit="A" pinSpacing="2"/>
       <Logic74Package name="IC8" x="83" y="44" rotation="East" schematicSymbol="544499d4-1854-4258-bd43-943969f1ea28" schematicPins="OE=1,A=2,Y=4" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G125" pinSpacing="2" pinLayout="OE=L0,A=L2,Y=R2"/>
       <Logic74Package name="IC4" x="42" y="27" rotation="East" schematicSymbol="6af75e3e-2220-4e6d-b067-427f5dbf50a8" schematicPins="E3=6,A2=3,A1=2,A0=1,Y0=15,Y1=14,Y2=13,Y3=12,Y4=11,Y5=10,Y6=9,Y7=7,E1=4,E2=5" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="138" pinSpacing="2" pinLayout="E3=L4,A2=L8,A1=L10,A0=L12,Y0=R2,Y1=R4,Y2=R6,Y3=R8,Y4=R10,Y5=R12,Y6=R14,Y7=R16,E1=L0,E2=L2"/>
       <ResetSupervisor name="IC2" x="73" y="68" rotation="East" schematicSymbol="6d356565-2d81-4a82-a6a1-381c7c438c27" schematicPins="RST=1" family="LVC" explicitPowerPorts="false" vccRail="5V" gndRail="GND" tripVoltage="4.3499999" resetTime="150000000"/>
@@ -101,11 +101,11 @@
       <Tunnel name="~{Reset Switch}" x="128" y="64" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="8.0035714285714281" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}" x="48" y="72" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}" x="139" y="66" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
-      <Tunnel name="~{WD}" x="78" y="23" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.9035714285714285" bottom="0.82857142857142851"/>
-      <Tunnel name="~{WD}" x="38" y="62" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.9035714285714285" bottom="0.82857142857142851"/>
       <Tunnel name="~{Y0}" x="78" y="25" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.4035714285714285" bottom="0.82857142857142851"/>
       <Tunnel name="~{Y0}" x="48" y="21" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="2.4035714285714285" bottom="0.82857142857142851"/>
-      <Tunnel name="~{WD}•~{Y0}" x="82" y="24" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.2035714285714292" bottom="0.82857142857142851"/>
+      <Tunnel name="~{WD}" x="78" y="23" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.9035714285714285" bottom="0.82857142857142851"/>
+      <Tunnel name="~{WD}" x="38" y="62" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.9035714285714285" bottom="0.82857142857142851"/>
+      <Tunnel name="~{WD}•~{Y0}" x="81" y="24" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.2035714285714292" bottom="0.82857142857142851"/>
       <Tunnel name="~{WD}•~{Y0}" x="77" y="44" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.2035714285714292" bottom="0.82857142857142851"/>
       <Tunnel name="A3" x="37" y="23" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="A3" x="38" y="87" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
