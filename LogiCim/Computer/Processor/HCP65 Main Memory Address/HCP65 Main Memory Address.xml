@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 Main Memory Address/HCP65 Main Memory Address.kicad_sch" madeWith="5" contents="6628299809012765058" converted="-5083918408264632163" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 Main Memory Address/HCP65 Main Memory Address.kicad_sch" madeWith="6" contents="6628299809012765058" converted="-5083918408264632163" pinsPlaced="true">
       <Connector reference="J2" pins="64">
         <ConnectorPin number="1" x="24.129999999999999" y="22.859999999999999"/>
         <ConnectorPin number="2" x="24.129999999999999" y="25.399999999999999"/>
@@ -69,6 +69,36 @@
         <ConnectorPin number="33" x="44.450000000000003" y="101.59999999999999"/>
       </Connector>
     </Schematic>
+    <Test name="Address" circuit="HCP65 Main Memory Address">
+      <Column pins="~{Main Slot}"/>
+      <Column pins="~{Main}"/>
+      <Column pins="~{RD}"/>
+      <Column pins="~{WD}"/>
+      <Column pins="A0..A23"/>
+      <Column pins="~{Main RD}"/>
+      <Column pins="~{Main WD}"/>
+      <Column pins="MA0..MA23"/>
+      <Row cells="1 1 1 1 123456 Z Z Z" note="Neither"/>
+      <Row cells="0 1 1 1 123456 Z Z Z" note="Not main memory"/>
+      <Row cells="1 0 1 1 123456 Z Z Z" note="Not its slot"/>
+      <Row cells="0 0 1 1 123456 H H =123456" note="Both"/>
+      <Row cells="0 0 1 1 EDCBA9 H H =EDCBA9"/>
+      <Row cells="1 0 1 1 EDCBA9 Z Z Z"/>
+    </Test>
+    <Test name="Strobes" circuit="HCP65 Main Memory Address">
+      <Column pins="~{Main Slot}"/>
+      <Column pins="~{Main}"/>
+      <Column pins="~{RD}"/>
+      <Column pins="~{WD}"/>
+      <Column pins="A0..A23"/>
+      <Column pins="~{Main RD}"/>
+      <Column pins="~{Main WD}"/>
+      <Column pins="MA0..MA23"/>
+      <Row cells="0 0 1 1 0 H H =000000"/>
+      <Row cells="0 0 0 1 0 L H =000000" note="A read"/>
+      <Row cells="0 0 1 0 0 H L =000000" note="A write"/>
+      <Row cells="0 0 1 1 0 H H =000000"/>
+    </Test>
     <Circuit type="HCP65 Main Memory Address">
       <Logic74Unit name="IC2" x="56" y="32" rotation="East" schematicSymbol="aac0d4e8-8272-4d23-96af-3020377d90de" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G32" unit="A" pinSpacing="2"/>
       <Logic74Package name="IC4" x="141" y="42" rotation="East" schematicSymbol="bc58106e-1bc4-43f4-814e-2360b4533224" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="16244" pinSpacing="2" pinLayout="1OE=L0,2OE=L2,1A3=L4,1A2=L6,1A1=L8,1A0=L10,2A3=L12,2A2=L14,2A1=L16,3OE=L22,4OE=L24,3A3=L26,3A2=L28,3A1=L30,3A0=L32,4A3=L34,4A2=L36,4A1=L38,4A0=L40,1Y3=R4,1Y2=R6,1Y1=R8,1Y0=R10,2Y3=R12,2Y2=R14,2Y1=R16,2Y0=R18,3Y2=R28,3Y1=R30,3Y0=R32,4Y3=R34,4Y2=R36,4Y1=R38,4Y0=R40,2A0=L18,3Y3=R26"/>

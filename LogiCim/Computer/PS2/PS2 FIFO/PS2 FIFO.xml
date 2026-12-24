@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/PS2/PS2 FIFO/PS2 FIFO.kicad_sch" madeWith="5" contents="681615710701186837" converted="-38925100404857874" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/PS2/PS2 FIFO/PS2 FIFO.kicad_sch" madeWith="6" contents="681615710701186837" converted="-38925100404857874" pinsPlaced="true">
       <Connector reference="J1" pins="32">
         <ConnectorPin number="1" x="45.719999999999999" y="74.930000000000007"/>
         <ConnectorPin number="2" x="45.719999999999999" y="77.470000000000013"/>
@@ -88,7 +88,7 @@
       <Row cells="1 1 0 0 1 0 1 1 0 0 L L X =1C" note="Reads the first"/>
       <Row cells="1 1 0 0 1 0 1 0 0 0 L L H Z"/>
       <Row cells="1 1 0 0 1 0 1 1 0 0 L L X =F2" note="Reads the second"/>
-      <Row cells="1 1 0 0 1 0 1 0 0 0 L L L Z" note="It's empty"/>
+      <Row cells="1 1 0 0 1 0 1 0 0 0 L L L Z" note="It&apos;s empty"/>
       <Row cells="1 1 0 0 1 0 1 0 1 0 H L L Z"/>
       <Row cells="1 1 0 0 1 0 1 0 0 1 H H L Z"/>
       <Row cells="1 1 0 0 1 0 1 0 0 0 H H L Z"/>

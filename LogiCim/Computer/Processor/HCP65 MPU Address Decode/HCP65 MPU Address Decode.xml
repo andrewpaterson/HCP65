@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 MPU Address Decode/HCP65 MPU Address Decode.kicad_sch" madeWith="5" contents="1838064694580694107" converted="-3877622505167786809" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 MPU Address Decode/HCP65 MPU Address Decode.kicad_sch" madeWith="6" contents="1838064694580694107" converted="-3877622505167786809" pinsPlaced="true">
       <Connector reference="J2" pins="56">
         <ConnectorPin number="1" x="38.099999999999994" y="27.940000000000001"/>
         <ConnectorPin number="2" x="38.099999999999994" y="30.48"/>
@@ -61,6 +61,137 @@
         <ConnectorPin number="29" x="58.420000000000002" y="96.519999999999996"/>
       </Connector>
     </Schematic>
+    <Test name="The memory map" circuit="HCP65 MPU Address Decode">
+      <Column pins="~{Reset}"/>
+      <Column pins="Kernal Mode"/>
+      <Column pins="RAM Swap"/>
+      <Column pins="A15..A23"/>
+      <Column pins="A0..A3"/>
+      <Column pins="~{RAM}"/>
+      <Column pins="~{ROM}"/>
+      <Column pins="~{Main Memory}"/>
+      <Column pins="~{Device Group 32K}"/>
+      <Column pins="~{Device Group 128K}"/>
+      <Column pins="~{Registers}"/>
+      <Column pins="~{Devices}"/>
+      <Column pins="~{Device1}..~{Device7}"/>
+      <Column pins="~{Device16}..~{Device19}"/>
+      <Row cells="1 1 1 000 0 L H H H H H H =7F =F" note="RAM"/>
+      <Row cells="1 1 1 00F 0 L H H H H H H =7F =F"/>
+      <Row cells="1 1 1 010 0 H L H H H H H =7F =F" note="ROM"/>
+      <Row cells="1 1 1 01F 0 H L H H H H H =7F =F"/>
+      <Row cells="1 1 1 020 0 H H H L H L H =7F =F" note="Registers"/>
+      <Row cells="1 1 1 021 0 H H H L H H L =7E =F" note="Device 1"/>
+      <Row cells="1 1 1 022 0 H H H L H H L =7D =F" note="Device 2"/>
+      <Row cells="1 1 1 023 0 H H H L H H L =7B =F" note="Device 3"/>
+      <Row cells="1 1 1 024 0 H H H L H H L =77 =F" note="Device 4"/>
+      <Row cells="1 1 1 025 0 H H H L H H L =6F =F" note="Device 5"/>
+      <Row cells="1 1 1 026 0 H H H L H H L =5F =F" note="Device 6"/>
+      <Row cells="1 1 1 027 0 H H H L H H L =3F =F" note="Device 7"/>
+      <Row cells="1 1 1 028 0 H H H L H H X =7F =F" note="Nothing"/>
+      <Row cells="1 1 1 030 0 H H H H L H L =7F =E" note="Device 16"/>
+      <Row cells="1 1 1 034 0 H H H H L H L =7F =D" note="Device 17"/>
+      <Row cells="1 1 1 038 0 H H H H L H L =7F =B" note="Device 18"/>
+      <Row cells="1 1 1 03C 0 H H H H L H L =7F =7" note="Device 19"/>
+      <Row cells="1 1 1 03F 0 H H H H L H L =7F =7"/>
+      <Row cells="1 1 1 040 0 H H L H H H H =7F =F" note="Main memory"/>
+      <Row cells="1 1 1 080 0 H H L H H H H =7F =F"/>
+      <Row cells="1 1 1 100 0 H H L H H H H =7F =F"/>
+      <Row cells="1 1 1 1FF 0 H H L H H H H =7F =F"/>
+    </Test>
+    <Test name="User mode" circuit="HCP65 MPU Address Decode">
+      <Column pins="~{Reset}"/>
+      <Column pins="Kernal Mode"/>
+      <Column pins="RAM Swap"/>
+      <Column pins="A15..A23"/>
+      <Column pins="A0..A3"/>
+      <Column pins="~{RAM}"/>
+      <Column pins="~{ROM}"/>
+      <Column pins="~{Main Memory}"/>
+      <Column pins="~{Device Group 32K}"/>
+      <Column pins="~{Device Group 128K}"/>
+      <Column pins="~{Registers}"/>
+      <Column pins="~{Devices}"/>
+      <Column pins="~{Device1}..~{Device7}"/>
+      <Column pins="~{Device16}..~{Device19}"/>
+      <Row cells="1 0 1 000 0 H H L H H H H =7F =F" note="Main memory"/>
+      <Row cells="1 0 1 010 0 H H L H H H H =7F =F"/>
+      <Row cells="1 0 1 020 0 H H L H H H H =7F =F"/>
+      <Row cells="1 0 1 021 0 H H L H H H H =7F =F"/>
+      <Row cells="1 0 1 030 0 H H L H H H H =7F =F"/>
+      <Row cells="1 0 1 040 0 H H L H H H H =7F =F"/>
+      <Row cells="1 0 1 1FF 0 H H L H H H H =7F =F"/>
+    </Test>
+    <Test name="Before the Native Latch" circuit="HCP65 MPU Address Decode">
+      <Column pins="~{Reset}"/>
+      <Column pins="Kernal Mode"/>
+      <Column pins="RAM Swap"/>
+      <Column pins="A15..A23"/>
+      <Column pins="A0..A3"/>
+      <Column pins="~{RAM}"/>
+      <Column pins="~{ROM}"/>
+      <Column pins="~{Main Memory}"/>
+      <Column pins="~{Device Group 32K}"/>
+      <Column pins="~{Device Group 128K}"/>
+      <Column pins="~{Registers}"/>
+      <Column pins="~{Devices}"/>
+      <Column pins="~{Device1}..~{Device7}"/>
+      <Column pins="~{Device16}..~{Device19}"/>
+      <Row cells="1 1 0 000 0 H L H H H H H =7F =F" note="The ROM is at 0"/>
+      <Row cells="1 1 0 010 0 L H H H H H H =7F =F" note="and the RAM at 080000"/>
+      <Row cells="1 1 0 020 0 H H H L H L H =7F =F"/>
+      <Row cells="1 1 1 000 0 L H H H H H H =7F =F" note="Set: the RAM is at 0"/>
+      <Row cells="1 1 1 010 0 H L H H H H H =7F =F"/>
+    </Test>
+    <Test name="Reset" circuit="HCP65 MPU Address Decode">
+      <Column pins="~{Reset}"/>
+      <Column pins="Kernal Mode"/>
+      <Column pins="RAM Swap"/>
+      <Column pins="A15..A23"/>
+      <Column pins="A0..A3"/>
+      <Column pins="~{RAM}"/>
+      <Column pins="~{ROM}"/>
+      <Column pins="~{Main Memory}"/>
+      <Column pins="~{Device Group 32K}"/>
+      <Column pins="~{Device Group 128K}"/>
+      <Column pins="~{Registers}"/>
+      <Column pins="~{Devices}"/>
+      <Column pins="~{Device1}..~{Device7}"/>
+      <Column pins="~{Device16}..~{Device19}"/>
+      <Row cells="0 1 0 000 0 H L H H H H X =7F =F" note="The ROM is still there"/>
+      <Row cells="0 1 0 020 0 H H H L H H X =7F =F" note="No register"/>
+      <Row cells="0 1 0 021 0 H H H L H H X =7F =F" note="No device"/>
+      <Row cells="0 1 0 027 0 H H H L H H X =7F =F"/>
+      <Row cells="0 1 0 030 0 H H H H L H X =7F =F"/>
+      <Row cells="0 1 0 03C 0 H H H H L H X =7F =F"/>
+    </Test>
+    <Test name="Registers" circuit="HCP65 MPU Address Decode">
+      <Column pins="~{Reset}"/>
+      <Column pins="Kernal Mode"/>
+      <Column pins="RAM Swap"/>
+      <Column pins="A15..A23"/>
+      <Column pins="A0..A3"/>
+      <Column pins="~{Register0}..~{Register15}"/>
+      <Row cells="1 1 1 020 0 =FFFE"/>
+      <Row cells="1 1 1 020 1 =FFFD"/>
+      <Row cells="1 1 1 020 2 =FFFB"/>
+      <Row cells="1 1 1 020 3 =FFF7"/>
+      <Row cells="1 1 1 020 4 =FFEF"/>
+      <Row cells="1 1 1 020 5 =FFDF"/>
+      <Row cells="1 1 1 020 6 =FFBF"/>
+      <Row cells="1 1 1 020 7 =FF7F"/>
+      <Row cells="1 1 1 020 8 =FEFF"/>
+      <Row cells="1 1 1 020 9 =FDFF"/>
+      <Row cells="1 1 1 020 A =FBFF"/>
+      <Row cells="1 1 1 020 B =F7FF"/>
+      <Row cells="1 1 1 020 C =EFFF"/>
+      <Row cells="1 1 1 020 D =DFFF"/>
+      <Row cells="1 1 1 020 E =BFFF"/>
+      <Row cells="1 1 1 020 F =7FFF"/>
+      <Row cells="1 1 1 021 0 =FFFF" note="A device"/>
+      <Row cells="1 0 1 020 0 =FFFF" note="User mode"/>
+      <Row cells="0 1 1 020 0 =FFFF" note="Reset"/>
+    </Test>
     <Circuit type="HCP65 MPU Address Decode" leftPositions="55">
       <Logic74Package name="IC11" x="106" y="77" rotation="East" schematicSymbol="0203ba63-1ccc-4924-a293-f59bf5c15421" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="138" pinSpacing="2" pinLayout="E3=L4,A2=L8,A1=L10,A0=L12,Y0=R2,Y1=R4,Y2=R6,Y3=R8,Y4=R10,Y5=R12,Y6=R14,Y7=R16,E1=L0,E2=L2"/>
       <Logic74Package name="IC39" x="397" y="88" rotation="East" schematicSymbol="25bdd10e-8cb5-4c00-876b-1ecbf66b7238" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="138" pinSpacing="2" pinLayout="E3=L4,A2=L8,A1=L10,A0=L12,Y0=R2,Y1=R4,Y2=R6,Y3=R8,Y4=R10,Y5=R12,Y6=R14,Y7=R16,E1=L0,E2=L2"/>

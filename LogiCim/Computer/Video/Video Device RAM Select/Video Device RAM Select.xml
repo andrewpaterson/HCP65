@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Video/Video Device RAM Select/Video Device RAM Select.kicad_sch" madeWith="5" contents="-305644185044343478" converted="-3499419933483921310" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Video/Video Device RAM Select/Video Device RAM Select.kicad_sch" madeWith="6" contents="-305644185044343478" converted="-3499419933483921310" pinsPlaced="true">
       <Connector reference="J1" pins="32">
         <ConnectorPin number="1" x="43.180000000000007" y="53.340000000000003"/>
         <ConnectorPin number="2" x="43.180000000000007" y="55.880000000000003"/>
@@ -37,6 +37,42 @@
         <ConnectorPin number="17" x="63.5" y="91.439999999999998"/>
       </Connector>
     </Schematic>
+    <Test name="32K blocks" circuit="Video Device RAM Select">
+      <Column pins="~{Device RAM}"/>
+      <Column pins="A14..A16"/>
+      <Column pins="~{RD}"/>
+      <Column pins="~{WD}"/>
+      <Column pins="Device RAM"/>
+      <Column pins="~{Device RAM 0}"/>
+      <Column pins="(~{RD}·~{WD})+~{Device RAM 0}..(~{RD}·~{WD})+~{Device RAM 3}"/>
+      <Column pins="~{WD}+~{Device RAM 1}..~{WD}+~{Device RAM 3}"/>
+      <Column pins="~{Read Device RAM 1}..~{Read Device RAM 3}"/>
+      <Row cells="1 0 0 1 L H =F =7 X" note="Not selected"/>
+      <Row cells="0 0 0 1 H L =E =7 =7" note="The row table, lower half: read"/>
+      <Row cells="0 0 1 0 H L =E =7 =7" note="Write"/>
+      <Row cells="0 0 1 1 H L =F =7 =7"/>
+      <Row cells="0 1 0 1 H L =E =7 =7" note="The row table, upper half: read"/>
+      <Row cells="0 1 1 0 H L =E =7 =7" note="Write"/>
+      <Row cells="0 1 1 1 H L =F =7 =7"/>
+      <Row cells="0 2 0 1 H H =D =7 =6" note="Red, lower half: read"/>
+      <Row cells="0 2 1 0 H H =D =6 =7" note="Write"/>
+      <Row cells="0 2 1 1 H H =F =7 =7"/>
+      <Row cells="0 3 0 1 H H =D =7 =6" note="Red, upper half: read"/>
+      <Row cells="0 3 1 0 H H =D =6 =7" note="Write"/>
+      <Row cells="0 3 1 1 H H =F =7 =7"/>
+      <Row cells="0 4 0 1 H H =B =7 =5" note="Green, lower half: read"/>
+      <Row cells="0 4 1 0 H H =B =5 =7" note="Write"/>
+      <Row cells="0 4 1 1 H H =F =7 =7"/>
+      <Row cells="0 5 0 1 H H =B =7 =5" note="Green, upper half: read"/>
+      <Row cells="0 5 1 0 H H =B =5 =7" note="Write"/>
+      <Row cells="0 5 1 1 H H =F =7 =7"/>
+      <Row cells="0 6 0 1 H H =7 =7 =3" note="Blue, lower half: read"/>
+      <Row cells="0 6 1 0 H H =7 =3 =7" note="Write"/>
+      <Row cells="0 6 1 1 H H =F =7 =7"/>
+      <Row cells="0 7 0 1 H H =7 =7 =3" note="Blue, upper half: read"/>
+      <Row cells="0 7 1 0 H H =7 =3 =7" note="Write"/>
+      <Row cells="0 7 1 1 H H =F =7 =7"/>
+    </Test>
     <Circuit type="Video Device RAM Select">
       <Logic74Unit name="IC6" x="48" y="103" rotation="East" schematicSymbol="41e5037f-ffb5-4dda-8451-2391c53bd3b9" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G04" unit="A" pinSpacing="2"/>
       <Logic74Package name="IC8" x="165" y="90" rotation="East" schematicSymbol="52555472-2a3a-48fa-a755-0a16d15ec7a3" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="08" pinSpacing="2"/>

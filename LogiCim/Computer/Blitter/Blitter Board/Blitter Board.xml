@@ -13,7 +13,7 @@
     <Include file="../../Graphics/Graphics Main Data/Graphics Main Data.xml"/>
     <Include file="../../Graphics/Graphics Signals/Graphics Signals.xml"/>
     <Include file="../../Graphics/Graphics Transparency/Graphics Transparency.xml"/>
-    <Schematic file="../../../../Kicad/Computer/Blitter/Blitter Board/Blitter Board.kicad_sch" madeWith="5" contents="-1453358267364244939" converted="-3441490249173426681" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Blitter/Blitter Board/Blitter Board.kicad_sch" madeWith="6" contents="-1453358267364244939" converted="-3441490249173426681" pinsPlaced="false">
       <Connector reference="J5" pins="98">
         <ConnectorPin number="B1" x="67.310000000000002" y="250.19"/>
         <ConnectorPin number="B2" x="67.310000000000002" y="252.72999999999999"/>

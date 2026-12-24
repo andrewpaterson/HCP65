@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/SDRAM/SDRAM Clock/SDRAM Clock.kicad_sch" madeWith="5" contents="-3024834730482012942" converted="4248489430901387805" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/SDRAM/SDRAM Clock/SDRAM Clock.kicad_sch" madeWith="6" contents="-3024834730482012942" converted="4248489430901387805" pinsPlaced="true">
       <Connector reference="J1" pins="24">
         <ConnectorPin number="1" x="40.640000000000001" y="50.799999999999997"/>
         <ConnectorPin number="2" x="40.640000000000001" y="53.339999999999996"/>
@@ -29,6 +29,35 @@
         <ConnectorPin number="13" x="60.959999999999994" y="78.739999999999995"/>
       </Connector>
     </Schematic>
+    <Test name="Halves" circuit="SDRAM Clock">
+      <Column pins="~{Reset}"/>
+      <Column pins="Enable"/>
+      <Column pins="Main CLK"/>
+      <Column pins="SDRAM CLK"/>
+      <Column pins="Sequencer CLK"/>
+      <Column pins="Counter CLK"/>
+      <Column pins="Main Window"/>
+      <Column pins="~{Main Window}"/>
+      <Column pins="Run"/>
+      <Column pins="~{Run}"/>
+      <Row cells="0 0 0 L H H X X L H" note="Reset (which half comes first is from the starting state)"/>
+      <Row cells="1 0 1 H L L X X L H"/>
+      <Row cells="1 0 0 H L L L H L H"/>
+      <Row cells="1 0 1 L H H L H L H"/>
+      <Row cells="1 0 0 L H H H L L H"/>
+      <Row cells="1 1 1 H L L H L L H" note="Enabled"/>
+      <Row cells="1 1 0 H L L L H L H"/>
+      <Row cells="1 1 1 L H H L H H L" note="Runs from Sequencer CLK"/>
+      <Row cells="1 1 0 L H H H L H L"/>
+      <Row cells="1 0 1 H L L H L H L" note="Disabled"/>
+      <Row cells="1 0 0 H L L L H H L"/>
+      <Row cells="1 0 1 L H H L H L H"/>
+      <Row cells="1 1 0 L H H H L L H"/>
+      <Row cells="1 1 1 H L L H L L H"/>
+      <Row cells="1 1 0 H L L L H L H"/>
+      <Row cells="1 1 1 L H H L H H L"/>
+      <Row cells="0 1 1 L H H L H L H" note="Reset"/>
+    </Test>
     <Circuit type="SDRAM Clock">
       <Pin name="~{Reset}" x="32" y="45" rotation="West" schematicSymbol="1978645d-a7be-5404-aa75-66f0aa8b53f7" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="1" inverting="false" clockNotch="false" connectorPins="J1 2"/>
       <Pin name="Enable" x="32" y="50" rotation="West" schematicSymbol="1978645d-a7be-5404-aa75-66f0aa8b53f7" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J1 3"/>

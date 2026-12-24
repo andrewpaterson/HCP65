@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/SD Card/SD Card Micro Socket/SD Card Micro Socket.kicad_sch" madeWith="5" contents="-3214818368469325668" converted="2716081347570434156" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/SD Card/SD Card Micro Socket/SD Card Micro Socket.kicad_sch" madeWith="6" contents="-3214818368469325668" converted="2716081347570434156" pinsPlaced="true">
       <Connector reference="J1" pins="24">
         <ConnectorPin number="1" x="40.640000000000001" y="44.450000000000003"/>
         <ConnectorPin number="2" x="40.640000000000001" y="46.990000000000002"/>
@@ -45,6 +45,15 @@
         <ConnectorPin number="14" x="191.77000000000001" y="39.370000000000005"/>
       </Connector>
     </Schematic>
+    <Test name="No card" circuit="SD Card Micro Socket">
+      <Column pins="~{SD Card Enable}"/>
+      <Column pins="DAT0..DAT3"/>
+      <Column pins="SD CMD"/>
+      <Column pins="SD CLK"/>
+      <Row cells="1 Z Z Z" note="Not joined"/>
+      <Row cells="0 =F H H" note="The pulls"/>
+      <Row cells="1 Z Z Z"/>
+    </Test>
     <Circuit type="SD Card Micro Socket" bottomPositions="4">
       <Pin name="J1-2" x="32" y="56" rotation="West" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J1 2"/>
       <Pin name="J1-3" x="32" y="61" rotation="West" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="3" inverting="false" clockNotch="false" connectorPins="J1 3"/>

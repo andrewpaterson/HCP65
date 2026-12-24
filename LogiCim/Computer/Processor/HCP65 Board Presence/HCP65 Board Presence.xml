@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 Board Presence/HCP65 Board Presence.kicad_sch" madeWith="5" contents="-8623332094601820654" converted="-436903648368627327" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 Board Presence/HCP65 Board Presence.kicad_sch" madeWith="6" contents="-8623332094601820654" converted="-436903648368627327" pinsPlaced="true">
       <Connector reference="J1" pins="24">
         <ConnectorPin number="1" x="26.669999999999998" y="38.100000000000001"/>
         <ConnectorPin number="2" x="26.669999999999998" y="40.640000000000001"/>
@@ -35,6 +35,58 @@
         <ConnectorPin number="4" x="36.829999999999998" y="27.939999999999998"/>
       </Connector>
     </Schematic>
+    <Test name="A read gives one half" circuit="HCP65 Board Presence">
+      <Column pins="~{State}"/>
+      <Column pins="~{RD}"/>
+      <Column pins="S0..S11"/>
+      <Column pins="D0..D7"/>
+      <Row cells="1 1 FFF Z" note="Not read"/>
+      <Row cells="0 1 FFF Z" note="No strobe"/>
+      <Row cells="1 0 FFF Z" note="Another register"/>
+      <Row cells="1 1 FFF Z"/>
+    </Test>
+    <Test name="The halves take turns" circuit="HCP65 Board Presence">
+      <Column pins="~{State}"/>
+      <Column pins="~{RD}"/>
+      <Column pins="S0..S5"/>
+      <Column pins="S6..S11"/>
+      <Column pins="D0..D1"/>
+      <Column pins="D2..D7"/>
+      <Row cells="1 1 15 2C Z Z" note="The first read may be either half"/>
+      <Row cells="0 0 15 2C X X"/>
+      <Row cells="1 1 15 2C Z Z"/>
+      <Row cells="0 0 15 2C X X"/>
+      <Row cells="1 1 15 2C Z Z"/>
+      <Row cells="0 0 3F 3F X =3F" note="All fitted, either half"/>
+      <Row cells="1 1 3F 3F Z Z"/>
+      <Row cells="0 0 0 0 X =0" note="None"/>
+      <Row cells="1 1 0 0 Z Z"/>
+    </Test>
+    <Test name="The first half" circuit="HCP65 Board Presence">
+      <Column pins="~{State}"/>
+      <Column pins="~{RD}"/>
+      <Column pins="S0..S5"/>
+      <Column pins="S6..S11"/>
+      <Column pins="D0..D1"/>
+      <Column pins="D2..D7"/>
+      <Row cells="1 1 15 2C Z Z"/>
+      <Row cells="0 0 15 2C =1 =15" note="S0-S5 (which half comes first is from the starting state)"/>
+      <Row cells="1 1 15 2C Z Z"/>
+      <Row cells="0 0 15 2C =2 =2C" note="then S6-S11"/>
+      <Row cells="1 1 15 2C Z Z"/>
+      <Row cells="0 0 15 2C =1 =15" note="and again"/>
+      <Row cells="1 1 15 2C Z Z"/>
+    </Test>
+    <Test name="No board" circuit="HCP65 Board Presence">
+      <Column pins="~{State}"/>
+      <Column pins="~{RD}"/>
+      <Column pins="S0..S11"/>
+      <Column pins="D2..D7"/>
+      <Row cells="1 1 Z Z" note="Nothing fitted"/>
+      <Row cells="0 0 Z =0" note="reads 0"/>
+      <Row cells="1 1 Z Z"/>
+      <Row cells="0 0 Z =0"/>
+    </Test>
     <Circuit type="HCP65 Board Presence" leftPositions="16" rightPositions="16" bottomPositions="8">
       <Logic74Package name="IC6" x="67" y="21" rotation="East" schematicSymbol="09f1acde-ca25-4457-8535-190a34424306" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G79" pinSpacing="2" pinLayout="CP=L0,D=L2,Q=R2"/>
       <Pin name="~{State}" x="21" y="35" rotation="West" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="true" clockNotch="false" connectorPins="J1 2"/>

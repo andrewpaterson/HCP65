@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/SD Card/SD Card Clock/SD Card Clock.kicad_sch" madeWith="5" contents="-4616207370092357568" converted="9086219175275909238" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/SD Card/SD Card Clock/SD Card Clock.kicad_sch" madeWith="6" contents="-4616207370092357568" converted="9086219175275909238" pinsPlaced="true">
       <Connector reference="J2" pins="24">
         <ConnectorPin number="1" x="27.940000000000001" y="31.75"/>
         <ConnectorPin number="2" x="27.940000000000001" y="34.289999999999999"/>
@@ -30,6 +30,35 @@
       </Connector>
     </Schematic>
     <FaultMark mark="Recorded" fault="Not driven" part="IC10" symbol="4ee5ae03-40f3-40b3-a009-42247f125543" pin="2" text="SD Card Board 1"/>
+    <Test name="Starts and stops" circuit="SD Card Clock">
+      <Column pins="~{Reset}"/>
+      <Column pins="Write Read Start"/>
+      <Column pins="~{Stop Funk}"/>
+      <Column pins="Fast CLK"/>
+      <Column pins="SD CLK"/>
+      <Column pins="First Half CLK"/>
+      <Column pins="Second Half CLK"/>
+      <Column pins="~{Second Half CLK}_{Dragged1}..~{Second Half CLK}_{Dragged2}"/>
+      <Column pins="~{Write Read Start}"/>
+      <Row cells="0 0 1 0 Z L H =3 H" note="Reset"/>
+      <Row cells="1 0 1 0 Z L H =3 H"/>
+      <Row cells="1 1 1 0 L L H =0 L" note="Start"/>
+      <Row cells="1 0 1 0 L L H =0 H"/>
+      <Row cells="1 0 1 1 H H L =0 H" note="First half"/>
+      <Row cells="1 0 1 0 L H L =0 H"/>
+      <Row cells="1 0 1 1 H L H =1 H" note="Second"/>
+      <Row cells="1 0 1 0 L L H =1 H"/>
+      <Row cells="1 0 1 1 H H L =2 H" note="First"/>
+      <Row cells="1 0 1 0 L H L =2 H"/>
+      <Row cells="1 0 1 1 H L H =1 H" note="Second"/>
+      <Row cells="1 0 1 0 L L H =1 H"/>
+      <Row cells="1 0 0 0 Z X X X H" note="Stop"/>
+      <Row cells="1 0 1 0 Z X X X H"/>
+      <Row cells="1 0 1 1 Z X X X H" note="It stays stopped"/>
+      <Row cells="1 1 1 0 L L H =0 L" note="Start again"/>
+      <Row cells="1 0 1 0 L L H =0 H"/>
+      <Row cells="0 0 1 0 Z L H =3 H" note="Reset"/>
+    </Test>
     <Circuit type="SD Card Clock">
       <Pin name="~{Stop Funk}" x="22" y="27" rotation="West" schematicSymbol="25eeb48e-75ad-45db-aea1-974e26659128" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="2" inverting="true" clockNotch="false" connectorPins="J2 2"/>
       <Pin name="J2-3" x="22" y="32" rotation="West" schematicSymbol="25eeb48e-75ad-45db-aea1-974e26659128" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="3" inverting="false" clockNotch="false" connectorPins="J2 3"/>

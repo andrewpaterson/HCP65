@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Processor/W65C816 Breakout/W65C816 Breakout.kicad_sch" madeWith="5" contents="7507302735012215375" converted="-6574717209665705903" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Processor/W65C816 Breakout/W65C816 Breakout.kicad_sch" madeWith="6" contents="7507302735012215375" converted="8110977383751391745" pinsPlaced="true">
       <Connector reference="J7" pins="64">
         <ConnectorPin number="1" x="49.530000000000001" y="149.86000000000001"/>
         <ConnectorPin number="2" x="49.530000000000001" y="152.40000000000001"/>
@@ -71,10 +71,446 @@
     </Schematic>
     <FaultMark mark="Recorded" fault="High too high" part="IC1" symbol="8173fbed-aa99-43e1-861e-c48cedfce6bc" pin="32" text="Mainboard Small 3"/>
     <FaultMark mark="Recorded" fault="High too low" part="IC2" symbol="bd1d8d92-a139-4d94-a532-eb51fd24762d" pin="3" text="1"/>
+    <Test name="Runs a program" circuit="W65C816 Breakout">
+      <Column pins="~{Reset}"/>
+      <Column pins="PHI2"/>
+      <Column pins="Bank Latch"/>
+      <Column pins="~{Data Output}"/>
+      <Column pins="DE"/>
+      <Column pins="D0..D7"/>
+      <Column pins="A0..A15"/>
+      <Column pins="BA0..BA7"/>
+      <Column pins="VPA"/>
+      <Column pins="VDA"/>
+      <Column pins="Address Valid"/>
+      <Column pins="VPA·VDA"/>
+      <Column pins="~{VP}"/>
+      <Column pins="~{BANK 0}"/>
+      <Column pins="R~{W}"/>
+      <Column pins="E"/>
+      <Column pins="Native Latch"/>
+      <Column pins="M"/>
+      <Column pins="X"/>
+      <Column pins="~{RD}"/>
+      <Column pins="~{WD}"/>
+      <Column pins="BE"/>
+      <Column pins="~{ABORT}"/>
+      <Column pins="~{IRQ}"/>
+      <Column pins="~{NMI}"/>
+      <Row cells="0 0 1 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1" note="Reset"/>
+      <Row cells="0 1 0 1 1 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="0 0 1 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="0 1 0 1 1 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="0 0 1 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="0 1 0 1 1 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="0 0 1 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="0 1 0 1 1 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z X X X X X X H X X X X X X H H 1 1 1 1" note="It starts"/>
+      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z X X X X X X H X X X X X X H H 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z X X X X X X H X X X X X X H H 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z X X X X X X H X X X X X X H H 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z X X X X X X H X X X X X X H H 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z =FFFC =00 L H H L L L H H L X X H H 1 1 1 1" note="The reset vector"/>
+      <Row cells="1 1 0 1 1 Z =FFFC =00 L H H L L L H H L X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 34 =FFFC =00 L H H L L L H H L X X L H 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 34 X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z =FFFD =00 L H H L L L H H L X X H H 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =FFFD =00 L H H L L L H H L X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 12 =FFFD =00 L H H L L L H H L X X L H 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 12 X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z =1234 =00 H H H H H L H H L X X H H 1 1 1 1" note="CLC"/>
+      <Row cells="1 1 0 1 1 Z =1234 =00 H H H H H L H H L X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 18 =1234 =00 H H H H H L H H L X X L H 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 18 X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z X =00 L L L L H X H H L X X H H 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z X =00 L L L L H X H H L X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 Z X =00 L L L L H X H H L X X H H 1 1 1 1"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z =1235 =00 H H H H H L H H L X X H H 1 1 1 1" note="XCE: native mode"/>
+      <Row cells="1 1 0 1 1 Z =1235 =00 H H H H H L H H L X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 FB =1235 =00 H H H H H L H H L X X L H 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 FB X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z X =00 L L L L H X H X X X X H H 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z X =00 L L L L H X H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 Z X =00 L L L L H X H X X X X H H 1 1 1 1"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z =1236 =00 H H H H H L H L H X X H H 1 1 1 1" note="REP #20: M clear, X set"/>
+      <Row cells="1 1 0 1 1 Z =1236 =00 H H H H H L H L H X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 C2 =1236 =00 H H H H H L H L H X X L H 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 C2 X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z =1237 =00 H L H L H L H L H X X H H 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =1237 =00 H L H L H L H L H X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 20 =1237 =00 H L H L H L H L H X X L H 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 20 X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z X =00 L L L L H X H X X X X H H 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z X =00 L L L L H X H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 Z X =00 L L L L H X H X X X X H H 1 1 1 1"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z =1238 =00 H H H H H L H L H X X H H 1 1 1 1" note="LDA #A55A"/>
+      <Row cells="1 1 0 1 1 Z =1238 =00 H H H H H L H L H X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 A9 =1238 =00 H H H H H L H L H X X L H 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 A9 X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z =1239 =00 H L H L H L H L X L H H H 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =1239 =00 H L H L H L H L X L H X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 5A =1239 =00 H L H L H L H L X L H L H 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 5A X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z =123A =00 H L H L H L H X X L H H H 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =123A =00 H L H L H L H X X L H X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 A5 =123A =00 H L H L H L H X X L H L H 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 A5 X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z =123B =00 H H H H H L H X X L H H H 1 1 1 1" note="STA 5678"/>
+      <Row cells="1 1 0 1 1 Z =123B =00 H H H H H L H X X L H X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 8D =123B =00 H H H H H L H X X L H L H 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 8D X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z =123C =00 H L H L H L H X X X X H H 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =123C =00 H L H L H L H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 78 =123C =00 H L H L H L H X X X X L H 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 78 X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z =123D =00 H L H L H L H X X X X H H 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =123D =00 H L H L H L H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 56 =123D =00 H L H L H L H X X X X L H 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 56 X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z =5678 =00 L H H L H L L X X X X H H 1 1 1 1" note="It writes"/>
+      <Row cells="1 1 0 1 1 Z =5678 =00 L H H L H L L X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 =5A =5678 =00 L H H L H L L X X X X H L 1 1 1 1"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z =5679 =00 L H H L H L L X X X X H H 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =5679 =00 L H H L H L L X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 =A5 =5679 =00 L H H L H L L X X X X H L 1 1 1 1"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z =123E =00 H H H H H L H X X X X H H 1 1 1 1" note="JML 123456"/>
+      <Row cells="1 1 0 1 1 Z =123E =00 H H H H H L H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 5C =123E =00 H H H H H L H X X X X L H 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 5C X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z =123F =00 H L H L H L H X X X X H H 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =123F =00 H L H L H L H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 56 =123F =00 H L H L H L H X X X X L H 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 56 X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z =1240 =00 H L H L H L H X X X X H H 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =1240 =00 H L H L H L H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 34 =1240 =00 H L H L H L H X X X X L H 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 34 X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z =1241 =00 H L H L H L H X X X X H H 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =1241 =00 H L H L H L H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 12 =1241 =00 H L H L H L H X X X X L H 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 12 X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z =3456 =12 H H H H H H H X X X X H H 1 1 1 1" note="Bank 12: LDA 9ABC"/>
+      <Row cells="1 1 0 1 1 Z =3456 =12 H H H H H H H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 AD =3456 =12 H H H H H H H X X X X L H 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 AD X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z =3457 =12 H L H L H H H X X X X H H 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =3457 =12 H L H L H H H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 BC =3457 =12 H L H L H H H X X X X L H 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 BC X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z =3458 =12 H L H L H H H X X X X H H 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =3458 =12 H L H L H H H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 9A =3458 =12 H L H L H H H X X X X L H 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 9A X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z =9ABC =00 L H H L H L H X X X X H H 1 1 1 1" note="Data from bank 0"/>
+      <Row cells="1 1 0 1 1 Z =9ABC =00 L H H L H L H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 3C =9ABC =00 L H H L H L H X X X X L H 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 3C X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z =9ABD =00 L H H L H L H X X X X H H 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =9ABD =00 L H H L H L H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 C3 =9ABD =00 L H H L H L H X X X X L H 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 C3 X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z =3459 =12 H H H H H H H X X X X H H 1 1 1 1" note="and back"/>
+      <Row cells="1 1 0 1 1 Z =3459 =12 H H H H H H H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 EA =3459 =12 H H H H H H H X X X X L H 1 1 1 1"/>
+    </Test>
+    <Test name="Takes an NMI" circuit="W65C816 Breakout">
+      <Column pins="~{Reset}"/>
+      <Column pins="PHI2"/>
+      <Column pins="Bank Latch"/>
+      <Column pins="~{Data Output}"/>
+      <Column pins="DE"/>
+      <Column pins="D0..D7"/>
+      <Column pins="A0..A15"/>
+      <Column pins="BA0..BA7"/>
+      <Column pins="VPA"/>
+      <Column pins="VDA"/>
+      <Column pins="Address Valid"/>
+      <Column pins="VPA·VDA"/>
+      <Column pins="~{VP}"/>
+      <Column pins="~{BANK 0}"/>
+      <Column pins="R~{W}"/>
+      <Column pins="E"/>
+      <Column pins="Native Latch"/>
+      <Column pins="M"/>
+      <Column pins="X"/>
+      <Column pins="~{RD}"/>
+      <Column pins="~{WD}"/>
+      <Column pins="BE"/>
+      <Column pins="~{ABORT}"/>
+      <Column pins="~{IRQ}"/>
+      <Column pins="~{NMI}"/>
+      <Row cells="0 0 1 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1" note="Reset"/>
+      <Row cells="0 1 0 1 1 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="0 0 1 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="0 1 0 1 1 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="0 0 1 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="0 1 0 1 1 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="0 0 1 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="0 1 0 1 1 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z X X X X X X H X X X X X X H H 1 1 1 1" note="It starts"/>
+      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z X X X X X X H X X X X X X H H 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z X X X X X X H X X X X X X H H 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z X X X X X X H X X X X X X H H 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z X X X X X X H X X X X X X H H 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z =FFFC =00 L H H L L L H X X X X H H 1 1 1 1" note="The reset vector"/>
+      <Row cells="1 1 0 1 1 Z =FFFC =00 L H H L L L H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 34 =FFFC =00 L H H L L L H X X X X L H 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 34 X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z =FFFD =00 L H H L L L H X X X X H H 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =FFFD =00 L H H L L L H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 12 =FFFD =00 L H H L L L H X X X X L H 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 12 X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z =1234 =00 H H H H H L H X X X X H H 1 1 1 1" note="NOP"/>
+      <Row cells="1 1 0 1 1 Z =1234 =00 H H H H H L H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 EA =1234 =00 H H H H H L H X X X X L H 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 EA X X X X X X X X X X X X X X X 1 1 1 0"/>
+      <Row cells="1 0 1 1 0 Z X =00 L L L L H X H X X X X H H 1 1 1 0" note="~NMI falls"/>
+      <Row cells="1 1 0 1 1 Z X =00 L L L L H X H X X X X X X 1 1 1 0"/>
+      <Row cells="1 1 0 0 1 Z X =00 L L L L H X H X X X X H H 1 1 1 0"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z =1235 =00 H H H H H L H X X X X H H 1 1 1 1" note="The next opcode is dropped"/>
+      <Row cells="1 1 0 1 1 Z =1235 =00 H H H H H L H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 EA =1235 =00 H H H H H L H X X X X L H 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 EA X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z X =00 L L L L H X H X X X X H H 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z X =00 L L L L H X H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 Z X =00 L L L L H X H X X X X H H 1 1 1 1"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z X =00 L H H L H X L X X X X H H 1 1 1 1" note="It pushes where it was and P"/>
+      <Row cells="1 1 0 1 1 Z X =00 L H H L H X L X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 =12 X =00 L H H L H X L X X X X H L 1 1 1 1"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z X =00 L H H L H X L X X X X H H 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z X =00 L H H L H X L X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 =35 X =00 L H H L H X L X X X X H L 1 1 1 1"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z X =00 L H H L H X L X X X X H H 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z X =00 L H H L H X L X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 X X =00 L H H L H X L X X X X H L 1 1 1 1"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z =FFFA =00 L H H L L L H X X X X H H 1 1 1 1" note="The NMI vector"/>
+      <Row cells="1 1 0 1 1 Z =FFFA =00 L H H L L L H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 00 =FFFA =00 L H H L L L H X X X X L H 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 00 X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z =FFFB =00 L H H L L L H X X X X H H 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =FFFB =00 L H H L L L H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 20 =FFFB =00 L H H L L L H X X X X L H 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 20 X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z =2000 =00 H H H H H L H X X X X H H 1 1 1 1" note="The handler"/>
+      <Row cells="1 1 0 1 1 Z =2000 =00 H H H H H L H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 EA =2000 =00 H H H H H L H X X X X L H 1 1 1 1"/>
+    </Test>
+    <Test name="BE" circuit="W65C816 Breakout">
+      <Column pins="~{Reset}"/>
+      <Column pins="PHI2"/>
+      <Column pins="Bank Latch"/>
+      <Column pins="~{Data Output}"/>
+      <Column pins="DE"/>
+      <Column pins="D0..D7"/>
+      <Column pins="A0..A15"/>
+      <Column pins="BA0..BA7"/>
+      <Column pins="VPA"/>
+      <Column pins="VDA"/>
+      <Column pins="Address Valid"/>
+      <Column pins="VPA·VDA"/>
+      <Column pins="~{VP}"/>
+      <Column pins="~{BANK 0}"/>
+      <Column pins="R~{W}"/>
+      <Column pins="E"/>
+      <Column pins="Native Latch"/>
+      <Column pins="M"/>
+      <Column pins="X"/>
+      <Column pins="~{RD}"/>
+      <Column pins="~{WD}"/>
+      <Column pins="BE"/>
+      <Column pins="~{ABORT}"/>
+      <Column pins="~{IRQ}"/>
+      <Column pins="~{NMI}"/>
+      <Row cells="0 0 1 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1" note="Reset"/>
+      <Row cells="0 1 0 1 1 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="0 0 1 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="0 1 0 1 1 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="0 0 1 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="0 1 0 1 1 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="0 0 1 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="0 1 0 1 1 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z X X X X X X H X X X X X X H H 1 1 1 1" note="It starts"/>
+      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z X X X X X X H X X X X X X H H 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z X X X X X X H X X X X X X H H 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z X X X X X X H X X X X X X H H 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z X X X X X X H X X X X X X H H 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 Z X X X X X X H X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z =FFFC =00 L H H L L L H X X X X H H 1 1 1 1" note="The reset vector"/>
+      <Row cells="1 1 0 1 1 Z =FFFC =00 L H H L L L H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 34 =FFFC =00 L H H L L L H X X X X L H 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 34 X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z =FFFD =00 L H H L L L H X X X X H H 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z =FFFD =00 L H H L L L H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 12 =FFFD =00 L H H L L L H X X X X L H 1 1 1 1"/>
+      <Row cells="1 0 0 0 0 12 X X X X X X X X X X X X X X X 1 1 1 1"/>
+      <Row cells="1 0 1 1 0 Z =1234 =00 H H H H H L H X X X X H H 1 1 1 1" note="NOP"/>
+      <Row cells="1 1 0 1 1 Z =1234 =00 H H H H H L H X X X X X X 1 1 1 1"/>
+      <Row cells="1 1 0 0 1 EA =1234 =00 H H H H H L H X X X X L H 1 1 1 1"/>
+      <Row cells="1 1 0 1 1 Z Z Z X X X X X X H X X X X Z Z 0 1 1 1" note="BE low: it lets go of the bus"/>
+      <Row cells="1 0 0 1 0 Z Z Z X X X X X X H X X X X Z Z 0 1 1 1" note="PHI2 falls"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1" note="and on again"/>
+    </Test>
+    <Test name="Opcode Valid is for every opcode" circuit="W65C816 Breakout">
+      <Column pins="~{Reset}"/>
+      <Column pins="PHI2"/>
+      <Column pins="Bank Latch"/>
+      <Column pins="~{Data Output}"/>
+      <Column pins="DE"/>
+      <Column pins="D0..D7"/>
+      <Column pins="A0..A15"/>
+      <Column pins="BA0..BA7"/>
+      <Column pins="VPA"/>
+      <Column pins="VDA"/>
+      <Column pins="Address Valid"/>
+      <Column pins="VPA·VDA"/>
+      <Column pins="~{VP}"/>
+      <Column pins="~{BANK 0}"/>
+      <Column pins="R~{W}"/>
+      <Column pins="E"/>
+      <Column pins="Native Latch"/>
+      <Column pins="M"/>
+      <Column pins="X"/>
+      <Column pins="~{RD}"/>
+      <Column pins="~{WD}"/>
+      <Column pins="BE"/>
+      <Column pins="~{ABORT}"/>
+      <Column pins="~{IRQ}"/>
+      <Column pins="~{NMI}"/>
+      <Column pins="Opcode Valid"/>
+      <Row cells="0 0 1 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1 X" note="Reset"/>
+      <Row cells="0 1 0 1 1 Z X X X X X X X X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="0 0 1 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="0 1 0 1 1 Z X X X X X X X X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="0 0 1 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="0 1 0 1 1 Z X X X X X X X X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="0 0 1 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="0 1 0 1 1 Z X X X X X X X X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 0 1 1 0 Z X X X X X X H X X X X X X H H 1 1 1 1 X" note="It starts"/>
+      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 1 0 0 1 Z X X X X X X H X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 0 1 1 0 Z X X X X X X H X X X X X X H H 1 1 1 1 X"/>
+      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 1 0 0 1 Z X X X X X X H X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 0 1 1 0 Z X X X X X X H X X X X X X H H 1 1 1 1 X"/>
+      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 1 0 0 1 Z X X X X X X H X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 0 1 1 0 Z X X X X X X H X X X X X X H H 1 1 1 1 X"/>
+      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 1 0 0 1 Z X X X X X X H X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 0 1 1 0 Z X X X X X X H X X X X X X H H 1 1 1 1 X"/>
+      <Row cells="1 1 0 1 1 Z X X X X X X H X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 1 0 0 1 Z X X X X X X H X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 0 1 1 0 Z =FFFC =00 L H H L L L H X X X X H H 1 1 1 1 X" note="The reset vector"/>
+      <Row cells="1 1 0 1 1 Z =FFFC =00 L H H L L L H X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 1 0 0 1 34 =FFFC =00 L H H L L L H X X X X L H 1 1 1 1 X"/>
+      <Row cells="1 0 0 0 0 34 X X X X X X X X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 0 1 1 0 Z =FFFD =00 L H H L L L H X X X X H H 1 1 1 1 X"/>
+      <Row cells="1 1 0 1 1 Z =FFFD =00 L H H L L L H X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 1 0 0 1 12 =FFFD =00 L H H L L L H X X X X L H 1 1 1 1 X"/>
+      <Row cells="1 0 0 0 0 12 X X X X X X X X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 0 1 1 0 Z =1234 =00 H H H H H L H X X X X H H 1 1 1 1 H" note="LDA #42"/>
+      <Row cells="1 1 0 1 1 Z =1234 =00 H H H H H L H X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 1 0 0 1 A9 =1234 =00 H H H H H L H X X X X L H 1 1 1 1 H"/>
+      <Row cells="1 0 0 0 0 A9 X X X X X X X X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 0 1 1 0 Z =1235 =00 H L H L H L H X X X X H H 1 1 1 1 L"/>
+      <Row cells="1 1 0 1 1 Z =1235 =00 H L H L H L H X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 1 0 0 1 42 =1235 =00 H L H L H L H X X X X L H 1 1 1 1 L"/>
+      <Row cells="1 0 0 0 0 42 X X X X X X X X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 0 1 1 0 Z =1236 =00 H H H H H L H X X X X H H 1 1 1 1 H" note="LDA #43"/>
+      <Row cells="1 1 0 1 1 Z =1236 =00 H H H H H L H X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 1 0 0 1 A9 =1236 =00 H H H H H L H X X X X L H 1 1 1 1 H"/>
+      <Row cells="1 0 0 0 0 A9 X X X X X X X X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 0 1 1 0 Z =1237 =00 H L H L H L H X X X X H H 1 1 1 1 L"/>
+      <Row cells="1 1 0 1 1 Z =1237 =00 H L H L H L H X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 1 0 0 1 43 =1237 =00 H L H L H L H X X X X L H 1 1 1 1 L"/>
+      <Row cells="1 0 0 0 0 43 X X X X X X X X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 0 1 1 0 Z =1238 =00 H H H H H L H X X X X H H 1 1 1 1 H" note="NOP"/>
+      <Row cells="1 1 0 1 1 Z =1238 =00 H H H H H L H X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 1 0 0 1 EA =1238 =00 H H H H H L H X X X X L H 1 1 1 1 H"/>
+      <Row cells="1 0 0 0 0 EA X X X X X X X X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 0 1 1 0 Z X =00 L L L L H X H X X X X H H 1 1 1 1 L"/>
+      <Row cells="1 1 0 1 1 Z X =00 L L L L H X H X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 1 0 0 1 Z X =00 L L L L H X H X X X X H H 1 1 1 1 L"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 0 1 1 0 Z =1239 =00 H H H H H L H X X X X H H 1 1 1 1 H" note="The opcode after it"/>
+      <Row cells="1 1 0 1 1 Z =1239 =00 H H H H H L H X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 1 0 0 1 EA =1239 =00 H H H H H L H X X X X L H 1 1 1 1 H"/>
+      <Row cells="1 0 0 0 0 EA X X X X X X X X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 0 1 1 0 Z X =00 L L L L H X H X X X X H H 1 1 1 1 L"/>
+      <Row cells="1 1 0 1 1 Z X =00 L L L L H X H X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 1 0 0 1 Z X =00 L L L L H X H X X X X H H 1 1 1 1 L"/>
+      <Row cells="1 0 0 1 0 Z X X X X X X X X X X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 0 1 1 0 Z =123A =00 H H H H H L H X X X X H H 1 1 1 1 H"/>
+      <Row cells="1 1 0 1 1 Z =123A =00 H H H H H L H X X X X X X 1 1 1 1 X"/>
+      <Row cells="1 1 0 0 1 EA =123A =00 H H H H H L H X X X X L H 1 1 1 1 H"/>
+    </Test>
     <Circuit type="W65C816 Breakout" leftPositions="46" rightPositions="46" bottomPositions="8">
-      <Logic74Package name="IC19" x="301" y="136" rotation="East" schematicSymbol="01455a2d-420b-463a-a43b-6f0f32f5af3b" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="2G125" pinSpacing="2" pinLayout="1OE=L0,1A=L2,2OE=L4,2A=L6,1Y=R2,2Y=R6"/>
-      <Logic74Package name="IC3" x="375" y="75" rotation="East" schematicSymbol="084ab911-e33a-42f4-b205-45b789849f08" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="139" pinSpacing="2" pinLayout="2E=L0,2A1=L2,2A0=L4,2Y0=R2,2Y1=R4,2Y2=R6,2Y3=R8"/>
-      <Logic74Unit name="IC4" x="377" y="171" rotation="East" schematicSymbol="1d83bc0f-c981-497e-b3e2-524d18ab19f6" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G00" unit="A" pinSpacing="2"/>
+      <Logic74Package name="IC19" x="301" y="128" rotation="East" schematicSymbol="01455a2d-420b-463a-a43b-6f0f32f5af3b" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="2G125" pinSpacing="2" pinLayout="1OE=L0,1A=L2,2OE=L4,2A=L6,1Y=R2,2Y=R6"/>
+      <Logic74Package name="IC3" x="371" y="75" rotation="East" schematicSymbol="084ab911-e33a-42f4-b205-45b789849f08" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="139" pinSpacing="2" pinLayout="2E=L0,2A1=L2,2A0=L4,2Y0=R2,2Y1=R4,2Y2=R6,2Y3=R8"/>
+      <Logic74Unit name="IC4" x="373" y="147" rotation="East" schematicSymbol="1d83bc0f-c981-497e-b3e2-524d18ab19f6" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G00" unit="A" pinSpacing="2"/>
       <Pin name="Opcode Valid" x="39" y="118" rotation="West" schematicSymbol="3a9dff24-2ab0-4071-a485-b2c82e8677cf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="38" inverting="false" clockNotch="false" connectorPins="J7 1"/>
       <Pin name="A0" x="39" y="123" rotation="West" schematicSymbol="3a9dff24-2ab0-4071-a485-b2c82e8677cf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="27" inverting="false" clockNotch="false" connectorPins="J7 2"/>
       <Pin name="A1" x="39" y="133" rotation="West" schematicSymbol="3a9dff24-2ab0-4071-a485-b2c82e8677cf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="26" inverting="false" clockNotch="false" connectorPins="J7 4"/>
@@ -133,213 +569,221 @@
       <Pin name="BA2" x="60" y="258" rotation="East" schematicSymbol="3a9dff24-2ab0-4071-a485-b2c82e8677cf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="9" inverting="false" clockNotch="false" connectorPins="J7 36"/>
       <Pin name="BA3" x="60" y="268" rotation="East" schematicSymbol="3a9dff24-2ab0-4071-a485-b2c82e8677cf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="8" inverting="false" clockNotch="false" connectorPins="J7 34"/>
       <Pin name="~{BANK 0}" x="60" y="273" rotation="East" schematicSymbol="3a9dff24-2ab0-4071-a485-b2c82e8677cf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="42" inverting="true" clockNotch="false" connectorPins="J7 33"/>
-      <Logic74Unit name="IC9" x="413" y="245" rotation="East" schematicSymbol="4183090d-5855-46a6-9304-0163746e9272" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="74" unit="B" pinSpacing="2"/>
-      <Logic74Unit name="IC8" x="235" y="132" rotation="East" schematicSymbol="4b717c78-164d-4fc5-9874-db4e68b6bd27" family="LVC" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="1G02" unit="A" pinSpacing="2"/>
-      <Logic74Unit name="IC11" x="146" y="218" rotation="East" schematicSymbol="4f294437-fa78-4b22-9dc8-72c1c69fe7d0" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="2G04" unit="A" pinSpacing="2"/>
-      <Logic74Unit name="IC11" x="180" y="211" rotation="East" schematicSymbol="57b1cbf4-ba59-49e4-94e1-bbc222d59c36" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="2G04" unit="B" pinSpacing="2"/>
-      <Logic74Package name="IC6" x="267" y="200" rotation="East" schematicSymbol="6c43318c-9651-4e23-b4c0-e437f552b1cf" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="74" pinSpacing="2" pinLayout="1CP=L0,1SD=L2,1D=L4,1RD=L6,2CP=L8,2SD=L10,2D=L12,2RD=L14,1Q=R2,1QB=R4,2Q=R10,2QB=R12"/>
-      <Logic74Unit name="IC14" x="288" y="243" rotation="East" schematicSymbol="70e6319d-4dcf-4fd3-b6ca-62708260ceba" family="LVC" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="1G332" unit="A" pinSpacing="2"/>
-      <Logic74Package name="IC3" x="269" y="140" rotation="East" schematicSymbol="7321ad13-76db-4eb9-bfeb-3bb5ec008a30" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="139" pinSpacing="2" pinLayout="1A1=L2,1Y0=R2,1Y1=R4,1Y2=R6,1Y3=R8,1E=L0,1A0=L4"/>
+      <Logic74Unit name="IC9" x="389" y="217" rotation="East" schematicSymbol="4183090d-5855-46a6-9304-0163746e9272" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="74" unit="B" pinSpacing="2"/>
+      <Logic74Unit name="IC8" x="235" y="124" rotation="East" schematicSymbol="4b717c78-164d-4fc5-9874-db4e68b6bd27" family="LVC" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="1G02" unit="A" pinSpacing="2"/>
+      <Logic74Unit name="IC11" x="146" y="190" rotation="East" schematicSymbol="4f294437-fa78-4b22-9dc8-72c1c69fe7d0" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="2G04" unit="A" pinSpacing="2"/>
+      <Logic74Unit name="IC11" x="180" y="183" rotation="East" schematicSymbol="57b1cbf4-ba59-49e4-94e1-bbc222d59c36" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="2G04" unit="B" pinSpacing="2"/>
+      <Logic74Package name="IC6" x="267" y="172" rotation="East" schematicSymbol="6c43318c-9651-4e23-b4c0-e437f552b1cf" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="74" pinSpacing="2" pinLayout="1CP=L0,1SD=L2,1D=L4,1RD=L6,2CP=L8,2SD=L10,2D=L12,2RD=L14,1Q=R2,1QB=R4,2Q=R10,2QB=R12"/>
+      <Logic74Unit name="IC14" x="288" y="215" rotation="East" schematicSymbol="70e6319d-4dcf-4fd3-b6ca-62708260ceba" family="LVC" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="1G332" unit="A" pinSpacing="2"/>
+      <Logic74Package name="IC3" x="269" y="132" rotation="East" schematicSymbol="7321ad13-76db-4eb9-bfeb-3bb5ec008a30" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="139" pinSpacing="2" pinLayout="1A1=L2,1Y0=R2,1Y1=R4,1Y2=R6,1Y3=R8,1E=L0,1A0=L4"/>
       <Logic74Package name="IC7" x="261" y="93" rotation="East" schematicSymbol="776b3560-e570-41a3-9d1e-312673053ff7" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="2G08" pinSpacing="2"/>
       <Logic74Package name="IC18" x="266" y="70" rotation="East" schematicSymbol="7f01f11d-3da4-4cbb-89f5-b9f87fd2b2ac" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="2G86" pinSpacing="2"/>
-      <Logic74Unit name="IC12" x="258" y="259" rotation="East" schematicSymbol="7f1d5a67-884c-4aed-b488-874fc19807db" family="LVC" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="1G332" unit="A" pinSpacing="2"/>
-      <Logic74Package name="IC1" x="159" y="208" rotation="East" schematicSymbol="8173fbed-aa99-43e1-861e-c48cedfce6bc" family="ALVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" vccBRail="5V" partType="164245" pinSpacing="2" pinLayout="2OE=R0,2DIR=R2,2B7=R4,2B6=R6,2B5=R8,2B4=R10,2B3=R12,2B2=R14,2B1=R16,2B0=R18,2A7=L4,2A6=L6,2A5=L8,2A4=L10,2A3=L12,2A2=L14,2A1=L16,2A0=L18"/>
+      <Logic74Unit name="IC12" x="258" y="231" rotation="East" schematicSymbol="7f1d5a67-884c-4aed-b488-874fc19807db" family="LVC" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="1G332" unit="A" pinSpacing="2"/>
+      <Logic74Package name="IC1" x="159" y="180" rotation="East" schematicSymbol="8173fbed-aa99-43e1-861e-c48cedfce6bc" family="ALVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" vccBRail="5V" partType="164245" pinSpacing="2" pinLayout="2OE=R0,2DIR=R2,2B7=R4,2B6=R6,2B5=R8,2B4=R10,2B3=R12,2B2=R14,2B1=R16,2B0=R18,2A7=L4,2A6=L6,2A5=L8,2A4=L10,2A3=L12,2A2=L14,2A1=L16,2A0=L18"/>
       <W65C816 name="IC2" x="154" y="117" rotation="East" schematicSymbol="bd1d8d92-a139-4d94-a532-eb51fd24762d" family="LVC" explicitPowerPorts="false" vccRail="5V" gndRail="GND" pinSpacing="2" pinLayout="PHI2=L0,RESB=L2,NMIB=L4,IRQB=L6,ABORTB=L8,RDY=L10,BE=L12,RWB=R4,VDA=R6,VPA=R8,VPB=R10,Address =R28,MLB=R44,E=R46,MX=R48,Data =L24"/>
       <Logic74Unit name="IC16" x="297" y="78" rotation="East" schematicSymbol="cdccec30-8cef-4adb-ab66-3f42533cbdf3" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G32" unit="A" pinSpacing="2"/>
-      <Logic74Unit name="IC10" x="257" y="236" rotation="East" schematicSymbol="d3c06198-63cb-4ce8-9743-3e1cef9fd9dc" family="LVC" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="1G332" unit="A" pinSpacing="2"/>
-      <Logic74Unit name="IC13" x="235" y="248" rotation="East" schematicSymbol="e726b29b-0a4c-4751-bb98-da2f9092d9be" family="LVC" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="1G332" unit="A" pinSpacing="2"/>
-      <Logic74Package name="IC1" x="431" y="97" rotation="East" schematicSymbol="eeb384c4-3285-4cc4-bd9a-ff138e647c1b" family="ALVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" vccBRail="5V" partType="164245" pinSpacing="2" pinLayout="1OE=L0,1DIR=L2,1B7=L4,1B6=L6,1B5=L8,1B4=L10,1B3=L12,1B2=L14,1B1=L16,1B0=L18,1A7=R4,1A6=R6,1A5=R8,1A4=R10,1A3=R12,1A2=R14,1A1=R16,1A0=R18"/>
-      <Logic74Package name="IC5" x="375" y="121" rotation="East" schematicSymbol="f466b26b-db53-410a-86ce-e21b113f267d" family="VHCT" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="573" pinSpacing="2" pinLayout="OE=L0,LE=L2,D7=L4,D6=L6,D5=L8,D4=L10,D3=L12,D2=L14,D1=L16,D0=L18,Q7=R4,Q6=R6,Q5=R8,Q4=R10,Q3=R12,Q2=R14,Q1=R16,Q0=R18"/>
-      <Logic74Package name="IC20" x="434" y="191" rotation="East" schematicSymbol="f9ffa1b8-d3f9-4f94-b4b8-34dd1e83b0b8" family="CBT" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="3244" pinSpacing="2" pinLayout="1OE=L0,1A0=L2,1A1=L4,1A2=L6,1A3=L8,2OE=L10,2A0=L12,2A1=L14,2A2=L16,2A3=L18,1B0=R2,1B1=R4,1B2=R6,1B3=R8,2B0=R12,2B1=R14,2B2=R16,2B3=R18"/>
+      <Logic74Unit name="IC10" x="257" y="208" rotation="East" schematicSymbol="d3c06198-63cb-4ce8-9743-3e1cef9fd9dc" family="LVC" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="1G332" unit="A" pinSpacing="2"/>
+      <Logic74Unit name="IC13" x="235" y="220" rotation="East" schematicSymbol="e726b29b-0a4c-4751-bb98-da2f9092d9be" family="LVC" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="1G332" unit="A" pinSpacing="2"/>
+      <Logic74Package name="IC1" x="407" y="97" rotation="East" schematicSymbol="eeb384c4-3285-4cc4-bd9a-ff138e647c1b" family="ALVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" vccBRail="5V" partType="164245" pinSpacing="2" pinLayout="1OE=L0,1DIR=L2,1B7=L4,1B6=L6,1B5=L8,1B4=L10,1B3=L12,1B2=L14,1B1=L16,1B0=L18,1A7=R4,1A6=R6,1A5=R8,1A4=R10,1A3=R12,1A2=R14,1A1=R16,1A0=R18"/>
+      <Logic74Package name="IC5" x="371" y="121" rotation="East" schematicSymbol="f466b26b-db53-410a-86ce-e21b113f267d" family="VHCT" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="573" pinSpacing="2" pinLayout="OE=L0,LE=L2,D7=L4,D6=L6,D5=L8,D4=L10,D3=L12,D2=L14,D1=L16,D0=L18,Q7=R4,Q6=R6,Q5=R8,Q4=R10,Q3=R12,Q2=R14,Q1=R16,Q0=R18"/>
+      <Logic74Package name="IC20" x="410" y="163" rotation="East" schematicSymbol="f9ffa1b8-d3f9-4f94-b4b8-34dd1e83b0b8" family="CBT" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="3244" pinSpacing="2" pinLayout="1OE=L0,1A0=L2,1A1=L4,1A2=L6,1A3=L8,2OE=L10,2A0=L12,2A1=L14,2A2=L16,2A3=L18,1B0=R2,1B1=R4,1B2=R6,1B3=R8,2B0=R12,2B1=R14,2B2=R16,2B3=R18"/>
       <Logic74Unit name="IC9" x="240" y="69" rotation="East" schematicSymbol="fdb31ac9-eaa5-4f99-8ace-6f3db53874f6" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="74" unit="A" pinSpacing="2"/>
-      <Tunnel name="PHI2_{5V}" x="182" y="190" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="4.2249999999999996" bottom="0.65000000000000002"/>
-      <RCFilter name="RN1.1" x="424" y="141" rotation="East" schematicSymbol="0be2bf89-3227-4de2-a6c2-f57ac6be6694" resistance="220" capacitance="21"/>
-      <RCFilter name="RN1.2" x="424" y="135" rotation="East" schematicSymbol="0be2bf89-3227-4de2-a6c2-f57ac6be6694" resistance="220" capacitance="21"/>
-      <RCFilter name="RN1.3" x="424" y="147" rotation="East" schematicSymbol="0be2bf89-3227-4de2-a6c2-f57ac6be6694" resistance="220" capacitance="21"/>
-      <RCFilter name="RN1.4" x="424" y="129" rotation="East" schematicSymbol="0be2bf89-3227-4de2-a6c2-f57ac6be6694" resistance="220" capacitance="21"/>
-      <RCFilter name="RN2.1" x="416" y="113" rotation="East" schematicSymbol="4cd09fe7-1366-45bd-bb26-2862c5c51106" resistance="220" capacitance="21"/>
-      <RCFilter name="RN2.2" x="416" y="107" rotation="East" schematicSymbol="4cd09fe7-1366-45bd-bb26-2862c5c51106" resistance="220" capacitance="21"/>
-      <RCFilter name="RN2.3" x="416" y="119" rotation="East" schematicSymbol="4cd09fe7-1366-45bd-bb26-2862c5c51106" resistance="220" capacitance="21"/>
-      <RCFilter name="RN2.4" x="442" y="113" rotation="East" schematicSymbol="4cd09fe7-1366-45bd-bb26-2862c5c51106" resistance="220" capacitance="21"/>
+      <Tunnel name="BA4" x="400" y="129" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="BA4" x="416" y="129" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="BA5" x="400" y="132" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="BA5" x="416" y="133" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="BA6" x="396" y="133" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="BA6" x="416" y="137" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="BA7" x="400" y="138" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="BA7" x="416" y="141" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="PHI2_{5V}" x="182" y="162" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="4.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="BA0" x="395" y="113" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="BA0" x="416" y="113" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="BA1" x="397" y="116" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="BA1" x="416" y="117" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="BA2" x="393" y="117" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="BA2" x="416" y="121" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="BA3" x="397" y="122" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="BA3" x="416" y="125" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Pull name="R4" x="185" y="78" rotation="East" schematicSymbol="59c7975a-83ca-4276-a5e4-424953ccb895" resistance="6800" direction="Up" rail="3.3V" capacitance="21.5"/>
       <Pull name="R1" x="125" y="96" rotation="East" schematicSymbol="9aacabd6-76b9-413b-a7af-bd0a69877791" resistance="6800" direction="Up" rail="5V" capacitance="18"/>
-      <Pull name="RN4.8" x="111" y="208" rotation="East" schematicSymbol="d7352dd5-8064-4062-8a8e-58056239d3f8" resistance="4700" direction="Up" rail="3.3V" capacitance="16.5"/>
-      <Pull name="RN4.7" x="111" y="203" rotation="East" schematicSymbol="d7352dd5-8064-4062-8a8e-58056239d3f8" resistance="4700" direction="Up" rail="3.3V" capacitance="16.5"/>
-      <Pull name="RN4.6" x="111" y="213" rotation="East" schematicSymbol="d7352dd5-8064-4062-8a8e-58056239d3f8" resistance="4700" direction="Up" rail="3.3V" capacitance="16.5"/>
-      <Pull name="RN4.5" x="103" y="208" rotation="East" schematicSymbol="d7352dd5-8064-4062-8a8e-58056239d3f8" resistance="4700" direction="Up" rail="3.3V" capacitance="31.5"/>
-      <Pull name="R2" x="110" y="184" rotation="East" schematicSymbol="e001d8bc-eda2-40d1-ba9c-5c63408875f1" resistance="6800" direction="Up" rail="3.3V" capacitance="18"/>
-      <Ground name="GND" x="63" y="143" rotation="West" rail="GND"/>
-      <PositivePower name="5V" x="33" y="126" rotation="East" riseTime="1000000" rail="5V" voltage="5"/>
-      <Regulator name="IC36" x="124" y="243" rotation="East" schematicSymbol="9e90223d-43a4-4e87-9d92-f9ee8d2077e3" riseTime="200000" rail="3.3V" voltage="3.29999995" dropout="0.300000012" part="AP7365-33WG-7"/>
+      <Pull name="RN4.8" x="111" y="180" rotation="East" schematicSymbol="d7352dd5-8064-4062-8a8e-58056239d3f8" resistance="4700" direction="Up" rail="3.3V" capacitance="16.5"/>
+      <Pull name="RN4.7" x="111" y="175" rotation="East" schematicSymbol="d7352dd5-8064-4062-8a8e-58056239d3f8" resistance="4700" direction="Up" rail="3.3V" capacitance="16.5"/>
+      <Pull name="RN4.6" x="111" y="185" rotation="East" schematicSymbol="d7352dd5-8064-4062-8a8e-58056239d3f8" resistance="4700" direction="Up" rail="3.3V" capacitance="16.5"/>
+      <Pull name="RN4.5" x="103" y="180" rotation="East" schematicSymbol="d7352dd5-8064-4062-8a8e-58056239d3f8" resistance="4700" direction="Up" rail="3.3V" capacitance="31.5"/>
+      <Pull name="R2" x="110" y="160" rotation="East" schematicSymbol="e001d8bc-eda2-40d1-ba9c-5c63408875f1" resistance="6800" direction="Up" rail="3.3V" capacitance="18"/>
+      <Ground name="GND" x="66" y="136" rotation="West" rail="GND"/>
+      <PositivePower name="5V" x="33" y="122" rotation="East" riseTime="1000000" rail="5V" voltage="5"/>
+      <Regulator name="IC36" x="124" y="215" rotation="East" schematicSymbol="9e90223d-43a4-4e87-9d92-f9ee8d2077e3" riseTime="200000" rail="3.3V" voltage="3.29999995" dropout="0.300000012" part="AP7365-33WG-7"/>
       <Tunnel name="A13" x="39" y="198" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="~{ML}" x="198" y="137" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="2.7035714285714287" bottom="0.82857142857142851"/>
       <Tunnel name="~{ML}" x="36" y="273" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.7035714285714287" bottom="0.82857142857142851"/>
       <Tunnel name="~{PHI2}" x="221" y="66" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.5035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{PHI2}" x="36" y="238" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.5035714285714286" bottom="0.82857142857142851"/>
-      <Tunnel name="~{PHI2}" x="198" y="218" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="3.5035714285714286" bottom="0.82857142857142851"/>
-      <Tunnel name="~{PHI2}" x="221" y="202" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.5035714285714286" bottom="0.82857142857142851"/>
-      <Tunnel name="D6_{65}" x="429" y="187" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="~{PHI2}" x="198" y="190" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="3.5035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="~{PHI2}" x="221" y="174" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.5035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="D6_{65}" x="405" y="159" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="D6_{65}" x="341" y="119" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="D6_{65}" x="341" y="83" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="RDY" x="101" y="88" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
       <Tunnel name="RDY" x="39" y="218" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
       <Tunnel name="D7_{65}" x="341" y="115" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="D7_{65}" x="429" y="185" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="D7_{65}" x="405" y="157" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="D7_{65}" x="335" y="81" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="3.3V" x="151" y="243" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="3.3V" x="261" y="200" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="3.3V" x="261" y="208" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="3.3V" x="164" y="190" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="3.3V" x="151" y="215" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="3.3V" x="261" y="172" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="3.3V" x="261" y="180" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="3.3V" x="164" y="162" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="3.3V" x="236" y="68" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="3.3V" x="236" y="72" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="D2_{65}" x="429" y="199" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="D2_{65}" x="341" y="135" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="D2_{65}" x="405" y="171" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="D2_{65}" x="341" y="127" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="D2_{65}" x="341" y="91" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="D0_{65}" x="341" y="143" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="D0_{65}" x="429" y="195" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="D0_{65}" x="341" y="131" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="D0_{65}" x="405" y="167" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="D0_{65}" x="341" y="95" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="~{NMI}" x="101" y="196" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.1035714285714282" bottom="0.82857142857142851"/>
+      <Tunnel name="~{NMI}" x="101" y="168" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.1035714285714282" bottom="0.82857142857142851"/>
       <Tunnel name="~{NMI}" x="60" y="233" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="3.1035714285714282" bottom="0.82857142857142851"/>
-      <Tunnel name="PHI2_{5V}" x="221" y="145" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="PHI2_{5V}" x="221" y="133" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.2249999999999996" bottom="0.65000000000000002"/>
       <Tunnel name="PHI2_{5V}" x="101" y="93" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.2249999999999996" bottom="0.65000000000000002"/>
-      <Tunnel name="PHI2_{5V}" x="221" y="194" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.2249999999999996" bottom="0.65000000000000002"/>
-      <Tunnel name="D1_{65}" x="429" y="197" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="D1_{65}" x="341" y="131" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="PHI2_{5V}" x="221" y="166" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="D1_{65}" x="405" y="169" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="D1_{65}" x="341" y="123" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="D1_{65}" x="335" y="93" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="~{ABORT}" x="101" y="200" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="5.1035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="~{ABORT}" x="101" y="172" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="5.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{ABORT}" x="60" y="218" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="5.1035714285714286" bottom="0.82857142857142851"/>
-      <Tunnel name="~{WD}" x="318" y="136" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="2.9035714285714285" bottom="0.82857142857142851"/>
+      <Tunnel name="~{WD}" x="318" y="128" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="2.9035714285714285" bottom="0.82857142857142851"/>
       <Tunnel name="~{WD}" x="60" y="138" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="2.9035714285714285" bottom="0.82857142857142851"/>
       <Tunnel name="Address Valid" x="36" y="223" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="8.2249999999999996" bottom="0.65000000000000002"/>
       <Tunnel name="Address Valid" x="318" y="78" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="8.2249999999999996" bottom="0.65000000000000002"/>
       <Tunnel name="VDA" x="296" y="79" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
       <Tunnel name="VDA" x="221" y="90" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
-      <Tunnel name="VDA" x="221" y="131" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="VDA" x="221" y="123" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
       <Tunnel name="VDA" x="198" y="99" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
       <Tunnel name="VDA" x="50" y="143" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
-      <Tunnel name="D5_{65}" x="341" y="125" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="D5_{65}" x="429" y="189" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="D5_{65}" x="335" y="121" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="D5_{65}" x="405" y="161" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="D5_{65}" x="335" y="85" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="A12" x="39" y="193" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="BA2" x="467" y="199" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="BA2" x="419" y="119" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="BA2" x="221" y="257" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="BA2" x="439" y="171" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="BA2" x="422" y="117" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="BA2" x="221" y="229" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="BA2" x="60" y="258" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="~{BANK 0}" x="63" y="273" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="5.2035714285714283" bottom="0.82857142857142851"/>
-      <Tunnel name="~{BANK 0}" x="318" y="243" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="5.2035714285714283" bottom="0.82857142857142851"/>
+      <Tunnel name="~{BANK 0}" x="318" y="215" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="5.2035714285714283" bottom="0.82857142857142851"/>
       <Tunnel name="VPA" x="296" y="77" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="VPA" x="221" y="94" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="VPA" x="215" y="133" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="VPA" x="215" y="125" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="VPA" x="50" y="158" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="VPA" x="192" y="101" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="A3" x="39" y="143" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
-      <Tunnel name="BA0" x="419" y="113" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="BA0" x="467" y="195" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="BA0" x="221" y="261" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="BA0" x="416" y="109" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="BA0" x="439" y="167" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="BA0" x="221" y="233" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="BA0" x="60" y="248" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="BA6" x="467" y="183" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="BA6" x="427" y="147" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="BA6" x="221" y="236" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="BA6" x="439" y="159" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="BA6" x="410" y="133" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="BA6" x="221" y="208" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="BA6" x="39" y="248" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="BA7" x="467" y="179" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="BA7" x="427" y="129" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="BA7" x="215" y="234" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="BA7" x="439" y="155" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="BA7" x="422" y="135" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="BA7" x="215" y="206" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="BA7" x="39" y="243" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="BE" x="97" y="204" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="BE" x="97" y="176" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="BE" x="341" y="71" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.4249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="BE" x="341" y="170" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="BE" x="341" y="146" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="BE" x="39" y="213" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.4249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="BE" x="179" y="211" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="BE" x="179" y="183" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="~{VP}" x="36" y="268" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.5035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{VP}" x="198" y="103" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="2.5035714285714286" bottom="0.82857142857142851"/>
-      <Tunnel name="GND" x="410" y="242" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="GND" x="410" y="246" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="386" y="214" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="386" y="218" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="261" y="67" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="261" y="69" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="GND" x="165" y="188" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="GND" x="164" y="204" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="GND" x="164" y="206" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="GND" x="154" y="204" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="GND" x="154" y="206" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="GND" x="124" y="245" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="GND" x="234" y="250" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="BA3" x="445" y="113" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="BA3" x="467" y="203" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="165" y="160" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="164" y="176" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="164" y="178" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="154" y="176" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="154" y="178" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="124" y="217" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="234" y="222" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="BA3" x="422" y="121" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="BA3" x="439" y="175" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="BA3" x="50" y="268" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="BA3" x="221" y="248" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="BA3" x="221" y="220" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="VPA·VDA" x="318" y="91" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="5.4250000000000007" bottom="0.65000000000000002"/>
       <Tunnel name="VPA·VDA" x="63" y="128" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="5.4250000000000007" bottom="0.65000000000000002"/>
       <Tunnel name="VPA·VDA" x="256" y="92" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.4250000000000007" bottom="0.65000000000000002"/>
-      <Tunnel name="BA1" x="467" y="191" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="BA1" x="419" y="107" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="BA1" x="215" y="259" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="BA1" x="439" y="163" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="BA1" x="422" y="113" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="BA1" x="215" y="231" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="BA1" x="60" y="253" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="R~{W}" x="198" y="82" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="2.9035714285714285" bottom="0.82857142857142851"/>
       <Tunnel name="R~{W}" x="341" y="79" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.9035714285714285" bottom="0.82857142857142851"/>
       <Tunnel name="R~{W}" x="36" y="233" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.9035714285714285" bottom="0.82857142857142851"/>
-      <Tunnel name="R~{W}" x="221" y="149" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.9035714285714285" bottom="0.82857142857142851"/>
-      <Tunnel name="BA5" x="467" y="187" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="BA5" x="427" y="135" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="BA5" x="215" y="238" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="R~{W}" x="221" y="137" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.9035714285714285" bottom="0.82857142857142851"/>
+      <Tunnel name="BA5" x="433" y="161" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="BA5" x="422" y="131" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="BA5" x="215" y="210" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="BA5" x="39" y="253" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="BA4" x="461" y="191" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="BA4" x="427" y="141" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="BA4" x="215" y="246" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="BA4" x="445" y="163" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="BA4" x="410" y="129" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="BA4" x="215" y="218" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="BA4" x="39" y="258" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="~{Reset}" x="341" y="248" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
-      <Tunnel name="~{Reset}" x="221" y="198" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
-      <Tunnel name="~{Reset}" x="261" y="204" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
-      <Tunnel name="~{Reset}" x="95" y="194" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Reset}" x="341" y="220" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Reset}" x="221" y="170" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Reset}" x="261" y="176" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Reset}" x="95" y="166" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}" x="60" y="238" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
-      <Tunnel name="D3_{65}" x="429" y="201" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="D3_{65}" x="341" y="139" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="D3_{65}" x="405" y="173" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="D3_{65}" x="335" y="125" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="D3_{65}" x="335" y="89" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="E" x="194" y="139" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="1.625" bottom="0.65000000000000002"/>
-      <Tunnel name="E" x="341" y="244" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="1.625" bottom="0.65000000000000002"/>
+      <Tunnel name="E" x="341" y="216" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="1.625" bottom="0.65000000000000002"/>
       <Tunnel name="E" x="53" y="168" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="1.625" bottom="0.65000000000000002"/>
-      <Tunnel name="D7" x="466" y="81" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="D7" x="438" y="81" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="D7" x="60" y="208" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="A5" x="39" y="153" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
-      <Tunnel name="~{NMI}_{5V}" x="198" y="196" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.003571428571429" bottom="0.82857142857142851"/>
+      <Tunnel name="~{NMI}_{5V}" x="198" y="168" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.003571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{NMI}_{5V}" x="101" y="97" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.003571428571429" bottom="0.82857142857142851"/>
-      <Tunnel name="~{BE}" x="295" y="138" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.6035714285714282" bottom="0.82857142857142851"/>
-      <Tunnel name="~{BE}" x="295" y="134" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.6035714285714282" bottom="0.82857142857142851"/>
+      <Tunnel name="~{BE}" x="295" y="130" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.6035714285714282" bottom="0.82857142857142851"/>
+      <Tunnel name="~{BE}" x="295" y="126" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.6035714285714282" bottom="0.82857142857142851"/>
       <Tunnel name="~{BE}" x="221" y="115" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.6035714285714282" bottom="0.82857142857142851"/>
       <Tunnel name="~{BE}" x="346" y="113" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.6035714285714282" bottom="0.82857142857142851"/>
-      <Tunnel name="~{BE}" x="198" y="211" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="2.6035714285714282" bottom="0.82857142857142851"/>
-      <Tunnel name="DE" x="101" y="184" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="~{BE}" x="198" y="183" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="2.6035714285714282" bottom="0.82857142857142851"/>
+      <Tunnel name="DE" x="101" y="160" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="DE" x="336" y="69" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="DE" x="60" y="213" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.4249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="D4_{65}" x="335" y="127" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="D4_{65}" x="429" y="191" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="D4_{65}" x="347" y="123" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="D4_{65}" x="405" y="163" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="D4_{65}" x="341" y="87" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="BE_{5V}" x="101" y="105" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.3249999999999997" bottom="0.65000000000000002"/>
-      <Tunnel name="BE_{5V}" x="198" y="202" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="BE_{5V}" x="198" y="174" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="A15" x="39" y="208" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="~{IRQ}_{5V}" x="94" y="99" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.003571428571429" bottom="0.82857142857142851"/>
-      <Tunnel name="~{IRQ}_{5V}" x="191" y="198" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.003571428571429" bottom="0.82857142857142851"/>
-      <Tunnel name="5V" x="112" y="243" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="~{IRQ}_{5V}" x="191" y="170" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.003571428571429" bottom="0.82857142857142851"/>
+      <Tunnel name="5V" x="112" y="215" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="~{RES}_{5V}" x="94" y="95" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.2035714285714292" bottom="0.82857142857142851"/>
-      <Tunnel name="~{RES}_{5V}" x="191" y="194" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.2035714285714292" bottom="0.82857142857142851"/>
-      <Tunnel name="X" x="318" y="196" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="1.625" bottom="0.65000000000000002"/>
+      <Tunnel name="~{RES}_{5V}" x="191" y="166" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.2035714285714292" bottom="0.82857142857142851"/>
+      <Tunnel name="X" x="318" y="168" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="1.625" bottom="0.65000000000000002"/>
       <Tunnel name="X" x="53" y="123" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="1.625" bottom="0.65000000000000002"/>
-      <Tunnel name="~{IRQ}" x="101" y="192" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.1035714285714282" bottom="0.82857142857142851"/>
+      <Tunnel name="~{IRQ}" x="101" y="164" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.1035714285714282" bottom="0.82857142857142851"/>
       <Tunnel name="~{IRQ}" x="60" y="223" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="3.1035714285714282" bottom="0.82857142857142851"/>
       <Tunnel name="A8" x="39" y="173" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
-      <Tunnel name="D6" x="461" y="83" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="D6" x="433" y="83" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="D6" x="60" y="203" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="A2" x="39" y="138" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="Opcode Valid" x="318" y="87" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="8.0250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="Opcode Valid" x="36" y="118" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="8.0250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="A10" x="39" y="183" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="~{ABORT}_{5V}" x="103" y="101" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="6.003571428571429" bottom="0.82857142857142851"/>
-      <Tunnel name="~{ABORT}_{5V}" x="204" y="200" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="6.003571428571429" bottom="0.82857142857142851"/>
+      <Tunnel name="~{ABORT}_{5V}" x="204" y="172" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="6.003571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="A11" x="39" y="188" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="A1" x="39" y="133" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
-      <Tunnel name="PHI2" x="107" y="192" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="PHI2" x="107" y="164" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="PHI2" x="60" y="243" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.3249999999999997" bottom="0.65000000000000002"/>
-      <Tunnel name="PHI2" x="145" y="218" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.3249999999999997" bottom="0.65000000000000002"/>
-      <Tunnel name="M" x="318" y="204" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="1.8250000000000002" bottom="0.65000000000000002"/>
+      <Tunnel name="PHI2" x="145" y="190" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="M" x="318" y="176" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="1.8250000000000002" bottom="0.65000000000000002"/>
       <Tunnel name="M" x="52" y="118" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="1.8250000000000002" bottom="0.65000000000000002"/>
       <Tunnel name="A0" x="221" y="70" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="A0" x="39" y="123" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
@@ -347,30 +791,30 @@
       <Tunnel name="A14" x="39" y="203" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="~{Data Output}" x="346" y="67" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="7.6035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Data Output}" x="60" y="148" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.6035714285714286" bottom="0.82857142857142851"/>
-      <Tunnel name="Native Latch" x="466" y="244" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="7.5250000000000004" bottom="0.65000000000000002"/>
+      <Tunnel name="Native Latch" x="438" y="216" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="7.5250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="Native Latch" x="63" y="153" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="7.5250000000000004" bottom="0.65000000000000002"/>
-      <Tunnel name="D3" x="466" y="89" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="D3" x="438" y="89" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="D3" x="60" y="188" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
-      <Tunnel name="D1" x="466" y="93" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="D1" x="438" y="93" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="D1" x="60" y="178" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
-      <Tunnel name="MX" x="226" y="198" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.5249999999999999" bottom="0.65000000000000002"/>
+      <Tunnel name="MX" x="226" y="170" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.5249999999999999" bottom="0.65000000000000002"/>
       <Tunnel name="MX" x="198" y="141" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.5249999999999999" bottom="0.65000000000000002"/>
-      <Tunnel name="MX" x="262" y="206" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.5249999999999999" bottom="0.65000000000000002"/>
-      <Tunnel name="D0" x="461" y="95" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="MX" x="262" y="178" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.5249999999999999" bottom="0.65000000000000002"/>
+      <Tunnel name="D0" x="433" y="95" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="D0" x="60" y="173" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
-      <Tunnel name="~{RD}" x="318" y="140" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="2.7035714285714287" bottom="0.82857142857142851"/>
+      <Tunnel name="~{RD}" x="318" y="132" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="2.7035714285714287" bottom="0.82857142857142851"/>
       <Tunnel name="~{RD}" x="60" y="133" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="2.7035714285714287" bottom="0.82857142857142851"/>
-      <Tunnel name="D2" x="461" y="91" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="D2" x="433" y="91" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="D2" x="60" y="183" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="Bank Latch" x="335" y="115" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="6.9250000000000007" bottom="0.65000000000000002"/>
-      <Tunnel name="Bank Latch" x="376" y="172" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="6.9250000000000007" bottom="0.65000000000000002"/>
+      <Tunnel name="Bank Latch" x="372" y="148" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="6.9250000000000007" bottom="0.65000000000000002"/>
       <Tunnel name="Bank Latch" x="39" y="263" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="6.9250000000000007" bottom="0.65000000000000002"/>
-      <Tunnel name="D5" x="466" y="85" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="D5" x="438" y="85" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="D5" x="60" y="198" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="A9" x="39" y="178" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="A4" x="39" y="148" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="A7" x="39" y="168" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
-      <Tunnel name="D4" x="461" y="87" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="D4" x="433" y="87" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="D4" x="60" y="193" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="A6" x="39" y="158" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Splitter name="" x="170" y="107" rotation="West" bitWidth="16" fanOut="16" gridSpacing="2" appearance="left_handed" endOffset="14" splitIndices="0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15"/>
@@ -399,53 +843,49 @@
       <Tunnel name="D5_{65}" x="136" y="119" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="D6_{65}" x="136" y="121" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="D7_{65}" x="136" y="123" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Trace x0="286" y0="136" x1="296" y1="136"/>
-      <Trace x0="286" y0="138" x1="286" y1="136"/>
-      <Trace x0="275" y0="138" x1="286" y1="138"/>
-      <Trace x0="275" y0="140" x1="296" y1="140"/>
-      <Trace x0="367" y0="117" x1="370" y1="117"/>
-      <Trace x0="367" y0="109" x1="367" y1="117"/>
-      <Trace x0="382" y0="109" x1="367" y1="109"/>
-      <Trace x0="382" y0="185" x1="382" y1="109"/>
-      <Trace x0="429" y0="185" x1="382" y1="185"/>
-      <Trace x0="367" y0="119" x1="370" y1="119"/>
-      <Trace x0="367" y0="135" x1="367" y1="119"/>
-      <Trace x0="381" y0="135" x1="367" y1="135"/>
-      <Trace x0="381" y0="170" x1="381" y1="135"/>
-      <Trace x0="383" y0="170" x1="381" y1="170"/>
-      <Trace x0="383" y0="173" x1="383" y1="170"/>
-      <Trace x0="381" y0="173" x1="383" y1="173"/>
-      <Trace x0="381" y0="187" x1="381" y1="173"/>
-      <Trace x0="429" y0="187" x1="381" y1="187"/>
-      <Trace x0="366" y0="121" x1="370" y1="121"/>
-      <Trace x0="366" y0="136" x1="366" y1="121"/>
-      <Trace x0="380" y0="136" x1="366" y1="136"/>
-      <Trace x0="380" y0="168" x1="380" y1="136"/>
-      <Trace x0="384" y0="168" x1="380" y1="168"/>
-      <Trace x0="384" y0="174" x1="384" y1="168"/>
-      <Trace x0="380" y0="174" x1="384" y1="174"/>
-      <Trace x0="380" y0="189" x1="380" y1="174"/>
-      <Trace x0="429" y0="189" x1="380" y1="189"/>
-      <Trace x0="368" y0="131" x1="370" y1="131"/>
-      <Trace x0="368" y0="137" x1="368" y1="131"/>
-      <Trace x0="379" y0="137" x1="368" y1="137"/>
-      <Trace x0="379" y0="167" x1="379" y1="137"/>
-      <Trace x0="385" y0="167" x1="379" y1="167"/>
-      <Trace x0="385" y0="175" x1="385" y1="167"/>
-      <Trace x0="379" y0="175" x1="385" y1="175"/>
-      <Trace x0="379" y0="195" x1="379" y1="175"/>
-      <Trace x0="429" y0="195" x1="379" y1="195"/>
-      <Trace x0="365" y0="125" x1="370" y1="125"/>
-      <Trace x0="365" y0="138" x1="365" y1="125"/>
-      <Trace x0="378" y0="138" x1="365" y1="138"/>
-      <Trace x0="378" y0="168" x1="378" y1="138"/>
-      <Trace x0="374" y0="168" x1="378" y1="168"/>
-      <Trace x0="374" y0="171" x1="374" y1="168"/>
-      <Trace x0="367" y0="171" x1="374" y1="171"/>
-      <Trace x0="367" y0="174" x1="367" y1="171"/>
-      <Trace x0="378" y0="174" x1="367" y1="174"/>
-      <Trace x0="378" y0="201" x1="378" y1="174"/>
-      <Trace x0="429" y0="201" x1="378" y1="201"/>
+      <Trace x0="286" y0="128" x1="296" y1="128"/>
+      <Trace x0="286" y0="130" x1="286" y1="128"/>
+      <Trace x0="275" y0="130" x1="286" y1="130"/>
+      <Trace x0="275" y0="132" x1="296" y1="132"/>
+      <Trace x0="363" y0="117" x1="366" y1="117"/>
+      <Trace x0="363" y0="109" x1="363" y1="117"/>
+      <Trace x0="378" y0="109" x1="363" y1="109"/>
+      <Trace x0="378" y0="157" x1="378" y1="109"/>
+      <Trace x0="405" y0="157" x1="378" y1="157"/>
+      <Trace x0="363" y0="119" x1="366" y1="119"/>
+      <Trace x0="363" y0="135" x1="363" y1="119"/>
+      <Trace x0="377" y0="135" x1="363" y1="135"/>
+      <Trace x0="377" y0="146" x1="377" y1="135"/>
+      <Trace x0="379" y0="146" x1="377" y1="146"/>
+      <Trace x0="379" y0="159" x1="379" y1="146"/>
+      <Trace x0="405" y0="159" x1="379" y1="159"/>
+      <Trace x0="362" y0="121" x1="366" y1="121"/>
+      <Trace x0="362" y0="136" x1="362" y1="121"/>
+      <Trace x0="376" y0="136" x1="362" y1="136"/>
+      <Trace x0="376" y0="144" x1="376" y1="136"/>
+      <Trace x0="380" y0="144" x1="376" y1="144"/>
+      <Trace x0="380" y0="150" x1="380" y1="144"/>
+      <Trace x0="376" y0="150" x1="380" y1="150"/>
+      <Trace x0="376" y0="161" x1="376" y1="150"/>
+      <Trace x0="405" y0="161" x1="376" y1="161"/>
+      <Trace x0="364" y0="131" x1="366" y1="131"/>
+      <Trace x0="364" y0="137" x1="364" y1="131"/>
+      <Trace x0="375" y0="137" x1="364" y1="137"/>
+      <Trace x0="375" y0="143" x1="375" y1="137"/>
+      <Trace x0="381" y0="143" x1="375" y1="143"/>
+      <Trace x0="381" y0="151" x1="381" y1="143"/>
+      <Trace x0="375" y0="151" x1="381" y1="151"/>
+      <Trace x0="375" y0="167" x1="375" y1="151"/>
+      <Trace x0="405" y0="167" x1="375" y1="167"/>
+      <Trace x0="361" y0="125" x1="366" y1="125"/>
+      <Trace x0="361" y0="138" x1="361" y1="125"/>
+      <Trace x0="370" y0="138" x1="361" y1="138"/>
+      <Trace x0="370" y0="147" x1="370" y1="138"/>
+      <Trace x0="363" y0="147" x1="370" y1="147"/>
+      <Trace x0="363" y0="150" x1="363" y1="147"/>
+      <Trace x0="374" y0="150" x1="363" y1="150"/>
+      <Trace x0="374" y0="173" x1="374" y1="150"/>
+      <Trace x0="405" y0="173" x1="374" y1="173"/>
       <Trace x0="36" y0="273" x1="39" y1="273"/>
       <Trace x0="36" y0="223" x1="39" y1="223"/>
       <Trace x0="63" y0="273" x1="60" y1="273"/>
@@ -455,11 +895,19 @@
       <Trace x0="63" y0="128" x1="60" y1="128"/>
       <Trace x0="36" y0="118" x1="39" y1="118"/>
       <Trace x0="63" y0="153" x1="60" y1="153"/>
-      <Trace x0="292" y0="134" x1="295" y1="134"/>
-      <Trace x0="292" y0="138" x1="292" y1="134"/>
-      <Trace x0="295" y0="138" x1="292" y1="138"/>
+      <Trace x0="415" y0="113" x1="416" y1="113"/>
+      <Trace x0="415" y0="109" x1="415" y1="113"/>
+      <Trace x0="416" y0="109" x1="415" y1="109"/>
+      <Trace x0="292" y0="126" x1="295" y1="126"/>
+      <Trace x0="292" y0="130" x1="292" y1="126"/>
+      <Trace x0="295" y0="130" x1="292" y1="130"/>
       <Trace x0="169" y0="121" x1="165" y1="121"/>
       <Trace x0="139" y0="117" x1="143" y1="117"/>
+      <Trace x0="415" y0="129" x1="416" y1="129"/>
+      <Trace x0="415" y0="128" x1="415" y1="129"/>
+      <Trace x0="409" y0="128" x1="415" y1="128"/>
+      <Trace x0="409" y0="129" x1="409" y1="128"/>
+      <Trace x0="410" y0="129" x1="409" y1="129"/>
       <Trace x0="61" y0="123" x1="60" y1="123"/>
       <Trace x0="61" y0="121" x1="61" y1="123"/>
       <Trace x0="52" y0="121" x1="61" y1="121"/>
@@ -470,15 +918,38 @@
       <Trace x0="52" y0="166" x1="61" y1="166"/>
       <Trace x0="52" y0="168" x1="52" y1="166"/>
       <Trace x0="53" y0="168" x1="52" y1="168"/>
-      <Trace x0="112" y0="243" x1="120" y1="243"/>
+      <Trace x0="415" y0="133" x1="416" y1="133"/>
+      <Trace x0="415" y0="131" x1="415" y1="133"/>
+      <Trace x0="422" y0="131" x1="415" y1="131"/>
+      <Trace x0="112" y0="215" x1="120" y1="215"/>
       <Trace x0="61" y0="118" x1="60" y1="118"/>
       <Trace x0="61" y0="116" x1="61" y1="118"/>
       <Trace x0="51" y0="116" x1="61" y1="116"/>
       <Trace x0="51" y0="118" x1="51" y1="116"/>
       <Trace x0="52" y0="118" x1="51" y1="118"/>
-      <Trace x0="424" y0="183" x1="428" y1="183"/>
-      <Trace x0="424" y0="193" x1="424" y1="183"/>
-      <Trace x0="428" y0="193" x1="424" y1="193"/>
+      <Trace x0="415" y0="121" x1="416" y1="121"/>
+      <Trace x0="415" y0="120" x1="415" y1="121"/>
+      <Trace x0="421" y0="120" x1="415" y1="120"/>
+      <Trace x0="421" y0="117" x1="421" y1="120"/>
+      <Trace x0="422" y0="117" x1="421" y1="117"/>
+      <Trace x0="400" y0="155" x1="404" y1="155"/>
+      <Trace x0="400" y0="165" x1="400" y1="155"/>
+      <Trace x0="404" y0="165" x1="400" y1="165"/>
+      <Trace x0="415" y0="137" x1="416" y1="137"/>
+      <Trace x0="415" y0="134" x1="415" y1="137"/>
+      <Trace x0="409" y0="134" x1="415" y1="134"/>
+      <Trace x0="409" y0="133" x1="409" y1="134"/>
+      <Trace x0="410" y0="133" x1="409" y1="133"/>
+      <Trace x0="415" y0="125" x1="416" y1="125"/>
+      <Trace x0="415" y0="124" x1="415" y1="125"/>
+      <Trace x0="421" y0="124" x1="415" y1="124"/>
+      <Trace x0="421" y0="121" x1="421" y1="124"/>
+      <Trace x0="422" y0="121" x1="421" y1="121"/>
+      <Trace x0="415" y0="117" x1="416" y1="117"/>
+      <Trace x0="415" y0="116" x1="415" y1="117"/>
+      <Trace x0="421" y0="116" x1="415" y1="116"/>
+      <Trace x0="421" y0="113" x1="421" y1="116"/>
+      <Trace x0="422" y0="113" x1="421" y1="113"/>
       <Trace x0="61" y0="158" x1="60" y1="158"/>
       <Trace x0="61" y0="160" x1="61" y1="158"/>
       <Trace x0="49" y0="160" x1="61" y1="160"/>
@@ -490,105 +961,147 @@
       <Trace x0="49" y0="268" x1="49" y1="270"/>
       <Trace x0="50" y0="268" x1="49" y1="268"/>
       <Trace x0="61" y0="143" x1="60" y1="143"/>
-      <Trace x0="61" y0="145" x1="61" y1="143"/>
-      <Trace x0="49" y0="145" x1="61" y1="145"/>
-      <Trace x0="49" y0="143" x1="49" y1="145"/>
+      <Trace x0="61" y0="141" x1="61" y1="143"/>
+      <Trace x0="49" y0="141" x1="61" y1="141"/>
+      <Trace x0="49" y0="143" x1="49" y1="141"/>
       <Trace x0="50" y0="143" x1="49" y1="143"/>
-      <Trace x0="113" y0="184" x1="112" y1="184"/>
-      <Trace x0="113" y0="182" x1="113" y1="184"/>
-      <Trace x0="105" y0="182" x1="113" y1="182"/>
-      <Trace x0="105" y0="184" x1="105" y1="182"/>
-      <Trace x0="101" y0="184" x1="105" y1="184"/>
-      <Trace x0="318" y0="136" x1="306" y1="136"/>
-      <Trace x0="318" y0="140" x1="306" y1="140"/>
-      <Trace x0="221" y0="131" x1="234" y1="131"/>
-      <Trace x0="221" y0="248" x1="234" y1="248"/>
+      <Trace x0="113" y0="160" x1="112" y1="160"/>
+      <Trace x0="113" y0="158" x1="113" y1="160"/>
+      <Trace x0="105" y0="158" x1="113" y1="158"/>
+      <Trace x0="105" y0="160" x1="105" y1="158"/>
+      <Trace x0="101" y0="160" x1="105" y1="160"/>
+      <Trace x0="318" y0="128" x1="306" y1="128"/>
+      <Trace x0="415" y0="141" x1="416" y1="141"/>
+      <Trace x0="415" y0="140" x1="415" y1="141"/>
+      <Trace x0="421" y0="140" x1="415" y1="140"/>
+      <Trace x0="421" y0="135" x1="421" y1="140"/>
+      <Trace x0="422" y0="135" x1="421" y1="135"/>
+      <Trace x0="318" y0="132" x1="306" y1="132"/>
+      <Trace x0="221" y0="123" x1="234" y1="123"/>
+      <Trace x0="221" y0="220" x1="234" y1="220"/>
       <Trace x0="188" y0="82" x1="198" y1="82"/>
       <Trace x0="188" y0="78" x1="188" y1="82"/>
       <Trace x0="187" y0="78" x1="188" y1="78"/>
       <Trace x0="221" y0="66" x1="237" y1="66"/>
       <Trace x0="221" y0="70" x1="237" y1="70"/>
-      <Trace x0="198" y0="211" x1="182" y1="211"/>
+      <Trace x0="198" y0="183" x1="182" y1="183"/>
+      <Trace x0="416" y0="157" x1="415" y1="157"/>
+      <Trace x0="416" y0="151" x1="416" y1="157"/>
+      <Trace x0="415" y0="151" x1="416" y1="151"/>
+      <Trace x0="415" y0="141" x1="415" y1="151"/>
+      <Trace x0="416" y0="141" x1="415" y1="141"/>
+      <Trace x0="433" y0="161" x1="415" y1="161"/>
       <Trace x0="318" y0="78" x1="299" y1="78"/>
-      <Trace x0="215" y0="133" x1="234" y1="133"/>
-      <Trace x0="215" y0="246" x1="234" y1="246"/>
-      <Trace x0="180" y0="192" x1="164" y1="192"/>
-      <Trace x0="180" y0="190" x1="180" y1="192"/>
-      <Trace x0="182" y0="190" x1="180" y1="190"/>
-      <Trace x0="461" y0="191" x1="439" y1="191"/>
+      <Trace x0="215" y0="125" x1="234" y1="125"/>
+      <Trace x0="347" y0="123" x1="366" y1="123"/>
+      <Trace x0="346" y0="67" x1="365" y1="67"/>
+      <Trace x0="346" y0="113" x1="365" y1="113"/>
+      <Trace x0="215" y0="218" x1="234" y1="218"/>
+      <Trace x0="180" y0="164" x1="164" y1="164"/>
+      <Trace x0="180" y0="162" x1="180" y1="164"/>
+      <Trace x0="182" y0="162" x1="180" y1="162"/>
+      <Trace x0="433" y0="83" x1="412" y1="83"/>
+      <Trace x0="433" y0="95" x1="412" y1="95"/>
+      <Trace x0="433" y0="91" x1="412" y1="91"/>
+      <Trace x0="433" y0="87" x1="412" y1="87"/>
       <Trace x0="248" y0="73" x1="261" y1="73"/>
       <Trace x0="248" y0="68" x1="248" y1="73"/>
       <Trace x0="243" y0="68" x1="248" y1="68"/>
       <Trace x0="140" y0="103" x1="143" y1="103"/>
       <Trace x0="140" y0="96" x1="140" y1="103"/>
       <Trace x0="127" y0="96" x1="140" y1="96"/>
-      <Trace x0="151" y0="243" x1="128" y1="243"/>
-      <Trace x0="346" y0="67" x1="369" y1="67"/>
-      <Trace x0="346" y0="113" x1="369" y1="113"/>
-      <Trace x0="108" y0="196" x1="101" y1="196"/>
-      <Trace x0="108" y0="206" x1="108" y1="196"/>
-      <Trace x0="114" y0="206" x1="108" y1="206"/>
-      <Trace x0="114" y0="208" x1="114" y1="206"/>
-      <Trace x0="113" y0="208" x1="114" y1="208"/>
-      <Trace x0="461" y0="83" x1="436" y1="83"/>
-      <Trace x0="461" y0="95" x1="436" y1="95"/>
-      <Trace x0="461" y0="91" x1="436" y1="91"/>
-      <Trace x0="461" y0="87" x1="436" y1="87"/>
-      <Trace x0="263" y0="132" x1="238" y1="132"/>
-      <Trace x0="191" y0="194" x1="164" y1="194"/>
-      <Trace x0="191" y0="198" x1="164" y1="198"/>
+      <Trace x0="151" y0="215" x1="128" y1="215"/>
+      <Trace x0="108" y0="168" x1="101" y1="168"/>
+      <Trace x0="108" y0="178" x1="108" y1="168"/>
+      <Trace x0="114" y0="178" x1="108" y1="178"/>
+      <Trace x0="114" y0="180" x1="114" y1="178"/>
+      <Trace x0="113" y0="180" x1="114" y1="180"/>
+      <Trace x0="439" y0="171" x1="415" y1="171"/>
+      <Trace x0="439" y0="167" x1="415" y1="167"/>
+      <Trace x0="439" y0="159" x1="415" y1="159"/>
+      <Trace x0="377" y0="125" x1="376" y1="125"/>
+      <Trace x0="377" y0="126" x1="377" y1="125"/>
+      <Trace x0="396" y0="126" x1="377" y1="126"/>
+      <Trace x0="396" y0="121" x1="396" y1="126"/>
+      <Trace x0="397" y0="121" x1="396" y1="121"/>
+      <Trace x0="397" y0="122" x1="397" y1="121"/>
+      <Trace x0="341" y0="127" x1="366" y1="127"/>
+      <Trace x0="341" y0="131" x1="364" y1="131"/>
+      <Trace x0="341" y0="71" x1="366" y1="71"/>
+      <Trace x0="341" y0="119" x1="363" y1="119"/>
+      <Trace x0="263" y0="124" x1="238" y1="124"/>
+      <Trace x0="439" y0="155" x1="416" y1="155"/>
+      <Trace x0="391" y0="75" x1="377" y1="75"/>
+      <Trace x0="391" y0="77" x1="391" y1="75"/>
+      <Trace x0="401" y0="77" x1="391" y1="77"/>
+      <Trace x0="427" y0="173" x1="415" y1="173"/>
+      <Trace x0="427" y0="175" x1="427" y1="173"/>
+      <Trace x0="439" y0="175" x1="427" y1="175"/>
+      <Trace x0="438" y0="81" x1="412" y1="81"/>
+      <Trace x0="438" y0="89" x1="412" y1="89"/>
+      <Trace x0="438" y0="93" x1="412" y1="93"/>
+      <Trace x0="438" y0="85" x1="412" y1="85"/>
+      <Trace x0="341" y0="115" x1="363" y1="115"/>
+      <Trace x0="379" y0="127" x1="376" y1="127"/>
+      <Trace x0="379" y0="116" x1="379" y1="127"/>
+      <Trace x0="393" y0="116" x1="379" y1="116"/>
+      <Trace x0="393" y0="117" x1="393" y1="116"/>
+      <Trace x0="191" y0="166" x1="164" y1="166"/>
+      <Trace x0="191" y0="170" x1="164" y1="170"/>
       <Trace x0="192" y0="101" x1="165" y1="101"/>
-      <Trace x0="467" y0="199" x1="439" y1="199"/>
-      <Trace x0="467" y0="195" x1="439" y1="195"/>
-      <Trace x0="318" y0="243" x1="290" y1="243"/>
+      <Trace x0="318" y0="215" x1="290" y1="215"/>
       <Trace x0="194" y0="139" x1="165" y1="139"/>
-      <Trace x0="341" y0="71" x1="370" y1="71"/>
-      <Trace x0="341" y0="119" x1="367" y1="119"/>
-      <Trace x0="453" y0="201" x1="439" y1="201"/>
-      <Trace x0="453" y0="203" x1="453" y1="201"/>
-      <Trace x0="467" y0="203" x1="453" y1="203"/>
-      <Trace x0="453" y0="189" x1="439" y1="189"/>
-      <Trace x0="453" y0="187" x1="453" y1="189"/>
-      <Trace x0="467" y0="187" x1="453" y1="187"/>
-      <Trace x0="466" y0="81" x1="436" y1="81"/>
-      <Trace x0="466" y0="89" x1="436" y1="89"/>
-      <Trace x0="466" y0="93" x1="436" y1="93"/>
-      <Trace x0="466" y0="85" x1="436" y1="85"/>
-      <Trace x0="341" y0="115" x1="367" y1="115"/>
-      <Trace x0="355" y0="129" x1="370" y1="129"/>
-      <Trace x0="355" y0="131" x1="355" y1="129"/>
-      <Trace x0="341" y0="131" x1="355" y1="131"/>
+      <Trace x0="427" y0="169" x1="415" y1="169"/>
+      <Trace x0="427" y0="163" x1="427" y1="169"/>
+      <Trace x0="439" y0="163" x1="427" y1="163"/>
+      <Trace x0="426" y0="163" x1="415" y1="163"/>
+      <Trace x0="426" y0="164" x1="426" y1="163"/>
+      <Trace x0="444" y0="164" x1="426" y1="164"/>
+      <Trace x0="444" y0="163" x1="444" y1="164"/>
+      <Trace x0="445" y0="163" x1="444" y1="163"/>
+      <Trace x0="390" y0="123" x1="376" y1="123"/>
+      <Trace x0="390" y0="129" x1="390" y1="123"/>
+      <Trace x0="400" y0="129" x1="390" y1="129"/>
+      <Trace x0="336" y0="69" x1="366" y1="69"/>
+      <Trace x0="353" y0="129" x1="366" y1="129"/>
+      <Trace x0="353" y0="124" x1="353" y1="129"/>
+      <Trace x0="342" y0="124" x1="353" y1="124"/>
+      <Trace x0="342" y0="123" x1="342" y1="124"/>
+      <Trace x0="341" y0="123" x1="342" y1="123"/>
+      <Trace x0="335" y0="125" x1="361" y1="125"/>
+      <Trace x0="335" y0="121" x1="362" y1="121"/>
+      <Trace x0="341" y0="146" x1="372" y1="146"/>
+      <Trace x0="364" y0="115" x1="366" y1="115"/>
+      <Trace x0="364" y0="116" x1="364" y1="115"/>
+      <Trace x0="336" y0="116" x1="364" y1="116"/>
+      <Trace x0="336" y0="115" x1="336" y1="116"/>
+      <Trace x0="335" y0="115" x1="336" y1="115"/>
       <Trace x0="167" y0="137" x1="166" y1="137"/>
       <Trace x0="167" y0="138" x1="167" y1="137"/>
       <Trace x0="182" y0="138" x1="167" y1="138"/>
       <Trace x0="182" y0="137" x1="182" y1="138"/>
       <Trace x0="198" y0="137" x1="182" y1="137"/>
-      <Trace x0="452" y0="187" x1="439" y1="187"/>
-      <Trace x0="452" y0="183" x1="452" y1="187"/>
-      <Trace x0="467" y0="183" x1="452" y1="183"/>
       <Trace x0="198" y0="103" x1="166" y1="103"/>
-      <Trace x0="272" y0="241" x1="287" y1="241"/>
-      <Trace x0="272" y0="236" x1="272" y1="241"/>
-      <Trace x0="259" y0="236" x1="272" y1="236"/>
+      <Trace x0="272" y0="213" x1="287" y1="213"/>
+      <Trace x0="272" y0="208" x1="272" y1="213"/>
+      <Trace x0="259" y0="208" x1="272" y1="208"/>
       <Trace x0="198" y0="99" x1="165" y1="99"/>
-      <Trace x0="355" y0="124" x1="366" y1="124"/>
-      <Trace x0="355" y0="125" x1="355" y1="124"/>
-      <Trace x0="341" y0="125" x1="355" y1="125"/>
       <Trace x0="198" y0="141" x1="165" y1="141"/>
       <Trace x0="128" y0="94" x1="128" y1="96"/>
       <Trace x0="124" y0="94" x1="128" y1="94"/>
       <Trace x0="124" y0="88" x1="124" y1="94"/>
       <Trace x0="101" y0="88" x1="124" y1="88"/>
-      <Trace x0="453" y0="185" x1="439" y1="185"/>
-      <Trace x0="453" y0="179" x1="453" y1="185"/>
-      <Trace x0="467" y0="179" x1="453" y1="179"/>
-      <Trace x0="453" y0="197" x1="439" y1="197"/>
-      <Trace x0="453" y0="192" x1="453" y1="197"/>
-      <Trace x0="466" y0="192" x1="453" y1="192"/>
-      <Trace x0="466" y0="191" x1="466" y1="192"/>
-      <Trace x0="467" y0="191" x1="466" y1="191"/>
-      <Trace x0="198" y0="196" x1="164" y1="196"/>
-      <Trace x0="336" y0="69" x1="370" y1="69"/>
+      <Trace x0="380" y0="119" x1="376" y1="119"/>
+      <Trace x0="380" y0="134" x1="380" y1="119"/>
+      <Trace x0="395" y0="134" x1="380" y1="134"/>
+      <Trace x0="395" y0="132" x1="395" y1="134"/>
+      <Trace x0="396" y0="132" x1="395" y1="132"/>
+      <Trace x0="396" y0="133" x1="396" y1="132"/>
+      <Trace x0="198" y0="168" x1="164" y1="168"/>
+      <Trace x0="381" y0="129" x1="376" y1="129"/>
+      <Trace x0="381" y0="114" x1="381" y1="129"/>
+      <Trace x0="397" y0="114" x1="381" y1="114"/>
+      <Trace x0="397" y0="116" x1="397" y1="114"/>
       <Trace x0="255" y0="90" x1="256" y1="90"/>
       <Trace x0="255" y0="86" x1="255" y1="90"/>
       <Trace x0="263" y0="86" x1="255" y1="86"/>
@@ -596,69 +1109,76 @@
       <Trace x0="273" y0="77" x1="263" y1="77"/>
       <Trace x0="273" y0="72" x1="273" y1="77"/>
       <Trace x0="272" y0="72" x1="273" y1="72"/>
-      <Trace x0="198" y0="202" x1="164" y1="202"/>
-      <Trace x0="341" y0="170" x1="376" y1="170"/>
-      <Trace x0="221" y0="236" x1="256" y1="236"/>
-      <Trace x0="368" y0="115" x1="370" y1="115"/>
-      <Trace x0="368" y0="116" x1="368" y1="115"/>
-      <Trace x0="336" y0="116" x1="368" y1="116"/>
-      <Trace x0="336" y0="115" x1="336" y1="116"/>
-      <Trace x0="335" y0="115" x1="336" y1="115"/>
-      <Trace x0="221" y0="261" x1="257" y1="261"/>
-      <Trace x0="226" y0="198" x1="262" y1="198"/>
-      <Trace x0="221" y0="257" x1="257" y1="257"/>
-      <Trace x0="356" y0="127" x1="370" y1="127"/>
-      <Trace x0="356" y0="135" x1="356" y1="127"/>
-      <Trace x0="341" y0="135" x1="356" y1="135"/>
+      <Trace x0="198" y0="174" x1="164" y1="174"/>
+      <Trace x0="417" y0="149" x1="417" y1="163"/>
+      <Trace x0="414" y0="149" x1="417" y1="149"/>
+      <Trace x0="414" y0="129" x1="414" y1="149"/>
+      <Trace x0="416" y0="129" x1="414" y1="129"/>
+      <Trace x0="221" y0="208" x1="256" y1="208"/>
+      <Trace x0="382" y0="121" x1="376" y1="121"/>
+      <Trace x0="382" y0="131" x1="382" y1="121"/>
+      <Trace x0="400" y0="131" x1="382" y1="131"/>
+      <Trace x0="400" y0="132" x1="400" y1="131"/>
+      <Trace x0="392" y0="147" x1="376" y1="147"/>
+      <Trace x0="392" y0="155" x1="392" y1="147"/>
+      <Trace x0="404" y0="155" x1="392" y1="155"/>
+      <Trace x0="221" y0="233" x1="257" y1="233"/>
+      <Trace x0="226" y0="170" x1="262" y1="170"/>
+      <Trace x0="221" y0="229" x1="257" y1="229"/>
       <Trace x0="244" y0="96" x1="256" y1="96"/>
       <Trace x0="244" y0="94" x1="244" y1="96"/>
       <Trace x0="221" y0="94" x1="244" y1="94"/>
+      <Trace x0="381" y0="131" x1="376" y1="131"/>
+      <Trace x0="381" y0="130" x1="381" y1="131"/>
+      <Trace x0="383" y0="130" x1="381" y1="130"/>
+      <Trace x0="383" y0="113" x1="383" y1="130"/>
+      <Trace x0="395" y0="113" x1="383" y1="113"/>
       <Trace x0="245" y0="94" x1="256" y1="94"/>
       <Trace x0="245" y0="90" x1="245" y1="94"/>
       <Trace x0="221" y0="90" x1="245" y1="90"/>
-      <Trace x0="352" y0="123" x1="370" y1="123"/>
-      <Trace x0="352" y0="127" x1="352" y1="123"/>
-      <Trace x0="335" y0="127" x1="352" y1="127"/>
       <Trace x0="103" y0="101" x1="142" y1="101"/>
-      <Trace x0="204" y0="200" x1="164" y1="200"/>
-      <Trace x0="355" y0="137" x1="368" y1="137"/>
-      <Trace x0="355" y0="143" x1="355" y1="137"/>
-      <Trace x0="341" y0="143" x1="355" y1="143"/>
-      <Trace x0="274" y0="245" x1="287" y1="245"/>
-      <Trace x0="274" y0="259" x1="274" y1="245"/>
-      <Trace x0="260" y0="259" x1="274" y1="259"/>
-      <Trace x0="403" y0="127" x1="380" y1="127"/>
-      <Trace x0="403" y0="119" x1="403" y1="127"/>
-      <Trace x0="413" y0="119" x1="403" y1="119"/>
-      <Trace x0="221" y0="194" x1="262" y1="194"/>
+      <Trace x0="204" y0="172" x1="164" y1="172"/>
+      <Trace x0="274" y0="217" x1="287" y1="217"/>
+      <Trace x0="274" y0="231" x1="274" y1="217"/>
+      <Trace x0="260" y0="231" x1="274" y1="231"/>
+      <Trace x0="221" y0="166" x1="262" y1="166"/>
       <Trace x0="141" y0="97" x1="142" y1="97"/>
       <Trace x0="141" y0="98" x1="141" y1="97"/>
       <Trace x0="122" y0="98" x1="141" y1="98"/>
       <Trace x0="122" y0="97" x1="122" y1="98"/>
       <Trace x0="101" y0="97" x1="122" y1="97"/>
-      <Trace x0="215" y0="234" x1="256" y1="234"/>
-      <Trace x0="215" y0="238" x1="256" y1="238"/>
-      <Trace x0="221" y0="202" x1="262" y1="202"/>
+      <Trace x0="215" y0="206" x1="256" y1="206"/>
+      <Trace x0="215" y0="210" x1="256" y1="210"/>
+      <Trace x0="221" y0="174" x1="262" y1="174"/>
       <Trace x0="101" y0="105" x1="143" y1="105"/>
       <Trace x0="101" y0="93" x1="143" y1="93"/>
-      <Trace x0="222" y0="196" x1="261" y1="196"/>
-      <Trace x0="222" y0="198" x1="222" y1="196"/>
-      <Trace x0="221" y0="198" x1="222" y1="198"/>
-      <Trace x0="215" y0="259" x1="257" y1="259"/>
-      <Trace x0="354" y0="136" x1="365" y1="136"/>
-      <Trace x0="354" y0="139" x1="354" y1="136"/>
-      <Trace x0="341" y0="139" x1="354" y1="139"/>
-      <Trace x0="406" y0="75" x1="381" y1="75"/>
-      <Trace x0="406" y0="77" x1="406" y1="75"/>
-      <Trace x0="425" y0="77" x1="406" y1="77"/>
-      <Trace x0="255" y0="204" x1="255" y1="196"/>
-      <Trace x0="261" y0="204" x1="255" y1="204"/>
-      <Trace x0="318" y0="196" x1="272" y1="196"/>
-      <Trace x0="126" y0="198" x1="154" y1="198"/>
-      <Trace x0="126" y0="203" x1="126" y1="198"/>
-      <Trace x0="113" y0="203" x1="126" y1="203"/>
-      <Trace x0="318" y0="204" x1="272" y1="204"/>
-      <Trace x0="107" y0="192" x1="154" y1="192"/>
+      <Trace x0="222" y0="168" x1="261" y1="168"/>
+      <Trace x0="222" y0="170" x1="222" y1="168"/>
+      <Trace x0="221" y0="170" x1="222" y1="170"/>
+      <Trace x0="215" y0="231" x1="257" y1="231"/>
+      <Trace x0="341" y0="220" x1="385" y1="220"/>
+      <Trace x0="341" y0="216" x1="385" y1="216"/>
+      <Trace x0="428" y0="138" x1="428" y1="159"/>
+      <Trace x0="415" y0="138" x1="428" y1="138"/>
+      <Trace x0="415" y0="137" x1="415" y1="138"/>
+      <Trace x0="416" y0="137" x1="415" y1="137"/>
+      <Trace x0="426" y0="132" x1="426" y1="161"/>
+      <Trace x0="415" y0="132" x1="426" y1="132"/>
+      <Trace x0="415" y0="133" x1="415" y1="132"/>
+      <Trace x0="416" y0="133" x1="415" y1="133"/>
+      <Trace x0="384" y0="117" x1="376" y1="117"/>
+      <Trace x0="384" y0="137" x1="384" y1="117"/>
+      <Trace x0="400" y0="137" x1="384" y1="137"/>
+      <Trace x0="400" y0="138" x1="400" y1="137"/>
+      <Trace x0="255" y0="176" x1="255" y1="168"/>
+      <Trace x0="261" y0="176" x1="255" y1="176"/>
+      <Trace x0="318" y0="168" x1="272" y1="168"/>
+      <Trace x0="126" y0="170" x1="154" y1="170"/>
+      <Trace x0="126" y0="175" x1="126" y1="170"/>
+      <Trace x0="113" y0="175" x1="126" y1="175"/>
+      <Trace x0="318" y0="176" x1="272" y1="176"/>
+      <Trace x0="438" y0="216" x1="392" y1="216"/>
+      <Trace x0="107" y0="164" x1="154" y1="164"/>
       <Trace x0="182" y0="97" x1="165" y1="97"/>
       <Trace x0="182" y0="82" x1="182" y1="97"/>
       <Trace x0="198" y0="82" x1="182" y1="82"/>
@@ -668,187 +1188,127 @@
       <Trace x0="118" y0="91" x1="140" y1="91"/>
       <Trace x0="118" y0="95" x1="118" y1="91"/>
       <Trace x0="94" y0="95" x1="118" y1="95"/>
-      <Trace x0="150" y0="218" x1="148" y1="218"/>
-      <Trace x0="150" y0="234" x1="150" y1="218"/>
-      <Trace x0="173" y0="234" x1="150" y1="234"/>
-      <Trace x0="173" y0="218" x1="173" y1="234"/>
-      <Trace x0="198" y0="218" x1="173" y1="218"/>
-      <Trace x0="466" y0="244" x1="416" y1="244"/>
-      <Trace x0="390" y0="131" x1="380" y1="131"/>
-      <Trace x0="390" y0="113" x1="390" y1="131"/>
-      <Trace x0="413" y0="113" x1="390" y1="113"/>
-      <Trace x0="101" y0="196" x1="154" y1="196"/>
-      <Trace x0="101" y0="200" x1="154" y1="200"/>
-      <Trace x0="397" y0="117" x1="380" y1="117"/>
-      <Trace x0="397" y0="129" x1="397" y1="117"/>
-      <Trace x0="421" y0="129" x1="397" y1="129"/>
-      <Trace x0="254" y0="134" x1="264" y1="134"/>
-      <Trace x0="254" y0="145" x1="254" y1="134"/>
-      <Trace x0="221" y0="145" x1="254" y1="145"/>
-      <Trace x0="131" y0="213" x1="131" y1="200"/>
-      <Trace x0="113" y0="213" x1="131" y1="213"/>
-      <Trace x0="132" y0="202" x1="154" y1="202"/>
-      <Trace x0="132" y0="210" x1="132" y1="202"/>
-      <Trace x0="107" y0="210" x1="132" y1="210"/>
-      <Trace x0="107" y0="208" x1="107" y1="210"/>
-      <Trace x0="105" y0="208" x1="107" y1="208"/>
+      <Trace x0="254" y0="126" x1="264" y1="126"/>
+      <Trace x0="254" y0="133" x1="254" y1="126"/>
+      <Trace x0="221" y0="133" x1="254" y1="133"/>
+      <Trace x0="150" y0="190" x1="148" y1="190"/>
+      <Trace x0="150" y0="206" x1="150" y1="190"/>
+      <Trace x0="173" y0="206" x1="150" y1="206"/>
+      <Trace x0="173" y0="190" x1="173" y1="206"/>
+      <Trace x0="198" y0="190" x1="173" y1="190"/>
+      <Trace x0="418" y0="142" x1="418" y1="171"/>
+      <Trace x0="420" y0="142" x1="418" y1="142"/>
+      <Trace x0="420" y0="127" x1="420" y1="142"/>
+      <Trace x0="414" y0="127" x1="420" y1="127"/>
+      <Trace x0="414" y0="121" x1="414" y1="127"/>
+      <Trace x0="416" y0="121" x1="414" y1="121"/>
+      <Trace x0="255" y0="128" x1="264" y1="128"/>
+      <Trace x0="255" y0="137" x1="255" y1="128"/>
+      <Trace x0="221" y0="137" x1="255" y1="137"/>
+      <Trace x0="101" y0="168" x1="154" y1="168"/>
+      <Trace x0="101" y0="172" x1="154" y1="172"/>
+      <Trace x0="131" y0="185" x1="131" y1="172"/>
+      <Trace x0="113" y0="185" x1="131" y1="185"/>
+      <Trace x0="419" y0="150" x1="419" y1="167"/>
+      <Trace x0="413" y0="150" x1="419" y1="150"/>
+      <Trace x0="413" y0="135" x1="413" y1="150"/>
+      <Trace x0="408" y0="135" x1="413" y1="135"/>
+      <Trace x0="408" y0="127" x1="408" y1="135"/>
+      <Trace x0="413" y0="127" x1="408" y1="127"/>
+      <Trace x0="413" y0="113" x1="413" y1="127"/>
+      <Trace x0="416" y0="113" x1="413" y1="113"/>
+      <Trace x0="132" y0="174" x1="154" y1="174"/>
+      <Trace x0="132" y0="182" x1="132" y1="174"/>
+      <Trace x0="107" y0="182" x1="132" y1="182"/>
+      <Trace x0="107" y0="180" x1="107" y1="182"/>
+      <Trace x0="105" y0="180" x1="107" y1="180"/>
       <Trace x0="274" y0="95" x1="267" y1="95"/>
       <Trace x0="274" y0="91" x1="274" y1="95"/>
       <Trace x0="318" y0="91" x1="274" y1="91"/>
-      <Trace x0="278" y0="243" x1="287" y1="243"/>
-      <Trace x0="278" y0="248" x1="278" y1="243"/>
-      <Trace x0="237" y0="248" x1="278" y1="248"/>
+      <Trace x0="278" y0="215" x1="287" y1="215"/>
+      <Trace x0="278" y0="220" x1="278" y1="215"/>
+      <Trace x0="237" y0="220" x1="278" y1="220"/>
       <Trace x0="273" y0="91" x1="267" y1="91"/>
       <Trace x0="273" y0="87" x1="273" y1="91"/>
       <Trace x0="318" y0="87" x1="273" y1="87"/>
-      <Trace x0="392" y0="129" x1="380" y1="129"/>
-      <Trace x0="392" y0="107" x1="392" y1="129"/>
-      <Trace x0="413" y0="107" x1="392" y1="107"/>
-      <Trace x0="402" y0="121" x1="380" y1="121"/>
-      <Trace x0="402" y0="135" x1="402" y1="121"/>
-      <Trace x0="421" y0="135" x1="402" y1="135"/>
-      <Trace x0="255" y0="136" x1="264" y1="136"/>
-      <Trace x0="255" y0="149" x1="255" y1="136"/>
-      <Trace x0="221" y0="149" x1="255" y1="149"/>
-      <Trace x0="106" y0="205" x1="132" y1="205"/>
-      <Trace x0="106" y0="204" x1="106" y1="205"/>
-      <Trace x0="97" y0="204" x1="106" y1="204"/>
-      <Trace x0="404" y0="123" x1="380" y1="123"/>
-      <Trace x0="404" y0="141" x1="404" y1="123"/>
-      <Trace x0="421" y0="141" x1="404" y1="141"/>
-      <Trace x0="127" y0="194" x1="127" y1="198"/>
-      <Trace x0="103" y0="194" x1="127" y1="194"/>
-      <Trace x0="103" y0="192" x1="103" y1="194"/>
-      <Trace x0="101" y0="192" x1="103" y1="192"/>
-      <Trace x0="128" y0="194" x1="154" y1="194"/>
-      <Trace x0="128" y0="195" x1="128" y1="194"/>
-      <Trace x0="102" y0="195" x1="128" y1="195"/>
-      <Trace x0="102" y0="194" x1="102" y1="195"/>
-      <Trace x0="95" y0="194" x1="102" y1="194"/>
-      <Trace x0="407" y0="171" x1="380" y1="171"/>
-      <Trace x0="407" y0="183" x1="407" y1="171"/>
-      <Trace x0="428" y0="183" x1="407" y1="183"/>
-      <Trace x0="441" y0="179" x1="441" y1="191"/>
-      <Trace x0="428" y0="179" x1="441" y1="179"/>
-      <Trace x0="428" y0="148" x1="428" y1="179"/>
-      <Trace x0="432" y0="148" x1="428" y1="148"/>
-      <Trace x0="432" y0="146" x1="432" y1="148"/>
-      <Trace x0="428" y0="146" x1="432" y1="146"/>
-      <Trace x0="428" y0="141" x1="428" y1="146"/>
-      <Trace x0="427" y0="141" x1="428" y1="141"/>
-      <Trace x0="453" y0="178" x1="453" y1="179"/>
-      <Trace x0="429" y0="178" x1="453" y1="178"/>
-      <Trace x0="429" y0="149" x1="429" y1="178"/>
-      <Trace x0="433" y0="149" x1="429" y1="149"/>
-      <Trace x0="433" y0="134" x1="433" y1="149"/>
-      <Trace x0="428" y0="134" x1="433" y1="134"/>
-      <Trace x0="428" y0="129" x1="428" y1="134"/>
-      <Trace x0="427" y0="129" x1="428" y1="129"/>
-      <Trace x0="341" y0="248" x1="409" y1="248"/>
-      <Trace x0="341" y0="244" x1="409" y1="244"/>
-      <Trace x0="399" y0="119" x1="380" y1="119"/>
-      <Trace x0="399" y0="147" x1="399" y1="119"/>
-      <Trace x0="421" y0="147" x1="399" y1="147"/>
-      <Trace x0="438" y0="125" x1="380" y1="125"/>
-      <Trace x0="438" y0="113" x1="438" y1="125"/>
-      <Trace x0="439" y0="113" x1="438" y1="113"/>
-      <Trace x0="444" y0="183" x1="452" y1="183"/>
-      <Trace x0="444" y0="147" x1="444" y1="183"/>
-      <Trace x0="427" y0="147" x1="444" y1="147"/>
-      <Trace x0="341" y0="95" x1="426" y1="95"/>
-      <Trace x0="383" y0="79" x1="426" y1="79"/>
-      <Trace x0="383" y0="89" x1="383" y1="79"/>
-      <Trace x0="367" y0="89" x1="383" y1="89"/>
-      <Trace x0="367" y0="79" x1="367" y1="89"/>
-      <Trace x0="341" y0="79" x1="367" y1="79"/>
-      <Trace x0="384" y0="87" x1="426" y1="87"/>
-      <Trace x0="384" y0="90" x1="384" y1="87"/>
-      <Trace x0="365" y0="90" x1="384" y1="90"/>
-      <Trace x0="365" y0="87" x1="365" y1="90"/>
-      <Trace x0="341" y0="87" x1="365" y1="87"/>
-      <Trace x0="341" y0="91" x1="426" y1="91"/>
-      <Trace x0="385" y0="83" x1="426" y1="83"/>
-      <Trace x0="385" y0="92" x1="385" y1="83"/>
-      <Trace x0="363" y0="92" x1="385" y1="92"/>
-      <Trace x0="363" y0="83" x1="363" y1="92"/>
-      <Trace x0="341" y0="83" x1="363" y1="83"/>
+      <Trace x0="106" y0="177" x1="132" y1="177"/>
+      <Trace x0="106" y0="176" x1="106" y1="177"/>
+      <Trace x0="97" y0="176" x1="106" y1="176"/>
+      <Trace x0="127" y0="166" x1="127" y1="170"/>
+      <Trace x0="103" y0="166" x1="127" y1="166"/>
+      <Trace x0="103" y0="164" x1="103" y1="166"/>
+      <Trace x0="101" y0="164" x1="103" y1="164"/>
+      <Trace x0="128" y0="166" x1="154" y1="166"/>
+      <Trace x0="128" y0="167" x1="128" y1="166"/>
+      <Trace x0="102" y0="167" x1="128" y1="167"/>
+      <Trace x0="102" y0="166" x1="102" y1="167"/>
+      <Trace x0="95" y0="166" x1="102" y1="166"/>
+      <Trace x0="341" y0="95" x1="402" y1="95"/>
+      <Trace x0="378" y0="79" x1="402" y1="79"/>
+      <Trace x0="378" y0="89" x1="378" y1="79"/>
+      <Trace x0="364" y0="89" x1="378" y1="89"/>
+      <Trace x0="364" y0="79" x1="364" y1="89"/>
+      <Trace x0="341" y0="79" x1="364" y1="79"/>
+      <Trace x0="379" y0="87" x1="402" y1="87"/>
+      <Trace x0="379" y0="90" x1="379" y1="87"/>
+      <Trace x0="363" y0="90" x1="379" y1="90"/>
+      <Trace x0="363" y0="87" x1="363" y1="90"/>
+      <Trace x0="341" y0="87" x1="363" y1="87"/>
+      <Trace x0="341" y0="91" x1="402" y1="91"/>
+      <Trace x0="380" y0="83" x1="402" y1="83"/>
+      <Trace x0="380" y0="92" x1="380" y1="83"/>
+      <Trace x0="362" y0="92" x1="380" y1="92"/>
+      <Trace x0="362" y0="83" x1="362" y1="92"/>
+      <Trace x0="341" y0="83" x1="362" y1="83"/>
+      <Trace x0="399" y0="81" x1="402" y1="81"/>
+      <Trace x0="399" y0="93" x1="399" y1="81"/>
+      <Trace x0="361" y0="93" x1="399" y1="93"/>
+      <Trace x0="361" y0="81" x1="361" y1="93"/>
+      <Trace x0="335" y0="81" x1="361" y1="81"/>
+      <Trace x0="382" y0="89" x1="402" y1="89"/>
+      <Trace x0="382" y0="94" x1="382" y1="89"/>
+      <Trace x0="360" y0="94" x1="382" y1="94"/>
+      <Trace x0="360" y0="89" x1="360" y1="94"/>
+      <Trace x0="335" y0="89" x1="360" y1="89"/>
+      <Trace x0="400" y0="93" x1="402" y1="93"/>
+      <Trace x0="400" y0="94" x1="400" y1="93"/>
+      <Trace x0="399" y0="94" x1="400" y1="94"/>
+      <Trace x0="399" y0="97" x1="399" y1="94"/>
+      <Trace x0="336" y0="97" x1="399" y1="97"/>
+      <Trace x0="336" y0="93" x1="336" y1="97"/>
+      <Trace x0="335" y0="93" x1="336" y1="93"/>
+      <Trace x0="384" y0="85" x1="402" y1="85"/>
+      <Trace x0="384" y0="96" x1="384" y1="85"/>
+      <Trace x0="359" y0="96" x1="384" y1="96"/>
+      <Trace x0="359" y0="85" x1="359" y1="96"/>
+      <Trace x0="335" y0="85" x1="359" y1="85"/>
+      <Trace x0="431" y0="160" x1="431" y1="163"/>
+      <Trace x0="432" y0="160" x1="431" y1="160"/>
+      <Trace x0="432" y0="116" x1="432" y1="160"/>
+      <Trace x0="415" y0="116" x1="432" y1="116"/>
+      <Trace x0="415" y0="117" x1="415" y1="116"/>
+      <Trace x0="416" y0="117" x1="415" y1="117"/>
+      <Trace x0="430" y0="126" x1="430" y1="175"/>
+      <Trace x0="415" y0="126" x1="430" y1="126"/>
+      <Trace x0="415" y0="125" x1="415" y1="126"/>
+      <Trace x0="416" y0="125" x1="415" y1="125"/>
+      <Trace x0="292" y0="115" x1="292" y1="126"/>
+      <Trace x0="221" y0="115" x1="292" y1="115"/>
       <Trace x0="245" y0="85" x1="245" y1="90"/>
       <Trace x0="288" y0="85" x1="245" y1="85"/>
       <Trace x0="288" y0="79" x1="288" y1="85"/>
       <Trace x0="296" y0="79" x1="288" y1="79"/>
-      <Trace x0="382" y0="81" x1="426" y1="81"/>
-      <Trace x0="382" y0="93" x1="382" y1="81"/>
-      <Trace x0="337" y0="93" x1="382" y1="93"/>
-      <Trace x0="337" y0="81" x1="337" y1="93"/>
-      <Trace x0="335" y0="81" x1="337" y1="81"/>
-      <Trace x0="386" y0="89" x1="426" y1="89"/>
-      <Trace x0="386" y0="94" x1="386" y1="89"/>
-      <Trace x0="361" y0="94" x1="386" y1="94"/>
-      <Trace x0="361" y0="89" x1="361" y1="94"/>
-      <Trace x0="335" y0="89" x1="361" y1="89"/>
-      <Trace x0="383" y0="93" x1="426" y1="93"/>
-      <Trace x0="383" y0="97" x1="383" y1="93"/>
-      <Trace x0="336" y0="97" x1="383" y1="97"/>
-      <Trace x0="336" y0="93" x1="336" y1="97"/>
-      <Trace x0="335" y0="93" x1="336" y1="93"/>
-      <Trace x0="387" y0="85" x1="426" y1="85"/>
-      <Trace x0="387" y0="96" x1="387" y1="85"/>
-      <Trace x0="359" y0="96" x1="387" y1="96"/>
-      <Trace x0="359" y0="85" x1="359" y1="96"/>
-      <Trace x0="335" y0="85" x1="359" y1="85"/>
       <Trace x0="251" y0="100" x1="251" y1="96"/>
       <Trace x0="289" y0="100" x1="251" y1="100"/>
       <Trace x0="289" y0="77" x1="289" y1="100"/>
       <Trace x0="296" y0="77" x1="289" y1="77"/>
-      <Trace x0="446" y0="135" x1="446" y1="189"/>
-      <Trace x0="427" y0="135" x1="446" y1="135"/>
-      <Trace x0="292" y0="115" x1="292" y1="134"/>
-      <Trace x0="221" y0="115" x1="292" y1="115"/>
-      <Trace x0="443" y0="176" x1="443" y1="199"/>
-      <Trace x0="430" y0="176" x1="443" y1="176"/>
-      <Trace x0="430" y0="150" x1="430" y1="176"/>
-      <Trace x0="434" y0="150" x1="430" y1="150"/>
-      <Trace x0="434" y0="145" x1="434" y1="150"/>
-      <Trace x0="432" y0="145" x1="434" y1="145"/>
-      <Trace x0="432" y0="128" x1="432" y1="145"/>
-      <Trace x0="428" y0="128" x1="432" y1="128"/>
-      <Trace x0="428" y0="123" x1="428" y1="128"/>
-      <Trace x0="424" y0="123" x1="428" y1="123"/>
-      <Trace x0="424" y0="119" x1="424" y1="123"/>
-      <Trace x0="419" y0="119" x1="424" y1="119"/>
-      <Trace x0="442" y0="177" x1="442" y1="195"/>
-      <Trace x0="427" y0="177" x1="442" y1="177"/>
-      <Trace x0="427" y0="151" x1="427" y1="177"/>
-      <Trace x0="435" y0="151" x1="427" y1="151"/>
-      <Trace x0="435" y0="127" x1="435" y1="151"/>
-      <Trace x0="423" y0="127" x1="435" y1="127"/>
-      <Trace x0="423" y0="123" x1="423" y1="127"/>
-      <Trace x0="411" y0="123" x1="423" y1="123"/>
-      <Trace x0="411" y0="117" x1="411" y1="123"/>
-      <Trace x0="423" y0="117" x1="411" y1="117"/>
-      <Trace x0="423" y0="113" x1="423" y1="117"/>
-      <Trace x0="419" y0="113" x1="423" y1="113"/>
-      <Trace x0="457" y0="113" x1="457" y1="203"/>
-      <Trace x0="445" y0="113" x1="457" y1="113"/>
-      <Trace x0="450" y0="192" x1="453" y1="192"/>
-      <Trace x0="450" y0="124" x1="450" y1="192"/>
-      <Trace x0="409" y0="124" x1="450" y1="124"/>
-      <Trace x0="409" y0="111" x1="409" y1="124"/>
-      <Trace x0="420" y0="111" x1="409" y1="111"/>
-      <Trace x0="420" y0="107" x1="420" y1="111"/>
-      <Trace x0="419" y0="107" x1="420" y1="107"/>
-      <Trace x0="353" y0="141" x1="353" y1="135"/>
-      <Trace x0="354" y0="141" x1="353" y1="141"/>
-      <Trace x0="354" y0="199" x1="354" y1="141"/>
-      <Trace x0="429" y0="199" x1="354" y1="199"/>
-      <Trace x0="357" y0="139" x1="357" y1="129"/>
-      <Trace x0="356" y0="139" x1="357" y1="139"/>
-      <Trace x0="356" y0="197" x1="356" y1="139"/>
-      <Trace x0="429" y0="197" x1="356" y1="197"/>
-      <Trace x0="352" y0="142" x1="352" y1="127"/>
-      <Trace x0="353" y0="142" x1="352" y1="142"/>
-      <Trace x0="353" y0="191" x1="353" y1="142"/>
-      <Trace x0="429" y0="191" x1="353" y1="191"/>
+      <Trace x0="359" y0="163" x1="359" y1="123"/>
+      <Trace x0="405" y0="163" x1="359" y1="163"/>
+      <Trace x0="351" y0="171" x1="351" y1="127"/>
+      <Trace x0="405" y0="171" x1="351" y1="171"/>
+      <Trace x0="352" y0="129" x1="353" y1="129"/>
+      <Trace x0="352" y0="169" x1="352" y1="129"/>
+      <Trace x0="405" y0="169" x1="352" y1="169"/>
     </Circuit>
   </Circuits>
 </Logicim>

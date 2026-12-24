@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/UART/RS232/RS232.kicad_sch" madeWith="5" contents="-4814930873762519466" converted="5927863758412886207" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/UART/RS232/RS232.kicad_sch" madeWith="6" contents="-4814930873762519466" converted="5927863758412886207" pinsPlaced="true">
       <Connector reference="J1" pins="32">
         <ConnectorPin number="1" x="22.860000000000003" y="147.31999999999999"/>
         <ConnectorPin number="2" x="22.860000000000003" y="149.85999999999999"/>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Graphics/Graphics Signals/Graphics Signals.kicad_sch" madeWith="5" contents="8270384950642119983" converted="3901099421505460523" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Graphics/Graphics Signals/Graphics Signals.kicad_sch" madeWith="6" contents="8270384950642119983" converted="3901099421505460523" pinsPlaced="true">
       <Connector reference="J7" pins="32">
         <ConnectorPin number="1" x="39.370000000000005" y="83.819999999999993"/>
         <ConnectorPin number="2" x="39.370000000000005" y="86.359999999999999"/>
@@ -58,8 +58,8 @@
       <Row cells="1 0 0 0 H H L L" note="Its write"/>
       <Row cells="1 0 1 0 H H L L"/>
       <Row cells="1 0 0 0 H L H L" note="The next read"/>
-      <Row cells="1 0 1 1 H L H L" note="It's transparent"/>
-      <Row cells="1 0 0 1 H H H H" note="so there's no write"/>
+      <Row cells="1 0 1 1 H L H L" note="It&apos;s transparent"/>
+      <Row cells="1 0 0 1 H H H H" note="so there&apos;s no write"/>
       <Row cells="1 0 1 0 H H L L"/>
       <Row cells="1 0 0 0 H L H L"/>
       <Row cells="0 0 0 0 L H H H" note="Done"/>
@@ -90,7 +90,7 @@
       <Column pins="~{Main WD}"/>
       <Column pins="~{Main Read}"/>
       <Column pins="~{Main Write}"/>
-      <Row cells="0 0 0 0 1 Z Z H H" note="Not this board's turn"/>
+      <Row cells="0 0 0 0 1 Z Z H H" note="Not this board&apos;s turn"/>
       <Row cells="1 1 0 0 0 H H H H" note="Start"/>
       <Row cells="1 0 1 0 0 H H H H"/>
       <Row cells="1 0 0 0 0 L H L H" note="Read"/>

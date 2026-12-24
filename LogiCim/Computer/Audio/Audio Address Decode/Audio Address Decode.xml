@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Audio/Audio Address Decode/Audio Address Decode.kicad_sch" madeWith="5" contents="2435693846761252788" converted="-7301292758058499760" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Audio/Audio Address Decode/Audio Address Decode.kicad_sch" madeWith="6" contents="2435693846761252788" converted="-7301292758058499760" pinsPlaced="true">
       <Connector reference="J1" pins="24">
         <ConnectorPin number="1" x="38.099999999999994" y="46.990000000000002"/>
         <ConnectorPin number="2" x="38.099999999999994" y="49.530000000000001"/>
@@ -56,8 +56,8 @@
       <Column pins="~{Device RAM}"/>
       <Column pins="~{CLK}"/>
       <Column pins="Sound Address"/>
-      <Row cells="1 1 H" note="The sound's half"/>
-      <Row cells="1 0 L" note="The processor's"/>
+      <Row cells="1 1 H" note="The sound&apos;s half"/>
+      <Row cells="1 0 L" note="The processor&apos;s"/>
       <Row cells="0 1 L" note="The processor has the RAM"/>
       <Row cells="0 0 L"/>
     </Test>

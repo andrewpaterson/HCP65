@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 Main Memory Data/HCP65 Main Memory Data.kicad_sch" madeWith="5" contents="8791214395670728740" converted="6341997414404876486" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 Main Memory Data/HCP65 Main Memory Data.kicad_sch" madeWith="6" contents="8791214395670728740" converted="6341997414404876486" pinsPlaced="true">
       <Connector reference="J5" pins="32">
         <ConnectorPin number="1" x="27.940000000000001" y="24.129999999999999"/>
         <ConnectorPin number="2" x="27.940000000000001" y="26.669999999999998"/>
@@ -37,6 +37,27 @@
         <ConnectorPin number="17" x="48.260000000000005" y="62.230000000000004"/>
       </Connector>
     </Schematic>
+    <Test name="Reads and writes" circuit="HCP65 Main Memory Data">
+      <Column pins="~{Main Slot}"/>
+      <Column pins="~{Main}"/>
+      <Column pins="~{Main RD}"/>
+      <Column pins="~{Main WD}"/>
+      <Column pins="D0..D7"/>
+      <Column pins="MD0..MD7"/>
+      <Row cells="1 1 1 1 Z Z"/>
+      <Row cells="0 0 1 1 Z Z" note="No strobe"/>
+      <Row cells="0 0 0 1 =5A 5A" note="A read"/>
+      <Row cells="0 0 0 1 =A5 A5"/>
+      <Row cells="0 0 1 1 Z Z"/>
+      <Row cells="0 0 1 0 3C =3C" note="A write"/>
+      <Row cells="0 0 1 0 C3 =C3"/>
+      <Row cells="0 0 1 1 Z Z"/>
+      <Row cells="1 0 0 1 Z 5A" note="Not its slot"/>
+      <Row cells="1 0 1 0 5A Z"/>
+      <Row cells="0 1 0 1 Z 5A" note="Not main memory"/>
+      <Row cells="0 1 1 0 5A Z"/>
+      <Row cells="1 1 1 1 Z Z"/>
+    </Test>
     <Circuit type="HCP65 Main Memory Data">
       <Logic74Package name="IC3" x="138" y="51" rotation="East" schematicSymbol="13e53b2b-f177-4af8-b638-0b572b8dc0c9" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="543" pinSpacing="2" pinLayout="CEAB=L0,CEBA=L8,A0=L16,A1=L18,A2=L20,A3=L22,A4=L24,A5=L26,A6=L28,A7=L30,B0=R16,B1=R18,B2=R20,B3=R22,B4=R24,B5=R26,B6=R28,B7=R30,LEAB=L2,OEAB=L4,LEBA=L10,OEBA=L12"/>
       <Logic74Unit name="IC2" x="61" y="54" rotation="East" schematicSymbol="35d502e9-07b2-4616-9f65-9cccbc6dd16c" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G332" unit="A" pinSpacing="2"/>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 MPU Memory/HCP65 MPU Memory.kicad_sch" madeWith="5" contents="-4869984157034445502" converted="-4378699490886188987" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 MPU Memory/HCP65 MPU Memory.kicad_sch" madeWith="6" contents="-4869984157034445502" converted="-4378699490886188987" pinsPlaced="true">
       <Connector reference="J8" pins="48">
         <ConnectorPin number="1" x="25.400000000000002" y="118.11"/>
         <ConnectorPin number="2" x="25.400000000000002" y="120.65000000000001"/>
@@ -53,6 +53,156 @@
         <ConnectorPin number="25" x="45.719999999999999" y="176.53"/>
       </Connector>
     </Schematic>
+    <Test name="The RAM" circuit="HCP65 MPU Memory">
+      <Column pins="~{Main}"/>
+      <Column pins="~{Register}"/>
+      <Column pins="~{ROM}"/>
+      <Column pins="~{RAM}"/>
+      <Column pins="~{RD}"/>
+      <Column pins="~{WD}"/>
+      <Column pins="A0..A18"/>
+      <Column pins="D0..D7"/>
+      <Column pins="H0..H2"/>
+      <Row cells="1 1 1 1 1 1 0 Z Z"/>
+      <Row cells="1 1 1 0 1 1 00000 11 =0" note="Writes"/>
+      <Row cells="1 1 1 0 1 0 00000 11 =0"/>
+      <Row cells="1 1 1 0 1 1 00000 11 =0"/>
+      <Row cells="1 1 1 0 1 1 7FFFF 22 =0"/>
+      <Row cells="1 1 1 0 1 0 7FFFF 22 =0"/>
+      <Row cells="1 1 1 0 1 1 7FFFF 22 =0"/>
+      <Row cells="1 1 1 0 1 1 00001 30 =0"/>
+      <Row cells="1 1 1 0 1 0 00001 30 =0"/>
+      <Row cells="1 1 1 0 1 1 00001 30 =0"/>
+      <Row cells="1 1 1 0 1 1 00002 31 =0"/>
+      <Row cells="1 1 1 0 1 0 00002 31 =0"/>
+      <Row cells="1 1 1 0 1 1 00002 31 =0"/>
+      <Row cells="1 1 1 0 1 1 00004 32 =0"/>
+      <Row cells="1 1 1 0 1 0 00004 32 =0"/>
+      <Row cells="1 1 1 0 1 1 00004 32 =0"/>
+      <Row cells="1 1 1 0 1 1 00008 33 =0"/>
+      <Row cells="1 1 1 0 1 0 00008 33 =0"/>
+      <Row cells="1 1 1 0 1 1 00008 33 =0"/>
+      <Row cells="1 1 1 0 1 1 00010 34 =0"/>
+      <Row cells="1 1 1 0 1 0 00010 34 =0"/>
+      <Row cells="1 1 1 0 1 1 00010 34 =0"/>
+      <Row cells="1 1 1 0 1 1 00020 35 =0"/>
+      <Row cells="1 1 1 0 1 0 00020 35 =0"/>
+      <Row cells="1 1 1 0 1 1 00020 35 =0"/>
+      <Row cells="1 1 1 0 1 1 00040 36 =0"/>
+      <Row cells="1 1 1 0 1 0 00040 36 =0"/>
+      <Row cells="1 1 1 0 1 1 00040 36 =0"/>
+      <Row cells="1 1 1 0 1 1 00080 37 =0"/>
+      <Row cells="1 1 1 0 1 0 00080 37 =0"/>
+      <Row cells="1 1 1 0 1 1 00080 37 =0"/>
+      <Row cells="1 1 1 0 1 1 00100 38 =0"/>
+      <Row cells="1 1 1 0 1 0 00100 38 =0"/>
+      <Row cells="1 1 1 0 1 1 00100 38 =0"/>
+      <Row cells="1 1 1 0 1 1 00200 39 =0"/>
+      <Row cells="1 1 1 0 1 0 00200 39 =0"/>
+      <Row cells="1 1 1 0 1 1 00200 39 =0"/>
+      <Row cells="1 1 1 0 1 1 00400 3A =0"/>
+      <Row cells="1 1 1 0 1 0 00400 3A =0"/>
+      <Row cells="1 1 1 0 1 1 00400 3A =0"/>
+      <Row cells="1 1 1 0 1 1 00800 3B =0"/>
+      <Row cells="1 1 1 0 1 0 00800 3B =0"/>
+      <Row cells="1 1 1 0 1 1 00800 3B =0"/>
+      <Row cells="1 1 1 0 1 1 01000 3C =0"/>
+      <Row cells="1 1 1 0 1 0 01000 3C =0"/>
+      <Row cells="1 1 1 0 1 1 01000 3C =0"/>
+      <Row cells="1 1 1 0 1 1 02000 3D =0"/>
+      <Row cells="1 1 1 0 1 0 02000 3D =0"/>
+      <Row cells="1 1 1 0 1 1 02000 3D =0"/>
+      <Row cells="1 1 1 0 1 1 04000 3E =0"/>
+      <Row cells="1 1 1 0 1 0 04000 3E =0"/>
+      <Row cells="1 1 1 0 1 1 04000 3E =0"/>
+      <Row cells="1 1 1 0 1 1 08000 3F =0"/>
+      <Row cells="1 1 1 0 1 0 08000 3F =0"/>
+      <Row cells="1 1 1 0 1 1 08000 3F =0"/>
+      <Row cells="1 1 1 0 1 1 10000 40 =0"/>
+      <Row cells="1 1 1 0 1 0 10000 40 =0"/>
+      <Row cells="1 1 1 0 1 1 10000 40 =0"/>
+      <Row cells="1 1 1 0 1 1 20000 41 =0"/>
+      <Row cells="1 1 1 0 1 0 20000 41 =0"/>
+      <Row cells="1 1 1 0 1 1 20000 41 =0"/>
+      <Row cells="1 1 1 0 1 1 40000 42 =0"/>
+      <Row cells="1 1 1 0 1 0 40000 42 =0"/>
+      <Row cells="1 1 1 0 1 1 40000 42 =0"/>
+      <Row cells="1 1 1 0 1 1 0 Z =0"/>
+      <Row cells="1 1 1 0 0 1 00000 =11 =0" note="and reads: every address bit"/>
+      <Row cells="1 1 1 0 1 1 00000 Z =0"/>
+      <Row cells="1 1 1 0 0 1 7FFFF =22 =0"/>
+      <Row cells="1 1 1 0 1 1 7FFFF Z =0"/>
+      <Row cells="1 1 1 0 0 1 00001 =30 =0"/>
+      <Row cells="1 1 1 0 1 1 00001 Z =0"/>
+      <Row cells="1 1 1 0 0 1 00002 =31 =0"/>
+      <Row cells="1 1 1 0 1 1 00002 Z =0"/>
+      <Row cells="1 1 1 0 0 1 00004 =32 =0"/>
+      <Row cells="1 1 1 0 1 1 00004 Z =0"/>
+      <Row cells="1 1 1 0 0 1 00008 =33 =0"/>
+      <Row cells="1 1 1 0 1 1 00008 Z =0"/>
+      <Row cells="1 1 1 0 0 1 00010 =34 =0"/>
+      <Row cells="1 1 1 0 1 1 00010 Z =0"/>
+      <Row cells="1 1 1 0 0 1 00020 =35 =0"/>
+      <Row cells="1 1 1 0 1 1 00020 Z =0"/>
+      <Row cells="1 1 1 0 0 1 00040 =36 =0"/>
+      <Row cells="1 1 1 0 1 1 00040 Z =0"/>
+      <Row cells="1 1 1 0 0 1 00080 =37 =0"/>
+      <Row cells="1 1 1 0 1 1 00080 Z =0"/>
+      <Row cells="1 1 1 0 0 1 00100 =38 =0"/>
+      <Row cells="1 1 1 0 1 1 00100 Z =0"/>
+      <Row cells="1 1 1 0 0 1 00200 =39 =0"/>
+      <Row cells="1 1 1 0 1 1 00200 Z =0"/>
+      <Row cells="1 1 1 0 0 1 00400 =3A =0"/>
+      <Row cells="1 1 1 0 1 1 00400 Z =0"/>
+      <Row cells="1 1 1 0 0 1 00800 =3B =0"/>
+      <Row cells="1 1 1 0 1 1 00800 Z =0"/>
+      <Row cells="1 1 1 0 0 1 01000 =3C =0"/>
+      <Row cells="1 1 1 0 1 1 01000 Z =0"/>
+      <Row cells="1 1 1 0 0 1 02000 =3D =0"/>
+      <Row cells="1 1 1 0 1 1 02000 Z =0"/>
+      <Row cells="1 1 1 0 0 1 04000 =3E =0"/>
+      <Row cells="1 1 1 0 1 1 04000 Z =0"/>
+      <Row cells="1 1 1 0 0 1 08000 =3F =0"/>
+      <Row cells="1 1 1 0 1 1 08000 Z =0"/>
+      <Row cells="1 1 1 0 0 1 10000 =40 =0"/>
+      <Row cells="1 1 1 0 1 1 10000 Z =0"/>
+      <Row cells="1 1 1 0 0 1 20000 =41 =0"/>
+      <Row cells="1 1 1 0 1 1 20000 Z =0"/>
+      <Row cells="1 1 1 0 0 1 40000 =42 =0"/>
+      <Row cells="1 1 1 0 1 1 40000 Z =0"/>
+    </Test>
+    <Test name="The hold count" circuit="HCP65 MPU Memory">
+      <Column pins="~{Main}"/>
+      <Column pins="~{Register}"/>
+      <Column pins="~{ROM}"/>
+      <Column pins="~{RAM}"/>
+      <Column pins="~{RD}"/>
+      <Column pins="~{WD}"/>
+      <Column pins="A0..A18"/>
+      <Column pins="D0..D7"/>
+      <Column pins="H0..H2"/>
+      <Row cells="1 1 1 1 1 1 0 Z Z" note="Nothing"/>
+      <Row cells="0 1 1 1 1 1 0 Z =0" note="Main memory"/>
+      <Row cells="1 0 1 1 1 1 0 Z =1" note="A register"/>
+      <Row cells="1 1 1 0 1 1 0 Z =0" note="The RAM"/>
+      <Row cells="1 1 0 1 1 1 0 Z =3" note="The ROM"/>
+    </Test>
+    <Test name="The ROM" circuit="HCP65 MPU Memory">
+      <Column pins="~{Main}"/>
+      <Column pins="~{Register}"/>
+      <Column pins="~{ROM}"/>
+      <Column pins="~{RAM}"/>
+      <Column pins="~{RD}"/>
+      <Column pins="~{WD}"/>
+      <Column pins="A0..A18"/>
+      <Column pins="D0..D7"/>
+      <Column pins="H0..H2"/>
+      <Row cells="1 1 0 1 1 1 0 Z =3"/>
+      <Row cells="1 1 0 1 0 1 0 =FF =3" note="A blank flash reads FF"/>
+      <Row cells="1 1 0 1 1 1 0 Z =3"/>
+      <Row cells="1 1 0 1 0 1 12345 =FF =3"/>
+      <Row cells="1 1 1 1 1 1 0 Z Z"/>
+    </Test>
     <Circuit type="HCP65 MPU Memory" bottomPositions="8">
       <Memory name="IC25" x="97" y="96" rotation="East" schematicSymbol="0e17640a-e365-4b14-aa83-7db46a29b1f7" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partNumber="AS7C34096A-8TIN" pinSpacing="2" pinLayout="OE=L0,WE=L2,CE=L4,A18=L6,A17=L8,A16=L10,A15=L12,A14=L14,A13=L16,A12=L18,A11=L20,A10=L22,A9=L24,A8=L26,A7=L28,A6=L30,A5=L32,A4=L34,A3=L36,A2=L38,A1=L40,A0=L42,D7=R14,D6=R12,D5=R10,D4=R8,D3=R6,D2=R4,D1=R2,D0=R0"/>
       <Logic74Package name="IC1" x="222" y="102" rotation="East" schematicSymbol="538fa114-5951-4813-a065-d9b4678134f7" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="244" pinSpacing="2" pinLayout="1OE=L0,2OE=L2,1A3=L4,1A2=L6,1A1=L8,1A0=L10,2A3=L12,2A2=L14,2A1=L16,2A0=L18,1Y3=R4,1Y2=R6,1Y1=R8,1Y0=R10,2Y3=R12,2Y2=R14,2Y1=R16,2Y0=R18"/>

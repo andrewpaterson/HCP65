@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/SD Card/SD Card Full Socket/SD Card Full Socket.kicad_sch" madeWith="5" contents="-975782508155948479" converted="5438945408544341827" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/SD Card/SD Card Full Socket/SD Card Full Socket.kicad_sch" madeWith="6" contents="-975782508155948479" converted="5438945408544341827" pinsPlaced="true">
       <Connector reference="J1" pins="16">
         <ConnectorPin number="1" x="142.23999999999998" y="30.48"/>
         <ConnectorPin number="2" x="142.23999999999998" y="33.020000000000003"/>
@@ -68,6 +68,15 @@
       </Connector>
     </Schematic>
     <FaultMark mark="Recorded" fault="Wrong pinout" part="J1" symbol="571ffa08-df57-4f9e-aabe-63e702d02a9e" pin="1" text="1"/>
+    <Test name="No card" circuit="SD Card Full Socket">
+      <Column pins="~{SD Card Enable}"/>
+      <Column pins="DAT0..DAT3"/>
+      <Column pins="SD CMD"/>
+      <Column pins="SD CLK"/>
+      <Row cells="1 Z Z Z" note="Not joined"/>
+      <Row cells="0 =F H H" note="The pulls"/>
+      <Row cells="1 Z Z Z"/>
+    </Test>
     <Circuit type="SD Card Full Socket" bottomPositions="4">
       <Pin name="J1-1" x="132" y="27" rotation="West" schematicSymbol="571ffa08-df57-4f9e-aabe-63e702d02a9e" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="1" inverting="false" clockNotch="false" connectorPins="J1 1"/>
       <Pin name="J1-2" x="132" y="32" rotation="West" schematicSymbol="571ffa08-df57-4f9e-aabe-63e702d02a9e" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J1 2"/>

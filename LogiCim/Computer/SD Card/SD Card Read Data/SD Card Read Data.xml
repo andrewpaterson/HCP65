@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/SD Card/SD Card Read Data/SD Card Read Data.kicad_sch" madeWith="5" contents="3336973172827228385" converted="-3325189636614072612" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/SD Card/SD Card Read Data/SD Card Read Data.kicad_sch" madeWith="6" contents="3336973172827228385" converted="-3325189636614072612" pinsPlaced="true">
       <Connector reference="J1" pins="24">
         <ConnectorPin number="1" x="39.370000000000005" y="41.909999999999997"/>
         <ConnectorPin number="2" x="39.370000000000005" y="44.449999999999996"/>
@@ -29,6 +29,23 @@
         <ConnectorPin number="13" x="59.689999999999998" y="69.849999999999994"/>
       </Connector>
     </Schematic>
+    <Test name="Two halves" circuit="SD Card Read Data">
+      <Column pins="First CLK"/>
+      <Column pins="Second CLK"/>
+      <Column pins="DAT0..DAT3"/>
+      <Column pins="MD0..MD3"/>
+      <Column pins="MD4..MD7"/>
+      <Row cells="0 0 0 X X"/>
+      <Row cells="1 0 A X =A" note="The high half"/>
+      <Row cells="0 0 5 X =A"/>
+      <Row cells="0 1 5 =5 =A" note="The low"/>
+      <Row cells="0 0 F =5 =A"/>
+      <Row cells="0 0 3 =5 =A"/>
+      <Row cells="1 0 3 =5 =3" note="The next byte"/>
+      <Row cells="0 0 C =5 =3"/>
+      <Row cells="0 1 C =C =3"/>
+      <Row cells="0 0 0 =C =3"/>
+    </Test>
     <Circuit type="SD Card Read Data">
       <Logic74Package name="IC2" x="109" y="39" rotation="East" schematicSymbol="390a7ed7-c62b-43e7-b1df-5ce02169f618" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="16374" pinSpacing="2" pinLayout="1OE=L0,1D7=L4,1D5=L8,1D4=L10,1D3=L12,1D2=L14,1D1=L16,1D0=L18,2OE=L22,2D7=L26,2D6=L28,2D5=L30,2D4=L32,2D3=L34,2D2=L36,2D1=L38,2D0=L40,1Q7=R4,1Q6=R6,1Q5=R8,1Q4=R10,1Q3=R12,1Q2=R14,1Q1=R16,1Q0=R18,2Q7=R26,2Q5=R30,2Q4=R32,2Q3=R34,2Q2=R36,2Q1=R38,2Q0=R40,1CP=L2,1D6=L6,2CP=L24,2Q6=R28"/>
       <Pin name="J1-2" x="31" y="38" rotation="West" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J1 2"/>

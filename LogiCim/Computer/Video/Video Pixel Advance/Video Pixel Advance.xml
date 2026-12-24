@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Video/Video Pixel Advance/Video Pixel Advance.kicad_sch" madeWith="5" contents="2935087504440728428" converted="-2241805119272468595" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Video/Video Pixel Advance/Video Pixel Advance.kicad_sch" madeWith="6" contents="2935087504440728428" converted="-2241805119272468595" pinsPlaced="true">
       <Connector reference="J1" pins="32">
         <ConnectorPin number="1" x="39.370000000000005" y="114.3"/>
         <ConnectorPin number="2" x="39.370000000000005" y="116.84"/>
@@ -38,6 +38,103 @@
       </Connector>
     </Schematic>
     <FaultMark mark="Recorded" fault="Not driven" part="IC6" symbol="a83b9989-c79e-4133-94f0-fd85e41c8826" pin="7" text="1"/>
+    <Test name="Plays the pattern" circuit="Video Pixel Advance">
+      <Column pins="~{Reset}"/>
+      <Column pins="Write Pattern Low"/>
+      <Column pins="Write Pattern High"/>
+      <Column pins="D0..D7"/>
+      <Column pins="Enable Pattern"/>
+      <Column pins="CEP"/>
+      <Column pins="CLK"/>
+      <Column pins="Selected Pattern"/>
+      <Row cells="0 0 0 00 0 0 C L" note="Reset"/>
+      <Row cells="1 0 0 00 0 0 0 L"/>
+      <Row cells="1 0 0 0D 0 0 0 L" note="The first four, D, bit 0 first"/>
+      <Row cells="1 1 0 0D 0 0 0 L"/>
+      <Row cells="1 0 0 0D 0 0 0 L"/>
+      <Row cells="1 0 0 92 0 0 0 L" note="and the other eight, 92"/>
+      <Row cells="1 0 1 92 0 0 0 L"/>
+      <Row cells="1 0 0 92 0 0 0 L"/>
+      <Row cells="1 0 0 00 1 1 0 H" note="The first"/>
+      <Row cells="1 0 0 00 1 1 C L"/>
+      <Row cells="1 0 0 00 1 1 C H"/>
+      <Row cells="1 0 0 00 1 1 C H"/>
+      <Row cells="1 0 0 00 1 1 C L"/>
+      <Row cells="1 0 0 00 1 1 C H"/>
+      <Row cells="1 0 0 00 1 1 C L"/>
+      <Row cells="1 0 0 00 1 1 C L"/>
+      <Row cells="1 0 0 00 1 1 C H"/>
+      <Row cells="1 0 0 00 1 1 C L"/>
+      <Row cells="1 0 0 00 1 1 C L"/>
+      <Row cells="1 0 0 00 1 1 C H"/>
+      <Row cells="1 0 0 00 1 1 C H" note="Over again"/>
+      <Row cells="1 0 0 00 1 1 C L"/>
+      <Row cells="1 0 0 00 1 1 C H"/>
+      <Row cells="1 0 0 00 1 1 C H"/>
+      <Row cells="1 0 0 00 1 1 C L"/>
+      <Row cells="1 0 0 00 1 1 C H"/>
+      <Row cells="1 0 0 00 1 1 C L"/>
+      <Row cells="1 0 0 00 1 1 C L"/>
+      <Row cells="1 0 0 00 1 1 C H"/>
+      <Row cells="1 0 0 00 1 1 C L"/>
+      <Row cells="1 0 0 00 1 1 C L"/>
+      <Row cells="1 0 0 00 1 1 C H"/>
+      <Row cells="1 0 0 00 1 1 C H"/>
+      <Row cells="1 0 0 00 1 1 C L"/>
+    </Test>
+    <Test name="Holds with CEP low" circuit="Video Pixel Advance">
+      <Column pins="~{Reset}"/>
+      <Column pins="Write Pattern Low"/>
+      <Column pins="Write Pattern High"/>
+      <Column pins="D0..D7"/>
+      <Column pins="Enable Pattern"/>
+      <Column pins="CEP"/>
+      <Column pins="CLK"/>
+      <Column pins="Selected Pattern"/>
+      <Row cells="0 0 0 00 0 0 C L" note="Reset"/>
+      <Row cells="1 0 0 00 0 0 0 L"/>
+      <Row cells="1 0 0 0D 0 0 0 L" note="The first four, D, bit 0 first"/>
+      <Row cells="1 1 0 0D 0 0 0 L"/>
+      <Row cells="1 0 0 0D 0 0 0 L"/>
+      <Row cells="1 0 0 92 0 0 0 L" note="and the other eight, 92"/>
+      <Row cells="1 0 1 92 0 0 0 L"/>
+      <Row cells="1 0 0 92 0 0 0 L"/>
+      <Row cells="1 0 0 00 1 1 0 H"/>
+      <Row cells="1 0 0 00 1 1 C L"/>
+      <Row cells="1 0 0 00 1 0 C L" note="Held"/>
+      <Row cells="1 0 0 00 1 0 C L"/>
+      <Row cells="1 0 0 00 1 1 C H"/>
+    </Test>
+    <Test name="Starts again with each line" circuit="Video Pixel Advance">
+      <Column pins="~{Reset}"/>
+      <Column pins="Write Pattern Low"/>
+      <Column pins="Write Pattern High"/>
+      <Column pins="D0..D7"/>
+      <Column pins="Enable Pattern"/>
+      <Column pins="CEP"/>
+      <Column pins="CLK"/>
+      <Column pins="Selected Pattern"/>
+      <Row cells="0 0 0 00 0 0 C L" note="Reset"/>
+      <Row cells="1 0 0 00 0 0 0 L"/>
+      <Row cells="1 0 0 0D 0 0 0 L" note="The first four, D, bit 0 first"/>
+      <Row cells="1 1 0 0D 0 0 0 L"/>
+      <Row cells="1 0 0 0D 0 0 0 L"/>
+      <Row cells="1 0 0 92 0 0 0 L" note="and the other eight, 92"/>
+      <Row cells="1 0 1 92 0 0 0 L"/>
+      <Row cells="1 0 0 92 0 0 0 L"/>
+      <Row cells="1 0 0 00 1 1 0 H" note="The first"/>
+      <Row cells="1 0 0 00 1 1 C L"/>
+      <Row cells="1 0 0 00 1 1 C H"/>
+      <Row cells="1 0 0 00 1 1 C H"/>
+      <Row cells="1 0 0 00 1 1 C L"/>
+      <Row cells="1 0 0 00 1 1 C H"/>
+      <Row cells="1 0 0 00 0 1 C L" note="Blank"/>
+      <Row cells="1 0 0 00 0 1 C L"/>
+      <Row cells="1 0 0 00 0 1 C L"/>
+      <Row cells="1 0 0 00 1 1 0 H" note="The next line"/>
+      <Row cells="1 0 0 00 1 1 C L"/>
+      <Row cells="1 0 0 00 1 1 C H"/>
+    </Test>
     <Circuit type="Video Pixel Advance" leftPositions="15" bottomPositions="8">
       <Logic74Package name="IC2" x="74" y="42" rotation="East" schematicSymbol="2f56fa37-81ce-49de-a01e-298e09cb9087" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="16373" pinSpacing="2" pinLayout="1OE=L0,1LE=L2,1D7=L4,1D5=L8,1D4=L10,1D3=L12,1D2=L14,1D1=L16,1D0=L18,2OE=L22,2LE=L24,2D7=L26,2D6=L28,2D5=L30,2D4=L32,2D3=L34,2D2=L36,2D1=L38,2D0=L40,1Q7=R4,1Q6=R6,1Q5=R8,1Q4=R10,1Q3=R12,1Q2=R14,1Q1=R16,1Q0=R18,2Q7=R26,2Q6=R28,2Q5=R30,2Q4=R32,2Q3=R34,2Q2=R36,2Q1=R38,2Q0=R40,1D6=L6"/>
       <Logic74Unit name="IC4" x="130" y="57" rotation="East" schematicSymbol="8813ed32-6ba8-4ce1-ac6e-3f5d826709bb" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="2G04" unit="B" pinSpacing="2"/>

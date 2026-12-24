@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Video/Video Address Reader/Video Address Reader.kicad_sch" madeWith="5" contents="4734646347372280562" converted="-241686455765849532" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Video/Video Address Reader/Video Address Reader.kicad_sch" madeWith="6" contents="4734646347372280562" converted="-241686455765849532" pinsPlaced="true">
       <Connector reference="J1" pins="40">
         <ConnectorPin number="1" x="38.099999999999994" y="80.010000000000005"/>
         <ConnectorPin number="2" x="38.099999999999994" y="82.550000000000011"/>
@@ -45,6 +45,40 @@
         <ConnectorPin number="21" x="58.420000000000002" y="128.27000000000001"/>
       </Connector>
     </Schematic>
+    <Test name="Reads" circuit="Video Address Reader">
+      <Column pins="Read Address Low"/>
+      <Column pins="Read Address High"/>
+      <Column pins="Read Address Bank"/>
+      <Column pins="Pixel CLK"/>
+      <Column pins="C0..C20"/>
+      <Column pins="D0..D7"/>
+      <Row cells="0 0 0 0 123456 Z"/>
+      <Row cells="1 0 0 0 123456 X" note="Read: the low byte"/>
+      <Row cells="1 0 0 1 123456 =56"/>
+      <Row cells="0 0 0 1 123456 Z"/>
+      <Row cells="0 0 0 0 0FFFFF Z" note="It moves on"/>
+      <Row cells="0 0 0 1 0FFFFF Z"/>
+      <Row cells="0 1 0 1 0FFFFF =34" note="The high byte is the same address&apos;s"/>
+      <Row cells="0 0 0 1 0FFFFF Z"/>
+      <Row cells="0 0 1 1 0FFFFF =12" note="and the bank"/>
+      <Row cells="0 0 0 0 0FFFFF Z"/>
+    </Test>
+    <Test name="Holds through a read" circuit="Video Address Reader">
+      <Column pins="Read Address Low"/>
+      <Column pins="Read Address High"/>
+      <Column pins="Read Address Bank"/>
+      <Column pins="Pixel CLK"/>
+      <Column pins="C0..C20"/>
+      <Column pins="D0..D7"/>
+      <Row cells="0 0 0 0 123456 Z"/>
+      <Row cells="1 0 0 0 123456 X"/>
+      <Row cells="1 0 0 1 123456 =56" note="Read"/>
+      <Row cells="1 0 0 0 0789AB =56" note="The address moves on during it"/>
+      <Row cells="1 0 0 1 0789AB =56"/>
+      <Row cells="0 0 0 1 0789AB Z"/>
+      <Row cells="0 1 0 1 0789AB =34"/>
+      <Row cells="0 0 0 0 0789AB Z"/>
+    </Test>
     <Circuit type="Video Address Reader" leftPositions="27" bottomPositions="8">
       <Logic74Package name="IC3" x="39" y="40" rotation="East" schematicSymbol="1a8f8609-6857-45a9-8627-903096de9f0f" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="574" pinSpacing="2" singlePins="false" pinLayout="D=L12,Q=R12,CP=L2,OE=L0"/>
       <Logic74Package name="IC5" x="123" y="42" rotation="East" schematicSymbol="36f97588-f5bd-46f6-aa3f-6b17bf029525" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="574" pinSpacing="2" pinLayout="OE=L0,CP=L2,D7=L4,D6=L6,D5=L8,D4=L10,D3=L12,D2=L14,D1=L16,D0=L18,Q6=R6,Q5=R8,Q4=R10,Q3=R12,Q2=R14,Q1=R16,Q0=R18,Q7=R4"/>

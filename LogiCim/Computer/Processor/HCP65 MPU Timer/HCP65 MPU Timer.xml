@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 MPU Timer/HCP65 MPU Timer.kicad_sch" madeWith="5" contents="3018153141686570758" converted="6607193065674153054" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 MPU Timer/HCP65 MPU Timer.kicad_sch" madeWith="6" contents="3018153141686570758" converted="6607193065674153054" pinsPlaced="true">
       <Connector reference="J2" pins="32">
         <ConnectorPin number="1" x="39.370000000000005" y="106.68000000000001"/>
         <ConnectorPin number="2" x="39.370000000000005" y="109.22000000000001"/>
@@ -38,6 +38,197 @@
       </Connector>
     </Schematic>
     <FaultMark mark="Recorded" fault="High too high" part="IC7" symbol="a01f72f5-be51-4976-b275-4147d06f71e1" pin="1" text="3"/>
+    <Test name="The rate" circuit="HCP65 MPU Timer">
+      <Column pins="~{Reset}"/>
+      <Column pins="~{Hold}"/>
+      <Column pins="~{NMI Rate Select}"/>
+      <Column pins="~{RD}"/>
+      <Column pins="~{WD}"/>
+      <Column pins="CLK"/>
+      <Column pins="D0..D7"/>
+      <Row cells="0 1 1 1 1 0 Z" note="Reset"/>
+      <Row cells="1 1 1 1 1 0 Z"/>
+      <Row cells="1 1 0 0 1 0 =00" note="Rate 0"/>
+      <Row cells="1 1 1 1 1 0 Z"/>
+      <Row cells="1 1 0 1 1 0 05"/>
+      <Row cells="1 1 0 1 0 0 05" note="Writes 5"/>
+      <Row cells="1 1 0 1 1 0 05"/>
+      <Row cells="1 1 1 1 1 0 Z"/>
+      <Row cells="1 1 0 0 1 0 =05" note="Reads it"/>
+      <Row cells="1 1 1 1 1 0 Z"/>
+      <Row cells="1 1 0 1 1 0 02"/>
+      <Row cells="1 1 0 1 0 0 02" note="Writes 2"/>
+      <Row cells="1 1 0 1 1 0 02"/>
+      <Row cells="1 1 1 1 1 0 Z"/>
+      <Row cells="1 1 0 0 1 0 =02" note="Reads it"/>
+      <Row cells="1 1 1 1 1 0 Z"/>
+      <Row cells="0 1 1 1 1 0 Z" note="Reset"/>
+      <Row cells="1 1 0 0 1 0 =00"/>
+      <Row cells="1 1 1 1 1 0 Z"/>
+    </Test>
+    <Test name="The rate, written while CLK is high" circuit="HCP65 MPU Timer">
+      <Column pins="~{Reset}"/>
+      <Column pins="~{Hold}"/>
+      <Column pins="~{NMI Rate Select}"/>
+      <Column pins="~{RD}"/>
+      <Column pins="~{WD}"/>
+      <Column pins="CLK"/>
+      <Column pins="D0..D7"/>
+      <Row cells="0 1 1 1 1 0 Z" note="Reset"/>
+      <Row cells="1 1 1 1 1 0 Z"/>
+      <Row cells="1 1 0 0 1 0 =00" note="Rate 0"/>
+      <Row cells="1 1 1 1 1 0 Z"/>
+      <Row cells="1 1 1 1 1 1 Z"/>
+      <Row cells="1 1 0 1 1 1 05"/>
+      <Row cells="1 1 0 1 0 1 05" note="Writes 5"/>
+      <Row cells="1 1 0 1 1 1 05"/>
+      <Row cells="1 1 1 1 1 1 Z"/>
+      <Row cells="1 1 0 0 1 1 =05" note="Reads it"/>
+      <Row cells="1 1 1 1 1 1 Z"/>
+    </Test>
+    <Test name="Divides" circuit="HCP65 MPU Timer">
+      <Column pins="~{Reset}"/>
+      <Column pins="~{Hold}"/>
+      <Column pins="~{NMI Rate Select}"/>
+      <Column pins="~{RD}"/>
+      <Column pins="~{WD}"/>
+      <Column pins="CLK"/>
+      <Column pins="D0..D7"/>
+      <Column pins="~{Set Timer}"/>
+      <Row cells="0 1 1 1 1 0 Z L" note="Reset"/>
+      <Row cells="1 1 0 1 1 0 07 X"/>
+      <Row cells="1 1 0 1 0 0 07 X" note="The fastest rate"/>
+      <Row cells="1 1 0 1 1 0 07 L"/>
+      <Row cells="1 1 1 1 1 0 Z L"/>
+      <Row cells="1 1 1 1 1 C Z L" note="Counts"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z L"/>
+      <Row cells="1 1 1 1 1 C Z H" note="64 clocks"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z H"/>
+      <Row cells="1 1 1 1 1 C Z L" note="128"/>
+    </Test>
     <Circuit type="HCP65 MPU Timer" leftPositions="13" bottomPositions="8">
       <DTypeFlipFlop name="IC1" x="45" y="39" rotation="East" schematicSymbol="187265e8-5883-4adb-887e-04f53aa3ec88" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND"/>
       <Logic74Package name="IC14" x="79" y="80" rotation="East" schematicSymbol="2a2f6041-2f4f-4b00-880c-a1bcf2ef224a" family="HCT" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="4040" pinSpacing="2" pinLayout="MR=L0,Q0=R2,Q1=R4,Q2=R6,Q3=R8,Q4=R10,Q5=R12,Q6=R14,Q7=R16,Q8=R18,Q9=R20,Q10=R22,Q11=R24,CP=L2"/>

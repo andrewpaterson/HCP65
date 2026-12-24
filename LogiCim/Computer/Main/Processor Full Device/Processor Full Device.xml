@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Main/Processor Full Device/Processor Full Device.kicad_sch" madeWith="5" contents="-570687589713270530" converted="-7062886826313455739" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Main/Processor Full Device/Processor Full Device.kicad_sch" madeWith="6" contents="-570687589713270530" converted="-7062886826313455739" pinsPlaced="true">
       <Connector reference="J1" pins="40">
         <ConnectorPin number="1" x="41.909999999999997" y="191.77000000000001"/>
         <ConnectorPin number="2" x="41.909999999999997" y="194.31"/>
@@ -109,8 +109,8 @@
       <Row cells="1 0 0 1 2 =03 7 =2 =4 =1" note="the NMIs"/>
       <Row cells="1 0 0 1 3 =06 7 =2 =4 =1" note="the IRQs"/>
       <Row cells="1 0 0 1 0 =00 7 =2 =4 =1" note="Their interrupts: none"/>
-      <Row cells="1 0 0 1 0 =01 6 =2 =4 =1" note="MPU1's"/>
-      <Row cells="1 0 0 1 0 =06 1 =2 =4 =1" note="MPU2's and MPU3's"/>
+      <Row cells="1 0 0 1 0 =01 6 =2 =4 =1" note="MPU1&apos;s"/>
+      <Row cells="1 0 0 1 0 =06 1 =2 =4 =1" note="MPU2&apos;s and MPU3&apos;s"/>
     </Test>
     <Test name="Keeps off the bus when another device is read" circuit="Processor Full Device">
       <Column pins="~{Device Reset}"/>

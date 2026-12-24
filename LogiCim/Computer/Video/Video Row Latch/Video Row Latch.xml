@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Video/Video Row Latch/Video Row Latch.kicad_sch" madeWith="5" contents="2960544997279812292" converted="6300438748295290843" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Video/Video Row Latch/Video Row Latch.kicad_sch" madeWith="6" contents="2960544997279812292" converted="6300438748295290843" pinsPlaced="true">
       <Connector reference="J1" pins="24">
         <ConnectorPin number="1" x="29.209999999999997" y="19.050000000000001"/>
         <ConnectorPin number="2" x="29.209999999999997" y="21.59"/>
@@ -29,6 +29,49 @@
         <ConnectorPin number="13" x="49.530000000000001" y="46.990000000000002"/>
       </Connector>
     </Schematic>
+    <Test name="A row&apos;s address" circuit="Video Row Latch">
+      <Column pins="MR"/>
+      <Column pins="CLK"/>
+      <Column pins="~{CLK}"/>
+      <Column pins="LA0..LA1"/>
+      <Column pins="Load Address Low"/>
+      <Column pins="Load Address High"/>
+      <Column pins="Load Address Bank"/>
+      <Row cells="0 1 0 X X X X"/>
+      <Row cells="0 0 1 X X X X"/>
+      <Row cells="0 1 0 X X X X"/>
+      <Row cells="0 0 1 X X X X"/>
+      <Row cells="0 1 0 X X X X"/>
+      <Row cells="0 0 1 X X X X"/>
+      <Row cells="0 1 0 X X X X"/>
+      <Row cells="0 0 1 X X X X"/>
+      <Row cells="0 1 0 X X X X"/>
+      <Row cells="0 0 1 X X X X"/>
+      <Row cells="0 1 0 X X X X"/>
+      <Row cells="0 0 1 X X X X"/>
+      <Row cells="0 1 0 X X X X"/>
+      <Row cells="0 0 1 X X X X"/>
+      <Row cells="0 1 0 X X X X"/>
+      <Row cells="0 0 1 X X X X"/>
+      <Row cells="1 0 1 X L L L" note="The last pixel"/>
+      <Row cells="1 1 0 X L L L"/>
+      <Row cells="1 0 1 X L L L"/>
+      <Row cells="0 0 1 X L L L"/>
+      <Row cells="0 1 0 =0 H L L" note="The low byte, 0"/>
+      <Row cells="0 0 1 =0 H L L"/>
+      <Row cells="0 1 0 =1 L H L" note="The high, 1"/>
+      <Row cells="0 0 1 =1 L H L"/>
+      <Row cells="0 1 0 =2 L L H" note="The bank, 2"/>
+      <Row cells="0 0 1 =2 L L H"/>
+      <Row cells="0 1 0 X L L L" note="Done"/>
+      <Row cells="0 0 1 X L L L"/>
+      <Row cells="0 1 0 X L L L" note="Done"/>
+      <Row cells="0 0 1 X L L L"/>
+      <Row cells="0 1 0 X L L L" note="Done"/>
+      <Row cells="0 0 1 X L L L"/>
+      <Row cells="0 1 0 X L L L" note="Done"/>
+      <Row cells="0 0 1 X L L L"/>
+    </Test>
     <Circuit type="Video Row Latch">
       <Logic74Package name="IC3" x="41" y="57" rotation="East" schematicSymbol="25918442-b09b-4612-a1ed-68f6e3adaf6a" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="04" pinSpacing="2"/>
       <Pin name="J1-2" x="2" y="20" rotation="West" schematicSymbol="3717ff5d-fd6d-4fc2-ae4d-4004410aec96" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J1 2"/>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits powerUp="Random" powerUpSeed="1">
-    <Schematic file="../../../../Kicad/Computer/Component Boards/GPIO 16bit/GPIO 16bit.kicad_sch" madeWith="5" contents="881790958163856236" converted="2201062332167269329" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/GPIO 16bit/GPIO 16bit.kicad_sch" madeWith="6" contents="881790958163856236" converted="2201062332167269329" pinsPlaced="false">
       <Connector reference="J2" pins="20">
         <ConnectorPin number="1" x="63.5" y="213.36000000000001"/>
         <ConnectorPin number="2" x="63.5" y="215.90000000000001"/>

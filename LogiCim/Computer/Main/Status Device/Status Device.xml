@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Main/Status Device/Status Device.kicad_sch" madeWith="5" contents="7999215591952442577" converted="-4245874051683148980" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Main/Status Device/Status Device.kicad_sch" madeWith="6" contents="7999215591952442577" converted="2113548068883231665" pinsPlaced="true">
       <Connector reference="J4" pins="0"/>
       <Connector reference="J2" pins="20">
         <ConnectorPin number="1" x="55.879999999999995" y="106.67999999999999"/>
@@ -95,23 +95,7 @@
       <Logic74Package name="IC12" x="63" y="55" rotation="East" schematicSymbol="f34d0271-0464-466c-b862-36d5e0db2ccc" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="08" pinSpacing="2"/>
       <RCFilter name="R5" x="65" y="80" rotation="East" schematicSymbol="1f091f6b-fed8-4c91-8533-e4e993dd664d" resistance="680" capacitance="3"/>
       <RCFilter name="R4" x="65" y="73" rotation="East" schematicSymbol="41fb0b86-4c1e-47e4-a557-089a4921078a" resistance="1000" capacitance="3"/>
-      <RCFilter name="RN2.1" x="173" y="38" rotation="East" schematicSymbol="6a5aaf54-007c-43f6-851a-421c6a8018bb" resistance="220" capacitance="8"/>
-      <RCFilter name="RN2.2" x="173" y="32" rotation="East" schematicSymbol="6a5aaf54-007c-43f6-851a-421c6a8018bb" resistance="220" capacitance="8"/>
-      <RCFilter name="RN2.3" x="173" y="44" rotation="East" schematicSymbol="6a5aaf54-007c-43f6-851a-421c6a8018bb" resistance="220" capacitance="8"/>
-      <RCFilter name="RN2.4" x="173" y="26" rotation="East" schematicSymbol="6a5aaf54-007c-43f6-851a-421c6a8018bb" resistance="220" capacitance="8"/>
       <RCFilter name="R6" x="65" y="87" rotation="East" schematicSymbol="829800b9-c3bc-45e8-898e-6e82600e4909" resistance="1000" capacitance="3"/>
-      <RCFilter name="RN4.1" x="173" y="68" rotation="East" schematicSymbol="bfff6f8e-f816-49d2-ada5-0f6b961a216c" resistance="220" capacitance="8"/>
-      <RCFilter name="RN4.2" x="173" y="62" rotation="East" schematicSymbol="bfff6f8e-f816-49d2-ada5-0f6b961a216c" resistance="220" capacitance="8"/>
-      <RCFilter name="RN4.3" x="173" y="74" rotation="East" schematicSymbol="bfff6f8e-f816-49d2-ada5-0f6b961a216c" resistance="220" capacitance="8"/>
-      <RCFilter name="RN4.4" x="173" y="56" rotation="East" schematicSymbol="bfff6f8e-f816-49d2-ada5-0f6b961a216c" resistance="220" capacitance="8"/>
-      <RCFilter name="RN1.1" x="173" y="20" rotation="East" schematicSymbol="efe54fae-bcfd-411c-a423-389fa0578790" resistance="220" capacitance="8"/>
-      <RCFilter name="RN1.2" x="173" y="14" rotation="East" schematicSymbol="efe54fae-bcfd-411c-a423-389fa0578790" resistance="220" capacitance="8"/>
-      <RCFilter name="RN1.3" x="173" y="8" rotation="East" schematicSymbol="efe54fae-bcfd-411c-a423-389fa0578790" resistance="220" capacitance="8"/>
-      <RCFilter name="RN1.4" x="173" y="2" rotation="East" schematicSymbol="efe54fae-bcfd-411c-a423-389fa0578790" resistance="220" capacitance="8"/>
-      <RCFilter name="RN3.1" x="189" y="50" rotation="East" schematicSymbol="f52513d2-6ce2-4531-8c32-d7b9ccc104c8" resistance="220" capacitance="8"/>
-      <RCFilter name="RN3.2" x="207" y="56" rotation="East" schematicSymbol="f52513d2-6ce2-4531-8c32-d7b9ccc104c8" resistance="220" capacitance="8"/>
-      <RCFilter name="RN3.3" x="207" y="62" rotation="East" schematicSymbol="f52513d2-6ce2-4531-8c32-d7b9ccc104c8" resistance="220" capacitance="8"/>
-      <RCFilter name="RN3.4" x="208" y="44" rotation="East" schematicSymbol="f52513d2-6ce2-4531-8c32-d7b9ccc104c8" resistance="220" capacitance="8"/>
       <PositivePower name="5V" x="15" y="88" rotation="East" riseTime="1000000" rail="5V" voltage="5"/>
       <Ground name="GND" x="16" y="94" rotation="East" rail="GND"/>
       <Regulator name="IC5" x="33" y="142" rotation="East" schematicSymbol="b4ee3465-e6d3-4314-a2ec-3e4d6aa12bf0" riseTime="200000" rail="3.3V" voltage="3.29999995" dropout="0.300000012" part="AP7365-33WG-7"/>
@@ -187,81 +171,49 @@
       <Tunnel name="Cathode" x="151" y="99" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.4250000000000007" bottom="0.65000000000000002"/>
       <Tunnel name="Cathode" x="178" y="89" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="5.4250000000000007" bottom="0.65000000000000002"/>
       <Tunnel name="Cathode" x="178" y="99" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="5.4250000000000007" bottom="0.65000000000000002"/>
-      <Tunnel name="Left Ω Digit 0 E segment" x="151" y="85" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="12.925000000000001" bottom="0.65000000000000002"/>
-      <Tunnel name="Left Ω Digit 0 E segment" x="210" y="56" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="12.925000000000001" bottom="0.65000000000000002"/>
-      <Tunnel name="Left Ω Digit 0 D segment" x="151" y="87" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="13.025" bottom="0.65000000000000002"/>
-      <Tunnel name="Left Ω Digit 0 D segment" x="192" y="50" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="13.025" bottom="0.65000000000000002"/>
-      <Tunnel name="Left Ω Digit 0 C segment" x="151" y="91" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="13.025" bottom="0.65000000000000002"/>
-      <Tunnel name="Left Ω Digit 0 C segment" x="176" y="56" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="13.025" bottom="0.65000000000000002"/>
-      <Tunnel name="Left Ω Digit 0 dot" x="151" y="93" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="9.125" bottom="0.65000000000000002"/>
-      <Tunnel name="Left Ω Digit 0 dot" x="176" y="68" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="9.125" bottom="0.65000000000000002"/>
-      <Tunnel name="Right Ω Digit 0 E segment" x="151" y="95" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="13.725000000000001" bottom="0.65000000000000002"/>
-      <Tunnel name="Right Ω Digit 0 E segment" x="176" y="14" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="13.725000000000001" bottom="0.65000000000000002"/>
-      <Tunnel name="Right Ω Digit 0 D segment" x="151" y="97" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="13.825000000000001" bottom="0.65000000000000002"/>
-      <Tunnel name="Right Ω Digit 0 D segment" x="176" y="20" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="13.825000000000001" bottom="0.65000000000000002"/>
-      <Tunnel name="Right Ω Digit 0 C segment" x="151" y="101" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="13.825000000000001" bottom="0.65000000000000002"/>
-      <Tunnel name="Right Ω Digit 0 C segment" x="176" y="26" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="13.825000000000001" bottom="0.65000000000000002"/>
-      <Tunnel name="Right Ω Digit 0 dot" x="151" y="103" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="9.9250000000000007" bottom="0.65000000000000002"/>
-      <Tunnel name="Right Ω Digit 0 dot" x="176" y="38" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="9.9250000000000007" bottom="0.65000000000000002"/>
-      <Tunnel name="Left Ω Digit 0 G segment" x="178" y="85" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="13.125" bottom="0.65000000000000002"/>
-      <Tunnel name="Left Ω Digit 0 G segment" x="211" y="44" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="13.125" bottom="0.65000000000000002"/>
-      <Tunnel name="Left Ω Digit 0 F segment" x="178" y="87" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="12.925000000000001" bottom="0.65000000000000002"/>
-      <Tunnel name="Left Ω Digit 0 F segment" x="210" y="62" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="12.925000000000001" bottom="0.65000000000000002"/>
-      <Tunnel name="Left Ω Digit 0 A segment" x="178" y="91" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="13.025" bottom="0.65000000000000002"/>
-      <Tunnel name="Left Ω Digit 0 A segment" x="176" y="62" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="13.025" bottom="0.65000000000000002"/>
-      <Tunnel name="Left Ω Digit 0 B segment" x="178" y="93" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="13.025" bottom="0.65000000000000002"/>
-      <Tunnel name="Left Ω Digit 0 B segment" x="176" y="74" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="13.025" bottom="0.65000000000000002"/>
-      <Tunnel name="Right Ω Digit 0 G segment" x="178" y="95" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="13.925000000000001" bottom="0.65000000000000002"/>
-      <Tunnel name="Right Ω Digit 0 G segment" x="176" y="2" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="13.925000000000001" bottom="0.65000000000000002"/>
-      <Tunnel name="Right Ω Digit 0 F segment" x="178" y="97" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="13.725000000000001" bottom="0.65000000000000002"/>
-      <Tunnel name="Right Ω Digit 0 F segment" x="176" y="8" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="13.725000000000001" bottom="0.65000000000000002"/>
-      <Tunnel name="Right Ω Digit 0 A segment" x="178" y="101" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="13.825000000000001" bottom="0.65000000000000002"/>
-      <Tunnel name="Right Ω Digit 0 A segment" x="176" y="32" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="13.825000000000001" bottom="0.65000000000000002"/>
-      <Tunnel name="Right Ω Digit 0 B segment" x="178" y="103" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="13.825000000000001" bottom="0.65000000000000002"/>
-      <Tunnel name="Right Ω Digit 0 B segment" x="176" y="44" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="13.825000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="Left Digit 0 E segment" x="151" y="85" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="12.625" bottom="0.65000000000000002"/>
+      <Tunnel name="Left Digit 0 D segment" x="151" y="87" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="12.725000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="Left Digit 0 C segment" x="151" y="91" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="12.725000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="Left Digit 0 dot" x="151" y="93" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="8.8250000000000011" bottom="0.65000000000000002"/>
+      <Tunnel name="Right Digit 0 E segment" x="151" y="95" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="13.425000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="Right Digit 0 D segment" x="151" y="97" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="13.525" bottom="0.65000000000000002"/>
+      <Tunnel name="Right Digit 0 C segment" x="151" y="101" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="13.525" bottom="0.65000000000000002"/>
+      <Tunnel name="Right Digit 0 dot" x="151" y="103" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="9.625" bottom="0.65000000000000002"/>
+      <Tunnel name="Left Digit 0 G segment" x="178" y="85" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="12.825000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="Left Digit 0 F segment" x="178" y="87" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="12.625" bottom="0.65000000000000002"/>
+      <Tunnel name="Left Digit 0 A segment" x="178" y="91" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="12.725000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="Left Digit 0 B segment" x="178" y="93" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="12.725000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="Right Digit 0 G segment" x="178" y="95" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="13.625" bottom="0.65000000000000002"/>
+      <Tunnel name="Right Digit 0 F segment" x="178" y="97" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="13.425000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="Right Digit 0 A segment" x="178" y="101" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="13.525" bottom="0.65000000000000002"/>
+      <Tunnel name="Right Digit 0 B segment" x="178" y="103" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="13.525" bottom="0.65000000000000002"/>
       <Tunnel name="~{Reset}" x="21" y="154" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}" x="22" y="52" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}" x="22" y="60" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
-      <Tunnel name="Right Digit 0 dot" x="170" y="38" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="9.625" bottom="0.65000000000000002"/>
       <Tunnel name="Right Digit 0 dot" x="121" y="51" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="9.625" bottom="0.65000000000000002"/>
-      <Tunnel name="Right Digit 0 A segment" x="170" y="32" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="13.525" bottom="0.65000000000000002"/>
       <Tunnel name="Right Digit 0 A segment" x="121" y="53" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="13.525" bottom="0.65000000000000002"/>
-      <Tunnel name="Right Digit 0 B segment" x="170" y="44" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="13.525" bottom="0.65000000000000002"/>
       <Tunnel name="Right Digit 0 B segment" x="121" y="55" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="13.525" bottom="0.65000000000000002"/>
-      <Tunnel name="Right Digit 0 C segment" x="170" y="26" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="13.525" bottom="0.65000000000000002"/>
       <Tunnel name="Right Digit 0 C segment" x="121" y="57" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="13.525" bottom="0.65000000000000002"/>
       <Tunnel name="Red LED" x="62" y="87" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.5250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="Red LED" x="69" y="61" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="5.5250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="Right Digit 0 D segment" x="121" y="59" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="13.525" bottom="0.65000000000000002"/>
-      <Tunnel name="Right Digit 0 D segment" x="170" y="20" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="13.525" bottom="0.65000000000000002"/>
       <Tunnel name="Right Digit 0 E segment" x="121" y="61" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="13.425000000000001" bottom="0.65000000000000002"/>
-      <Tunnel name="Right Digit 0 E segment" x="170" y="14" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="13.425000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="Right Digit 0 F segment" x="121" y="63" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="13.425000000000001" bottom="0.65000000000000002"/>
-      <Tunnel name="Right Digit 0 F segment" x="170" y="8" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="13.425000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="Right Digit 0 G segment" x="121" y="65" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="13.625" bottom="0.65000000000000002"/>
-      <Tunnel name="Right Digit 0 G segment" x="170" y="2" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="13.625" bottom="0.65000000000000002"/>
       <Tunnel name="Red LED Enable" x="121" y="80" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="9.4250000000000007" bottom="0.65000000000000002"/>
       <Tunnel name="Red LED Enable" x="58" y="62" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="9.4250000000000007" bottom="0.65000000000000002"/>
       <Tunnel name="Green LED Enable" x="121" y="82" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="10.525" bottom="0.65000000000000002"/>
       <Tunnel name="Green LED Enable" x="58" y="58" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="10.525" bottom="0.65000000000000002"/>
       <Tunnel name="LCD Enable" x="121" y="84" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="7.1250000000000009" bottom="0.65000000000000002"/>
       <Tunnel name="LCD Enable" x="58" y="50" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="7.1250000000000009" bottom="0.65000000000000002"/>
-      <Tunnel name="Left Digit 0 dot" x="170" y="68" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="8.8250000000000011" bottom="0.65000000000000002"/>
       <Tunnel name="Left Digit 0 dot" x="121" y="22" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="8.8250000000000011" bottom="0.65000000000000002"/>
-      <Tunnel name="Left Digit 0 A segment" x="170" y="62" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="12.725000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="Left Digit 0 A segment" x="121" y="36" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="12.725000000000001" bottom="0.65000000000000002"/>
-      <Tunnel name="Left Digit 0 B segment" x="170" y="74" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="12.725000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="Left Digit 0 B segment" x="121" y="34" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="12.725000000000001" bottom="0.65000000000000002"/>
-      <Tunnel name="Left Digit 0 C segment" x="170" y="56" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="12.725000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="Left Digit 0 C segment" x="121" y="32" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="12.725000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="Left Digit 0 G segment" x="121" y="24" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="12.825000000000001" bottom="0.65000000000000002"/>
-      <Tunnel name="Left Digit 0 G segment" x="205" y="44" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="12.825000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="Left Digit 0 F segment" x="121" y="26" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="12.625" bottom="0.65000000000000002"/>
-      <Tunnel name="Left Digit 0 F segment" x="204" y="62" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="12.625" bottom="0.65000000000000002"/>
       <Tunnel name="Left Digit 0 E segment" x="121" y="28" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="12.625" bottom="0.65000000000000002"/>
-      <Tunnel name="Left Digit 0 E segment" x="204" y="56" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="12.625" bottom="0.65000000000000002"/>
       <Tunnel name="Left Digit 0 D segment" x="121" y="30" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="12.725000000000001" bottom="0.65000000000000002"/>
-      <Tunnel name="Left Digit 0 D segment" x="186" y="50" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="12.725000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="Switch" x="57" y="30" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.5250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="Switch" x="69" y="49" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="4.5250000000000004" bottom="0.65000000000000002"/>
       <Trace x0="57" y0="20" x1="37" y1="20"/>

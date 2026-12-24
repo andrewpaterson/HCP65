@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Video/Video Data Select/Video Data Select.kicad_sch" madeWith="5" contents="7827793228594597778" converted="-5993485461230985593" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Video/Video Data Select/Video Data Select.kicad_sch" madeWith="6" contents="7827793228594597778" converted="-5993485461230985593" pinsPlaced="true">
       <Connector reference="J1" pins="40">
         <ConnectorPin number="1" x="45.719999999999999" y="105.41"/>
         <ConnectorPin number="2" x="45.719999999999999" y="107.95"/>
@@ -45,6 +45,60 @@
         <ConnectorPin number="21" x="66.040000000000006" y="153.66999999999999"/>
       </Connector>
     </Schematic>
+    <Test name="Selects" circuit="Video Data Select">
+      <Column pins="~{Memory A}"/>
+      <Column pins="~{Memory B}"/>
+      <Column pins="Memory Frame"/>
+      <Column pins="Palette Write"/>
+      <Column pins="~{Main WD}"/>
+      <Column pins="~{Memory Frame}"/>
+      <Column pins="~{CS Memory B}"/>
+      <Column pins="~{EG0}"/>
+      <Column pins="~{EG1}"/>
+      <Column pins="~{EP0}"/>
+      <Column pins="~{EP1}"/>
+      <Row cells="1 1 0 0 1 H H H L H L" note="Neither, frame 0"/>
+      <Row cells="1 1 1 0 1 L H L H L H" note="Frame 1"/>
+      <Row cells="0 1 0 0 1 H H L L H L" note="The picture"/>
+      <Row cells="0 1 1 0 1 L H L L L H"/>
+      <Row cells="1 0 0 0 1 H L H L L L" note="The palette numbers"/>
+      <Row cells="1 0 1 0 1 L L L H L L"/>
+      <Row cells="1 0 0 0 0 H L H L L L" note="and written"/>
+      <Row cells="0 1 0 0 0 H H L L H L" note="A pixel written"/>
+    </Test>
+    <Test name="Palette writes" circuit="Video Data Select">
+      <Column pins="~{Memory A}"/>
+      <Column pins="~{Memory B}"/>
+      <Column pins="Memory Frame"/>
+      <Column pins="Palette Write"/>
+      <Column pins="~{Main WD}"/>
+      <Column pins="~{Memory Frame}"/>
+      <Column pins="~{CS Memory B}"/>
+      <Column pins="~{EG0}"/>
+      <Column pins="~{EG1}"/>
+      <Column pins="~{EP0}"/>
+      <Column pins="~{EP1}"/>
+      <Row cells="0 1 0 1 1 H L L L H L" note="A pixel, before its strobe"/>
+      <Row cells="0 1 0 1 0 H L L L L L" note="It writes its palette number too"/>
+      <Row cells="0 1 1 1 0 L L L L L L" note="Frame 1"/>
+      <Row cells="1 1 0 1 1 H H H L H L" note="No access"/>
+      <Row cells="1 1 0 1 0 H H H L X X" note="A write elsewhere"/>
+    </Test>
+    <Test name="Data" circuit="Video Data Select">
+      <Column pins="~{Memory A}"/>
+      <Column pins="~{Memory B}"/>
+      <Column pins="Memory Frame"/>
+      <Column pins="Palette Write"/>
+      <Column pins="DM0..DM7"/>
+      <Column pins="PL0..PL7"/>
+      <Column pins="DP0..DP7"/>
+      <Row cells="1 1 0 0 5A 3C Z" note="Neither"/>
+      <Row cells="1 0 0 0 5A 3C =5A" note="The palette numbers"/>
+      <Row cells="1 0 0 0 X 3C A5"/>
+      <Row cells="1 0 0 0 =A5 3C A5" note="and read"/>
+      <Row cells="0 1 0 1 5A 3C =3C" note="A pixel&apos;s palette"/>
+      <Row cells="0 1 0 0 5A 3C Z" note="Without Palette Write"/>
+    </Test>
     <Circuit type="Video Data Select" leftPositions="25" rightPositions="25" bottomPositions="8">
       <Logic74Package name="IC8" x="149" y="66" rotation="East" schematicSymbol="017c82af-b861-45a1-b7c8-d997a5609800" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="11" pinSpacing="2"/>
       <Logic74Package name="IC5" x="198" y="66" rotation="East" schematicSymbol="26ff3d25-e335-41e4-95a3-0c92aa542b97" family="CBT" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="3257" pinSpacing="2" pinLayout="S=L2,E=L0,1I0=L4,2I0=L6,3I0=L8,4I0=L10,1I1=L12,2I1=L14,3I1=L16,4I1=L18,1Y=R8,2Y=R10,3Y=R12,4Y=R14"/>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/UART/UART Signals/UART Signals.kicad_sch" madeWith="5" contents="4867162893472090468" converted="2434503660290070300" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/UART/UART Signals/UART Signals.kicad_sch" madeWith="6" contents="4867162893472090468" converted="2434503660290070300" pinsPlaced="true">
       <Connector reference="J1" pins="12">
         <ConnectorPin number="1" x="40.640000000000001" y="62.229999999999997"/>
         <ConnectorPin number="2" x="40.640000000000001" y="64.769999999999996"/>
@@ -17,6 +17,27 @@
         <ConnectorPin number="7" x="60.959999999999994" y="74.929999999999993"/>
       </Connector>
     </Schematic>
+    <Test name="Decodes" circuit="UART Signals">
+      <Column pins="~{Device Registers}"/>
+      <Column pins="A3"/>
+      <Column pins="~{A3}"/>
+      <Column pins="~{UART1}_{SEL}"/>
+      <Column pins="~{UART2}_{SEL}"/>
+      <Row cells="1 0 1 H H" note="Not selected"/>
+      <Row cells="1 1 0 H H"/>
+      <Row cells="0 0 1 H L" note="UART 2"/>
+      <Row cells="0 1 0 L H" note="UART 1"/>
+    </Test>
+    <Test name="Interrupts and enable" circuit="UART Signals">
+      <Column pins="~{INT1}..~{INT2}"/>
+      <Column pins="~{Device Interrupt}"/>
+      <Column pins="~{Device Select}"/>
+      <Column pins="~{Device Enable}"/>
+      <Row cells="3 H 1 H"/>
+      <Row cells="2 L 0 L" note="1"/>
+      <Row cells="1 L 1 H" note="2"/>
+      <Row cells="0 L 0 L" note="Both"/>
+    </Test>
     <Circuit type="UART Signals" leftPositions="7" rightPositions="7">
       <Logic74Unit name="IC2" x="121" y="27" rotation="East" schematicSymbol="54f855b3-e82a-45c5-97a3-0b2837593528" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G08" unit="A" pinSpacing="2"/>
       <Pin name="~{Device Registers}" x="32" y="49" rotation="West" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="true" clockNotch="false" connectorPins="J1 1"/>

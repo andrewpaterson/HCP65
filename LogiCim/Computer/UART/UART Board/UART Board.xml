@@ -7,7 +7,7 @@
     <Include file="../RS232/RS232.xml"/>
     <Include file="../TTL5V/TTL5V.xml"/>
     <Include file="../UART Signals/UART Signals.xml"/>
-    <Schematic file="../../../../Kicad/Computer/UART/UART Board/UART Board.kicad_sch" madeWith="5" contents="-128653013759954825" converted="-5622667727872238833" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/UART/UART Board/UART Board.kicad_sch" madeWith="6" contents="-128653013759954825" converted="-5622667727872238833" pinsPlaced="false">
       <Connector reference="J5" pins="98">
         <ConnectorPin number="A1" x="69.849999999999994" y="85.090000000000003"/>
         <ConnectorPin number="A2" x="69.849999999999994" y="87.63000000000001"/>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits powerUp="Random" powerUpSeed="1">
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Clock Hold Select/Clock Hold Select.kicad_sch" madeWith="5" contents="7201440692023219131" converted="-5773331490209048001" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Clock Hold Select/Clock Hold Select.kicad_sch" madeWith="6" contents="7201440692023219131" converted="-5773331490209048001" pinsPlaced="false">
       <Connector reference="J1" pins="40">
         <ConnectorPin number="1" x="128.27000000000001" y="101.59999999999999"/>
         <ConnectorPin number="2" x="128.27000000000001" y="104.14"/>

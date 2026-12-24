@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 Hold Count/HCP65 Hold Count.kicad_sch" madeWith="5" contents="4602096589202925072" converted="8311069844644449986" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 Hold Count/HCP65 Hold Count.kicad_sch" madeWith="6" contents="4602096589202925072" converted="8311069844644449986" pinsPlaced="true">
       <Connector reference="J1" pins="24">
         <ConnectorPin number="1" x="30.48" y="31.75"/>
         <ConnectorPin number="2" x="30.48" y="34.289999999999999"/>
@@ -29,6 +29,66 @@
         <ConnectorPin number="13" x="50.799999999999997" y="59.689999999999998"/>
       </Connector>
     </Schematic>
+    <Test name="A hold of 3, and the next" circuit="HCP65 Hold Count">
+      <Column pins="CLK High Pulse"/>
+      <Column pins="~{CLK High Pulse}"/>
+      <Column pins="Latch0..Latch3"/>
+      <Column pins="Count0..Count3"/>
+      <Column pins="L=C"/>
+      <Column pins="~{L=C}"/>
+      <Row cells="0 1 3 =0 L H" note="Starts at 0"/>
+      <Row cells="1 0 3 =1 L H"/>
+      <Row cells="0 1 3 =1 L H"/>
+      <Row cells="1 0 3 =2 L H"/>
+      <Row cells="0 1 3 =2 L H"/>
+      <Row cells="1 0 3 =3 H L" note="The hold is over"/>
+      <Row cells="0 1 3 =3 H L"/>
+      <Row cells="1 0 3 =0 L H" note="It starts again"/>
+      <Row cells="0 1 3 =0 L H"/>
+      <Row cells="1 0 3 =1 L H"/>
+      <Row cells="0 1 3 =1 L H"/>
+      <Row cells="1 0 3 =2 L H"/>
+      <Row cells="0 1 3 =2 L H"/>
+      <Row cells="1 0 3 =3 H L" note="The next is as long"/>
+      <Row cells="0 1 3 =3 H L"/>
+    </Test>
+    <Test name="No hold" circuit="HCP65 Hold Count">
+      <Column pins="CLK High Pulse"/>
+      <Column pins="~{CLK High Pulse}"/>
+      <Column pins="Latch0..Latch3"/>
+      <Column pins="Count0..Count3"/>
+      <Column pins="L=C"/>
+      <Column pins="~{L=C}"/>
+      <Row cells="0 1 0 =0 H L" note="Starts at 0"/>
+      <Row cells="1 0 0 =0 H L" note="It stays there"/>
+      <Row cells="0 1 0 =0 H L"/>
+      <Row cells="1 0 0 =0 H L"/>
+      <Row cells="0 1 0 =0 H L"/>
+    </Test>
+    <Test name="Compares" circuit="HCP65 Hold Count">
+      <Column pins="CLK High Pulse"/>
+      <Column pins="~{CLK High Pulse}"/>
+      <Column pins="Latch0..Latch3"/>
+      <Column pins="Count0..Count3"/>
+      <Column pins="L=C"/>
+      <Column pins="~{L=C}"/>
+      <Row cells="0 1 0 =0 H L"/>
+      <Row cells="0 1 1 =0 L H"/>
+      <Row cells="0 1 2 =0 L H"/>
+      <Row cells="0 1 3 =0 L H"/>
+      <Row cells="0 1 4 =0 L H"/>
+      <Row cells="0 1 5 =0 L H"/>
+      <Row cells="0 1 6 =0 L H"/>
+      <Row cells="0 1 7 =0 L H"/>
+      <Row cells="0 1 8 =0 L H"/>
+      <Row cells="0 1 9 =0 L H"/>
+      <Row cells="0 1 A =0 L H"/>
+      <Row cells="0 1 B =0 L H"/>
+      <Row cells="0 1 C =0 L H"/>
+      <Row cells="0 1 D =0 L H"/>
+      <Row cells="0 1 E =0 L H"/>
+      <Row cells="0 1 F =0 L H"/>
+    </Test>
     <Circuit type="HCP65 Hold Count">
       <Logic74Unit name="IC26" x="88" y="74" rotation="East" schematicSymbol="02815a33-b550-4afb-87c8-f9f68e13756a" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="32" unit="A" pinSpacing="2"/>
       <Logic74Unit name="IC28" x="127" y="70" rotation="East" schematicSymbol="0fb1d6d2-bdb8-4bb9-8e29-27091fb0e892" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G02" unit="A" pinSpacing="2"/>

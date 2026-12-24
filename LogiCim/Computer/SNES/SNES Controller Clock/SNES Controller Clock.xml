@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/SNES/SNES Controller Clock/SNES Controller Clock.kicad_sch" madeWith="5" contents="-4291593361718348792" converted="-4103865184352961564" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/SNES/SNES Controller Clock/SNES Controller Clock.kicad_sch" madeWith="6" contents="-4291593361718348792" converted="-4103865184352961564" pinsPlaced="true">
       <Connector reference="J2" pins="32">
         <ConnectorPin number="1" x="38.099999999999994" y="43.18"/>
         <ConnectorPin number="2" x="38.099999999999994" y="45.719999999999999"/>
@@ -37,6 +37,293 @@
         <ConnectorPin number="17" x="58.420000000000002" y="81.280000000000001"/>
       </Connector>
     </Schematic>
+    <Test name="Decodes" circuit="SNES Controller Clock">
+      <Column pins="~{Device Registers}"/>
+      <Column pins="A3"/>
+      <Column pins="~{A3}"/>
+      <Column pins="A0..A2"/>
+      <Column pins="~{RD}"/>
+      <Column pins="~{LCD Select}"/>
+      <Column pins="~{Serial Select}"/>
+      <Column pins="~{Y0}..~{Y7}"/>
+      <Row cells="1 0 1 0 0 H H =FF" note="Not selected"/>
+      <Row cells="1 1 0 0 0 H H =FF"/>
+      <Row cells="0 0 1 0 0 L H =FF" note="The LCD"/>
+      <Row cells="0 1 0 0 0 H L =FE"/>
+      <Row cells="0 1 0 1 0 H L =FD"/>
+      <Row cells="0 1 0 2 0 H L =FB"/>
+      <Row cells="0 1 0 3 0 H L =F7"/>
+      <Row cells="0 1 0 4 0 H L =EF"/>
+      <Row cells="0 1 0 5 0 H L =DF"/>
+      <Row cells="0 1 0 6 0 H L =BF"/>
+      <Row cells="0 1 0 7 0 H L =7F"/>
+      <Row cells="0 1 0 0 1 H L =FF" note="No strobe"/>
+    </Test>
+    <Test name="Serial clock" circuit="SNES Controller Clock">
+      <Column pins="~{Reset}"/>
+      <Column pins="CLK"/>
+      <Column pins="~{Serial CP}"/>
+      <Column pins="Serial CP_{2}"/>
+      <Column pins="Serial PL_{2}"/>
+      <Row cells="0 0 H L L" note="Reset"/>
+      <Row cells="1 0 H L L"/>
+      <Row cells="1 C H L L"/>
+      <Row cells="1 C H L L"/>
+      <Row cells="1 C H L L"/>
+      <Row cells="1 C H L L"/>
+      <Row cells="1 C H L L"/>
+      <Row cells="1 C H L L"/>
+      <Row cells="1 C H L L"/>
+      <Row cells="1 C L H L" note="Eight clocks"/>
+      <Row cells="1 C L H L"/>
+      <Row cells="1 C L H L"/>
+      <Row cells="1 C L H L"/>
+      <Row cells="1 C L H L"/>
+      <Row cells="1 C L H L"/>
+      <Row cells="1 C L H L"/>
+      <Row cells="1 C L H L"/>
+      <Row cells="1 C H L L" note="Sixteen"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C X X L"/>
+      <Row cells="1 C L H L" note="254"/>
+      <Row cells="1 C L H H" note="255: the latch"/>
+      <Row cells="1 C H L L" note="256"/>
+    </Test>
     <Circuit type="SNES Controller Clock">
       <Logic74Package name="IC1" x="82" y="23" rotation="East" schematicSymbol="1b12a13e-7a48-4401-8b10-f0aa3c71e46d" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="161" pinSpacing="2" pinLayout="Reset=L0,Load=L2,Clock=L4,Data 0=L6,Data 1=L8,Data 2=L10,Data 3=L12,Enable=L14,Enable Terminal=L16,Count 0=R6,Count 1=R8,Count 2=R10,Count 3=R12,Terminal Count=R16"/>
       <Logic74Package name="IC5" x="129" y="29" rotation="East" schematicSymbol="3a0e0ef8-89c1-4785-a6c6-d01ab6a893b1" family="VHCT" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="14" pinSpacing="2"/>

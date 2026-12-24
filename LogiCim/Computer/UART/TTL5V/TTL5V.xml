@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/UART/TTL5V/TTL5V.kicad_sch" madeWith="5" contents="5218933916713723505" converted="-4250036978742419144" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/UART/TTL5V/TTL5V.kicad_sch" madeWith="6" contents="5218933916713723505" converted="-4250036978742419144" pinsPlaced="true">
       <Connector reference="J1" pins="32">
         <ConnectorPin number="1" x="26.669999999999998" y="68.579999999999998"/>
         <ConnectorPin number="2" x="26.669999999999998" y="71.120000000000005"/>

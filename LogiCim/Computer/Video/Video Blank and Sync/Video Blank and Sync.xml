@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Video/Video Blank and Sync/Video Blank and Sync.kicad_sch" madeWith="5" contents="7281653686896683209" converted="6779776736836296882" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Video/Video Blank and Sync/Video Blank and Sync.kicad_sch" madeWith="6" contents="7281653686896683209" converted="6779776736836296882" pinsPlaced="true">
       <Connector reference="J1" pins="32">
         <ConnectorPin number="1" x="35.560000000000002" y="31.75"/>
         <ConnectorPin number="2" x="35.560000000000002" y="34.289999999999999"/>
@@ -37,6 +37,42 @@
         <ConnectorPin number="17" x="55.879999999999995" y="69.849999999999994"/>
       </Connector>
     </Schematic>
+    <Test name="Two lines" circuit="Video Blank and Sync">
+      <Column pins="CLK"/>
+      <Column pins="~{Front Porch Start} _{CMP}"/>
+      <Column pins="~{Sync Start} _{CMP}"/>
+      <Column pins="~{Back Porch Start} _{CMP}"/>
+      <Column pins="~{Back Porch End} _{CMP}"/>
+      <Column pins="Blank"/>
+      <Column pins="~{Blank}"/>
+      <Column pins="Sync"/>
+      <Column pins="~{Sync}"/>
+      <Column pins="First"/>
+      <Column pins="Last + 1"/>
+      <Column pins="~{Front Porch Start}"/>
+      <Column pins="~{Back Porch End}"/>
+      <Row cells="C 1 1 1 1 X X X X L L H H"/>
+      <Row cells="C 1 1 0 0 X X L H H L H L"/>
+      <Row cells="C 1 1 1 0 L H L H H L H L" note="The picture starts"/>
+      <Row cells="C 1 1 1 1 L H L H L L H H"/>
+      <Row cells="C 1 1 1 1 L H L H L L H H"/>
+      <Row cells="C 0 1 1 1 H L L H L H L H" note="Blank: the front porch"/>
+      <Row cells="C 1 1 1 1 H L L H L L H H"/>
+      <Row cells="C 1 0 1 1 H L H L L L H H" note="The sync"/>
+      <Row cells="C 1 1 1 1 H L H L L L H H"/>
+      <Row cells="C 1 1 0 1 H L L H L L H H" note="The back porch"/>
+      <Row cells="C 1 1 1 1 H L L H L L H H"/>
+      <Row cells="C 1 1 1 0 L H L H H L H L" note="The picture starts"/>
+      <Row cells="C 1 1 1 1 L H L H L L H H"/>
+      <Row cells="C 1 1 1 1 L H L H L L H H"/>
+      <Row cells="C 0 1 1 1 H L L H L H L H" note="Blank: the front porch"/>
+      <Row cells="C 1 1 1 1 H L L H L L H H"/>
+      <Row cells="C 1 0 1 1 H L H L L L H H" note="The sync"/>
+      <Row cells="C 1 1 1 1 H L H L L L H H"/>
+      <Row cells="C 1 1 0 1 H L L H L L H H" note="The back porch"/>
+      <Row cells="C 1 1 1 1 H L L H L L H H"/>
+      <Row cells="C 1 1 1 0 L H L H H L H L" note="The picture starts"/>
+    </Test>
     <Circuit type="Video Blank and Sync">
       <Logic74Package name="IC3" x="138" y="26" rotation="East" schematicSymbol="34e06cdc-a028-4ab6-a432-bad8b4e38abc" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="74" pinSpacing="2" pinLayout="1CP=L0,1SD=L2,1D=L4,1RD=L6,2CP=L8,2SD=L10,2D=L12,2RD=L14,1Q=R2,1QB=R4,2Q=R10,2QB=R12"/>
       <Pin name="J1-2" x="28" y="30" rotation="West" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J1 2"/>

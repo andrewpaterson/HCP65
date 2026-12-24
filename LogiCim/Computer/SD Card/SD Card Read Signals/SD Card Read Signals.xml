@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/SD Card/SD Card Read Signals/SD Card Read Signals.kicad_sch" madeWith="5" contents="3993324028136889397" converted="-349566893578233897" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/SD Card/SD Card Read Signals/SD Card Read Signals.kicad_sch" madeWith="6" contents="3993324028136889397" converted="-349566893578233897" pinsPlaced="true">
       <Connector reference="J8" pins="32">
         <ConnectorPin number="1" x="43.180000000000007" y="85.090000000000003"/>
         <ConnectorPin number="2" x="43.180000000000007" y="87.63000000000001"/>
@@ -38,6 +38,73 @@
       </Connector>
     </Schematic>
     <FaultMark mark="Recorded" fault="Not driven" part="IC2" symbol="9f58e552-4e78-4a27-98dc-cc5e10f82641" pin="5" text="SD Card Board 13"/>
+    <Test name="A read&apos;s steps" circuit="SD Card Read Signals">
+      <Column pins="~{Reset}"/>
+      <Column pins="~{Write Read Start}"/>
+      <Column pins="DAT0..DAT3"/>
+      <Column pins="~{TCD}_{8..11}"/>
+      <Column pins="~{Wait For Read Transmit}"/>
+      <Column pins="Read Data Wide"/>
+      <Column pins="Read CRC Wide"/>
+      <Column pins="~{Stop Read Funk}"/>
+      <Column pins="~{Read Transmit Started}"/>
+      <Column pins="~{Read CRC Started}"/>
+      <Column pins="~{Load Down Count}"/>
+      <Row cells="0 1 F 1 H L L H H H H" note="Reset"/>
+      <Row cells="1 1 F 1 H L L H H H H"/>
+      <Row cells="1 0 F 1 L L L H H H H" note="Start: waits"/>
+      <Row cells="1 1 F 1 L L L H H H H"/>
+      <Row cells="1 1 E 1 L L L H H H H" note="Not all low"/>
+      <Row cells="1 1 7 1 L L L H H H H"/>
+      <Row cells="1 1 0 1 H H L H H H H" note="The start bit: data"/>
+      <Row cells="1 1 5 1 H H L H H H H"/>
+      <Row cells="1 1 0 1 H H L H H H H"/>
+      <Row cells="1 1 A 0 H L H H H H H" note="The count is up: the CRC"/>
+      <Row cells="1 1 A 1 H L H H H H H"/>
+      <Row cells="1 1 3 1 H L H H H H H"/>
+      <Row cells="1 1 3 0 H L L L H H H" note="Up again: it stops"/>
+      <Row cells="1 1 F 1 H L L L H H H"/>
+      <Row cells="1 1 0 1 H L L L H H H"/>
+      <Row cells="1 0 F 1 L L L H H H H" note="The next read"/>
+      <Row cells="1 1 F 1 L L L H H H H"/>
+    </Test>
+    <Test name="Main memory" circuit="SD Card Read Signals">
+      <Column pins="~{Reset}"/>
+      <Column pins="~{Write Read Start}"/>
+      <Column pins="DAT0..DAT3"/>
+      <Column pins="~{TCD}_{8..11}"/>
+      <Column pins="Second Half CLK"/>
+      <Column pins="~{Second Half CLK}_{Dragged1}..~{Second Half CLK}_{Dragged2}"/>
+      <Column pins="~{Main}"/>
+      <Column pins="Address CLK"/>
+      <Column pins="Write Count Bank Address"/>
+      <Column pins="Write Count High Address"/>
+      <Column pins="Write Count Low Address"/>
+      <Row cells="0 1 F 1 0 0 H L 0 0 0" note="Reset"/>
+      <Row cells="1 0 F 1 0 0 H L 0 0 0" note="Start"/>
+      <Row cells="1 1 F 1 1 1 H L 0 0 0" note="Waiting: nothing is written"/>
+      <Row cells="1 1 F 1 1 0 H L 0 0 0"/>
+      <Row cells="1 1 0 1 0 2 H H 0 0 0" note="The start bit"/>
+      <Row cells="1 1 0 1 1 1 L L 0 0 0" note="A second half: writes"/>
+      <Row cells="1 1 0 1 0 2 H H 0 0 0" note="and steps the address"/>
+      <Row cells="1 1 0 1 1 1 L L 0 0 0"/>
+      <Row cells="1 1 0 1 0 2 H H 0 0 0"/>
+    </Test>
+    <Test name="Address writes" circuit="SD Card Read Signals">
+      <Column pins="Write Count Bank Address"/>
+      <Column pins="Write Count High Address"/>
+      <Column pins="Write Count Low Address"/>
+      <Column pins="~{Second Half CLK}_{Dragged1}..~{Second Half CLK}_{Dragged2}"/>
+      <Column pins="~{Write Count Bank Address}"/>
+      <Column pins="~{Write Count High Address}"/>
+      <Column pins="~{Write Count Low Address}"/>
+      <Column pins="Address CLK"/>
+      <Row cells="0 0 0 0 H H H L" note="None"/>
+      <Row cells="1 0 0 0 L H H H" note="Each clocks the address"/>
+      <Row cells="0 1 0 0 H L H H"/>
+      <Row cells="0 0 1 0 H H L H"/>
+      <Row cells="0 0 0 0 H H H L"/>
+    </Test>
     <Circuit type="SD Card Read Signals" leftPositions="25" bottomPositions="4">
       <Logic74Package name="IC3" x="185" y="36" rotation="East" schematicSymbol="2c269115-c6be-4ade-99a8-feb8c016e9bd" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="32" pinSpacing="2"/>
       <Logic74Package name="IC8" x="101" y="114" rotation="East" schematicSymbol="2d05ce50-00b1-485e-989e-3aae1af7c433" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="04" pinSpacing="2"/>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 Device Interrupts/HCP65 Device Interrupts.kicad_sch" madeWith="5" contents="8415919057753855019" converted="-523296482190925933" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 Device Interrupts/HCP65 Device Interrupts.kicad_sch" madeWith="6" contents="8415919057753855019" converted="-523296482190925933" pinsPlaced="true">
       <Connector reference="J2" pins="40">
         <ConnectorPin number="1" x="41.909999999999997" y="21.59"/>
         <ConnectorPin number="2" x="41.909999999999997" y="24.129999999999999"/>
@@ -45,6 +45,48 @@
         <ConnectorPin number="21" x="62.230000000000004" y="69.849999999999994"/>
       </Connector>
     </Schematic>
+    <Test name="Reads" circuit="HCP65 Device Interrupts">
+      <Column pins="~{RD}"/>
+      <Column pins="~{Device Interrupt}_{ 1..7}"/>
+      <Column pins="~{Device Interrupt}_{ 16..19}"/>
+      <Column pins="~{Device Enable}_{ 1..7}"/>
+      <Column pins="~{Device Enable}_{ 16..19}"/>
+      <Column pins="~{Interrupt}_{Device}1..~{Interrupt}_{Device}7"/>
+      <Column pins="~{Interrupt}_{Device}16..~{Interrupt}_{Device}19"/>
+      <Column pins="~{Enable}_{Device}1..~{Enable}_{Device}7"/>
+      <Column pins="~{Enable}_{Device}16..~{Enable}_{Device}19"/>
+      <Column pins="D0..D7"/>
+      <Row cells="1 1 1 1 1 2A 5 33 9 Z" note="Not read"/>
+      <Row cells="1 0 1 1 1 2A 5 33 9 Z" note="No strobe"/>
+      <Row cells="0 1 1 1 1 2A 5 33 9 Z" note="Another register"/>
+      <Row cells="0 0 1 1 1 2A 5 33 9 =55" note="Interrupts 1 to 7"/>
+      <Row cells="0 1 0 1 1 2A 5 33 9 =F5" note="16 to 19"/>
+      <Row cells="0 1 1 0 1 2A 5 33 9 =67" note="Enables 1 to 7"/>
+      <Row cells="0 1 1 1 0 2A 5 33 9 =F9" note="16 to 19"/>
+      <Row cells="0 0 1 1 1 55 A 4C 6 =AB" note="and the other bits"/>
+      <Row cells="0 1 0 1 1 55 A 4C 6 =FA"/>
+      <Row cells="0 1 1 0 1 55 A 4C 6 =99"/>
+      <Row cells="0 1 1 1 0 55 A 4C 6 =F6"/>
+    </Test>
+    <Test name="Interrupts" circuit="HCP65 Device Interrupts">
+      <Column pins="~{Interrupt}_{Device}1..~{Interrupt}_{Device}7"/>
+      <Column pins="~{Interrupt}_{Device}16..~{Interrupt}_{Device}19"/>
+      <Column pins="~{INT}"/>
+      <Row cells="7F F H" note="None"/>
+      <Row cells="7E F L" note="Device 1"/>
+      <Row cells="7D F L" note="Device 2"/>
+      <Row cells="7B F L" note="Device 3"/>
+      <Row cells="77 F L" note="Device 4"/>
+      <Row cells="6F F L" note="Device 5"/>
+      <Row cells="5F F L" note="Device 6"/>
+      <Row cells="3F F L" note="Device 7"/>
+      <Row cells="7F E L" note="Device 16"/>
+      <Row cells="7F D L" note="Device 17"/>
+      <Row cells="7F B L" note="Device 18"/>
+      <Row cells="7F 7 L" note="Device 19"/>
+      <Row cells="0 0 L" note="All"/>
+      <Row cells="7F F H"/>
+    </Test>
     <Circuit type="HCP65 Device Interrupts" leftPositions="30" rightPositions="30" bottomPositions="8">
       <Logic74Package name="IC1" x="144" y="47" rotation="East" schematicSymbol="12841150-fa20-44db-8f04-638161ec4872" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="16244" pinSpacing="2" pinLayout="1OE=L0,2OE=L2,1A3=L4,1A2=L6,1A1=L8,1A0=L10,2A3=L12,2A2=L14,2A1=L16,3OE=L22,4OE=L24,3A3=L26,3A2=L28,3A1=L30,3A0=L32,4A3=L34,4A2=L36,4A1=L38,4A0=L40,1Y3=R4,1Y2=R6,1Y1=R8,1Y0=R10,2Y3=R12,2Y2=R14,2Y1=R16,2Y0=R18,3Y2=R28,3Y1=R30,3Y0=R32,4Y3=R34,4Y2=R36,4Y1=R38,4Y0=R40,2A0=L18,3Y3=R26"/>
       <Pin name="~{Interrupt}_{Device}4" x="33" y="17" rotation="West" schematicSymbol="16ecb689-808d-40bf-afe7-53a38f21401a" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="9" inverting="true" clockNotch="false" connectorPins="J2 1"/>

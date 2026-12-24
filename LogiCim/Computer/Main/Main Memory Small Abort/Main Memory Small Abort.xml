@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Main/Main Memory Small Abort/Main Memory Small Abort.kicad_sch" madeWith="5" contents="-7772256601698780669" converted="-9028796661236412482" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Main/Main Memory Small Abort/Main Memory Small Abort.kicad_sch" madeWith="6" contents="-7772256601698780669" converted="-9028796661236412482" pinsPlaced="true">
       <Connector reference="J1" pins="32">
         <ConnectorPin number="1" x="31.749999999999996" y="66.040000000000006"/>
         <ConnectorPin number="2" x="31.749999999999996" y="68.580000000000013"/>

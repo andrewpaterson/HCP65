@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Video/Video Clock/Video Clock.kicad_sch" madeWith="5" contents="97204295789918929" converted="-1910337155604562340" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Video/Video Clock/Video Clock.kicad_sch" madeWith="6" contents="97204295789918929" converted="-1910337155604562340" pinsPlaced="true">
       <Connector reference="J4" pins="40">
         <ConnectorPin number="1" x="35.560000000000002" y="40.640000000000001"/>
         <ConnectorPin number="2" x="35.560000000000002" y="43.18"/>
@@ -45,6 +45,175 @@
         <ConnectorPin number="21" x="55.879999999999995" y="88.900000000000006"/>
       </Connector>
     </Schematic>
+    <Test name="Stopped" circuit="Video Clock">
+      <Column pins="~{Reset}"/>
+      <Column pins="Write Clock Select"/>
+      <Column pins="D0..D7"/>
+      <Column pins="Pixel CLK_{0}..Pixel CLK_{3}"/>
+      <Column pins="~{Pixel CLK}_{0}..~{Pixel CLK}_{3}"/>
+      <Row cells="0 0 00 X X" time="200" note="Reset"/>
+      <Row cells="1 0 02 X X" time="200"/>
+      <Row cells="1 1 02 X X" time="100" note="25.175MHz, not enabled"/>
+      <Row cells="1 0 02 =0 =F" time="100" note="Stopped"/>
+      <Row cells="1 0 02 =0 =F" time="23"/>
+      <Row cells="1 0 02 =0 =F" time="23"/>
+      <Row cells="1 0 02 =0 =F" time="23"/>
+      <Row cells="1 0 02 =0 =F" time="23"/>
+      <Row cells="1 0 02 =0 =F" time="23"/>
+      <Row cells="1 0 02 =0 =F" time="23"/>
+    </Test>
+    <Test name="12.5875MHz" circuit="Video Clock">
+      <Column pins="~{Reset}"/>
+      <Column pins="Write Clock Select"/>
+      <Column pins="D0..D7"/>
+      <Column pins="Pixel CLK_{0}..Pixel CLK_{3}"/>
+      <Column pins="~{Pixel CLK}_{0}..~{Pixel CLK}_{3}"/>
+      <Row cells="0 0 00 X X" time="200" note="Reset"/>
+      <Row cells="1 0 08 X X" time="200"/>
+      <Row cells="1 1 08 X X" time="100" note="Selected"/>
+      <Row cells="1 0 08 X X" time="164.5"/>
+      <Row cells="1 0 08 =F =0" time="39.722"/>
+      <Row cells="1 0 08 =0 =F" time="39.722"/>
+      <Row cells="1 0 08 =F =0" time="39.722"/>
+      <Row cells="1 0 08 =0 =F" time="39.722"/>
+      <Row cells="1 0 08 =F =0" time="39.722"/>
+      <Row cells="1 0 08 =0 =F" time="39.722"/>
+      <Row cells="1 0 08 =F =0" time="39.722"/>
+      <Row cells="1 0 08 =0 =F" time="39.722"/>
+    </Test>
+    <Test name="20MHz" circuit="Video Clock">
+      <Column pins="~{Reset}"/>
+      <Column pins="Write Clock Select"/>
+      <Column pins="D0..D7"/>
+      <Column pins="Pixel CLK_{0}..Pixel CLK_{3}"/>
+      <Column pins="~{Pixel CLK}_{0}..~{Pixel CLK}_{3}"/>
+      <Row cells="0 0 00 X X" time="200" note="Reset"/>
+      <Row cells="1 0 09 X X" time="200"/>
+      <Row cells="1 1 09 X X" time="100" note="Selected"/>
+      <Row cells="1 0 09 X X" time="125"/>
+      <Row cells="1 0 09 =F =0" time="25.000"/>
+      <Row cells="1 0 09 =0 =F" time="25.000"/>
+      <Row cells="1 0 09 =F =0" time="25.000"/>
+      <Row cells="1 0 09 =0 =F" time="25.000"/>
+      <Row cells="1 0 09 =F =0" time="25.000"/>
+      <Row cells="1 0 09 =0 =F" time="25.000"/>
+      <Row cells="1 0 09 =F =0" time="25.000"/>
+      <Row cells="1 0 09 =0 =F" time="25.000"/>
+    </Test>
+    <Test name="25.175MHz" circuit="Video Clock">
+      <Column pins="~{Reset}"/>
+      <Column pins="Write Clock Select"/>
+      <Column pins="D0..D7"/>
+      <Column pins="Pixel CLK_{0}..Pixel CLK_{3}"/>
+      <Column pins="~{Pixel CLK}_{0}..~{Pixel CLK}_{3}"/>
+      <Row cells="0 0 00 X X" time="200" note="Reset"/>
+      <Row cells="1 0 0A X X" time="200"/>
+      <Row cells="1 1 0A X X" time="100" note="Selected"/>
+      <Row cells="1 0 0A X X" time="129.8"/>
+      <Row cells="1 0 0A =F =0" time="19.861"/>
+      <Row cells="1 0 0A =0 =F" time="19.861"/>
+      <Row cells="1 0 0A =F =0" time="19.861"/>
+      <Row cells="1 0 0A =0 =F" time="19.861"/>
+      <Row cells="1 0 0A =F =0" time="19.861"/>
+      <Row cells="1 0 0A =0 =F" time="19.861"/>
+      <Row cells="1 0 0A =F =0" time="19.861"/>
+      <Row cells="1 0 0A =0 =F" time="19.861"/>
+    </Test>
+    <Test name="32.5MHz" circuit="Video Clock">
+      <Column pins="~{Reset}"/>
+      <Column pins="Write Clock Select"/>
+      <Column pins="D0..D7"/>
+      <Column pins="Pixel CLK_{0}..Pixel CLK_{3}"/>
+      <Column pins="~{Pixel CLK}_{0}..~{Pixel CLK}_{3}"/>
+      <Row cells="0 0 00 X X" time="200" note="Reset"/>
+      <Row cells="1 0 0B X X" time="200"/>
+      <Row cells="1 1 0B X X" time="100" note="Selected"/>
+      <Row cells="1 0 0B X X" time="101.9"/>
+      <Row cells="1 0 0B =F =0" time="15.385"/>
+      <Row cells="1 0 0B =0 =F" time="15.385"/>
+      <Row cells="1 0 0B =F =0" time="15.385"/>
+      <Row cells="1 0 0B =0 =F" time="15.385"/>
+      <Row cells="1 0 0B =F =0" time="15.385"/>
+      <Row cells="1 0 0B =0 =F" time="15.385"/>
+      <Row cells="1 0 0B =F =0" time="15.385"/>
+      <Row cells="1 0 0B =0 =F" time="15.385"/>
+    </Test>
+    <Test name="37.125MHz" circuit="Video Clock">
+      <Column pins="~{Reset}"/>
+      <Column pins="Write Clock Select"/>
+      <Column pins="D0..D7"/>
+      <Column pins="Pixel CLK_{0}..Pixel CLK_{3}"/>
+      <Column pins="~{Pixel CLK}_{0}..~{Pixel CLK}_{3}"/>
+      <Row cells="0 0 00 X X" time="200" note="Reset"/>
+      <Row cells="1 0 0C X X" time="200"/>
+      <Row cells="1 1 0C X X" time="100" note="Selected"/>
+      <Row cells="1 0 0C X X" time="106.7"/>
+      <Row cells="1 0 0C =F =0" time="13.468"/>
+      <Row cells="1 0 0C =0 =F" time="13.468"/>
+      <Row cells="1 0 0C =F =0" time="13.468"/>
+      <Row cells="1 0 0C =0 =F" time="13.468"/>
+      <Row cells="1 0 0C =F =0" time="13.468"/>
+      <Row cells="1 0 0C =0 =F" time="13.468"/>
+      <Row cells="1 0 0C =F =0" time="13.468"/>
+      <Row cells="1 0 0C =0 =F" time="13.468"/>
+    </Test>
+    <Test name="40MHz" circuit="Video Clock">
+      <Column pins="~{Reset}"/>
+      <Column pins="Write Clock Select"/>
+      <Column pins="D0..D7"/>
+      <Column pins="Pixel CLK_{0}..Pixel CLK_{3}"/>
+      <Column pins="~{Pixel CLK}_{0}..~{Pixel CLK}_{3}"/>
+      <Row cells="0 0 00 X X" time="200" note="Reset"/>
+      <Row cells="1 0 0D X X" time="200"/>
+      <Row cells="1 1 0D X X" time="100" note="Selected"/>
+      <Row cells="1 0 0D X X" time="103.1"/>
+      <Row cells="1 0 0D =F =0" time="12.500"/>
+      <Row cells="1 0 0D =0 =F" time="12.500"/>
+      <Row cells="1 0 0D =F =0" time="12.500"/>
+      <Row cells="1 0 0D =0 =F" time="12.500"/>
+      <Row cells="1 0 0D =F =0" time="12.500"/>
+      <Row cells="1 0 0D =0 =F" time="12.500"/>
+      <Row cells="1 0 0D =F =0" time="12.500"/>
+      <Row cells="1 0 0D =0 =F" time="12.500"/>
+    </Test>
+    <Test name="65MHz" circuit="Video Clock">
+      <Column pins="~{Reset}"/>
+      <Column pins="Write Clock Select"/>
+      <Column pins="D0..D7"/>
+      <Column pins="Pixel CLK_{0}..Pixel CLK_{3}"/>
+      <Column pins="~{Pixel CLK}_{0}..~{Pixel CLK}_{3}"/>
+      <Row cells="0 0 00 X X" time="200" note="Reset"/>
+      <Row cells="1 0 0E X X" time="200"/>
+      <Row cells="1 1 0E X X" time="100" note="Selected"/>
+      <Row cells="1 0 0E X X" time="102.9"/>
+      <Row cells="1 0 0E =F =0" time="7.692"/>
+      <Row cells="1 0 0E =0 =F" time="7.692"/>
+      <Row cells="1 0 0E =F =0" time="7.692"/>
+      <Row cells="1 0 0E =0 =F" time="7.692"/>
+      <Row cells="1 0 0E =F =0" time="7.692"/>
+      <Row cells="1 0 0E =0 =F" time="7.692"/>
+      <Row cells="1 0 0E =F =0" time="7.692"/>
+      <Row cells="1 0 0E =0 =F" time="7.692"/>
+    </Test>
+    <Test name="74.25MHz" circuit="Video Clock">
+      <Column pins="~{Reset}"/>
+      <Column pins="Write Clock Select"/>
+      <Column pins="D0..D7"/>
+      <Column pins="Pixel CLK_{0}..Pixel CLK_{3}"/>
+      <Column pins="~{Pixel CLK}_{0}..~{Pixel CLK}_{3}"/>
+      <Row cells="0 0 00 X X" time="200" note="Reset"/>
+      <Row cells="1 0 0F X X" time="200"/>
+      <Row cells="1 1 0F X X" time="100" note="Selected"/>
+      <Row cells="1 0 0F X X" time="105.9"/>
+      <Row cells="1 0 0F =F =0" time="6.734"/>
+      <Row cells="1 0 0F =0 =F" time="6.734"/>
+      <Row cells="1 0 0F =F =0" time="6.734"/>
+      <Row cells="1 0 0F =0 =F" time="6.734"/>
+      <Row cells="1 0 0F =F =0" time="6.734"/>
+      <Row cells="1 0 0F =0 =F" time="6.734"/>
+      <Row cells="1 0 0F =F =0" time="6.734"/>
+      <Row cells="1 0 0F =0 =F" time="6.734"/>
+    </Test>
     <Circuit type="Video Clock" bottomPositions="8">
       <Clock name="Y3" x="64" y="81" rotation="East" schematicSymbol="09719be6-5a85-463b-948b-2e7c38d16bba" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" frequency="65000000" inverseOut="false"/>
       <Clock name="Y4" x="64" y="95" rotation="East" schematicSymbol="0ef47738-8ff5-4636-92e3-2e9817ad7ad8" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" frequency="74250000" inverseOut="false"/>

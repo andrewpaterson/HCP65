@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/D Flip Flop 24bit/D Flip Flop 24bit.kicad_sch" madeWith="5" contents="-6552211711991432635" converted="8209130658009921013" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/D Flip Flop 24bit/D Flip Flop 24bit.kicad_sch" madeWith="6" contents="-6552211711991432635" converted="8209130658009921013" pinsPlaced="true">
       <Connector reference="J2" pins="56">
         <ConnectorPin number="1" x="27.940000000000001" y="25.399999999999999"/>
         <ConnectorPin number="2" x="27.940000000000001" y="27.939999999999998"/>

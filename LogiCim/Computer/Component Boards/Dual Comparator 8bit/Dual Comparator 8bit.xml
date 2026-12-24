@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Dual Comparator 8bit/Dual Comparator 8bit.kicad_sch" madeWith="5" contents="-2781190979054384116" converted="-6074148455275214713" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Dual Comparator 8bit/Dual Comparator 8bit.kicad_sch" madeWith="6" contents="-2781190979054384116" converted="-6074148455275214713" pinsPlaced="true">
       <Connector reference="J2" pins="40">
         <ConnectorPin number="1" x="24.129999999999999" y="24.129999999999999"/>
         <ConnectorPin number="2" x="24.129999999999999" y="26.669999999999998"/>
@@ -69,7 +69,7 @@
       <Row cells=". . . . 1A H H" note="Bit 6 of A differs"/>
       <Row cells=". . . . DA H H" note="Bit 7 of A differs"/>
       <Row cells=". . . 1 5A H H" note="Not enabled"/>
-      <Row cells="A5 1 0 0 A5 L L" note="A is B's"/>
+      <Row cells="A5 1 0 0 A5 L L" note="A is B&apos;s"/>
     </Test>
     <Circuit type="Dual Comparator 8bit" bottomPositions="8">
       <Logic74Package name="IC3" x="135" y="41" rotation="East" schematicSymbol="77b96a08-f181-4301-8414-22781a0e9d2d" family="F" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="521" pinSpacing="2" pinLayout="OE=L0,Q0=L2,Q1=L4,Q2=L6,Q3=L8,Q4=L10,Q5=L12,Q6=L14,Q7=L16,P0=L20,P1=L22,P2=L24,P3=L26,P4=L28,P5=L30,P6=L32,P7=L34,EQ=R18"/>

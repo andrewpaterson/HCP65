@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/SD Card/SD Card Read Function/SD Card Read Function.kicad_sch" madeWith="5" contents="964963451868654130" converted="4314825613127725270" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/SD Card/SD Card Read Function/SD Card Read Function.kicad_sch" madeWith="6" contents="964963451868654130" converted="4314825613127725270" pinsPlaced="true">
       <Connector reference="J7" pins="40">
         <ConnectorPin number="1" x="45.719999999999999" y="63.5"/>
         <ConnectorPin number="2" x="45.719999999999999" y="66.040000000000006"/>
@@ -45,6 +45,72 @@
         <ConnectorPin number="21" x="66.040000000000006" y="111.75999999999999"/>
       </Connector>
     </Schematic>
+    <Test name="Counts down" circuit="SD Card Read Function">
+      <Column pins="~{Reset}"/>
+      <Column pins="Write Count Data Byte Low"/>
+      <Column pins="Write Count Data Byte High"/>
+      <Column pins="Write Count CRC Byte Low"/>
+      <Column pins="Write Count CRC Byte High"/>
+      <Column pins="D0..D7"/>
+      <Column pins="~{Read Transmit Started}"/>
+      <Column pins="~{Read CRC Started}"/>
+      <Column pins="~{Load Down Count}"/>
+      <Column pins="Second Half CLK"/>
+      <Column pins="Q0..Q11"/>
+      <Column pins="~{TCD}_{8..11}"/>
+      <Row cells="0 0 0 0 0 00 1 1 1 1 =000 H" note="Reset"/>
+      <Row cells="1 0 0 0 0 00 1 1 1 1 =000 H"/>
+      <Row cells="1 1 0 0 0 02 1 1 1 1 =000 H" note="The data count, 102"/>
+      <Row cells="1 0 0 0 0 02 1 1 1 1 =000 H"/>
+      <Row cells="1 0 1 0 0 01 1 1 1 1 =000 H"/>
+      <Row cells="1 0 0 0 0 01 1 1 1 1 =000 H"/>
+      <Row cells="1 0 0 1 0 11 1 1 1 1 =000 H" note="The CRC count, 11"/>
+      <Row cells="1 0 0 0 0 11 1 1 1 1 =000 H"/>
+      <Row cells="1 0 0 0 1 00 1 1 1 1 =000 H"/>
+      <Row cells="1 0 0 0 0 00 1 1 1 1 =000 H"/>
+      <Row cells="1 0 0 0 0 00 0 1 0 1 =102 H" note="Loads the data count"/>
+      <Row cells="1 0 0 0 0 00 1 1 1 1 =102 H"/>
+      <Row cells="1 0 0 0 0 00 1 1 1 0 X X"/>
+      <Row cells="1 0 0 0 0 00 1 1 1 1 =101 H"/>
+      <Row cells="1 0 0 0 0 00 1 1 1 0 X X"/>
+      <Row cells="1 0 0 0 0 00 1 1 1 1 =100 H"/>
+      <Row cells="1 0 0 0 0 00 1 1 1 0 X X"/>
+      <Row cells="1 0 0 0 0 00 1 1 1 1 =0FF H"/>
+      <Row cells="1 0 0 0 0 00 1 1 1 0 X X"/>
+      <Row cells="1 0 0 0 0 00 1 1 1 1 =0FE H"/>
+      <Row cells="1 0 0 0 0 00 1 0 0 1 =011 H" note="Loads the CRC count"/>
+      <Row cells="1 0 0 0 0 00 1 1 1 1 =011 H"/>
+      <Row cells="1 0 0 0 0 00 1 1 1 0 X X"/>
+      <Row cells="1 0 0 0 0 00 1 1 1 1 =010 H"/>
+      <Row cells="1 0 0 0 0 00 1 1 1 0 X X"/>
+      <Row cells="1 0 0 0 0 00 1 1 1 1 =00F H"/>
+    </Test>
+    <Test name="Ends" circuit="SD Card Read Function">
+      <Column pins="~{Reset}"/>
+      <Column pins="Write Count Data Byte Low"/>
+      <Column pins="Write Count Data Byte High"/>
+      <Column pins="Write Count CRC Byte Low"/>
+      <Column pins="Write Count CRC Byte High"/>
+      <Column pins="D0..D7"/>
+      <Column pins="~{Read Transmit Started}"/>
+      <Column pins="~{Read CRC Started}"/>
+      <Column pins="~{Load Down Count}"/>
+      <Column pins="Second Half CLK"/>
+      <Column pins="Q0..Q11"/>
+      <Column pins="~{TCD}_{8..11}"/>
+      <Row cells="0 0 0 0 0 00 1 1 1 1 =000 H" note="Reset"/>
+      <Row cells="1 0 0 0 0 00 1 1 1 1 =000 H"/>
+      <Row cells="1 0 0 1 0 01 1 1 1 1 =000 H" note="A CRC count of 1"/>
+      <Row cells="1 0 0 0 0 01 1 1 1 1 =000 H"/>
+      <Row cells="1 0 0 0 1 00 1 1 1 1 =000 H"/>
+      <Row cells="1 0 0 0 0 00 1 1 1 1 =000 H"/>
+      <Row cells="1 0 0 0 0 00 1 0 0 1 =001 H" note="Loads it"/>
+      <Row cells="1 0 0 0 0 00 1 1 1 1 =001 H"/>
+      <Row cells="1 0 0 0 0 00 1 1 1 0 X X"/>
+      <Row cells="1 0 0 0 0 00 1 1 1 1 =000 H"/>
+      <Row cells="1 0 0 0 0 00 1 1 1 0 =000 L" note="It passes 0"/>
+      <Row cells="1 0 0 0 0 00 1 1 1 1 X H"/>
+    </Test>
     <Circuit type="SD Card Read Function" leftPositions="23" bottomPositions="8">
       <Pin name="Write Count Data Byte High" x="36" y="50" rotation="West" schematicSymbol="3a9dff24-2ab0-4071-a485-b2c82e8677cf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="4" inverting="false" clockNotch="false" connectorPins="J7 1"/>
       <Pin name="Write Count Data Byte Low" x="36" y="55" rotation="West" schematicSymbol="3a9dff24-2ab0-4071-a485-b2c82e8677cf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="5" inverting="false" clockNotch="false" connectorPins="J7 2"/>

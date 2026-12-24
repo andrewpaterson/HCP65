@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits powerUp="Random" powerUpSeed="1">
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Clock Doubler/Clock Doubler.kicad_sch" madeWith="5" contents="4312800403938306496" converted="5162508363161373416" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Clock Doubler/Clock Doubler.kicad_sch" madeWith="6" contents="4312800403938306496" converted="5162508363161373416" pinsPlaced="false">
       <Connector reference="J1" pins="24">
         <ConnectorPin number="1" x="34.290000000000006" y="78.739999999999995"/>
         <ConnectorPin number="2" x="34.290000000000006" y="81.280000000000001"/>

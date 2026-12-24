@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Selector 12bit/Selector 12bit.kicad_sch" madeWith="5" contents="-2917850702388891393" converted="697915514148595537" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Selector 12bit/Selector 12bit.kicad_sch" madeWith="6" contents="-2917850702388891393" converted="697915514148595537" pinsPlaced="true">
       <Connector reference="J1" pins="40">
         <ConnectorPin number="1" x="27.940000000000001" y="34.289999999999999"/>
         <ConnectorPin number="2" x="27.940000000000001" y="36.829999999999998"/>

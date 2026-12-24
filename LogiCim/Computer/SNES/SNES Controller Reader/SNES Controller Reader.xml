@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/SNES/SNES Controller Reader/SNES Controller Reader.kicad_sch" madeWith="5" contents="2883448716584128783" converted="-4620067178696307310" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/SNES/SNES Controller Reader/SNES Controller Reader.kicad_sch" madeWith="6" contents="2883448716584128783" converted="-4620067178696307310" pinsPlaced="true">
       <Connector reference="J1" pins="7">
         <ConnectorPin number="6" x="97.790000000000006" y="33.020000000000003"/>
         <ConnectorPin number="7" x="113.03" y="33.020000000000003"/>
@@ -38,6 +38,102 @@
         <ConnectorPin number="13" x="60.959999999999994" y="76.200000000000003"/>
       </Connector>
     </Schematic>
+    <Test name="Two readings" circuit="SNES Controller Reader">
+      <Column pins="~{Reset}"/>
+      <Column pins="Serial Data _{IN}" volts="5"/>
+      <Column pins="~{Serial CP}"/>
+      <Column pins="Serial CP"/>
+      <Column pins="Serial PL"/>
+      <Column pins="~{Read Low}"/>
+      <Column pins="~{Read High}"/>
+      <Column pins="D0..D7"/>
+      <Row cells="0 1 1 0 0 1 1 Z" note="Reset"/>
+      <Row cells="1 1 1 0 0 1 1 Z"/>
+      <Row cells="1 1 0 1 0 1 1 Z"/>
+      <Row cells="1 1 1 0 0 1 1 Z"/>
+      <Row cells="1 0 0 1 0 1 1 Z"/>
+      <Row cells="1 0 1 0 0 1 1 Z"/>
+      <Row cells="1 1 0 1 0 1 1 Z"/>
+      <Row cells="1 1 1 0 0 1 1 Z"/>
+      <Row cells="1 0 0 1 0 1 1 Z"/>
+      <Row cells="1 0 1 0 0 1 1 Z"/>
+      <Row cells="1 0 0 1 0 1 1 Z"/>
+      <Row cells="1 0 1 0 0 1 1 Z"/>
+      <Row cells="1 1 0 1 0 1 1 Z"/>
+      <Row cells="1 1 1 0 0 1 1 Z"/>
+      <Row cells="1 0 0 1 0 1 1 Z"/>
+      <Row cells="1 0 1 0 0 1 1 Z"/>
+      <Row cells="1 1 0 1 0 1 1 Z"/>
+      <Row cells="1 1 1 0 0 1 1 Z"/>
+      <Row cells="1 0 0 1 0 1 1 Z"/>
+      <Row cells="1 0 1 0 0 1 1 Z"/>
+      <Row cells="1 0 0 1 0 1 1 Z"/>
+      <Row cells="1 0 1 0 0 1 1 Z"/>
+      <Row cells="1 1 0 1 0 1 1 Z"/>
+      <Row cells="1 1 1 0 0 1 1 Z"/>
+      <Row cells="1 1 0 1 0 1 1 Z"/>
+      <Row cells="1 1 1 0 0 1 1 Z"/>
+      <Row cells="1 1 0 1 0 1 1 Z"/>
+      <Row cells="1 1 1 0 0 1 1 Z"/>
+      <Row cells="1 1 0 1 0 1 1 Z"/>
+      <Row cells="1 1 1 0 0 1 1 Z"/>
+      <Row cells="1 0 0 1 0 1 1 Z"/>
+      <Row cells="1 0 1 0 0 1 1 Z"/>
+      <Row cells="1 0 0 1 0 1 1 Z"/>
+      <Row cells="1 0 1 0 0 1 1 Z"/>
+      <Row cells="1 1 1 0 1 1 1 Z" note="Latched"/>
+      <Row cells="1 1 1 0 0 1 1 Z"/>
+      <Row cells="1 1 1 0 0 0 1 =3C" note="The last eight, then the first"/>
+      <Row cells="1 1 1 0 0 1 1 Z"/>
+      <Row cells="1 1 1 0 0 1 0 =A5"/>
+      <Row cells="1 1 1 0 0 1 1 Z"/>
+      <Row cells="1 0 0 1 0 1 1 Z"/>
+      <Row cells="1 0 1 0 0 1 1 Z"/>
+      <Row cells="1 1 0 1 0 1 1 Z"/>
+      <Row cells="1 1 1 0 0 1 1 Z"/>
+      <Row cells="1 1 0 1 0 1 1 Z"/>
+      <Row cells="1 1 1 0 0 1 1 Z"/>
+      <Row cells="1 1 0 1 0 1 1 Z"/>
+      <Row cells="1 1 1 0 0 1 1 Z"/>
+      <Row cells="1 1 0 1 0 1 1 Z"/>
+      <Row cells="1 1 1 0 0 1 1 Z"/>
+      <Row cells="1 1 0 1 0 1 1 Z"/>
+      <Row cells="1 1 1 0 0 1 1 Z"/>
+      <Row cells="1 1 0 1 0 1 1 Z"/>
+      <Row cells="1 1 1 0 0 1 1 Z"/>
+      <Row cells="1 1 0 1 0 1 1 Z"/>
+      <Row cells="1 1 1 0 0 1 1 Z"/>
+      <Row cells="1 0 0 1 0 1 1 Z"/>
+      <Row cells="1 0 1 0 0 1 1 Z"/>
+      <Row cells="1 0 0 1 0 1 1 Z"/>
+      <Row cells="1 0 1 0 0 1 1 Z"/>
+      <Row cells="1 0 0 1 0 1 1 Z"/>
+      <Row cells="1 0 1 0 0 1 1 Z"/>
+      <Row cells="1 0 0 1 0 1 1 Z"/>
+      <Row cells="1 0 1 0 0 1 1 Z"/>
+      <Row cells="1 0 0 1 0 1 1 Z"/>
+      <Row cells="1 0 1 0 0 1 1 Z"/>
+      <Row cells="1 0 0 1 0 1 1 Z"/>
+      <Row cells="1 0 1 0 0 1 1 Z"/>
+      <Row cells="1 0 0 1 0 1 1 Z"/>
+      <Row cells="1 0 1 0 0 1 1 Z"/>
+      <Row cells="1 1 0 1 0 1 1 Z"/>
+      <Row cells="1 1 1 0 0 1 1 Z"/>
+      <Row cells="1 1 1 0 0 0 1 =3C" note="Not latched yet"/>
+      <Row cells="1 1 1 0 1 1 1 Z" note="Latched"/>
+      <Row cells="1 1 1 0 0 1 1 Z"/>
+      <Row cells="1 1 1 0 0 0 1 =01" note="Now it is"/>
+      <Row cells="1 1 1 0 0 1 1 Z"/>
+      <Row cells="1 1 1 0 0 1 0 =7F"/>
+      <Row cells="1 1 1 0 0 1 1 Z"/>
+    </Test>
+    <Test name="The controller&apos;s line" circuit="SNES Controller Reader">
+      <Column pins="Serial Data _{IN}" volts="5"/>
+      <Column pins="Serial Data"/>
+      <Row cells="1 H"/>
+      <Row cells="0 L"/>
+      <Row cells="Z H" note="No controller: pulled up"/>
+    </Test>
     <Circuit type="SNES Controller Reader" bottomPositions="8">
       <Pin name="Serial Data _{IN}" x="77" y="27" rotation="West" schematicSymbol="1a15f3af-cc7c-48bd-a3c7-04911b70a671" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="5" inverting="false" clockNotch="false" connectorPins="J1 5"/>
       <Pin name="Serial PL" x="96" y="22" rotation="East" schematicSymbol="1a15f3af-cc7c-48bd-a3c7-04911b70a671" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="3" inverting="false" clockNotch="false" connectorPins="J1 1,J2 10"/>

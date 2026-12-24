@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 Device Reset/HCP65 Device Reset.kicad_sch" madeWith="5" contents="-4085280894087020804" converted="5797114273604007403" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 Device Reset/HCP65 Device Reset.kicad_sch" madeWith="6" contents="-4085280894087020804" converted="5797114273604007403" pinsPlaced="true">
       <Connector reference="J4" pins="40">
         <ConnectorPin number="1" x="53.340000000000003" y="83.819999999999993"/>
         <ConnectorPin number="2" x="53.340000000000003" y="86.359999999999999"/>
@@ -46,6 +46,43 @@
       </Connector>
     </Schematic>
     <FaultMark mark="Recorded" fault="Wrong pinout" part="IC7" symbol="a486fa45-7d5c-4c53-bc55-04d3c1b4fac9" pin="1" text="1"/>
+    <Test name="Writes" circuit="HCP65 Device Reset">
+      <Column pins="~{Reset}"/>
+      <Column pins="~{WD}"/>
+      <Column pins="~{CLK}"/>
+      <Column pins="~{Device Reset}_{ 1..7}"/>
+      <Column pins="~{Device Reset}_{ 8..15}"/>
+      <Column pins="~{Device Reset}_{ 16..19}"/>
+      <Column pins="D0..D7"/>
+      <Column pins="~{Reset}_{Device}1..~{Reset}_{Device}7"/>
+      <Column pins="~{Reset}_{Device}8..~{Reset}_{Device}15"/>
+      <Column pins="~{Reset}_{Device}16..~{Reset}_{Device}19"/>
+      <Row cells="0 1 1 1 1 1 0 =0 =0 =0" note="Reset"/>
+      <Row cells="1 1 1 1 1 1 0 =0 =0 =0" note="They stay in reset"/>
+      <Row cells="1 1 0 0 1 1 AA =0 =0 =0" note="Lets go of 1, 3, 5 and 7"/>
+      <Row cells="1 0 0 0 1 1 AA =0 =0 =0"/>
+      <Row cells="1 0 1 0 1 1 AA X X X" time="2"/>
+      <Row cells="1 1 1 0 1 1 AA =55 =0 =0" note="The write ends"/>
+      <Row cells="1 1 0 1 1 1 0 =55 =0 =0"/>
+      <Row cells="1 1 0 1 0 1 C3 =55 =0 =0" note="8, 9, 14 and 15"/>
+      <Row cells="1 0 0 1 0 1 C3 =55 =0 =0"/>
+      <Row cells="1 0 1 1 0 1 C3 X X X" time="2"/>
+      <Row cells="1 1 1 1 0 1 C3 =55 =C3 =0" note="The write ends"/>
+      <Row cells="1 1 0 1 1 1 0 =55 =C3 =0"/>
+      <Row cells="1 1 0 1 1 0 5 =55 =C3 =0" note="16 and 18"/>
+      <Row cells="1 0 0 1 1 0 5 =55 =C3 =0"/>
+      <Row cells="1 0 1 1 1 0 5 X X X" time="2"/>
+      <Row cells="1 1 1 1 1 0 5 =55 =C3 =5" note="The write ends"/>
+      <Row cells="1 1 0 1 1 1 0 =55 =C3 =5"/>
+      <Row cells="1 1 0 0 1 1 FF =55 =C3 =5" note="All of 1 to 7"/>
+      <Row cells="1 0 0 0 1 1 FF =55 =C3 =5"/>
+      <Row cells="1 0 1 0 1 1 FF X X X" time="2"/>
+      <Row cells="1 1 1 0 1 1 FF =7F =C3 =5" note="The write ends"/>
+      <Row cells="1 1 0 1 1 1 0 =7F =C3 =5"/>
+      <Row cells="1 0 0 1 1 1 0 =7F =C3 =5" note="Another register&apos;s write"/>
+      <Row cells="1 1 1 1 1 1 0 =7F =C3 =5"/>
+      <Row cells="0 1 1 1 1 1 0 =0 =0 =0" note="Reset"/>
+    </Test>
     <Circuit type="HCP65 Device Reset" leftPositions="25" rightPositions="25" bottomPositions="8">
       <Logic74Package name="IC6" x="169" y="52" rotation="East" schematicSymbol="726619c2-625c-4728-90a3-8fd5ec9e62f0" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="273" pinSpacing="2" singlePins="false" pinLayout="D=L10,Q=R10,CP=L2,MR=L0"/>
       <Logic74Package name="IC8" x="95" y="41" rotation="East" schematicSymbol="828873c4-9148-4f5e-a938-2879d1ea6f30" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="08" pinSpacing="2"/>

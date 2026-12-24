@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 Instruction Code/HCP65 Instruction Code.kicad_sch" madeWith="5" contents="3827814362408766422" converted="2440784840181945272" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 Instruction Code/HCP65 Instruction Code.kicad_sch" madeWith="6" contents="3827814362408766422" converted="2440784840181945272" pinsPlaced="true">
       <Connector reference="J4" pins="2">
         <ConnectorPin number="1" x="85.090000000000003" y="228.59999999999999"/>
         <ConnectorPin number="2" x="85.090000000000003" y="231.13999999999999"/>
@@ -78,6 +78,410 @@
     <FaultMark mark="Recorded" fault="High too low" part="IC5" symbol="06b3e9a3-f7ec-4022-9e42-d7eea7226b80" pin="10" text="4"/>
     <FaultMark mark="Recorded" fault="High too low" part="IC6" symbol="150fcc81-c31c-4f08-aa83-0220641d200d" pin="10" text="4"/>
     <FaultMark mark="Recorded" fault="Wrong pinout" part="IC10" symbol="4de9f66a-895d-49e0-ac03-70ade4599162" pin="1" text="1"/>
+    <Test name="Counts and reads" circuit="HCP65 Instruction Code">
+      <Column pins="~{Reset}"/>
+      <Column pins="~{Clear Counter}"/>
+      <Column pins="~{RD}"/>
+      <Column pins="~{WD}"/>
+      <Column pins="Opcode Valid"/>
+      <Column pins="~{Count Access}_{0}"/>
+      <Column pins="~{Count Access}_{1}"/>
+      <Column pins="~{Count Access}_{2}"/>
+      <Column pins="~{Count Access}_{3}"/>
+      <Column pins="D0..D7"/>
+      <Row cells="0 1 1 1 0 1 1 1 1 Z" note="Reset"/>
+      <Row cells="1 1 1 1 0 1 1 1 1 Z"/>
+      <Row cells="1 1 0 1 0 0 1 1 1 =00" note="Reads 0"/>
+      <Row cells="1 1 1 1 0 1 1 1 1 Z"/>
+      <Row cells="1 1 0 1 0 1 0 1 1 =00"/>
+      <Row cells="1 1 1 1 0 1 1 1 1 Z"/>
+      <Row cells="1 1 0 1 0 1 1 0 1 =00"/>
+      <Row cells="1 1 1 1 0 1 1 1 1 Z"/>
+      <Row cells="1 1 0 1 0 1 1 1 0 =00"/>
+      <Row cells="1 1 1 1 0 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 0 1 0 0 1 1 1 =05" note="Five"/>
+      <Row cells="1 1 1 1 0 1 1 1 1 Z"/>
+      <Row cells="1 1 0 1 0 1 0 1 1 =00"/>
+      <Row cells="1 1 1 1 0 1 1 1 1 Z"/>
+      <Row cells="1 1 0 1 0 1 1 0 1 =00"/>
+      <Row cells="1 1 1 1 0 1 1 1 1 Z"/>
+      <Row cells="1 1 0 1 0 1 1 1 0 =00"/>
+      <Row cells="1 1 1 1 0 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 0 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 0 1 0 1 0 1 1 =00" note="The other bytes don&apos;t take a snapshot"/>
+      <Row cells="1 1 1 1 0 1 1 1 1 Z"/>
+      <Row cells="1 1 0 1 0 0 1 1 1 =08" note="Eight"/>
+      <Row cells="1 1 1 1 0 1 1 1 1 Z"/>
+      <Row cells="1 1 0 1 0 1 0 1 1 =00"/>
+      <Row cells="1 1 1 1 0 1 1 1 1 Z"/>
+      <Row cells="1 1 0 1 0 1 1 0 1 =00"/>
+      <Row cells="1 1 1 1 0 1 1 1 1 Z"/>
+      <Row cells="1 1 0 1 0 1 1 1 0 =00"/>
+      <Row cells="1 1 1 1 0 1 1 1 1 Z"/>
+    </Test>
+    <Test name="Clears" circuit="HCP65 Instruction Code">
+      <Column pins="~{Reset}"/>
+      <Column pins="~{Clear Counter}"/>
+      <Column pins="~{RD}"/>
+      <Column pins="~{WD}"/>
+      <Column pins="Opcode Valid"/>
+      <Column pins="~{Count Access}_{0}"/>
+      <Column pins="~{Count Access}_{1}"/>
+      <Column pins="~{Count Access}_{2}"/>
+      <Column pins="~{Count Access}_{3}"/>
+      <Column pins="D0..D7"/>
+      <Row cells="0 1 1 1 0 1 1 1 1 Z" note="Reset"/>
+      <Row cells="1 1 1 1 0 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 0 1 0 0 1 1 1 =03" note="Three"/>
+      <Row cells="1 1 1 1 0 1 1 1 1 Z"/>
+      <Row cells="1 1 0 1 0 1 0 1 1 =00"/>
+      <Row cells="1 1 1 1 0 1 1 1 1 Z"/>
+      <Row cells="1 1 0 1 0 1 1 0 1 =00"/>
+      <Row cells="1 1 1 1 0 1 1 1 1 Z"/>
+      <Row cells="1 1 0 1 0 1 1 1 0 =00"/>
+      <Row cells="1 1 1 1 0 1 1 1 1 Z"/>
+      <Row cells="1 0 1 1 0 1 1 1 1 Z" note="~{Clear Counter}"/>
+      <Row cells="1 1 1 1 0 1 1 1 1 Z"/>
+      <Row cells="1 1 0 1 0 0 1 1 1 =00"/>
+      <Row cells="1 1 1 1 0 1 1 1 1 Z"/>
+      <Row cells="1 1 0 1 0 1 0 1 1 =00"/>
+      <Row cells="1 1 1 1 0 1 1 1 1 Z"/>
+      <Row cells="1 1 0 1 0 1 1 0 1 =00"/>
+      <Row cells="1 1 1 1 0 1 1 1 1 Z"/>
+      <Row cells="1 1 0 1 0 1 1 1 0 =00"/>
+      <Row cells="1 1 1 1 0 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 0 1 0 0 1 1 1 =02" note="Two"/>
+      <Row cells="1 1 1 1 0 1 1 1 1 Z"/>
+      <Row cells="1 1 0 1 0 1 0 1 1 =00"/>
+      <Row cells="1 1 1 1 0 1 1 1 1 Z"/>
+      <Row cells="1 1 0 1 0 1 1 0 1 =00"/>
+      <Row cells="1 1 1 1 0 1 1 1 1 Z"/>
+      <Row cells="1 1 0 1 0 1 1 1 0 =00"/>
+      <Row cells="1 1 1 1 0 1 1 1 1 Z"/>
+      <Row cells="1 1 1 0 0 0 1 1 1 00" note="A write to the first"/>
+      <Row cells="1 1 1 1 0 1 1 1 1 Z"/>
+      <Row cells="1 1 0 1 0 0 1 1 1 =00"/>
+      <Row cells="1 1 1 1 0 1 1 1 1 Z"/>
+      <Row cells="1 1 0 1 0 1 0 1 1 =00"/>
+      <Row cells="1 1 1 1 0 1 1 1 1 Z"/>
+      <Row cells="1 1 0 1 0 1 1 0 1 =00"/>
+      <Row cells="1 1 1 1 0 1 1 1 1 Z"/>
+      <Row cells="1 1 0 1 0 1 1 1 0 =00"/>
+      <Row cells="1 1 1 1 0 1 1 1 1 Z"/>
+    </Test>
+    <Test name="Carries" circuit="HCP65 Instruction Code">
+      <Column pins="~{Reset}"/>
+      <Column pins="~{Clear Counter}"/>
+      <Column pins="~{RD}"/>
+      <Column pins="~{WD}"/>
+      <Column pins="Opcode Valid"/>
+      <Column pins="~{Count Access}_{0}"/>
+      <Column pins="~{Count Access}_{1}"/>
+      <Column pins="~{Count Access}_{2}"/>
+      <Column pins="~{Count Access}_{3}"/>
+      <Column pins="D0..D7"/>
+      <Row cells="0 1 1 1 0 1 1 1 1 Z" note="Reset"/>
+      <Row cells="1 1 1 1 0 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 1 1 C 1 1 1 1 Z"/>
+      <Row cells="1 1 0 1 0 0 1 1 1 =02" note="258"/>
+      <Row cells="1 1 1 1 0 1 1 1 1 Z"/>
+      <Row cells="1 1 0 1 0 1 0 1 1 =01"/>
+      <Row cells="1 1 1 1 0 1 1 1 1 Z"/>
+      <Row cells="1 1 0 1 0 1 1 0 1 =00"/>
+      <Row cells="1 1 1 1 0 1 1 1 1 Z"/>
+      <Row cells="1 1 0 1 0 1 1 1 0 =00"/>
+      <Row cells="1 1 1 1 0 1 1 1 1 Z"/>
+    </Test>
+    <Test name="The opcode" circuit="HCP65 Instruction Code">
+      <Column pins="~{Reset}"/>
+      <Column pins="~{PHI2}"/>
+      <Column pins="Opcode Valid"/>
+      <Column pins="D0..D7"/>
+      <Column pins="OP0..OP7"/>
+      <Row cells="0 1 0 Z X" note="Reset"/>
+      <Row cells="1 0 0 11 X" note="Some byte"/>
+      <Row cells="1 1 0 11 X" note="The next cycle"/>
+      <Row cells="1 1 1 Z X" note="It fetches an opcode"/>
+      <Row cells="1 0 1 40 X" note="$40"/>
+      <Row cells="1 1 1 40 X" note="It ends"/>
+      <Row cells="1 1 0 Z =40" note="The opcode"/>
+      <Row cells="1 0 0 22 =40" note="An operand"/>
+      <Row cells="1 1 0 22 =40"/>
+      <Row cells="1 1 1 Z X" note="The next opcode"/>
+      <Row cells="1 0 1 EA X" note="$EA"/>
+      <Row cells="1 1 1 EA X"/>
+      <Row cells="1 1 0 Z =EA"/>
+    </Test>
     <Circuit type="HCP65 Instruction Code" leftPositions="45" bottomPositions="8">
       <Logic74Package name="IC5" x="216" y="73" rotation="East" schematicSymbol="06b3e9a3-f7ec-4022-9e42-d7eea7226b80" family="HC" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="590" pinSpacing="2" singlePins="false" pinLayout="CE=L4,CPC=L2,MRC=L0,CPR=L6,OE=L8,Q=R8,RCO=R16"/>
       <Logic74Package name="IC6" x="256" y="73" rotation="East" schematicSymbol="150fcc81-c31c-4f08-aa83-0220641d200d" family="HC" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="590" pinSpacing="2" singlePins="false" pinLayout="CE=L4,CPC=L2,MRC=L0,CPR=L6,OE=L8,Q=R8,RCO=R16"/>

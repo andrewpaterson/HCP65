@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/SDRAM/SDRAM Data Path/SDRAM Data Path.kicad_sch" madeWith="5" contents="6569276764118160412" converted="-2240747949881080098" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/SDRAM/SDRAM Data Path/SDRAM Data Path.kicad_sch" madeWith="6" contents="6569276764118160412" converted="-2240747949881080098" pinsPlaced="true">
       <Connector reference="J1" pins="32">
         <ConnectorPin number="1" x="40.640000000000001" y="50.799999999999997"/>
         <ConnectorPin number="2" x="40.640000000000001" y="53.339999999999996"/>
@@ -37,6 +37,49 @@
         <ConnectorPin number="17" x="60.959999999999994" y="88.900000000000006"/>
       </Connector>
     </Schematic>
+    <Test name="Strobes" circuit="SDRAM Data Path">
+      <Column pins="Main Read"/>
+      <Column pins="Main Write Enable"/>
+      <Column pins="Main Window"/>
+      <Column pins="~{Main Read}"/>
+      <Column pins="~{Main Write}"/>
+      <Row cells="0 0 0 H H"/>
+      <Row cells="0 0 1 H H"/>
+      <Row cells="1 0 0 H H"/>
+      <Row cells="1 0 1 L H"/>
+      <Row cells="0 1 0 H H"/>
+      <Row cells="0 1 1 H L"/>
+    </Test>
+    <Test name="From the SDRAM" circuit="SDRAM Data Path">
+      <Column pins="Main Write Enable"/>
+      <Column pins="Drive D"/>
+      <Column pins="Main Window"/>
+      <Column pins="~{Main Window}"/>
+      <Column pins="Sequencer CLK"/>
+      <Column pins="MD0..MD7"/>
+      <Column pins="SDRAM D0..SDRAM D7"/>
+      <Row cells="0 0 0 1 0 Z 5A"/>
+      <Row cells="0 0 0 1 1 Z 5A" note="Taken"/>
+      <Row cells="1 0 0 1 1 =5A FF" note="to main memory"/>
+      <Row cells="1 0 0 1 0 =5A FF"/>
+      <Row cells="1 0 0 1 1 =FF FF"/>
+      <Row cells="0 0 0 1 0 Z Z"/>
+    </Test>
+    <Test name="To the SDRAM" circuit="SDRAM Data Path">
+      <Column pins="Main Write Enable"/>
+      <Column pins="Drive D"/>
+      <Column pins="Main Window"/>
+      <Column pins="~{Main Window}"/>
+      <Column pins="Sequencer CLK"/>
+      <Column pins="MD0..MD7"/>
+      <Column pins="SDRAM D0..SDRAM D7"/>
+      <Row cells="0 0 1 0 0 A5 Z"/>
+      <Row cells="0 0 0 1 0 A5 Z" note="Main Window ends"/>
+      <Row cells="0 1 0 1 0 00 =A5" note="to the SDRAM"/>
+      <Row cells="0 1 1 0 0 3C =A5"/>
+      <Row cells="0 1 0 1 0 3C =3C"/>
+      <Row cells="0 0 0 1 0 Z Z"/>
+    </Test>
     <Circuit type="SDRAM Data Path" leftPositions="16">
       <Pin name="Main Read" x="32" y="45" rotation="West" schematicSymbol="5bac41eb-caa0-5beb-9342-0cfb04f7fbf7" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="1" inverting="false" clockNotch="false" connectorPins="J1 2"/>
       <Pin name="Main Write Enable" x="32" y="50" rotation="West" schematicSymbol="5bac41eb-caa0-5beb-9342-0cfb04f7fbf7" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J1 3"/>

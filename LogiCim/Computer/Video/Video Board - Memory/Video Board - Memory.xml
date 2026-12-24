@@ -11,7 +11,7 @@
     <Include file="../Video Device RAM Select/Video Device RAM Select.xml"/>
     <Include file="../Video Memory 2MB/Video Memory 2MB.xml"/>
     <Include file="../Video Row Latch/Video Row Latch.xml"/>
-    <Schematic file="../../../../Kicad/Computer/Video/Video Board - Memory/Video Board - Memory.kicad_sch" madeWith="5" contents="2738450984589365571" converted="-6687289259175324380" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Video/Video Board - Memory/Video Board - Memory.kicad_sch" madeWith="6" contents="2738450984589365571" converted="-6687289259175324380" pinsPlaced="false">
       <Connector reference="J1" pins="8">
         <ConnectorPin number="1" x="29.210000000000001" y="49.530000000000001"/>
         <ConnectorPin number="2" x="29.210000000000001" y="52.07"/>

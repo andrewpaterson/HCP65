@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Video/Video Signals Output/Video Signals Output.kicad_sch" madeWith="5" contents="1511289670299898646" converted="-8273581131542003516" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Video/Video Signals Output/Video Signals Output.kicad_sch" madeWith="6" contents="1511289670299898646" converted="-8273581131542003516" pinsPlaced="true">
       <Connector reference="J1" pins="32">
         <ConnectorPin number="1" x="39.370000000000005" y="39.369999999999997"/>
         <ConnectorPin number="2" x="39.370000000000005" y="41.909999999999997"/>
@@ -37,6 +37,49 @@
         <ConnectorPin number="17" x="59.689999999999998" y="77.469999999999999"/>
       </Connector>
     </Schematic>
+    <Test name="Syncs" circuit="Video Signals Output">
+      <Column pins="CLK"/>
+      <Column pins="Horizontal Sync Polarity"/>
+      <Column pins="Horizontal Sync"/>
+      <Column pins="~{Horizontal Sync}"/>
+      <Column pins="Vertical Sync Polarity"/>
+      <Column pins="Vertical Sync"/>
+      <Column pins="~{Vertical Sync}"/>
+      <Column pins="Horizontal Sync _{HALF CYCLE}"/>
+      <Column pins="Vertical Sync _{HALF CYCLE}"/>
+      <Row cells="C 0 0 1 0 0 1 L L"/>
+      <Row cells="C 0 1 0 0 0 1 H L"/>
+      <Row cells="C 0 0 1 0 1 0 L H"/>
+      <Row cells="C 1 0 1 1 0 1 H H" note="Both inverted"/>
+      <Row cells="C 1 1 0 1 0 1 L H"/>
+      <Row cells="C 1 0 1 1 1 0 H L"/>
+      <Row cells="0 0 0 1 0 0 1 H L" note="Not until CLK"/>
+      <Row cells="C 0 0 1 0 0 1 L L"/>
+    </Test>
+    <Test name="The rest" circuit="Video Signals Output">
+      <Column pins="CLK"/>
+      <Column pins="Horizontal Blank"/>
+      <Column pins="Vertical Blank"/>
+      <Column pins="First Pixel"/>
+      <Column pins="Last Pixel + 1"/>
+      <Column pins="First Row"/>
+      <Column pins="Last Row + 1"/>
+      <Column pins="Horizontal Blank _{HALF CYCLE}"/>
+      <Column pins="Vertical Blank _{HALF CYCLE}"/>
+      <Column pins="First Pixel _{HALF CYCLE}"/>
+      <Column pins="Last Pixel + 1 _{HALF CYCLE}"/>
+      <Column pins="First Row _{HALF CYCLE}"/>
+      <Column pins="Last Row + 1 _{HALF CYCLE}"/>
+      <Row cells="C 0 0 0 0 0 0 L L L L L L"/>
+      <Row cells="C 1 0 0 0 0 0 H L L L L L" note="Horizontal Blank"/>
+      <Row cells="C 0 1 0 0 0 0 L H L L L L" note="Vertical Blank"/>
+      <Row cells="C 0 0 1 0 0 0 L L H L L L" note="First Pixel"/>
+      <Row cells="C 0 0 0 1 0 0 L L L H L L" note="Last Pixel + 1"/>
+      <Row cells="C 0 0 0 0 1 0 L L L L H L" note="First Row"/>
+      <Row cells="C 0 0 0 0 0 1 L L L L L H" note="Last Row + 1"/>
+      <Row cells="0 0 0 0 0 0 0 L L L L L H" note="Not until CLK"/>
+      <Row cells="C 1 1 1 1 1 1 H H H H H H"/>
+    </Test>
     <Circuit type="Video Signals Output" leftPositions="21">
       <Pin name="CLK" x="31" y="36" rotation="West" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="true" clockNotch="true" connectorPins="J1 2"/>
       <Pin name="Horizontal Sync Polarity" x="31" y="41" rotation="West" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J1 3"/>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/SD Card/SD Card Write Signals/SD Card Write Signals.kicad_sch" madeWith="5" contents="-59630633963786733" converted="-7878184947205655968" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/SD Card/SD Card Write Signals/SD Card Write Signals.kicad_sch" madeWith="6" contents="-59630633963786733" converted="-7878184947205655968" pinsPlaced="true">
       <Connector reference="J1" pins="32">
         <ConnectorPin number="1" x="50.799999999999997" y="63.5"/>
         <ConnectorPin number="2" x="50.799999999999997" y="66.040000000000006"/>
@@ -38,6 +38,38 @@
       </Connector>
     </Schematic>
     <FaultMark mark="Recorded" fault="Not driven" part="IC2" symbol="e5cf9c1b-7462-418e-a735-0a81b2e79cf1" pin="2" text="SD Card Board 1"/>
+    <Test name="A byte" circuit="SD Card Write Signals">
+      <Column pins="~{Reset}"/>
+      <Column pins="Write Data Low"/>
+      <Column pins="Write Data High"/>
+      <Column pins="Fast CLK"/>
+      <Column pins="Write Data"/>
+      <Column pins="~{Write High Nybble}"/>
+      <Column pins="~{Write Low Nybble}"/>
+      <Column pins="SD CLK"/>
+      <Row cells="0 0 0 0 L X X X" note="Reset"/>
+      <Row cells="1 0 0 0 L X X X"/>
+      <Row cells="1 0 0 C L X X X"/>
+      <Row cells="1 0 0 C L X X X"/>
+      <Row cells="1 0 0 C L X X X"/>
+      <Row cells="1 0 0 0 L H H Z" note="Idle"/>
+      <Row cells="1 1 0 0 H L H X" note="Writes the low register"/>
+      <Row cells="1 0 0 0 L L H H" note="The high half"/>
+      <Row cells="1 0 0 1 L H L L" note="The low"/>
+      <Row cells="1 0 0 0 L H L H"/>
+      <Row cells="1 0 0 1 L H H Z" note="Done"/>
+      <Row cells="1 0 0 0 L H H Z"/>
+      <Row cells="1 0 0 1 L H H Z"/>
+      <Row cells="1 0 0 0 L H H Z"/>
+      <Row cells="1 0 1 0 H L H X" note="The high"/>
+      <Row cells="1 0 0 0 L L H H" note="The high half"/>
+      <Row cells="1 0 0 1 L H L L" note="The low"/>
+      <Row cells="1 0 0 0 L H L H"/>
+      <Row cells="1 0 0 1 L H H Z" note="Done"/>
+      <Row cells="1 0 0 0 L H H Z"/>
+      <Row cells="1 0 0 1 L H H Z"/>
+      <Row cells="1 0 0 0 L H H Z"/>
+    </Test>
     <Circuit type="SD Card Write Signals">
       <Logic74Package name="IC7" x="127" y="20" rotation="East" schematicSymbol="4a46f475-cd09-4c36-9162-f6294de8e29c" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G125" pinSpacing="2" pinLayout="OE=L0,A=L2,Y=R2"/>
       <Logic74Package name="IC4" x="178" y="80" rotation="East" schematicSymbol="5bd9b77f-30a6-41bd-a4c9-f2a3991b3864" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="74" pinSpacing="2" pinLayout="1CP=L0,1SD=L2,1D=L4,1RD=L6,2CP=L8,2SD=L10,2D=L12,2RD=L14,1Q=R2,1QB=R4,2Q=R10,2QB=R12"/>

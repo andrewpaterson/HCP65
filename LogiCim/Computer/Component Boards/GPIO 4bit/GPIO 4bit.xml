@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/GPIO 4bit/GPIO 4bit.kicad_sch" madeWith="5" contents="8497792874935381197" converted="1098588630083743808" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/GPIO 4bit/GPIO 4bit.kicad_sch" madeWith="6" contents="8497792874935381197" converted="1098588630083743808" pinsPlaced="true">
       <Connector reference="J1" pins="32">
         <ConnectorPin number="1" x="30.48" y="83.819999999999993"/>
         <ConnectorPin number="2" x="30.48" y="86.359999999999999"/>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/VIA/VIA Control/VIA Control.kicad_sch" madeWith="5" contents="2760288288828072302" converted="7382768408593733812" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/VIA/VIA Control/VIA Control.kicad_sch" madeWith="6" contents="2760288288828072302" converted="7382768408593733812" pinsPlaced="true">
       <Connector reference="J3" pins="56">
         <ConnectorPin number="1" x="34.290000000000006" y="73.659999999999997"/>
         <ConnectorPin number="2" x="34.290000000000006" y="76.200000000000003"/>
@@ -61,6 +61,76 @@
         <ConnectorPin number="29" x="54.609999999999999" y="142.24000000000001"/>
       </Connector>
     </Schematic>
+    <Test name="Selects" circuit="VIA Control">
+      <Column pins="~{Device Registers}"/>
+      <Column pins="A0..A7"/>
+      <Column pins="~{CS}_{AB 5V}"/>
+      <Column pins="~{CS}_{CD 5V}"/>
+      <Column pins="~{CS}_{EF 5V}"/>
+      <Column pins="~{CS}_{GH 5V}"/>
+      <Column pins="~{CS}_{XJ 5V}"/>
+      <Column pins="~{CS}_{KL 5V}"/>
+      <Column pins="~{CS}_{MN 5V}"/>
+      <Column pins="~{CS}_{OP 5V}"/>
+      <Row cells="1 0 H H H H H H H H" note="Not selected"/>
+      <Row cells="0 05 L H H H H H H H" note="AB"/>
+      <Row cells="0 15 H L H H H H H H" note="CD"/>
+      <Row cells="0 25 H H L H H H H H" note="EF"/>
+      <Row cells="0 35 H H H L H H H H" note="GH"/>
+      <Row cells="0 45 H H H H L H H H" note="XJ"/>
+      <Row cells="0 55 H H H H H L H H" note="KL"/>
+      <Row cells="0 65 H H H H H H L H" note="MN"/>
+      <Row cells="0 75 H H H H H H H L" note="OP"/>
+      <Row cells="0 80 H H H H H H H H"/>
+      <Row cells="0 F0 H H H H H H H H"/>
+    </Test>
+    <Test name="Interrupts" circuit="VIA Control">
+      <Column pins="~{Device Registers}"/>
+      <Column pins="A0..A7"/>
+      <Column pins="~{IRQ}_{AB}"/>
+      <Column pins="~{IRQ}_{CD}"/>
+      <Column pins="~{IRQ}_{EF}"/>
+      <Column pins="~{IRQ}_{GH}"/>
+      <Column pins="~{IRQ}_{XJ}"/>
+      <Column pins="~{IRQ}_{KL}"/>
+      <Column pins="~{IRQ}_{MN}"/>
+      <Column pins="~{IRQ}_{OP}"/>
+      <Column pins="~{IRQ}"/>
+      <Column pins="D0..D7"/>
+      <Row cells="1 80 1 1 1 1 1 1 1 1 H Z" note="None"/>
+      <Row cells="0 80 1 1 1 1 1 1 1 1 H =00" note="Read"/>
+      <Row cells="0 80 0 1 1 1 1 1 1 1 L =01" note="AB"/>
+      <Row cells="0 80 1 0 1 1 1 1 1 1 L =02" note="CD"/>
+      <Row cells="0 80 1 1 0 1 1 1 1 1 L =04" note="EF"/>
+      <Row cells="0 80 1 1 1 0 1 1 1 1 L =08" note="GH"/>
+      <Row cells="0 80 1 1 1 1 0 1 1 1 L =10" note="XJ"/>
+      <Row cells="0 80 1 1 1 1 1 0 1 1 L =20" note="KL"/>
+      <Row cells="0 80 1 1 1 1 1 1 0 1 L =40" note="MN"/>
+      <Row cells="0 80 1 1 1 1 1 1 1 0 L =80" note="OP"/>
+      <Row cells="0 80 0 0 0 0 0 0 0 0 L =FF" note="All"/>
+      <Row cells="0 0 0 0 0 0 0 0 0 0 L Z" note="Another register"/>
+      <Row cells="0 81 0 0 0 0 0 0 0 0 L Z"/>
+      <Row cells="1 80 0 0 0 0 0 0 0 0 L Z" note="Another device"/>
+    </Test>
+    <Test name="PHI2 and the hold count" circuit="VIA Control">
+      <Column pins="~{Reset}"/>
+      <Column pins="CLK"/>
+      <Column pins="~{Device Registers}"/>
+      <Column pins="~{Device ROM}"/>
+      <Column pins="~{Device RAM}"/>
+      <Column pins="VIA PHI2_{5V}"/>
+      <Column pins="~{Reset}_{5V}"/>
+      <Column pins="H0..H2"/>
+      <Row cells="0 0 1 1 1 L L Z" note="Reset"/>
+      <Row cells="1 0 1 1 1 L H Z"/>
+      <Row cells="1 0 1 0 1 L H =3" note="ROM"/>
+      <Row cells="1 0 1 1 0 L H =0" note="RAM"/>
+      <Row cells="1 0 0 1 1 L H =1" note="Registers, PHI2 low"/>
+      <Row cells="1 C 0 1 1 H H =3" note="and high"/>
+      <Row cells="1 C 0 1 1 L H =1"/>
+      <Row cells="1 C 1 1 1 H H Z"/>
+      <Row cells="1 C 1 1 1 L H Z"/>
+    </Test>
     <Circuit type="VIA Control" leftPositions="26" bottomPositions="8">
       <Logic74Package name="IC4" x="80" y="86" rotation="East" schematicSymbol="0cef65bc-b742-420d-b84f-58eab2fcd899" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="138" pinSpacing="2" pinLayout="E3=L4,A2=L8,A1=L10,A0=L12,Y0=R2,Y1=R4,Y2=R6,Y3=R8,Y4=R10,Y5=R12,Y6=R14,Y7=R16,E1=L0,E2=L2"/>
       <Logic74Package name="IC7" x="80" y="56" rotation="East" schematicSymbol="27466b3b-1435-4bf9-b356-76dc59af6435" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="138" pinSpacing="2" pinLayout="E3=L4,A2=L8,A1=L10,A0=L12,Y0=R2,Y1=R4,Y2=R6,Y3=R8,Y4=R10,Y5=R12,Y6=R14,Y7=R16,E1=L0,E2=L2"/>

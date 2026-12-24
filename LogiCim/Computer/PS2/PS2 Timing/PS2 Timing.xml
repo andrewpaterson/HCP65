@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/PS2/PS2 Timing/PS2 Timing.kicad_sch" madeWith="5" contents="-9095974154432311372" converted="-2852250005033761327" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/PS2/PS2 Timing/PS2 Timing.kicad_sch" madeWith="6" contents="-9095974154432311372" converted="-2852250005033761327" pinsPlaced="true">
       <Connector reference="J4" pins="6">
         <ConnectorPin number="6" x="27.940000000000001" y="36.829999999999998"/>
         <ConnectorPin number="4" x="27.940000000000001" y="39.369999999999997"/>

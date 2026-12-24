@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/SD Card/SD Card Write Data/SD Card Write Data.kicad_sch" madeWith="5" contents="-8923822163152653881" converted="7215340753195173560" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/SD Card/SD Card Write Data/SD Card Write Data.kicad_sch" madeWith="6" contents="-8923822163152653881" converted="7215340753195173560" pinsPlaced="true">
       <Connector reference="J1" pins="24">
         <ConnectorPin number="1" x="40.640000000000001" y="29.210000000000001"/>
         <ConnectorPin number="2" x="40.640000000000001" y="31.75"/>
@@ -30,6 +30,23 @@
       </Connector>
     </Schematic>
     <FaultMark mark="Recorded" fault="Not driven" part="IC3" symbol="5acbeba1-9356-41d1-b939-37faed80f37d" pin="25" text="SD Card Board 14"/>
+    <Test name="Halves" circuit="SD Card Write Data">
+      <Column pins="Write Data"/>
+      <Column pins="D0..D7"/>
+      <Column pins="~{Write High Nybble}"/>
+      <Column pins="~{Write Low Nybble}"/>
+      <Column pins="DAT0..DAT3"/>
+      <Row cells="0 0 1 1 Z"/>
+      <Row cells="1 5A 1 1 Z" note="Written"/>
+      <Row cells="0 5A 1 1 Z"/>
+      <Row cells="0 FF 0 1 =5" note="Its high half"/>
+      <Row cells="0 FF 1 1 Z"/>
+      <Row cells="0 FF 1 0 =A" note="and low"/>
+      <Row cells="0 FF 1 1 Z"/>
+      <Row cells="1 C3 1 1 Z"/>
+      <Row cells="0 C3 0 1 =C"/>
+      <Row cells="0 0 1 0 =3"/>
+    </Test>
     <Circuit type="SD Card Write Data" leftPositions="13">
       <Logic74Package name="IC3" x="103" y="37" rotation="East" schematicSymbol="5acbeba1-9356-41d1-b939-37faed80f37d" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="16373" pinSpacing="2" pinLayout="1OE=L0,1LE=L2,1D7=L4,1D5=L8,1D4=L10,1D3=L12,1D2=L14,1D1=L16,1D0=L18,2OE=L22,2LE=L24,2D7=L26,2D6=L28,2D5=L30,2D4=L32,2D3=L34,2D2=L36,2D1=L38,2D0=L40,1Q7=R4,1Q6=R6,1Q5=R8,1Q4=R10,1Q3=R12,1Q2=R14,1Q1=R16,1Q0=R18,2Q7=R26,2Q6=R28,2Q5=R30,2Q4=R32,2Q3=R34,2Q2=R36,2Q1=R38,2Q0=R40,1D6=L6"/>
       <Pin name="Write Data" x="32" y="28" rotation="West" schematicSymbol="5c1ace65-13fa-441a-b954-d5a7c85605f9" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J1 2"/>

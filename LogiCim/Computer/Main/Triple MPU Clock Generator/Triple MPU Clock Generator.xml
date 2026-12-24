@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Main/Triple MPU Clock Generator/Triple MPU Clock Generator.kicad_sch" madeWith="5" contents="-8861430394429197484" converted="-6877894080580333622" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Main/Triple MPU Clock Generator/Triple MPU Clock Generator.kicad_sch" madeWith="6" contents="-8861430394429197484" converted="-6877894080580333622" pinsPlaced="true">
       <Connector reference="J4" pins="4">
         <ConnectorPin number="1" x="90.170000000000002" y="186.69"/>
         <ConnectorPin number="2" x="90.170000000000002" y="189.22999999999999"/>
@@ -73,6 +73,57 @@
         <ConnectorPin number="29" x="68.579999999999998" y="193.03999999999999"/>
       </Connector>
     </Schematic>
+    <Test name="Clocks and turns" circuit="Triple MPU Clock Generator">
+      <Column pins="~{Reset}"/>
+      <Column pins="~{MPU Clock0}..~{MPU Clock2}"/>
+      <Column pins="~{Main Access0}..~{Main Access2}"/>
+      <Row cells="0 X X" time="1004" note="Reset"/>
+      <Row cells="0 =5 =3" time="1" note="Held where it starts"/>
+      <Row cells="1 =5 =3" time="8"/>
+      <Row cells="1 =4 =3" time="5" note="Runs"/>
+      <Row cells="1 =5 =3" time="5"/>
+      <Row cells="1 =1 =6" time="5" note="Processor 0&apos;s turn"/>
+      <Row cells="1 =3 =6" time="5"/>
+      <Row cells="1 =2 =5" time="5"/>
+      <Row cells="1 =6 =5" time="5"/>
+      <Row cells="1 =4 =3" time="5"/>
+      <Row cells="1 =5 =3" time="5"/>
+      <Row cells="1 =1 =6" time="5" note="Processor 0&apos;s turn"/>
+      <Row cells="1 =3 =6" time="5"/>
+      <Row cells="1 =2 =5" time="5"/>
+      <Row cells="1 =6 =5" time="5"/>
+      <Row cells="1 =4 =3" time="5"/>
+      <Row cells="1 =5 =3" time="5"/>
+      <Row cells="1 =1 =6" time="5" note="Processor 0&apos;s turn"/>
+      <Row cells="1 =3 =6" time="5"/>
+      <Row cells="1 =2 =5" time="5"/>
+      <Row cells="1 =6 =5" time="5"/>
+      <Row cells="1 =4 =3" time="5"/>
+      <Row cells="1 =5 =3" time="5"/>
+    </Test>
+    <Test name="Each turn is while its processor&apos;s PHI2 is high" circuit="Triple MPU Clock Generator">
+      <Column pins="~{Reset}"/>
+      <Column pins="~{MPU Clock0}"/>
+      <Column pins="~{MPU Clock1}"/>
+      <Column pins="~{MPU Clock2}"/>
+      <Column pins="~{Main Access0}"/>
+      <Column pins="~{Main Access1}"/>
+      <Column pins="~{Main Access2}"/>
+      <Row cells="0 X X X X X X" time="1005" note="Reset"/>
+      <Row cells="1 X X X X X X" time="8"/>
+      <Row cells="1 L L H X X H" time="5" note="PHI2 is low while ~MPU Clock is high, so no turn then"/>
+      <Row cells="1 H L H H X H" time="5"/>
+      <Row cells="1 H L L H X X" time="5"/>
+      <Row cells="1 H H L H H X" time="5"/>
+      <Row cells="1 L H L X H X" time="5"/>
+      <Row cells="1 L H H X H H" time="5"/>
+      <Row cells="1 L L H X X H" time="5"/>
+      <Row cells="1 H L H H X H" time="5"/>
+      <Row cells="1 H L L H X X" time="5"/>
+      <Row cells="1 H H L H H X" time="5"/>
+      <Row cells="1 L H L X H X" time="5"/>
+      <Row cells="1 L H H X H H" time="5"/>
+    </Test>
     <Circuit type="Triple MPU Clock Generator">
       <Clock name="Y2" x="156" y="134" rotation="East" schematicSymbol="0916200a-54fe-414e-915e-7be96fb25608" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" frequency="1843200" inverseOut="false" enable="true"/>
       <Logic74Package name="IC11" x="222" y="96" rotation="East" schematicSymbol="09fcf35d-1d88-4ee1-922f-bf1624428cc1" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="157" pinSpacing="2" pinLayout="S=L2,1I0=L4,2I0=L6,3I0=L8,4I0=L10,1I1=L12,2I1=L14,3I1=L16,4I1=L18,1Y=R8,2Y=R10,3Y=R12,4Y=R14,E=L0"/>

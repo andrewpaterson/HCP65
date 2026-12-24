@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 MPU NMI/HCP65 MPU NMI.kicad_sch" madeWith="5" contents="-2479821374199747923" converted="-389176530489840042" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 MPU NMI/HCP65 MPU NMI.kicad_sch" madeWith="6" contents="-2479821374199747923" converted="-389176530489840042" pinsPlaced="true">
       <Connector reference="J2" pins="32">
         <ConnectorPin number="1" x="31.749999999999996" y="116.84"/>
         <ConnectorPin number="2" x="31.749999999999996" y="119.38000000000001"/>
@@ -38,6 +38,135 @@
       </Connector>
     </Schematic>
     <FaultMark mark="Recorded" fault="Wrong pinout" part="IC6" symbol="b26f591b-4b0d-4a82-97cc-b3ddaa837cd8" pin="1" text="1"/>
+    <Test name="Flags" circuit="HCP65 MPU NMI">
+      <Column pins="~{Reset}"/>
+      <Column pins="~{NMI State}"/>
+      <Column pins="~{RD}"/>
+      <Column pins="~{WD}"/>
+      <Column pins="D0..D7"/>
+      <Column pins="~{Set Timer}"/>
+      <Column pins="~{Set Break}_{1}..~{Set Break}_{3}"/>
+      <Column pins="Set Disable NMI"/>
+      <Column pins="Set Enable NMI"/>
+      <Column pins="~{NMI}"/>
+      <Column pins="NMI Enabled"/>
+      <Column pins="Break_{1}..Break_{3}"/>
+      <Row cells="0 1 1 1 Z 1 7 0 0 X X X" note="Reset"/>
+      <Row cells="1 1 1 1 Z 1 7 0 0 X H X" note="Enabled"/>
+      <Row cells="1 0 1 1 1F 1 7 0 0 X X X" note="Clears every flag"/>
+      <Row cells="1 0 1 0 1F 1 7 0 0 X X X"/>
+      <Row cells="1 1 1 1 Z 1 7 0 0 H H =0"/>
+      <Row cells="1 1 1 1 Z 0 7 0 0 L H =0" note="The timer"/>
+      <Row cells="1 1 1 1 Z 1 7 0 0 L H =0"/>
+      <Row cells="1 0 1 1 01 1 7 0 0 X X X" note="Cleared"/>
+      <Row cells="1 0 1 0 01 1 7 0 0 X X X"/>
+      <Row cells="1 1 1 1 Z 1 7 0 0 H H =0"/>
+      <Row cells="1 1 1 1 Z 1 6 0 0 L H =1" note="Break 1"/>
+      <Row cells="1 1 1 1 Z 1 7 0 0 L H =1"/>
+      <Row cells="1 0 1 1 02 1 7 0 0 X X X" note="Cleared"/>
+      <Row cells="1 0 1 0 02 1 7 0 0 X X X"/>
+      <Row cells="1 1 1 1 Z 1 7 0 0 H H =0"/>
+      <Row cells="1 1 1 1 Z 1 5 0 0 L H =2" note="Break 2"/>
+      <Row cells="1 1 1 1 Z 1 7 0 0 L H =2"/>
+      <Row cells="1 0 1 1 04 1 7 0 0 X X X" note="Cleared"/>
+      <Row cells="1 0 1 0 04 1 7 0 0 X X X"/>
+      <Row cells="1 1 1 1 Z 1 7 0 0 H H =0"/>
+      <Row cells="1 1 1 1 Z 1 3 0 0 L H =4" note="Break 3"/>
+      <Row cells="1 1 1 1 Z 1 7 0 0 L H =4"/>
+      <Row cells="1 1 1 1 Z 1 5 0 0 L H =6" note="and 2"/>
+      <Row cells="1 1 1 1 Z 1 7 0 0 L H =6"/>
+      <Row cells="1 0 1 1 08 1 7 0 0 X X X" note="Clears only its own"/>
+      <Row cells="1 0 1 0 08 1 7 0 0 X X X"/>
+      <Row cells="1 1 1 1 Z 1 7 0 0 L H =2"/>
+      <Row cells="1 0 1 1 04 1 7 0 0 X X X"/>
+      <Row cells="1 0 1 0 04 1 7 0 0 X X X"/>
+      <Row cells="1 1 1 1 Z 1 7 0 0 H H =0"/>
+    </Test>
+    <Test name="Enables" circuit="HCP65 MPU NMI">
+      <Column pins="~{Reset}"/>
+      <Column pins="~{NMI State}"/>
+      <Column pins="~{RD}"/>
+      <Column pins="~{WD}"/>
+      <Column pins="D0..D7"/>
+      <Column pins="~{Set Timer}"/>
+      <Column pins="~{Set Break}_{1}..~{Set Break}_{3}"/>
+      <Column pins="Set Disable NMI"/>
+      <Column pins="Set Enable NMI"/>
+      <Column pins="~{NMI}"/>
+      <Column pins="NMI Enabled"/>
+      <Column pins="Break_{1}..Break_{3}"/>
+      <Row cells="0 1 1 1 Z 1 7 0 0 X X X" note="Reset"/>
+      <Row cells="1 1 1 1 Z 1 7 0 0 X H X" note="Enabled"/>
+      <Row cells="1 0 1 1 1F 1 7 0 0 X X X" note="Clears every flag"/>
+      <Row cells="1 0 1 0 1F 1 7 0 0 X X X"/>
+      <Row cells="1 1 1 1 Z 1 7 0 0 H H =0"/>
+      <Row cells="1 1 1 1 Z 1 7 1 0 H L =0" note="Disabled as an interrupt is entered"/>
+      <Row cells="1 1 1 1 Z 1 7 0 0 H L =0"/>
+      <Row cells="1 1 1 1 Z 0 7 0 0 H L =0" note="The timer: no NMI yet"/>
+      <Row cells="1 1 1 1 Z 1 7 0 0 H L =0"/>
+      <Row cells="1 1 1 1 Z 1 7 0 1 L H =0" note="Enabled by the RTI: a new edge"/>
+      <Row cells="1 1 1 1 Z 1 7 0 0 L H =0"/>
+      <Row cells="1 0 1 1 20 1 7 0 0 X X X" note="Disabled by a write"/>
+      <Row cells="1 0 1 0 20 1 7 0 0 X X X"/>
+      <Row cells="1 1 1 1 Z 1 7 0 0 H L =0"/>
+      <Row cells="1 0 1 1 10 1 7 0 0 X X X" note="Enabled by one"/>
+      <Row cells="1 0 1 0 10 1 7 0 0 X X X"/>
+      <Row cells="1 1 1 1 Z 1 7 0 0 L H =0"/>
+      <Row cells="1 0 1 1 01 1 7 0 0 X X X" note="The timer is cleared"/>
+      <Row cells="1 0 1 0 01 1 7 0 0 X X X"/>
+      <Row cells="1 1 1 1 Z 1 7 0 0 H H =0"/>
+    </Test>
+    <Test name="Reads" circuit="HCP65 MPU NMI">
+      <Column pins="~{Reset}"/>
+      <Column pins="~{NMI State}"/>
+      <Column pins="~{RD}"/>
+      <Column pins="~{WD}"/>
+      <Column pins="D0..D7"/>
+      <Column pins="~{Set Timer}"/>
+      <Column pins="~{Set Break}_{1}..~{Set Break}_{3}"/>
+      <Column pins="Set Disable NMI"/>
+      <Column pins="Set Enable NMI"/>
+      <Column pins="~{NMI}"/>
+      <Column pins="NMI Enabled"/>
+      <Column pins="Break_{1}..Break_{3}"/>
+      <Column pins="MPU0..MPU1"/>
+      <Row cells="0 1 1 1 Z 1 7 0 0 X X X 2" note="Reset"/>
+      <Row cells="1 1 1 1 Z 1 7 0 0 X H X 2" note="Enabled"/>
+      <Row cells="1 0 1 1 1F 1 7 0 0 X X X 2" note="Clears every flag"/>
+      <Row cells="1 0 1 0 1F 1 7 0 0 X X X 2"/>
+      <Row cells="1 1 1 1 Z 1 7 0 0 H H =0 2"/>
+      <Row cells="1 0 0 1 =90 1 7 0 0 H H =0 2" note="No flag, and MPU 2"/>
+      <Row cells="1 1 1 1 Z 1 7 0 0 H H =0 2"/>
+      <Row cells="1 1 1 1 Z 0 7 0 0 L H =0 2"/>
+      <Row cells="1 1 1 1 Z 1 7 0 0 L H =0 2"/>
+      <Row cells="1 0 0 1 =91 1 7 0 0 L H =0 2" note="The timer"/>
+      <Row cells="1 1 1 1 Z 1 7 0 0 L H =0 2"/>
+      <Row cells="1 1 1 1 Z 1 2 0 0 L H =5 2"/>
+      <Row cells="1 1 1 1 Z 1 7 0 0 L H =5 2"/>
+      <Row cells="1 0 0 1 =9B 1 7 0 0 L H =5 2" note="Break 1 and 3 too"/>
+      <Row cells="1 1 1 1 Z 1 7 0 0 L H =5 2"/>
+      <Row cells="1 0 1 1 20 1 7 0 0 X X X 2"/>
+      <Row cells="1 0 1 0 20 1 7 0 0 X X X 2"/>
+      <Row cells="1 1 1 1 Z 1 7 0 0 H L =5 2"/>
+      <Row cells="1 0 0 1 =8B 1 7 0 0 H L =5 2" note="Disabled"/>
+      <Row cells="1 1 1 1 Z 1 7 0 0 H L =5 2"/>
+    </Test>
+    <Test name="Reset leaves no NMI" circuit="HCP65 MPU NMI">
+      <Column pins="~{Reset}"/>
+      <Column pins="~{NMI State}"/>
+      <Column pins="~{RD}"/>
+      <Column pins="~{WD}"/>
+      <Column pins="~{Set Timer}"/>
+      <Column pins="~{Set Break}_{1}..~{Set Break}_{3}"/>
+      <Column pins="Set Disable NMI"/>
+      <Column pins="Set Enable NMI"/>
+      <Column pins="~{NMI}"/>
+      <Column pins="Break_{1}..Break_{3}"/>
+      <Row cells="1 1 1 1 0 0 0 0 X X" note="Every flag is set"/>
+      <Row cells="1 1 1 1 1 7 0 0 X =7"/>
+      <Row cells="0 1 1 1 1 7 0 0 X X" note="Reset"/>
+      <Row cells="1 1 1 1 1 7 0 0 H =0" note="None is"/>
+    </Test>
     <Circuit type="HCP65 MPU NMI" leftPositions="17" bottomPositions="8">
       <Logic74Unit name="IC6" x="246" y="128" rotation="East" schematicSymbol="09f54676-08dc-4ffe-9e7d-9c00be17683e" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="02" unit="D" pinSpacing="2"/>
       <Logic74Package name="IC8" x="175" y="49" rotation="East" schematicSymbol="1a89a605-1995-41f0-b0d2-e4c97bb98b77" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="74" pinSpacing="2" pinLayout="1CP=L0,1SD=L2,1D=L4,1RD=L6,2CP=L8,2SD=L10,2D=L12,2RD=L14,1Q=R2,1QB=R4,2Q=R10,2QB=R12"/>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Processor/W65C816 Clock Hold/W65C816 Clock Hold.kicad_sch" madeWith="5" contents="-1693059264360351228" converted="1523230532983399881" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Processor/W65C816 Clock Hold/W65C816 Clock Hold.kicad_sch" madeWith="6" contents="-1693059264360351228" converted="1523230532983399881" pinsPlaced="true">
       <Connector reference="J1" pins="24">
         <ConnectorPin number="1" x="39.370000000000005" y="157.47999999999999"/>
         <ConnectorPin number="2" x="39.370000000000005" y="160.01999999999998"/>
@@ -29,6 +29,52 @@
         <ConnectorPin number="13" x="59.689999999999998" y="185.41999999999999"/>
       </Connector>
     </Schematic>
+    <Test name="PHI2" circuit="W65C816 Clock Hold">
+      <Column pins="CLK IN"/>
+      <Column pins="~{Hold High}"/>
+      <Column pins="~{Hold Low}"/>
+      <Column pins="CLK"/>
+      <Column pins="~{CLK}"/>
+      <Column pins="PHI2"/>
+      <Column pins="~{PHI2}"/>
+      <Row cells="0 1 1 L H X X"/>
+      <Row cells="1 1 1 H L X X"/>
+      <Row cells="0 1 1 L H H L" note="CLK falls: PHI2 is high"/>
+      <Row cells="1 1 1 H L L H"/>
+      <Row cells="0 1 1 L H H L"/>
+      <Row cells="0 0 1 L H H L"/>
+      <Row cells="1 0 1 H L H L" note="Held high"/>
+      <Row cells="0 0 1 L H H L"/>
+      <Row cells="1 0 1 H L H L" note="and again"/>
+      <Row cells="0 0 1 L H H L"/>
+      <Row cells="0 1 1 L H H L"/>
+      <Row cells="1 1 1 H L L H" note="Let go"/>
+      <Row cells="1 1 0 H L L H"/>
+      <Row cells="0 1 0 L H L H" note="Held low"/>
+      <Row cells="1 1 0 H L L H"/>
+      <Row cells="1 1 1 H L L H"/>
+      <Row cells="0 1 1 L H H L" note="Let go"/>
+    </Test>
+    <Test name="Pulses" circuit="W65C816 Clock Hold">
+      <Column pins="CLK IN"/>
+      <Column pins="~{Hold High}"/>
+      <Column pins="~{Hold Low}"/>
+      <Column pins="CLK High Pulse"/>
+      <Column pins="~{CLK High Pulse}"/>
+      <Column pins="CLK Low Pulse"/>
+      <Column pins="~{CLK Low Pulse}"/>
+      <Row cells="0 1 1 L H L H" time="200"/>
+      <Row cells="1 1 1 X X L H" time="8" note="CLK rises"/>
+      <Row cells="1 1 1 L H L H" time="100" note="The pulse is over"/>
+      <Row cells="0 1 1 L H X X" time="8" note="It falls"/>
+      <Row cells="0 1 1 L H L H" time="100"/>
+    </Test>
+    <Test name="Reset" circuit="W65C816 Clock Hold">
+      <Column pins="~{Reset}"/>
+      <Column pins="Reset"/>
+      <Row cells="0 H"/>
+      <Row cells="1 L"/>
+    </Test>
     <Circuit type="W65C816 Clock Hold">
       <Logic74Unit name="IC7" x="81" y="81" rotation="East" schematicSymbol="00db0b6b-2a46-46e7-b939-d0806b501af2" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="14" unit="C" pinSpacing="2"/>
       <Logic74Unit name="IC7" x="46" y="99" rotation="East" schematicSymbol="0ff55e72-97fd-434c-81d1-d07dc957b03d" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="14" unit="D" pinSpacing="2"/>

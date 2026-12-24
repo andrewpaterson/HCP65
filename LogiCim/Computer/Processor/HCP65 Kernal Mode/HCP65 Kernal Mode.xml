@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 Kernal Mode/HCP65 Kernal Mode.kicad_sch" madeWith="5" contents="5760713369503435213" converted="-2736084499738163805" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 Kernal Mode/HCP65 Kernal Mode.kicad_sch" madeWith="6" contents="5760713369503435213" converted="-2736084499738163805" pinsPlaced="true">
       <Connector reference="J2" pins="64">
         <ConnectorPin number="1" x="45.719999999999999" y="34.289999999999999"/>
         <ConnectorPin number="2" x="45.719999999999999" y="36.829999999999998"/>
@@ -71,6 +71,173 @@
     </Schematic>
     <FaultMark mark="Recorded" fault="Wrong pinout" part="IC10" symbol="53e66365-a107-4ff0-82f4-475c45dcf7ac" pin="1" text="4"/>
     <FaultMark mark="Recorded" fault="Wrong supply" part="IC13" symbol="14ac859b-bd89-4c8b-ad60-c357d9c00ed3" pin="8" text="8"/>
+    <Test name="Forced until the Native Latch" circuit="HCP65 Kernal Mode">
+      <Column pins="~{Reset}"/>
+      <Column pins="Native Latch"/>
+      <Column pins="~{VP}"/>
+      <Column pins="OP0..OP7"/>
+      <Column pins="~{PHI2}"/>
+      <Column pins="BA_{IN}0..BA_{IN}7"/>
+      <Column pins="D0..D7"/>
+      <Column pins="A_{OUT}16..A_{OUT}23"/>
+      <Column pins="Kernal Mode OUT"/>
+      <Column pins="~{Kernal Mode} OUT"/>
+      <Column pins="C0..C4"/>
+      <Row cells="0 0 1 EA 1 0 0 X H L =0" note="Reset"/>
+      <Row cells="0 0 1 EA 0 0 Z =00 H L =0"/>
+      <Row cells="1 0 1 EA 1 12 55 X H L X" note="Kernel mode is forced"/>
+      <Row cells="1 0 1 EA 0 12 Z =12 H L =0"/>
+      <Row cells="1 0 1 EA 1 07 55 X H L X"/>
+      <Row cells="1 0 1 EA 0 07 Z =07 H L =0"/>
+      <Row cells="1 1 1 EA 1 07 55 X H L X" note="The Native Latch is set"/>
+      <Row cells="1 1 1 EA 0 07 Z =07 H L =0"/>
+      <Row cells="1 1 1 EA 1 12 55 X L H X" note="User mode: the remap page&apos;s byte"/>
+      <Row cells="1 1 1 EA 0 12 Z =55 L H =0"/>
+      <Row cells="1 1 1 EA 1 13 A6 X L H X"/>
+      <Row cells="1 1 1 EA 0 13 Z =A6 L H =0"/>
+    </Test>
+    <Test name="An interrupt and its RTI" circuit="HCP65 Kernal Mode">
+      <Column pins="~{Reset}"/>
+      <Column pins="Native Latch"/>
+      <Column pins="~{VP}"/>
+      <Column pins="OP0..OP7"/>
+      <Column pins="~{PHI2}"/>
+      <Column pins="BA_{IN}0..BA_{IN}7"/>
+      <Column pins="D0..D7"/>
+      <Column pins="A_{OUT}16..A_{OUT}23"/>
+      <Column pins="Kernal Mode OUT"/>
+      <Column pins="~{Kernal Mode} OUT"/>
+      <Column pins="C0..C4"/>
+      <Row cells="0 0 1 EA 1 0 0 X H L =0" note="Reset"/>
+      <Row cells="0 0 1 EA 0 0 Z =00 H L =0"/>
+      <Row cells="1 1 1 EA 1 07 55 X H L X" note="The Native Latch is set"/>
+      <Row cells="1 1 1 EA 0 07 Z =07 H L =0"/>
+      <Row cells="1 1 1 EA 1 12 55 X L H X" note="User mode: the remap page&apos;s byte"/>
+      <Row cells="1 1 1 EA 0 12 Z =55 L H =0"/>
+      <Row cells="1 1 1 EA 1 13 A6 X L H X"/>
+      <Row cells="1 1 1 EA 0 13 Z =A6 L H =0"/>
+      <Row cells="1 1 0 EA 1 00 31 X L H X" note="The vector&apos;s first byte: still the process&apos;s bank 0"/>
+      <Row cells="1 1 0 EA 0 00 Z =31 L H =1"/>
+      <Row cells="1 1 0 EA 1 00 31 X H L X" note="Its second: the kernel&apos;s"/>
+      <Row cells="1 1 0 EA 0 00 Z =00 H L =1"/>
+      <Row cells="1 1 1 EA 1 00 31 X H L X" note="The handler"/>
+      <Row cells="1 1 1 EA 0 00 Z =00 H L =1"/>
+      <Row cells="1 1 1 EA 1 02 31 X H L X"/>
+      <Row cells="1 1 1 EA 0 02 Z =02 H L =1"/>
+      <Row cells="1 1 1 40 1 00 31 X H L X" note="RTI"/>
+      <Row cells="1 1 1 40 0 00 Z =00 H L =0"/>
+      <Row cells="1 1 1 40 1 00 31 X L H X" note="It pulls in user mode"/>
+      <Row cells="1 1 1 40 0 00 Z =31 L H =0"/>
+      <Row cells="1 1 1 40 1 00 31 X L H X"/>
+      <Row cells="1 1 1 40 0 00 Z =31 L H =0"/>
+      <Row cells="1 1 1 EA 1 12 47 X L H X" note="Back in the program"/>
+      <Row cells="1 1 1 EA 0 12 Z =47 L H =0"/>
+    </Test>
+    <Test name="An interrupt in an interrupt" circuit="HCP65 Kernal Mode">
+      <Column pins="~{Reset}"/>
+      <Column pins="Native Latch"/>
+      <Column pins="~{VP}"/>
+      <Column pins="OP0..OP7"/>
+      <Column pins="~{PHI2}"/>
+      <Column pins="BA_{IN}0..BA_{IN}7"/>
+      <Column pins="D0..D7"/>
+      <Column pins="A_{OUT}16..A_{OUT}23"/>
+      <Column pins="Kernal Mode OUT"/>
+      <Column pins="~{Kernal Mode} OUT"/>
+      <Column pins="C0..C4"/>
+      <Row cells="0 0 1 EA 1 0 0 X H L =0" note="Reset"/>
+      <Row cells="0 0 1 EA 0 0 Z =00 H L =0"/>
+      <Row cells="1 1 1 EA 1 07 55 X H L X" note="The Native Latch is set"/>
+      <Row cells="1 1 1 EA 0 07 Z =07 H L =0"/>
+      <Row cells="1 1 1 EA 1 12 55 X L H X" note="User mode: the remap page&apos;s byte"/>
+      <Row cells="1 1 1 EA 0 12 Z =55 L H =0"/>
+      <Row cells="1 1 1 EA 1 13 A6 X L H X"/>
+      <Row cells="1 1 1 EA 0 13 Z =A6 L H =0"/>
+      <Row cells="1 1 0 EA 1 00 31 X L H X" note="The first"/>
+      <Row cells="1 1 0 EA 0 00 Z =31 L H =1"/>
+      <Row cells="1 1 0 EA 1 00 31 X H L X"/>
+      <Row cells="1 1 0 EA 0 00 Z =00 H L =1"/>
+      <Row cells="1 1 1 EA 1 00 31 X H L X"/>
+      <Row cells="1 1 1 EA 0 00 Z =00 H L =1"/>
+      <Row cells="1 1 0 EA 1 00 31 X H L X" note="The second"/>
+      <Row cells="1 1 0 EA 0 00 Z =00 H L =2"/>
+      <Row cells="1 1 0 EA 1 00 31 X H L X"/>
+      <Row cells="1 1 0 EA 0 00 Z =00 H L =2"/>
+      <Row cells="1 1 1 EA 1 00 31 X H L X"/>
+      <Row cells="1 1 1 EA 0 00 Z =00 H L =2"/>
+      <Row cells="1 1 1 40 1 00 31 X H L X" note="Its RTI: still in the first"/>
+      <Row cells="1 1 1 40 0 00 Z =00 H L =1"/>
+      <Row cells="1 1 1 40 1 00 31 X H L X"/>
+      <Row cells="1 1 1 40 0 00 Z =00 H L =1"/>
+      <Row cells="1 1 1 EA 1 00 31 X H L X"/>
+      <Row cells="1 1 1 EA 0 00 Z =00 H L =1"/>
+      <Row cells="1 1 1 40 1 00 31 X H L X" note="The first&apos;s"/>
+      <Row cells="1 1 1 40 0 00 Z =00 H L =0"/>
+      <Row cells="1 1 1 40 1 00 31 X L H X"/>
+      <Row cells="1 1 1 40 0 00 Z =31 L H =0"/>
+    </Test>
+    <Test name="The process ID" circuit="HCP65 Kernal Mode">
+      <Column pins="~{Reset}"/>
+      <Column pins="Native Latch"/>
+      <Column pins="~{VP}"/>
+      <Column pins="~{PHI2}"/>
+      <Column pins="~{Process ID}"/>
+      <Column pins="~{Interrupt Depth}"/>
+      <Column pins="~{RD}"/>
+      <Column pins="~{WD}"/>
+      <Column pins="D0..D7"/>
+      <Column pins="PID0..PID7"/>
+      <Row cells="0 0 1 0 1 1 1 1 Z X" note="Reset"/>
+      <Row cells="1 0 1 0 0 1 1 1 5A X"/>
+      <Row cells="1 0 1 0 0 1 1 0 5A =5A" note="Written"/>
+      <Row cells="1 0 1 0 0 1 1 1 5A =5A"/>
+      <Row cells="1 0 1 0 1 1 1 1 Z =5A"/>
+      <Row cells="1 0 1 0 0 1 0 1 =5A =5A" note="Read"/>
+      <Row cells="1 0 1 0 1 1 1 1 Z =5A"/>
+      <Row cells="1 0 1 0 0 1 1 0 A5 =A5" note="Written"/>
+      <Row cells="1 0 1 0 1 1 1 1 Z =A5"/>
+      <Row cells="1 0 1 0 1 1 1 0 11 =A5" note="Another register&apos;s write"/>
+      <Row cells="1 0 1 0 1 1 1 1 Z =A5"/>
+    </Test>
+    <Test name="The interrupt depth" circuit="HCP65 Kernal Mode">
+      <Column pins="~{Reset}"/>
+      <Column pins="Native Latch"/>
+      <Column pins="~{VP}"/>
+      <Column pins="~{PHI2}"/>
+      <Column pins="~{Process ID}"/>
+      <Column pins="~{Interrupt Depth}"/>
+      <Column pins="~{RD}"/>
+      <Column pins="~{WD}"/>
+      <Column pins="D0..D7"/>
+      <Column pins="PID0..PID7"/>
+      <Column pins="C0..C4"/>
+      <Row cells="0 0 1 0 1 1 1 1 Z X =0" note="Reset"/>
+      <Row cells="1 0 1 0 1 1 1 1 Z X =0"/>
+      <Row cells="1 0 1 0 1 0 0 1 =0 X =0" note="Read"/>
+      <Row cells="1 0 1 0 1 1 1 1 Z X =0"/>
+      <Row cells="1 0 1 0 1 0 1 0 35 X X" note="Written"/>
+      <Row cells="1 0 1 0 1 0 1 1 35 X =15"/>
+      <Row cells="1 0 1 0 1 1 1 1 Z X =15"/>
+      <Row cells="1 0 1 0 1 0 0 1 =35 X =15" note="Read"/>
+      <Row cells="1 0 1 0 1 1 1 1 Z X =15"/>
+    </Test>
+    <Test name="RTI and Enter Interrupt" circuit="HCP65 Kernal Mode">
+      <Column pins="OP0..OP7"/>
+      <Column pins="~{VP}"/>
+      <Column pins="RTI"/>
+      <Column pins="Enter Interrupt"/>
+      <Row cells="40 1 H L" note="$40 is RTI"/>
+      <Row cells="41 1 L L"/>
+      <Row cells="42 1 L L"/>
+      <Row cells="44 1 L L"/>
+      <Row cells="48 1 L L"/>
+      <Row cells="50 1 L L"/>
+      <Row cells="60 1 L L"/>
+      <Row cells="00 1 L L"/>
+      <Row cells="C0 1 L L"/>
+      <Row cells="EA 0 L H" note="A vector pull"/>
+      <Row cells="EA 1 L L"/>
+    </Test>
     <Circuit type="HCP65 Kernal Mode" leftPositions="64" rightPositions="64" bottomPositions="15">
       <DTypeFlipFlop name="IC13" x="284" y="55" rotation="East" schematicSymbol="14ac859b-bd89-4c8b-ad60-c357d9c00ed3" family="LVC" explicitPowerPorts="false" vccRail="GND" gndRail="GND"/>
       <Logic74Package name="IC7" x="262" y="178" rotation="East" schematicSymbol="1d6dbe38-9c1b-4ce8-9fe2-c843e1476992" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="16373" pinSpacing="2" pinLayout="1OE=L0,1Q0=R18,1Q1=R16,1Q2=R14,1Q3=R12,1Q4=R10,1Q5=R8,1Q6=R6,1Q7=R4,1D7=L4,1D6=L6,1D5=L8,1D4=L10,1D3=L12,1D2=L14,1D1=L16,1D0=L18,1LE=L2"/>
