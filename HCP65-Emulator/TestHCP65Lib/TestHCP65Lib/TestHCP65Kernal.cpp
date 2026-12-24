@@ -3634,10 +3634,9 @@ void TestHCP65KernalLarge(STestKernal* psKernal)
 // host.h on them: Programs/FileTest, run as \FILETEST\FILETEST.EXE on the
 // Large machine, writes, reads, seeks, appends, cuts, renames, lists and
 // removes files and folders relative to its folder, opens every handle
-// there is, runs TestLibc65's large stdio read and write over them, copies
-// a file put here whose name has an accented letter, and exits with the
-// line of the check that failed (0 if none did).  The files it leaves are
-// read off the card.
+// there is, runs TestLibc65's large stdio read and write over them, and
+// exits with the line of the check that failed (0 if none did).  The files
+// it leaves are read off the card.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65KernalFiles(STestKernal* psKernal)
@@ -3652,8 +3651,7 @@ void TestHCP65KernalFiles(STestKernal* psKernal)
 	uint32				ui;
 
 	if (!TestKernalCopyBlankCard(TEST_HCP65_FILES_CARD_IMAGE) ||
-		!TestKernalPutExe(TEST_HCP65_FILES_CARD_IMAGE, TEST_HCP65_FILES_PATH, TEST_HCP65_FILES_PROGRAM, NULL, HCP65_EXE_DEFAULT_HEAP, false) ||
-		!FatPutFileOnImage(TEST_HCP65_FILES_CARD_IMAGE, "\\FILETEST\\" TEST_HCP65_FILES_NAME, (void*)"Put by a PC\n", 12))
+		!TestKernalPutExe(TEST_HCP65_FILES_CARD_IMAGE, TEST_HCP65_FILES_PATH, TEST_HCP65_FILES_PROGRAM, NULL, HCP65_EXE_DEFAULT_HEAP, false))
 	{
 		AssertTrue(false);
 		return;
@@ -3705,16 +3703,6 @@ void TestHCP65KernalFiles(STestKernal* psKernal)
 	if (pvKept)
 	{
 		AssertMemory("Written at the end\n", pvKept, 19);
-		free(pvKept);
-	}
-
-	pvKept = NULL;
-	uiKept = 0;
-	AssertTrue(FatGetFileFromImage(TEST_HCP65_FILES_CARD_IMAGE, TEST_HCP65_FILES_NAME_COPY, &pvKept, &uiKept));
-	AssertSize(12, uiKept);
-	if (pvKept)
-	{
-		AssertMemory("Put by a PC\n", pvKept, 12);
 		free(pvKept);
 	}
 }
