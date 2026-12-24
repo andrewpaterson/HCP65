@@ -847,6 +847,10 @@ beside the volume's assembly.
 the position in the open file's slot and leaves the file at its end; [`KernalFileTell`] gives the kept position, a
 read there reads nothing, and the next write fills the gap with zeros first.
 
+A position is 32 bits, as a FAT file's is.  A seek from where the file is or from its end that would pass 4GB is
+refused, as one before the start is, and the position stays where it was: added to the position, the offset would
+have wrapped to the file's start.
+
 A file is open any number of times for reading or once for writing, and any other use of it is refused with
 [`KERNAL_RESULT_IN_USE`]:
 

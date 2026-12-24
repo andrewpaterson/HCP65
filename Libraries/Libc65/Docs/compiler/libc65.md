@@ -225,6 +225,11 @@ on an emulator reads and writes files on the computer running it.  Under the HCP
 SD card's, through the kernal's [file calls](../hcp65/kernel-calls.md#open-files) and its system calls
 for deleting, making and listing.
 
+A position is 64 bits on an emulator and 32 under the kernal, where a FAT file ends at 4GB.  There
+[`HostSeek`] refuses a position past 4GB or before the start and leaves the file where it was, and
+[`HostTruncate`] refuses a size past 4GB.  An offset from where the file is or from its end that is
+too long for the kernal's signed 32 bits is made an offset from the start first.
+
 Paths are written with `/`, as BaseLib's on the 65s are, and given to the kernal with its `\`.  A
 program's current directory is the folder it was run from (`/TESTBASE` for `\TESTBASE\TESTBASE.EXE`),
 which a relative path starts from; `.` and `..` are resolved before the kernal sees the path.

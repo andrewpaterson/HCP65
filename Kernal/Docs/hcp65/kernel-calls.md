@@ -285,7 +285,7 @@ under the kernel ([C library](../compiler/libc65.md)).
 | `KernalFileClose(handle)` | Writes what is waiting and closes it. |
 | `KernalFileReadHandle(handle, dest, length, &done)` | Reads up to `length` bytes from the position; `done` is how many there were (0 at the end). |
 | `KernalFileWriteHandle(handle, source, length, &done)` | Writes `length` bytes at the position (at the end with [`KERNAL_FILE_APPEND`]), making the file longer if it goes past its end. |
-| `KernalFileSeek(handle, offset, origin)` | Moves the position to `offset` from [`KERNAL_SEEK_SET`] (the start), [`KERNAL_SEEK_CURRENT`] or [`KERNAL_SEEK_END`]; the offset may be negative from the last two.  A position before the start is refused; one past the end is kept, and the next write fills the gap with zeros first (a read there reads nothing), as C's files do. |
+| `KernalFileSeek(handle, offset, origin)` | Moves the position to `offset` from [`KERNAL_SEEK_SET`] (the start), [`KERNAL_SEEK_CURRENT`] or [`KERNAL_SEEK_END`]; the offset may be negative from the last two.  A position before the start is refused, and so is one past 4GB (a position is 32 bits, as a FAT file's is): the file stays where it was.  One past the end is kept, and the next write fills the gap with zeros first (a read there reads nothing), as C's files do. |
 | `KernalFileTell(handle, &position)` | The position. |
 | `KernalFileGetSize(handle, &size)` | The file's size. |
 | `KernalFileTruncate(handle, size)` | Makes the file `#!text size` bytes: cut, or made longer with zeros.  The position stays. |

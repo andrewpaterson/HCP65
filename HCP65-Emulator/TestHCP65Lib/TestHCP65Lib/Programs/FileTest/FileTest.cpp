@@ -130,6 +130,30 @@ static int TestHost(void)
 	CHECK(HostSeek(iHandle, 10, HOST_SEEK_CUR) == 1);
 	CHECK(HostTell(iHandle) == 4010);
 	CHECK(HostSeek(iHandle, -5000, HOST_SEEK_CUR) == 0);
+
+	//Past 4GB, which the kernal's 32 bit positions can't hold: refused, and the position is left where it was.  An
+	//offset from where the file is that is too long for the kernal's signed 32 bits still gets there.
+	CHECK(HostSeek(iHandle, 0x140000000LL, HOST_SEEK_SET) == 0);
+	CHECK(HostSeek(iHandle, 0x100000000LL, HOST_SEEK_CUR) == 0);
+	CHECK(HostSeek(iHandle, 0xFFFFF800LL, HOST_SEEK_CUR) == 0);
+	CHECK(HostSeek(iHandle, 0xFFFFF800LL, HOST_SEEK_END) == 0);
+	CHECK(HostSeek(iHandle, -0x100000000LL, HOST_SEEK_END) == 0);
+	CHECK(HostSeek(iHandle, -1, HOST_SEEK_SET) == 0);
+	CHECK(HostTell(iHandle) == 4010);
+	CHECK(HostSeek(iHandle, 0xC0000000LL, HOST_SEEK_CUR) == 1);
+	CHECK(HostTell(iHandle) == 0xC0000FAALL);
+	CHECK(HostSeek(iHandle, 0x7FFFFFFFLL, HOST_SEEK_CUR) == 0);
+	CHECK(HostTell(iHandle) == 0xC0000FAALL);
+	CHECK(HostSeek(iHandle, 0x3FFFF055LL, HOST_SEEK_CUR) == 1);
+	CHECK(HostTell(iHandle) == 0xFFFFFFFFLL);
+	CHECK(HostSeek(iHandle, 1, HOST_SEEK_CUR) == 0);
+	CHECK(HostSeek(iHandle, -0xFFFFF055LL, HOST_SEEK_CUR) == 1);
+	CHECK(HostTell(iHandle) == 4010);
+	CHECK(HostTruncate(iHandle, 0x100000000LL) == 0);
+	CHECK(HostTruncate(iHandle, -1) == 0);
+	CHECK(HostSize(iHandle) == 3500);
+	CHECK(HostTell(iHandle) == 4010);
+
 	CHECK(HostWrite(iHandle, "x", 1) == 1);
 	CHECK(HostSize(iHandle) == 4011);
 	CHECK(HostTell(iHandle) == 4011);

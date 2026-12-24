@@ -326,6 +326,10 @@ static uint16 KernalSeekFile(SKernalOpenFile* psFile, uint32 uiOffset, uint32 ui
 	{
 		return KERNAL_RESULT_BAD_FILE;		//Before the start.
 	}
+	if (((int32)uiOffset > 0) && (uiBase + uiOffset < uiBase))
+	{
+		return KERNAL_RESULT_BAD_FILE;		//Past 4GB, where the position would have wrapped.
+	}
 	return KernalPlaceFile(psFile, uiBase + uiOffset);
 }
 
