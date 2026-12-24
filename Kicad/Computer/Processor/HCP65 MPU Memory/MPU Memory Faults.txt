@@ -31,3 +31,20 @@ flash's address order is straight, so command sequences and images work.
    Processor Board net /H2, which is Hold Count's Latch2, and H2 is on Latch0.  Register accesses get a count of 4 in
    place of 1, and the ROM gets 6 in place of 3: slower, but it still works.  The fix is on the Processor Board (swap
    B23 pins 5 and 7); this board is right.  See Hold Count Faults.txt, fault 2.
+
+
+Found by simulating the machine in LogiCim, 2026-12-24
+------------------------------------------------------
+
+3. The RAM and the flash fight after every read from ROM (IC25, IC46)
+
+   As PHI2 falls the selectors turn from the flash to the RAM, for the remap lookup.  S~{ROM} goes high 6ns after PHI2
+   falls and S~{RAM} goes low 7ns after, with S~{RD} still low.  The AS7C34096A can drive D0-D7 from 2ns after that, but
+   the SST39LF040-55 may take 15ns to let go.
+
+   Effect: both drive D0-D7, for about 8ns in the simulation, on every fetch from ROM.  It costs current and noise on
+   the supply, and the lookup's byte settles later.  After a register read the RAM fights the Kernal Mode board's IC4
+   for about 4ns the same way.
+
+   Fix: put the flash's data through a 74LVC245 that is enabled only while S~{ROM} and S~{RD} are low, as it lets go in
+   about 5ns.  Turning the RAM on later instead would take the time from the lookup.

@@ -16,6 +16,11 @@ labels are bit-reversed, but processor Dn reaches the mainboard's DMn (D0 to J5.
 
    Fix: if the latch was meant to give extra hold time, delay OEBA's release as well.
 
+   Simulating the machine in LogiCim at 20MHz, 2026-12-24, showed that the latch is needed: a read's slot closes before
+   PHI2 falls, and nothing puts the byte out from then on, so the W65C816 reads the wrong value.  The latch has to keep
+   the byte on D0-D7 until ~{RD} rises, whatever ~{Main Slot} does.  By itself that isn't enough, as the byte also comes
+   about 4ns after the slot has closed: see Triple MPU Clock Generator Faults.txt, fault 1.
+
 2. Note: every write fights the SRAM until Main Memory Address is fixed
 
    Main memory's ~RD and ~WD are swapped on the Main Memory Address board (Main Memory Address Faults.txt, fault 1),

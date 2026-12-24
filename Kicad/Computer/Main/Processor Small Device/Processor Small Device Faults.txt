@@ -1,0 +1,15 @@
+Processor Small Device - schematic faults
+=========================================
+
+Found by the board's tests in LogiCim, 2026-12-24.  The rest of the board hasn't been reviewed.
+
+1. The register latches at the start of the write, before the data is valid (IC2, IC3)
+
+   Y0.WD = NOR(~{Y0}, ~{WD}) (IC3) rises as ~{WD} falls, at the start of the write, and it clocks IC2 (pin 3).  The
+   W65C816's write data is only valid later.  It is the same fault as Processor Full Device Faults.txt, fault 2.
+
+   Effect: MPU0 IRQ is set to whatever D0 was before the write.
+
+   Fix: clock IC2 from OR(~{Y0}, ~{WD}), which rises at the end of the write: a 74LVC2G32 for IC3, on the same pins.
+   IC3's other gate makes ~{A3}, so that then needs an inverter of its own (for example a 74LVC1G04).  The write data has
+   to stay until the end of the write first: see Data and Signal Buffer Faults.txt, fault 6.

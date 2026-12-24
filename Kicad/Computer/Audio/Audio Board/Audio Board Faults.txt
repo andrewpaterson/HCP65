@@ -76,3 +76,23 @@ which settles before the strobes, and playback's ~{WE} is tied to 3.3V).
    Fix: put pad 4 on 5V with as much copper as the board allows (it is the same output as pin 2, inside the part).
    That helps, but doesn't change a 7V drop: a switching regulator, or 5V from elsewhere, as the Video Board -
    Memory's fault 4 says.
+
+
+Found by simulating the machine in LogiCim, 2026-12-24
+------------------------------------------------------
+
+5. A sound RAM's buffer turns round before a write ends (B4 and B6: IC2, T~{DIR})
+
+   T~{DIR} is ~{WD} itself, but T~{OE} and the RAM's ~{WE} come from it through B12, and ~{WE} through B5 as well.  At
+   20MHz ~{WD} ends about 16ns after PHI2 falls, and T~{OE} and ~{WE} about 7ns later.
+
+   Effect: for those 7ns IC2 (74LVC245) is still on, but the other way round.
+   - It drives the device data bus against B16, the Device Buffer, for 4 to 5ns.
+   - It no longer drives the RAM's data, which only the capacitance holds until ~{WE} rises.  The IS61C256AL needs the
+     data until then.
+
+   Fix: T~{DIR} high only for a read, from CPU A ~{OE} and CPU B ~{OE} (B12 pins 20 and 17) through an inverter each.
+   It then doesn't change at all during a write.  This hasn't been simulated.
+
+   The RAM and IC2 don't fight as a write begins: M~{OE} goes high about 19ns before T~{OE} goes low, and the RAM lets go
+   in 6ns, with the sound playing or not.

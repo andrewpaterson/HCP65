@@ -12,3 +12,18 @@ From the socket review of 2026-11-23.  The board's own circuit hasn't been revie
    Faults.txt.  (Mainboard Full uses Main Memory Full Enable, whose ~Contention is on pin 19 and is wired right.)
 
    Fix: move ~Contention to pin 19 in the symbol and update Mainboard Small.
+
+
+Found by the voltage check in LogiCim, 2026-12-24
+-------------------------------------------------
+
+2. IC2's input high is below what the 74LVC1G04 needs at 5V (IC2, IC3)
+
+   IC2 runs from 5V and takes Pre-Main Memory from IC3 (74F30).  A 74LVC1G part at 5V needs 0.7 x VCC =
+   3.5V for a high.  The 74F30's high is only sure to be 2.5V (2.7V from a supply of 4.75V or more), and is typically
+   3.4V.
+
+   Effect: it isn't a valid high, though it will usually work, as a CMOS input switches nearer half its supply.  When it
+   doesn't, ~{Main Memory} stays high and the access is lost.  IC2 also draws extra current.
+
+   Fix: a 74AHCT1G04 for IC2 (2.0V is a high, and the pins are the same).

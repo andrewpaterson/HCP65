@@ -87,3 +87,25 @@ Found in the review of 2026-11-23 (from the W65C816 Minimal, which has the same 
 
    Effect: none.  I confirm the W65C816 drives fairly hard, so it wins cleanly.  With IC20 gone (fault 4) it no longer
    happens.
+
+
+Found by simulating the machine in LogiCim, 2026-12-24
+------------------------------------------------------
+
+6. A write's data leaves D0-D7 before ~{WD} ends (IC1, IC3, IC19)
+
+   IC1 drives D0-D7 while ~{DE} is low, and DE is PHI2 itself.  ~{WD} comes later: from PHI2 after IC1 has shifted it
+   to 5V, through IC3 and IC19.  At 20MHz, in ns after PHI2 falls:
+   - 4: D0-D7 are let go, and only their capacitance holds the data.
+   - 11: ~{WD} ends.
+   - 13: the MPU RAM drives D0-D7 with the remap lookup's byte.
+   - 13 to 14: the Process ID latch closes (Kernal Mode IC7, 2LE).
+
+   Effect: a write to the MPU RAM is safe, as nothing drives D0-D7 before ~{WD} ends.  The Process ID latch may take the
+   lookup's byte in place of the data.  In the simulation it took the data, with nothing to spare.  Anything that
+   latches later loses the write: see Data and Signal Buffer Faults.txt, fault 6, Device Reset Faults.txt, fault 2, and
+   MPU Timer Faults.txt, fault 2.
+
+   Fix: end ~{WD} sooner, for example by making it from the 3.3V PHI2 rather than from the 5V one.  This hasn't been
+   simulated.  ~{WD} then has to stay long enough for a one clock RAM write (Triple MPU Clock Generator Faults.txt,
+   fault 2).

@@ -60,3 +60,23 @@ Found in the review of 2026-11-23
    Effect: one IC has no local decoupling.
 
    Fix: add a sixth 1uF beside the IC that has none.
+
+
+Found by the board's tests in LogiCim, 2026-12-24
+-------------------------------------------------
+
+5. The interrupt isn't latched until it is cleared (IC2A)
+
+   IC2A's D (pin 2) is ~{Set Interrupt on CLK} itself, so ~{Interrupt} is only that signal, one CLK late.  Write Clear
+   Interrupt holds the flip-flop off through ~{1SD} (pin 4) while it lasts, and no longer.  The emulator and the
+   kernal's design (Kernal/Docs/hcp65/design/interrupts.md) have the interrupt stay on until it is cleared.
+
+   Effect:
+   - On the Audio Board, which holds the signal low for one sample, the interrupt goes away by itself after the sample,
+     cleared or not.
+   - On a board that holds the signal low for longer, the interrupt comes back at the first CLK after it is cleared.
+     See SD Card Board Faults.txt, fault 9, and Video Board - Signals Faults.txt, fault 5.
+
+   Fix: set the interrupt as ~{Set Interrupt on CLK} goes low, and keep it until it is cleared.  A second flip-flop on
+   CLK holds what the signal was a CLK ago (Before), and IC2A's D is ~{Interrupt} AND (~{Set Interrupt on CLK} OR
+   NOT Before).  ~{1SD} still clears it.  This hasn't been simulated.

@@ -37,6 +37,14 @@ So ~Main Access0 is low for the last 10ns of each MPU CLK high time, and rises a
    is a 13.3ns PHI2 high, which is very tight for an access through the buffers to main memory; a longer cycle or a
    different split between the processors may be needed.
 
+   Simulating the machine in LogiCim at 20MHz, 2026-12-24, showed more.  The hold count makes a main memory access two
+   clocks long, so one 16.7ns slot does open inside PHI2 high, and another 4ns before PHI2 falls.  The read still fails:
+   - In the first slot ~{Main RD} goes low 11ns after the slot opens, and the memory's byte is on the bus 21ns after it
+     opens, about 4ns after it has closed.
+   - In the second the byte reaches the W65C816 6ns after PHI2 has fallen.
+   So moving the slot isn't enough.  It has to be at least 5ns longer, or the way to the memory that much quicker, and
+   the byte has to be held until PHI2 falls, by the slot or by the read latch (Main Memory Data Faults.txt, fault 1).
+
 2. Y1 is still the 100MHz part: the processor clock is meant to be 25MHz
 
    100MHz / 3 gives each processor a 33.3MHz clock.  I found 33MHz too fast and run the main processor at 25MHz, as the
@@ -53,12 +61,16 @@ So ~Main Access0 is low for the last 10ns of each MPU CLK high time, and rises a
    The cycle is 50ns, so fault 1's 1/3 slot is 16.7ns.  The PCB only needs updating from the schematic: Y1 has the same
    pads and nets.
 
-3. Possible: the clock pattern depends on how reset is released
+3. The clock pattern depends on how reset is released
 
    Ring B has to step before ring A for the clean pattern above; if ring A steps first, ~MPU Clock0 comes out as 1 1 0 0
    1 0, an extra 5ns pulse every cycle.  Releasing reset while CLK is low makes R.CLK (IC12) rise at once, so ring B
    steps on the same edge that releases its flip-flops' set and clear.  If that edge comes inside the flip-flops'
    recovery time, ring B misses the step and the pattern is wrong until the next reset.
+
+   Simulating the machine in LogiCim at 60MHz, 2026-12-24, showed that it does happen.  Reset was released at 50 times
+   1ns apart, and one of them gave the wrong pattern: ~MPU Clock0 is high for 7ns, low for 5ns and high for 18ns of
+   each cycle, and PHI2 doesn't run.  So a few resets in a hundred leave the machine dead until the next one.
 
    Fix: synchronise ~Reset to CLK (a flip-flop clocked on CLK rising) before it reaches the rings and IC12.
 

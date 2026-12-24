@@ -1,0 +1,15 @@
+Main Memory Full Enable - schematic faults
+==========================================
+
+Found by the voltage check in LogiCim, 2026-12-24.  The board's own circuit hasn't been reviewed.
+
+1. IC6's input highs are below what the 74LVC1G02 needs at 5V (IC6, IC3, IC7)
+
+   IC6 runs from 5V and takes Pre-Main Memory A and B from IC3 and IC7 (74F30).  A 74LVC1G part at 5V needs
+   0.7 x VCC = 3.5V for a high.  The 74F30's high is only sure to be 2.5V (2.7V from a supply of 4.75V or more), and is
+   typically 3.4V.
+
+   Effect: it isn't a valid high, though it will usually work, as a CMOS input switches nearer half its supply.  When it
+   doesn't, ~{Main Memory} stays high and the access is lost.  IC6 also draws extra current.
+
+   Fix: a 74AHCT1G02 for IC6 (2.0V is a high, and the pins are the same).

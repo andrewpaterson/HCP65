@@ -233,3 +233,27 @@ and Q12)
    and a gate on the mode; check
    the timing against the bank latch and fault 3's latched mode.  The
    emulator and the kernal follow it (ThreadsPlan.txt E1a).
+
+
+Found by the board's tests in LogiCim, 2026-12-24
+-------------------------------------------------
+
+12. RTI has false pulses as the opcode changes (IC12, IC3)
+
+    IC12 (74LVC138) gets OP0-OP2 and OP6 straight from the Instruction Code
+    board, but OP3, OP4, OP5 and OP7 through IC3's OR gates, 2 to 5ns later.
+    So between two ordinary opcodes it can see $40 for that long, for
+    example from $48 to $50, or from $05 (ORA) to $D0 (BNE).
+
+    Effect: a pulse of about 2.8ns on RTI, when there was no RTI.
+    - RTI is IC9's CPD.  A 74HCT193 typically needs 11ns there, so the pulse
+      is unlikely to count, but nothing makes sure of it.
+    - RTI is also the MPU NMI board's Set Enable NMI, which clears its mask
+      flip-flop (IC4 ~{1RD}, a 74LVC74) straight away.  That is fast enough
+      to see the pulse, so NMIs can be enabled in the middle of code that has
+      them disabled.
+
+    Fix: put the decoded RTI through a flip-flop clocked once a cycle, after
+    OP0-OP7 have settled, and take both the counter's and the MPU NMI
+    board's RTI from it.  The clocked counter of faults 6 and 7 mends only
+    the counter's half.

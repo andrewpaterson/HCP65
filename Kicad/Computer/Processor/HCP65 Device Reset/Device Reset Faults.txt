@@ -36,3 +36,7 @@ Processor Board, so it is never written; that is harmless.
    Fix: clock each '273 from OR(~select, ~{WD}), so it latches on the rising edge of ~{WD} at the end of the write.
    Check the data and address hold times against ~{WD}'s delay after PHI2 falls: the W65C816 holds write data for
    10ns.
+
+   Simulating the machine in LogiCim at 20MHz, 2026-12-24, showed that this fix needs W65C816 Breakout Faults.txt, fault
+   6, mended first.  The new clock would rise about 14ns after PHI2 falls, and the remap lookup's byte is on D0-D7 from
+   13ns.  As it is, the race clocks the register at 7 to 8ns, and the simulation took the right value.

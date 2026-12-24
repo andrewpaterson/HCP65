@@ -50,3 +50,22 @@ What the board does there:
    IC1's A side drives the processor's 3.3V data bus from a 5V ABT part.  ABT's high level is about 3-3.5V, with a 3V
    minimum and no maximum given, against the Breakout's 74ALVC164245 3.3V side's absolute maximum of VCC + 0.5V =
    3.8V.  It is probably fine but marginal; a 74LVC245 at 3.3V (5V tolerant inputs) would be cleaner.
+
+
+Found by simulating the machine in LogiCim, 2026-12-24
+------------------------------------------------------
+
+6. A write to a device is lost or damaged (IC1)
+
+   IC1 passes D0-D7 straight on, and the W65C816 Breakout lets them go 4ns after PHI2 falls, before ~{WD} ends (its
+   fault 6).  The strobe reaches a device later still.  Writing the Audio Board's flags at 20MHz, in ns after PHI2 falls:
+   - 16: ~{WD} ends on the Audio Board.
+   - 21: the remap lookup's byte, $00, takes the data's place there.
+   - 23 to 24: Write Flags ends and the Flags board's IC8 closes.
+
+   Effect: the flags took the value written, $3C, and then turned to $00.  Any device whose latch closes as late loses
+   its writes the same way, and the address has moved on by then too.
+
+   Fix: hold the write data here until the device's strobe has ended, with a latching transceiver (74ABT543) for IC1,
+   and hold the address or end ~{WD} sooner.  A 74HCT245 for IC1 was slow enough for the test programs to pass, but it
+   puts 5V on 3.3V parts, so it isn't a fix.

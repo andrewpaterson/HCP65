@@ -29,6 +29,9 @@ reads it back on ~{NMI Rate Select} and ~{RD}, and only drives the bus during th
    Fix: CP = OR(~{NMI Rate Select}, ~{WD}), for example a 74LVC1G32, so the register latches on ~{WD} rising at the
    end of the write.  Check the hold margin: the W65C816 holds write data for 10ns, about the same as ~{WD}'s delay.
 
+   Simulating the machine in LogiCim at 20MHz, 2026-12-24, showed that this fix needs W65C816 Breakout Faults.txt, fault
+   6, mended first: by the time ~{WD} has ended and the new clock rises, the remap lookup's byte is on D0-D7.
+
 3. Possible: ~{Set Timer} can glitch (IC7)
 
    IC7 is a passive FET switch passing the 4040s' 5V HCT levels at a 3.3V VCC.  Its high level is clamped to about
