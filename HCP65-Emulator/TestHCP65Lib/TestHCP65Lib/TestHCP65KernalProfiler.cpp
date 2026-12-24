@@ -1,4 +1,11 @@
 #include <stdio.h>
+#ifdef _WIN32
+#include <process.h>
+#define TestKernalProfilerProcess	_getpid
+#else
+#include <unistd.h>
+#define TestKernalProfilerProcess	getpid
+#endif
 #include "BaseLib/Chars.h"
 #include "HCP65Lib/HCP65.h"
 #include "TestHCP65KernalProfiler.h"
@@ -13,11 +20,15 @@
 // shared memory szChannel names, stopped at the kernal's start then
 // going on; the program's debug records (szDebug) and map (szMap) read
 // into the recorder.  The program at szPath is counted in its process
-// from when that starts (Tick).
+// from when that starts (Tick).  The PC's process ID is added to
+// szChannel: every process on the PC shares the names, and another run of
+// the tests may be using it.
 //
 //////////////////////////////////////////////////////////////////////////
 void CTestKernalProfiler::Init(CHCP65* pcHCP65, const char* szDebug, const char* szMap, const char* szChannel, const char* szPath)
 {
+	char	szName[SHARED_MEMORY_NAME_SIZE];
+
 	mszPath = szPath;
 	muiUser = 0;
 	mbProfiled = false;
@@ -32,8 +43,9 @@ void CTestKernalProfiler::Init(CHCP65* pcHCP65, const char* szDebug, const char*
 	mcTarget.Init(pcHCP65);
 	mcServerChannel.Init();
 	mcClientChannel.Init();
-	AssertTrue(mcServerChannel.Create((char*)szChannel));
-	AssertTrue(mcClientChannel.Connect((char*)szChannel));
+	snprintf(szName, sizeof(szName), "%s.%d", szChannel, (int)TestKernalProfilerProcess());
+	AssertTrue(mcServerChannel.Create(szName));
+	AssertTrue(mcClientChannel.Connect(szName));
 	mcServer.Init(&mcServerChannel, &mcTarget);
 	mcClient.Init(&mcClientChannel);
 	AssertTrue(mcClient.Hello());
