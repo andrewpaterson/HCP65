@@ -299,6 +299,7 @@ nav:
           - Leaves: libraries/procedurallib/leaves.md
           - Plants: libraries/procedurallib/plants.md
           - Climbers: libraries/procedurallib/climbers.md
+          - Scatter: libraries/procedurallib/scatter.md
           - Texture Generators: libraries/procedurallib/textures.md
       - GerberLib: libraries/gerberlib/index.md
       - MicroprocessorLib:
