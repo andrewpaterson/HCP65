@@ -23,7 +23,8 @@ went in the Process ID register, which the test reads: $A5 for all of its steps,
 A device board's program is a table of writes and of reads with what each should give, which `Device.inc` goes
 through: first the board's ROM through each of its address lines (`Device ROM.inc`), then its registers and memories.
 It makes every access whatever goes wrong, so a failing test's number is the first read that failed; the comments in
-the program number them.
+the program number them.  A program that needs to do more first has its own start and includes `Device Accesses.inc`, the
+part of `Device.inc` that goes through the table, as `SDRAM Board Copy.asm` does to load the board's microcode.
 A machine's test shortens its reset from 150ms to 1.5ms, as late as the last of its supplies needs.
 
 Only the boards of `Kicad/Computer` are here.  A schematic that is a sheet of a board is in the board's file.

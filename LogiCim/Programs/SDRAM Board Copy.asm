@@ -1,6 +1,6 @@
-; Tests copies on the SDRAM Board, in device socket 4 (Device Accesses.inc): it loads the board's microcode, initialises the SDRAMs, copies
-; bytes from main memory to them and back to elsewhere in main memory.  It waits for each to be over by reading the flags,
-; and doesn't look at the interrupt.
+; Tests copies on the SDRAM Board, in device socket 4 (Device Accesses.inc): it loads the board's microcode, initialises
+; the SDRAMs, copies bytes from main memory to them and back to elsewhere in main memory.  It waits for each to be over
+; by reading the flags, and doesn't look at the interrupt.
 ;
 ; It loads only the first page of the microcode, IDLE's, as the whole takes about 40ms.  The test puts the rest in the Microcode
 ; Memory's SRAMs, with that page empty, so the board leaves IDLE only if the page has been loaded.  With MICROCODE_END at

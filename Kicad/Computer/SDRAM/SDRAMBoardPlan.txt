@@ -2,7 +2,7 @@ Status: in progress 2026-12-12 — steps 1 and 2 drawn, reviewed and redrawn for
         review's faults fixed but 4 (the 12V to 5V regulator) and 5 (the main memory slot); H1-H5 built and
         reviewed: two sockets of the 56 pin SDRAM 64MB, every chip but the regulators and the Device ROM on
         daughter boards (four new: Microcode Memory, SDRAM Clock, SDRAM Data Path, SDRAM Conditions)
-Next: the rest of step 2: the microcode listing and its assembler, the Device ROM's description; H6, the new
+Next: the rest of step 2: the Device ROM's description; H6, the new
       boards' tester descriptions
 Waiting on the user: Update PCB from Schematic on the SDRAM, Counter 16bit and State Reader 8bit Boards, and
                      their PCBs rerouted; the five new boards' PCBs (parts placed 2026-12-12) routed
@@ -189,8 +189,8 @@ E. Steps
    controller.  (Drawn 2026-12-12; two chips a board 2026-12-12.)
 2. The controller, the microcoded sequencer of G (Q1), on the SDRAM Board itself, from the libraries' parts and the
    Counter 16bit and Selector 12bit daughter boards.  (Drawn 2026-12-12; reviewed 2026-12-12, SDRAM Board
-   Faults.txt; redrawn 2026-12-12 for a byte every two Main CLKs, with the review's faults fixed but 4 and 5.)  Left:
-   the microcode listing and the tool that assembles it into the Device ROM's image, and the Device ROM's
+   Faults.txt; redrawn 2026-12-12 for a byte every two Main CLKs, with the review's faults fixed but 4 and 5.)  The
+   microcode's listing and the tool that assembles and checks it.  (Written 2026-12-24.)  Left: the Device ROM's
    description from the schematic (DeviceROM/MakeImages.ps1, a devices.md section).
 3. The emulator: CHCP65SDRAMBoard in HCP65Lib (32KB device, main bus master, the registers above, a byte every two
    Main CLKs and the piece and refresh overheads, the sockets fitted read from the machine file), with
@@ -344,56 +344,23 @@ The main bus:
     drives SDRAM D0-D7 in the next clock, the WRITE or burst clock.  The main address steps on Step with Main Read,
     so the read in a Last clock (the byte after the piece) is thrown away and read again by the next piece.
 
-The microcode (a clock is a Sequencer CLK, two Main CLKs; the image works at any Main CLK up to 25MHz):
-
-  IDLE  Idle, CKE low, all chips: Self Refresh holds (after Initialise), or the power up NOP does.
-                                                                            Go? (Initialise? I1 : X1) : IDLE
-
-  Initialise (the driver has put the mode word, full page, sequential, CL 2, in the SDRAM address's row field, with
-  A10 and the bank 0):
-  I1    CKE high, NOP (DQ Enable clear: DQM high)
-  I2    precharge all
-  I3    Auto Refresh                        I4 Auto Refresh
-  I5    Mode Register Set (Row)             I6 NOP (tMRD)
-  I7    Self Refresh entry, Done            -> IDLE
-
-  A copy starts:
-  X1    CKE high, NOP (Self Refresh exit)
-  X2    Auto Refresh, Refresh Clear                                         Direction? F0 : W0
-
-  SDRAM to main memory (Own Main throughout):
-  F0    ACTIVATE (Row), Step Always
-  F1    READ (column), SDRAM Count, Step Unless Last, Transfer   Count End? F3E : (Last? F3 : F2)
-  F2    NOP, SDRAM Count, Step Unless Last, Transfer: a byte a clock    the same
-  F3    precharge all (ends the burst; its last byte comes out a clock later)
-                                                                            Refresh Due? F5 : F0
-  F5    Auto Refresh, Refresh Clear         -> F0
-  F3E   precharge all                       -> E1
-  E1    NOP                                 E2 NOP (the delay line empties)
-  E3    Self Refresh entry, Done            -> IDLE
-
-  Main memory to SDRAM (Own Main throughout):
-  W0    ACTIVATE (Row), Main Read, Step Always, Drive D: the first byte into the write register
-  W1    WRITE (column), Drive D, SDRAM Count, Main Read, Step Unless Last
-                                                                   Count End? W3E : (Last? W3 : W2)
-  W2    NOP, Drive D, SDRAM Count, Main Read, Step Unless Last             the same
-  W3    Burst Stop                          W4 precharge all (tWR)          Refresh Due? W6 : W0
-  W6    Auto Refresh, Refresh Clear         -> W0
-  W3E   Burst Stop                          W4E precharge all (tWR)         -> E3
-
-  Count End is high only in the clock of the last byte (the count steps on to $0000 the clock before), so the
-  transfer states branch on it themselves (SDRAM Board Faults.txt, fault 2).  Drive D in W0 changes nothing at
-  ACTIVATE; it turns IC44's outputs on a clock early.
-
-  A 3 byte read, clock by clock: X1-X2, F0 ACTIVATE at 2, READ at 3, the bytes on SDRAM D at 5, 6 and 7, written to
-  main memory at 6, 7 and 8; Count End at 5, precharge at 6, Self Refresh and Done at 9.  Burst Stop and precharge
-  come N clocks after the READ or WRITE, as the datasheet's figures 16 and 17 show.
+The microcode is HCP65/DeviceROM/Microcode/SDRAM Board.txt, a line a state: the command, the signals and the state
+that's next.  Microcode.py beside it assembles it into the Device ROM's 16KB image, and checks the image's copies and
+the SDRAMs' timing on a model of this board and its chips.  The image works at any Main CLK up to 25MHz.  Beyond the
+listing:
+  - The mode word that Initialise sets is in the SDRAM address's row field (full page, sequential, CL 2), with A10 and
+    the bank 0.
+  - Count End is high only in the clock of the last byte (the count steps on to $0000 the clock before), so the
+    transfer states branch on it themselves (SDRAM Board Faults.txt, fault 2).
+  - A byte READ in clock n is written to main memory in clock n + 2, and Transfer reaches Main Write Enable three
+    clocks after it's set, so Transfer and the counts start a clock before the READ.
+  - Drive D in W0 changes nothing at ACTIVATE; it turns IC44's outputs on a clock early.
 
 What it costs to use (a clock is two Main CLKs):
-  - A command: 2 clocks to leave Self Refresh and refresh, 4 to finish, then a byte a clock with a refresh break
-    every 32.  A 140 byte record is about 160 clocks (320 Main CLKs: 12.8µs at 25MHz, 25.6µs at 12.5MHz); a 4KB
-    command about 4,500 (9,000 Main CLKs: 360µs at 25MHz, 720µs at 12.5MHz, about a Blitter copy's time).
-  - Rows: a row break costs 2 clocks reading, 3 writing.
+  - A byte a clock, 3 more clocks for each piece (a row, or up to the next refresh, every 32) and 1 for each refresh.
+    On Microcode.py's model a 140 byte record is 175 clocks to the SDRAM and 173 from it (350 Main CLKs: 14µs at
+    25MHz, 28µs at 12.5MHz), and a 4KB command about 4,705 (9,410 Main CLKs: 376µs at 25MHz, 753µs at 12.5MHz, about
+    a Blitter copy's time).
 
 Loading and starting:
   - While Flags' Enable is clear Run (IC7, Enable on Sequencer CLK, cleared by ~Reset) is low: the microword and the
@@ -414,10 +381,9 @@ Loading and starting:
     Sequencer CLK edge (every 2) comes inside it after the data is valid at both phases, for the synchronous loads of
     B21, B22, IC23, B26 and B27.  That needs the Clock Hold Standard's fault 1 and the Hold Count's faults 1 and 2
     fixed.
-  - The image is 16KB of the Device ROM, written as a text listing like the one above and assembled by a small tool
-    (not written yet: the rest of step 2).  The emulator (step 3) runs the same image a state every two Main CLKs and
-    checks the SDRAM's rules (tRCD, tRP, tRFC, tXSR, tMRD, refresh rate, burst ends), so the microcode is tested before
-    a board is made.
+  - The image is 16KB of the Device ROM, assembled from the microcode's listing.  The emulator (step 3) runs the same
+    image a state every two Main CLKs and checks the SDRAM's rules (tRCD, tRP, tRFC, tXSR, tMRD, refresh rate, burst
+    ends), so the microcode is tested before a board is made.
 
 Parts, beyond step 1, since H5: 12 daughter boards and R5 (10K, CKE low until the 3.3V is up), no loose logic.  This
 section names the chips by their numbers as they were loose; they went (H2-H5):
