@@ -27,18 +27,6 @@ static double BitsDouble(uint64_t ulli)
 }
 
 
-static uint32_t FloatBits(float f)
-{
-	return *(uint32_t*)&f;
-}
-
-
-static float BitsFloat(uint32_t ui)
-{
-	return *(float*)&ui;
-}
-
-
 static int Exponent(double d)
 {
 	return (int)((DoubleBits(d) >> 52) & 0x7FF) - 1023;
@@ -55,6 +43,18 @@ static bool IsNaNOrInfinity(double d)
 //double forms), ldexp, frexp, modf and fmod, the same bit for bit.  A W65C816 build without its assembly
 //(CCPPCompileOptions::SetAssemblyUnits(false), no __W65C816_ASSEMBLY__) compiles these instead.
 #if !defined(__W65C816_ASSEMBLY__)
+static uint32_t FloatBits(float f)
+{
+	return *(uint32_t*)&f;
+}
+
+
+static float BitsFloat(uint32_t ui)
+{
+	return *(float*)&ui;
+}
+
+
 double fabs(double x) noexcept					{ return BitsDouble(DoubleBits(x) & 0x7FFFFFFFFFFFFFFFULL); }
 float fabsf(float x) noexcept					{ return BitsFloat(FloatBits(x) & 0x7FFFFFFF); }
 long double fabsl(long double x) noexcept		{ return fabs(x); }
@@ -397,18 +397,13 @@ static double Infinity(void)
 }
 
 
-static double SignedZero(double x)
-{
-	return BitsDouble(DoubleBits(x) & 0x8000000000000000ULL);
-}
-
-
 //An invalid operation: the default NaN (0 / 0).
 static double InvalidNaN(void)
 {
 	double	dZero;
 
 	dZero = 0.0;
+	//noinspection RedundantExpression: 0 / 0 is the invalid operation wanted.
 	return dZero / dZero;
 }
 

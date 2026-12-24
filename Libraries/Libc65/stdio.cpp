@@ -326,6 +326,7 @@ FILE* fopen(const char* szName, const char* szMode) noexcept
 	{
 		return NULL;
 	}
+	//noinspection MallocObject: the C library has no NewMalloc, and every field is set below.
 	pcFile = (FILE*)malloc(sizeof(FILE));
 	pcFile->iKind = FILE_HOST;
 	pcFile->iHandle = iHandle;
@@ -814,6 +815,7 @@ static void FormatInteger(SFormatOutput* psOutput, unsigned long long ullValue, 
 	{
 		if (iBase == 16)
 		{
+			//noinspection UnboundedFormat: a sign and 0x at most, which szPrefix has room for.
 			strcat(szPrefix, (iFlags & FORMAT_UPPER) ? "0X" : "0x");
 		}
 		else if ((iBase == 8) && (iPrecision <= iDigits))
