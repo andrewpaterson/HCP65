@@ -105,17 +105,22 @@ static void TestCodabaseGetStore(const char* szName, const char* szDirectory)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A new copy of the store the 64 bit PC wrote, in Output.
+// A new copy of the store the 64 bit PC wrote, in Output, with the lock
+// file a Codabase makes as it starts.
 //
 //////////////////////////////////////////////////////////////////////////
 static const char* TestCodabaseCopyInput(void)
 {
 	CFileUtil	cFileUtil;
 	const char*	szCopy;
+	CChars		szLock;
 
 	szCopy = TestKernalOutput("CodabasePC");
 	cFileUtil.RemoveDir(szCopy);
 	AssertTrue(cFileUtil.CopyDir(TEST_HCP65_CODABASE_INPUT, szCopy));
+	szLock.Init(szCopy)->Append(_FS_ CODABASE_LOCK_FILE);
+	AssertTrue(cFileUtil.Touch(szLock.Text()));
+	szLock.Kill();
 	return szCopy;
 }
 

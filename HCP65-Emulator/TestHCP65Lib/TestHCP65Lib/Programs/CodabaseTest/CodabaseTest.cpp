@@ -13,8 +13,8 @@
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The store opened, read, changed, and read again.  Steps iStep to
-// iStep + 4.
+// The store opened, refused to a second Codabase, read, changed, and read
+// again.  Steps iStep to iStep + 4, and 12 for the second Codabase.
 //
 //////////////////////////////////////////////////////////////////////////
 static int TestStore(const char* szDirectory, bool bSmallCaches, int iStep)
@@ -26,6 +26,10 @@ static int TestStore(const char* szDirectory, bool bSmallCaches, int iStep)
 	if (pcCodabase == NULL)
 	{
 		return iStep * 1000;
+	}
+	if (OpenCodabaseFormat(szDirectory, true, IWT_No) != NULL)
+	{
+		return 12 * 1000;
 	}
 	iLine = CheckCodabaseFormat(pcCodabase);
 	SafeKill(pcCodabase);
