@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Assembles each test program here, <name>.asm, into the 64KB image a machine's test loads into its flash, <name>.bin,
-and writes the device boards' ROM, Device ROM.bin.
+and writes the device boards' ROM, Device ROM.bin, and the SDRAM Board's microcode for its SRAMs, SDRAM Microcode 0.bin
+to 2.bin.
 
     python3 Programs.py [name...]
 """
@@ -15,6 +16,9 @@ CODAPHELA = HERE.parents[2]
 BUILDER = CODAPHELA / "build" / "HCP65IDERelease" / "hcp65build"
 LIBRARIES = CODAPHELA / "CommonLibraries" / "Libraries"
 SIZE = "0x10000"
+MICROCODE = HERE.parents[1] / "DeviceROM" / "Microcode" / "SDRAM Board.bin"
+MICROCODE_AT = 0xA000       #In SDRAM Board Copy's image.
+MICROCODE_PAGE = 0x100      #What of it that program loads.
 
 
 def assemble(name):
@@ -24,7 +28,11 @@ def assemble(name):
                         "-nofloats", "-no-mathtables", "-image", name + ".bin", "-size", SIZE, "-limit", SIZE,
                         "-load", "0", "-region", "0x0,0x10000,0x0", "-o", output, "-listings", output, "-quiet"],
                        cwd=HERE, check=True)
-        image = (pathlib.Path(output) / (name + ".bin")).read_bytes()
+        image = bytearray((pathlib.Path(output) / (name + ".bin")).read_bytes())
+    if name == "SDRAM Board Copy":
+        microcode = used_microcode()
+        assert set(image[MICROCODE_AT:MICROCODE_AT + len(microcode)]) == {0xFF}, "the microcode's place isn't free"
+        image[MICROCODE_AT:MICROCODE_AT + len(microcode)] = microcode
     (HERE / (name + ".bin")).write_bytes(image)
 
 
@@ -37,6 +45,24 @@ def device_rom():
     (HERE / "Device ROM.bin").write_bytes(rom)
 
 
+def used_microcode():
+    """The microcode's pages from the first to the last state's.  Those after it are all IDLE's word."""
+    microcode = MICROCODE.read_bytes()
+    size = len(microcode)
+    while microcode[size - MICROCODE_PAGE:size] == microcode[-MICROCODE_PAGE:]:
+        size -= MICROCODE_PAGE
+    return microcode[:size]
+
+
+def microcode_lanes():
+    """What each SRAM holds of the microcode, but for the page that SDRAM Board Copy loads."""
+    microcode = bytearray(MICROCODE.read_bytes())
+    microcode[:MICROCODE_PAGE] = bytes(MICROCODE_PAGE)
+    for lane in range(3):
+        (HERE / ("SDRAM Microcode %d.bin" % lane)).write_bytes(microcode[lane::4])
+
+
 device_rom()
+microcode_lanes()
 for program in sys.argv[1:] or sorted(path.stem for path in HERE.glob("*.asm")):
     assemble(program)

@@ -13,6 +13,15 @@
       <Column pins="Processor Board/B6/PID0..PID7"/>
       <Row cells="=A5" time="500000" note="Every read was as it should be"/>
     </Test>
+    <Test name="SDRAM Board Copy" circuit="Mainboard Small with SDRAM">
+      <Part path="Processor Board/B4/IC46" contents="../Programs/SDRAM Board Copy.bin"/>
+      <Part path="SDRAM Board/B29/IC2" contents="../Programs/SDRAM Microcode 0.bin"/>
+      <Part path="SDRAM Board/B29/IC3" contents="../Programs/SDRAM Microcode 1.bin"/>
+      <Part path="SDRAM Board/B29/IC4" contents="../Programs/SDRAM Microcode 2.bin"/>
+      <Part path="Mainboard Small/B16/IC2" resetTime="1500003"/>
+      <Column pins="Processor Board/B6/PID0..PID7"/>
+      <Row cells="=A5" time="2200000" note="Every read was as it should be"/>
+    </Test>
     <Circuit type="Mainboard Small with SDRAM">
       <Subcircuit name="Mainboard Small" x="0" y="0" rotation="East" type="Mainboard Small" file="../Computer/Main/Mainboard Small/Mainboard Small.xml" left="-7" top="-2" right="14" bottom="3" typeY="-0.64999999999999991" nameY="0.85000000000000009">
         <Pins>
