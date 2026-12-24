@@ -14,3 +14,18 @@ reviewed.
    Fix: turn both chips round, with the 3.3V signals on B, the 5V signals on A, and DIR (pin 2) low.
 
    Fixed in the schematic 2026-12-24.  The PCB is still to be updated and routed.
+
+2. Half of the register accesses are too short (IC8, IC3)
+
+   The hold for a register is 1 or 3 clocks, chosen by CLK/2 as it is at each moment.  An access can so end while the
+   VIAs' PHI2 is high.  A W65C22S takes its selects as PHI2 rises, so it finishes that cycle, though the access is over.
+
+   Effect: a write is lost, or stores whatever is left on the data bus.
+
+   Fix: a hold of 2 or 3, chosen once as the access starts, so that every access ends just after PHI2 falls.  The VIA
+   needs its data for 10ns after that, and the access takes longer than that to end.
+
+   Fixed in the schematic 2026-12-24: IC13 (74LVC2G74) takes CLK/2 as ~{Device Registers} falls, through IC14
+   (74LVC1G04), and chooses the hold for IC8.  C16 and C17 are their 1µF.  The PCB is still to be updated and
+   routed.  With this, fault 1 and VIA Board's faults 1 and 5 fixed, every access in the simulation is right at 20MHz,
+   with PHI2 at CLK/2, 10MHz.
