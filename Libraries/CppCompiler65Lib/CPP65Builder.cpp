@@ -75,12 +75,12 @@ void CCPP65Builder::Init(void)
 void CCPP65Builder::Kill(void)
 {
 	mcSchedule.Kill();
-	mcStatistics.Kill();
 	mcHeaderCache.Kill();
 	mszMachineDefine.Kill();
 	maszOutsideLibraries.Kill();
 	maszOutsideProjects.Kill();
 	mcProgram.Kill();
+	mcStatistics.Kill();
 	mszWarnings.Kill();
 	mszErrors.Kill();
 	mcProject.Kill();
