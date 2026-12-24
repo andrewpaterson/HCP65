@@ -266,6 +266,8 @@ The kernal tests are in groups, run in the order below; `TEST_HCP65_KERNAL_ONLY=
 - NoMainMemory, Exceptions, Walk, Large, Print, Program, Multitask and Threads (a program's threads).
 - StandardLib0 to StandardLib3: CommonLibraries' TestStandardLib as one program on the kernal, a quarter of its calls
   each.
+- BaseLib0 and BaseLib1: CommonLibraries' TestBaseLib likewise, half of its calls each.  Its thread tests run on a
+  W65C816 only here.
 - Full, FullDebug and Files.
 - Codabase (a program opens a Codabase that a PC wrote, changes it and writes one of its own, on the SD card, and the
   PC reads them back).

@@ -5024,47 +5024,93 @@ void TestHCP65KernalThreads(STestKernal* psKernal)
 }
 
 
-//////////////////////////////////////////////////////////////////////////
-//
-// CommonLibraries' TestStandardLib as one program on the kernal
-// (Tests/TestStandardLibHCP65's TESTSTD.EXE): built with __HCP65_THREADS__,
-// so StandardLib's object system locks and TestObjectsThreads runs on the
-// kernal's threads.  Its Input folder goes on the card beside it, built
-// without exceptions, as hcp65build builds it.  It exits with the number of
-// checks that failed, whose lines are printed here, and no stack
-// overflowed.  All of it takes about 30 minutes, so it runs in
-// TEST_HCP65_STANDARD_PARTS groups, each a part of its calls
-// (TestStandardLib's -part; the user's ruling), which RunParallel.py can
-// run side by side.
-//
-//////////////////////////////////////////////////////////////////////////
-static void TestKernalStandardLibPart(STestKernal* psKernal, int iPart)
+//A CommonLibraries test program the kernal runs in parts (TestKernalSuitePart): TESTSTD.EXE and TESTBASE.EXE.
+struct STestKernalSuite
 {
-	static const char*	aszLibraries[] = { "StandardLib", "TestLib", NULL };
+	const char*		szName;			//What its lines are printed after, "TESTSTD".
+	const char*		szCardImage;
+	const char*		szProject;
+	const char*		szPath;			//The program on the card, in szFolder.
+	const char*		szFolder;		//Its folder on the card, which its inputs go in too.
+	const char**	aszLibraries;	//Besides BaseLib; the last is NULL.
+	const char*		szMachine;
+	const char*		szSource;		//The PC's folder its inputs are in.
+	const char**	aszFolders;		//The folders of szSource it reads; the last is NULL.
+	const char**	aszFiles;		//And the files.
+	int				iParts;
+	bool			bPrintAll;		//When it fails, all it printed and not only its failures.
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// psSuite's folders and files from the PC onto its card, beside the
+// program.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool TestKernalSuiteInputs(const STestKernalSuite* psSuite)
+{
+	CFatImage	cImage;
+	bool		bInput;
+	char		szOnCard[256];
+	char		szOnPC[512];
+	size		i;
+
+	cImage.Init();
+	bInput = cImage.Open(psSuite->szCardImage);
+	for (i = 0; bInput && psSuite->aszFolders[i]; i++)
+	{
+		snprintf(szOnCard, sizeof(szOnCard), "%s\\%s", psSuite->szFolder, psSuite->aszFolders[i]);
+		snprintf(szOnPC, sizeof(szOnPC), "%s" _FS_ "%s", psSuite->szSource, psSuite->aszFolders[i]);
+		bInput = cImage.PutDiskFolder(szOnCard, szOnPC);
+	}
+	for (i = 0; bInput && psSuite->aszFiles[i]; i++)
+	{
+		snprintf(szOnCard, sizeof(szOnCard), "%s\\%s", psSuite->szFolder, psSuite->aszFiles[i]);
+		snprintf(szOnPC, sizeof(szOnPC), "%s" _FS_ "%s", psSuite->szSource, psSuite->aszFiles[i]);
+		bInput = cImage.PutDiskFile(szOnCard, szOnPC);
+	}
+	bInput = bInput && cImage.Save(psSuite->szCardImage);
+	cImage.Close();
+	cImage.Kill();
+	return bInput;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A part of psSuite's program on the kernal: every psSuite->iParts'th of
+// its calls from the iPart'th (the program's -part, TestLib's
+// TestFiles.h), so RunParallel.py can run the parts side by side.  It is
+// built with __HCP65_THREADS__ (its project says so), so its thread tests
+// run on the kernal's threads, and without exceptions, as hcp65build
+// builds it; what it reads goes on the card beside it.  It exits with the
+// number of checks that failed, whose lines are printed here, and no stack
+// overflowed.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestKernalSuitePart(STestKernal* psKernal, const STestKernalSuite* psSuite, int iPart)
+{
 	STestKernalStatus	sStatus;
 	SDebugProcess		sBreak;
 	FILE*				pfFile;
 	uint32				uiBreakAddress;
 	SHCP65StackOverflow	sOverflow;
-	CFatImage			cImage;
 	bool				bInput;
 	char				szLine[1024];
 	char				szStartUp[128];
 
-	if (!TestKernalCopyBlankCard(TEST_HCP65_STANDARD_CARD_IMAGE) ||
-		!TestKernalPutExe(TEST_HCP65_STANDARD_CARD_IMAGE, TEST_HCP65_STANDARD_PATH, TEST_HCP65_STANDARD_PROGRAM, aszLibraries, HCP65_EXE_DEFAULT_HEAP, true, false) ||
-		!TestKernalPutDriver(TEST_HCP65_STANDARD_CARD_IMAGE, TEST_HCP65_UART_DRIVER_PATH, TEST_HCP65_UART_DRIVER) ||
-		!TestKernalPutDriver(TEST_HCP65_STANDARD_CARD_IMAGE, TEST_HCP65_VIDEO_DRIVER_PATH, TEST_HCP65_VIDEO_DRIVER) ||
-		!FatPutDiskFileOnImage(TEST_HCP65_STANDARD_CARD_IMAGE, TEST_HCP65_FONT_PATH, TEST_HCP65_FONT) ||
-		!TestKernalPutTables(TEST_HCP65_STANDARD_CARD_IMAGE))
+	if (!TestKernalCopyBlankCard(psSuite->szCardImage) ||
+		!TestKernalPutExe(psSuite->szCardImage, psSuite->szPath, psSuite->szProject, psSuite->aszLibraries, HCP65_EXE_DEFAULT_HEAP, true, false) ||
+		!TestKernalPutDriver(psSuite->szCardImage, TEST_HCP65_UART_DRIVER_PATH, TEST_HCP65_UART_DRIVER) ||
+		!TestKernalPutDriver(psSuite->szCardImage, TEST_HCP65_VIDEO_DRIVER_PATH, TEST_HCP65_VIDEO_DRIVER) ||
+		!FatPutDiskFileOnImage(psSuite->szCardImage, TEST_HCP65_FONT_PATH, TEST_HCP65_FONT) ||
+		!TestKernalPutTables(psSuite->szCardImage))
 	{
 		AssertTrue(false);
 		return;
 	}
-	cImage.Init();
-	bInput = cImage.Open(TEST_HCP65_STANDARD_CARD_IMAGE) && cImage.PutDiskFolder(TEST_HCP65_STANDARD_INPUT_PATH, TEST_HCP65_STANDARD_INPUT) && cImage.Save(TEST_HCP65_STANDARD_CARD_IMAGE);
-	cImage.Close();
-	cImage.Kill();
+	bInput = TestKernalSuiteInputs(psSuite);
 	AssertTrue(bInput);
 	if (!bInput)
 	{
@@ -5076,22 +5122,22 @@ static void TestKernalStandardLibPart(STestKernal* psKernal, int iPart)
 	{
 		return;
 	}
-	snprintf(szStartUp, sizeof(szStartUp), TEST_HCP65_STANDARD_PATH " -part %d/%d\r\nconsole uart\r\n", iPart, TEST_HCP65_STANDARD_PARTS);
-	TestKernalBootPrint(psKernal, szStartUp, pfFile, &sStatus, &sBreak, &uiBreakAddress, true, TEST_HCP65_STANDARD_CARD_IMAGE, TEST_HCP65_STANDARD_MACHINE, NULL, NULL, NULL, &sOverflow, TEST_HCP65_STANDARD_MAX_RUNS);
+	snprintf(szStartUp, sizeof(szStartUp), "%s -part %d/%d\r\nconsole uart\r\n", psSuite->szPath, iPart, psSuite->iParts);
+	TestKernalBootPrint(psKernal, szStartUp, pfFile, &sStatus, &sBreak, &uiBreakAddress, true, psSuite->szCardImage, psSuite->szMachine, NULL, NULL, NULL, &sOverflow, TEST_HCP65_STANDARD_MAX_RUNS);
 	if ((sStatus.uiExitCode != 0) || (sStatus.uiState != TEST_KERNAL_STATE_BOOT_EXITED))
 	{
-		//Where it broke, if the debug port was told (a break or a fault ends it before it prints), and TESTSTD's own
+		//Where it broke, if the debug port was told (a break or a fault ends it before it prints), and the program's own
 		//failures and the errors and warnings it logged (a logged error or a library's check breaks with no failure
-		//printed), as it printed them (all it printed with TEST_HCP65_STANDARD_ALL), before the asserts: the first that
-		//fails ends the test.
-		printf("TESTSTD %d: exit %d, state %d, broke at $%06X in process $%02X\n", iPart, (int)sStatus.uiExitCode, (int)sStatus.uiState, (unsigned)uiBreakAddress, (unsigned)sBreak.uiProcess);
+		//printed), as it printed them (all it printed with bPrintAll), before the asserts: the first that fails ends the
+		//test.
+		printf("%s %d: exit %d, state %d, broke at $%06X in process $%02X\n", psSuite->szName, iPart, (int)sStatus.uiExitCode, (int)sStatus.uiState, (unsigned)uiBreakAddress, (unsigned)sBreak.uiProcess);
 		rewind(pfFile);
 		while (fgets(szLine, sizeof(szLine), pfFile))
 		{
-			if (getenv("TEST_HCP65_STANDARD_ALL") || (strncmp(szLine, "Failed", 6) == 0) || (strncmp(szLine, "Expected", 8) == 0) || (strncmp(szLine, "Actual", 6) == 0) || (strncmp(szLine, "Total", 5) == 0) ||
+			if (psSuite->bPrintAll || (strncmp(szLine, "Failed", 6) == 0) || (strncmp(szLine, "Expected", 8) == 0) || (strncmp(szLine, "Actual", 6) == 0) || (strncmp(szLine, "Total", 5) == 0) ||
 				(strncmp(szLine, "ERROR", 5) == 0) || (strncmp(szLine, "WARNING", 7) == 0))
 			{
-				printf("TESTSTD %d: %s", iPart, szLine);
+				printf("%s %d: %s", psSuite->szName, iPart, szLine);
 			}
 		}
 		fflush(stdout);
@@ -5104,10 +5150,75 @@ static void TestKernalStandardLibPart(STestKernal* psKernal, int iPart)
 }
 
 
+//////////////////////////////////////////////////////////////////////////
+//
+// CommonLibraries' TestStandardLib as one program on the kernal
+// (Tests/TestStandardLibHCP65's TESTSTD.EXE): StandardLib's object system
+// locks and TestObjectsThreads runs on the kernal's threads.  All of it
+// takes about 30 minutes, so it runs in TEST_HCP65_STANDARD_PARTS groups.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestKernalStandardLibPart(STestKernal* psKernal, int iPart)
+{
+	static const char*	aszLibraries[] = { "StandardLib", "TestLib", NULL };
+	static const char*	aszFolders[] = { "Input", NULL };
+	static const char*	aszFiles[] = { NULL };
+	STestKernalSuite	sSuite;
+
+	sSuite.szName = "TESTSTD";
+	sSuite.szCardImage = TEST_HCP65_STANDARD_CARD_IMAGE;
+	sSuite.szProject = TEST_HCP65_STANDARD_PROGRAM;
+	sSuite.szPath = TEST_HCP65_STANDARD_PATH;
+	sSuite.szFolder = TEST_HCP65_STANDARD_FOLDER;
+	sSuite.aszLibraries = aszLibraries;
+	sSuite.szMachine = TEST_HCP65_STANDARD_MACHINE;
+	sSuite.szSource = TEST_HCP65_STANDARD_SOURCE;
+	sSuite.aszFolders = aszFolders;
+	sSuite.aszFiles = aszFiles;
+	sSuite.iParts = TEST_HCP65_STANDARD_PARTS;
+	sSuite.bPrintAll = getenv("TEST_HCP65_STANDARD_ALL") != NULL;
+	TestKernalSuitePart(psKernal, &sSuite, iPart);
+}
+
+
 static void TestHCP65KernalStandardLib0(STestKernal* psKernal)	{ TestKernalStandardLibPart(psKernal, 0); }
 static void TestHCP65KernalStandardLib1(STestKernal* psKernal)	{ TestKernalStandardLibPart(psKernal, 1); }
 static void TestHCP65KernalStandardLib2(STestKernal* psKernal)	{ TestKernalStandardLibPart(psKernal, 2); }
 static void TestHCP65KernalStandardLib3(STestKernal* psKernal)	{ TestKernalStandardLibPart(psKernal, 3); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// CommonLibraries' TestBaseLib as one program on the kernal
+// (Tests/TestBaseLibHCP65's TESTBASE.EXE), with its thread tests, which
+// run on a W65C816 only here.  It runs in TEST_HCP65_BASE_PARTS groups.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestKernalBaseLibPart(STestKernal* psKernal, int iPart)
+{
+	static const char*	aszLibraries[] = { "TestLib", NULL };
+	static const char*	aszFolders[] = { "Input", "Finder", "InFile", "PackFile", NULL };
+	static const char*	aszFiles[] = { "External.xml", "File.xml", "First.xml", "FirstExpected.xml", "Second.xml", "Third.xml", NULL };
+	STestKernalSuite	sSuite;
+
+	sSuite.szName = "TESTBASE";
+	sSuite.szCardImage = TEST_HCP65_BASE_CARD_IMAGE;
+	sSuite.szProject = TEST_HCP65_BASE_PROGRAM;
+	sSuite.szPath = TEST_HCP65_BASE_PATH;
+	sSuite.szFolder = TEST_HCP65_BASE_FOLDER;
+	sSuite.aszLibraries = aszLibraries;
+	sSuite.szMachine = TEST_HCP65_BASE_MACHINE;
+	sSuite.szSource = TEST_HCP65_BASE_SOURCE;
+	sSuite.aszFolders = aszFolders;
+	sSuite.aszFiles = aszFiles;
+	sSuite.iParts = TEST_HCP65_BASE_PARTS;
+	sSuite.bPrintAll = false;
+	TestKernalSuitePart(psKernal, &sSuite, iPart);
+}
+
+
+static void TestHCP65KernalBaseLib0(STestKernal* psKernal)	{ TestKernalBaseLibPart(psKernal, 0); }
+static void TestHCP65KernalBaseLib1(STestKernal* psKernal)	{ TestKernalBaseLibPart(psKernal, 1); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -6313,6 +6424,8 @@ static const STestKernalGroup gasTestKernalGroups[] =
 	{ "StandardLib1", TestHCP65KernalStandardLib1 },
 	{ "StandardLib2", TestHCP65KernalStandardLib2 },
 	{ "StandardLib3", TestHCP65KernalStandardLib3 },
+	{ "BaseLib0", TestHCP65KernalBaseLib0 },
+	{ "BaseLib1", TestHCP65KernalBaseLib1 },
 	{ "Full", TestHCP65KernalFull },
 	{ "FullDebug", TestHCP65KernalFullDebug },
 	{ "Files", TestHCP65KernalFiles },

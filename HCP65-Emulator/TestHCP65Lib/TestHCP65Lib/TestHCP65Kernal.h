@@ -181,10 +181,16 @@ const char* TestKernalOutput(const char* szName);
 #define TEST_HCP65_STANDARD_CARD_IMAGE	TestKernalOutput("StandardCard.img")
 #define TEST_HCP65_STANDARD_PROGRAM	".." _FS_ ".." _FS_ ".." _FS_ "Tests" _FS_ "TestStandardLibHCP65" _FS_ "TestStandardLibHCP65" _FS_ "TestStandardLibHCP65.vcxproj"
 #define TEST_HCP65_STANDARD_PATH	"\\TESTSTD\\TESTSTD.EXE"
-#define TEST_HCP65_STANDARD_INPUT	TEST_HCP65_COMMON _FS_ ".." _FS_ "Tests" _FS_ "TestStandardLib" _FS_ "TestStandardLib" _FS_ "Input"
-#define TEST_HCP65_STANDARD_INPUT_PATH	"\\TESTSTD\\Input"
+#define TEST_HCP65_STANDARD_FOLDER	"\\TESTSTD"
+#define TEST_HCP65_STANDARD_SOURCE	TEST_HCP65_COMMON _FS_ ".." _FS_ "Tests" _FS_ "TestStandardLib" _FS_ "TestStandardLib"	//Its Input folder goes on the card.
 #define TEST_HCP65_STANDARD_MAX_RUNS	2000000		//Of TEST_UART_RUN_CYCLES: 500 billion cycles, far more than it takes.
 #define TEST_HCP65_STANDARD_PARTS	4			//TESTSTD runs in four groups, StandardLib0 to 3 (-part p/4).
+#define TEST_HCP65_BASE_CARD_IMAGE	TestKernalOutput("TestBaseCard.img")
+#define TEST_HCP65_BASE_PROGRAM		".." _FS_ ".." _FS_ ".." _FS_ "Tests" _FS_ "TestBaseLibHCP65" _FS_ "TestBaseLibHCP65" _FS_ "TestBaseLibHCP65.vcxproj"
+#define TEST_HCP65_BASE_PATH		"\\TESTBASE\\TESTBASE.EXE"
+#define TEST_HCP65_BASE_FOLDER		"\\TESTBASE"
+#define TEST_HCP65_BASE_SOURCE		TEST_HCP65_COMMON _FS_ ".." _FS_ "Tests" _FS_ "TestBaseLib" _FS_ "TestBaseLib"	//The folders and files TestBaseLibHCP65.hcp65card lists go on the card.
+#define TEST_HCP65_BASE_PARTS		2			//TESTBASE runs in two groups, BaseLib0 and 1 (-part p/2).
 #define TEST_HCP65_MAIN_STACK		0xA000		//KernalScheduler.h's kernal stacks: the main one,
 #define TEST_HCP65_MAIN_STACK_SIZE	0x2000
 #define TEST_HCP65_STACK_SIZE		0x0C00		//a process's, from $FF's below the main one down,
@@ -334,6 +340,7 @@ const char* TestKernalOutput(const char* szName);
 #define TEST_HCP65_MULTI_MACHINE	TEST_HCP65_MACHINES _FS_ "Multitask.xml"
 #define TEST_HCP65_THREADS_MACHINE	TEST_HCP65_MACHINES _FS_ "Threads.xml"
 #define TEST_HCP65_STANDARD_MACHINE	TEST_HCP65_MACHINES _FS_ "StandardLib.xml"
+#define TEST_HCP65_BASE_MACHINE		TEST_HCP65_MACHINES _FS_ "BaseLib.xml"
 #define TEST_HCP65_FULL_MACHINE		TEST_HCP65_MACHINES _FS_ "Full.xml"		//Mainboard Full: MPU0, MPU1 and MPU2 fitted,
 #define TEST_HCP65_FULL_TWO_MACHINE	TEST_HCP65_MACHINES _FS_ "FullTwo.xml"	//and only MPU0 and MPU1.
 #define TEST_HCP65_FULL_UART_SOCKET	16			//MPU1's UART Board.
