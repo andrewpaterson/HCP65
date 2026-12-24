@@ -293,6 +293,8 @@ nav:
       - ProceduralLib:
           - libraries/procedurallib/index.md
           - Isosurfaces: libraries/procedurallib/isosurface.md
+          - Generators: libraries/procedurallib/generators.md
+          - Growth: libraries/procedurallib/growth.md
           - Texture Generators: libraries/procedurallib/textures.md
       - GerberLib: libraries/gerberlib/index.md
       - MicroprocessorLib:
