@@ -10,7 +10,8 @@ What the board does:
   (0.8 x VDD = 4.0V) is met for all of those.
 - IC3 (74LVC139) half 1 makes ~{RD} and ~{WD} from R~{W}, PHI2 and VPA+VDA, buffered by IC19.  Half 2 makes ~{DE} =
   BE.DE.~(~{Data Output}); DE is tied to PHI2 on the Processor Board.
-- IC5 (74VHCT573) latches the bank byte on Bank Latch, with IC20 (74CBT3244) as a bypass while Bank Latch.BE.
+- IC5 (74VHCT573) latches the bank byte on Bank Latch.  Until 2026-12-24 IC20 (74CBT3244) was a bypass while Bank
+  Latch.BE (faults 3 to 5).
 - IC6 latches M and X.  IC9B is the Native Latch: cleared by reset, set while E is low.
 - Opcode Valid = VPA.VDA.(A0 XOR the previous cycle's A0), from IC9A, IC18 and IC7.
 
@@ -59,6 +60,13 @@ What the board does:
    Fix: make IC20's turn-on reliably more than 15ns after PHI2 falls, or drop the CBT bypass: the transparent '573
    alone meets tBAS = 33ns easily.
 
+   Simulating the machine in LogiCim showed a fault at the other end too: IC20 is still turning off as a write's data
+   arrives, about 16ns after PHI2 rises.  That disturbs BA16-23, and ~{RAM} from the address decode, for about 2ns.
+
+   Fixed in the schematic 2026-12-24: the bypass is gone, so IC20, IC4 that drove it, and their capacitors C9 and C19
+   are taken out.  BA16-23 come from IC5 alone, through RN1 and RN2.  The PCB is still to be updated and routed.  On a
+   board that is already made, lift IC4 pin 4 and tie IC20 pins 1 and 19 to 5V (or leave IC20 and IC4 off).
+
 
 Found in the review of 2026-11-23 (from the W65C816 Minimal, which has the same circuit)
 ----------------------------------------------------------------------------------------
@@ -77,4 +85,5 @@ Found in the review of 2026-11-23 (from the W65C816 Minimal, which has the same 
    2.0V threshold.  Only by the datasheet's minimum output current would it lose, and I have found the W65C816's
    datasheet very conservative.  Each changed bit draws a spike of up to about 20mA for those few ns.
 
-   Effect: none.  I confirm the W65C816 drives fairly hard, so it wins cleanly.
+   Effect: none.  I confirm the W65C816 drives fairly hard, so it wins cleanly.  With IC20 gone (fault 4) it no longer
+   happens.
