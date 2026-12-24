@@ -9,7 +9,7 @@
     <Include file="../Computer/Video/Video Board - Signals/Video Board - Signals.xml"/>
     <Test name="Processor Board" circuit="Mainboard Small with Video">
       <Part path="Processor Board/B4/IC46" contents="../Programs/Processor Board.bin"/>
-      <Part path="Mainboard Small/B16/IC2" resetTime="1000000"/>
+      <Part path="Mainboard Small/B16/IC2" resetTime="1500003"/>
       <Column pins="Processor Board/B6/PID0..PID7"/>
       <Column pins="Processor Board/B3/~{Reset}_{Device}1..~{Reset}_{Device}7"/>
       <Column pins="Processor Board/B3/~{Reset}_{Device}16..~{Reset}_{Device}19"/>

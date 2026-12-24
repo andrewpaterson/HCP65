@@ -20,6 +20,7 @@ again keeps them.
 machine's test runs a program: `Programs` has them, in assembler and as the 64KB image that the test puts in the
 Processor Board's flash (B4's IC46) for its run.  A program checks its own results a step at a time and leaves how it
 went in the Process ID register, which the test reads: $A5 for all of its steps, or $80 and the first that failed.
+Such a test shortens the machine's reset from 150ms to 1.5ms, as late as the last of its supplies needs.
 
 Only the boards of `Kicad/Computer` are here.  A schematic that is a sheet of a board is in the board's file.
 
