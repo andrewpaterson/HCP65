@@ -297,6 +297,7 @@ nav:
           - Growth: libraries/procedurallib/growth.md
           - Wood: libraries/procedurallib/wood.md
           - Leaves: libraries/procedurallib/leaves.md
+          - Plants: libraries/procedurallib/plants.md
           - Texture Generators: libraries/procedurallib/textures.md
       - GerberLib: libraries/gerberlib/index.md
       - MicroprocessorLib:
