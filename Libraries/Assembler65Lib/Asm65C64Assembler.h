@@ -158,6 +158,7 @@ protected:
 	bool			Stop(void);
 	bool			GetWidth(void);
 	bool			ExtendWidth(void);
+	bool			BranchTarget(SAsm65Value* psTarget, SAsm65Token** ppsToken, int64* piOffset);
 	bool			Branch(uint16 uiCondition);
 	bool			BranchEqual(uint16 uiSub);
 	bool			CopyExtend(void);
@@ -167,6 +168,7 @@ protected:
 	bool			Find(bool bSet, uint16 uiUnit, bool bAll);
 	bool			Subcopy(bool bBits);
 	bool			SubcopyPair(E65Register* peRegister, uint16* puiIndexField, bool bBits);
+	void			EmitStatusBit(uint16 uiSub, uint8 uiFlag, E65Register eRegister, uint16 uiStyle, uint16 uiWord);
 	bool			BitToStatus(void);
 	bool			StatusToBit(void);
 	bool			StatusToStatus(void);
