@@ -3217,6 +3217,9 @@ void TestHCP65KernalDamaged(STestKernal* psKernal)
 	if (TestKernalStartShellOn(psKernal, &sShell, TEST_HCP65_SHELL_MACHINE, &szOutput))
 	{
 		AssertTrue(TestShellCommand(&sShell, "/print.exe 15", &szOutput));
+		//The card's sector cache has a slot more, which it keeps, once a walk has gone from one of the directory's sectors to
+		//the next: listing it all does that before the heap is measured.
+		AssertTrue(TestShellCommand(&sShell, "ls /", &szOutput));
 		uiUsed = TestKernalHeapUsed(&sShell, &szOutput);
 		for (i = 0; i < TEST_KERNAL_DAMAGES; i++)
 		{
