@@ -100,7 +100,9 @@ Changed for the Hold Count board, 2026-12-24
 12. The Hold Count board needs ~{RAM} (B23 pin 22), so that a RAM access has no hold
 
    Changed in the schematic 2026-12-24: B23 pin 22, which was spare, is on /~{RAM}, the address decode's (B5 pin 32).
-   See Hold Count Faults.txt, fault 1.  The PCB is still to be updated and routed.
+   See Hold Count Faults.txt, fault 1.
+
+   Undone 2026-12-25 with that board's change: B23 pin 22 is spare again.
 
 
 Changed for the Kernal Mode board, 2026-12-25
