@@ -22,8 +22,9 @@ HCP65 Flags Enable Interrupt - schematic faults
    file: Audio Board, Blitter Board, Coprocessor Board - Main, Graphics
    Board, PS2 Board, SD Card Board and Video Board - Signals.
 
-   Fixed 2026-12-25 in the library's symbol and on the SD Card Board.  The other
-   boards' symbols are still to be updated from the library, and pin 32 joined.
+   Fixed 2026-12-25 in the library's symbol and on the SD Card Board, the PS2 Board and the SDRAM Board.  The other
+   boards' symbols are still to be updated from the library, and pin 32 joined.  Until it is, Enable comes up either
+   way at power up.
 
 Found in the review of 2026-11-23
 ---------------------------------
@@ -91,6 +92,11 @@ Found by the board's tests in LogiCim, 2026-12-24
    - On a board that holds the signal low for longer, the interrupt comes back at the first CLK after it is cleared.
      See SD Card Board Faults.txt, fault 9, and Video Board - Signals Faults.txt, fault 5.
 
-   Fix: set the interrupt as ~{Set Interrupt on CLK} goes low, and keep it until it is cleared.  A second flip-flop on
-   CLK holds what the signal was a CLK ago (Before), and IC2A's D is ~{Interrupt} AND (~{Set Interrupt on CLK} OR
-   NOT Before).  ~{1SD} still clears it.  This hasn't been simulated.
+   Fixed in the schematic 2026-12-25: IC2A's D is ~{Next Interrupt}, low while the interrupt is on or ~{Set Interrupt
+   on CLK} is low (IC7A and IC7C, two gates that were spare), so the interrupt stays on until it is cleared.  If
+   ~{Set Interrupt on CLK} is still low after that, it comes back.  The PS2 Board and the Coprocessor Board - Main
+   need it to: each has several sources on the one signal, and one that came while another was being handled would be
+   lost if only the signal going low set it.  A board whose signal stays low once it has been handled has to end the
+   signal itself: the SD Card Board does (its fault 9), and the Video Board - Signals (its fault 5), the Blitter
+   Board and the Graphics Board (~{Done} is low for as long as the count is its stop) don't yet.  The PCB is still to
+   be updated and routed.
