@@ -29,6 +29,10 @@ Kernal/KernalProcess.cpp).
    pinout from the 74LVC11's) powered from 5V, whose output the 3.3V parts
    it drives (IC6, a 74LVC04) tolerate.
 
+   Fixed in the schematic 2026-12-25: IC17, IC18 and IC19 (SN74LVC1G332)
+   OR C0 to C6 into the new net C>0.  IC2's three ANDs are used for faults
+   6, 7 and 12.  The PCB is still to be updated and routed.
+
 2. Kernal mode is held off once the Native Latch is set, not forced before
    it (IC1)
 
@@ -79,9 +83,14 @@ Kernal/KernalProcess.cpp).
    RTI's pulls are all in user mode.  IC6's third inverter (pins 5 and 6) is
    then spare.
 
+   Fixed in the schematic 2026-12-25: IC7 pin 1 is on Kernal Mode OUT, and
+   IC8 pins 1 and 19 are on ~{Kernal Mode} OUT.  Kernal Mode OUT now comes
+   from the latched mode through IC21 (fault 11), and ~{Kernal Mode} OUT
+   from it through IC6.  The PCB is still to be updated and routed.
 
-Found in the daughter board review of 2026-11-23 (faults 1 to 3 above are
-all still in the schematic)
+
+Found in the daughter board review of 2026-11-23 (faults 1 to 3 above were
+all still in the schematic then)
 -------------------------------------------------------------------------
 
 4. IC10's symbol has the 74LVC00's pinout, not the 74LVC02's
@@ -121,6 +130,10 @@ all still in the schematic)
    NOR(~{Reset}, ~{Reset}) once IC10 is re-routed, or IC6's third inverter
    once fault 3 is fixed.
 
+   Fixed in the schematic 2026-12-25: IC6's third inverter (pins 5 and 6)
+   makes Reset, for pin 14 of both.  The PCB is still to be updated and
+   routed.
+
 6. The counters' clocks idle low (IC9 pins 4 and 5)
 
    CPU (pin 5) is Enter Interrupt (VP inverted by IC6) and CPD (pin 4) is
@@ -137,6 +150,15 @@ all still in the schematic)
    synchronous up/down counter with count enables (a 74LVC169-type part,
    clocked from ~{PHI2}) driven by edge-detected VP and RTI avoids that.
 
+   Fixed in the schematic 2026-12-25, with the same counters: CPU is ~{VP}
+   and CPD is ~{RTI}, which both idle high, so the count changes as each
+   pulse ends.  The mode doesn't wait for the count.  IC14 has ~{VP} and RTI
+   a cycle late, IC2 and IC1 take the mode from the vector pull and from RTI
+   itself, and IC16 (74LVC1G157) holds it for the two cycles that the count
+   takes to go down after an RTI (Counting, from IC15 and IC3's fourth gate).
+   So RTI's pulls are in user mode.  The PCB is still to be updated and
+   routed.
+
 7. Back to back RTIs count down only once
 
    RTI is a level decoded from the latched opcode (OP0-OP7 from the
@@ -151,6 +173,12 @@ all still in the schematic)
    qualified with the decode), not on the RTI level.  Note that OP0-OP7 are
    themselves a cycle late and miss some fetches today (Instruction Code
    Faults.txt).
+
+   Fixed in the schematic 2026-12-25: the decode (IC12) is gated by Opcode
+   Read, a new net from the Breakout that is high for the one cycle after
+   an opcode's fetch, on J2 pin 12.  Each RTI gives one pulse.  The gate has
+   the mode in it too, so a process's own RTI, in user mode, doesn't take
+   the count below zero.  The PCB is still to be updated and routed.
 
 8. IC13 has no power (74LVC2G74, pin 8)
 
@@ -174,6 +202,9 @@ all still in the schematic)
    is still so after fault 3's fix, as Q and ~{Q} switch a few ns apart.
 
    Fix: accept it, or make the switch break-before-make.
+
+   Accepted 2026-12-25: with fault 3 fixed it is 1.8ns in the simulation, at
+   a change of mode only.
 
 10. Possible: the remap latch closes on the same edge that ends the lookup
     (IC7)
@@ -237,6 +268,14 @@ and Q12)
    the timing against the bank latch and fault 3's latched mode.  The
    emulator and the kernal follow it (ThreadsPlan.txt E1a).
 
+   Fixed in the schematic 2026-12-25: IC15's second half is Bank 0 Claimed,
+   set by a reset, written with D0 through IC22 (74LVC2G32) and read through
+   IC23 (74LVC1G125).  IC20 (SN74LVC1G332) and IC21 (74LVC1G08) take the
+   board out of kernal mode for an access whose bank byte is 0, with VPA low
+   and the flag clear.  J2 pins 13, 14 and 52, which nothing used, are now
+   VPA, ~{BANK 0} and ~{Bank Claim}, register 4's select.  The PCB is still
+   to be updated and routed.
+
 
 Found by the board's tests in LogiCim, 2026-12-24
 -------------------------------------------------
@@ -260,3 +299,7 @@ Found by the board's tests in LogiCim, 2026-12-24
     OP0-OP7 have settled, and take both the counter's and the MPU NMI
     board's RTI from it.  The clocked counter of faults 6 and 7 mends only
     the counter's half.
+
+    Fixed in the schematic 2026-12-25: RTI and ~{RTI} come from IC14
+    (74LVC74), clocked by ~{PHI2}.  The PCB is still to be updated and
+    routed.
