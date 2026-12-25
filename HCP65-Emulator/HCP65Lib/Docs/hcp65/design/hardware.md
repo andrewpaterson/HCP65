@@ -341,10 +341,9 @@ The board has none of these; they are the emulator's:
 
 - The PCBs carry none of the 2026-10-31 schematic corrections.  The Main Memory Channel's PCB had old tracks left
   on `#!kicad Main Memory Channel:IC2`'s pads 12 to 19 after a reroute (DRC shorts), reported on 2026-10-31.
-- The faults found in the faults files are the boards' to fix; the emulator models none of them.  For the SD Card
-  Board, as listed on 2026-11-05 (the file has their state): Fast CLK undriven; the Read Function counters held in
-  reset; the DAT-zero inverter's polarity; `~Main RD` and `~Main WD` crossed; 5V into the cards; and likely timing
-  problems (nybble pairs not resynchronised to the start bit, extra SD clocks in a write, no high speed mode).
+- The faults found in the faults files are the boards' to fix; the emulator models none of them.  The SD Card Board's
+  own are fixed in its schematics but for its 5V regulator, and its PCBs are still to be routed again.  Those of the
+  boards it shares with others (Device Decode Stage A and B's NOR gates) aren't.
 - SD high speed mode (CMD6), multiple block writes, and card detect.  The kernal's driver and the board run at
   default speed.
 - The MPU ROM is flash that can be reprogrammed in place ([Memory Map](../memory-map.md#kernel-mode)); the emulator
