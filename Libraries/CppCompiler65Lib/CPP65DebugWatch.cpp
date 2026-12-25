@@ -841,6 +841,7 @@ bool CCPP65DebugWatch::Binary(const char* szOperator, SCPP65DebugValue* psLeft, 
 		dRight = bRightFloat ? dRight : (double)iRight;
 		switch (c)
 		{
+		//noinspection DuplicatedCode: the operators on doubles and on integers, a line each.
 		case '+':	dResult = dLeft + dRight;	break;
 		case '-':	dResult = dLeft - dRight;	break;
 		case '*':	dResult = dLeft * dRight;	break;
@@ -873,6 +874,7 @@ bool CCPP65DebugWatch::Binary(const char* szOperator, SCPP65DebugValue* psLeft, 
 	}
 	switch (c)
 	{
+	//noinspection DuplicatedCode: the operators on doubles and on integers, a line each.
 	case '+':	iResult = iLeft + iRight;	break;
 	case '-':	iResult = iLeft - iRight;	break;
 	case '*':	iResult = iLeft * iRight;	break;
