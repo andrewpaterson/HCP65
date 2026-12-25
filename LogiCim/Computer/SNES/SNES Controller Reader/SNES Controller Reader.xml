@@ -134,6 +134,52 @@
       <Row cells="0 L"/>
       <Row cells="Z H" note="No controller: pulled up"/>
     </Test>
+    <Test name="Nothing plugged in" circuit="SNES Controller Reader">
+      <Column pins="~{Reset}"/>
+      <Column pins="~{Serial CP}"/>
+      <Column pins="Serial CP"/>
+      <Column pins="Serial PL"/>
+      <Column pins="~{Read Low}"/>
+      <Column pins="~{Read High}"/>
+      <Column pins="D0..D7"/>
+      <Row cells="0 1 0 0 1 1 Z" note="Reset"/>
+      <Row cells="1 1 0 0 1 1 Z"/>
+      <Row cells="1 0 1 0 1 1 Z"/>
+      <Row cells="1 1 0 0 1 1 Z"/>
+      <Row cells="1 0 1 0 1 1 Z"/>
+      <Row cells="1 1 0 0 1 1 Z"/>
+      <Row cells="1 0 1 0 1 1 Z"/>
+      <Row cells="1 1 0 0 1 1 Z"/>
+      <Row cells="1 0 1 0 1 1 Z"/>
+      <Row cells="1 1 0 0 1 1 Z"/>
+      <Row cells="1 0 1 0 1 1 Z"/>
+      <Row cells="1 1 0 0 1 1 Z"/>
+      <Row cells="1 0 1 0 1 1 Z"/>
+      <Row cells="1 1 0 0 1 1 Z"/>
+      <Row cells="1 0 1 0 1 1 Z"/>
+      <Row cells="1 1 0 0 1 1 Z"/>
+      <Row cells="1 0 1 0 1 1 Z"/>
+      <Row cells="1 1 0 0 1 1 Z"/>
+      <Row cells="1 0 1 0 1 1 Z"/>
+      <Row cells="1 1 0 0 1 1 Z"/>
+      <Row cells="1 0 1 0 1 1 Z"/>
+      <Row cells="1 1 0 0 1 1 Z"/>
+      <Row cells="1 0 1 0 1 1 Z"/>
+      <Row cells="1 1 0 0 1 1 Z"/>
+      <Row cells="1 0 1 0 1 1 Z"/>
+      <Row cells="1 1 0 0 1 1 Z"/>
+      <Row cells="1 0 1 0 1 1 Z"/>
+      <Row cells="1 1 0 0 1 1 Z"/>
+      <Row cells="1 0 1 0 1 1 Z"/>
+      <Row cells="1 1 0 0 1 1 Z"/>
+      <Row cells="1 0 1 0 1 1 Z"/>
+      <Row cells="1 1 0 0 1 1 Z"/>
+      <Row cells="1 0 1 0 1 1 Z"/>
+      <Row cells="1 1 0 0 1 1 Z"/>
+      <Row cells="1 1 0 1 1 1 Z" note="Latched"/>
+      <Row cells="1 1 0 0 0 1 =FF" note="Nothing pressed"/>
+      <Row cells="1 1 0 0 1 0 =FF"/>
+    </Test>
     <Circuit type="SNES Controller Reader" bottomPositions="8">
       <Pin name="Serial Data _{IN}" x="77" y="27" rotation="West" schematicSymbol="1a15f3af-cc7c-48bd-a3c7-04911b70a671" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="5" inverting="false" clockNotch="false" connectorPins="J1 5"/>
       <Pin name="Serial PL" x="96" y="22" rotation="East" schematicSymbol="1a15f3af-cc7c-48bd-a3c7-04911b70a671" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="3" inverting="false" clockNotch="false" connectorPins="J1 1,J2 10"/>
