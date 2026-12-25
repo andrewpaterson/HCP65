@@ -3,12 +3,16 @@ HCP65 Hold Count - schematic faults
 
 From the review of the Processor Board's daughter boards, 2026-11-23.
 
-What the board does: IC23 (74LVC163) counts each CLK High Pulse from the Clock Hold board.  IC24 XORs each Count bit
+What the board does: IC23 (74LVC161) counts each CLK High Pulse from the Clock Hold board.  IC24 XORs each Count bit
 with Latch0-3 (Latch0-2 are H0-H2 on the Processor Board; Latch3 is tied to GND), and IC26 and IC28 reduce that to
 L=C (high when equal) and ~{L=C}.  ~{Reset Counter} = ~{L=C} OR ~{CLK High Pulse} goes to IC23's ~MR.  L=C is the
 Clock Hold board's ~{Hold High}.
 
 1. The counter is never reset (IC23 ~MR, IC26 gate 4)
+
+   Fixed in the schematic 2026-12-25: IC23 is a 74LVC161, as the built board looks to have, whose ~MR needs no clock.
+   Nothing is rewired, so the PCB only needs the part's new name.  Longer holds still fail, for fault 3.  What follows is
+   the 74LVC163 it was drawn with, and what was tried.
 
    The 74LVC163's ~MR is synchronous: it is sampled one set-up time before CP's rising edge.  ~{Reset Counter} can
    only go low after that edge (the same CLK High Pulse that clocks the counter), and it is high again before the
@@ -44,8 +48,8 @@ Clock Hold board's ~{Hold High}.
    - A hold of 0 is right: one CLK, 50ns, every time.
    - A hold of 3 is one CLK too, so the ROM is read too soon and the programs fail.  H0-H2 change to 3 about 11ns after
      PHI2 rises, as CLK High Pulse does, so L=C is still high from the hold of 0 before it (fault 3).
-   - On this board alone, with H0-H2 already at 3, the count goes back to 0 as soon as it reaches 3, while the pulse is
-     still high.
+   - Reaching a longer hold's count shouldn't reset it early: L=C rises about 4ns after the CLK High Pulse that counted
+     to it has ended, so ~MR waits for the next pulse, which also ends the hold.  Not simulated with a 161 yet.
    So a 161 mends the reset for a hold of 0, and longer holds still need H0-H2 sooner.
 
 2. H0-H2 reach Latch0-2 in reverse bit order (on the Processor Board)
@@ -71,7 +75,18 @@ Clock Hold board's ~{Hold High}.
    MPU Memory or the device, plus about 10ns of compare here.  Near 14MHz that is marginal, and any glitch feeds the
    Clock Hold race (Clock Hold Faults.txt fault 1).
 
-   It is real: in the simulation they arrive 10 to 15ns after PHI2 rises.  Fault 1's fix left a CLK for it, until it was undone.
+   It is real, and it isn't the W65C816 that is late.  The MPU Memory takes its hold from S~{RAM} and S~{ROM}, which
+   come through the Processor Board's selector (B16).  While PHI2 is low the selector lends the RAM to the bank lookup,
+   which holds S~{ROM} high and S~{RAM} low, so H0-H2 are 0 until PHI2 rises, whatever is being read.  For a ROM access
+   after a RAM access at 20MHz, in ns from PHI2 falling:
+      24   ~{ROM} is low at the address decode (B5 pin 33)
+      29   PHI2 rises
+      36   S~{ROM} is low at the MPU Memory
+      39   H0-H2 are 3
+      40   CLK High Pulse rises, and L=C, still high from the 0, lets it end the access
+      49   L=C is low, 9ns too late
+   Taking the holds from B5's own ~{RAM} and ~{ROM} would have L=C low at about 37, 3ns before the pulse (worked out from
+   these times, not simulated).  It would also mend MPU Memory Faults.txt, fault 1.
 
 4. Note: this board's presence pin (J1 pin 12) isn't read
 

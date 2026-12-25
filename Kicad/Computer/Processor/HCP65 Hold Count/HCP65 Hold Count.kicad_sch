@@ -1597,7 +1597,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Nexperia:74LVC163PW,118"
+		(symbol "Nexperia:74LVC161PW,112"
 			(pin_names
 				(offset 0.762)
 			)
@@ -1612,7 +1612,7 @@
 					)
 				)
 			)
-			(property "Value" "74LVC163PW,118"
+			(property "Value" "74LVC161PW,112"
 				(at 12.7 3.175 0)
 				(effects
 					(font
@@ -1622,7 +1622,7 @@
 				)
 			)
 			(property "Footprint" "SamacSys_Parts:SOP65P640X110-16N"
-				(at 36.83 -20.32 0)
+				(at 22.86 -40.005 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -1631,8 +1631,8 @@
 					(hide yes)
 				)
 			)
-			(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC163.pdf"
-				(at 36.83 -22.86 0)
+			(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC161.pdf"
+				(at 22.86 -42.545 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -1650,7 +1650,7 @@
 				)
 			)
 			(property "Height" "1.1"
-				(at 36.83 -27.94 0)
+				(at 22.86 -47.625 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -1659,8 +1659,8 @@
 					(hide yes)
 				)
 			)
-			(property "Mouser Part Number" "771-74LVC163PW-T"
-				(at 36.83 -30.48 0)
+			(property "Mouser Part Number" "771-LVC161PW112"
+				(at 22.86 -50.165 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -1669,8 +1669,8 @@
 					(hide yes)
 				)
 			)
-			(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Nexperia/74LVC163PW118?qs=me8TqzrmIYUWRf9xrCNBjw%3D%3D"
-				(at 36.83 -33.02 0)
+			(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Nexperia/74LVC161PW112?qs=me8TqzrmIYXBQ64YL7POQw%3D%3D"
+				(at 22.86 -52.705 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -1680,7 +1680,7 @@
 				)
 			)
 			(property "Manufacturer_Name" "Nexperia"
-				(at 36.83 -25.4 0)
+				(at 22.86 -45.085 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -1689,8 +1689,8 @@
 					(hide yes)
 				)
 			)
-			(property "Manufacturer_Part_Number" "74LVC163PW,118"
-				(at 36.83 -38.1 0)
+			(property "Manufacturer_Part_Number" "74LVC161PW,112"
+				(at 22.86 -57.785 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -1699,7 +1699,7 @@
 					(hide yes)
 				)
 			)
-			(property "Silkscreen" "74LVC163"
+			(property "Silkscreen" "74LVC161"
 				(at 12.7 -27.94 0)
 				(effects
 					(font
@@ -1708,7 +1708,7 @@
 					(hide yes)
 				)
 			)
-			(property "Garbage" "74LVC163 - Presettable synchronous 4-bit binary counter; synchronous reset@en-us"
+			(property "Garbage" "74LVC161 - Presettable synchronous 4-bit binary counter; asynchronous reset@en-us"
 				(at 0 0 0)
 				(effects
 					(font
@@ -1717,7 +1717,7 @@
 					(hide yes)
 				)
 			)
-			(symbol "74LVC163PW,118_0_0"
+			(symbol "74LVC161PW,112_0_0"
 				(pin input inverted
 					(at 0 0 0)
 					(length 5.08)
@@ -2009,7 +2009,7 @@
 					)
 				)
 			)
-			(symbol "74LVC163PW,118_0_1"
+			(symbol "74LVC161PW,112_0_1"
 				(polyline
 					(pts
 						(xy 5.08 1.905) (xy 20.32 1.905) (xy 20.32 -24.765) (xy 5.08 -24.765) (xy 5.08 1.905)
@@ -6913,7 +6913,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Nexperia:74LVC163PW,118")
+		(lib_id "Nexperia:74LVC161PW,112")
 		(at 137.16 36.83 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -6929,7 +6929,7 @@
 				)
 			)
 		)
-		(property "Value" "74LVC163PW,118"
+		(property "Value" "74LVC161PW,112"
 			(at 149.86 33.655 0)
 			(effects
 				(font
@@ -6948,7 +6948,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC163.pdf"
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC161.pdf"
 			(at 173.99 59.69 0)
 			(effects
 				(font
@@ -6976,7 +6976,7 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Part Number" "771-74LVC163PW-T"
+		(property "Mouser Part Number" "771-LVC161PW112"
 			(at 173.99 67.31 0)
 			(effects
 				(font
@@ -6986,7 +6986,7 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Nexperia/74LVC163PW118?qs=me8TqzrmIYUWRf9xrCNBjw%3D%3D"
+		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Nexperia/74LVC161PW112?qs=me8TqzrmIYXBQ64YL7POQw%3D%3D"
 			(at 173.99 69.85 0)
 			(effects
 				(font
@@ -7006,7 +7006,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer_Part_Number" "74LVC163PW,118"
+		(property "Manufacturer_Part_Number" "74LVC161PW,112"
 			(at 173.99 74.93 0)
 			(effects
 				(font
@@ -7016,7 +7016,7 @@
 				(hide yes)
 			)
 		)
-		(property "Silkscreen" "74LVC163"
+		(property "Silkscreen" "74LVC161"
 			(at 149.86 64.77 0)
 			(effects
 				(font
@@ -7025,7 +7025,7 @@
 				(hide yes)
 			)
 		)
-		(property "Garbage" "74LVC163 - Presettable synchronous 4-bit binary counter; synchronous reset@en-us"
+		(property "Garbage" "74LVC161 - Presettable synchronous 4-bit binary counter; asynchronous reset@en-us"
 			(at 137.16 36.83 0)
 			(effects
 				(font
