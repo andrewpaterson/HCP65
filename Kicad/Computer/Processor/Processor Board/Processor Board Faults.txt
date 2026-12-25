@@ -86,6 +86,8 @@ Found comparing the Processor Board with Mainboard Small, 2026-11-23
    Faults.txt.  (MPU CLK there is drawn as 33MHz, from a 100MHz oscillator; it was meant to be 25MHz, and since 2026-12-24 is
    20MHz, from 60MHz.)
 
+   Fixed in Mainboard Small's schematic 2026-12-25: its slot is always open (its fault 2).
+
 11. ~ABORT is pulled to 5V by the mainboard (J5.B6)
 
    Mainboard Small's R4 pulls ~ABORT up to 5V, and it lands on the Breakout's 3.3V 74ALVC164245 input.  See Mainboard

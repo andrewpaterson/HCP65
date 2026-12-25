@@ -13136,6 +13136,10 @@
 		(uuid "e37724e8-55da-4196-941e-8f1d39740c63")
 	)
 	(no_connect
+		(at 405.13 266.7)
+		(uuid "eb9385f7-d57d-4120-bf07-7a35148def5b")
+	)
+	(no_connect
 		(at 119.38 67.31)
 		(uuid "005d11a7-4314-4c78-b178-38b38b987030")
 	)
@@ -16265,16 +16269,6 @@
 		)
 		(uuid "1512d78c-5027-463c-b8ac-2dfa644e6846")
 	)
-	(label "~{Main Slot}"
-		(at 405.13 266.7 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "156b4d02-e1ee-46d3-b5d2-a28146b41195")
-	)
 	(label "12V"
 		(at 119.38 185.42 180)
 		(effects
@@ -17265,7 +17259,7 @@
 		)
 		(uuid "2e1c9f93-b9ae-412d-a6af-40b2933f7d40")
 	)
-	(label "~{Main Slot}"
+	(label "GND"
 		(at 180.34 210.82 180)
 		(effects
 			(font
@@ -18035,7 +18029,7 @@
 		)
 		(uuid "3f879109-ea5a-4979-93fd-73fe1fc5acbb")
 	)
-	(label "~{Main Slot}"
+	(label "GND"
 		(at 180.34 64.77 180)
 		(effects
 			(font
@@ -18155,7 +18149,7 @@
 		)
 		(uuid "43072db9-b3ed-40a0-8f82-a81c96365981")
 	)
-	(label "~{Main Slot}"
+	(label "GND"
 		(at 119.38 64.77 180)
 		(effects
 			(font
@@ -19095,7 +19089,7 @@
 		)
 		(uuid "594c3b89-fbab-4a94-a612-20a2076d8c9e")
 	)
-	(label "~{Main Slot}"
+	(label "GND"
 		(at 60.96 210.82 180)
 		(effects
 			(font
@@ -20855,7 +20849,7 @@
 		)
 		(uuid "8754b9e3-a7bd-4977-8e3c-435eeb35982b")
 	)
-	(label "~{Main Slot}"
+	(label "GND"
 		(at 60.96 64.77 180)
 		(effects
 			(font
@@ -23595,7 +23589,7 @@
 		)
 		(uuid "d737aa36-a2d8-43fb-9265-b68af9fffa3a")
 	)
-	(label "~{Main Slot}"
+	(label "GND"
 		(at 279.4 62.23 180)
 		(effects
 			(font
@@ -24025,7 +24019,7 @@
 		)
 		(uuid "e3f8ad3d-af31-4a12-b21f-d88c3a985902")
 	)
-	(label "~{Main Slot}"
+	(label "GND"
 		(at 119.38 210.82 180)
 		(effects
 			(font

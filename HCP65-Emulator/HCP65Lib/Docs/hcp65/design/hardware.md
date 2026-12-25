@@ -156,8 +156,9 @@ clears it ([`CHCP65MainMemory::Reset`]).
 Neither mainboard drives a processor's `~ABORT`; each is only pulled up.  The abort boards find two masters on main
 memory at once, nothing more (their schematics, read 2026-12-10).
 
-Each processor reaches main memory only in its own slot of the clock (the Triple MPU Clock Generator).  A board
-masters the bus in the slot of the processor whose socket it is in, so a DMA meets only that processor:
+Each processor reaches main memory only in its own slot of the clock (the Triple MPU Clock Generator).  The Small
+Mainboard has one processor, whose slot is always open.  A board masters the bus in the slot of the processor whose
+socket it is in, so a DMA meets only that processor:
 [`CHCP65MainMemory::SetBusy`] and [`CHCP65MainMemory::IsBusy`] are per processor.
 
 The kernal's rules for keeping off main memory are on [Interrupts](interrupts.md#main-memory-contention), and its

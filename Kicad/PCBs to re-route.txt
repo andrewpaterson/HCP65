@@ -24,6 +24,7 @@ Update and route
 [ ] Computer/Main/Default Board
 [ ] Computer/Main/Main Memory Full Enable
 [ ] Computer/Main/Main Memory Small Enable
+[ ] Computer/Main/Mainboard Small
 [ ] Computer/Main/Processor Full Device
 [ ] Computer/Main/Triple MPU Clock Generator
 [ ] Computer/Processor/Clock Hold V1 to V2

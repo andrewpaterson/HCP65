@@ -21,6 +21,8 @@ labels are bit-reversed, but processor Dn reaches the mainboard's DMn (D0 to J5.
    the byte on D0-D7 until ~{RD} rises, whatever ~{Main Slot} does.  By itself that isn't enough, as the byte also comes
    about 4ns after the slot has closed: see Triple MPU Clock Generator Faults.txt, fault 1.
 
+   Since 2026-12-25 this is only so on Mainboard Full, as Mainboard Small has the slot always open.
+
 2. Note: every write fights the SRAM until Main Memory Address is fixed
 
    Main memory's ~RD and ~WD are swapped on the Main Memory Address board (Main Memory Address Faults.txt, fault 1),

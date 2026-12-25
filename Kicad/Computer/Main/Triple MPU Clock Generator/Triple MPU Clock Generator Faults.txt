@@ -45,6 +45,9 @@ So ~Main Access0 is low for the last 10ns of each MPU CLK high time, and rises a
    So moving the slot isn't enough.  It has to be at least 5ns longer, or the way to the memory that much quicker, and
    the byte has to be held until PHI2 falls, by the slot or by the read latch (Main Memory Data Faults.txt, fault 1).
 
+   Not a fault on Mainboard Small since 2026-12-25: with one processor it doesn't use the slot, and has it always open
+   (Mainboard Small Faults.txt, fault 2).  Still open for Mainboard Full, whose three processors share main memory.
+
 2. Y1 is still the 100MHz part: the processor clock is meant to be 25MHz
 
    100MHz / 3 gives each processor a 33.3MHz clock.  I found 33MHz too fast and run the main processor at 25MHz, as the

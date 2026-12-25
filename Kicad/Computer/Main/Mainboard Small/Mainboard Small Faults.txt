@@ -29,6 +29,11 @@ crossing between them has exactly one driver.
    Faults.txt, faults 1 and 2 (the clock generator's oscillator is drawn as 100MHz, giving 33MHz; it is meant to be 75MHz for
    25MHz.  Since 2026-12-24 it is 60MHz, for 20MHz).
 
+   Fixed in the schematic 2026-12-25: there is one processor here, so its slot is always open.  ~Main Slot is GND at
+   MPU0 and the device sockets, and B12 pin 11 isn't connected.  Simulated at 20MHz, the processor reads and writes main
+   memory, in kernal mode and in user mode.  The PCB is still to be updated and routed.  On a board that is already
+   made, keep the clock generator's pin 11 out of its socket, and wire the socket's contact to GND.
+
 3. ~ABORT is pulled up to 5V (R4)
 
    R4 (3.3k) pulls /~ABORT to /5V.  On the Processor Board, ~ABORT goes to the W65C816 Breakout's 74ALVC164245 3.3V
@@ -48,6 +53,8 @@ crossing between them has exactly one driver.
    AM and DM are biased to /1.6V by 10k networks.  With one processor, only its slot drives them, so for two thirds of
    each cycle every CMOS input on the main bus (the memory boards' SRAMs and buffers) sits at 1.6V and draws
    shoot-through current.  Pull-ups or bus-hold would be better.
+
+   Since 2026-12-25 the slot is always open (fault 2), so they sit at 1.6V whenever nothing uses main memory.
 
 Checked and fine on this board:
 - MPU0 and MPU1 identity pins are pulled to GND (3.3k), so the processor reads MPU 0.
