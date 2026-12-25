@@ -32,6 +32,9 @@ reads it back on ~{NMI Rate Select} and ~{RD}, and only drives the bus during th
    Simulating the machine in LogiCim at 20MHz, 2026-12-24, showed that this fix needs W65C816 Breakout Faults.txt, fault
    6, mended first: by the time ~{WD} has ended and the new clock rises, the remap lookup's byte is on D0-D7.
 
+   Fixed in the schematic 2026-12-25, with the Breakout's fault 6: IC11 is a 74LVC1G32 of ~{NMI Rate Select} and
+   ~{WD}.  The PCB is still to be updated and routed.
+
 3. Possible: ~{Set Timer} can glitch (IC7)
 
    IC7 is a passive FET switch passing the 4040s' 5V HCT levels at a 3.3V VCC.  Its high level is clamped to about
