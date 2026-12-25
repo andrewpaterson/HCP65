@@ -23291,6 +23291,92 @@ static const SConformanceCase gasConformanceClause12[] =
 		"struct A { operator int() & { return 1; } operator int() && { return 2; } };\n"
 		"int main() { A a; return a.operator int() * 10 + A().operator int(); }\n"
 	},
+	//3.4.1 [basic.lookup.unqual] p8, 12.3.2 [class.conv.fct] p1: the type of a conversion function defined outside its class is looked for in the class: a private typedef, a pointer and a reference to it, a nested class, an enumeration, a base's typedef and one that hides a namespace's
+	{
+		"SpecialConversionTypeOfClass", 43,
+		"typedef char* I;\n"
+		"struct Z { typedef int V; };\n"
+		"class A : public Z\n"
+		"{\n"
+		"	typedef int I;\n"
+		"	struct B { int v; };\n"
+		"	enum E { P = 2 };\n"
+		"	int i;\n"
+		"	operator I();\n"
+		"	operator I*();\n"
+		"	operator const long&() const;\n"
+		"	operator B() const;\n"
+		"	explicit operator E();\n"
+		"public:\n"
+		"	operator V&();\n"
+		"	int R();\n"
+		"};\n"
+		"A::operator I() { return 10; }\n"
+		"A::operator I*() { return &i; }\n"
+		"A::operator const long&() const { static const long l = 5; return l; }\n"
+		"A::operator B() const { B b = { 7 }; return b; }\n"
+		"A::operator E() { return P; }\n"
+		"A::operator V&() { return i; }\n"
+		"int A::R() { i = 9; int* p = *this; B b = *this; const long& l = *this; return operator I() + *p + (int)l + b.v + (E)*this + operator V&() + 1; }\n"
+		"int main() { A a; return a.R(); }\n"
+	},
+	//3.4.1 [basic.lookup.unqual] p8, 14.7.3 [temp.expl.spec] p5: of a class template's member, an instance's explicitly specialised member, an explicit specialisation's own type and a class nested in a namespace's
+	{
+		"SpecialConversionTypeOfInstance", 24,
+		"template<class T> struct V { T v; };\n"
+		"template<class T> struct X { typedef T I; struct N { T v; }; N n; operator I(); operator N*(); operator V<I>(); };\n"
+		"template<class T> X<T>::operator I() { return 4; }\n"
+		"template<class T> X<T>::operator N*() { return &n; }\n"
+		"template<class T> X<T>::operator V<I>() { V<I> v = { 6 }; return v; }\n"
+		"template<> X<char>::operator I() { return 3; }\n"
+		"template<> struct X<long> { typedef int J; operator J(); };\n"
+		"X<long>::operator J() { return 2; }\n"
+		"namespace N { struct A { typedef int I; struct B { operator I(); }; }; }\n"
+		"N::A::B::operator I() { return 4; }\n"
+		"int main()\n"
+		"{\n"
+		"	X<int> x;\n"
+		"	X<char> c;\n"
+		"	X<long> l;\n"
+		"	N::A::B b;\n"
+		"	x.n.v = 5;\n"
+		"	X<int>::N* p = x;\n"
+		"	V<int> v = x;\n"
+		"	return x.operator int() + p->v + v.v + (char)c + l + b;\n"
+		"}\n"
+	},
+	//3.4.3.1 [class.qual] p1, 11.3 [class.friend] p1: the class's type in the name of a function whose address is taken, that is called qualified and that is a friend
+	{
+		"SpecialConversionTypeNamed", 24,
+		"struct A { typedef int I; operator I(); };\n"
+		"class B { static const int k = 8; friend A::operator I(); };\n"
+		"A::operator I() { return B::k; }\n"
+		"int main() { A a; int (A::*p)() = &A::operator I; return (a.*p)() + a.A::operator I() + a; }\n"
+	},
+	//12.3.2 [class.conv.fct] p1: a conversion function's type may be a pointer to member
+	{
+		"SpecialConversionToMemberPointer", 12,
+		"struct B { int v; int F() { return v + 2; } };\n"
+		"struct A { typedef int I; operator I B::*(); operator long B::*() { return 0; } };\n"
+		"A::operator I B::*() { return &B::v; }\n"
+		"int main() { A a; B b = { 12 }; int B::*p = a; long B::*q = a; return q ? 1 : b.*p; }\n"
+	},
+	//3.4.1 [basic.lookup.unqual] p8: a type of another class isn't found
+	{
+		"SpecialConversionTypeOfOtherClassRefused", CONFORMANCE_REFUSED,
+		"struct B { typedef int J; };\n"
+		"struct A { operator int(); };\n"
+		"A::operator J() { return 0; }\n"
+		"int main() { A a; return a; }\n"
+	},
+	//9.3 [class.mfct] p2: the class's type of the name is taken before a namespace's, and the class has no conversion function to it
+	{
+		"SpecialConversionTypeNotDeclaredRefused", CONFORMANCE_REFUSED,
+		"typedef int I;\n"
+		"struct A { typedef char* I; operator int(); };\n"
+		"A::operator I() { return 0; }\n"
+		"int main() { A a; return a; }\n"
+	},
 };
 
 
