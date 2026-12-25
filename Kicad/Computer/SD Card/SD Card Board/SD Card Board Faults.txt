@@ -96,6 +96,12 @@ Timing problems (likely)
    forces it off (~1SD) while the write lasts.  The read engine stays in state 7 until the next Read Start, so the
    interrupt comes back on the next PHI2.  Flags D7 reads the masked interrupt, so polling it needs Interrupt Enable on.
    (The kernal works round this by turning Interrupt Enable off after a read.)
+   Fixed in the schematic 2026-12-25: IC2, a new 74LVC1G02, makes ~{Reset Read} from Reset (B11 pin 18) and Write
+   Clear Interrupt, and it resets the read engine (B13 pin 4) and the clock (B2 pin 12) in place of ~{Reset}.  So the
+   interrupt stays until it is cleared, and doesn't come back.  It also ends a read that never found its start bit,
+   which until now went on driving SD CLK, against the GPIO's, until reset.  The driver has to write Clear Interrupt
+   for that, and after a read that times out it doesn't yet.  Flags D7 still reads the masked interrupt.  The PCB is
+   still to be updated and routed.
 
 10. Read data is latched just after SD CLK's rising edge.
     SD CLK is Fast CLK, and SD Card Read Data latches on First/Second Half CLK, a flop delay after Fast CLK rises.
