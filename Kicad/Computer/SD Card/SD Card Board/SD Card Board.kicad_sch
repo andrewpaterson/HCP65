@@ -18371,10 +18371,6 @@
 		(uuid "c80841e5-a655-4753-9b65-67ac5f1cdef3")
 	)
 	(no_connect
-		(at 62.23 368.3)
-		(uuid "c8709076-9418-407c-9f09-c739c555d700")
-	)
-	(no_connect
 		(at 571.5 320.04)
 		(uuid "cc3b97fd-8e66-464b-8552-d6be3f70f018")
 	)
@@ -25818,6 +25814,16 @@
 			(type default)
 		)
 		(uuid "ff657f56-0325-4352-9c64-6a114d99f021")
+	)
+	(wire
+		(pts
+			(xy 62.23 365.76) (xy 62.23 368.3)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fe2c8d27-6c26-4e2d-a28e-896613a6b032")
 	)
 	(label "DD3"
 		(at 82.55 109.22 180)

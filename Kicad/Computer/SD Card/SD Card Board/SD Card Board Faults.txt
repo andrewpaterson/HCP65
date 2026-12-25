@@ -108,6 +108,7 @@ Timing problems (likely)
     That suits default speed (the card changes its outputs after the falling edge).  In high speed mode (CMD6 switch)
     the card changes its outputs after the rising edge with only 2.5ns of hold, so the board must stay in default
     speed.  (The Pico example in LCDBusReader switches to high speed.)
+    Not changed: the kernal's driver never sends CMD6 as a command, so the cards stay in default speed.
 
 11. The count load pulses are a few gate delays long.
     ~Load Down Count (Read Signals IC2 gate 3) is low only while ~Read Transmit Started or ~Read CRC Started is low,
@@ -125,6 +126,8 @@ Timing problems (likely)
     window (Read Signals IC1 gate 2) starts and ends on Fast CLK edges, the same edges the processor's ~Main changes on,
     so a hand-off between the CPU and the DMA can overlap by a few nanoseconds.  The CPU must not touch main memory
     during a block read, and the hand-off needs a gap.
+    Not changed: the kernal keeps the board's processor out of main memory from before Read Start until the interrupt,
+    and the board's first and last windows are clocks away from both.
 
 
 Smaller points
@@ -132,6 +135,7 @@ Smaller points
 
 - Enable only gates the GPIO outputs and the card select '138 (IC8).  A Read Start while disabled still runs the read
   engine and writes whatever is on the floating DAT lines to main memory.
+  Not changed: the driver enables the board first.  With the pull-ups no start bit comes, so nothing is written.
 - The board side of SD CLK, CMD and DAT0-3 has no pull-ups (the 33K pull-ups are on the card side of the CBT3244s), so
   those nets float when no card is selected.
   Fixed in the schematic 2026-12-25: R1, R2 and R4 to R7, 33K to 3.3V.  The PCB is still to be updated and routed.
@@ -182,3 +186,20 @@ Found in the socket review of 2026-11-23
    Fix: move the net to B14 pin 25 (and correct the SD_Card_Write_Signals symbol).
 
    Fixed in the schematic 2026-12-25, by the symbol.  The PCB is still to be updated and routed.
+
+
+Found going through the whole board, 2026-12-25
+-----------------------------------------------
+
+17. IC3, the 12V to 5V linear regulator, runs too hot, and its tab (pad 4) isn't on 5V
+
+   IC3 (LD1117S50C, SOT-223) supplies the board and its cards from 12V.  In the schematic its second 5.0V Out pin (4,
+   the tab) is on no net, so on the PCB the tab's pad has no copper beyond itself.
+
+   Effect: it drops 7V, so each 100mA is 0.7W.  An SD card may take 100mA in default speed (200mA in high speed), and
+   the board's logic adds to that.  The SOT-223 is about 110 C/W with copper on its tab, and more with none, and the
+   LD1117 is rated to a 125C junction, which is about 130mA.
+
+   The tab is on 5V in the schematic since 2026-12-25.  The PCB is still to be updated and routed.  Give it as much
+   copper as the board allows.  That helps, but doesn't change a 7V drop: it wants a switching regulator, as the Audio
+   Board's fault 4 says.  Still open.

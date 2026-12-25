@@ -49,12 +49,6 @@
         <ConnectorPin number="20" x="34.289999999999999" y="100.33000000000001"/>
       </Connector>
     </Schematic>
-    <FaultMark mark="Recorded" fault="Pull-up too low" part="R1" symbol="7dd2f6d8-d050-4129-8600-c54b7697b92f" pin="1" text="SD Card Board 5"/>
-    <FaultMark mark="Recorded" fault="Pull-up too low" part="R2" symbol="50b29026-6d71-4278-a6ba-88d2b3118f5f" pin="1" text="SD Card Board 5"/>
-    <FaultMark mark="Recorded" fault="Pull-up too low" part="R3" symbol="e2d11c41-986a-48b5-8f5a-e722d3ae5ce1" pin="1" text="SD Card Board 5"/>
-    <FaultMark mark="Recorded" fault="Pull-up too low" part="R4" symbol="4a35c22e-66d1-4165-94fc-1bf830cb3f1c" pin="1" text="SD Card Board 5"/>
-    <FaultMark mark="Recorded" fault="Pull-up too low" part="R5" symbol="0a7c8966-60a4-4435-b0e8-136cd5bc120e" pin="1" text="SD Card Board 5"/>
-    <FaultMark mark="Recorded" fault="Pull-up too low" part="R6" symbol="2e1dfbdc-3356-4121-94f4-d1a061972797" pin="1" text="SD Card Board 5"/>
     <Test name="No card" circuit="SD Card Full Socket">
       <Column pins="~{SD Card Enable}"/>
       <Column pins="DAT0..DAT3"/>
