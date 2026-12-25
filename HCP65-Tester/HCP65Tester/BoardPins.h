@@ -104,6 +104,7 @@ public:
 	void	UpdateRead(CChars* pszReadResult);
 
 	bool	IsGroundStyleD(void);
+	bool	HasPower(size iPin, EPowerPin ePower);
 	bool	IsGroundStyleC(void);
 	bool	Is5VStyleC(void);
 	bool	Is5VStyleB(void);
