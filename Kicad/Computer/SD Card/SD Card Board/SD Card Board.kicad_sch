@@ -31707,6 +31707,126 @@
 		)
 		(uuid "3f356946-59ad-4e3a-90e4-d925f6433776")
 	)
+	(label "SD CLK"
+		(at 378.46 350.52 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "3a7b7bbe-eccd-44b4-ade4-a00a277a32c0")
+	)
+	(label "3.3V"
+		(at 383.54 350.52 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "d46ff5c3-6b04-4f97-a949-f003a7d182df")
+	)
+	(label "SD CMD"
+		(at 378.46 358.14 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "6977c6bb-3120-4b24-9a31-c89e7d3a1790")
+	)
+	(label "3.3V"
+		(at 383.54 358.14 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "998d3127-dd48-48d1-baa6-b05d43323153")
+	)
+	(label "DAT0"
+		(at 378.46 365.76 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "59a8428e-bd76-4b60-b43c-22bb6f7bccca")
+	)
+	(label "3.3V"
+		(at 383.54 365.76 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "9a1002a4-ecbc-42b1-826b-6a94eb28f8ff")
+	)
+	(label "DAT1"
+		(at 424.18 350.52 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "b32dca56-c144-4c5a-beb7-48dc0f3bff1f")
+	)
+	(label "3.3V"
+		(at 429.26 350.52 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "fa391c89-d0a8-4b64-8613-9785dd47cae6")
+	)
+	(label "DAT2"
+		(at 424.18 358.14 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "b8d87387-f3c6-4e32-a945-6f40d131fc27")
+	)
+	(label "3.3V"
+		(at 429.26 358.14 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "c1836b3d-084e-4ded-9398-3b115d2fc6aa")
+	)
+	(label "DAT3"
+		(at 424.18 365.76 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "6f787053-e9ce-4fbe-87b0-af4ee825c392")
+	)
+	(label "3.3V"
+		(at 429.26 365.76 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "67810f9a-f631-4976-be00-7e252b08cdc2")
+	)
 	(global_label "HD1"
 		(shape tri_state)
 		(at 57.15 189.23 0)
@@ -39588,6 +39708,408 @@
 			(project "SD Card Board"
 				(path "/8357857d-ab8c-4646-b786-aad4001c0a6b"
 					(reference "C2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "HCP65:R_0805")
+		(at 378.46 350.52 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "a83c5606-f22a-4315-aed1-ec16a6676ec2")
+		(property "Reference" "R1"
+			(at 381 348.742 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "33KΩ"
+			(at 381 352.425 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "SamacSys_Parts:R_0805"
+			(at 395.986 358.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 378.46 350.52 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 378.46 350.52 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "62325801-26f4-4821-af08-16980118b060")
+		)
+		(pin "2"
+			(uuid "705ceb5a-5f77-409c-bb7f-07d789ee2220")
+		)
+		(instances
+			(project "SD Card Board"
+				(path "/8357857d-ab8c-4646-b786-aad4001c0a6b"
+					(reference "R1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "HCP65:R_0805")
+		(at 378.46 358.14 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "3a87a393-71ba-4a24-b750-97dbe3995ece")
+		(property "Reference" "R2"
+			(at 381 356.362 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "33KΩ"
+			(at 381 360.045 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "SamacSys_Parts:R_0805"
+			(at 395.986 365.76 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 378.46 358.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 378.46 358.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "21c8d7da-351b-42eb-9ee7-dde9a8d0a5bf")
+		)
+		(pin "2"
+			(uuid "ff07bafc-5e7d-4fc6-833a-fa88512b1367")
+		)
+		(instances
+			(project "SD Card Board"
+				(path "/8357857d-ab8c-4646-b786-aad4001c0a6b"
+					(reference "R2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "HCP65:R_0805")
+		(at 378.46 365.76 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "39b6afe6-471d-40dc-93a7-68f59b91ef32")
+		(property "Reference" "R4"
+			(at 381 363.982 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "33KΩ"
+			(at 381 367.665 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "SamacSys_Parts:R_0805"
+			(at 395.986 373.38 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 378.46 365.76 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 378.46 365.76 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "fd62df95-d393-4ea5-a221-f63331ab394c")
+		)
+		(pin "2"
+			(uuid "2f723e3a-9bb4-4d41-93ea-78c3673e5707")
+		)
+		(instances
+			(project "SD Card Board"
+				(path "/8357857d-ab8c-4646-b786-aad4001c0a6b"
+					(reference "R4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "HCP65:R_0805")
+		(at 424.18 350.52 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "3aaa554f-56d3-49bb-9f8a-7a020c060ef6")
+		(property "Reference" "R5"
+			(at 426.72 348.742 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "33KΩ"
+			(at 426.72 352.425 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "SamacSys_Parts:R_0805"
+			(at 441.706 358.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 424.18 350.52 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 424.18 350.52 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "8744171c-175e-489d-9e2e-44f7b1829153")
+		)
+		(pin "2"
+			(uuid "f5687d82-22f2-432d-aefd-632b1a21f543")
+		)
+		(instances
+			(project "SD Card Board"
+				(path "/8357857d-ab8c-4646-b786-aad4001c0a6b"
+					(reference "R5")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "HCP65:R_0805")
+		(at 424.18 358.14 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "3ef6099e-fafe-4232-a485-5878f69e1dcf")
+		(property "Reference" "R6"
+			(at 426.72 356.362 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "33KΩ"
+			(at 426.72 360.045 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "SamacSys_Parts:R_0805"
+			(at 441.706 365.76 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 424.18 358.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 424.18 358.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "1b2698f9-827d-4bc6-a4a7-3b48b9b73a3d")
+		)
+		(pin "2"
+			(uuid "781d5d7c-cbe1-4b50-a432-e98ce65b5f72")
+		)
+		(instances
+			(project "SD Card Board"
+				(path "/8357857d-ab8c-4646-b786-aad4001c0a6b"
+					(reference "R6")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "HCP65:R_0805")
+		(at 424.18 365.76 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "c43e68f6-4239-4498-a550-bf8cfee0a768")
+		(property "Reference" "R7"
+			(at 426.72 363.982 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "33KΩ"
+			(at 426.72 367.665 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "SamacSys_Parts:R_0805"
+			(at 441.706 373.38 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 424.18 365.76 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 424.18 365.76 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "91c20ecd-cc14-4d51-92cc-c5fb1c71ee55")
+		)
+		(pin "2"
+			(uuid "908b3c9f-66b5-4fb3-86cb-bead89ee82c7")
+		)
+		(instances
+			(project "SD Card Board"
+				(path "/8357857d-ab8c-4646-b786-aad4001c0a6b"
+					(reference "R7")
 					(unit 1)
 				)
 			)
