@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 Device Reset/HCP65 Device Reset.kicad_sch" madeWith="12" contents="2973902895302415622" converted="6341598696328703154" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 Device Reset/HCP65 Device Reset.kicad_sch" madeWith="12" contents="659982700830530723" converted="-3652431268469282637" pinsPlaced="true">
       <Connector reference="J4" pins="40">
         <ConnectorPin number="1" x="53.340000000000003" y="83.819999999999993"/>
         <ConnectorPin number="2" x="53.340000000000003" y="86.359999999999999"/>
@@ -48,7 +48,6 @@
     <Test name="Writes" circuit="HCP65 Device Reset">
       <Column pins="~{Reset}"/>
       <Column pins="~{WD}"/>
-      <Column pins="~{CLK}"/>
       <Column pins="~{Device Reset}_{ 1..7}"/>
       <Column pins="~{Device Reset}_{ 8..15}"/>
       <Column pins="~{Device Reset}_{ 16..19}"/>
@@ -56,37 +55,32 @@
       <Column pins="~{Reset}_{Device}1..~{Reset}_{Device}7"/>
       <Column pins="~{Reset}_{Device}8..~{Reset}_{Device}15"/>
       <Column pins="~{Reset}_{Device}16..~{Reset}_{Device}19"/>
-      <Row cells="0 1 1 1 1 1 0 =0 =0 =0" note="Reset"/>
-      <Row cells="1 1 1 1 1 1 0 =0 =0 =0" note="They stay in reset"/>
-      <Row cells="1 1 0 0 1 1 AA =0 =0 =0" note="Lets go of 1, 3, 5 and 7"/>
-      <Row cells="1 0 0 0 1 1 AA =0 =0 =0"/>
-      <Row cells="1 0 1 0 1 1 AA X X X" time="2"/>
-      <Row cells="1 1 1 0 1 1 AA =55 =0 =0" note="The write ends"/>
-      <Row cells="1 1 0 1 1 1 0 =55 =0 =0"/>
-      <Row cells="1 1 0 1 0 1 C3 =55 =0 =0" note="8, 9, 14 and 15"/>
-      <Row cells="1 0 0 1 0 1 C3 =55 =0 =0"/>
-      <Row cells="1 0 1 1 0 1 C3 X X X" time="2"/>
-      <Row cells="1 1 1 1 0 1 C3 =55 =C3 =0" note="The write ends"/>
-      <Row cells="1 1 0 1 1 1 0 =55 =C3 =0"/>
-      <Row cells="1 1 0 1 1 0 5 =55 =C3 =0" note="16 and 18"/>
-      <Row cells="1 0 0 1 1 0 5 =55 =C3 =0"/>
-      <Row cells="1 0 1 1 1 0 5 X X X" time="2"/>
-      <Row cells="1 1 1 1 1 0 5 =55 =C3 =5" note="The write ends"/>
-      <Row cells="1 1 0 1 1 1 0 =55 =C3 =5"/>
-      <Row cells="1 1 0 0 1 1 FF =55 =C3 =5" note="All of 1 to 7"/>
-      <Row cells="1 0 0 0 1 1 FF =55 =C3 =5"/>
-      <Row cells="1 0 1 0 1 1 FF X X X" time="2"/>
-      <Row cells="1 1 1 0 1 1 FF =7F =C3 =5" note="The write ends"/>
-      <Row cells="1 1 0 1 1 1 0 =7F =C3 =5"/>
-      <Row cells="1 0 0 1 1 1 0 =7F =C3 =5" note="Another register&apos;s write"/>
-      <Row cells="1 1 1 1 1 1 0 =7F =C3 =5"/>
-      <Row cells="0 1 1 1 1 1 0 =0 =0 =0" note="Reset"/>
+      <Row cells="0 1 1 1 1 0 =0 =0 =0" note="Reset"/>
+      <Row cells="1 1 1 1 1 0 =0 =0 =0" note="They stay in reset"/>
+      <Row cells="1 1 0 1 1 AA =0 =0 =0" note="Lets go of 1, 3, 5 and 7"/>
+      <Row cells="1 0 0 1 1 AA =0 =0 =0"/>
+      <Row cells="1 1 0 1 1 AA =55 =0 =0" note="The write ends"/>
+      <Row cells="1 1 1 1 1 0 =55 =0 =0"/>
+      <Row cells="1 1 1 0 1 C3 =55 =0 =0" note="8, 9, 14 and 15"/>
+      <Row cells="1 0 1 0 1 C3 =55 =0 =0"/>
+      <Row cells="1 1 1 0 1 C3 =55 =C3 =0" note="The write ends"/>
+      <Row cells="1 1 1 1 1 0 =55 =C3 =0"/>
+      <Row cells="1 1 1 1 0 5 =55 =C3 =0" note="16 and 18"/>
+      <Row cells="1 0 1 1 0 5 =55 =C3 =0"/>
+      <Row cells="1 1 1 1 0 5 =55 =C3 =5" note="The write ends"/>
+      <Row cells="1 1 1 1 1 0 =55 =C3 =5"/>
+      <Row cells="1 1 0 1 1 FF =55 =C3 =5" note="All of 1 to 7"/>
+      <Row cells="1 0 0 1 1 FF =55 =C3 =5"/>
+      <Row cells="1 1 0 1 1 FF =7F =C3 =5" note="The write ends"/>
+      <Row cells="1 1 1 1 1 0 =7F =C3 =5"/>
+      <Row cells="1 0 1 1 1 0 =7F =C3 =5" note="Another register&apos;s write"/>
+      <Row cells="1 1 1 1 1 0 =7F =C3 =5"/>
+      <Row cells="0 1 1 1 1 0 =0 =0 =0" note="Reset"/>
     </Test>
     <Circuit type="HCP65 Device Reset" leftPositions="25" rightPositions="25" bottomPositions="8">
       <Logic74Package name="IC6" x="169" y="52" rotation="East" schematicSymbol="726619c2-625c-4728-90a3-8fd5ec9e62f0" schematicPins="CP=11,MR=1,D0=3,D1=4,D2=7,D3=8,D4=13,D5=14,D6=17,D7=18,Q0=2,Q1=5,Q2=6,Q3=9,Q4=12,Q5=15,Q6=16,Q7=19" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="273" pinSpacing="2" singlePins="false" pinLayout="D=L10,Q=R10,CP=L2,MR=L0"/>
-      <Logic74Package name="IC8" x="95" y="41" rotation="East" schematicSymbol="828873c4-9148-4f5e-a938-2879d1ea6f30" schematicPins="1A=1,1B=2,2A=4,2B=5,3A=9,3B=10,4A=12,4B=13,1Y=3,2Y=6,3Y=8,4Y=11" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="08" pinSpacing="2"/>
       <Logic74Package name="IC9" x="169" y="87" rotation="East" schematicSymbol="9831be30-a700-43a4-a4f9-0665465ff83b" schematicPins="CP=11,D0=3,D1=4,D2=7,D3=8,D4=13,D5=14,D6=17,D7=18,Q0=2,Q1=5,Q2=6,Q3=9,Q4=12,Q5=15,Q6=16,Q7=19,MR=1" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="273" pinSpacing="2" pinLayout="CP=L2,D0=L4,D1=L6,D2=L8,D3=L10,D4=L12,D5=L14,D6=L16,D7=L18,Q0=R4,Q1=R6,Q2=R8,Q3=R10,Q4=R12,Q5=R14,Q6=R16,Q7=R18,MR=L0"/>
-      <Logic74Package name="IC7" x="48" y="40" rotation="East" schematicSymbol="a486fa45-7d5c-4c53-bc55-04d3c1b4fac9" schematicPins="1A=2,1B=3,2A=5,2B=6,3A=8,3B=9,4A=11,4B=12,1Y=1,2Y=4,3Y=10,4Y=13" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="02" pinSpacing="2"/>
+      <Logic74Package name="IC7" x="48" y="40" rotation="East" schematicSymbol="a486fa45-7d5c-4c53-bc55-04d3c1b4fac9" schematicPins="1A=1,1B=2,2A=4,2B=5,3A=9,3B=10,4A=12,4B=13,1Y=3,2Y=6,3Y=8,4Y=11" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="32" pinSpacing="2"/>
       <Logic74Package name="IC2" x="169" y="25" rotation="East" schematicSymbol="c2aa4e67-695b-4f91-b520-e9150b80c020" schematicPins="CP=11,D0=3,D1=4,D2=7,D3=8,D4=13,D5=14,D6=17,D7=18,Q0=2,Q1=5,Q2=6,Q3=9,Q4=12,Q5=15,Q6=16,Q7=19,MR=1" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="273" pinSpacing="2" pinLayout="CP=L2,D0=L4,D1=L6,D2=L8,D3=L10,D4=L12,D5=L14,D6=L16,D7=L18,Q0=R4,Q1=R6,Q2=R8,Q3=R10,Q4=R12,Q5=R14,Q6=R16,Q7=R18,MR=L0"/>
       <Pin name="~{Reset}_{Device}1" x="42" y="66" rotation="West" schematicSymbol="da38f21d-cac3-4e24-af90-b324843ff761" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="5" inverting="true" clockNotch="false" connectorPins="J4 1"/>
       <Pin name="~{Reset}_{Device}2" x="42" y="71" rotation="West" schematicSymbol="da38f21d-cac3-4e24-af90-b324843ff761" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="6" inverting="true" clockNotch="false" connectorPins="J4 2"/>
@@ -124,19 +118,26 @@
       <Ground name="GND" x="37" y="78" rotation="East" rail="GND"/>
       <PositivePower name="5V" x="64" y="96" rotation="West" riseTime="1000000" rail="5V" voltage="5"/>
       <Regulator name="IC11" x="33" y="119" rotation="East" schematicSymbol="a5d27662-2f06-45a2-b805-cda3a8e198f2" riseTime="200000" rail="3.3V" voltage="3.29999995" dropout="0.300000012" part="AP7365-33WG-7"/>
+      <Tunnel name="~{Write Device Reset_{ 1..7}}" x="164" y="19" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="12.303571428571429" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Write Device Reset_{ 1..7}}" x="108" y="35" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="12.303571428571429" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Write Device Reset_{ 1..7}}" x="54" y="34" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="12.303571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}_{Device}19" x="68" y="136" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.6035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}_{Device}19" x="174" y="89" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.6035714285714286" bottom="0.82857142857142851"/>
-      <Tunnel name="GND" x="90" y="46" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="GND" x="90" y="48" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="43" y="45" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="43" y="47" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="33" y="121" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="~{Write Device Reset_{ 8..15}}" x="164" y="50" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="12.703571428571429" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Write Device Reset_{ 8..15}}" x="108" y="39" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="12.703571428571429" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Write Device Reset_{ 8..15}}" x="54" y="38" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="12.703571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}_{Device}6" x="68" y="76" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.003571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}_{Device}6" x="174" y="33" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.003571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}_{Device}17" x="68" y="121" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.6035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}_{Device}17" x="174" y="85" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.6035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}_{Device}11" x="39" y="106" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="7.6035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="5V" x="26" y="119" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="~{Write Device Reset_{ 16..19}}" x="108" y="43" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="13.10357142857143" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Write Device Reset_{ 16..19}}" x="164" y="81" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="13.10357142857143" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Write Device Reset_{ 16..19}}" x="54" y="42" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="13.10357142857143" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}_{Device}12" x="68" y="111" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.6035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="3.3V" x="68" y="117" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="~{Reset}_{Device}7" x="68" y="71" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.003571428571429" bottom="0.82857142857142851"/>
@@ -189,10 +190,6 @@
       <Tunnel name="D7" x="164" y="97" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="D7" x="164" y="35" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="D7" x="42" y="151" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
-      <Tunnel name="~{CLK}" x="90" y="36" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.403571428571428" bottom="0.82857142857142851"/>
-      <Tunnel name="~{CLK}" x="90" y="40" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.403571428571428" bottom="0.82857142857142851"/>
-      <Tunnel name="~{CLK}" x="90" y="44" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.403571428571428" bottom="0.82857142857142851"/>
-      <Tunnel name="~{CLK}" x="65" y="161" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="3.403571428571428" bottom="0.82857142857142851"/>
       <Tunnel name="~{Device Reset}_{ 1..7}" x="43" y="33" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="9.3035714285714288" bottom="0.82857142857142851"/>
       <Tunnel name="~{Device Reset}_{ 1..7}" x="65" y="141" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="9.3035714285714288" bottom="0.82857142857142851"/>
       <Tunnel name="~{WD}" x="43" y="35" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.9035714285714285" bottom="0.82857142857142851"/>
@@ -203,15 +200,15 @@
       <Tunnel name="~{Device Reset}_{ 8..15}" x="65" y="146" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="9.7035714285714292" bottom="0.82857142857142851"/>
       <Tunnel name="~{Device Reset}_{ 16..19}" x="43" y="41" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="10.10357142857143" bottom="0.82857142857142851"/>
       <Tunnel name="~{Device Reset}_{ 16..19}" x="65" y="156" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="10.10357142857143" bottom="0.82857142857142851"/>
-      <Splitter name="" x="155" y="64" rotation="East" bitWidth="8" fanOut="8" gridSpacing="2" appearance="left_handed" endOffset="6" splitIndices="7 6 5 4 3 2 1 0"/>
-      <Tunnel name="D0" x="153" y="50" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
-      <Tunnel name="D1" x="153" y="52" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
-      <Tunnel name="D2" x="153" y="54" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
-      <Tunnel name="D3" x="153" y="56" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
-      <Tunnel name="D4" x="153" y="58" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
-      <Tunnel name="D5" x="153" y="60" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
-      <Tunnel name="D6" x="153" y="62" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
-      <Tunnel name="D7" x="153" y="64" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Splitter name="" x="147" y="64" rotation="East" bitWidth="8" fanOut="8" gridSpacing="2" appearance="left_handed" endOffset="6" splitIndices="7 6 5 4 3 2 1 0"/>
+      <Tunnel name="D0" x="145" y="50" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="D1" x="145" y="52" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="D2" x="145" y="54" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="D3" x="145" y="56" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="D4" x="145" y="58" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="D5" x="145" y="60" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="D6" x="145" y="62" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="D7" x="145" y="64" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Splitter name="" x="178" y="52" rotation="West" bitWidth="8" fanOut="8" gridSpacing="2" appearance="left_handed" endOffset="6" splitIndices="0 1 2 3 4 5 6 7"/>
       <Tunnel name="~{Reset}_{Device}8" x="180" y="52" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.003571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}_{Device}9" x="180" y="54" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.003571428571429" bottom="0.82857142857142851"/>
@@ -221,9 +218,6 @@
       <Tunnel name="~{Reset}_{Device}13" x="180" y="62" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.6035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}_{Device}14" x="180" y="64" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.6035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}_{Device}15" x="180" y="66" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.6035714285714286" bottom="0.82857142857142851"/>
-      <Trace x0="54" y0="34" x1="90" y1="34"/>
-      <Trace x0="54" y0="38" x1="90" y1="38"/>
-      <Trace x0="54" y0="42" x1="90" y1="42"/>
       <Trace x0="68" y0="136" x1="65" y1="136"/>
       <Trace x0="68" y0="76" x1="65" y1="76"/>
       <Trace x0="68" y0="121" x1="65" y1="121"/>
@@ -243,13 +237,13 @@
       <Trace x0="39" y0="91" x1="42" y1="91"/>
       <Trace x0="68" y0="91" x1="65" y1="91"/>
       <Trace x0="177" y0="58" x1="174" y1="58"/>
-      <Trace x0="156" y0="58" x1="164" y1="58"/>
       <Trace x0="33" y0="81" x1="42" y1="81"/>
       <Trace x0="74" y0="116" x1="65" y1="116"/>
-      <Trace x0="158" y0="48" x1="163" y1="48"/>
-      <Trace x0="158" y0="50" x1="158" y1="48"/>
-      <Trace x0="161" y0="50" x1="158" y1="50"/>
-      <Trace x0="161" y0="62" x1="161" y1="50"/>
+      <Trace x0="148" y0="58" x1="164" y1="58"/>
+      <Trace x0="150" y0="48" x1="163" y1="48"/>
+      <Trace x0="150" y0="53" x1="150" y1="48"/>
+      <Trace x0="161" y0="53" x1="150" y1="53"/>
+      <Trace x0="161" y0="62" x1="161" y1="53"/>
       <Trace x0="169" y0="62" x1="161" y1="62"/>
       <Trace x0="169" y0="75" x1="169" y1="62"/>
       <Trace x0="162" y0="75" x1="169" y1="75"/>
@@ -257,26 +251,30 @@
       <Trace x0="163" y0="79" x1="162" y1="79"/>
       <Trace x0="162" y0="36" x1="162" y1="48"/>
       <Trace x0="160" y0="36" x1="162" y1="36"/>
-      <Trace x0="160" y0="20" x1="160" y1="36"/>
-      <Trace x0="158" y0="20" x1="160" y1="20"/>
-      <Trace x0="158" y0="17" x1="158" y1="20"/>
-      <Trace x0="163" y0="17" x1="158" y1="17"/>
+      <Trace x0="160" y0="22" x1="160" y1="36"/>
+      <Trace x0="150" y0="22" x1="160" y1="22"/>
+      <Trace x0="150" y0="17" x1="150" y1="22"/>
+      <Trace x0="163" y0="17" x1="150" y1="17"/>
       <Trace x0="67" y0="119" x1="37" y1="119"/>
       <Trace x0="67" y0="117" x1="67" y1="119"/>
       <Trace x0="68" y0="117" x1="67" y1="117"/>
-      <Trace x0="162" y0="50" x1="164" y1="50"/>
-      <Trace x0="162" y0="51" x1="162" y1="50"/>
-      <Trace x0="159" y0="51" x1="162" y1="51"/>
-      <Trace x0="159" y0="65" x1="159" y1="51"/>
-      <Trace x0="130" y0="65" x1="159" y1="65"/>
-      <Trace x0="130" y0="39" x1="130" y1="65"/>
-      <Trace x0="101" y0="39" x1="130" y1="39"/>
-      <Trace x0="130" y0="35" x1="101" y1="35"/>
-      <Trace x0="130" y0="19" x1="130" y1="35"/>
-      <Trace x0="164" y0="19" x1="130" y1="19"/>
-      <Trace x0="129" y0="43" x1="101" y1="43"/>
-      <Trace x0="129" y0="81" x1="129" y1="43"/>
-      <Trace x0="164" y0="81" x1="129" y1="81"/>
+      <Trace x0="152" y0="50" x1="164" y1="50"/>
+      <Trace x0="152" y0="49" x1="152" y1="50"/>
+      <Trace x0="141" y0="49" x1="152" y1="49"/>
+      <Trace x0="141" y0="38" x1="141" y1="49"/>
+      <Trace x0="107" y0="38" x1="141" y1="38"/>
+      <Trace x0="107" y0="39" x1="107" y1="38"/>
+      <Trace x0="108" y0="39" x1="107" y1="39"/>
+      <Trace x0="140" y0="19" x1="164" y1="19"/>
+      <Trace x0="140" y0="34" x1="140" y1="19"/>
+      <Trace x0="107" y0="34" x1="140" y1="34"/>
+      <Trace x0="107" y0="35" x1="107" y1="34"/>
+      <Trace x0="108" y0="35" x1="107" y1="35"/>
+      <Trace x0="140" y0="81" x1="164" y1="81"/>
+      <Trace x0="140" y0="42" x1="140" y1="81"/>
+      <Trace x0="107" y0="42" x1="140" y1="42"/>
+      <Trace x0="107" y0="43" x1="107" y1="42"/>
+      <Trace x0="108" y0="43" x1="107" y1="43"/>
     </Circuit>
   </Circuits>
 </Logicim>

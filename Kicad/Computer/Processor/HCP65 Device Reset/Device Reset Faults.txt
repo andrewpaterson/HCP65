@@ -3,10 +3,10 @@ HCP65 Device Reset - schematic faults
 
 From the review of the Processor Board's daughter boards, 2026-11-23.
 
-What the board does: three 74LVC273 write-only registers hold the reset lines for devices 1-7, 8-15 and 16-19.  ~MR
-is ~{Reset}, so every device is held in reset until software writes 1s.  Each register's clock is AND(NOR(~select,
-~{WD}), ~{CLK}), where ~{CLK} is the Processor Board's ~{PHI2}.  The 8-15 register's select is tied to 3.3V on the
-Processor Board, so it is never written; that is harmless.
+What the board does: three 74LVC273 write-only registers hold the reset lines for devices 1-7, 8-15 and 16-19.  ~MR is
+~{Reset}, so every device is held in reset until software writes 1s.  Each register's clock is OR(~select, ~{WD}), so
+it takes its data as ~{WD} ends.  The 8-15 register's select is tied to 3.3V on the Processor Board, so it is never
+written; that is harmless.
 
 1. IC7's symbol has the 74LVC00's pinout, not the 74LVC02's
 
@@ -42,3 +42,8 @@ Processor Board, so it is never written; that is harmless.
    Simulating the machine in LogiCim at 20MHz, 2026-12-24, showed that this fix needs W65C816 Breakout Faults.txt, fault
    6, mended first.  The new clock would rise about 14ns after PHI2 falls, and the remap lookup's byte is on D0-D7 from
    13ns.  As it is, the race clocks the register at 7 to 8ns, and the simulation took the right value.
+
+   Fixed in the schematic 2026-12-25, with the Breakout's fault 6: IC7 is a 74LVC32 in place of the 74LVC02, and
+   drives the registers' clocks itself.  IC8 and C8 are taken out, and J4 pin 21 (~{CLK}) isn't used.  The PCB is
+   still to be updated and routed.  On a board that is already made, routed before IC7's symbol was corrected (fault
+   1), IC7's pads are already a 74LVC32's: fit one, leave IC8 off, and bridge its pads 1 to 3, 4 to 6 and 9 to 8.
