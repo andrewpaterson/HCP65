@@ -1,0 +1,18 @@
+SD Card Read Function - schematic faults
+========================================
+
+Found by running the SD Card Board in LogiCim, 2026-12-24.  The rest of the board hasn't been reviewed.  The counters
+don't count at all as it is: see SD Card Board Faults.txt, fault 2.  This one shows once they do.
+
+1. The count ends too late (IC3, IC4, IC5)
+
+   The three 74HCT193s pass a borrow along: IC3's ~{TCD} clocks IC4, and IC4's clocks IC5, whose ~{TCD} (net
+   ~{TCD}_{8..11}) ends the block.  A borrow only lasts while Second Half CLK is low, which is one Fast CLK, 50ns at
+   20MHz.  Each counter takes about 23ns to pass it along, so it needs about 70ns, and more with slower parts.
+
+   Effect: the block ends a byte late, and the board writes one byte past the end of the buffer in main memory.  A count
+   of one less only hides it: how late it ends depends on how fast the parts are.
+
+   Fix: counters that all change on the same clock, for example 74LVC163s clocked by Fast CLK.  They count up, so the
+   count has to reach them inverted.  Their load is clocked too, so it needs a load that lasts a whole Fast CLK: see SD
+   Card Board Faults.txt, fault 11.
