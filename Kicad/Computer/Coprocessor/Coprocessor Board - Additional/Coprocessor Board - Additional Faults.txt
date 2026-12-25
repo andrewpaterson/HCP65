@@ -15,10 +15,15 @@ From the symbol library review of 2026-11-23.  The rest of this board hasn't bee
    Fix: update the symbol from the library (Tools > Update Symbols from Library), which puts GND on pins 3 and 10,
    and re-route B1 and B25 on the PCB.
 
+   Fixed in the schematic 2026-12-25: the symbol is the library's, and pins 3 and 10 are on GND.  The PCB is still to
+   be updated and routed.
+
 2. Minor: the W65C816_Latch_Time sockets' copies are also out of date (B30, B36)
 
    Pin 7 is N.C. in this schematic's copy and Presence in the library.  The board leaves it unconnected either way, so
    there is no effect, but updating the symbols removes the difference.
+
+   Fixed in the schematic 2026-12-25: the symbol is the library's.
 
 
 Found in the socket review of 2026-11-23
@@ -35,17 +40,27 @@ Found in the socket review of 2026-11-23
 
    Fix: add a 3.3V source (for example an AP7365 from 5V, as the other boards use), or bring 3.3V over J8-J13.
 
+   Fixed in the schematic 2026-12-25: IC4 (AP7365-33WG-7) makes 3.3V from 5V, with C5 and C6 (10uF).  The PCB is
+   still to be updated and routed.
+
 4. The W65C816 Latch boards get PHI2 where they need ~PHI2 (B30, B36 pin 3)
 
    B30 pin 3 is /CPHI23 and B36 pin 3 is /CPHI22, the same nets as the W65C816 Minimals' PHI2 (B24, B18 pin 26), but
    the Latch board's pin 3 is ~PHI2.  The same fault as Coprocessor Board - Main Faults.txt fault 2, with the same
    effect: the bank latch keeps the data byte instead of the bank.
 
+   Fixed in the schematic 2026-12-25 as on the Main board, with IC5 and IC6 (74LVC2G04), whose second gate makes the
+   Minimal's PHI2.  The PCB is still to be updated and routed.
+
 5. The Minimals' data transceivers are enabled for the whole cycle (B18, B24 pin 38; B30, B36 pin 9)
 
    The Latch boards' ~{Data Output} isn't connected, and the Minimals' ~DE is /CAccess2 and /CAccess3 directly.  The
    same fault as Coprocessor Board - Main Faults.txt fault 3: the 74LVC4245 fights the 65816's bank byte during PHI2
    low on every read.
+
+   Fixed in the schematic 2026-12-25 as on the Main board: IC7 and IC8, a 74LVC1G32 each.  The PCB is still to be
+   updated and routed.  With faults 1 to 5 and the Minimal's fault 1 fixed, coprocessors 2 and 3 run LogiCim's
+   Coprocessor Board Run program with an oscillator of 24MHz.  Before, neither did.
 
 The possible faults 4-6 in Coprocessor Board - Main Faults.txt (the transceiver, the Minimal's 74LVC4245 orientation,
 now confirmed, and the random control state at power up) apply to this board's coprocessors too.

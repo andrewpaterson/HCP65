@@ -17,7 +17,6 @@
         <ConnectorPin number="7" x="52.069999999999993" y="44.450000000000003" supply="3.3V"/>
       </Connector>
     </Schematic>
-    <FaultMark mark="Recorded" fault="No supply" part="IC1" symbol="530d4614-90a6-4b32-9b44-c98625b2a144" pin="14" text="Coprocessor Board - Additional 3"/>
     <Test name="Follows ~PHI2" circuit="W65C816 Latch">
       <Column pins="~{PHI2}"/>
       <Column pins="Bank Latch"/>
