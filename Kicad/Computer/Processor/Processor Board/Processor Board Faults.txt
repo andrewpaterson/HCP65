@@ -142,3 +142,23 @@ Found from the hold counts, 2026-12-25
    Not looked at yet: a write in one clock, and whether ~{Main} is early enough to end the hold as ~{RAM} was.
 
    On Mainboard Full a slot is only 16.7ns: see Triple MPU Clock Generator Faults.txt, fault 1.
+
+
+Found from the UART Board's ~Device Enable, 2026-12-25
+------------------------------------------------------
+
+15. Enabling a device puts the enabled ones back into reset (B12 pins 19 and 22-31)
+
+   A write to register 3 or 5 goes to the Device Reset board (B3), where a 1 lets a device run.  A read of them came
+   from the Device Interrupts board (B12), which had the slots' ~{Device Enable} lines, where a 0 is an enabled
+   device.  The kernal enables a device by reading the register, setting its bit and writing it back
+   (KernalEnableDevice), and the emulator and the documentation have a read return what was written.
+
+   Effect: every device whose ~{Device Enable} is low goes back into reset when another is enabled.  Simulated on
+   Mainboard Small with devices 1, 2, 4 and 7 running, enabling device 3 put 1, 2 and 7 into reset, and the UART in 4
+   too with its ~{Device Enable} low.
+
+   Fixed in the schematic 2026-12-25: B12's 11 enable inputs are on the ~{Reset} lines B3 drives, so a read returns
+   what was written (D0 of register 3 reads as 1).  The slots' ~{Device Enable} lines are still pulled up here (RN8,
+   RN9), and nothing reads them.  B12's pins keep their names, and the Device Interrupts board doesn't change.  The
+   Processor Board's test program reads both registers back.  The PCB is still to be updated and routed.
