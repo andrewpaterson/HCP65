@@ -1,13 +1,20 @@
-#include "BaseLib/LeakDetector.h"
-#include "BaseLib/TypeNames.h"
-#include "BaseLib/TypeConverter.h"
-#include "BaseLib/NumberControl.h"
-#include "TestLib/Assert.h"
 #include "TestProject65.h"
 
 
 void TestBaseLib65Tests(void);
 void TestFatW65C816Layout(void);
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The FAT structures' layout on the W65C816, then BaseLib's tests.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestBaseLib65All(void)
+{
+	TestFatW65C816Layout();
+	TestBaseLib65Tests();
+}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -18,29 +25,6 @@ void TestFatW65C816Layout(void);
 //////////////////////////////////////////////////////////////////////////
 int __cdecl main(int argc, char** argv)
 {
-	int	iTotalTestsFailed;
-
-	if (!TestProject65ChooseTarget(argc, argv))
-	{
-		return 2;
-	}
-	BreakOnAllocation(0);
-	InitTotalStatistics();
-
-	TypesInit();
-	TypeConverterInit();
-	NumberInit();
-
-	TestFatW65C816Layout();
-	TestBaseLib65Tests();
-
-	NumberKill();
-	TypeConverterKill();
-	TypesKill();
-
-	iTotalTestsFailed = TestTotalStatistics();
-
-	LeakDetection();
-	return iTotalTestsFailed;
+	return TestProject65Main(argc, argv, TestBaseLib65All);
 }
 

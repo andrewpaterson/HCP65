@@ -1,5 +1,6 @@
 #ifndef __TEST_PROJECT_65_H__
 #define __TEST_PROJECT_65_H__
+#include "BaseLib/Define.h"
 #include "BaseLib/PrimitiveTypes.h"
 #include "TestTarget65.h"
 
@@ -23,6 +24,7 @@ extern CCPPTarget*	gpcTestProject65Target;
 
 void TestProject65RunTests(STestProject65* psProject);
 bool TestProject65ChooseTarget(int argc, char** argv);
+int  TestProject65Main(int argc, char** argv, void (*fTests)(void));
 
 
 #endif // __TEST_PROJECT_65_H__
