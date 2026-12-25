@@ -42,6 +42,7 @@ Update and route
 [ ] Computer/Processor/HCP65 MPU Timer
 [ ] Computer/Processor/Processor Board
 [ ] Computer/Processor/W65C816 Breakout
+[ ] Computer/Processor/W65C816 Minimal
 [ ] Computer/PS2/PS2 Board
 [ ] Computer/PS2/PS2 FIFO
 [ ] Computer/SD Card/SD Card Board

@@ -45,8 +45,6 @@
         <ConnectorPin number="21" x="52.069999999999993" y="74.930000000000007"/>
       </Connector>
     </Schematic>
-    <FaultMark mark="Recorded" fault="High too high" part="IC1" symbol="87975345-8732-4b27-8c0c-db6e7c5d4a72" pin="10" text="W65C816 Minimal 1"/>
-    <FaultMark mark="Recorded" fault="High too high" part="IC2" symbol="42582966-7de1-4606-8cbd-b63c45aeba12" pin="10" text="W65C816 Minimal 1"/>
     <Test name="Writes and reads" circuit="Memory 4MB">
       <Column pins="~{Memory A}"/>
       <Column pins="~{Memory B}"/>
