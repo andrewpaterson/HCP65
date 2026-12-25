@@ -82,6 +82,7 @@ public:
 	bool				NarrowableRegister(SIRReference sValue);
 	bool				NarrowMemoryOperand(SIRReference sValue, CChars* pszOperand);
 	bool				FloatCompare(SIRInstruction* psInstruction, bool bJumpIf, int32 iLabel);
+	bool				TakesAs(SIRInstruction* psNext, SIRReference sValue, size uiArgument, uint8 uiFlag);
 	bool				TakesInA(SIRInstruction* psNext, SIRReference sValue);
 	bool				JumpTakesInA(CIRBlock* pcBlock, SIRInstruction* psFused, SIRReference sValue);
 	bool				Immediate(SIRReference sValue, SIRType sType);
