@@ -3,7 +3,8 @@ HCP65 GPIO 4bit - schematic faults
 
 From the review of 2026-11-23.
 
-What the board does: IC1 (74VHCT573, 5V) latches the data bus on Write GD: D0-D3 are the four pin values (GD0-3) and
+What the board did, before the changes of 2026-12-25:
+IC1 (74VHCT573, 5V) latches the data bus on Write GD: D0-D3 are the four pin values (GD0-3) and
 D4-D7 their output enables (OE0-3).  IC6 (74AHCT132) NANDs each OE with Enable to drive the active low ~{OE}s of IC4
 (74AHC125, 5V), so a pin is driven only when its OE bit and Enable are both high; that polarity is right.  IC2
 (74LVC573, 3.3V) reads GPIO0-3 back onto D0-D3 (D4-D7 read 0) while Read GD is high, through IC3 (74LVC1G04).  The
@@ -22,3 +23,23 @@ bit order through the board is consistent.  Used on the PS2 Board and the SD Car
    Fix: for the SD Card Board, run IC4 from 3.3V (the 74AHC125 works from 2V and its inputs take 5.5V at any VCC),
    for example with a supply jumper or a 3.3V build of this board; or power the CBT3244 so it limits the swing to
    3.3V.
+
+   Fixed in the schematic 2026-12-25: IC4 is a 74LVC125A on 3.3V, in the same SO14.  Its outputs take 5V while they're
+   off, for the PS2 Board's lines.  The PCB is still to be updated and routed.
+
+
+Found by reading an SD card's sector in LogiCim, 2026-12-24
+-----------------------------------------------------------
+
+2. A write drives the pins from the data bus before its data arrives (IC1)
+
+   IC1 is a transparent latch, open for the whole of Write GD.  The data arrives after Write GD rises, so for about
+   10ns the pins follow whatever the idle data bus holds.  It's Register 8bit with IO's fault 1.
+
+   Effect: on the SD Card Board CLK rises then, with CMD high whatever it should be, so the card takes every bit of a
+   command as a 1 and never answers.
+
+   Fix: a flip-flop in place of the latch, so the pins change as the write ends.
+
+   Fixed in the schematic 2026-12-25: IC1 is a 74LVC574 on 3.3V, clocked by Write GD through IC7, a new 74LVC1G04.  C1
+   and C6 are on 3.3V and C5 is new.  The PCB is still to be updated and routed.
