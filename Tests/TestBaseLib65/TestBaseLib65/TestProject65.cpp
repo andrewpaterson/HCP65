@@ -943,6 +943,7 @@ struct STestProject65Workers
 	CMutex				cMutex;
 	CConditionVariable	cFinished;
 	size				uiWorkers;
+	//noinspection LockConsistency: cleared before the workers start, then under cMutex.
 	bool				abBusy[TEST_PROJECT65_MAX_RUNS];
 	CChars				aszDirectories[TEST_PROJECT65_MAX_RUNS];
 };

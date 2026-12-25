@@ -88,9 +88,12 @@ struct SHostFileCall
 
 struct SHeapSystemCall
 {
+	//noinspection LockConsistency: a call's is a local of the function making it.
 	uint16_t	uiCall;
+	//noinspection LockConsistency: as uiCall.
 	uint16_t	uiIndex;
 	uint32_t	uiPath;
+	//noinspection LockConsistency: as uiCall.
 	uint32_t	uiAddress;
 	uint32_t	uiLength;
 	uint32_t	uiResult;
