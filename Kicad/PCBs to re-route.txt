@@ -64,6 +64,7 @@ Update only: a part has changed, on the same pads and nets
 
 [ ] Computer/Component Boards/Clock Hold Standard
 [ ] Computer/Main/Processor Reset Device
+[ ] Computer/Processor/HCP65 Device Interrupts    (only net names)
 
 
 Not routed yet
