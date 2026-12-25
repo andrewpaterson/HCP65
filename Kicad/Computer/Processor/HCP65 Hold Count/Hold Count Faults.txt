@@ -69,7 +69,7 @@ Clock Hold board's ~{Hold High}.
    Fixed in the Processor Board's schematic 2026-12-24: B23 pin 5 is on /H2 and pin 7 on /H0.  Its PCB is still to be
    updated and routed.
 
-3. Possible: H0-H2 may not be settled in time
+3. H0-H2 aren't settled in time for a longer hold
 
    H0-H2 must be stable about one CLK after PHI2 falls: the W65C816's address time (tADS, 30ns), plus the decode on
    MPU Memory or the device, plus about 10ns of compare here.  Near 14MHz that is marginal, and any glitch feeds the

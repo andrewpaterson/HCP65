@@ -24,9 +24,20 @@ can't glitch directly.
    Fix: make ~{Hold High} settle half a CLK before the pulse it gates: clock the counter from CLK Low Pulse or
    ~{CLK}, or register L=C on CLK's falling edge.  See Hold Count Faults.txt.
 
+   Simulated in LogiCim at 20MHz, 2026-12-25, with typical delays, where the pulse is about 10ns wide:
+   - Going high, L=C comes about 4ns after the pulse that counted to the hold has ended, so the next pulse ends the hold
+     cleanly.  That 4ns is all that keeps the hold from ending a CLK early.
+   - Going low, after a hold has ended, L=C comes about 9ns after the pulse rises, just as it ends.  IC29 has been
+     clocked by then.
+   - At the start of a longer hold H0-H2 are late, so L=C is still high when the pulse comes, and PHI2 falls at once: Hold
+     Count Faults.txt, fault 3.
+   So it works with typical parts and isn't certain with slow or fast ones.  Still open: the change of 2026-12-24 to the
+   Hold Count board, which might have mended it, was undone.
+
 2. Possible: the pulse can be shorter than the counter's minimum clock width
 
-   The CLK High Pulse can be about 3ns at the fast corner, while the 74LVC163 needs at least 4.0ns, so the Hold Count
+   The CLK High Pulse can be about 3ns at the fast corner, while the 74LVC163 needs at least 4.0ns (and so does the
+   74LVC161 that has replaced it), so the Hold Count
    board can miss counts.
 
    Fix: more delay in the one-shot's reset path.
