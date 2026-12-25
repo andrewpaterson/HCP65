@@ -33,6 +33,7 @@ Update and route
 [ ] Computer/SD Card/SD Card Read Data
 [ ] Computer/SD Card/SD Card Read Function
 [ ] Computer/SD Card/SD Card Read Signals
+[ ] Computer/SD Card/SD Card Write Signals
 [ ] Computer/SDRAM/Microcode Memory
 [ ] Computer/UART/UART Board
 [ ] Computer/VIA/VIA Board

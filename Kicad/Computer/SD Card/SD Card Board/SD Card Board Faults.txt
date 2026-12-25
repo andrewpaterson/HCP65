@@ -83,6 +83,11 @@ Timing problems (likely)
    strobe.  With SD Write set, IC7 passes ~Fast CLK to SD CLK and Y0 (~Write High Nybble) drives the high nybble, so a
    strobe longer than one Fast CLK clocks the high nybble into the card more than once (and while the latch is still
    transparent).  SD CLK should only run once the strobe has ended.
+   Tried in LogiCim, a byte is wrong wherever in Fast CLK its strobe starts.  Also:
+   - SD CLK is let go low after each byte, and the sockets' 33K pull-ups take it high: another clock for the card.
+   - SD CLK starts and stops on whichever edge the strobe and the counter leave it, so it can be 1ns long.
+   Fixed in the schematic 2026-12-25; see ../SD Card Write Signals/SD Card Write Signals Faults.txt, fault 2.  The PCB
+   is still to be updated and routed.
 
 9. Clear Interrupt does not clear the interrupt.
    Flags & Interrupt (B9): the interrupt flop's D is ~Stop Read Funk, clocked by PHI2, and Write Clear Interrupt only

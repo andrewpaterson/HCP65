@@ -1,7 +1,7 @@
 SD Card Write Signals - schematic faults
 ========================================
 
-From the socket review of 2026-11-23.  The board's own circuit hasn't been reviewed.
+From the socket review of 2026-11-23.  The board's own circuit was reviewed 2026-12-25.
 
 1. The socket symbol has Write Data one pin off (pins 24 and 25)
 
@@ -12,3 +12,27 @@ From the socket review of 2026-11-23.  The board's own circuit hasn't been revie
    See SD Card Board Faults.txt, fault 14.
 
    Fix: move the pin in the symbol and update the SD Card Board.
+
+
+2. SD CLK runs while a byte is still being written, and is left low after it
+
+   Write Data (IC9) is high for the whole of the processor's strobe, about 120ns.  It sets SD Write (IC4) as it
+   starts, and from then on IC7 has ~{Fast CLK} on SD CLK, with IC2 held at 0 and the high nybble on the data lines.
+
+   Effect:
+   - The card takes the high nybble two or three times, and the first while IC3 on the SD Card Write Data is still
+     transparent and the data isn't there yet.
+   - IC7 lets SD CLK go low after the low nybble, and the socket's 33K pull-up then takes it high: one more clock.
+   - Every byte of a block is wrong, so the card refuses it.
+
+   Fixed in the schematic 2026-12-25.  The PCB is still to be updated and routed.
+   - IC2 counts five Fast CLKs from the end of the strobe: two to wait, the high nybble (IC5 Y3), the low (Y4), and
+     the stop (Y5).
+   - IC4's second half, clocked as Fast CLK falls, is high for the two nybbles.  IC10, a new 74LVC1G00, lets Fast CLK
+     through while it is, so SD CLK has two whole low halves, rises in the middle of each nybble and is otherwise
+     high.
+   - ~{Reset} clears both halves of IC4, SD Write as it ends (pin 3).  SD Write came up as anything, and could clock
+     the card twice.
+   In LogiCim at 10, 20 and 25MHz, with the strobe starting all through a Fast CLK, the card's two nybbles are right
+   with 17ns or more before and after each rise.  The next strobe has to start five and a half Fast CLKs or more after
+   the last ended; the kernal's stores are 9 cycles apart.
