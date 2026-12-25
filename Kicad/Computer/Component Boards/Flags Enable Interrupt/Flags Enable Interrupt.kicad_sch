@@ -9636,6 +9636,26 @@
 		)
 		(uuid "00a324be-68c6-4d8b-9145-fcc1bb7cfa83")
 	)
+	(label "3.3V"
+		(at 133.35 185.42 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "ba9c6e02-10dc-467d-8c87-38c357da2b76")
+	)
+	(label "GND"
+		(at 138.43 185.42 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "e6c5f0a6-50fb-47f8-9d2d-c324018e0091")
+	)
 	(global_label "~{Reset}"
 		(shape input)
 		(at 53.34 147.32 0)
@@ -13745,6 +13765,73 @@
 			(project "Sound"
 				(path "/8357857d-ab8c-4646-b786-aad4001c0a6b/f77e925c-a0a2-46fc-a442-a4077818f930"
 					(reference "R1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "HCP65:C_0805")
+		(at 133.35 185.42 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "f14a893c-62b6-4818-a7c7-9e42be568cb8")
+		(property "Reference" "C10"
+			(at 135.636 182.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1μF"
+			(at 135.89 187.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "SamacSys_Parts:C_0805"
+			(at 150.114 193.04 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 135.5725 185.1025 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 133.35 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "73f97902-6adc-4ba4-b239-a264e4f55a98")
+		)
+		(pin "2"
+			(uuid "1132192d-009c-437e-ba60-10dba07ad2fa")
+		)
+		(instances
+			(project "Sound"
+				(path "/8357857d-ab8c-4646-b786-aad4001c0a6b/f77e925c-a0a2-46fc-a442-a4077818f930"
+					(reference "C10")
 					(unit 1)
 				)
 			)
