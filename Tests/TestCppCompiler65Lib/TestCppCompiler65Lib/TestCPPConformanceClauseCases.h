@@ -2683,6 +2683,29 @@ static const SConformanceCase gasConformanceClause3[] =
 		"struct C { int operator()(N::S) { return 2; } };\n"
 		"int main() { C F; N::S s; return F(s); }\n"
 	},
+	//3.4.3.2 [namespace.qual] p1: a call of a namespace's operator, function and function template by a qualified name, in a member of a class that has its own
+	{
+		"BasicNamespaceQualifiedNotMember", 234,
+		"namespace A { struct S { }; }\n"
+		"namespace B { int operator+(A::S, int) { return 2; } int g(int) { return 3; } template<class T> int h(T) { return 4; } }\n"
+		"struct X\n"
+		"{\n"
+		"	int operator+(int) { return 9; }\n"
+		"	int g(int) { return 9; }\n"
+		"	int h(int) { return 9; }\n"
+		"	int F() { A::S s; return B::operator+(s, 4) * 100 + B::g(1) * 10 + B::h(1); }\n"
+		"};\n"
+		"int main() { X x; return x.F(); }\n"
+	},
+	//3.4.3.2 [namespace.qual] p1: nor is it a base's member, or a static one
+	{
+		"BasicNamespaceQualifiedNotBaseMember", 22,
+		"namespace B { int g(int) { return 2; } }\n"
+		"struct Y { int g(int) { return 9; } };\n"
+		"struct X : Y { int F() { return B::g(1); } };\n"
+		"struct Z { static int g(int) { return 9; } int F() { return B::g(1); } };\n"
+		"int main() { X x; Z z; return x.F() * 10 + z.F(); }\n"
+	},
 };
 
 
@@ -25954,6 +25977,116 @@ static const SConformanceCase gasConformanceClause13[] =
 		"int f(int) { return 1; }\n"
 		"int f(short) { return 2; }\n"
 		"int main() { return f(E::e); }\n"
+	},
+	//13.5 [over.oper] p4, 3.4.3 [basic.lookup.qual] p1: an operator function called by a qualified name is the namespace's: its own or an inline one's, or a using-declaration's, or else a using-directive's; the arguments' namespaces are looked in for an unqualified one only, not in parentheses
+	{
+		"OverOperatorNameQualified", 31,
+		"namespace A { struct S { int v; }; int operator+(S, int) { return 1; } }\n"
+		"namespace B { int operator+(A::S, long) { return 2; } }\n"
+		"namespace C { using namespace B; }\n"
+		"namespace D { using B::operator+; }\n"
+		"namespace E { inline namespace V { int operator+(A::S, long) { return 5; } } }\n"
+		"namespace F { using namespace B; int operator+(A::S, char) { return 6; } }\n"
+		"int operator+(A::S, char) { return 3; }\n"
+		"int main()\n"
+		"{\n"
+		"	A::S s = { 0 };\n"
+		"	if (B::operator+(s, 4) != 2 || A::operator+(s, 4) != 1 || ::operator+(s, 4) != 3) return 1;\n"
+		"	if (C::operator+(s, 4) != 2 || D::operator+(s, 4) != 2 || E::operator+(s, 4) != 5 || F::operator+(s, 4) != 6) return 2;\n"
+		"	return (operator+)(s, 4) * 10 + operator+(s, 4);\n"
+		"}\n"
+	},
+	//13.5 [over.oper] p4, 3.4.3.2 [namespace.qual] p1: the arguments' namespace isn't looked in for a qualified name
+	{
+		"OverOperatorNameQualifiedRefused", CONFORMANCE_REFUSED,
+		"namespace A { struct S { int v; }; int operator+(S, int) { return 1; } }\n"
+		"int main() { A::S s = { 0 }; return ::operator+(s, 4); }\n"
+	},
+	//13.5 [over.oper] p4, 14.6.4 [temp.dep.res] p1: a qualified one in a template finds what is declared before the template, and one in a decltype takes a template out of a call
+	{
+		"OverOperatorNameDependent", 25,
+		"namespace A { struct S { }; }\n"
+		"struct B { };\n"
+		"namespace N { int operator+(A::S, long) { return 2; } }\n"
+		"template<class T> int F(T t) { return N::operator+(t, 4); }\n"
+		"namespace N { int operator+(A::S, int) { return 9; } }\n"
+		"template<class T, class U = decltype(N::operator+(T(), 1L))> int G(const T&) { return 1; }\n"
+		"int G(const B&) { return 5; }\n"
+		"int main() { return F(A::S()) * 10 + G(B()); }\n"
+	},
+	//13.4 [over.over] p1, 13.5 [over.oper] p1: an operator function's address, by the type wanted: with & and without, a reference to it, a namespace's, an argument, a template's argument and a cast's
+	{
+		"OverOperatorAddress", 15,
+		"struct S { int v; };\n"
+		"int operator+(S s, int i) { return s.v + i; }\n"
+		"int operator+(S s, char* p) { return 50; }\n"
+		"namespace N { int operator-(S s, int i) { return s.v - i; } }\n"
+		"int Call(int (*p)(S, int), int i) { S s = { 10 }; return p(s, i); }\n"
+		"template<int (*P)(S, int)> int Run(int i) { S s = { 10 }; return P(s, i); }\n"
+		"int main()\n"
+		"{\n"
+		"	int (*p)(S, int) = &operator+;\n"
+		"	int (*q)(S, char*) = operator+;\n"
+		"	int (&r)(S, int) = N::operator-;\n"
+		"	auto a = &N::operator-;\n"
+		"	S s = { 10 };\n"
+		"	if (p(s, 1) != 11 || q(s, 0) != 50 || r(s, 1) != 9 || a(s, 2) != 8 || a != &N::operator-) return 1;\n"
+		"	if (Call(operator+, 2) != 12 || Call(&N::operator-, 3) != 7) return 2;\n"
+		"	if (Run<operator+>(3) != 13 || Run<&N::operator- >(4) != 6) return 3;\n"
+		"	return static_cast<int (*)(S, int)>(operator+)(s, 5);\n"
+		"}\n"
+	},
+	//13.4 [over.over] p1: with two of the name, and no type wanted
+	{
+		"OverOperatorAddressNoTargetRefused", CONFORMANCE_REFUSED,
+		"struct S { int v; };\n"
+		"int operator+(S s, int i) { return s.v + i; }\n"
+		"int operator+(S s, char* p) { return 50; }\n"
+		"int main() { auto p = &operator+; return 0; }\n"
+	},
+	//13.4 [over.over] p1, 3.4.3.2 [namespace.qual] p1: of an operator the namespace doesn't declare
+	{
+		"OverOperatorAddressUndeclaredRefused", CONFORMANCE_REFUSED,
+		"struct S { int v; };\n"
+		"int operator+(S s, int i) { return s.v + i; }\n"
+		"namespace N { }\n"
+		"int main() { int (*p)(S, int) = &N::operator+; return 0; }\n"
+	},
+	//13.4 [over.over] p2, 14.8.1 [temp.arg.explicit] p1: an operator template's instance, deduced from the type wanted or with its arguments written, and a literal operator template's
+	{
+		"OverOperatorAddressTemplate", 14,
+		"struct S { int v; };\n"
+		"template<class T> int operator+(S s, T t) { return s.v + sizeof(t); }\n"
+		"template<char... C> int operator\"\" _n() { return sizeof...(C); }\n"
+		"int main()\n"
+		"{\n"
+		"	S s = { 3 };\n"
+		"	int (*p)(S, char) = &operator+;\n"
+		"	int (*q)(S, char) = &operator+<char>;\n"
+		"	auto r = &operator+<char>;\n"
+		"	int (*t)() = &operator\"\" _n<'1', '2'>;\n"
+		"	return p(s, 'a') + q(s, 'a') + r(s, 'a') + t();\n"
+		"}\n"
+	},
+	//13.4 [over.over] p3, 14.3.2 [temp.arg.nontype] p1: a member operator's address, as a value and as a template's argument
+	{
+		"OverOperatorAddressMember", 14,
+		"struct S { int v; int operator+(int i) { return v + i; } int operator()(int i) const { return v * i; } };\n"
+		"template<int (S::*P)(int)> int Run(S& s) { return (s.*P)(5); }\n"
+		"int main() { S s = { 3 }; int (S::*p)(int) const = &S::operator(); return Run<&S::operator+>(s) + (s.*p)(2); }\n"
+	},
+	//13.5.8 [over.literal] p7: a literal operator is an ordinary function, called by its name and its address taken: one of two by its arguments, and a namespace's in a constant
+	{
+		"OverLiteralOperatorNamed", 85,
+		"int operator\"\" _k(unsigned long long v) { return (int)v + 1; }\n"
+		"int operator\"\" _k(const char* p, decltype(sizeof(0)) n) { return n + 4; }\n"
+		"namespace N { constexpr int operator\"\" _m(unsigned long long v) { return (int)v; } }\n"
+		"int main()\n"
+		"{\n"
+		"	int (*p)(unsigned long long) = &operator\"\" _k;\n"
+		"	int a[N::operator\"\" _m(7)];\n"
+		"	return operator\"\" _k(5ull) + operator\"\" _k(\"abc\", 3) * 10 + p(1) + sizeof(a) / sizeof(int);\n"
+		"}\n"
 	},
 };
 
