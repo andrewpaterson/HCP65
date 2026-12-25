@@ -16739,6 +16739,70 @@ static const SConformanceCase gasConformanceClause8[] =
 		"T g = {F(3), F(4)};\n"
 		"int main() { return (n == 1234) * 100 + g.a + C::s.a; }\n"
 	},
+	//8.5 [dcl.init] p16, 8.2 [dcl.ambig.res] p1: a static data member defined outside its class, its initialiser in round brackets: of a class, by one argument and two, an int, a const, a pointer, a reference, and two in one declaration
+	{
+		"DclInitMemberBrackets", 34,
+		"struct K { int v; K(int i) : v(i) { } K(int i, int j) : v(i + j) { } };\n"
+		"int g = 6;\n"
+		"struct X { static K k, m; static int i, j; static const int c; static const char* s; static int& r; struct N { static K n; }; };\n"
+		"K X::k(4);\n"
+		"K X::m(4, 5);\n"
+		"int X::i(int(1)), X::j(2 * 2);\n"
+		"const int X::c(3);\n"
+		"const char* X::s(\"a\");\n"
+		"int& X::r(g);\n"
+		"K X::N::n(7);\n"
+		"int main() { return X::k.v + X::m.v + X::i + X::j + X::c + (X::s[0] == 'a' ? 0 : 1) + X::r + X::N::n.v; }\n"
+	},
+	//8.5 [dcl.init] p16, 3.4.1 [basic.lookup.unqual] p13: what is in the brackets is looked up in the class: its member that hides a type outside, and its function; a namespace's variable likewise
+	{
+		"DclInitMemberBracketsNames", 19,
+		"struct K { int v; K(int i) : v(i) { } };\n"
+		"typedef int n;\n"
+		"struct X { static const int n = 7; static int f() { return 4; } static K k, m; };\n"
+		"K X::k(n);\n"
+		"K X::m(f() + 1);\n"
+		"namespace N { extern K k; const int c = 7; }\n"
+		"K N::k(c);\n"
+		"int main() { return X::k.v + X::m.v + N::k.v; }\n"
+	},
+	//8.5 [dcl.init] p16, 14.5.1.3 [temp.static] p1: of a class template, by a value and by a name that depends on its parameter, and an explicit specialisation's
+	{
+		"DclInitMemberBracketsTemplate", 20,
+		"struct K { int v; K(int i) : v(i) { } };\n"
+		"struct G { static const int n = 6; };\n"
+		"template<class T> struct X { static K k; static int t; };\n"
+		"template<class T> K X<T>::k(4);\n"
+		"template<class T> int X<T>::t(T::n);\n"
+		"template<> int X<int>::t(10);\n"
+		"int main() { return X<G>::k.v + X<G>::t + X<int>::t; }\n"
+	},
+	//8.2 [dcl.ambig.res] p1: what may be parameters is a function's all the same: a type of the class's, one that hides a variable outside, and a member declared by a function's type
+	{
+		"DclAmbiguityMemberFunction", 30,
+		"int n = 2;\n"
+		"typedef int F(int);\n"
+		"struct X { typedef int n; static int f(n); static int g(n (*)(n)); static F h; F i; };\n"
+		"int X::f(n) { return 8; }\n"
+		"int X::g(n (*p)(n)) { return p(1) + 1; }\n"
+		"int X::h(int a) { return a; }\n"
+		"int X::i(int a) { return a; }\n"
+		"int main() { X x; return X::f(1) + X::g(X::f) + X::h(6) + x.i(7); }\n"
+	},
+	//8.5 [dcl.init] p16: a name nothing declares in the brackets
+	{
+		"DclInitMemberBracketsRefused", CONFORMANCE_REFUSED,
+		"struct X { static int k; };\n"
+		"int X::k(nope);\n"
+		"int main() { return X::k; }\n"
+	},
+	//8.5 [dcl.init] p16: a value of another type in the brackets
+	{
+		"DclInitMemberBracketsTypeRefused", CONFORMANCE_REFUSED,
+		"struct X { static int k; };\n"
+		"int X::k(\"a\");\n"
+		"int main() { return X::k; }\n"
+	},
 };
 
 
