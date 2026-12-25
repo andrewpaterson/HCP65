@@ -18,7 +18,7 @@
     <Include file="../SD Card Read Signals/SD Card Read Signals.xml"/>
     <Include file="../SD Card Write Data/SD Card Write Data.xml"/>
     <Include file="../SD Card Write Signals/SD Card Write Signals.xml"/>
-    <Schematic file="../../../../Kicad/Computer/SD Card/SD Card Board/SD Card Board.kicad_sch" madeWith="12" contents="-7443519524423308776" converted="2233686427541178740" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/SD Card/SD Card Board/SD Card Board.kicad_sch" madeWith="12" contents="6287612862253175018" converted="4777878938202475530" pinsPlaced="false">
       <Connector reference="J1" pins="98">
         <ConnectorPin number="A1" x="57.149999999999999" y="115.56999999999999"/>
         <ConnectorPin number="A2" x="57.149999999999999" y="118.11"/>
@@ -120,10 +120,8 @@
         <ConnectorPin number="D18" x="34.289999999999999" y="237.49000000000001" supply="GND"/>
       </Connector>
     </Schematic>
-    <FaultMark mark="Recorded" fault="Signal on another pin" part="B2" symbol="34263c8a-4bbf-405e-a433-a59ad3bbf984" pin="15" text="13"/>
     <FaultMark mark="Recorded" fault="Signal on another pin" part="B3" symbol="b9c6db1d-bce9-41d4-8c8c-347be11f902d" pin="60" text="4"/>
     <FaultMark mark="Recorded" fault="Signal left open" part="B9" symbol="fdcc689c-ce0d-4317-910f-025c499178e4" pin="32" text="11 (the second)"/>
-    <FaultMark mark="Recorded" fault="Signal on another pin" part="B14" symbol="28f05c01-bfc3-49c2-adaa-8c286e550300" pin="25" text="14"/>
     <Circuit type="SD Card Board">
       <Logic74Package name="IC8" x="338" y="26" rotation="East" schematicSymbol="0a625964-8cb4-4397-a531-0b90906fab29" schematicPins="A0=1,A1=2,A2=3,E1=4,E2=5,E3=6,Y7=7,Y6=9,Y5=10,Y4=11,Y3=12,Y2=13,Y1=14,Y0=15" family="LVC" explicitPowerPorts="false" vccRail="3.3V" gndRail="GND" partType="138" pinSpacing="2" pinLayout="A0=L12,A1=L10,A2=L8,E1=L0,E2=L2,E3=L4,Y7=R16,Y6=R14,Y5=R12,Y4=R10,Y3=R8,Y2=R6,Y1=R4,Y0=R2"/>
       <Subcircuit name="B10" x="413" y="153" rotation="East" schematicSymbol="17d1d88e-8f17-4045-8e5a-044553dfe2cc" type="SD Card Read Data" file="../SD Card Read Data/SD Card Read Data.xml" comment="SD Card Read Data" left="-13" top="-10" right="10" bottom="10" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2">
@@ -169,8 +167,8 @@
           <Pin name="SD CLK" alignment="right" anchour="negative" weight="7" clockNotch="true"/>
           <Pin name="J1-27" alignment="right" anchour="negative" weight="27"/>
           <Pin name="J1-26" alignment="right" anchour="negative" weight="26"/>
-          <Pin name="Write Data" alignment="right" anchour="negative" weight="25"/>
-          <Pin name="J1-24" alignment="right" anchour="negative" weight="6"/>
+          <Pin name="Write Data" alignment="right" anchour="negative" weight="6"/>
+          <Pin name="J1-24" alignment="right" anchour="negative" weight="24"/>
           <Pin name="J1-23" alignment="right" anchour="negative" weight="23"/>
           <Pin name="~{Write High Nybble}" alignment="right" anchour="negative" weight="4" inverting="true"/>
           <Pin name="~{Write Low Nybble}" alignment="right" anchour="negative" weight="5" inverting="true"/>
@@ -225,8 +223,8 @@
           <Pin name="First Half CLK" alignment="right" anchour="negative" weight="5" clockNotch="true"/>
           <Pin name="Second Half CLK" alignment="right" anchour="negative" weight="6" clockNotch="true"/>
           <Pin name="~{Second Half CLK}_{Dragged2}" alignment="right" anchour="negative" weight="8" inverting="true" clockNotch="true"/>
-          <Pin name="~{Write Read Start}" alignment="right" anchour="negative" weight="15"/>
-          <Pin name="J2-14" alignment="right" anchour="negative" weight="9" inverting="true"/>
+          <Pin name="~{Write Read Start}" alignment="right" anchour="negative" weight="9" inverting="true"/>
+          <Pin name="J2-14" alignment="right" anchour="negative" weight="14"/>
         </Pins>
       </Subcircuit>
       <Subcircuit name="B11" x="153" y="17" rotation="East" schematicSymbol="58991b6a-4e7b-42fd-b12b-80ac9a20c046" type="Device Decode stage A" file="../../Component Boards/Device Decode stage A/Device Decode stage A.xml" comment="Device Decode Stage A" left="-15" top="-14" right="17" bottom="14" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2">
@@ -896,11 +894,6 @@
       <Tunnel name="GND" x="77" y="166" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="234" y="17" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="234" y="19" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="Fast CLK" x="310" y="145" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.8250000000000011" bottom="0.65000000000000002"/>
-      <Tunnel name="Fast CLK" x="309" y="50" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.8250000000000011" bottom="0.65000000000000002"/>
-      <Tunnel name="Fast CLK" x="109" y="214" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="5.8250000000000011" bottom="0.65000000000000002"/>
-      <Tunnel name="Fast CLK" x="391" y="203" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.8250000000000011" bottom="0.65000000000000002"/>
-      <Tunnel name="Fast CLK" x="440" y="281" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.8250000000000011" bottom="0.65000000000000002"/>
       <Tunnel name="5V" x="82" y="334" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="Second Half CLK" x="399" y="147" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="9.9250000000000007" bottom="0.65000000000000002"/>
       <Tunnel name="Second Half CLK" x="391" y="185" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="9.9250000000000007" bottom="0.65000000000000002"/>
@@ -910,6 +903,12 @@
       <Tunnel name="A3" x="115" y="72" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="A3" x="140" y="316" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="A3" x="135" y="83" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="Main CLK" x="310" y="145" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="6.0250000000000004" bottom="0.65000000000000002"/>
+      <Tunnel name="Main CLK" x="309" y="50" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="6.0250000000000004" bottom="0.65000000000000002"/>
+      <Tunnel name="Main CLK" x="391" y="203" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="6.0250000000000004" bottom="0.65000000000000002"/>
+      <Tunnel name="Main CLK" x="27" y="105" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="6.0250000000000004" bottom="0.65000000000000002"/>
+      <Tunnel name="Main CLK" x="77" y="216" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="6.0250000000000004" bottom="0.65000000000000002"/>
+      <Tunnel name="Main CLK" x="440" y="281" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="6.0250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="~{Main}" x="24" y="135" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.6035714285714282" bottom="0.82857142857142851"/>
       <Tunnel name="~{Main}" x="435" y="203" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="3.6035714285714282" bottom="0.82857142857142851"/>
       <Tunnel name="~{Main}" x="78" y="280" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.6035714285714282" bottom="0.82857142857142851"/>
@@ -1064,8 +1063,6 @@
       <Tunnel name="HD1" x="264" y="5" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="HD0" x="50" y="245" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="HD0" x="264" y="7" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="Main CLK" x="27" y="105" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="6.0250000000000004" bottom="0.65000000000000002"/>
-      <Tunnel name="Main CLK" x="77" y="216" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="6.0250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="D~{RD}" x="27" y="155" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.5035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="D~{RD}" x="74" y="-2" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.5035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="D~{WD}" x="27" y="160" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.7035714285714287" bottom="0.82857142857142851"/>
@@ -1829,8 +1826,8 @@
       <Trace x0="288" y0="149" x1="310" y1="149"/>
       <Trace x0="288" y0="161" x1="288" y1="149"/>
       <Trace x0="165" y0="161" x1="288" y1="161"/>
-      <Trace x0="210" y0="17" x1="210" y1="7"/>
-      <Trace x0="172" y0="17" x1="210" y1="17"/>
+      <Trace x0="213" y0="17" x1="213" y1="7"/>
+      <Trace x0="172" y0="17" x1="213" y1="17"/>
       <Trace x0="172" y0="32" x1="172" y1="17"/>
       <Trace x0="165" y0="32" x1="172" y1="32"/>
       <Trace x0="165" y0="77" x1="165" y1="32"/>
@@ -1849,9 +1846,6 @@
       <Trace x0="340" y0="224" x1="363" y1="224"/>
       <Trace x0="288" y0="56" x1="288" y1="92"/>
       <Trace x0="113" y0="56" x1="288" y1="56"/>
-      <Trace x0="118" y0="54" x1="307" y1="54"/>
-      <Trace x0="118" y0="214" x1="118" y1="54"/>
-      <Trace x0="109" y0="214" x1="118" y1="214"/>
       <Trace x0="56" y0="168" x1="57" y1="168"/>
       <Trace x0="56" y0="157" x1="56" y1="168"/>
       <Trace x0="116" y0="157" x1="56" y1="157"/>

@@ -16,6 +16,8 @@ Faults
    (30).  B3 is the HCP65 Main Memory Address board, and its J2 pins 30, 63 and 64 are unconnected.  Every clock on the
    board (SD CLK, First/Second Half CLK, the dragged clocks, the write nybble counter, the address counter) comes from
    Fast CLK.
+   Fixed in the schematic 2026-12-25: Main CLK (J1 B3) goes to B2, B5, B13 and B14 itself, and B3 pin 64 to nothing.
+   The PCB is still to be updated and routed.
 
 2. SD Card Read Function (B5): the 74HCT193 down counters never count.
    - MR (pin 14) is active HIGH on the '193 but is wired to ~Reset, so IC3, IC4 and IC5 are held cleared whenever the
@@ -159,6 +161,8 @@ Found in the socket review of 2026-11-23
 
    Fix: move the net to B2 pin 15 (and correct the SD_Card_Clock symbol).
 
+   Fixed in the schematic 2026-12-25, by the symbol.  The PCB is still to be updated and routed.
+
 14. Write Data has no driver (B14, SD Card Write Signals)
 
    The board takes Write Data from B14 pin 24, but the SD Card Write Signals board has it on its pin 25; its pin 24
@@ -167,3 +171,5 @@ Found in the socket review of 2026-11-23
    Effect: the write data latches open and close at random.
 
    Fix: move the net to B14 pin 25 (and correct the SD_Card_Write_Signals symbol).
+
+   Fixed in the schematic 2026-12-25, by the symbol.  The PCB is still to be updated and routed.
