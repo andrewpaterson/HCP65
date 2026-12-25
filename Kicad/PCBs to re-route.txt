@@ -32,6 +32,7 @@ Update and route
 [ ] Computer/Processor/HCP65 Instruction Code
 [ ] Computer/Processor/HCP65 Kernal Mode
 [ ] Computer/Processor/HCP65 MPU NMI
+[ ] Computer/Processor/HCP65 MPU Timer
 [ ] Computer/Processor/Processor Board
 [ ] Computer/Processor/W65C816 Breakout
 [ ] Computer/SD Card/SD Card Board
