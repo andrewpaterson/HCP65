@@ -50,7 +50,7 @@ Decided 2026-12-25:
 The other programs' switches (surveyed 2026-12-25)
 --------------------------------------------------
 
-131 in nine programs, not the 83 or so counted on 2026-12-19: that count left out the SFT emulator's and the games', and
+132 in nine programs, not the 83 or so counted on 2026-12-19: that count left out the SFT emulator's and the games', and
 the IDE's and Sculpt's were short.  The IDE's checks name theirs without HCP65_IDE_, which their script adds.
 
   1. The IDE's that nothing sets, 13: ATTACH, CLOSE, CLOSE_SOLUTION, COMPARE, EXPAND, RECENT_OPEN, REFERENCES, REMOVE,
@@ -71,5 +71,5 @@ the IDE's and Sculpt's were short.  The IDE's checks name theirs without HCP65_I
   7. The Board Tester's HCP65_TESTER_VERIFY_REDRAW, and WindowInputTester's 4: _VERIFY_REDRAW, _OPEN, _SLOW_PAINT_MS
      and _LONG_WORK.  Decided 2026-12-25: kept, and those on no page listed.  Built 2026-12-25: WindowInputTester's
      README.md; the Board Tester's is on tester.md and WindowLib's drawing.md already.
-  8. The games', 16, on no page: Into Oblivion's 5 (IOX_*), SiberCity's 6 (SIBERCITY_*) and Melee's 5 (MELEE_*).
+  8. The games', 17, on no page: Into Oblivion's 5 (IOX_*), SiberCity's 7 (SIBERCITY_*) and Melee's 5 (MELEE_*).
      Proposed: arguments.
