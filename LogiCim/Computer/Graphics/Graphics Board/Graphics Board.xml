@@ -122,7 +122,6 @@
       </Connector>
     </Schematic>
     <FaultMark mark="Recorded" fault="Bits out of order" part="B4" symbol="4aba3f96-4d23-4d48-8a47-8d11a3fa1d7e" pin="2" text="5"/>
-    <FaultMark mark="Recorded" fault="Signal left open" part="B8" symbol="491fdbb7-6911-4bba-956c-6ac46f71c721" pin="32" text="1"/>
     <FaultMark mark="Recorded" fault="Signal on another pin" part="B13" symbol="adfde348-465f-441e-93d5-869f42f132e2" pin="26" text="4"/>
     <FaultMark mark="Recorded" fault="Bits out of order" part="B16" symbol="a9d2fb70-6622-46fe-a310-037bbf00b3e1" pin="43" text="3"/>
     <FaultMark mark="Recorded" fault="Bits out of order" part="B16" symbol="a9d2fb70-6622-46fe-a310-037bbf00b3e1" pin="48" text="12"/>
