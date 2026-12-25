@@ -27,3 +27,5 @@ From checking the board's netlist, 2026-12-23.
    interrupts are enabled.
 
    Fix: tie both to GND, as ~RI is.
+
+   Fixed in the schematic 2026-12-25.  The PCB is still to be updated and routed.

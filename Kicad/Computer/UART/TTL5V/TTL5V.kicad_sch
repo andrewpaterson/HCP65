@@ -4907,10 +4907,6 @@
 		(uuid "403d64b8-5364-4538-8110-765fdea2504e")
 	)
 	(no_connect
-		(at 66.04 68.58)
-		(uuid "4d4263f5-b528-4550-bb21-56918d38728a")
-	)
-	(no_connect
 		(at 106.68 53.34)
 		(uuid "a100eb4c-46e5-44a1-bdd6-d58d8a25268e")
 	)
@@ -4925,10 +4921,6 @@
 	(no_connect
 		(at 46.99 71.12)
 		(uuid "e4b0d1d3-0c3b-4717-8293-332cc0ee5c10")
-	)
-	(no_connect
-		(at 66.04 63.5)
-		(uuid "e6d9e10f-eb16-4299-aa81-e7766e3288eb")
 	)
 	(no_connect
 		(at 106.68 60.96)
@@ -6323,6 +6315,26 @@
 			(justify right bottom)
 		)
 		(uuid "f9e83d55-4fb4-44f4-8c3b-8bd342506afe")
+	)
+	(label "GND"
+		(at 66.04 63.5 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "2afdadaa-f020-4849-b4f8-c66f250ca098")
+	)
+	(label "GND"
+		(at 66.04 68.58 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "e000291e-24c7-4415-ad5b-372f824d65c0")
 	)
 	(global_label "A0"
 		(shape input)
