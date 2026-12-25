@@ -134,6 +134,7 @@ Smaller points
   engine and writes whatever is on the floating DAT lines to main memory.
 - The board side of SD CLK, CMD and DAT0-3 has no pull-ups (the 33K pull-ups are on the card side of the CBT3244s), so
   those nets float when no card is selected.
+  Fixed in the schematic 2026-12-25: R1, R2 and R4 to R7, 33K to 3.3V.  The PCB is still to be updated and routed.
 - SD CLK has three drivers: GPIO0 (B1), SD Card Clock IC10 (Fast CLK while reading) and SD Card Write Signals IC7
   (~Fast CLK while writing).  Software has to turn the GPIO CLK output off before Read Start or Write Data.
 
