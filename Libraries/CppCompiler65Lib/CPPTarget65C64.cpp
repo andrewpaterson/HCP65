@@ -174,20 +174,21 @@ void CCPPTarget65C64::AppendStartUp(CChars* pszDest, bool bExceptions)
 	pszDest->Append("\t\t.section text, keep, resident")->AppendNewLine();
 	pszDest->Append("Start:")->AppendNewLine();
 	pszDest->Append("\t\tcpy S, 0x")->Append(GetStackTop(), 16)->AppendNewLine();
-	pszDest->Append("\t\tcpy W, 0")->AppendNewLine();
-	pszDest->Append("\t\twtth (A, B), 32")->AppendNewLine();
-	pszDest->Append("\t\twtth (X, Y), 32")->AppendNewLine();
-	pszDest->Append("\t\tcpy Y, __init_start")->AppendNewLine();
-	pszDest->Append("StartInitialise:")->AppendNewLine();
-	pszDest->Append("\t\tcmp Y, __init_end")->AppendNewLine();
-	pszDest->Append("\t\tbras c, StartMain")->AppendNewLine();
-	pszDest->Append("\t\tpsh Y")->AppendNewLine();
-	pszDest->Append("\t\tjsr [Y]")->AppendNewLine();
-	pszDest->Append("\t\tpul Y")->AppendNewLine();
-	pszDest->Append("\t\tadd Y, 4")->AppendNewLine();
-	pszDest->Append("\t\tbra StartInitialise")->AppendNewLine();
-	pszDest->Append("StartMain:")->AppendNewLine();
-	pszDest->Append("\t\tjsr _main")->AppendNewLine();
+	pszDest->Append(
+		"\t\tcpy W, 0\n"
+		"\t\twtth (A, B), 32\n"
+		"\t\twtth (X, Y), 32\n"
+		"\t\tcpy Y, __init_start\n"
+		"StartInitialise:\n"
+		"\t\tcmp Y, __init_end\n"
+		"\t\tbras c, StartMain\n"
+		"\t\tpsh Y\n"
+		"\t\tjsr [Y]\n"
+		"\t\tpul Y\n"
+		"\t\tadd Y, 4\n"
+		"\t\tbra StartInitialise\n"
+		"StartMain:\n"
+		"\t\tjsr _main\n");
 
 	//main left with an exception nobody caught when the carry is set in a program built with exceptions (R_Exceptions,
 	//which their units define: a weak reference, so one start up serves both): std::terminate, which the runtime has
@@ -198,43 +199,44 @@ void CCPPTarget65C64::AppendStartUp(CChars* pszDest, bool bExceptions)
 	pszDest->Append("\t\tcmp Y, 0")->AppendNewLine();
 	pszDest->Append("\t\tbras z, StartReturned")->AppendNewLine();
 	AppendCallTerminate(pszDest, "StartUncaught");
-	pszDest->Append("StartUncaught:")->AppendNewLine();
-	pszDest->Append("\t\tstp")->AppendNewLine();
-	pszDest->Append("StartReturned:")->AppendNewLine();
-	pszDest->Append("\t\tpsh A")->AppendNewLine();
-	pszDest->Append("\t\t.weak ___RunAtExit")->AppendNewLine();
-	pszDest->Append("\t\t.weak R_RunExitLists")->AppendNewLine();
-	pszDest->Append("\t\tcpy Y, ___RunAtExit")->AppendNewLine();
-	pszDest->Append("\t\tcmp Y, 0")->AppendNewLine();
-	pszDest->Append("\t\tbras z, StartExitLists")->AppendNewLine();
-	pszDest->Append("\t\tjsr Y")->AppendNewLine();
-	pszDest->Append("\t\tbra StartAtExitDone")->AppendNewLine();
-	pszDest->Append("StartExitLists:")->AppendNewLine();
-	pszDest->Append("\t\tcpy Y, R_RunExitLists")->AppendNewLine();
-	pszDest->Append("\t\tcmp Y, 0")->AppendNewLine();
-	pszDest->Append("\t\tbras z, StartAtExitDone")->AppendNewLine();
-	pszDest->Append("\t\tjsr Y")->AppendNewLine();
-	pszDest->Append("StartAtExitDone:")->AppendNewLine();
-	pszDest->Append("\t\tcpy Y, __fini_end")->AppendNewLine();
-	pszDest->Append("StartFinalise:")->AppendNewLine();
-	pszDest->Append("\t\tcmp Y, __fini_start")->AppendNewLine();
-	pszDest->Append("\t\tbras z, StartStop")->AppendNewLine();
-	pszDest->Append("\t\tsub Y, 4")->AppendNewLine();
-	pszDest->Append("\t\tpsh Y")->AppendNewLine();
-	pszDest->Append("\t\tjsr [Y]")->AppendNewLine();
-	pszDest->Append("\t\tpul Y")->AppendNewLine();
-	pszDest->Append("\t\tbra StartFinalise")->AppendNewLine();
-	pszDest->Append("StartStop:")->AppendNewLine();
-	pszDest->Append("\t\tpul A")->AppendNewLine();
-	pszDest->Append("\t\tstp")->AppendNewLine();
-	pszDest->Append("\t\t.global __Exit.a")->AppendNewLine();
-	pszDest->Append("__Exit.a:")->AppendNewLine();
-	pszDest->Append("\t\tstp")->AppendNewLine();
-	pszDest->Append("\t\t.global __Exit")->AppendNewLine();
-	pszDest->Append("__Exit:")->AppendNewLine();
-	pszDest->Append("\t\tcpy V, S")->AppendNewLine();
-	pszDest->Append("\t\tcpy A, [5 + V]")->AppendNewLine();
-	pszDest->Append("\t\tstp")->AppendNewLine();
+	pszDest->Append(
+		"StartUncaught:\n"
+		"\t\tstp\n"
+		"StartReturned:\n"
+		"\t\tpsh A\n"
+		"\t\t.weak ___RunAtExit\n"
+		"\t\t.weak R_RunExitLists\n"
+		"\t\tcpy Y, ___RunAtExit\n"
+		"\t\tcmp Y, 0\n"
+		"\t\tbras z, StartExitLists\n"
+		"\t\tjsr Y\n"
+		"\t\tbra StartAtExitDone\n"
+		"StartExitLists:\n"
+		"\t\tcpy Y, R_RunExitLists\n"
+		"\t\tcmp Y, 0\n"
+		"\t\tbras z, StartAtExitDone\n"
+		"\t\tjsr Y\n"
+		"StartAtExitDone:\n"
+		"\t\tcpy Y, __fini_end\n"
+		"StartFinalise:\n"
+		"\t\tcmp Y, __fini_start\n"
+		"\t\tbras z, StartStop\n"
+		"\t\tsub Y, 4\n"
+		"\t\tpsh Y\n"
+		"\t\tjsr [Y]\n"
+		"\t\tpul Y\n"
+		"\t\tbra StartFinalise\n"
+		"StartStop:\n"
+		"\t\tpul A\n"
+		"\t\tstp\n"
+		"\t\t.global __Exit.a\n"
+		"__Exit.a:\n"
+		"\t\tstp\n"
+		"\t\t.global __Exit\n"
+		"__Exit:\n"
+		"\t\tcpy V, S\n"
+		"\t\tcpy A, [5 + V]\n"
+		"\t\tstp\n");
 	//Where _Exit's code ends: a program stopped between __Exit.a and here ended itself (a test asks).
 	pszDest->Append("\t\t.global __ExitEnd")->AppendNewLine();
 	pszDest->Append("__ExitEnd:")->AppendNewLine();
