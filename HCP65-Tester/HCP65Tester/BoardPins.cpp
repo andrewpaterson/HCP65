@@ -668,7 +668,7 @@ bool CBoardPins::Is5VStyleC(void)
 	if (miNumPins == 24)
 	{
 		pi50 = (EPowerPin*)mmPinPowers.Get(1);
-		pi51 = (EPowerPin*)mmPinPowers.Get(23);
+		pi51 = (EPowerPin*)mmPinPowers.Get(13);
 	}
 	else if (miNumPins == 32)
 	{
@@ -692,7 +692,7 @@ bool CBoardPins::Is5VStyleC(void)
 	}
 
 	b50 = pi50 && ((*pi50) == PP_5V);
-	b51 = pi51 && ((*pi50) == PP_5V);
+	b51 = pi51 && ((*pi51) == PP_5V);
 	if (b50 && b51)
 	{
 		return true;
