@@ -16,9 +16,17 @@ What the board does there:
    then drives DD while the device is still turning its own outputs off (10-30ns for a flash or ABT buffer).  The
    20 ohm series resistors limit the fight but don't remove it.
 
-   Fix: take DIR from R~{W}, which is stable for the whole cycle, and enable IC1 only while a strobe is active: OE =
-   ~{Device} OR (~{RD} AND ~{WD}).  That needs R~{W} on the connector, or a gate on this board.  (During the PHI2 low
-   part of a device read, IC1 also drives DD from the undriven processor data bus; that is harmless.)
+   Fix: turn IC1 round, with its A side on DD and its B side on the processor's data, take DIR from the write strobe,
+   and enable IC1 only while a strobe is active: ~{OE} = ~{Device} OR (~{RD} AND ~{WD}).  (Corrected 2026-12-25: DIR
+   from R~{W} needs IC1 turned round as well, as low has to point it at the device.)
+
+   Fixed in the schematic 2026-12-25, as above, together with Device Buffer's fault 1.  DIR is the pin named
+   ~{RD}_{IN}, which has the processor's ~{WD}.  IC6 (74LVC1G08) and IC7 (74LVC1G32) make the ~{OE}, with C10 and
+   C11.  The connector's DIR pin (J2.31) still has the processor's ~{RD}, and nothing uses it.
+
+   The gates take no time from an access: in LogiCim a byte arrives at the same nanosecond with and without them, as
+   they work while the strobe is on its way to the device.  Without them IC1 fights the MPU Memory's lookup RAM on
+   D0-D7 for 13ns.  Fault 6 is still open.  The PCB is still to be updated and routed.
 
 2. HD0-HD2 float when nothing drives them
 

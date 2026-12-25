@@ -5558,16 +5558,6 @@
 		)
 		(uuid "077d2a1e-ddfd-4a38-b27f-e983343e02c9")
 	)
-	(label "GND"
-		(at 210.82 53.34 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "07eaad45-4947-4f01-adbd-1e81f44772c4")
-	)
 	(label "3.3V"
 		(at 165.1 118.11 0)
 		(effects
@@ -6038,16 +6028,6 @@
 		)
 		(uuid "63673469-dddf-41f9-8161-37afb8fc8204")
 	)
-	(label "~{RD}"
-		(at 210.82 30.48 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "640b86b7-6f06-4957-b5c8-11620b4f2c47")
-	)
 	(label "D5_{IN{slash}OUT}"
 		(at 185.42 45.72 180)
 		(effects
@@ -6378,16 +6358,6 @@
 		)
 		(uuid "b2188e38-9143-49ba-a70c-90135925b948")
 	)
-	(label "Device ~{CS}"
-		(at 210.82 27.94 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "b21c05fa-af52-4c3d-8e9e-a096e0620cdf")
-	)
 	(label "3.3V"
 		(at 68.58 181.61 0)
 		(effects
@@ -6528,16 +6498,6 @@
 		)
 		(uuid "da94b8bc-4c75-48cf-a8d0-9d13e0881dc3")
 	)
-	(label "5V"
-		(at 185.42 27.94 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "dd3e48cf-28f7-4c34-8ddb-5f5f66df486c")
-	)
 	(label "3.3V"
 		(at 133.35 118.11 0)
 		(effects
@@ -6637,6 +6597,46 @@
 			(justify left bottom)
 		)
 		(uuid "f9ec516d-8585-42f6-8686-11a55fc96d9e")
+	)
+	(label "~{WD}"
+		(at 185.42 30.48 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "5db7d739-9a2c-4711-a714-d7ea879591b8")
+	)
+	(label "GND"
+		(at 185.42 53.34 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "83438463-5c3f-4740-af98-675af6c7409f")
+	)
+	(label "Device ~{CS}"
+		(at 185.42 27.94 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "9c50947f-6d3a-4e4b-a2be-e5e47276c6af")
+	)
+	(label "5V"
+		(at 210.82 27.94 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "b75d1ec7-83d2-4aaa-b3f7-10b016e05827")
 	)
 	(global_label "A14_{IN}"
 		(shape input)
@@ -10304,8 +10304,7 @@
 	)
 	(symbol
 		(lib_id "Texas_Instruments:SN74ABT245BDBR")
-		(at 210.82 27.94 0)
-		(mirror y)
+		(at 185.42 27.94 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
