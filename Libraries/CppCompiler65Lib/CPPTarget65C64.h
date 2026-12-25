@@ -53,6 +53,7 @@ public:
 	const char**	GetLibc65Units(void) override;
 
 protected:
+	void		AppendNegateBySign(CChars* pszCode, char cRegister, const char* szName, char cLabel);
 	void		AppendDivideSigned(CChars* pszCode, const char* szName, int iBytes);
 };
 
