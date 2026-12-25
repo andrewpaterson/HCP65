@@ -252,3 +252,55 @@ int main() { return sizeof(X::a); }
 ### ClassStaticArrayBoundFieldRefused | REFUSED | 9.2 [class.mem] p10: only a static one: a field's type is complete
 struct X { int a[]; int b; };
 int main() { return 0; }
+
+### ClassStaticMemberAsFunctionRefused | REFUSED | 9.4.2 [class.static.data] p2, 9.3 [class.mfct] p2: a static data member declared again outside its class as a function
+struct X { static int k; };
+int X::k();
+int main() { return 0; }
+
+### ClassStaticMemberFunctionTypeRefused | REFUSED | 9.3 [class.mfct] p2, 8.3.5 [dcl.fct] p10: and as one by a typedef of a function's type
+typedef int F();
+struct X { static int k; };
+F X::k;
+int main() { return 0; }
+
+### ClassFieldAsFunctionRefused | REFUSED | 9.3 [class.mfct] p2: a field declared again as a function
+struct X { int k; };
+int X::k();
+int main() { return 0; }
+
+### ClassMemberFunctionAsVariableRefused | REFUSED | 9.3 [class.mfct] p2, 9.4.2 [class.static.data] p2: a static member function defined outside its class as a variable
+struct X { static int f(); };
+int X::f = 3;
+int main() { return 0; }
+
+### ClassTemplateStaticMemberAsFunctionRefused | REFUSED | 14.5.1.3 [temp.static] p1, 9.3 [class.mfct] p2: a class template's static data member defined as a function, with no instance made
+template<class T> struct X { static int k; };
+template<class T> int X<T>::k() { return 1; }
+int main() { return 0; }
+
+### ClassTemplateMemberFunctionAsVariableRefused | REFUSED | 14.5.1.1 [temp.mem.func] p1, 9.4.2 [class.static.data] p2: and its member function as a variable
+template<class T> struct X { static int f(); };
+template<class T> int X<T>::f = 3;
+int main() { return 0; }
+
+### ClassMembersOtherKindInSpecialisation | 44 | 14.5.5.3 [temp.class.spec.mfunc] p1, 14.7.3 [temp.expl.spec] p5: a partial specialisation's member may be a function where the template's is a variable, and an explicit one's the other way
+template<class T> struct X { static int k; static int f(); };
+template<class T> int X<T>::k = 1;
+template<class T> int X<T>::f() { return 30; }
+template<class T> struct X<T*> { static int k(); };
+template<class T> int X<T*>::k() { return 3; }
+template<> struct X<char> { static int f; };
+int X<char>::f = 10;
+int main() { return X<int>::k + X<int*>::k() + X<int>::f() + X<char>::f; }
+
+### ClassStaticFunctionPointersDefined | 24 | 9.4.2 [class.static.data] p2, 8.3.5 [dcl.fct] p10: static members that point or refer to a function are variables, and one declared by a function's type is a function
+typedef int F();
+int g() { return 4; }
+struct X { static int (*p)(); static int (&r)(); static F k; static int (*m())(); struct n { }; static int n(); };
+int (*X::p)() = g;
+int (&X::r)() = g;
+int X::k() { return 5; }
+int (*X::m())() { return g; }
+int X::n() { return 7; }
+int main() { return X::p() + X::r() + X::k() + X::m()() + X::n(); }

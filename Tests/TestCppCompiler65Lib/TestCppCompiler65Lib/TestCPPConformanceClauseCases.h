@@ -13701,6 +13701,27 @@ static const SConformanceCase gasConformanceClause7[] =
 		"DclConstexprStaticLocalNumbers", 10,
 		"int main() { static constexpr int k = sizeof(int) * 0 + 5; static constexpr double d = k / 2.0; return (int)(d * 2) + k; }\n"
 	},
+	//7.3.1.2 [namespace.memdef] p2: a namespace's variable declared again outside it as a function
+	{
+		"DclNamespaceVariableAsFunctionRefused", CONFORMANCE_REFUSED,
+		"namespace N { extern int k; }\n"
+		"int N::k();\n"
+		"int main() { return 0; }\n"
+	},
+	//7.3.1.2 [namespace.memdef] p2: and its function as a variable
+	{
+		"DclNamespaceFunctionAsVariableRefused", CONFORMANCE_REFUSED,
+		"namespace N { int f(); }\n"
+		"int N::f = 3;\n"
+		"int main() { return 0; }\n"
+	},
+	//7.3.1.2 [namespace.memdef] p2: and its function template
+	{
+		"DclNamespaceFunctionTemplateAsVariableRefused", CONFORMANCE_REFUSED,
+		"namespace N { template<class T> int f(T); }\n"
+		"int N::f = 3;\n"
+		"int main() { return 0; }\n"
+	},
 	//7.3.1.1 [namespace.unnamed] p1, 17.6.4.3.2 [global.names] p1: an unnamed namespace and a namespace named Unnamed0 are two namespaces in one unit, their x and F two of each
 	{
 		"DclUnnamedNamespaceBesideUnnamed0", 7,
@@ -19067,6 +19088,74 @@ static const SConformanceCase gasConformanceClause9[] =
 		"ClassStaticArrayBoundFieldRefused", CONFORMANCE_REFUSED,
 		"struct X { int a[]; int b; };\n"
 		"int main() { return 0; }\n"
+	},
+	//9.4.2 [class.static.data] p2, 9.3 [class.mfct] p2: a static data member declared again outside its class as a function
+	{
+		"ClassStaticMemberAsFunctionRefused", CONFORMANCE_REFUSED,
+		"struct X { static int k; };\n"
+		"int X::k();\n"
+		"int main() { return 0; }\n"
+	},
+	//9.3 [class.mfct] p2, 8.3.5 [dcl.fct] p10: and as one by a typedef of a function's type
+	{
+		"ClassStaticMemberFunctionTypeRefused", CONFORMANCE_REFUSED,
+		"typedef int F();\n"
+		"struct X { static int k; };\n"
+		"F X::k;\n"
+		"int main() { return 0; }\n"
+	},
+	//9.3 [class.mfct] p2: a field declared again as a function
+	{
+		"ClassFieldAsFunctionRefused", CONFORMANCE_REFUSED,
+		"struct X { int k; };\n"
+		"int X::k();\n"
+		"int main() { return 0; }\n"
+	},
+	//9.3 [class.mfct] p2, 9.4.2 [class.static.data] p2: a static member function defined outside its class as a variable
+	{
+		"ClassMemberFunctionAsVariableRefused", CONFORMANCE_REFUSED,
+		"struct X { static int f(); };\n"
+		"int X::f = 3;\n"
+		"int main() { return 0; }\n"
+	},
+	//14.5.1.3 [temp.static] p1, 9.3 [class.mfct] p2: a class template's static data member defined as a function, with no instance made
+	{
+		"ClassTemplateStaticMemberAsFunctionRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct X { static int k; };\n"
+		"template<class T> int X<T>::k() { return 1; }\n"
+		"int main() { return 0; }\n"
+	},
+	//14.5.1.1 [temp.mem.func] p1, 9.4.2 [class.static.data] p2: and its member function as a variable
+	{
+		"ClassTemplateMemberFunctionAsVariableRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct X { static int f(); };\n"
+		"template<class T> int X<T>::f = 3;\n"
+		"int main() { return 0; }\n"
+	},
+	//14.5.5.3 [temp.class.spec.mfunc] p1, 14.7.3 [temp.expl.spec] p5: a partial specialisation's member may be a function where the template's is a variable, and an explicit one's the other way
+	{
+		"ClassMembersOtherKindInSpecialisation", 44,
+		"template<class T> struct X { static int k; static int f(); };\n"
+		"template<class T> int X<T>::k = 1;\n"
+		"template<class T> int X<T>::f() { return 30; }\n"
+		"template<class T> struct X<T*> { static int k(); };\n"
+		"template<class T> int X<T*>::k() { return 3; }\n"
+		"template<> struct X<char> { static int f; };\n"
+		"int X<char>::f = 10;\n"
+		"int main() { return X<int>::k + X<int*>::k() + X<int>::f() + X<char>::f; }\n"
+	},
+	//9.4.2 [class.static.data] p2, 8.3.5 [dcl.fct] p10: static members that point or refer to a function are variables, and one declared by a function's type is a function
+	{
+		"ClassStaticFunctionPointersDefined", 24,
+		"typedef int F();\n"
+		"int g() { return 4; }\n"
+		"struct X { static int (*p)(); static int (&r)(); static F k; static int (*m())(); struct n { }; static int n(); };\n"
+		"int (*X::p)() = g;\n"
+		"int (&X::r)() = g;\n"
+		"int X::k() { return 5; }\n"
+		"int (*X::m())() { return g; }\n"
+		"int X::n() { return 7; }\n"
+		"int main() { return X::p() + X::r() + X::k() + X::m()() + X::n(); }\n"
 	},
 };
 

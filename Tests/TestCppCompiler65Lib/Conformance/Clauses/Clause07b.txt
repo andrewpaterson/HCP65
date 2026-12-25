@@ -866,3 +866,18 @@ int main() { static constexpr P p(3); static constexpr P q[2] = { 1, 2 }; static
 
 ### DclConstexprStaticLocalNumbers | 10 | 7.1.5 [dcl.constexpr] p9: a static constexpr local an int and a double
 int main() { static constexpr int k = sizeof(int) * 0 + 5; static constexpr double d = k / 2.0; return (int)(d * 2) + k; }
+
+### DclNamespaceVariableAsFunctionRefused | REFUSED | 7.3.1.2 [namespace.memdef] p2: a namespace's variable declared again outside it as a function
+namespace N { extern int k; }
+int N::k();
+int main() { return 0; }
+
+### DclNamespaceFunctionAsVariableRefused | REFUSED | 7.3.1.2 [namespace.memdef] p2: and its function as a variable
+namespace N { int f(); }
+int N::f = 3;
+int main() { return 0; }
+
+### DclNamespaceFunctionTemplateAsVariableRefused | REFUSED | 7.3.1.2 [namespace.memdef] p2: and its function template
+namespace N { template<class T> int f(T); }
+int N::f = 3;
+int main() { return 0; }
