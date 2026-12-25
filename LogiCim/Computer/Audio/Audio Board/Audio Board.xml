@@ -115,7 +115,6 @@
         <ConnectorPin number="D18" x="34.289999999999999" y="250.19" supply="GND"/>
       </Connector>
     </Schematic>
-    <FaultMark mark="Recorded" fault="Signal left open" part="B8" symbol="21f2a183-8c6f-4e95-ad98-47ba5e267a2e" pin="32" text="1"/>
     <Circuit type="Audio Board">
       <Subcircuit name="B6" x="317" y="108" rotation="East" schematicSymbol="0a050ef7-4671-4091-9a39-98ae33b08126" type="Memory 32KB with Output" file="../../Component Boards/Memory 32KB with Output/Memory 32KB with Output.xml" comment="Memory 32KB" left="-12" top="-22" right="11" bottom="24" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2">
         <Pins leftPositions="22" rightPositions="22" bottomPositions="8">

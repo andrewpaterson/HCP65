@@ -115,7 +115,6 @@
         <ConnectorPin number="C18" x="90.170000000000002" y="372.11000000000001"/>
       </Connector>
     </Schematic>
-    <FaultMark mark="Recorded" fault="Signal left open" part="B8" symbol="491fdbb7-6911-4bba-956c-6ac46f71c721" pin="32" text="1"/>
     <FaultMark mark="Recorded" fault="Bits out of order" part="B16" symbol="a9d2fb70-6622-46fe-a310-037bbf00b3e1" pin="43" text="3"/>
     <FaultMark mark="Recorded" fault="Signal on another pin" part="B19" symbol="962d1dfb-a746-45cc-99b5-9b87f489e063" pin="9" text="2"/>
     <Circuit type="Blitter Board">

@@ -119,7 +119,6 @@
         <ConnectorPin number="D18" x="38.100000000000001" y="172.72" supply="GND"/>
       </Connector>
     </Schematic>
-    <FaultMark mark="Recorded" fault="Signal left open" part="B6" symbol="3f4ad42a-24d8-45ab-8fd2-2276bbdd7957" pin="32" text="Flags Enable Interrupt 1"/>
     <FaultMark mark="Recorded" fault="Signal on another pin" part="B8" symbol="06fc80d7-51ab-422d-98fd-a43c2a4b535a" pin="60" text="Main Memory Address 1"/>
     <Circuit type="SDRAM Board">
       <Subcircuit name="B33" x="210" y="424" rotation="East" schematicSymbol="03edf3f9-26b8-5e83-a19f-40bb586f0ced" type="SDRAM Conditions" file="../SDRAM Conditions/SDRAM Conditions.xml" comment="SDRAM Conditions" left="-17" top="-29" right="17" bottom="29" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2">
