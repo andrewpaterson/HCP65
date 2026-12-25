@@ -111,3 +111,13 @@ Found by simulating the machine in LogiCim, 2026-12-24
    Fix: end ~{WD} sooner, for example by making it from the 3.3V PHI2 rather than from the 5V one.  This hasn't been
    simulated.  ~{WD} then has to stay long enough for a one clock RAM write (Triple MPU Clock Generator Faults.txt,
    fault 2).
+
+7. R/~W is pulled up to the 3.3V rail (R4)
+
+   R4 (6.8k) goes from R/~W, a 5V W65C816 output, to /3.3V.  It's the W65C816 Minimal's fault 3.
+
+   Effect: about 0.25mA flows into the 3.3V rail while R/~W is high.  The rail's regulator can't take current away.
+
+   Fix: R4 to 5V.  It stays, because BE can release R/~W on this board.
+
+   Fixed in the schematic 2026-12-25.  The PCB is still to be updated and routed.
