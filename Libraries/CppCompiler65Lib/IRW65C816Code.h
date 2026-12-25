@@ -82,6 +82,7 @@ public:
 	bool		Instruction(size uiLine, SIRW65C816Line* psLine);
 	bool		IsBare(size uiLine, uint16 uiMnemonic);
 	bool		IsWith(size uiLine, uint16 uiMnemonic, const char* szOperand);
+	bool		IsTabbedStarting(size uiLine, char c);
 	bool		IsDirective(size uiLine);
 	bool		IsInstructionLine(size uiLine);
 	bool		IsComment(size uiLine);
