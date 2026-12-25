@@ -76634,10 +76634,11 @@
 					)
 				)
 			)
-			(pin input inverted
+			(pin no_connect line
 				(at -5.08 -22.86 0)
 				(length 5.08)
-				(name "~{RAM}"
+				(hide yes)
+				(name "N.C."
 					(effects
 						(font
 							(size 1.27 1.27)

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 Hold Count/HCP65 Hold Count.kicad_sch" madeWith="12" contents="-235127243946422812" converted="-7591022048631172849" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 Hold Count/HCP65 Hold Count.kicad_sch" madeWith="12" contents="4602096589202925072" converted="-4483580873564234872" pinsPlaced="true">
       <Connector reference="J1" pins="24">
         <ConnectorPin number="1" x="30.48" y="31.75" supply="5V"/>
         <ConnectorPin number="2" x="30.48" y="34.289999999999999"/>
@@ -33,100 +33,65 @@
       <Column pins="CLK High Pulse"/>
       <Column pins="~{CLK High Pulse}"/>
       <Column pins="Latch0..Latch3"/>
-      <Column pins="~{RAM}"/>
       <Column pins="Count0..Count3"/>
       <Column pins="L=C"/>
       <Column pins="~{L=C}"/>
-      <Row cells="0 1 3 1 =0 L H" note="Starts at 0"/>
-      <Row cells="1 0 3 1 =1 L H"/>
-      <Row cells="0 1 3 1 =1 L H"/>
-      <Row cells="1 0 3 1 =2 L H"/>
-      <Row cells="0 1 3 1 =2 L H"/>
-      <Row cells="1 0 3 1 =3 H L" note="The hold is over"/>
-      <Row cells="0 1 3 1 =3 H L"/>
-      <Row cells="1 0 3 1 =F L H" note="The next starts at 15"/>
-      <Row cells="0 1 3 1 =F L H"/>
-      <Row cells="1 0 3 1 =0 L H"/>
-      <Row cells="0 1 3 1 =0 L H"/>
-      <Row cells="1 0 3 1 =1 L H"/>
-      <Row cells="0 1 3 1 =1 L H"/>
-      <Row cells="1 0 3 1 =2 L H"/>
-      <Row cells="0 1 3 1 =2 L H"/>
-      <Row cells="1 0 3 1 =3 H L" note="It is a clock longer than 3"/>
-      <Row cells="0 1 3 1 =3 H L"/>
-      <Row cells="1 0 3 1 =F L H"/>
-      <Row cells="0 1 3 1 =F L H"/>
+      <Row cells="0 1 3 =0 L H" note="Starts at 0"/>
+      <Row cells="1 0 3 =1 L H"/>
+      <Row cells="0 1 3 =1 L H"/>
+      <Row cells="1 0 3 =2 L H"/>
+      <Row cells="0 1 3 =2 L H"/>
+      <Row cells="1 0 3 =3 H L" note="The hold is over"/>
+      <Row cells="0 1 3 =3 H L"/>
+      <Row cells="1 0 3 =0 L H" note="It starts again"/>
+      <Row cells="0 1 3 =0 L H"/>
+      <Row cells="1 0 3 =1 L H"/>
+      <Row cells="0 1 3 =1 L H"/>
+      <Row cells="1 0 3 =2 L H"/>
+      <Row cells="0 1 3 =2 L H"/>
+      <Row cells="1 0 3 =3 H L" note="The next is as long"/>
+      <Row cells="0 1 3 =3 H L"/>
     </Test>
     <Test name="No hold" circuit="HCP65 Hold Count">
       <Column pins="CLK High Pulse"/>
       <Column pins="~{CLK High Pulse}"/>
       <Column pins="Latch0..Latch3"/>
-      <Column pins="~{RAM}"/>
       <Column pins="Count0..Count3"/>
       <Column pins="L=C"/>
       <Column pins="~{L=C}"/>
-      <Row cells="0 1 0 1 =0 H L" note="Starts at 0"/>
-      <Row cells="1 0 0 1 =F L H" note="A clock for the latch to settle in"/>
-      <Row cells="0 1 0 1 =F L H"/>
-      <Row cells="1 0 0 1 =0 H L"/>
-      <Row cells="0 1 0 1 =0 H L"/>
-      <Row cells="1 0 0 1 =F L H"/>
-      <Row cells="0 1 0 1 =F L H"/>
-      <Row cells="1 0 0 1 =0 H L"/>
-      <Row cells="0 1 0 1 =0 H L"/>
-    </Test>
-    <Test name="RAM skips the hold" circuit="HCP65 Hold Count">
-      <Column pins="CLK High Pulse"/>
-      <Column pins="~{CLK High Pulse}"/>
-      <Column pins="Latch0..Latch3"/>
-      <Column pins="~{RAM}"/>
-      <Column pins="Count0..Count3"/>
-      <Column pins="L=C"/>
-      <Column pins="~{L=C}"/>
-      <Row cells="0 1 3 0 =0 H H" note="The latch is not what is counted to"/>
-      <Row cells="1 0 3 0 =F H H" note="Loaded every clock"/>
-      <Row cells="0 1 3 0 =F H H"/>
-      <Row cells="1 0 3 0 =F H H"/>
-      <Row cells="0 1 3 0 =F H H"/>
-      <Row cells="0 1 3 1 =F L H" note="Not RAM: a whole hold"/>
-      <Row cells="1 0 3 1 =0 L H"/>
-      <Row cells="0 1 3 1 =0 L H"/>
-      <Row cells="1 0 3 1 =1 L H"/>
-      <Row cells="0 1 3 1 =1 L H"/>
-      <Row cells="1 0 3 1 =2 L H"/>
-      <Row cells="0 1 3 1 =2 L H"/>
-      <Row cells="1 0 3 1 =3 H L"/>
-      <Row cells="0 1 3 1 =3 H L"/>
-      <Row cells="1 0 3 1 =F L H"/>
-      <Row cells="0 1 3 1 =F L H"/>
+      <Row cells="0 1 0 =0 H L" note="Starts at 0"/>
+      <Row cells="1 0 0 =0 H L" note="It stays there"/>
+      <Row cells="0 1 0 =0 H L"/>
+      <Row cells="1 0 0 =0 H L"/>
+      <Row cells="0 1 0 =0 H L"/>
     </Test>
     <Test name="Compares" circuit="HCP65 Hold Count">
       <Column pins="CLK High Pulse"/>
       <Column pins="~{CLK High Pulse}"/>
       <Column pins="Latch0..Latch3"/>
-      <Column pins="~{RAM}"/>
       <Column pins="Count0..Count3"/>
       <Column pins="L=C"/>
       <Column pins="~{L=C}"/>
-      <Row cells="0 1 0 1 =0 H L"/>
-      <Row cells="0 1 1 1 =0 L H"/>
-      <Row cells="0 1 2 1 =0 L H"/>
-      <Row cells="0 1 3 1 =0 L H"/>
-      <Row cells="0 1 4 1 =0 L H"/>
-      <Row cells="0 1 5 1 =0 L H"/>
-      <Row cells="0 1 6 1 =0 L H"/>
-      <Row cells="0 1 7 1 =0 L H"/>
-      <Row cells="0 1 8 1 =0 L H"/>
-      <Row cells="0 1 9 1 =0 L H"/>
-      <Row cells="0 1 A 1 =0 L H"/>
-      <Row cells="0 1 B 1 =0 L H"/>
-      <Row cells="0 1 C 1 =0 L H"/>
-      <Row cells="0 1 D 1 =0 L H"/>
-      <Row cells="0 1 E 1 =0 L H"/>
-      <Row cells="0 1 F 1 =0 L H"/>
+      <Row cells="0 1 0 =0 H L"/>
+      <Row cells="0 1 1 =0 L H"/>
+      <Row cells="0 1 2 =0 L H"/>
+      <Row cells="0 1 3 =0 L H"/>
+      <Row cells="0 1 4 =0 L H"/>
+      <Row cells="0 1 5 =0 L H"/>
+      <Row cells="0 1 6 =0 L H"/>
+      <Row cells="0 1 7 =0 L H"/>
+      <Row cells="0 1 8 =0 L H"/>
+      <Row cells="0 1 9 =0 L H"/>
+      <Row cells="0 1 A =0 L H"/>
+      <Row cells="0 1 B =0 L H"/>
+      <Row cells="0 1 C =0 L H"/>
+      <Row cells="0 1 D =0 L H"/>
+      <Row cells="0 1 E =0 L H"/>
+      <Row cells="0 1 F =0 L H"/>
     </Test>
     <Circuit type="HCP65 Hold Count">
       <Logic74Unit name="IC26" x="88" y="74" rotation="East" schematicSymbol="02815a33-b550-4afb-87c8-f9f68e13756a" schematicPins="Input 0=1,Input 1=2,Output=3" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="32" unit="A" pinSpacing="2"/>
+      <Logic74Unit name="IC28" x="127" y="70" rotation="East" schematicSymbol="0fb1d6d2-bdb8-4bb9-8e29-27091fb0e892" schematicPins="Input 0=2,Input 1=1,Output=4" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G02" unit="A" pinSpacing="2"/>
       <Logic74Unit name="IC26" x="82" y="29" rotation="East" schematicSymbol="15763b47-11f3-4344-a345-6c0bca765ca1" schematicPins="Input 0=12,Input 1=13,Output=11" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="32" unit="D" pinSpacing="2"/>
       <Logic74Unit name="IC26" x="88" y="88" rotation="East" schematicSymbol="5ae76e18-3fad-45ea-891c-92cf6cd8f839" schematicPins="Input 0=4,Input 1=5,Output=6" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="32" unit="B" pinSpacing="2"/>
       <Pin name="J1-2" x="24" y="30" rotation="West" schematicSymbol="6ec2fe1b-0ebb-4c1b-b4de-37a0ab9c0b6c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J1 2"/>
@@ -139,7 +104,7 @@
       <Pin name="~{CLK High Pulse}" x="24" y="75" rotation="West" schematicSymbol="6ec2fe1b-0ebb-4c1b-b4de-37a0ab9c0b6c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="1" inverting="true" clockNotch="true" connectorPins="J1 11"/>
       <Pin name="J1-24" x="44" y="25" rotation="East" schematicSymbol="6ec2fe1b-0ebb-4c1b-b4de-37a0ab9c0b6c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="24" inverting="false" clockNotch="false" connectorPins="J1 24"/>
       <Pin name="J1-23" x="44" y="30" rotation="East" schematicSymbol="6ec2fe1b-0ebb-4c1b-b4de-37a0ab9c0b6c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="23" inverting="false" clockNotch="false" connectorPins="J1 23"/>
-      <Pin name="~{RAM}" x="44" y="35" rotation="East" schematicSymbol="6ec2fe1b-0ebb-4c1b-b4de-37a0ab9c0b6c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="22" inverting="false" clockNotch="false" connectorPins="J1 22"/>
+      <Pin name="J1-22" x="44" y="35" rotation="East" schematicSymbol="6ec2fe1b-0ebb-4c1b-b4de-37a0ab9c0b6c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="22" inverting="false" clockNotch="false" connectorPins="J1 22"/>
       <Pin name="Count3" x="44" y="45" rotation="East" schematicSymbol="6ec2fe1b-0ebb-4c1b-b4de-37a0ab9c0b6c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="6" inverting="false" clockNotch="false" connectorPins="J1 20"/>
       <Pin name="L=C" x="44" y="50" rotation="East" schematicSymbol="6ec2fe1b-0ebb-4c1b-b4de-37a0ab9c0b6c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="4" inverting="false" clockNotch="false" connectorPins="J1 19"/>
       <Pin name="~{L=C}" x="44" y="55" rotation="East" schematicSymbol="6ec2fe1b-0ebb-4c1b-b4de-37a0ab9c0b6c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="5" inverting="true" clockNotch="false" connectorPins="J1 18"/>
@@ -149,8 +114,6 @@
       <Logic74Unit name="IC26" x="127" y="88" rotation="East" schematicSymbol="886da4a4-194d-4a60-9801-c02e4a897c4b" schematicPins="Input 0=9,Input 1=10,Output=8" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="32" unit="C" pinSpacing="2"/>
       <Logic74Package name="IC23" x="122" y="37" rotation="East" schematicSymbol="93e39bce-14cb-4281-9cdf-bc6bb2f91e27" schematicPins="Reset=1,Load=9,Clock=2,Data 0=3,Data 1=4,Data 2=5,Data 3=6,Enable=7,Enable Terminal=10,Count 0=14,Count 1=13,Count 2=12,Count 3=11,Terminal Count=15" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="163" pinSpacing="2" pinLayout="Reset=L0,Load=L2,Clock=L4,Data 0=L6,Data 1=L8,Data 2=L10,Data 3=L12,Enable=L14,Enable Terminal=L16,Count 0=R6,Count 1=R8,Count 2=R10,Count 3=R12,Terminal Count=R16"/>
       <Logic74Package name="IC24" x="57" y="79" rotation="East" schematicSymbol="fc815dac-e233-418b-8bc1-70fb6c962490" schematicPins="1A=1,1B=2,2A=4,2B=5,3A=9,3B=10,4A=12,4B=13,1Y=3,2Y=6,3Y=8,4Y=11" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="86" pinSpacing="2"/>
-      <Logic74Unit name="IC28" x="187" y="70" rotation="East" schematicSymbol="0fb1d6d2-bdb8-4bb9-8e29-27091fb0e892" schematicPins="Input 0=2,Input 1=1,Output=4" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G00" unit="A" pinSpacing="2"/>
-      <Logic74Unit name="IC29" x="187" y="88" rotation="East" schematicSymbol="f7e31115-64f1-43fc-aeb9-96e2bc8f917b" schematicPins="Input 0=2,Input 1=1,Output=4" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G08" unit="A" pinSpacing="2"/>
       <PositivePower name="5V" x="18" y="25" rotation="East" riseTime="1000000" rail="5V" voltage="5"/>
       <Ground name="GND" x="49" y="41" rotation="West" rail="GND"/>
       <Regulator name="IC2" x="50" y="129" rotation="East" schematicSymbol="c18a0e31-909c-47a8-ad6f-5bc047dcdec6" riseTime="200000" rail="3.3V" voltage="3.29999995" dropout="0.300000012" part="AP7365-33WG-7"/>
@@ -164,6 +127,9 @@
       <Tunnel name="Latch0" x="24" y="45" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.5250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="CLK High Pulse" x="67" y="38" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="9.2250000000000014" bottom="0.65000000000000002"/>
       <Tunnel name="CLK High Pulse" x="24" y="70" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="9.2250000000000014" bottom="0.65000000000000002"/>
+      <Tunnel name="L=C" x="150" y="70" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.0249999999999999" bottom="0.65000000000000002"/>
+      <Tunnel name="L=C" x="130" y="70" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.0249999999999999" bottom="0.65000000000000002"/>
+      <Tunnel name="L=C" x="47" y="50" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.0249999999999999" bottom="0.65000000000000002"/>
       <Tunnel name="Latch3" x="52" y="72" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.5250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="Latch3" x="18" y="66" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.5250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="Latch3" x="24" y="60" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.5250000000000004" bottom="0.65000000000000002"/>
@@ -178,6 +144,10 @@
       <Tunnel name="Count2" x="18" y="96" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.8250000000000002" bottom="0.65000000000000002"/>
       <Tunnel name="Count2" x="135" y="39" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="4.8250000000000002" bottom="0.65000000000000002"/>
       <Tunnel name="Count2" x="40" y="79" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="4.8250000000000002" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="117" y="35" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="117" y="37" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="117" y="39" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="117" y="41" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="50" y="131" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="Count1" x="41" y="66" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="4.8250000000000002" bottom="0.65000000000000002"/>
       <Tunnel name="Count1" x="52" y="82" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.8250000000000002" bottom="0.65000000000000002"/>
@@ -186,14 +156,9 @@
       <Tunnel name="~{L=C}" x="47" y="55" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="3.2035714285714287" bottom="0.82857142857142851"/>
       <Tunnel name="~{L=C}" x="67" y="28" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.2035714285714287" bottom="0.82857142857142851"/>
       <Tunnel name="~{L=C}" x="129" y="88" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="3.2035714285714287" bottom="0.82857142857142851"/>
-      <Tunnel name="~{L=C}" x="150" y="88" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="3.2035714285714287" bottom="0.82857142857142851"/>
-      <Tunnel name="~{L=C}" x="161" y="69" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.2035714285714287" bottom="0.82857142857142851"/>
-      <Tunnel name="~{L=C}" x="161" y="87" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.2035714285714287" bottom="0.82857142857142851"/>
+      <Tunnel name="~{L=C}" x="150" y="76" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="3.2035714285714287" bottom="0.82857142857142851"/>
       <Tunnel name="3.3V" x="77" y="129" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="3.3V" x="117" y="35" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="3.3V" x="117" y="37" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="3.3V" x="117" y="39" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="3.3V" x="117" y="41" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="3.3V" x="116" y="31" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="3.3V" x="117" y="43" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="3.3V" x="117" y="45" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="~{CLK High Pulse}" x="61" y="30" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="9.4035714285714302" bottom="0.82857142857142851"/>
@@ -201,13 +166,6 @@
       <Tunnel name="Latch2" x="52" y="76" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.5250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="Latch2" x="11" y="68" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.5250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="Latch2" x="24" y="55" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.5250000000000004" bottom="0.65000000000000002"/>
-      <Tunnel name="L=C" x="47" y="50" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.0249999999999999" bottom="0.65000000000000002"/>
-      <Tunnel name="L=C" x="210" y="70" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.0249999999999999" bottom="0.65000000000000002"/>
-      <Tunnel name="~{RAM}" x="155" y="71" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.6035714285714282" bottom="0.82857142857142851"/>
-      <Tunnel name="~{RAM}" x="167" y="89" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.6035714285714282" bottom="0.82857142857142851"/>
-      <Tunnel name="~{RAM}" x="47" y="35" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="3.6035714285714282" bottom="0.82857142857142851"/>
-      <Tunnel name="~{Load}" x="210" y="88" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="3.8035714285714284" bottom="0.82857142857142851"/>
-      <Tunnel name="~{Load}" x="116" y="31" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.8035714285714284" bottom="0.82857142857142851"/>
       <Trace x0="63" y0="73" x1="87" y1="73"/>
       <Trace x0="78" y0="75" x1="87" y1="75"/>
       <Trace x0="78" y0="77" x1="78" y1="75"/>
@@ -222,7 +180,6 @@
       <Trace x0="47" y0="45" x1="44" y1="45"/>
       <Trace x0="47" y0="60" x1="44" y1="60"/>
       <Trace x0="47" y0="50" x1="44" y1="50"/>
-      <Trace x0="47" y0="35" x1="44" y1="35"/>
       <Trace x0="45" y0="70" x1="44" y1="70"/>
       <Trace x0="45" y0="67" x1="45" y1="70"/>
       <Trace x0="40" y0="67" x1="45" y1="67"/>
@@ -238,17 +195,14 @@
       <Trace x0="67" y0="28" x1="81" y1="28"/>
       <Trace x0="143" y0="41" x1="127" y1="41"/>
       <Trace x0="143" y0="35" x1="127" y1="35"/>
-      <Trace x0="167" y0="89" x1="186" y1="89"/>
+      <Trace x0="150" y0="70" x1="130" y1="70"/>
       <Trace x0="61" y0="30" x1="81" y1="30"/>
-      <Trace x0="210" y0="70" x1="190" y1="70"/>
-      <Trace x0="150" y0="88" x1="129" y1="88"/>
-      <Trace x0="210" y0="88" x1="189" y1="88"/>
       <Trace x0="77" y0="129" x1="54" y1="129"/>
       <Trace x0="151" y0="37" x1="127" y1="37"/>
-      <Trace x0="161" y0="69" x1="186" y1="69"/>
-      <Trace x0="161" y0="87" x1="186" y1="87"/>
-      <Trace x0="155" y0="71" x1="186" y1="71"/>
       <Trace x0="116" y0="29" x1="84" y1="29"/>
+      <Trace x0="140" y0="88" x1="129" y1="88"/>
+      <Trace x0="140" y0="76" x1="140" y1="88"/>
+      <Trace x0="150" y0="76" x1="140" y1="76"/>
       <Trace x0="115" y0="88" x1="90" y1="88"/>
       <Trace x0="115" y0="89" x1="115" y1="88"/>
       <Trace x0="126" y0="89" x1="115" y1="89"/>
@@ -261,6 +215,9 @@
       <Trace x0="43" y0="86" x1="52" y1="86"/>
       <Trace x0="43" y0="92" x1="43" y1="86"/>
       <Trace x0="18" y0="92" x1="43" y1="92"/>
+      <Trace x0="111" y0="74" x1="90" y1="74"/>
+      <Trace x0="111" y0="69" x1="111" y1="74"/>
+      <Trace x0="126" y0="69" x1="111" y1="69"/>
       <Trace x0="45" y0="74" x1="52" y1="74"/>
       <Trace x0="45" y0="73" x1="45" y1="74"/>
       <Trace x0="36" y0="73" x1="45" y1="73"/>
@@ -271,12 +228,11 @@
       <Trace x0="13" y0="77" x1="29" y1="77"/>
       <Trace x0="13" y0="72" x1="13" y1="77"/>
       <Trace x0="12" y0="72" x1="13" y1="72"/>
+      <Trace x0="111" y0="87" x1="111" y1="74"/>
+      <Trace x0="126" y0="87" x1="111" y1="87"/>
       <Trace x0="46" y0="76" x1="52" y1="76"/>
       <Trace x0="46" y0="68" x1="46" y1="76"/>
       <Trace x0="11" y0="68" x1="46" y1="68"/>
-      <Trace x0="115" y0="74" x1="90" y1="74"/>
-      <Trace x0="115" y0="87" x1="115" y1="74"/>
-      <Trace x0="126" y0="87" x1="115" y1="87"/>
       <Trace x0="38" y0="82" x1="52" y1="82"/>
       <Trace x0="38" y0="90" x1="38" y1="82"/>
       <Trace x0="10" y0="90" x1="38" y1="90"/>
@@ -285,6 +241,9 @@
       <Trace x0="39" y0="81" x1="46" y1="81"/>
       <Trace x0="39" y0="96" x1="39" y1="81"/>
       <Trace x0="18" y0="96" x1="39" y1="96"/>
+      <Trace x0="115" y0="71" x1="126" y1="71"/>
+      <Trace x0="115" y0="88" x1="115" y1="71"/>
+      <Trace x0="90" y0="88" x1="115" y1="88"/>
       <Trace x0="111" y0="33" x1="117" y1="33"/>
       <Trace x0="111" y0="38" x1="111" y1="33"/>
       <Trace x0="67" y0="38" x1="111" y1="38"/>
