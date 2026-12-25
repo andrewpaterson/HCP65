@@ -210,6 +210,7 @@ uint16 UARTTestChildOwnership(uint16 uiRS232, uint16* puiRS232)
 // reads a full buffer at a time so that the far end is held off.
 //
 //////////////////////////////////////////////////////////////////////////
+//noinspection DuplicatedCode: the test's steps, each with a failure of its own.
 uint16 UARTTestStream(uint16 uiRS232)
 {
 	uint8	uiValue;
@@ -292,6 +293,7 @@ uint16 UARTTestStream(uint16 uiRS232)
 // end sends xor $20.
 //
 //////////////////////////////////////////////////////////////////////////
+//noinspection DuplicatedCode: the test's steps, each with a failure of its own.
 uint16 UARTTestEcho(uint16 uiTTL)
 {
 	uint32	uiDone;

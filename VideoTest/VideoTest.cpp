@@ -376,6 +376,7 @@ uint16 VideoTestBlitImage(uint16 uiImage, int16 x, int16 y, bool bClip, int16 iC
 //////////////////////////////////////////////////////////////////////////
 uint16 VideoTestImages(const uint8* puiOpaque, uint32 uiOpaqueSize, const uint8* puiTransparent, uint32 uiTransparentSize)
 {
+	//noinspection DuplicatedCode: the rows each test expects of its picture.
 	static const uint8	auiOpaque0[] = { 0x77, 0x01, 0x02, 0x03, 0x04, 0x77 };
 	static const uint8	auiOpaque1[] = { 0x77, 0x05, 0x06, 0x07, 0x08, 0x77 };
 	static const uint8	auiOpaque2[] = { 0x77, 0x09, 0x0A, 0x0B, 0x0C, 0x77 };
@@ -779,6 +780,7 @@ bool VideoTestScaledBlit(uint16 uiImage, const uint8* puiPixels, uint16 uiWidth,
 // refused (KERNAL_DEVICE_NOT_FOUND).
 //
 //////////////////////////////////////////////////////////////////////////
+//noinspection DuplicatedCode: the test's steps, each with a failure of its own.
 uint16 VideoTestScaled(const uint8* puiOpaque, uint32 uiOpaqueSize, const uint8* puiTransparent, uint32 uiTransparentSize, bool bGraphics)
 {
 	static uint8	auiOpaquePixels[4 * 3];
@@ -1217,6 +1219,7 @@ uint16 VideoTestFills(void)
 //////////////////////////////////////////////////////////////////////////
 uint16 VideoTestScreen(bool bGraphics)
 {
+	//noinspection DuplicatedCode: the rows each test expects of its picture.
 	static const uint8	auiOpaque0[] = { 0x77, 0x01, 0x02, 0x03, 0x04, 0x77 };
 	static const uint8	auiOpaque1[] = { 0x77, 0x05, 0x06, 0x07, 0x08, 0x77 };
 	static const uint8	auiOpaque2[] = { 0x77, 0x09, 0x0A, 0x0B, 0x0C, 0x77 };
