@@ -258,6 +258,30 @@ static bool ConformanceBuild(CCPP65Builder* pcBuilder, const char* szSource, CCP
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Libc65's units named in aszUnits, pairs of a library and a file ended
+// by NULL, added as a library's: each is linked only if the program needs
+// it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void ConformanceAddLibraryUnits(CCPP65Builder* pcBuilder, const char** aszUnits)
+{
+	CFileUtil	cFileUtil;
+	CChars		szLibrary;
+	size		i;
+
+	for (i = 0; aszUnits[i]; i += 2)
+	{
+		TestCPP65LibrariesDirectory(&szLibrary, aszUnits[i]);
+		szLibrary.Append(aszUnits[i]);
+		cFileUtil.FullPath(&szLibrary);
+		pcBuilder->AddUnit(aszUnits[i], szLibrary.Text(), aszUnits[i + 1], true);
+		szLibrary.Kill();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // ConformanceBuild's build, with soft float or without, with <atomic>'s
 // units or without, and Libc65's units that operator new and the
 // exceptions' runtime stand on as a library (bLibrary, and always with
@@ -276,7 +300,6 @@ static bool ConformanceBuildWith(CCPP65Builder* pcBuilder, const char* szSource,
 	CChars				szLibc65;
 	CChars				szTables;
 	bool				bBuilt;
-	size				i;
 
 	pcBuilder->SetTarget(pcTarget);
 	pcBuilder->GetOptions()->mbExceptions = bExceptions;
@@ -353,34 +376,16 @@ static bool ConformanceBuildWith(CCPP65Builder* pcBuilder, const char* szSource,
 	{
 		static const char*	aszDifferential[] = { "Libc65", "stdio.cpp", "Libc65", "host.cpp", "Libc65", "math.cpp", NULL };
 
-		for (i = 0; aszDifferential[i]; i += 2)
-		{
-			TestCPP65LibrariesDirectory(&szLibc65, aszDifferential[i]);
-			szLibc65.Append(aszDifferential[i]);
-			cFileUtil.FullPath(&szLibc65);
-			pcBuilder->AddUnit(aszDifferential[i], szLibc65.Text(), aszDifferential[i + 1], true);
-			szLibc65.Kill();
-		}
+		ConformanceAddLibraryUnits(pcBuilder, aszDifferential);
 	}
 	if (bExceptions || bLibrary || gbConformanceDifferential)
 	{
 		//The exceptions' runtime and what it stands on (malloc), as a library: a unit is linked only if the program
 		//needs it, so a case that throws nothing is as it was.
-		for (i = 0; aszExceptions[i]; i += 2)
+		ConformanceAddLibraryUnits(pcBuilder, aszExceptions);
+		if (pcTarget == TestCPPTargetW65C816())
 		{
-			TestCPP65LibrariesDirectory(&szLibc65, aszExceptions[i]);
-			szLibc65.Append(aszExceptions[i]);
-			cFileUtil.FullPath(&szLibc65);
-			pcBuilder->AddUnit(aszExceptions[i], szLibc65.Text(), aszExceptions[i + 1], true);
-			szLibc65.Kill();
-		}
-		for (i = 0; (pcTarget == TestCPPTargetW65C816()) && aszExceptionsW65C816[i]; i += 2)
-		{
-			TestCPP65LibrariesDirectory(&szLibc65, aszExceptionsW65C816[i]);
-			szLibc65.Append(aszExceptionsW65C816[i]);
-			cFileUtil.FullPath(&szLibc65);
-			pcBuilder->AddUnit(aszExceptionsW65C816[i], szLibc65.Text(), aszExceptionsW65C816[i + 1], true);
-			szLibc65.Kill();
+			ConformanceAddLibraryUnits(pcBuilder, aszExceptionsW65C816);
 		}
 	}
 	bBuilt &= pcBuilder->Link();
