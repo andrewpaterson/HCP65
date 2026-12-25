@@ -15,6 +15,9 @@ HCP65 Audio Board - schematic faults
    Decode Stage A's ~{Reset}_OUT).  See Component Boards/Flags Enable
    Interrupt/Flags Enable Interrupt Faults.txt.
 
+   Fixed in the schematic 2026-12-25: B8 pin 32 is on ~{Reset}, and so is Device Decode Stage A's ~{Reset}_OUT (B11
+   pin 19), which was open too.  The PCB is still to be updated and routed.
+
 The board also uses standard boards with faults of their own, which it has
 with them (see each one's Faults file in Component Boards):
   - Clock Hold Standard: a NOR where an OR is needed, so the clock hold code

@@ -19,7 +19,7 @@
     <Include file="../Graphics Main Data/Graphics Main Data.xml"/>
     <Include file="../Graphics Signals/Graphics Signals.xml"/>
     <Include file="../Graphics Transparency/Graphics Transparency.xml"/>
-    <Schematic file="../../../../Kicad/Computer/Graphics/Graphics Board/Graphics Board.kicad_sch" madeWith="12" contents="-732667172117201153" converted="-8515390152648478281" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Graphics/Graphics Board/Graphics Board.kicad_sch" madeWith="12" contents="142867504453140207" converted="1531533481737144299" pinsPlaced="false">
       <Connector reference="J5" pins="98">
         <ConnectorPin number="B1" x="33.020000000000003" y="92.709999999999994" supply="12V"/>
         <ConnectorPin number="B2" x="33.020000000000003" y="95.25" supply="GND"/>
@@ -1225,6 +1225,7 @@
       <Tunnel name="~{A3}" x="231" y="24" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="2.5035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{A3}" x="195" y="118" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.5035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}" x="231" y="26" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Reset}" x="160" y="35" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}" x="349" y="9" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}" x="274" y="122" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Device Select}" x="197" y="16" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="8.1035714285714278" bottom="0.82857142857142851"/>

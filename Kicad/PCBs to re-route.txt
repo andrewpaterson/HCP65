@@ -21,7 +21,9 @@ Update and route
 [ ] Computer/Component Boards/Flags Enable Interrupt
 [ ] Computer/Component Boards/GPIO 4bit
 [ ] Computer/Component Boards/State Reader 8bit
+[ ] Computer/Coprocessor/Coprocessor Board - Main
 [ ] Computer/Coprocessor/Coprocessor Clock
+[ ] Computer/Graphics/Graphics Board
 [ ] Computer/LCD/LCD Board
 [ ] Computer/LCD/LCD Display
 [ ] Computer/Main/Clock Device
@@ -50,12 +52,12 @@ Update and route
 [ ] Computer/SD Card/SD Card Read Signals
 [ ] Computer/SD Card/SD Card Write Signals
 [ ] Computer/SDRAM/Microcode Memory
-[ ] Computer/SDRAM/SDRAM Board
 [ ] Computer/SNES/SNES Controller Clock
 [ ] Computer/UART/TTL5V
 [ ] Computer/UART/UART Board
 [ ] Computer/VIA/VIA Board
 [ ] Computer/VIA/VIA Control
+[ ] Computer/Video/Video Board - Signals
 [ ] Computer/Video/Video Signal Dragger
 [ ] Programmers/EPM570 Programmer
 [ ] Speed/Speed
@@ -75,6 +77,7 @@ Not routed yet
 --------------
 
 [ ] Computer/SDRAM/SDRAM 64MB
+[ ] Computer/SDRAM/SDRAM Board
 [ ] Computer/SDRAM/SDRAM Clock
 [ ] Computer/SDRAM/SDRAM Conditions
 [ ] Computer/SDRAM/SDRAM Data Path
