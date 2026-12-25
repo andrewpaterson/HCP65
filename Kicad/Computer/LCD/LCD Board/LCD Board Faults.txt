@@ -12,6 +12,13 @@ HCP65 LCD and SNES Board - schematic faults
 
    Fix: ~OE (IC11 pin 19) to GND.  DIR is already on 5V (A to B).
 
+   IC11's unused half was the wrong way round as well: B3-B7 (pins 11-15), which are outputs once it is enabled, were
+   on GND, and the inputs they follow, A3-A7 (pins 5-9), were open.  Enabled, it could have driven five outputs into
+   GND.
+
+   Fixed in the schematic 2026-12-25: pin 19 is GND, A3-A7 are GND and B3-B7 aren't connected.  Simulated, E, RS and
+   R/~W reach the display.  The LCD Display's PCB is still to be updated and routed.
+
 2. The SNES clock is far too fast for a controller (SNES Controller Clock)
 
    The SNES Controller Clock counts the device clock (Device CLK, J1 B15, the
