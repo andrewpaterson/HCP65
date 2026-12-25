@@ -1039,6 +1039,7 @@ void CIRW65C816Code::SetMarkers(CIRLineMarkers* pcMarkers)
 // iFirst's markers then iSecond's.
 //
 //////////////////////////////////////////////////////////////////////////
+//noinspection DuplicatedCode: CIR65Code's: the two processors' code share no base.
 int32 CIRW65C816Code::JoinMarkers(int32 iFirst, int32 iSecond)
 {
 	if (iFirst == IR_NO_MARKERS)

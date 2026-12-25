@@ -33,6 +33,7 @@ void CHCP65UARTPrinter::Kill(void)
 // RTS and DTR on.
 //
 //////////////////////////////////////////////////////////////////////////
+//noinspection DuplicatedCode: CHCP65Terminal's: each host keeps its own UART, which CHCP65UARTHost doesn't.
 void CHCP65UARTPrinter::Attach(CHCP65UART* pcUART)
 {
 	Detach();
