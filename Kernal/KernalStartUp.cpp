@@ -165,7 +165,7 @@ bool KernalStartUp(void)
 		return false;
 	}
 	gsKernalStatus.uiSDSocket = uiSocket;
-	gsKernalStatus.uiNumSectors = (uint32)(pcCard->GetTotalSectors() + 1);
+	gsKernalStatus.uiNumSectors = (uint32)pcCard->GetTotalSectors();
 	gsKernalStatus.uiFileSystem = (uint16)gcKernalVolume.GetFileSystemType();
 	gsKernalStatus.uiNumClusters = gcKernalVolume.GetNumClusters();
 	gsKernalStatus.uiFreeClusters = gcKernalVolume.GetTotalFreeClusters();
