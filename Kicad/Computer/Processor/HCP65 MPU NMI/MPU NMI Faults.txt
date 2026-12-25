@@ -30,6 +30,8 @@ What the board is meant to do (as traced, with IC6 wired as a NOR as intended):
    Fix: correct the symbol's pin numbers (it is also used by Kernal Mode, Device Reset, Instruction Code, Device
    Decode stage A/B and Processor Full Device) and re-route IC6.
 
+   Fixed in the schematic 2026-12-25, and in the library.  The PCB is still to be updated and routed.
+
 2. NMI can fire straight after reset (IC8, IC13)
 
    The four flags have no reset path: ~SD is tied high and ~RD only comes from software, so they power up random.

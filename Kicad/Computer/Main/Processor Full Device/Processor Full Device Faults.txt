@@ -16,7 +16,7 @@ other MPUs and see their interrupts.
   onto DO0-DO2 for Y0-Y3.  IC16 (74LVC541) puts DO0-DO2 (and 0s on D3-D7) onto D0-D7.
 - ~{Device Interrupt} = AND of the three ~{MPUn IRQ}_{in} (IC5).
 
-The Mainboard Full's B13 socket matches this board's J1 pin for pin.  Every part's pinout is right except IC10's.
+The Mainboard Full's B13 socket matches this board's J1 pin for pin.  Every part's pinout is right.
 
 1. IC10's symbol has the 74LVC00's pinout, not the 74LVC02's
 
@@ -34,6 +34,9 @@ The Mainboard Full's B13 socket matches this board's J1 pin for pin.  Every part
 
    Fix: correct the symbol's pin numbers (it is also used by Device Decode stage A and B, Kernal Mode, Device Reset,
    Instruction Code and MPU NMI) and re-route IC10.  Better, see fault 2.
+
+   Fixed in the schematic 2026-12-25, and in the library.  The PCB is still to be updated and routed.
+   Fault 2 is still open, and its fix puts another part in IC10's place.
 
 2. The registers latch at the start of the write, before the data is valid (IC12, IC13, IC14)
 

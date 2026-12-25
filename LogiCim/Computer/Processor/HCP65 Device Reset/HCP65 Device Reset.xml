@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 Device Reset/HCP65 Device Reset.kicad_sch" madeWith="12" contents="-4085280894087020804" converted="-7879160357489434012" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 Device Reset/HCP65 Device Reset.kicad_sch" madeWith="12" contents="2973902895302415622" converted="6341598696328703154" pinsPlaced="true">
       <Connector reference="J4" pins="40">
         <ConnectorPin number="1" x="53.340000000000003" y="83.819999999999993"/>
         <ConnectorPin number="2" x="53.340000000000003" y="86.359999999999999"/>
@@ -45,7 +45,6 @@
         <ConnectorPin number="21" x="73.659999999999997" y="132.07999999999998"/>
       </Connector>
     </Schematic>
-    <FaultMark mark="Recorded" fault="Wrong pinout" part="IC7" symbol="a486fa45-7d5c-4c53-bc55-04d3c1b4fac9" pin="1" text="1"/>
     <Test name="Writes" circuit="HCP65 Device Reset">
       <Column pins="~{Reset}"/>
       <Column pins="~{WD}"/>
@@ -87,7 +86,7 @@
       <Logic74Package name="IC6" x="169" y="52" rotation="East" schematicSymbol="726619c2-625c-4728-90a3-8fd5ec9e62f0" schematicPins="CP=11,MR=1,D0=3,D1=4,D2=7,D3=8,D4=13,D5=14,D6=17,D7=18,Q0=2,Q1=5,Q2=6,Q3=9,Q4=12,Q5=15,Q6=16,Q7=19" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="273" pinSpacing="2" singlePins="false" pinLayout="D=L10,Q=R10,CP=L2,MR=L0"/>
       <Logic74Package name="IC8" x="95" y="41" rotation="East" schematicSymbol="828873c4-9148-4f5e-a938-2879d1ea6f30" schematicPins="1A=1,1B=2,2A=4,2B=5,3A=9,3B=10,4A=12,4B=13,1Y=3,2Y=6,3Y=8,4Y=11" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="08" pinSpacing="2"/>
       <Logic74Package name="IC9" x="169" y="87" rotation="East" schematicSymbol="9831be30-a700-43a4-a4f9-0665465ff83b" schematicPins="CP=11,D0=3,D1=4,D2=7,D3=8,D4=13,D5=14,D6=17,D7=18,Q0=2,Q1=5,Q2=6,Q3=9,Q4=12,Q5=15,Q6=16,Q7=19,MR=1" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="273" pinSpacing="2" pinLayout="CP=L2,D0=L4,D1=L6,D2=L8,D3=L10,D4=L12,D5=L14,D6=L16,D7=L18,Q0=R4,Q1=R6,Q2=R8,Q3=R10,Q4=R12,Q5=R14,Q6=R16,Q7=R18,MR=L0"/>
-      <Logic74Package name="IC7" x="48" y="40" rotation="East" schematicSymbol="a486fa45-7d5c-4c53-bc55-04d3c1b4fac9" schematicPins="1A=1,1B=2,2A=4,2B=5,3A=9,3B=10,4A=12,4B=13,1Y=3,2Y=6,3Y=8,4Y=11" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="02" pinSpacing="2"/>
+      <Logic74Package name="IC7" x="48" y="40" rotation="East" schematicSymbol="a486fa45-7d5c-4c53-bc55-04d3c1b4fac9" schematicPins="1A=2,1B=3,2A=5,2B=6,3A=8,3B=9,4A=11,4B=12,1Y=1,2Y=4,3Y=10,4Y=13" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="02" pinSpacing="2"/>
       <Logic74Package name="IC2" x="169" y="25" rotation="East" schematicSymbol="c2aa4e67-695b-4f91-b520-e9150b80c020" schematicPins="CP=11,D0=3,D1=4,D2=7,D3=8,D4=13,D5=14,D6=17,D7=18,Q0=2,Q1=5,Q2=6,Q3=9,Q4=12,Q5=15,Q6=16,Q7=19,MR=1" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="273" pinSpacing="2" pinLayout="CP=L2,D0=L4,D1=L6,D2=L8,D3=L10,D4=L12,D5=L14,D6=L16,D7=L18,Q0=R4,Q1=R6,Q2=R8,Q3=R10,Q4=R12,Q5=R14,Q6=R16,Q7=R18,MR=L0"/>
       <Pin name="~{Reset}_{Device}1" x="42" y="66" rotation="West" schematicSymbol="da38f21d-cac3-4e24-af90-b324843ff761" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="5" inverting="true" clockNotch="false" connectorPins="J4 1"/>
       <Pin name="~{Reset}_{Device}2" x="42" y="71" rotation="West" schematicSymbol="da38f21d-cac3-4e24-af90-b324843ff761" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="6" inverting="true" clockNotch="false" connectorPins="J4 2"/>

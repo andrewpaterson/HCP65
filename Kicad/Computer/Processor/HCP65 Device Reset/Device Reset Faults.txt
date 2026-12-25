@@ -24,6 +24,8 @@ Processor Board, so it is never written; that is harmless.
    Fix: correct the symbol's pin numbers (it is also used by Kernal Mode, Instruction Code, MPU NMI, Device Decode
    stage A/B and Processor Full Device) and re-route IC7.
 
+   Fixed in the schematic 2026-12-25, and in the library.  The PCB is still to be updated and routed.
+
 2. The registers' clocks are a race (IC8)
 
    The Write net is high only while PHI2 is high, and ~{CLK} (~{PHI2}) is high only while PHI2 is low.  Their AND is

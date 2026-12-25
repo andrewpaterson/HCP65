@@ -32,6 +32,8 @@ What the board does:
    Fix: correct the symbol's pin numbers (it is also used by Kernal Mode, Device Reset, MPU NMI, Device Decode stage
    A/B and Processor Full Device) and re-route IC10.
 
+   Fixed in the schematic 2026-12-25, and in the library.  The PCB is still to be updated and routed.
+
 2. OP0-OP7 hold the byte before the opcode (IC1, IC16)
 
    Opcode Valid rises early in the opcode fetch cycle, a few ns after the address is valid.  IC16 latches on that
