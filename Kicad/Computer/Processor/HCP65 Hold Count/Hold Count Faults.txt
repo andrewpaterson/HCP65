@@ -36,6 +36,18 @@ Clock Hold board's ~{Hold High}.
    makes main memory 100ns at 20MHz.  A hold of 0 has to be one clock, 50ns, for main memory too: see Processor Board
    Faults.txt, fault 14.
 
+   The chip fitted on the built board looks like a 74LVC161 (seen 2026-12-25), though the schematic, the PCB and its
+   silkscreen say 74LVC163.  The two have the same pins, but a 161's ~MR acts at once, without a clock.  That board has
+   never run a program, because of the other faults, so it doesn't show that the hold works.
+
+   Simulated in LogiCim on Mainboard Small at 20MHz, with a 161 and nothing else changed:
+   - A hold of 0 is right: one CLK, 50ns, every time.
+   - A hold of 3 is one CLK too, so the ROM is read too soon and the programs fail.  H0-H2 change to 3 about 11ns after
+     PHI2 rises, as CLK High Pulse does, so L=C is still high from the hold of 0 before it (fault 3).
+   - On this board alone, with H0-H2 already at 3, the count goes back to 0 as soon as it reaches 3, while the pulse is
+     still high.
+   So a 161 mends the reset for a hold of 0, and longer holds still need H0-H2 sooner.
+
 2. H0-H2 reach Latch0-2 in reverse bit order (on the Processor Board)
 
    H0 is the least significant bit (decided 2026-11-23), as the MPU Memory board, the main bus's HD0-HD2 and every
