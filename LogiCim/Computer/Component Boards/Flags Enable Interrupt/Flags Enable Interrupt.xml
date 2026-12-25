@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Flags Enable Interrupt/Flags Enable Interrupt.kicad_sch" madeWith="12" contents="-5097087677939734462" converted="-5005241712746725559" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Flags Enable Interrupt/Flags Enable Interrupt.kicad_sch" madeWith="12" contents="1018080716529438093" converted="-5611974715474865589" pinsPlaced="true">
       <Connector reference="J1" pins="32">
         <ConnectorPin number="1" x="33.019999999999996" y="147.31999999999999" supply="5V"/>
         <ConnectorPin number="2" x="33.019999999999996" y="149.85999999999999"/>
@@ -119,6 +119,17 @@
       <Row cells="1 C 1 0 0 0 . H L X H L"/>
       <Row cells="1 0 1 1 0 0 . H L X L H" note="Cleared"/>
       <Row cells="1 0 1 0 0 0 . H L X L H"/>
+      <Row cells="1 C 1 0 0 0 . H L X L H" note="It stays cleared"/>
+      <Row cells="1 C 0 0 0 0 . H L X H L" note="Raised again"/>
+      <Row cells="1 0 0 1 0 0 . H L X L H" note="Cleared, with what set it still there"/>
+      <Row cells="1 0 0 0 0 0 . H L X L H"/>
+      <Row cells="1 C 0 0 0 0 . H L X H L" note="so it comes back"/>
+      <Row cells="1 0 1 0 0 0 . H L X H L"/>
+      <Row cells="1 0 1 0 1 0 40 H L X H L" note="Interrupt Enable off"/>
+      <Row cells="1 0 1 0 0 0 40 H L X L H" note="clears it"/>
+      <Row cells="1 0 1 0 1 0 C0 H L X L H"/>
+      <Row cells="1 0 1 0 0 0 C0 H L X L H" note="and back on"/>
+      <Row cells="1 C 1 0 0 0 . H L X L H" note="leaves it cleared"/>
     </Test>
     <Test name="No interrupt unless it is enabled" circuit="Flags Enable Interrupt">
       <Column pins="~{Reset}"/>
@@ -190,10 +201,6 @@
       <Tunnel name="GND" x="77" y="59" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="77" y="61" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="41" y="61" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="GND" x="77" y="39" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="GND" x="77" y="41" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="GND" x="112" y="58" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="GND" x="112" y="60" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="70" y="152" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="201" y="24" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="201" y="28" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
@@ -242,6 +249,7 @@
       <Tunnel name="D1" x="32" y="101" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="D1" x="26" y="194" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="~{Interrupt}" x="51" y="139" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="5.7035714285714283" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Interrupt}" x="77" y="39" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="5.7035714285714283" bottom="0.82857142857142851"/>
       <Tunnel name="~{Interrupt}" x="211" y="18" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="5.7035714285714283" bottom="0.82857142857142851"/>
       <Tunnel name="D3" x="226" y="110" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="D3" x="27" y="91" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
@@ -265,7 +273,7 @@
       <Tunnel name="Write Clear Interrupt" x="26" y="134" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="11.525" bottom="0.65000000000000002"/>
       <Tunnel name="Write Clear Interrupt" x="80" y="20" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="11.525" bottom="0.65000000000000002"/>
       <Tunnel name="~{Set Interrupt on CLK}" x="26" y="139" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="12.00357142857143" bottom="0.82857142857142851"/>
-      <Tunnel name="~{Set Interrupt on CLK}" x="201" y="20" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="12.00357142857143" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Set Interrupt on CLK}" x="77" y="41" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="12.00357142857143" bottom="0.82857142857142851"/>
       <Tunnel name="Read Flags" x="26" y="149" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="6.8250000000000011" bottom="0.65000000000000002"/>
       <Tunnel name="Read Flags" x="207" y="100" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="6.8250000000000011" bottom="0.65000000000000002"/>
       <Tunnel name="Read Flags" x="165" y="98" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="6.8250000000000011" bottom="0.65000000000000002"/>
@@ -273,6 +281,11 @@
       <Tunnel name="Write Flags" x="79" y="138" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="6.8250000000000011" bottom="0.65000000000000002"/>
       <Tunnel name="~{Write Flags}" x="82" y="138" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.003571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{Write Flags}" x="37" y="79" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="7.003571428571429" bottom="0.82857142857142851"/>
+      <Tunnel name="Next Interrupt" x="81" y="40" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="8.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="Next Interrupt" x="112" y="58" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="8.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="Next Interrupt" x="112" y="60" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="8.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="~{Next Interrupt}" x="116" y="59" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="8.4035714285714285" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Next Interrupt}" x="201" y="20" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="8.4035714285714285" bottom="0.82857142857142851"/>
       <Splitter name="" x="20" y="81" rotation="West" bitWidth="8" fanOut="8" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="7 6 5 4 3 2 0 1"/>
       <Splitter name="" x="235" y="116" rotation="East" bitWidth="8" fanOut="8" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="0 1 2 3 4 5 7 6"/>
       <Splitter name="" x="191" y="106" rotation="West" bitWidth="6" fanOut="6" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="5 4 3 2 1 0"/>
@@ -469,9 +482,11 @@
       <Trace x0="136" y0="80" x1="118" y1="80"/>
       <Trace x0="136" y0="18" x1="136" y1="80"/>
       <Trace x0="161" y0="18" x1="136" y1="18"/>
-      <Trace x0="159" y0="16" x1="161" y1="16"/>
-      <Trace x0="159" y0="22" x1="159" y1="16"/>
-      <Trace x0="194" y0="22" x1="159" y1="22"/>
+      <Trace x0="160" y0="16" x1="161" y1="16"/>
+      <Trace x0="160" y0="14" x1="160" y1="16"/>
+      <Trace x0="191" y0="14" x1="160" y1="14"/>
+      <Trace x0="191" y0="22" x1="191" y1="14"/>
+      <Trace x0="194" y0="22" x1="191" y1="22"/>
       <Trace x0="194" y0="93" x1="194" y1="22"/>
       <Trace x0="193" y0="93" x1="194" y1="93"/>
       <Trace x0="193" y0="104" x1="193" y1="93"/>

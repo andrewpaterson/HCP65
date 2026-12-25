@@ -7141,7 +7141,7 @@
 		)
 		(uuid "19eace8d-a76f-4300-903f-be47d6f1e588")
 	)
-	(text "~{Interrupt} can only go low if:\n  Enable is high\n  Interrupt Enable is high\n  Write Clear Interupt is low"
+	(text "~{Interrupt} can only go low if:\n  Enable is high\n  Interrupt Enable is high\n  Write Clear Interupt is low\n\nIt stays low until one of them changes."
 		(exclude_from_sim no)
 		(at 179.07 39.37 0)
 		(effects
@@ -7196,16 +7196,8 @@
 		(uuid "8d69bca3-9e00-4787-85c0-536cf217b3e6")
 	)
 	(no_connect
-		(at 110.49 50.8)
-		(uuid "d4f8de4e-e6e5-4cb0-a7fb-4f1d8e64d2b4")
-	)
-	(no_connect
 		(at 110.49 76.2)
 		(uuid "af29ab5d-3cd0-4b7c-91ae-2affb30bea98")
-	)
-	(no_connect
-		(at 154.94 74.93)
-		(uuid "5e6c977b-d22f-4d6d-823e-c4b2c09d025e")
 	)
 	(no_connect
 		(at 66.04 77.47)
@@ -9094,16 +9086,6 @@
 		)
 		(uuid "96317b79-f537-4048-875b-b697537cb2d5")
 	)
-	(label "~{Set Interrupt on CLK}"
-		(at 243.84 25.4 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "9acac2c3-d3e0-4da5-888e-91bcd278dfb3")
-	)
 	(label "Enable"
 		(at 85.09 100.33 180)
 		(effects
@@ -9515,26 +9497,6 @@
 		(uuid "e334acf9-2713-4aaf-9ffd-0896434b52aa")
 	)
 	(label "GND"
-		(at 85.09 49.53 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "fd607c26-f8fb-4784-901e-ea247a1434f5")
-	)
-	(label "GND"
-		(at 85.09 52.07 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "6c7a90d8-5099-4c4f-8806-5161bc828bdd")
-	)
-	(label "GND"
 		(at 85.09 74.93 180)
 		(effects
 			(font
@@ -9553,26 +9515,6 @@
 			(justify right bottom)
 		)
 		(uuid "90f91f26-62cb-447e-ba2b-70f1a2492395")
-	)
-	(label "GND"
-		(at 129.54 73.66 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "44c216d6-7768-402e-9861-b67094649ba8")
-	)
-	(label "GND"
-		(at 129.54 76.2 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "14bd9ee4-c727-4ff0-b061-9d4608d62bdf")
 	)
 	(label "GND"
 		(at 40.64 77.47 180)
@@ -9623,6 +9565,76 @@
 			(justify left bottom)
 		)
 		(uuid "8155cba3-86ad-4884-8b86-d44b693abab7")
+	)
+	(label "~{Interrupt}"
+		(at 85.09 49.53 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "63bd5b72-1166-4876-8982-bfe97af42630")
+	)
+	(label "~{Set Interrupt on CLK}"
+		(at 85.09 52.07 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "599684c8-06a7-4683-98a1-38e787157fee")
+	)
+	(label "Next Interrupt"
+		(at 110.49 50.8 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "a994da3a-76cb-4a17-9a29-c6611c681961")
+	)
+	(label "Next Interrupt"
+		(at 129.54 73.66 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "1fcd2ec3-ca75-4548-90d0-c992e0273643")
+	)
+	(label "Next Interrupt"
+		(at 129.54 76.2 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "c3288330-cffc-4c2f-9333-f01dab5c899a")
+	)
+	(label "~{Next Interrupt}"
+		(at 154.94 74.93 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "42a0835d-85b8-414a-acbe-d2590e234067")
+	)
+	(label "~{Next Interrupt}"
+		(at 243.84 25.4 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "00a324be-68c6-4d8b-9145-fcc1bb7cfa83")
 	)
 	(global_label "~{Reset}"
 		(shape input)
