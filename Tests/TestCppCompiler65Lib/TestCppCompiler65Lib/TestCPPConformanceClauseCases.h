@@ -19026,6 +19026,25 @@ static const SConformanceCase gasConformanceClause9[] =
 		"constexpr const char* A::s;\n"
 		"int main() { const char* const* p = &A::s; return (*p == A::s) + A::s[0]; }\n"
 	},
+	//9.4.2 [class.static.data] p2, 8.3.4 [dcl.array] p3: a static member array declared without its bound, which its definition gives
+	{
+		"ClassStaticArrayBound", 6,
+		"struct X { static const int a[]; static int F() { return a[1]; } };\n"
+		"const int X::a[] = { 1, 3 };\n"
+		"int main() { return X::F() + X::a[0] + sizeof(X::a) / sizeof(int); }\n"
+	},
+	//5.3.3 [expr.sizeof] p1: until then its type is incomplete
+	{
+		"ClassStaticArrayBoundUndefinedRefused", CONFORMANCE_REFUSED,
+		"struct X { static int a[]; };\n"
+		"int main() { return sizeof(X::a); }\n"
+	},
+	//9.2 [class.mem] p10: only a static one: a field's type is complete
+	{
+		"ClassStaticArrayBoundFieldRefused", CONFORMANCE_REFUSED,
+		"struct X { int a[]; int b; };\n"
+		"int main() { return 0; }\n"
+	},
 };
 
 
@@ -30890,6 +30909,56 @@ static const SConformanceCase gasConformanceClause14[] =
 		"template<class T> int operator+(V<T> a, int b) { return 1; }\n"
 		"class A { friend int operator+<int>(V<char>, int); };\n"
 		"int main() { A a; (void)a; return 0; }\n"
+	},
+	//8.3.4 [dcl.array] p3, 14.5.1.3 [temp.static] p1: a static member array whose bound its definition gives: numbers, a string, objects of a class, pointers, two dimensions, and of a class nested in the template's
+	{
+		"TempStaticArrayBound", 35,
+		"struct K { int v; K(int i) : v(i) { } };\n"
+		"template<class T> struct X { static const T a[]; static const char s[]; static K k[]; static const char* const p[]; static const T d[][2]; struct N { static T n[]; }; int F(int i) { return a[i]; } };\n"
+		"template<class T> const T X<T>::a[] = { 1, 2 };\n"
+		"template<class T> const char X<T>::s[] = \"\\1\\2\";\n"
+		"template<class T> K X<T>::k[] = { 3, 4 };\n"
+		"template<class T> const char* const X<T>::p[] = { \"\\5\", \"\\6\" };\n"
+		"template<class T> const T X<T>::d[][2] = { { 1, 2 }, { 3, 4 } };\n"
+		"template<class T> T X<T>::N::n[] = { 5 };\n"
+		"int main() { X<int> x; X<int>::N::n[0]++; return x.F(1) + x.a[0] + X<char>::a[1] + X<int>::s[1] + X<int>::k[0].v + X<int>::k[1].v + X<int>::p[0][0] + X<int>::p[1][0] + X<int>::d[1][1] + X<int>::N::n[0]; }\n"
+	},
+	//8.3.4 [dcl.array] p3, 14.7.1 [temp.inst] p9: once the definition is seen the array has its bound: in sizeof, in a member function, for a range for and for a parameter that deduces it
+	{
+		"TempStaticArrayBoundKnown", 15,
+		"template<class T> struct X { static const T a[]; static int N(); };\n"
+		"template<class T> const T X<T>::a[] = { 1, 2, 3 };\n"
+		"template<class T> int X<T>::N() { return sizeof(a) / sizeof(a[0]); }\n"
+		"template<class T, int N> int F(const T (&)[N]) { return N; }\n"
+		"int main() { int n = 0; for (int i : X<int>::a) n += i; return n + X<int>::N() + sizeof(X<char>::a) + F(X<int>::a); }\n"
+	},
+	//14.7.3 [temp.expl.spec] p13: an explicit specialisation gives its own bound
+	{
+		"TempStaticArrayBoundSpecialised", 12,
+		"template<class T> struct X { static const T a[]; };\n"
+		"template<class T> const T X<T>::a[] = { 1, 2 };\n"
+		"template<> const int X<int>::a[] = { 7, 8, 9 };\n"
+		"int main() { return X<int>::a[2] + sizeof(X<int>::a) / sizeof(int); }\n"
+	},
+	//14.7.1 [temp.inst] p2: the definition may follow what uses the member
+	{
+		"TempStaticArrayBoundLater", 2,
+		"template<class T> struct X { static const T a[]; static const T* F() { return a; } };\n"
+		"int main() { return X<int>::F()[1]; }\n"
+		"template<class T> const T X<T>::a[] = { 1, 2 };\n"
+	},
+	//5.3.3 [expr.sizeof] p1: with no definition its type is incomplete
+	{
+		"TempStaticArrayBoundUndefinedRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct X { static const T a[]; };\n"
+		"int main() { return sizeof(X<int>::a); }\n"
+	},
+	//8.5 [dcl.init] p17: an element of another type
+	{
+		"TempStaticArrayBoundElementRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct X { static const T a[]; };\n"
+		"template<class T> const T X<T>::a[] = { 1, \"a\" };\n"
+		"int main() { return X<int>::a[0]; }\n"
 	},
 	//14.5.2 [temp.mem] p2: a local class has no member templates
 	{
