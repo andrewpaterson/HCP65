@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/SD Card/SD Card Read Data/SD Card Read Data.kicad_sch" madeWith="12" contents="3336973172827228385" converted="4201113420592957680" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/SD Card/SD Card Read Data/SD Card Read Data.kicad_sch" madeWith="12" contents="-1552477754380457984" converted="-6115947903722491304" pinsPlaced="true">
       <Connector reference="J1" pins="24">
         <ConnectorPin number="1" x="39.370000000000005" y="41.909999999999997" supply="5V"/>
         <ConnectorPin number="2" x="39.370000000000005" y="44.449999999999996"/>
@@ -37,14 +37,14 @@
       <Column pins="MD4..MD7"/>
       <Row cells="0 0 0 X X"/>
       <Row cells="0 0 A X X"/>
-      <Row cells="1 0 A X =A" note="The high half"/>
-      <Row cells="0 0 A X =A"/>
-      <Row cells="0 0 5 X =A"/>
-      <Row cells="0 1 5 =5 =A" note="The low"/>
+      <Row cells="1 0 A X X" note="The high half waits"/>
+      <Row cells="0 0 A X X"/>
+      <Row cells="0 0 5 X X"/>
+      <Row cells="0 1 5 =5 =A" note="The low, and both come out"/>
       <Row cells="0 0 F =5 =A"/>
       <Row cells="0 0 3 =5 =A"/>
-      <Row cells="1 0 3 =5 =3" note="The next byte"/>
-      <Row cells="0 0 C =5 =3"/>
+      <Row cells="1 0 3 =5 =A" note="The next byte: they hold"/>
+      <Row cells="0 0 C =5 =A"/>
       <Row cells="0 1 C =C =3"/>
       <Row cells="0 0 0 =C =3"/>
     </Test>
@@ -72,12 +72,12 @@
       <Ground name="GND" x="26" y="38" rotation="East" rail="GND"/>
       <Regulator name="IC1" x="17" y="77" rotation="East" schematicSymbol="b4ee3465-e6d3-4314-a2ec-3e4d6aa12bf0" riseTime="200000" rail="3.3V" voltage="3.29999995" dropout="0.300000012" part="AP7365-33WG-7"/>
       <Tunnel name="MD5" x="51" y="53" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
-      <Tunnel name="MD5" x="114" y="57" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="MD5" x="114" y="27" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
       <Tunnel name="3.3V" x="59" y="77" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="MD0" x="51" y="83" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
       <Tunnel name="MD0" x="114" y="37" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
       <Tunnel name="MD7" x="51" y="38" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
-      <Tunnel name="MD7" x="114" y="53" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="MD7" x="114" y="23" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
       <Tunnel name="5V" x="21" y="72" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="MD2" x="51" y="68" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
       <Tunnel name="MD2" x="114" y="33" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
@@ -86,20 +86,22 @@
       <Tunnel name="MD1" x="51" y="78" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
       <Tunnel name="MD1" x="114" y="35" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="103" y="19" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="GND" x="104" y="23" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="GND" x="104" y="27" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="GND" x="104" y="29" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="103" y="41" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="104" y="45" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="104" y="47" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="104" y="49" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="104" y="51" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="GND" x="104" y="25" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="17" y="79" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="MD4" x="51" y="58" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
-      <Tunnel name="MD4" x="114" y="59" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="MD4" x="114" y="29" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
       <Tunnel name="MD6" x="51" y="43" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
-      <Tunnel name="MD6" x="114" y="55" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="MD6" x="114" y="25" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="First D7" x="104" y="23" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.0250000000000004" bottom="0.65000000000000002"/>
+      <Tunnel name="First D7" x="114" y="53" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="5.0250000000000004" bottom="0.65000000000000002"/>
+      <Tunnel name="First D5" x="104" y="27" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.0250000000000004" bottom="0.65000000000000002"/>
+      <Tunnel name="First D5" x="114" y="57" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="5.0250000000000004" bottom="0.65000000000000002"/>
+      <Tunnel name="First D4" x="104" y="29" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.0250000000000004" bottom="0.65000000000000002"/>
+      <Tunnel name="First D4" x="114" y="59" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="5.0250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="DAT3" x="104" y="31" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="DAT3" x="104" y="53" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="DAT3" x="31" y="53" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
@@ -112,6 +114,8 @@
       <Tunnel name="DAT0" x="104" y="37" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="DAT0" x="104" y="59" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="DAT0" x="31" y="68" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="First D6" x="114" y="55" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="5.0250000000000004" bottom="0.65000000000000002"/>
+      <Tunnel name="First D6" x="104" y="25" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.0250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="Second CLK" x="104" y="21" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="7.5250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="Second CLK" x="31" y="78" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="7.5250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="First CLK" x="104" y="43" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.9250000000000007" bottom="0.65000000000000002"/>

@@ -1,0 +1,16 @@
+SD Card Read Data - schematic faults
+====================================
+
+Found by reading an SD card's sector in LogiCim, 2026-12-24.  The rest of the board hasn't been reviewed.
+
+1. A byte's high half changes before main memory's write ends (IC2)
+
+   IC2 takes the high half on First CLK and the low half on Second CLK, straight onto MD4-MD7 and MD0-MD3.  The byte
+   is written during the second half, and First CLK takes the next byte's high half about 1ns before that write ends.
+
+   Effect: main memory stores the next byte's high half with this byte's low half.
+
+   Fix: take the high half through IC2's spare half, clocked by Second CLK, so the whole byte holds still.
+
+   Fixed in the schematic 2026-12-25: 2Q0 to 2Q3 go to 1D4 to 1D7, and MD4 to MD7 come from 1Q4 to 1Q7.  The PCB is
+   still to be updated and routed.

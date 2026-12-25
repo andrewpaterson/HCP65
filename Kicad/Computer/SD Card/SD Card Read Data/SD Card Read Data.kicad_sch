@@ -2659,20 +2659,12 @@
 		(uuid "098a319d-9521-4a57-bb86-b89b5ec0c1df")
 	)
 	(no_connect
-		(at 151.13 36.83)
-		(uuid "2682629b-39cc-4825-890a-7b3b27322115")
-	)
-	(no_connect
 		(at 66.04 102.87)
 		(uuid "2acb9f61-7e35-41b1-ad56-ec6ab018021d")
 	)
 	(no_connect
 		(at 151.13 57.15)
 		(uuid "306f1420-1d04-4489-98ab-c6b69ef0245f")
-	)
-	(no_connect
-		(at 151.13 34.29)
-		(uuid "39075ad8-59bf-498b-9f94-354e25c38940")
 	)
 	(no_connect
 		(at 39.37 69.85)
@@ -2687,20 +2679,12 @@
 		(uuid "701648a0-ee81-4f9d-891b-6ed32192ce1e")
 	)
 	(no_connect
-		(at 151.13 31.75)
-		(uuid "81e7a85a-d99c-4a3e-b0b1-a1c415d35819")
-	)
-	(no_connect
 		(at 39.37 44.45)
 		(uuid "aaaa65e5-a508-48dc-9c0b-2d06f01e37da")
 	)
 	(no_connect
 		(at 151.13 59.69)
 		(uuid "f05421bc-4d69-48f8-a478-78178e8e2170")
-	)
-	(no_connect
-		(at 151.13 29.21)
-		(uuid "f65dba15-1580-4b44-826c-1f3700f34a7c")
 	)
 	(wire
 		(pts
@@ -2952,7 +2936,7 @@
 		)
 		(uuid "1504e4f0-9dee-4185-bcae-5a42eb3d22ce")
 	)
-	(label "MD5"
+	(label "First D5"
 		(at 151.13 72.39 0)
 		(effects
 			(font
@@ -2972,7 +2956,7 @@
 		)
 		(uuid "2703f9d4-cbda-4d41-b75d-1696dd2e6090")
 	)
-	(label "GND"
+	(label "First D7"
 		(at 125.73 29.21 180)
 		(effects
 			(font
@@ -3032,7 +3016,7 @@
 		)
 		(uuid "448d33ac-2d22-4b09-ab43-77ec35da772e")
 	)
-	(label "GND"
+	(label "First D4"
 		(at 125.73 36.83 180)
 		(effects
 			(font
@@ -3072,7 +3056,7 @@
 		)
 		(uuid "47e02a71-307c-41f8-906c-4231f3f1ebfc")
 	)
-	(label "MD4"
+	(label "First D4"
 		(at 151.13 74.93 0)
 		(effects
 			(font
@@ -3132,7 +3116,7 @@
 		)
 		(uuid "80b0f36c-db2a-4cd1-9715-d13eb65384b9")
 	)
-	(label "MD7"
+	(label "First D7"
 		(at 151.13 67.31 0)
 		(effects
 			(font
@@ -3142,7 +3126,7 @@
 		)
 		(uuid "8281f46d-0c30-44fe-96af-70916001befa")
 	)
-	(label "MD6"
+	(label "First D6"
 		(at 151.13 69.85 0)
 		(effects
 			(font
@@ -3242,7 +3226,7 @@
 		)
 		(uuid "b808f489-bc63-40c1-8d8d-599cff474014")
 	)
-	(label "GND"
+	(label "First D6"
 		(at 125.73 31.75 180)
 		(effects
 			(font
@@ -3312,7 +3296,7 @@
 		)
 		(uuid "d586dc0e-0c49-4665-bfa3-c5aa9b15e435")
 	)
-	(label "GND"
+	(label "First D5"
 		(at 125.73 34.29 180)
 		(effects
 			(font
@@ -3401,6 +3385,46 @@
 			(justify right bottom)
 		)
 		(uuid "f0b843b2-fc5b-4473-b096-f564677b91ff")
+	)
+	(label "MD7"
+		(at 151.13 29.21 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "3b79c605-f84c-4719-a8c3-21915529bd17")
+	)
+	(label "MD6"
+		(at 151.13 31.75 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "ad12ca03-2e7d-4f27-b3a8-3e2db85f38a5")
+	)
+	(label "MD5"
+		(at 151.13 34.29 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "b0dd8be2-a674-4d00-8806-2ff8eb3c4613")
+	)
+	(label "MD4"
+		(at 151.13 36.83 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "4905b5eb-c513-46c6-ba86-4a37308694b0")
 	)
 	(global_label "MD1"
 		(shape output)
