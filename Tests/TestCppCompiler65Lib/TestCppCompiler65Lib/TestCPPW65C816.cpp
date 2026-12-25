@@ -7296,6 +7296,7 @@ namespace TestCPP816MathNative
 {
 	uint32	gauiResults[256];
 	int		giResults;
+	//noinspection DuplicatedCode: each namespace is a test program's native twin, whole in itself as the program's text is.
 	void PutD(double x) { uint64 u; memcpy(&u, &x, 8); gauiResults[giResults++] = (uint32)u; gauiResults[giResults++] = (uint32)(u >> 32); }
 	void PutF(float x) { uint32 u; memcpy(&u, &x, 4); gauiResults[giResults++] = u; }
 	void PutI(long l) { gauiResults[giResults++] = (uint32)l; }
