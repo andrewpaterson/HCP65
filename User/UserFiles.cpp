@@ -17,16 +17,27 @@ static void UserSystemCall(SKernalSystemCall* psCall, uint16 uiCall, const char*
 
 //////////////////////////////////////////////////////////////////////////
 //
+// uiCall on the path szPath, with an index and an address.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 UserSystemCallAt(uint16 uiCall, const char* szPath, uint16 uiIndex, uint32 uiAddress)
+{
+	SKernalSystemCall	sCall;
+
+	UserSystemCall(&sCall, uiCall, szPath);
+	sCall.uiIndex = uiIndex;
+	sCall.uiAddress = uiAddress;
+	return KernalSystemCall(&sCall);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 extern "C" uint16 KernalDirectoryEntry(const char* szPath, uint16 uiIndex, SKernalDirectoryEntry* psEntry)
 {
-	SKernalSystemCall	sCall;
-
-	UserSystemCall(&sCall, KERNAL_SYSTEM_CALL_DIRECTORY, szPath);
-	sCall.uiIndex = uiIndex;
-	sCall.uiAddress = (uint32)psEntry;
-	return KernalSystemCall(&sCall);
+	return UserSystemCallAt(KERNAL_SYSTEM_CALL_DIRECTORY, szPath, uiIndex, (uint32)psEntry);
 }
 
 
@@ -90,12 +101,7 @@ extern "C" uint16 KernalUnmount(const char* szPath)
 //////////////////////////////////////////////////////////////////////////
 extern "C" uint16 KernalVolumeInfo(const char* szPath, uint16 uiIndex, SKernalVolumeInfo* psInfo)
 {
-	SKernalSystemCall	sCall;
-
-	UserSystemCall(&sCall, KERNAL_SYSTEM_CALL_VOLUME, szPath);
-	sCall.uiIndex = uiIndex;
-	sCall.uiAddress = (uint32)psInfo;
-	return KernalSystemCall(&sCall);
+	return UserSystemCallAt(KERNAL_SYSTEM_CALL_VOLUME, szPath, uiIndex, (uint32)psInfo);
 }
 
 
@@ -133,12 +139,7 @@ extern "C" uint16 KernalMemoryInfo(SKernalMemoryInfo* psInfo)
 //////////////////////////////////////////////////////////////////////////
 extern "C" uint16 KernalMapBanks(void* pvBank, uint16 uiBanks)
 {
-	SKernalSystemCall	sCall;
-
-	UserSystemCall(&sCall, KERNAL_SYSTEM_CALL_MAP_BANKS, NULL);
-	sCall.uiIndex = uiBanks;
-	sCall.uiAddress = (uint32)pvBank;
-	return KernalSystemCall(&sCall);
+	return UserSystemCallAt(KERNAL_SYSTEM_CALL_MAP_BANKS, NULL, uiBanks, (uint32)pvBank);
 }
 
 
@@ -148,12 +149,7 @@ extern "C" uint16 KernalMapBanks(void* pvBank, uint16 uiBanks)
 //////////////////////////////////////////////////////////////////////////
 extern "C" uint16 KernalUnmapBanks(void* pvBank, uint16 uiBanks)
 {
-	SKernalSystemCall	sCall;
-
-	UserSystemCall(&sCall, KERNAL_SYSTEM_CALL_UNMAP_BANKS, NULL);
-	sCall.uiIndex = uiBanks;
-	sCall.uiAddress = (uint32)pvBank;
-	return KernalSystemCall(&sCall);
+	return UserSystemCallAt(KERNAL_SYSTEM_CALL_UNMAP_BANKS, NULL, uiBanks, (uint32)pvBank);
 }
 
 
@@ -181,12 +177,7 @@ extern "C" uint16 KernalShareBanks(void* pvBank, uint16 uiBanks, uint8* puiShare
 //////////////////////////////////////////////////////////////////////////
 extern "C" uint16 KernalMapShared(uint8 uiShared, void* pvBank)
 {
-	SKernalSystemCall	sCall;
-
-	UserSystemCall(&sCall, KERNAL_SYSTEM_CALL_MAP_SHARED, NULL);
-	sCall.uiIndex = uiShared;
-	sCall.uiAddress = (uint32)pvBank;
-	return KernalSystemCall(&sCall);
+	return UserSystemCallAt(KERNAL_SYSTEM_CALL_MAP_SHARED, NULL, uiShared, (uint32)pvBank);
 }
 
 
