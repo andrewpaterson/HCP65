@@ -10,7 +10,7 @@
 		(rev "V0")
 	)
 	(lib_symbols
-		(symbol "Diodes_Inc:74AHC125S14"
+		(symbol "Nexperia:74LVC125AD,112"
 			(pin_names
 				(offset 0.762)
 			)
@@ -18,14 +18,14 @@
 			(in_bom yes)
 			(on_board yes)
 			(property "Reference" "IC"
-				(at 12.7 5.08 0)
+				(at 12.7 5.715 0)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
 				)
 			)
-			(property "Value" "74AHC125S14"
+			(property "Value" "74LVC125AD,112"
 				(at 12.7 3.175 0)
 				(effects
 					(font
@@ -34,8 +34,8 @@
 					)
 				)
 			)
-			(property "Footprint" "SamacSys_Parts:SOIC127P600X173-14N"
-				(at 25.4 -29.21 0)
+			(property "Footprint" "SamacSys_Parts:SOIC127P600X175-14N"
+				(at 19.685 -27.94 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -44,8 +44,8 @@
 					(hide yes)
 				)
 			)
-			(property "Datasheet" "https://datasheet.datasheetarchive.com/originals/distributors/Datasheets-DGA14/1209772.pdf"
-				(at 25.4 -31.75 0)
+			(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC125A.pdf"
+				(at 19.685 -30.48 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -54,26 +54,16 @@
 					(hide yes)
 				)
 			)
-			(property "Description" "4-bit buffer"
-				(at 12.7 -23.495 0)
+			(property "Description" "4-bit line driver"
+				(at 13.335 -23.495 0)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
 				)
 			)
-			(property "Height" "1.73"
-				(at 25.4 -34.29 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-					(hide yes)
-				)
-			)
-			(property "Manufacturer_Name" "Diodes Inc."
-				(at 25.4 -36.83 0)
+			(property "Height" "1.75"
+				(at 19.685 -35.56 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -82,8 +72,8 @@
 					(hide yes)
 				)
 			)
-			(property "Manufacturer_Part_Number" "74AHC125S14-13"
-				(at 25.4 -39.37 0)
+			(property "Mouser Part Number" "771-LVC125AD112"
+				(at 19.685 -38.1 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -92,8 +82,8 @@
 					(hide yes)
 				)
 			)
-			(property "Mouser Part Number" "621-74AHC125S14-13"
-				(at 25.4 -41.91 0)
+			(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Nexperia/74LVC125AD112?qs=me8TqzrmIYW4l6GOzESxVQ%3D%3D"
+				(at 19.685 -40.64 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -102,8 +92,8 @@
 					(hide yes)
 				)
 			)
-			(property "Mouser Price/Stock" "https://www.mouser.com/Search/Refine.aspx?Keyword=621-74AHC125S14-13"
-				(at 25.4 -44.45 0)
+			(property "Manufacturer_Name" "Nexperia"
+				(at 19.685 -43.18 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -112,43 +102,27 @@
 					(hide yes)
 				)
 			)
-			(property "Silkscreen" "74AHC125"
-				(at 12.7 -25.4 0)
+			(property "Manufacturer_Part_Number" "74LVC125AD,112"
+				(at 19.685 -45.72 0)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
+					(justify left)
 					(hide yes)
 				)
 			)
-			(property "Garbage" "QUADRUPLE 3-STATE BUFFERS OE LOW"
-				(at 0 0 0)
+			(property "Silkscreen" "74LVC125"
+				(at 19.685 -33.02 0)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
+					(justify left)
 					(hide yes)
 				)
 			)
-			(symbol "74AHC125S14_0_0"
-				(pin input inverted
-					(at 0 0 0)
-					(length 5.08)
-					(name "1~{OE}"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
+			(symbol "74LVC125AD,112_0_0"
 				(pin input line
 					(at 0 -2.54 0)
 					(length 5.08)
@@ -160,24 +134,6 @@
 						)
 					)
 					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input inverted
-					(at 0 -5.08 0)
-					(length 5.08)
-					(name "2~{OE}"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "4"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -203,24 +159,6 @@
 						)
 					)
 				)
-				(pin input inverted
-					(at 0 -10.16 0)
-					(length 5.08)
-					(name "3~{OE}"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "10"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
 				(pin input line
 					(at 0 -12.7 0)
 					(length 5.08)
@@ -239,24 +177,6 @@
 						)
 					)
 				)
-				(pin input inverted
-					(at 0 -15.24 0)
-					(length 5.08)
-					(name "4~{OE}"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "13"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
 				(pin input line
 					(at 0 -17.78 0)
 					(length 5.08)
@@ -268,6 +188,354 @@
 						)
 					)
 					(number "12"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin tri_state line
+					(at 25.4 -2.54 180)
+					(length 5.08)
+					(name "1Y"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin tri_state line
+					(at 25.4 -7.62 180)
+					(length 5.08)
+					(name "2Y"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin tri_state line
+					(at 25.4 -12.7 180)
+					(length 5.08)
+					(name "3Y"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin tri_state line
+					(at 25.4 -17.78 180)
+					(length 5.08)
+					(name "4Y"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "11"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "74LVC125AD,112_0_1"
+				(polyline
+					(pts
+						(xy 5.08 1.905) (xy 20.32 1.905) (xy 20.32 -22.225) (xy 5.08 -22.225) (xy 5.08 1.905)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy 9.525 -2.54) (xy 11.43 -2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 9.525 -7.62) (xy 11.43 -7.62)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 9.525 -12.7) (xy 11.43 -12.7)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 9.525 -17.78) (xy 11.43 -17.78)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 11.43 -1.524)
+					(end 11.43 -3.556)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy 11.43 -3.556) (xy 13.97 -2.54) (xy 11.43 -1.524)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 11.43 -6.604)
+					(end 11.43 -8.636)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy 11.43 -8.636) (xy 13.97 -7.62) (xy 11.43 -6.604)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 11.43 -11.684)
+					(end 11.43 -13.716)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy 11.43 -13.716) (xy 13.97 -12.7) (xy 11.43 -11.684)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 11.43 -16.764)
+					(end 11.43 -18.796)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy 11.43 -18.796) (xy 13.97 -17.78) (xy 11.43 -16.764)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 13.97 -2.54) (xy 15.875 -2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 13.97 -7.62) (xy 15.875 -7.62)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 13.97 -12.7) (xy 15.875 -12.7)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 13.97 -17.78) (xy 15.875 -17.78)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "74LVC125AD,112_1_0"
+				(pin input inverted
+					(at 0 0 0)
+					(length 5.08)
+					(name "~{1OE}"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input inverted
+					(at 0 -5.08 0)
+					(length 5.08)
+					(name "~{2OE}"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input inverted
+					(at 0 -10.16 0)
+					(length 5.08)
+					(name "~{3OE}"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "10"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input inverted
+					(at 0 -15.24 0)
+					(length 5.08)
+					(name "~{4OE}"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "13"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -298,7 +566,7 @@
 					(at 25.4 0 180)
 					(length 5.08)
 					(hide yes)
-					(name "VCC"
+					(name "3V"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -313,17 +581,141 @@
 						)
 					)
 				)
-				(pin output line
-					(at 25.4 -2.54 180)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Nexperia:74LVC574APW,118"
+			(pin_names
+				(offset 0.762)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "IC"
+				(at 12.7 5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "74LVC574APW,118"
+				(at 12.7 3.175 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(bold yes)
+					)
+				)
+			)
+			(property "Footprint" "SamacSys_Parts:SOP65P640X110-20N"
+				(at 26.67 -30.48 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC574A.pdf"
+				(at 26.67 -33.02 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Description" "8-bit D-type flip-flop"
+				(at 12.7 -28.575 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Height" "1.1"
+				(at 26.67 -38.1 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Manufacturer_Name" "Nexperia"
+				(at 26.67 -40.64 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Manufacturer_Part_Number" "74LVC574APW,118"
+				(at 26.67 -43.18 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Mouser Part Number" "771-74LVC574APW-T"
+				(at 26.67 -45.72 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Nexperia/74LVC574APW118?qs=me8TqzrmIYXFXrN3QSTUuw%3D%3D"
+				(at 26.67 -48.26 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Silkscreen" "74LVC574"
+				(at 12.7 -31.115 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Garbage" "74LVC574A - Octal D-type flip-flop with 5 V tolerant inputs/outputs; positive edge-trigger (3-state)@en-us"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "74LVC574APW,118_0_0"
+				(pin input inverted
+					(at 0 0 0)
 					(length 5.08)
-					(name "1Y"
+					(name "~{OE}"
 						(effects
 							(font
 								(size 1.27 1.27)
 							)
 						)
 					)
-					(number "3"
+					(number "1"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -331,46 +723,10 @@
 						)
 					)
 				)
-				(pin output line
-					(at 25.4 -7.62 180)
+				(pin input clock
+					(at 0 -2.54 0)
 					(length 5.08)
-					(name "2Y"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "6"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin output line
-					(at 25.4 -12.7 180)
-					(length 5.08)
-					(name "3Y"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "8"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin output line
-					(at 25.4 -17.78 180)
-					(length 5.08)
-					(name "4Y"
+					(name "CP"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -385,11 +741,319 @@
 						)
 					)
 				)
+				(pin input line
+					(at 0 -5.08 0)
+					(length 5.08)
+					(name "D7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at 0 -7.62 0)
+					(length 5.08)
+					(name "D6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at 0 -10.16 0)
+					(length 5.08)
+					(name "D5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at 0 -12.7 0)
+					(length 5.08)
+					(name "D4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at 0 -15.24 0)
+					(length 5.08)
+					(name "D3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at 0 -17.78 0)
+					(length 5.08)
+					(name "D2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at 0 -20.32 0)
+					(length 5.08)
+					(name "D1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at 0 -22.86 0)
+					(length 5.08)
+					(name "D0"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -25.4 0)
+					(length 5.08)
+					(hide yes)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "10"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 25.4 0 180)
+					(length 5.08)
+					(hide yes)
+					(name "3V"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "20"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin tri_state line
+					(at 25.4 -7.62 180)
+					(length 5.08)
+					(name "Q6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "13"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin tri_state line
+					(at 25.4 -10.16 180)
+					(length 5.08)
+					(name "Q5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "14"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin tri_state line
+					(at 25.4 -12.7 180)
+					(length 5.08)
+					(name "Q4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "15"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin tri_state line
+					(at 25.4 -15.24 180)
+					(length 5.08)
+					(name "Q3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "16"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin tri_state line
+					(at 25.4 -17.78 180)
+					(length 5.08)
+					(name "Q2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "17"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin tri_state line
+					(at 25.4 -20.32 180)
+					(length 5.08)
+					(name "Q1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "18"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin tri_state line
+					(at 25.4 -22.86 180)
+					(length 5.08)
+					(name "Q0"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "19"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
 			)
-			(symbol "74AHC125S14_0_1"
+			(symbol "74LVC574APW,118_0_1"
 				(polyline
 					(pts
-						(xy 5.08 1.905) (xy 20.32 1.905) (xy 20.32 -22.225) (xy 5.08 -22.225) (xy 5.08 1.905)
+						(xy 5.08 1.905) (xy 20.32 1.905) (xy 20.32 -27.305) (xy 5.08 -27.305) (xy 5.08 1.905)
 					)
 					(stroke
 						(width 0.1524)
@@ -397,6 +1061,26 @@
 					)
 					(fill
 						(type background)
+					)
+				)
+			)
+			(symbol "74LVC574APW,118_1_0"
+				(pin tri_state line
+					(at 25.4 -5.08 180)
+					(length 5.08)
+					(name "Q7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "12"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
 					)
 				)
 			)
@@ -3912,506 +4596,6 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Toshiba:74VHCT573AFT"
-			(pin_names
-				(offset 0.762)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(property "Reference" "IC"
-				(at 12.7 5.08 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "74VHCT573AFT"
-				(at 12.7 3.175 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-						(bold yes)
-					)
-				)
-			)
-			(property "Footprint" "SamacSys_Parts:SOP65P640X120-20N"
-				(at 22.225 -31.75 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-					(hide yes)
-				)
-			)
-			(property "Datasheet" "https://www.mouser.co.za/datasheet/2/408/74VHCT573AFT_datasheet_en_20160804-2936705.pdf"
-				(at 22.225 -34.29 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-					(hide yes)
-				)
-			)
-			(property "Description" "8-bit D-type latch"
-				(at 12.7 -28.575 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Height" "1.2"
-				(at 22.225 -39.37 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-					(hide yes)
-				)
-			)
-			(property "Manufacturer_Name" "Toshiba"
-				(at 22.225 -41.91 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-					(hide yes)
-				)
-			)
-			(property "Manufacturer_Part_Number" "74VHCT573AFT"
-				(at 22.225 -44.45 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-					(hide yes)
-				)
-			)
-			(property "Mouser Part Number" "N/A"
-				(at 22.225 -36.83 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-					(hide yes)
-				)
-			)
-			(property "Mouser Price/Stock" "https://www.mouser.com/Search/Refine.aspx?Keyword=N%2FA"
-				(at 22.225 -49.53 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-					(hide yes)
-				)
-			)
-			(property "Silkscreen" "74VHCT573AF"
-				(at 12.7 -31.115 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Garbage" "Toshiba 74VHCT573AFT 8bit-Bit Octal D Type Latch, Transparent D Type, 20-Pin TSSOP"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(symbol "74VHCT573AFT_0_0"
-				(pin input inverted
-					(at 0 0 0)
-					(length 5.08)
-					(name "~{OE}"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input line
-					(at 0 -2.54 0)
-					(length 5.08)
-					(name "LE"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "11"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input line
-					(at 0 -5.08 0)
-					(length 5.08)
-					(name "D7"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "9"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input line
-					(at 0 -7.62 0)
-					(length 5.08)
-					(name "D6"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "8"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input line
-					(at 0 -10.16 0)
-					(length 5.08)
-					(name "D5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "7"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input line
-					(at 0 -12.7 0)
-					(length 5.08)
-					(name "D4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "6"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input line
-					(at 0 -15.24 0)
-					(length 5.08)
-					(name "D3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input line
-					(at 0 -17.78 0)
-					(length 5.08)
-					(name "D2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input line
-					(at 0 -20.32 0)
-					(length 5.08)
-					(name "D1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input line
-					(at 0 -22.86 0)
-					(length 5.08)
-					(name "D0"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 -25.4 0)
-					(length 5.08)
-					(hide yes)
-					(name "GND"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "10"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 25.4 0 180)
-					(length 5.08)
-					(hide yes)
-					(name "5V"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "20"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin tri_state line
-					(at 25.4 -5.08 180)
-					(length 5.08)
-					(name "Q7"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "12"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin tri_state line
-					(at 25.4 -7.62 180)
-					(length 5.08)
-					(name "Q6"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "13"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin tri_state line
-					(at 25.4 -10.16 180)
-					(length 5.08)
-					(name "Q5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "14"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin tri_state line
-					(at 25.4 -12.7 180)
-					(length 5.08)
-					(name "Q4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "15"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin tri_state line
-					(at 25.4 -15.24 180)
-					(length 5.08)
-					(name "Q3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "16"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin tri_state line
-					(at 25.4 -17.78 180)
-					(length 5.08)
-					(name "Q2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "17"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin tri_state line
-					(at 25.4 -20.32 180)
-					(length 5.08)
-					(name "Q1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "18"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin tri_state line
-					(at 25.4 -22.86 180)
-					(length 5.08)
-					(name "Q0"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "19"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(symbol "74VHCT573AFT_0_1"
-				(polyline
-					(pts
-						(xy 5.08 1.905) (xy 20.32 1.905) (xy 20.32 -27.305) (xy 5.08 -27.305) (xy 5.08 1.905)
-					)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 	)
 	(junction
 		(at 142.24 88.9)
@@ -5099,7 +5283,7 @@
 		)
 		(uuid "0b88a68d-f2dd-417a-b3f7-8fb2b128daed")
 	)
-	(label "5V"
+	(label "3.3V"
 		(at 53.34 39.37 0)
 		(effects
 			(font
@@ -5239,7 +5423,7 @@
 		)
 		(uuid "3d078233-bdbd-4738-8fb7-ec2df22a659c")
 	)
-	(label "Write GD _{0..3}"
+	(label "~{Write GD _{0..3}}"
 		(at 27.94 41.91 180)
 		(effects
 			(font
@@ -5499,7 +5683,7 @@
 		)
 		(uuid "847dd089-7d0b-4d4c-b323-93e739497d37")
 	)
-	(label "5V"
+	(label "3.3V"
 		(at 72.39 96.52 180)
 		(effects
 			(font
@@ -5659,7 +5843,7 @@
 		)
 		(uuid "b2e22a22-6836-4f55-be88-66cd047bb610")
 	)
-	(label "5V"
+	(label "3.3V"
 		(at 72.39 114.3 180)
 		(effects
 			(font
@@ -5729,7 +5913,7 @@
 		)
 		(uuid "d55a71c0-ecdf-4e6f-90d0-71f5f7176c7d")
 	)
-	(label "5V"
+	(label "3.3V"
 		(at 138.43 53.34 0)
 		(effects
 			(font
@@ -5838,6 +6022,66 @@
 			(justify left bottom)
 		)
 		(uuid "feb8a6b3-6988-4d2e-bcf9-6d32af2dea35")
+	)
+	(label "Write GD _{0..3}"
+		(at 160.02 96.52 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "d0bab0ee-10e0-4ef5-acf9-c4125df2c20f")
+	)
+	(label "GND"
+		(at 160.02 99.06 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "fcb9f60f-1639-4cde-944b-3194898f84a9")
+	)
+	(label "~{Write GD _{0..3}}"
+		(at 185.42 96.52 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "be547cda-f372-4b94-9de2-bcaaabf1a7f2")
+	)
+	(label "3.3V"
+		(at 185.42 93.98 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "e68f13f6-54fa-413a-917d-b410dbce7f66")
+	)
+	(label "3.3V"
+		(at 72.39 132.08 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "0e735550-89e3-4dd2-88ed-b4ac1252e4a5")
+	)
+	(label "GND"
+		(at 77.47 132.08 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "3aba6cc8-1632-4bb8-93d4-c8f64fe72f9f")
 	)
 	(global_label "D3"
 		(shape tri_state)
@@ -6968,7 +7212,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Toshiba:74VHCT573AFT")
+		(lib_id "Nexperia:74LVC574APW,118")
 		(at 27.94 39.37 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -6984,7 +7228,7 @@
 				)
 			)
 		)
-		(property "Value" "74VHCT573AFT"
+		(property "Value" "74LVC574APW,118"
 			(at 40.64 36.195 0)
 			(effects
 				(font
@@ -6993,8 +7237,8 @@
 				)
 			)
 		)
-		(property "Footprint" "SamacSys_Parts:SOP65P640X120-20N"
-			(at 50.165 71.12 0)
+		(property "Footprint" "SamacSys_Parts:SOP65P640X110-20N"
+			(at 54.61 69.85 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7003,8 +7247,8 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://www.mouser.co.za/datasheet/2/408/74VHCT573AFT_datasheet_en_20160804-2936705.pdf"
-			(at 50.165 73.66 0)
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC574A.pdf"
+			(at 54.61 72.39 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7013,7 +7257,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "8-bit D-type latch"
+		(property "Description" "8-bit D-type flip-flop"
 			(at 40.64 67.945 0)
 			(effects
 				(font
@@ -7021,8 +7265,8 @@
 				)
 			)
 		)
-		(property "Height" "1.2"
-			(at 50.165 78.74 0)
+		(property "Height" "1.1"
+			(at 54.61 77.47 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7031,8 +7275,8 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer_Name" "Toshiba"
-			(at 50.165 81.28 0)
+		(property "Manufacturer_Name" "Nexperia"
+			(at 54.61 80.01 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7041,8 +7285,8 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer_Part_Number" "74VHCT573AFT"
-			(at 50.165 83.82 0)
+		(property "Manufacturer_Part_Number" "74LVC574APW,118"
+			(at 54.61 82.55 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7051,8 +7295,8 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Part Number" "N/A"
-			(at 50.165 76.2 0)
+		(property "Mouser Part Number" "771-74LVC574APW-T"
+			(at 54.61 85.09 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7061,8 +7305,8 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Price/Stock" "https://www.mouser.com/Search/Refine.aspx?Keyword=N%2FA"
-			(at 50.165 88.9 0)
+		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Nexperia/74LVC574APW118?qs=me8TqzrmIYXFXrN3QSTUuw%3D%3D"
+			(at 54.61 87.63 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7071,7 +7315,7 @@
 				(hide yes)
 			)
 		)
-		(property "Silkscreen" "74VHCT573AF"
+		(property "Silkscreen" "74LVC574"
 			(at 40.64 70.485 0)
 			(effects
 				(font
@@ -7080,7 +7324,7 @@
 				(hide yes)
 			)
 		)
-		(property "Garbage" "Toshiba 74VHCT573AFT 8bit-Bit Octal D Type Latch, Transparent D Type, 20-Pin TSSOP"
+		(property "Garbage" "74LVC574A - Octal D-type flip-flop with 5 V tolerant inputs/outputs; positive edge-trigger (3-state)@en-us"
 			(at 27.94 39.37 0)
 			(effects
 				(font
@@ -7159,7 +7403,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Diodes_Inc:74AHC125S14")
+		(lib_id "Nexperia:74LVC125AD,112")
 		(at 113.03 53.34 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -7175,7 +7419,7 @@
 				)
 			)
 		)
-		(property "Value" "74AHC125S14"
+		(property "Value" "74LVC125AD,112"
 			(at 125.73 50.165 0)
 			(effects
 				(font
@@ -7184,8 +7428,8 @@
 				)
 			)
 		)
-		(property "Footprint" "SamacSys_Parts:SOIC127P600X173-14N"
-			(at 138.43 82.55 0)
+		(property "Footprint" "SamacSys_Parts:SOIC127P600X175-14N"
+			(at 132.715 81.28 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7194,8 +7438,8 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://datasheet.datasheetarchive.com/originals/distributors/Datasheets-DGA14/1209772.pdf"
-			(at 138.43 85.09 0)
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC125A.pdf"
+			(at 132.715 83.82 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7204,16 +7448,16 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "4-bit buffer"
-			(at 125.73 76.835 0)
+		(property "Description" "4-bit line driver"
+			(at 126.365 76.835 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Height" "1.73"
-			(at 138.43 87.63 0)
+		(property "Height" "1.75"
+			(at 132.715 88.9 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7222,8 +7466,8 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer_Name" "Diodes Inc."
-			(at 138.43 90.17 0)
+		(property "Mouser Part Number" "771-LVC125AD112"
+			(at 132.715 91.44 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7232,8 +7476,8 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer_Part_Number" "74AHC125S14-13"
-			(at 138.43 92.71 0)
+		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Nexperia/74LVC125AD112?qs=me8TqzrmIYW4l6GOzESxVQ%3D%3D"
+			(at 132.715 93.98 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7242,8 +7486,8 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Part Number" "621-74AHC125S14-13"
-			(at 138.43 95.25 0)
+		(property "Manufacturer_Name" "Nexperia"
+			(at 132.715 96.52 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7252,8 +7496,8 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Price/Stock" "https://www.mouser.com/Search/Refine.aspx?Keyword=621-74AHC125S14-13"
-			(at 138.43 97.79 0)
+		(property "Manufacturer_Part_Number" "74LVC125AD,112"
+			(at 132.715 99.06 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7262,21 +7506,13 @@
 				(hide yes)
 			)
 		)
-		(property "Silkscreen" "74AHC125"
-			(at 125.73 78.74 0)
+		(property "Silkscreen" "74LVC125"
+			(at 132.715 86.36 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(hide yes)
-			)
-		)
-		(property "Garbage" "QUADRUPLE 3-STATE BUFFERS OE LOW"
-			(at 113.03 53.34 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
+				(justify left)
 				(hide yes)
 			)
 		)
@@ -8168,6 +8404,210 @@
 			(project "Sound"
 				(path "/8357857d-ab8c-4646-b786-aad4001c0a6b/f77e925c-a0a2-46fc-a442-a4077818f930"
 					(reference "C14")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Nexperia:74LVC1G04GV,125")
+		(at 160.02 93.98 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "0a5e521d-d525-4d96-8976-6389732774da")
+		(property "Reference" "IC7"
+			(at 173.355 88.9 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "74LVC1G04GV,125"
+			(at 172.72 90.805 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+					(bold yes)
+				)
+			)
+		)
+		(property "Footprint" "SamacSys_Parts:SOT95P275X110-5N"
+			(at 186.055 116.84 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC1G04.pdf"
+			(at 186.055 119.38 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Description" "1-input inverter"
+			(at 172.72 102.235 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Height" "1.1"
+			(at 186.055 124.46 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer_Name" "Nexperia"
+			(at 186.055 127 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer_Part_Number" "74LVC1G04GV,125"
+			(at 186.055 129.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Mouser Part Number" "771-74LVC1G04GV"
+			(at 186.055 132.08 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Nexperia/74LVC1G04GV125?qs=me8TqzrmIYW6McwMAxl%2F9w%3D%3D"
+			(at 186.055 134.62 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Silkscreen" "'1G04"
+			(at 173.355 104.775 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "066b1801-1fa3-4ae7-b5e4-af62ec39ed03")
+		)
+		(pin "2"
+			(uuid "1eac691d-b315-4840-bb48-daf8f65345b3")
+		)
+		(pin "3"
+			(uuid "fce0ee23-98ba-4bb8-9758-347b9259ddd6")
+		)
+		(pin "4"
+			(uuid "e647e6e0-351a-4839-b92e-946750528e41")
+		)
+		(pin "5"
+			(uuid "c62aa60d-86b0-40c0-91b0-1f7eabbfaf19")
+		)
+		(instances
+			(project "GPIO 4bit"
+				(path "/337b5f72-8be1-4121-9dc6-479b565482b2"
+					(reference "IC7")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "HCP65:C_0805")
+		(at 72.39 132.08 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "d9fb3763-16b8-4b8c-8896-37d2c3b72cbb")
+		(property "Reference" "C5"
+			(at 74.676 129.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1μF"
+			(at 74.93 134.62 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "SamacSys_Parts:C_0805"
+			(at 89.154 139.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 74.6125 131.7625 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 72.39 132.08 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "9cf16b56-bb72-41e6-a6f9-237dae52012f")
+		)
+		(pin "2"
+			(uuid "102d1197-2247-46ad-8b3a-482a3bbf0cd8")
+		)
+		(instances
+			(project "GPIO 4bit"
+				(path "/337b5f72-8be1-4121-9dc6-479b565482b2"
+					(reference "C5")
 					(unit 1)
 				)
 			)

@@ -13,6 +13,7 @@ Update and route
 [ ] Computer/Audio/Audio Board
 [ ] Computer/Blitter/Blitter Board
 [ ] Computer/Component Boards/Counter 16bit
+[ ] Computer/Component Boards/GPIO 4bit
 [ ] Computer/Component Boards/State Reader 8bit
 [ ] Computer/Coprocessor/Coprocessor Clock
 [ ] Computer/Main/Clock Device

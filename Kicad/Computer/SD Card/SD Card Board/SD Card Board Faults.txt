@@ -43,6 +43,7 @@ Faults
    Its output buffer IC4 (74AHC125) has VCC on 5V, and so do the OE NANDs (IC6, 74AHCT132) and the latch (IC1,
    74VHCT573).  GPIO0-3 are SD CLK, SD CMD, DAT0 and DAT3.  The sockets' CBT3244 switches (VCC 5V) only pull this down
    to about 4V, above the card's 3.6V maximum.  IC4 should run from 3.3V.
+   Fixed in the GPIO 4bit's schematic 2026-12-25; see ../../Component Boards/GPIO 4bit/GPIO 4bit Faults.txt.
 
 
 Timing problems (likely)

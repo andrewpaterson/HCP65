@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/GPIO 4bit/GPIO 4bit.kicad_sch" madeWith="12" contents="8497792874935381197" converted="-332794705589759075" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/GPIO 4bit/GPIO 4bit.kicad_sch" madeWith="12" contents="-1044827288323398456" converted="-5347188980641695306" pinsPlaced="true">
       <Connector reference="J1" pins="32">
         <ConnectorPin number="1" x="30.48" y="83.819999999999993" supply="5V"/>
         <ConnectorPin number="2" x="30.48" y="86.359999999999999"/>
@@ -47,12 +47,12 @@
       <Row cells="0 1 0 1 F5 Z"/>
       <Row cells="0 0 0 1 F5 Z" note="Written, but not enabled"/>
       <Row cells="1 0 0 1 F5 =5" note="Enabled: all four driven"/>
-      <Row cells="1 1 0 1 FA =A" note="Other values"/>
-      <Row cells="1 0 0 1 FA =A"/>
+      <Row cells="1 1 0 1 FA =5" note="Other values: nothing changes"/>
+      <Row cells="1 0 0 1 FA =A" note="until the write ends"/>
       <Row cells="1 0 0 1 Z =A" note="Nothing on the data bus"/>
       <Row cells="1 0 1 1 =0A =A" note="Read"/>
       <Row cells="1 0 0 1 Z =A"/>
-      <Row cells="1 1 0 1 00 X"/>
+      <Row cells="1 1 0 1 00 =A"/>
       <Row cells="1 0 0 1 00 Z" note="No output enables"/>
       <Row cells="1 0 1 1 =06 6" note="Reads what drives the pins"/>
       <Row cells="1 0 1 1 =09 9"/>
@@ -148,9 +148,10 @@
       <Pin name="J1-19" x="41" y="131" rotation="East" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="19" inverting="false" clockNotch="false" connectorPins="J1 19"/>
       <Pin name="J1-18" x="41" y="136" rotation="East" schematicSymbol="59e0d580-dccf-40d8-ac2f-5e6eac0cfd46" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="18" inverting="false" clockNotch="false" connectorPins="J1 18"/>
       <Logic74Package name="IC6" x="64" y="48" rotation="East" schematicSymbol="5ed65ab8-8a89-4a60-bf35-e9ac82734b62" schematicPins="1A=1,1B=2,2A=4,2B=5,3A=9,3B=10,4A=12,4B=13,1Y=3,2Y=6,3Y=8,4Y=11" family="AHCT" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="132" pinSpacing="2"/>
-      <Logic74Package name="IC1" x="32" y="39" rotation="East" schematicSymbol="76c25211-b449-42f7-bd4d-7afce47ed25c" schematicPins="OE=1,LE=11,D7=9,D6=8,D5=7,D4=6,D3=5,D2=4,D1=3,D0=2,Q7=12,Q6=13,Q5=14,Q4=15,Q3=16,Q2=17,Q1=18,Q0=19" family="VHCT" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="573" pinSpacing="2" pinLayout="OE=L0,LE=L2,D7=L4,D6=L6,D5=L8,D4=L10,D3=L12,D2=L14,D1=L16,D0=L18,Q7=R4,Q6=R6,Q5=R8,Q4=R10,Q3=R12,Q2=R14,Q1=R16,Q0=R18"/>
-      <Logic74Package name="IC4" x="99" y="48" rotation="East" schematicSymbol="8d23fc29-114d-4ebc-b921-818c4c847b23" schematicPins="1OE=1,1A=2,2OE=4,2A=5,3OE=10,3A=9,4OE=13,4A=12,1Y=3,2Y=6,3Y=8,4Y=11" family="AHC" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="125" pinSpacing="2" pinLayout="1OE=L0,1A=L2,2OE=L4,2A=L6,3OE=L8,3A=L10,4OE=L12,4A=L14,1Y=R2,2Y=R6,3Y=R10,4Y=R14"/>
+      <Logic74Package name="IC1" x="32" y="39" rotation="East" schematicSymbol="76c25211-b449-42f7-bd4d-7afce47ed25c" schematicPins="OE=1,CP=11,D7=9,D6=8,D5=7,D4=6,D3=5,D2=4,D1=3,D0=2,Q6=13,Q5=14,Q4=15,Q3=16,Q2=17,Q1=18,Q0=19,Q7=12" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="574" pinSpacing="2" pinLayout="OE=L0,CP=L2,D7=L4,D6=L6,D5=L8,D4=L10,D3=L12,D2=L14,D1=L16,D0=L18,Q6=R6,Q5=R8,Q4=R10,Q3=R12,Q2=R14,Q1=R16,Q0=R18,Q7=R4"/>
+      <Logic74Package name="IC4" x="99" y="48" rotation="East" schematicSymbol="8d23fc29-114d-4ebc-b921-818c4c847b23" schematicPins="1A=2,2A=5,3A=9,4A=12,1Y=3,2Y=6,3Y=8,4Y=11,1OE=1,2OE=4,3OE=10,4OE=13" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="125" pinSpacing="2" pinLayout="1A=L2,2A=L6,3A=L10,4A=L14,1Y=R2,2Y=R6,3Y=R10,4Y=R14,1OE=L0,2OE=L4,3OE=L8,4OE=L12"/>
       <Logic74Package name="IC2" x="138" y="48" rotation="East" schematicSymbol="9132f317-13f9-406e-8fec-b1ea2fe873e8" schematicPins="OE=1,LE=11,D7=9,D6=8,D5=7,D4=6,D3=5,D2=4,D1=3,D0=2,Q7=12,Q6=13,Q5=14,Q4=15,Q3=16,Q2=17,Q1=18,Q0=19" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="573" pinSpacing="2" pinLayout="OE=L0,LE=L2,D7=L4,D6=L6,D5=L8,D4=L10,D3=L12,D2=L14,D1=L16,D0=L18,Q7=R4,Q6=R6,Q5=R8,Q4=R10,Q3=R12,Q2=R14,Q1=R16,Q0=R18"/>
+      <Logic74Unit name="IC7" x="136" y="76" rotation="East" schematicSymbol="0a5e521d-d525-4d96-8976-6389732774da" schematicPins="Input=2,Output=4" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G04" unit="A" pinSpacing="2"/>
       <PositivePower name="5V" x="72" y="70" rotation="East" riseTime="1000000" rail="5V" voltage="5"/>
       <Ground name="GND" x="14" y="74" rotation="East" rail="GND"/>
       <Regulator name="IC5" x="89" y="70" rotation="East" schematicSymbol="ac5b6018-4a14-4d47-b860-f2916b5f1974" riseTime="200000" rail="3.3V" voltage="3.29999995" dropout="0.300000012" part="AP7365-33WG-7"/>
@@ -177,7 +178,7 @@
       <Tunnel name="Read GD _{0..3}" x="31" y="19" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="7.1250000000000009" bottom="0.65000000000000002"/>
       <Tunnel name="Read GD _{0..3}" x="24" y="71" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="7.1250000000000009" bottom="0.65000000000000002"/>
       <Tunnel name="Write GD _{0..3}" x="24" y="76" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="7.1250000000000009" bottom="0.65000000000000002"/>
-      <Tunnel name="Write GD _{0..3}" x="27" y="33" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="7.1250000000000009" bottom="0.65000000000000002"/>
+      <Tunnel name="Write GD _{0..3}" x="135" y="76" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="7.1250000000000009" bottom="0.65000000000000002"/>
       <Tunnel name="Enable" x="24" y="81" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.5250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="Enable" x="59" y="41" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.5250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="Enable" x="59" y="45" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.5250000000000004" bottom="0.65000000000000002"/>
@@ -209,6 +210,8 @@
       <Tunnel name="D0" x="143" y="44" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="Read" x="41" y="71" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.625" bottom="0.65000000000000002"/>
       <Tunnel name="Read" x="133" y="42" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.625" bottom="0.65000000000000002"/>
+      <Tunnel name="~{Write GD _{0..3}}" x="27" y="33" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="7.3035714285714288" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Write GD _{0..3}}" x="138" y="76" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.3035714285714288" bottom="0.82857142857142851"/>
       <Trace x0="37" y0="43" x1="59" y1="43"/>
       <Trace x0="46" y0="47" x1="59" y1="47"/>
       <Trace x0="46" y0="45" x1="46" y1="47"/>
