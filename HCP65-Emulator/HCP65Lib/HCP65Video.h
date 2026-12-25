@@ -42,7 +42,7 @@
 
 #define HCP65_VIDEO_CLOCK_RATE			0x07	//Clock Select: HCP65_VIDEO_CLOCK_*.
 #define HCP65_VIDEO_CLOCK_ENABLE		0x08
-#define HCP65_VIDEO_DELAY				0x03	//Signal Delay: 3 to 4½ clocks.
+#define HCP65_VIDEO_DELAY				0x03	//Signal Delay: 2 to 3½ clocks.
 #define HCP65_VIDEO_DELAY_OFF			0x80	//Signal Delay: 1 takes sync and blank off the DAC.
 
 #define HCP65_VIDEO_NUM_CLOCKS			8

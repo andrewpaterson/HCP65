@@ -31,6 +31,7 @@ Update and route
 [ ] Computer/UART/UART Board
 [ ] Computer/VIA/VIA Board
 [ ] Computer/VIA/VIA Control
+[ ] Computer/Video/Video Signal Dragger
 [ ] Programmers/EPM570 Programmer
 [ ] Speed/Speed
 [ ] Tester/LCD 14 Segment Tester
