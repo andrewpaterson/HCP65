@@ -10,6 +10,497 @@
 		(rev "V1")
 	)
 	(lib_symbols
+		(symbol "Texas_Instruments:SN74AHCT245DBR"
+			(pin_names
+				(offset 0.762)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "IC"
+				(at 12.7 5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "SN74AHCT245DBR"
+				(at 12.7 3.175 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(bold yes)
+					)
+				)
+			)
+			(property "Footprint" "SamacSys_Parts:SOP65P780X200-20N"
+				(at 24.13 -32.385 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "http://www.ti.com/lit/gpn/sn74abt245b"
+				(at 24.13 -34.925 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Description" "8-bit line driver"
+				(at 12.7 -28.575 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Height" "2"
+				(at 24.13 -37.465 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Manufacturer_Name" "Texas Instruments"
+				(at 24.13 -40.005 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Manufacturer_Part_Number" "SN74AHCT245DBR"
+				(at 24.13 -42.545 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Mouser Part Number" "595-SN74AHCT245DBR"
+				(at 24.13 -45.085 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Texas-Instruments/SN74AHCT245DBR?qs=5nGYs9Do7G0kvriH65mtcg%3D%3D"
+				(at 24.13 -47.625 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Silkscreen" "74ABT245"
+				(at 12.7 -31.115 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "SN74AHCT245DBR_0_0"
+				(pin input inverted
+					(at 0 0 0)
+					(length 5.08)
+					(name "~{OE}"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "19"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at 0 -2.54 0)
+					(length 5.08)
+					(name "DIR"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin tri_state line
+					(at 0 -5.08 0)
+					(length 5.08)
+					(name "B7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "11"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin tri_state line
+					(at 0 -7.62 0)
+					(length 5.08)
+					(name "B6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "12"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin tri_state line
+					(at 0 -10.16 0)
+					(length 5.08)
+					(name "B5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "13"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin tri_state line
+					(at 0 -12.7 0)
+					(length 5.08)
+					(name "B4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "14"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin tri_state line
+					(at 0 -15.24 0)
+					(length 5.08)
+					(name "B3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "15"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin tri_state line
+					(at 0 -17.78 0)
+					(length 5.08)
+					(name "B2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "16"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin tri_state line
+					(at 0 -20.32 0)
+					(length 5.08)
+					(name "B1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "17"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin tri_state line
+					(at 0 -22.86 0)
+					(length 5.08)
+					(name "B0"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "18"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -25.4 0)
+					(length 5.08)
+					(hide yes)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "10"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 25.4 0 180)
+					(length 5.08)
+					(hide yes)
+					(name "5V"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "20"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin tri_state line
+					(at 25.4 -5.08 180)
+					(length 5.08)
+					(name "A7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin tri_state line
+					(at 25.4 -7.62 180)
+					(length 5.08)
+					(name "A6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin tri_state line
+					(at 25.4 -10.16 180)
+					(length 5.08)
+					(name "A5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin tri_state line
+					(at 25.4 -12.7 180)
+					(length 5.08)
+					(name "A4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin tri_state line
+					(at 25.4 -15.24 180)
+					(length 5.08)
+					(name "A3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin tri_state line
+					(at 25.4 -17.78 180)
+					(length 5.08)
+					(name "A2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin tri_state line
+					(at 25.4 -20.32 180)
+					(length 5.08)
+					(name "A1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin tri_state line
+					(at 25.4 -22.86 180)
+					(length 5.08)
+					(name "A0"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "SN74AHCT245DBR_0_1"
+				(polyline
+					(pts
+						(xy 5.08 1.905) (xy 20.32 1.905) (xy 20.32 -27.305) (xy 5.08 -27.305) (xy 5.08 1.905)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Connector:Conn_01x02_Pin"
 			(pin_names
 				(offset 1.016)
@@ -7347,497 +7838,6 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Texas_Instruments:SN74ABT245BDBR"
-			(pin_names
-				(offset 0.762)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(property "Reference" "IC"
-				(at 12.7 5.08 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "SN74ABT245BDBR"
-				(at 12.7 3.175 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-						(bold yes)
-					)
-				)
-			)
-			(property "Footprint" "SamacSys_Parts:SOP65P780X200-20N"
-				(at 24.13 -32.385 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-					(hide yes)
-				)
-			)
-			(property "Datasheet" "http://www.ti.com/lit/gpn/sn74abt245b"
-				(at 24.13 -34.925 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-					(hide yes)
-				)
-			)
-			(property "Description" "8-bit line driver"
-				(at 12.7 -28.575 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Height" "2"
-				(at 24.13 -37.465 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-					(hide yes)
-				)
-			)
-			(property "Manufacturer_Name" "Texas Instruments"
-				(at 24.13 -40.005 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-					(hide yes)
-				)
-			)
-			(property "Manufacturer_Part_Number" "SN74ABT245BDBR"
-				(at 24.13 -42.545 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-					(hide yes)
-				)
-			)
-			(property "Mouser Part Number" "595-SN74ABT245BDBR"
-				(at 24.13 -45.085 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-					(hide yes)
-				)
-			)
-			(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Texas-Instruments/SN74ABT245BDBR?qs=5nGYs9Do7G0kvriH65mtcg%3D%3D"
-				(at 24.13 -47.625 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-					(hide yes)
-				)
-			)
-			(property "Silkscreen" "74ABT245"
-				(at 12.7 -31.115 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(symbol "SN74ABT245BDBR_0_0"
-				(pin input inverted
-					(at 0 0 0)
-					(length 5.08)
-					(name "~{OE}"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "19"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input line
-					(at 0 -2.54 0)
-					(length 5.08)
-					(name "DIR"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin tri_state line
-					(at 0 -5.08 0)
-					(length 5.08)
-					(name "B7"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "11"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin tri_state line
-					(at 0 -7.62 0)
-					(length 5.08)
-					(name "B6"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "12"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin tri_state line
-					(at 0 -10.16 0)
-					(length 5.08)
-					(name "B5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "13"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin tri_state line
-					(at 0 -12.7 0)
-					(length 5.08)
-					(name "B4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "14"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin tri_state line
-					(at 0 -15.24 0)
-					(length 5.08)
-					(name "B3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "15"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin tri_state line
-					(at 0 -17.78 0)
-					(length 5.08)
-					(name "B2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "16"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin tri_state line
-					(at 0 -20.32 0)
-					(length 5.08)
-					(name "B1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "17"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin tri_state line
-					(at 0 -22.86 0)
-					(length 5.08)
-					(name "B0"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "18"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 -25.4 0)
-					(length 5.08)
-					(hide yes)
-					(name "GND"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "10"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 25.4 0 180)
-					(length 5.08)
-					(hide yes)
-					(name "5V"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "20"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin tri_state line
-					(at 25.4 -5.08 180)
-					(length 5.08)
-					(name "A7"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "9"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin tri_state line
-					(at 25.4 -7.62 180)
-					(length 5.08)
-					(name "A6"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "8"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin tri_state line
-					(at 25.4 -10.16 180)
-					(length 5.08)
-					(name "A5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "7"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin tri_state line
-					(at 25.4 -12.7 180)
-					(length 5.08)
-					(name "A4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "6"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin tri_state line
-					(at 25.4 -15.24 180)
-					(length 5.08)
-					(name "A3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin tri_state line
-					(at 25.4 -17.78 180)
-					(length 5.08)
-					(name "A2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin tri_state line
-					(at 25.4 -20.32 180)
-					(length 5.08)
-					(name "A1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin tri_state line
-					(at 25.4 -22.86 180)
-					(length 5.08)
-					(name "A0"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(symbol "SN74ABT245BDBR_0_1"
-				(polyline
-					(pts
-						(xy 5.08 1.905) (xy 20.32 1.905) (xy 20.32 -27.305) (xy 5.08 -27.305) (xy 5.08 1.905)
-					)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 	)
 	(junction
 		(at 91.44 261.62)
@@ -7870,10 +7870,6 @@
 		(uuid "1eb527e3-af8a-48a0-9b83-f93aa1e5c9ae")
 	)
 	(no_connect
-		(at 267.97 186.69)
-		(uuid "2aa083d4-16bf-428d-b4be-53090f931d6f")
-	)
-	(no_connect
 		(at 105.41 46.99)
 		(uuid "2b9e709c-68b7-4b67-b47c-e3e281cd41e9")
 	)
@@ -7892,16 +7888,6 @@
 	(no_connect
 		(at 105.41 39.37)
 		(uuid "f9f635e3-8b5b-430a-9b89-9f5beaa8057e")
-	)
-	(wire
-		(pts
-			(xy 200.66 49.53) (xy 223.52 49.53)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00a72a6c-8df1-43fa-b1a0-7154cceadccd")
 	)
 	(wire
 		(pts
@@ -7975,26 +7961,6 @@
 	)
 	(wire
 		(pts
-			(xy 200.66 52.07) (xy 223.52 52.07)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "229313b7-73e5-473b-bfd2-fb496776b960")
-	)
-	(wire
-		(pts
-			(xy 200.66 39.37) (xy 223.52 39.37)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "281887ce-6b6a-457d-b290-e40c5391b300")
-	)
-	(wire
-		(pts
 			(xy 67.31 161.29) (xy 66.04 161.29)
 		)
 		(stroke
@@ -8065,16 +8031,6 @@
 	)
 	(wire
 		(pts
-			(xy 200.66 34.29) (xy 223.52 34.29)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "3d242816-72b7-46c0-80f6-ae74e463d3c1")
-	)
-	(wire
-		(pts
 			(xy 208.28 181.61) (xy 231.14 181.61)
 		)
 		(stroke
@@ -8092,16 +8048,6 @@
 			(type default)
 		)
 		(uuid "46ec59f5-767f-4d8a-9f4c-6cf890546531")
-	)
-	(wire
-		(pts
-			(xy 200.66 46.99) (xy 223.52 46.99)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "48ec63ff-7077-4492-b3bd-53728d182d03")
 	)
 	(wire
 		(pts
@@ -8182,16 +8128,6 @@
 			(type default)
 		)
 		(uuid "57eae2cd-bebb-4a04-b0cd-6f3883ec6225")
-	)
-	(wire
-		(pts
-			(xy 200.66 36.83) (xy 223.52 36.83)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "59387711-b4e9-4ed0-a1bf-50838a2ed5ab")
 	)
 	(wire
 		(pts
@@ -8645,16 +8581,6 @@
 	)
 	(wire
 		(pts
-			(xy 200.66 41.91) (xy 223.52 41.91)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "d56490e0-ffa3-44d9-9a69-7a796fd2f68c")
-	)
-	(wire
-		(pts
 			(xy 44.45 135.89) (xy 45.72 135.89)
 		)
 		(stroke
@@ -8672,16 +8598,6 @@
 			(type default)
 		)
 		(uuid "e1ebc1f3-ae06-4fa7-b0c5-3df6ace7292f")
-	)
-	(wire
-		(pts
-			(xy 200.66 44.45) (xy 223.52 44.45)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "e3baa2d7-8e57-4507-a22a-07b41dd965ec")
 	)
 	(wire
 		(pts
@@ -8923,16 +8839,6 @@
 		)
 		(uuid "1112cab7-ed89-4d6c-b805-2a0f32f1568c")
 	)
-	(label "Q5"
-		(at 200.66 39.37 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "119bd0f0-5191-42f5-9362-668cb3c73e7e")
-	)
 	(label "Read Count Access_{1}"
 		(at 208.28 181.61 0)
 		(effects
@@ -8943,7 +8849,7 @@
 		)
 		(uuid "11bad393-8c78-4617-9f90-2ede8c1639ac")
 	)
-	(label "Opcode Valid"
+	(label "~{Opcode Valid}"
 		(at 223.52 31.75 180)
 		(effects
 			(font
@@ -9093,17 +8999,7 @@
 		)
 		(uuid "24facbf1-26e7-4715-b211-cda5cc828592")
 	)
-	(label "D0"
-		(at 175.26 34.29 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "277ff4e6-c068-42dd-a557-0eec2da7b77e")
-	)
-	(label "Opcode Valid"
+	(label "~{Opcode Valid}"
 		(at 80.01 34.29 180)
 		(effects
 			(font
@@ -9173,7 +9069,7 @@
 		)
 		(uuid "2e58b337-d73f-40fc-bc85-19ee3813c6d5")
 	)
-	(label "Opcode Valid_{5V}"
+	(label "~{Opcode Valid}_{5V}"
 		(at 105.41 34.29 0)
 		(effects
 			(font
@@ -9303,16 +9199,6 @@
 		)
 		(uuid "38563228-8b3f-4edd-87b9-d57bfe391412")
 	)
-	(label "D2"
-		(at 175.26 39.37 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "3a7515b3-a11f-41d1-a814-e79ec8565035")
-	)
 	(label "C15"
 		(at 261.62 123.19 180)
 		(effects
@@ -9362,16 +9248,6 @@
 			(justify right bottom)
 		)
 		(uuid "3d38bdfe-edfc-45ce-bf5a-5243a373dd85")
-	)
-	(label "Q6"
-		(at 200.66 36.83 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "3d7924dc-debe-4aef-9354-b12b37082dc3")
 	)
 	(label "D0"
 		(at 337.82 140.97 0)
@@ -9473,16 +9349,6 @@
 		)
 		(uuid "45493a6f-56e8-4c51-9319-b5bbb74f1af0")
 	)
-	(label "3.3V"
-		(at 250.19 223.52 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "46591a9a-9ce5-45d5-bcd8-1a062374008d")
-	)
 	(label "~{MRC}"
 		(at 208.28 224.79 0)
 		(effects
@@ -9503,16 +9369,6 @@
 		)
 		(uuid "470e58d4-8ca3-47d2-a730-db9c80e8775a")
 	)
-	(label "Q1"
-		(at 200.66 49.53 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "48311f96-dd2c-4340-9776-cf94f028d9c2")
-	)
 	(label "C13"
 		(at 236.22 87.63 0)
 		(effects
@@ -9532,16 +9388,6 @@
 			(justify right bottom)
 		)
 		(uuid "4d3619f3-c3a0-40f9-ad1a-59e1d22b469d")
-	)
-	(label "Q0"
-		(at 200.66 52.07 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "4f0ac1fa-05cb-4f6e-90d2-ea850376003b")
 	)
 	(label "3.3V"
 		(at 388.62 118.11 0)
@@ -9733,16 +9579,6 @@
 		)
 		(uuid "5ff10b12-5972-4618-991f-a3e359763a10")
 	)
-	(label "~{PHI2}"
-		(at 175.26 31.75 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "636d7cf6-0e88-4b22-a9d7-f53f8aba7d54")
-	)
 	(label "Read Count_{5V}"
 		(at 210.82 90.17 180)
 		(effects
@@ -9843,16 +9679,6 @@
 		)
 		(uuid "6c25299e-2c5e-4579-962a-866d8e46fcac")
 	)
-	(label "Q2"
-		(at 200.66 46.99 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "6c982d16-6dd3-4d61-a189-1fc95d07bddc")
-	)
 	(label "D4"
 		(at 287.02 130.81 0)
 		(effects
@@ -9873,17 +9699,7 @@
 		)
 		(uuid "6e811507-e8fa-45ff-9e3a-a0c9466c34cd")
 	)
-	(label "3.3V"
-		(at 200.66 29.21 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "6ffaae05-153d-4575-8f13-76138b58f96b")
-	)
-	(label "GND"
+	(label "Opcode Valid"
 		(at 242.57 186.69 180)
 		(effects
 			(font
@@ -10123,16 +9939,6 @@
 		)
 		(uuid "858388c8-5306-496d-b9bc-88f7293e195e")
 	)
-	(label "GND"
-		(at 175.26 54.61 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "85d742a0-8bb7-4b91-b484-c50293462247")
-	)
 	(label "OP6"
 		(at 248.92 49.53 0)
 		(effects
@@ -10162,16 +9968,6 @@
 			(justify right bottom)
 		)
 		(uuid "87236c98-8410-4120-b1c3-17c490e26240")
-	)
-	(label "GND"
-		(at 245.11 223.52 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "878ab39d-7bf7-4512-88be-51ffaabb3d92")
 	)
 	(label "GND"
 		(at 307.34 232.41 180)
@@ -10212,16 +10008,6 @@
 			(justify left bottom)
 		)
 		(uuid "8adc32dc-f7a8-4cb2-9c0f-d60cb1c8de52")
-	)
-	(label "D4"
-		(at 175.26 44.45 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "8b6903f9-572f-40f3-b7a2-895a73dc4236")
 	)
 	(label "C30"
 		(at 363.22 125.73 180)
@@ -10353,16 +10139,6 @@
 		)
 		(uuid "9754907e-7551-44d2-b0e7-5118b806b8b1")
 	)
-	(label "D7"
-		(at 175.26 52.07 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "999b5681-6cf2-4d08-ab87-192288552ca3")
-	)
 	(label "5V"
 		(at 342.9 232.41 0)
 		(effects
@@ -10463,16 +10239,6 @@
 		)
 		(uuid "a4b7c522-8d96-4866-921b-a0f64d8e91c3")
 	)
-	(label "D5"
-		(at 175.26 46.99 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "a5d66491-0201-43b2-9854-c380b60e9551")
-	)
 	(label "3.3V"
 		(at 208.28 173.99 0)
 		(effects
@@ -10513,16 +10279,6 @@
 		)
 		(uuid "ad18eb49-af78-47e0-b177-97f30a0e3b6e")
 	)
-	(label "Q7"
-		(at 200.66 34.29 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "ad57786d-e186-4415-b225-5136814906fb")
-	)
 	(label "GND"
 		(at 96.52 266.7 0)
 		(effects
@@ -10542,16 +10298,6 @@
 			(justify left bottom)
 		)
 		(uuid "add3e28e-a728-4fd4-8be6-a36b0bd66b2e")
-	)
-	(label "Q3"
-		(at 200.66 44.45 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "aeb2a37f-d361-43a5-a0ba-13b61d30da51")
 	)
 	(label "GND"
 		(at 363.22 143.51 180)
@@ -10592,16 +10338,6 @@
 			(justify left bottom)
 		)
 		(uuid "b5ed7bd8-d874-42ae-979b-852192b1b367")
-	)
-	(label "D3"
-		(at 175.26 41.91 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "b69e091d-e3de-4ca4-8ec1-6bb80b06b5e9")
 	)
 	(label "GND"
 		(at 290.83 223.52 180)
@@ -10853,16 +10589,6 @@
 		)
 		(uuid "d2903bab-3142-4a88-9f51-32fb84b3f19d")
 	)
-	(label "GND"
-		(at 175.26 29.21 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "d42fae7a-8079-472f-8c9e-c2e475eaa233")
-	)
 	(label "C14"
 		(at 261.62 125.73 180)
 		(effects
@@ -10872,16 +10598,6 @@
 			(justify right bottom)
 		)
 		(uuid "d541f00c-cd9d-4abe-aede-84850efba2bb")
-	)
-	(label "D1"
-		(at 175.26 36.83 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "d574dca3-3656-45ee-a1a9-95ff14e1547b")
 	)
 	(label "GND"
 		(at 322.58 223.52 180)
@@ -10912,16 +10628,6 @@
 			(justify right bottom)
 		)
 		(uuid "da67d2db-86b5-4a2c-a62f-9cf72e34e6b8")
-	)
-	(label "D6"
-		(at 175.26 49.53 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "db4417cd-c486-4f4d-b174-669bcf8d041b")
 	)
 	(label "~{Read Count Access}_{2}"
 		(at 312.42 118.11 180)
@@ -11003,7 +10709,7 @@
 		)
 		(uuid "e25cfd48-ca62-405a-99c6-748c526158f8")
 	)
-	(label "Opcode Valid_{5V}"
+	(label "~{Opcode Valid}_{5V}"
 		(at 160.02 85.09 180)
 		(effects
 			(font
@@ -11283,16 +10989,6 @@
 		)
 		(uuid "fe549721-8b13-404f-bb04-032186d178b9")
 	)
-	(label "Q4"
-		(at 200.66 41.91 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "feb680ce-988e-4de9-b4d2-49b6d1bac2b0")
-	)
 	(label "~{Read Count Access}_{1}"
 		(at 261.62 118.11 180)
 		(effects
@@ -11302,6 +10998,96 @@
 			(justify right bottom)
 		)
 		(uuid "ff2df708-23c7-40c2-8b18-25e570f53a48")
+	)
+	(label "D7"
+		(at 223.52 52.07 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "6ab54282-4c4e-4fa0-8954-7c70f40cc84c")
+	)
+	(label "D6"
+		(at 223.52 49.53 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "9a785d4d-6556-4517-a627-d9f26f5147b0")
+	)
+	(label "D5"
+		(at 223.52 46.99 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "52c67a45-30fa-4f50-b718-edf46b442a55")
+	)
+	(label "D4"
+		(at 223.52 44.45 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "185bd9c0-f72a-4220-a213-f4a719925603")
+	)
+	(label "D3"
+		(at 223.52 41.91 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "1f52183e-22fa-4244-81a3-08c91bf39200")
+	)
+	(label "D2"
+		(at 223.52 39.37 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "c426fe19-9256-49f9-9c1d-402986bcc980")
+	)
+	(label "D1"
+		(at 223.52 36.83 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "bd8957c1-ae1c-4414-bd4a-9c1a58c4fdd3")
+	)
+	(label "D0"
+		(at 223.52 34.29 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "0785be7f-85e8-419e-bcb4-5dec9e07ecbd")
+	)
+	(label "~{Opcode Valid}"
+		(at 267.97 186.69 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "da7bf325-f3f0-4be2-95cf-28fcd863b76d")
 	)
 	(global_label "C18"
 		(shape output)
@@ -16634,7 +16420,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Texas_Instruments:SN74ABT245BDBR")
+		(lib_id "Texas_Instruments:SN74AHCT245DBR")
 		(at 80.01 26.67 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -16650,7 +16436,7 @@
 				)
 			)
 		)
-		(property "Value" "SN74ABT245BDBR"
+		(property "Value" "SN74AHCT245DBR"
 			(at 92.71 23.495 0)
 			(effects
 				(font
@@ -16707,7 +16493,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer_Part_Number" "SN74ABT245BDBR"
+		(property "Manufacturer_Part_Number" "SN74AHCT245DBR"
 			(at 104.14 69.215 0)
 			(effects
 				(font
@@ -16717,7 +16503,7 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Part Number" "595-SN74ABT245BDBR"
+		(property "Mouser Part Number" "595-SN74AHCT245DBR"
 			(at 104.14 71.755 0)
 			(effects
 				(font
@@ -16727,7 +16513,7 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Texas-Instruments/SN74ABT245BDBR?qs=5nGYs9Do7G0kvriH65mtcg%3D%3D"
+		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Texas-Instruments/SN74AHCT245DBR?qs=5nGYs9Do7G0kvriH65mtcg%3D%3D"
 			(at 104.14 74.295 0)
 			(effects
 				(font
@@ -16810,197 +16596,6 @@
 			(project "HCP65 Instruction Code"
 				(path "/5ce90b85-49a2-4937-86c7-662b0d6f8431"
 					(reference "IC17")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Nexperia:74LVC574APW,118")
-		(at 175.26 29.21 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "c7a29de9-7795-45cb-8cc5-f00a8c00ea6d")
-		(property "Reference" "IC1"
-			(at 187.96 24.13 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "74LVC574APW,118"
-			(at 187.96 26.035 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-					(bold yes)
-				)
-			)
-		)
-		(property "Footprint" "SamacSys_Parts:SOP65P640X110-20N"
-			(at 201.93 59.69 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC574A.pdf"
-			(at 201.93 62.23 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "Description" "8-bit D-type flip-flop"
-			(at 187.96 57.785 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Height" "1.1"
-			(at 201.93 67.31 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer_Name" "Nexperia"
-			(at 201.93 69.85 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer_Part_Number" "74LVC574APW,118"
-			(at 201.93 72.39 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "Mouser Part Number" "771-74LVC574APW-T"
-			(at 201.93 74.93 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Nexperia/74LVC574APW118?qs=me8TqzrmIYXFXrN3QSTUuw%3D%3D"
-			(at 201.93 77.47 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "Silkscreen" "74LVC574"
-			(at 187.96 60.325 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Garbage" "74LVC574A - Octal D-type flip-flop with 5 V tolerant inputs/outputs; positive edge-trigger (3-state)@en-us"
-			(at 175.26 29.21 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "54bbff88-e620-4133-b3b7-744fca7ac980")
-		)
-		(pin "10"
-			(uuid "4ba50c7e-e242-4356-94a9-59ea323e95ad")
-		)
-		(pin "11"
-			(uuid "67221784-cba8-465c-b261-744ce18fcabe")
-		)
-		(pin "13"
-			(uuid "b12d30e9-5fba-4fef-b4ac-f0a08699fd79")
-		)
-		(pin "14"
-			(uuid "35ac4a1f-6aee-4185-830e-ac4921e6fedf")
-		)
-		(pin "15"
-			(uuid "41e93c3f-faf6-4cea-8941-12c26272c4da")
-		)
-		(pin "16"
-			(uuid "223bc32a-1aa0-45e3-bbbe-c1000a5aaed5")
-		)
-		(pin "17"
-			(uuid "8265dbfa-e3ed-4208-8235-d54118a97d14")
-		)
-		(pin "18"
-			(uuid "72deb3bd-3e60-4543-87da-be60866425ff")
-		)
-		(pin "19"
-			(uuid "92d25906-a4a6-4222-8963-594abe539d2e")
-		)
-		(pin "2"
-			(uuid "44af5414-a493-4cc8-8694-26b2ae62bd54")
-		)
-		(pin "20"
-			(uuid "e4f8af7c-0c49-4960-b4ff-f114e08c0e6f")
-		)
-		(pin "3"
-			(uuid "5eeaf0d9-857b-4705-bee0-60da718846c1")
-		)
-		(pin "4"
-			(uuid "611695b6-f399-44d0-9698-cce3456afe04")
-		)
-		(pin "5"
-			(uuid "063d303a-4b68-41c3-9b5b-067557fe89fc")
-		)
-		(pin "6"
-			(uuid "d8108e84-72ce-412b-b192-eeb25140257b")
-		)
-		(pin "7"
-			(uuid "5a51e8b0-1f89-4339-bb12-5d307ee008f0")
-		)
-		(pin "8"
-			(uuid "39d234ad-cb00-4a8d-afa9-963e3791d70a")
-		)
-		(pin "9"
-			(uuid "801fe1ff-027e-49e2-968d-11f8bb77d7c8")
-		)
-		(pin "12"
-			(uuid "c60f97b7-9b40-4fa5-8fe3-29e4c0cdde3d")
-		)
-		(instances
-			(project "HCP65 Instruction Code"
-				(path "/5ce90b85-49a2-4937-86c7-662b0d6f8431"
-					(reference "IC1")
 					(unit 1)
 				)
 			)
@@ -17165,79 +16760,6 @@
 			(project "HCP65 Instruction Code"
 				(path "/5ce90b85-49a2-4937-86c7-662b0d6f8431"
 					(reference "IC15")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "HCP65:C_0805")
-		(at 245.11 223.52 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "ddedaf1a-591b-44f4-a9fb-34e32811f6da")
-		(property "Reference" "C14"
-			(at 247.396 220.98 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "1μF"
-			(at 247.65 226.06 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "SamacSys_Parts:C_0805"
-			(at 261.874 231.14 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 247.3325 223.2025 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 245.11 223.52 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "939ca6f4-6536-4f16-9df2-8d7b110c6027")
-		)
-		(pin "2"
-			(uuid "b7997561-b7b0-44b6-a933-de4cd24e2a36")
-		)
-		(instances
-			(project "Pico Sound"
-				(path "/36ae9fab-3bd5-422b-bccc-b7d474dd236c"
-					(reference "C27")
-					(unit 1)
-				)
-			)
-			(project "HCP65 Instruction Code"
-				(path "/5ce90b85-49a2-4937-86c7-662b0d6f8431"
-					(reference "C14")
 					(unit 1)
 				)
 			)

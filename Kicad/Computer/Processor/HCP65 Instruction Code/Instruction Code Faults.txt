@@ -4,11 +4,11 @@ HCP65 Instruction Code - schematic faults
 From the review of the Processor Board's daughter boards, 2026-11-23.
 
 What the board does:
-- IC1 (74LVC574) latches the data bus on every rising edge of ~{PHI2}.  IC16 (74LVC574) copies IC1 to OP0-OP7 on
-  the rising edge of Opcode Valid (from the Breakout).  OP0-OP7 go to the Kernal Mode board (to spot RTI) and the
+- IC16 (74LVC574) takes the data bus to OP0-OP7 as Opcode Valid (from the Breakout) falls, at the end of an opcode's
+  fetch.  OP0-OP7 go to the Kernal Mode board (to spot RTI) and the
   Opcode Display.
-- IC2, IC4, IC5 and IC6 (74HC590 at 5V) are a 32-bit ripple-chained instruction counter clocked by Opcode Valid
-  through IC17 (SN74ABT245, a 3.3V to 5V buffer).  A read of Count Access 0 snapshots it (CPR); with J4 fitted the
+- IC2, IC4, IC5 and IC6 (74HC590 at 5V) are a 32-bit ripple-chained instruction counter clocked by ~{Opcode Valid}
+  through IC17 (SN74AHCT245, a 3.3V to 5V buffer).  A read of Count Access 0 snapshots it (CPR); with J4 fitted the
   snapshot is also ORed with ~{PHI2}.
 - IC13 clears the counter on ~{Reset}, ~{Clear Counter} or a write to Count Access 0.  IC10 (74LVC02) and IC15
   (74LVC04) make the read enables for IC7, IC8, IC9 and IC14 (74LVC245), which put the count on D0-D7.
@@ -48,11 +48,17 @@ What the board does:
    gives the hold time.  Clocking IC16 on the falling edge of Opcode Valid also works, but with only about 3ns
    margin.
 
+   Fixed in the schematic 2026-12-25: IC1 and C14 are taken out, and IC16 takes D0-D7 straight from the bus on the
+   rising edge of ~{Opcode Valid}, made by IC15's spare inverter (pins 11 and 10).  The hold time is met in the
+   simulation at 20MHz.  The PCB is still to be updated and routed.
+
 3. Opcode Valid misses fetches (from the Breakout)
 
    Opcode Valid is gated on "A0 changed since the last cycle" (W65C816 Breakout Faults.txt, fault 2), so the
    counter misses the fetch after every one-byte implied instruction and about half the fetches after a jump,
    branch, RTS or RTI.
+
+   Fixed in the Breakout's schematic 2026-12-25: Opcode Valid comes once for each opcode.
 
 4. The ABT245 is too low to drive 5V HC inputs (IC17)
 
@@ -63,11 +69,17 @@ What the board does:
 
    Fix: a 74HCT245 or 74AHCT245 (TTL-level inputs, full-swing outputs) in place of IC17.
 
+   Fixed in the schematic 2026-12-25: IC17 is an SN74AHCT245DBR, on the same pads and pins.  On a board that is
+   already made it is the part to replace.
+
 5. Possible: Opcode Valid can glitch
 
    It is decoded from VPA, VDA and A0, which change at slightly different times after PHI2 falls, and it is used as
    an edge clock (the 590s' CPC and IC16's CP).  A runt pulse gives a spurious count.  The clocked approach in fault
    2 avoids it.
+
+   Fixed in the schematic 2026-12-25: the Breakout's Opcode Valid is gated by PHI2, so it can't rise until VPA and VDA
+   have settled, and the counter and IC16 are clocked as it ends.  The PCB is still to be updated and routed.
 
 6. Possible: read access time, and J4
 
