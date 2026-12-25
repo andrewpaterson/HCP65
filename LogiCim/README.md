@@ -24,8 +24,8 @@ A device board's program is a table of writes and of reads with what each should
 through: first the board's ROM through each of its address lines (`Device ROM.inc`), then its registers and memories.
 It makes every access whatever goes wrong, so a failing test's number is the first read that failed; the comments in
 the program number them.  A program that needs to do more first has its own start and includes `Device Accesses.inc`, the
-part of `Device.inc` that goes through the table, as `SDRAM Board Copy.asm` does to load the board's microcode and
-`SD Card Board Read.asm` to start its card.
+part of `Device.inc` that goes through the table, as `SDRAM Board Copy.asm` does to load the board's microcode, and
+`SD Card Board Read.asm` and `SD Card Board Write.asm` to start their card (`Start Card.inc`).
 A machine's test shortens its reset from 150ms to 1.5ms, as late as the last of its supplies needs.
 
 Only the boards of `Kicad/Computer` are here.  A schematic that is a sheet of a board is in the board's file.
