@@ -14,6 +14,26 @@ board hasn't been reviewed.
 
    Fix: put /MPU1 ~Main and /MPU2 ~Main on two of B10's spare inputs (pins 13, 14, 22 and 23 are tied to 3.3V).
 
+2. A main memory access doesn't fit in a processor's slot (B12, Triple MPU Clock Generator)
+
+   Three processors share main memory, so each has one 16.7ns slot in its 50ns clock at 20MHz.  Simulated in LogiCim,
+   a read needs about 25ns, from the slot opening:
+      11ns   ~{Main RD} is low at the memory
+      21ns   the byte is on the main bus
+      25ns   the byte is through the processor's Main Memory Data board
+   Faster memory alone can't mend that.  The slot is also open while PHI2 is low, where the W65C816 doesn't read or
+   write: Triple MPU Clock Generator Faults.txt, fault 1.
+
+   Effect: main memory doesn't work.  A LogiCim machine of this board with three Processor Boards and a Memory Board,
+   run 2026-12-25, failed on all three processors, each only writing and reading a bank of its own.
+
+   To be settled with Processor Board Faults.txt, fault 14, which wants a main memory access to be one 50ns clock.  Three
+   processors can't each have one in every 50ns with slots of 16.7ns, unless the way to the memory and back is about a
+   third quicker.  Longer slots, such as 33.3ns in every 100ns, would fit a read, but an access would then have to
+   wait for its slot.
+
+   Mainboard Small doesn't have this fault: with one processor its slot is always open.
+
 Checked and not a fault: the abort boards only compare the ~Main lines within each MPU's slot group.  Two MPUs' raw
 ~Main lines may overlap by design, because only one MPU's slot is open at a time: the Triple MPU Clock Generator's two
 3-stage rings (reset to one 0 each, and only ever rotated) open one ~Main Access at a time, and each Processor Board
