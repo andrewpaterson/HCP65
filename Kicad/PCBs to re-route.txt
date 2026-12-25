@@ -14,6 +14,8 @@ Update and route
 [ ] Computer/Blitter/Blitter Board
 [ ] Computer/Component Boards/Counter 16bit
 [ ] Computer/Component Boards/Counter 24bit
+[ ] Computer/Component Boards/Device Decode stage A
+[ ] Computer/Component Boards/Device Decode stage B
 [ ] Computer/Component Boards/GPIO 4bit
 [ ] Computer/Component Boards/State Reader 8bit
 [ ] Computer/Coprocessor/Coprocessor Clock

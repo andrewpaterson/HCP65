@@ -13,7 +13,7 @@ What the board does: it splits a device's address space into ROM, registers and 
 
 The board is used on the Audio, Blitter, Coprocessor Main, Graphics, LCD, PS2, SD Card, UART, VIA and Video Signals
 boards.  Those with a 32KB device space tie A15 and A16 to GND.  As drawn the decode is right, and every part's
-pinout is right except IC3's.
+pinout is right.
 
 1. IC3's symbol has the 74LVC00's pinout, not the 74LVC02's
 
@@ -31,3 +31,5 @@ pinout is right except IC3's.
 
    Fix: correct the symbol's pin numbers (it is also used by Device Decode stage B, Processor Full Device, Kernal
    Mode, Device Reset, Instruction Code and MPU NMI) and re-route IC3.
+
+   Fixed in the schematic 2026-12-25, and in the library.  The PCB is still to be updated and routed.
