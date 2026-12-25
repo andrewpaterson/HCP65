@@ -14390,7 +14390,7 @@
 		)
 		(uuid "6869628a-00bc-404f-b91b-eea4db7592bc")
 	)
-	(label "3.3V"
+	(label "5V"
 		(at 234.95 99.06 0)
 		(effects
 			(font

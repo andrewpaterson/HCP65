@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Processor/W65C816 Breakout/W65C816 Breakout.kicad_sch" madeWith="12" contents="3445348197268429832" converted="2447958801222279350" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Processor/W65C816 Breakout/W65C816 Breakout.kicad_sch" madeWith="12" contents="-3011379853557614655" converted="-5740814913207785079" pinsPlaced="true">
       <Connector reference="J7" pins="64">
         <ConnectorPin number="1" x="49.530000000000001" y="149.86000000000001"/>
         <ConnectorPin number="2" x="49.530000000000001" y="152.40000000000001"/>
@@ -595,7 +595,7 @@
       <Tunnel name="BA1" x="413" y="124" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="BA2" x="409" y="125" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="BA3" x="416" y="135" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Pull name="R4" x="185" y="78" rotation="East" schematicSymbol="59c7975a-83ca-4276-a5e4-424953ccb895" resistance="6800" direction="Up" rail="3.3V" capacitance="21.5"/>
+      <Pull name="R4" x="185" y="78" rotation="East" schematicSymbol="59c7975a-83ca-4276-a5e4-424953ccb895" resistance="6800" direction="Up" rail="5V" capacitance="21.5"/>
       <Pull name="R1" x="125" y="104" rotation="East" schematicSymbol="9aacabd6-76b9-413b-a7af-bd0a69877791" resistance="6800" direction="Up" rail="5V" capacitance="18"/>
       <Pull name="RN4.8" x="111" y="196" rotation="East" schematicSymbol="d7352dd5-8064-4062-8a8e-58056239d3f8" resistance="4700" direction="Up" rail="3.3V" capacitance="16.5"/>
       <Pull name="RN4.7" x="111" y="191" rotation="East" schematicSymbol="d7352dd5-8064-4062-8a8e-58056239d3f8" resistance="4700" direction="Up" rail="3.3V" capacitance="16.5"/>
