@@ -1,6 +1,6 @@
-Status: in progress 2026-12-25 — recorded as outstanding 2026-12-19; the five below decided, not built; the other programs' switches surveyed, group 1 of them (step 3) removed and group 2 kept and listed
+Status: in progress 2026-12-25 — recorded as outstanding 2026-12-19; the five below decided, not built; the other programs' switches surveyed, group 1 of them (step 3) removed and groups 2 and 3 kept and listed
 Next: step 1, the emulator's three made arguments, when I say so
-Waiting on the user: step 3's groups 3 to 8
+Waiting on the user: step 3's groups 4 to 8
 
 Cleaning up the environment variables the emulator reads
 =========================================================
@@ -62,7 +62,7 @@ the IDE's and Sculpt's were short.  The IDE's checks name theirs without HCP65_I
      reads one that isn't there.  Built 2026-12-25: checks.md's Variables, with group 3's 7 as the IDE reads them too,
      and the check variables-listed.
   3. The IDE's set by hand, 7: STEP_TIMES, PRESENT_HASH, PRESENT_HASH_AREA, CONTINUOUS, FRAMES, FRAME_INTERVAL and
-     VULKAN.  Written up on checks.md and WindowLib's backends.md.  Proposed: kept.
+     VULKAN.  Written up on checks.md and WindowLib's backends.md.  Decided 2026-12-25: kept as they are.
   4. LogiCim's, 12, all in app.md's table.  Proposed: kept.
   5. Sculpt's, 9, in its index.md's table but HCP65_SCULPT_LAYOUT.  Proposed: kept, and LAYOUT added to the table.
   6. The SFT emulator's, 3: SFT_EMULATOR_SECONDS, _FRAMES and _INPUT.  Proposed: arguments, as its other options are.
