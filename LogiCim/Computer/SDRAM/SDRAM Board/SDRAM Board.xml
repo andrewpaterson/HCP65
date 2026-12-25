@@ -17,7 +17,7 @@
     <Include file="../SDRAM Clock/SDRAM Clock.xml"/>
     <Include file="../SDRAM Conditions/SDRAM Conditions.xml"/>
     <Include file="../SDRAM Data Path/SDRAM Data Path.xml"/>
-    <Schematic file="../../../../Kicad/Computer/SDRAM/SDRAM Board/SDRAM Board.kicad_sch" madeWith="12" contents="3488244059122258036" converted="-7708357269686314500" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/SDRAM/SDRAM Board/SDRAM Board.kicad_sch" madeWith="12" contents="9202704761911237904" converted="8139848905252387140" pinsPlaced="false">
       <Connector reference="J1" pins="98">
         <ConnectorPin number="A1" x="60.960000000000001" y="50.799999999999997"/>
         <ConnectorPin number="A2" x="60.960000000000001" y="53.339999999999996"/>
@@ -1491,10 +1491,10 @@
       <Tunnel name="AM1" x="30" y="270" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
       <Tunnel name="AM0" x="336" y="16" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
       <Tunnel name="AM0" x="30" y="275" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
-      <Tunnel name="~{Main RD}" x="336" y="14" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="5.503571428571429" bottom="0.82857142857142851"/>
-      <Tunnel name="~{Main RD}" x="30" y="240" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="5.503571428571429" bottom="0.82857142857142851"/>
-      <Tunnel name="~{Main WD}" x="336" y="12" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="5.7035714285714283" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Main WD}" x="336" y="14" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="5.7035714285714283" bottom="0.82857142857142851"/>
       <Tunnel name="~{Main WD}" x="30" y="245" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="5.7035714285714283" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Main RD}" x="336" y="12" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="5.503571428571429" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Main RD}" x="30" y="240" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="5.503571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{Main Access}" x="304" y="12" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="7.7035714285714283" bottom="0.82857142857142851"/>
       <Tunnel name="~{Main Access}" x="30" y="90" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="7.7035714285714283" bottom="0.82857142857142851"/>
       <Tunnel name="~{Main Access}" x="305" y="158" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="7.7035714285714283" bottom="0.82857142857142851"/>
