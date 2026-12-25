@@ -71,6 +71,9 @@ the byte count (IC25-IC28) and the column (IC29-IC31) a clock ahead of the trans
    Fixed 2026-12-12: B19's ~Reset is ~Load Reset (IC39, the old IC37, gate 3), and the plan's loading has no Enable
    pulse and no Flags writes.
 
+   B6 pin 32 was still open until 2026-12-25, when it was joined to ~{Reset} in the schematic.  Simulated without it,
+   Enable came up on, the board ran while its microcode was loaded, and it never reached IDLE.
+
 4. IC1 (LD1117S50C, 12V to 5V) can't carry the board
 
    Everything on the board runs from IC1's 5V: the eight sockets' own regulators, the SRAMs' (IC45), the board's 3.3V
@@ -266,6 +269,7 @@ Where the board depends on other boards' faults being fixed
 Besides those listed in SDRAMBoardPlan.txt section B:
   - Flags & Interrupt fault 1: critical here (fault 3).  Its fault 2 can pulse Run during a load, and glitches
     Direction straight onto the microcode address.
+    Both fixed in the schematics 2026-12-25.
   - Device Decode Stage B fault 2: the synchronous loads are right only if a Sequencer CLK edge comes inside the
     strobe after the data is valid (fault 7).  B19's Step Microcode and Go Request use the strobe's start, which needs
     no data.

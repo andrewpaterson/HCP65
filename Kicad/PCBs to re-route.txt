@@ -50,6 +50,7 @@ Update and route
 [ ] Computer/SD Card/SD Card Read Signals
 [ ] Computer/SD Card/SD Card Write Signals
 [ ] Computer/SDRAM/Microcode Memory
+[ ] Computer/SDRAM/SDRAM Board
 [ ] Computer/SNES/SNES Controller Clock
 [ ] Computer/UART/TTL5V
 [ ] Computer/UART/UART Board
@@ -74,7 +75,6 @@ Not routed yet
 --------------
 
 [ ] Computer/SDRAM/SDRAM 64MB
-[ ] Computer/SDRAM/SDRAM Board
 [ ] Computer/SDRAM/SDRAM Clock
 [ ] Computer/SDRAM/SDRAM Conditions
 [ ] Computer/SDRAM/SDRAM Data Path
