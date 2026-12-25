@@ -48,6 +48,8 @@ Serious: wrong pin numbers on a symbol that is used
 
    Fix: fit KCPSC04-107 (and make a symbol for it, checking its pins), or redesign for common anode.
 
+   The library's pin 14 is named Anode since 2026-12-25.  The boards still have to be fixed as above.
+
 4. CUI_Devices:SJ1-3525NG-GR (3.5mm stereo jack) - left and right are swapped
 
    Datasheet: 2 = tip, 3 = ring, 4 = tip switch, 5 = ring switch.  The symbol has 2 = R, 3 = L, 4 = RN, 5 = LN.  Tip is
@@ -55,6 +57,8 @@ Serious: wrong pin numbers on a symbol that is used
    Boards/Audio DAC.
 
    Fix: rename 2 = L, 3 = R, 4 = LN, 5 = RN.
+
+   Fixed in the library 2026-12-25.  The Audio DAC is still to be changed (its fault 1).
 
 
 Serious, but the symbol isn't used yet
@@ -65,11 +69,15 @@ Serious, but the symbol isn't used yet
    - Texas_Instruments:SN74AHCT02PWR (TSSOP14).  Its pin 14 is also named "3V" on a 5V part.
    Both use the same wrong numbering as item 1.
 
+   Fixed 2026-12-25, with the SN74AHCT02PWR's pin 14 named 5V.
+
 6. Nexperia:74LVC373AD,118, 74LVC373ADB,118, 74LVC373APW,118 - the 74LVC573's numbering
 
    Symbol (573 layout): D0-D7 on 2-9, Q7-Q0 on 12-19.
    74LVC373A:           D0-D7 on 3,4,7,8,13,14,17,18; Q0-Q7 on 2,5,6,9,12,15,16,19.
    Inputs and outputs are swapped.  ~OE (1), GND (10), LE (11) and VCC (20) are right.
+
+   Fixed 2026-12-25.
 
 7. W65C64:W65C64BusReduced
    - Pin 6 is defined twice (GND and 3.3V); it should be VSS.
@@ -77,12 +85,19 @@ Serious, but the symbol isn't used yet
    - Pins 35 and 36 are named A28/A29, repeating pins 32/33; they should be A30 and A31.
    Checked against X65C64-Proposal/Pin Functions.png.
 
+   Fixed 2026-12-25.  The second pin 6, the 3.3V one, is now pin 9.
+
 8. Bourns:CAY16-000J2LF - pin "7" should be pin 3
    The symbol's pins are 1, 2, 7, 4, but the 4-pad footprint has pads 1-4 (R1 is 1-4, R2 is 2-3), so pad 3 is never
    connected.
 
+   Fixed 2026-12-25.  Its part number was also the four resistor CAY16-000J4LF's, and is now its own.
+
 9. All_Socket:QFP44-0.8_Chip_Carrier has the QFP100 clamshell footprint
    (AllSocket-QFP-100-14X14-0.5-Clamshell), copied from the QFP100 entry.
+
+   Taken off 2026-12-25, so that it can't be placed with the wrong footprint.  There is no footprint for the 44 pin
+   socket in Kicad/SamacSys_Parts.pretty: it has to be drawn before the symbol is used.
 
 
 Minor: names, fields and drawings (pin numbers right)
@@ -175,6 +190,10 @@ boards:
   Coprocessor Main, Graphics, PS2, SD Card, Video Signals).
 - Main_Memory_Address: ~Main WD/~Main RD on pins 60/61 reach the bus's ~Main RD/~Main WD on the Processor Board and SD
   Card Board (the daughter's outputs are crossed relative to the bus).
+
+All but the last, Main_Memory_Address, are fixed in the library since 2026-12-25.  The SD Card Board has been changed to
+match.  The other hosts keep their old copies until their own faults are fixed: updating their symbols from the library
+before that moves the pins and not the wires.
 
 Each host board's faults file has the details.  The other socket faults found are in how a host wires a correct
 symbol, and are only in those boards' faults files: Audio Board B5 and B12, VIA Board B5, Mainboard Full B10, both
