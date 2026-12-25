@@ -16,8 +16,8 @@ class CHCP65;
 //the exact mode (SetBurst(HCP65_MACHINE_INSTRUCTION)) each runs one instruction and then waits until the others have
 //caught up, so the one furthest behind always goes next: exact to an instruction (the W65C816 model runs whole
 //instructions), which is enough to show races between the processors' accesses to main memory, not the order of the
-//cycles inside two instructions.  A processor's run that ends early at a breakpoint, a physical watch or StopRun
-//ends the machine's (GetStoppedProcessor); the others are left where they got to, within a burst.
+//cycles inside two instructions.  A processor's run that ends at a breakpoint, a watched access or StopRun
+//(CHCP65::IsRunEnded) ends the machine's (GetStoppedProcessor); the others are left where they got to, within a burst.
 //
 //A device's use of main memory (CHCP65MainMemory::SetBusy) is in its processor's cycles, which are every processor's
 //to within a burst: in bursts a processor can miss another's device's use of the bus, and the exact mode sees it.

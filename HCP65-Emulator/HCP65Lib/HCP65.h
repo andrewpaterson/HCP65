@@ -93,6 +93,7 @@ protected:
 	bool				mbPhysicalHitHeld;	//msPhysicalHit was made in the copier: it is shown once another process is set.
 	bool				mbRemapChanged;
 	bool				mbStopRun;
+	bool				mbRunEnded;			//Something ended the last Run, not its cycles (IsRunEnded).
 	bool				mbHeldInReset;		//The processor's ~Reset is held low.
 	bool				mbContentionSeen;	//Main memory's ~Contention fell and latched Break 1; cleared when contention is.
 
@@ -141,6 +142,7 @@ public:
 	bool				TakeRemapChanged(void);
 	uint32				ProcessUserAddress(uint8 uiProcess, uint32 uiAddress);
 	void				StopRun(void);
+	bool				IsRunEnded(void) const;
 	void				SetBreak(int iBreak);
 
 	CFastW65C816*		GetMPU(void);

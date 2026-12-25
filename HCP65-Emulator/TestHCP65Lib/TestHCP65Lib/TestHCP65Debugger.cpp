@@ -7,6 +7,7 @@
 #include "HCP65Lib/HCP65.h"
 #include "HCP65Lib/HCP65DebugTarget.h"
 #include "HCP65Lib/HCP65DebugPort.h"
+#include "HCP65Lib/HCP65Machine.h"
 #include "TestLib/Assert.h"
 #include "TestHCP65Channel.h"
 
@@ -393,6 +394,44 @@ static void TestHCP65DebugWDMStopRun(void)
 		AssertInt(0xFF, sProcess.uiProcess);
 		AssertString("\\boot.exe", sProcess.szName);
 
+		cHCP65.Kill();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A process started ends a machine's run too, before the process's first
+// instruction, whichever instruction of a burst its WDM is
+// (TestHCP65MachineStops).
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestHCP65DebugWDMMachineStops(void)
+{
+	CHCP65Machine		cMachine;
+	CHCP65				cHCP65;
+	SHCP65DebugMessage	sMessage;
+	EDebugProcessEvent	eEvent;
+	SDebugProcess		sProcess;
+	int					iBurst;
+	static const uint8	auiTell[] = { 0xC2, 0x30, 0xA9, 0x00, 0x10, 0xA2, 0x00, 0x00, 0x42, HCP65_DEBUG_WDM_SIGNATURE, 0xEA, 0xDB };
+
+	TestHCP65DebugSetMessage(&sMessage, HCP65_DEBUG_STARTED, 0xFF, 0, 0, 0, "\\boot.exe");
+	for (iBurst = HCP65_MACHINE_INSTRUCTION; iBurst <= 40; iBurst++)
+	{
+		cMachine.Init();
+		TestHCP65DebugWDMMachine(&cHCP65, auiTell, sizeof(auiTell), &sMessage);
+		AssertTrue(cMachine.AddProcessor(&cHCP65));
+		cMachine.SetBurst(iBurst);
+		cHCP65.GetDebugPort()->Watch(true);
+
+		cMachine.Run(100000);
+		AssertInt(0, cMachine.GetStoppedProcessor());
+		AssertIntHex(0x800C, cHCP65.GetMPU()->GetProgramAddress());
+		AssertTrue(cHCP65.GetDebugPort()->TakeEvent(&eEvent, &sProcess));
+		AssertInt(DPE_Started, eEvent);
+
+		cMachine.Kill();
 		cHCP65.Kill();
 	}
 }
@@ -791,6 +830,7 @@ void TestHCP65Debugger(void)
 	TestHCP65DebugDataWatches();
 	TestHCP65DebugPhysicalWatches();
 	TestHCP65DebugWDMStopRun();
+	TestHCP65DebugWDMMachineStops();
 	TestHCP65DebugWDMIgnored();
 	TestHCP65DebugWDMUserMode();
 	TestHCP65DebugMessages();

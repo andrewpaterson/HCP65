@@ -181,17 +181,18 @@ uint64 CHCP65Machine::Run(uint64 uiCycles)
 				continue;
 			}
 			pcHCP65->Run(uiBurstEnd - uiCycle);
-			uiCycle = pcHCP65->NumCycles();
-			if (uiCycle < uiBurstEnd)
+			if (pcHCP65->IsRunEnded())
 			{
-				if (pcHCP65->IsStopped() && !pcHCP65->IsAtBreakpoint())
-				{
-					pcHCP65->Idle(uiBurstEnd - uiCycle);
-				}
-				else
+				//Even by the burst's last instruction, which leaves none of the burst's cycles over.
+				if (!pcHCP65->IsStopped() || pcHCP65->IsAtBreakpoint())
 				{
 					miStopped = i;
 					break;
+				}
+				uiCycle = pcHCP65->NumCycles();
+				if (uiCycle < uiBurstEnd)
+				{
+					pcHCP65->Idle(uiBurstEnd - uiCycle);
 				}
 			}
 		}
@@ -218,8 +219,8 @@ uint64 CHCP65Machine::NumCycles(void) const
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The processor whose run ended the last Run early (at a breakpoint, a
-// physical watch or StopRun), or -1.
+// The processor whose run ended the last Run early (at a breakpoint, after
+// a watched access or by StopRun), or -1.
 //
 //////////////////////////////////////////////////////////////////////////
 int CHCP65Machine::GetStoppedProcessor(void) const
