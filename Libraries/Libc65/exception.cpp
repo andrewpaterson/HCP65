@@ -68,9 +68,11 @@ struct SException
 	SException*			psNextHandled;
 	void*				pvCaught;		//What a handler of a pointer type is given, when it isn't the thrown pointer as it is.
 	unsigned int		uiHandlers;		//How many handlers are in it (a rethrown one can be caught again while its first handler is left).
+	//noinspection LockConsistency: __Throw sets it before anything else can have the exception.
 	unsigned int		uiHeld;			//How many exception_ptrs hold it (which another thread may: under the lock).
 	bool				bInFlight;
 	bool				bPooled;
+	//noinspection LockConsistency: __AllocateException sets it before anything else can have the exception.
 	bool				bDestroyed;		//DestroyIfDone has it: whichever thread finds it done first destroys it.
 };
 

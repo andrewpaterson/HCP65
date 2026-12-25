@@ -23,6 +23,7 @@ struct FILE
 	int			iKind;		//FILE_CONSOLE, FILE_HOST or FILE_CLOSED.
 	int			iHandle;	//The host's handle.
 	int			iError;
+	//noinspection LockConsistency: feof reads one int, which can be old as soon as it is returned either way.
 	int			iEnd;
 #if defined(__W65C816__)
 	FILE*		pcNext;		//The open host files, gpcFiles's list.
@@ -66,9 +67,13 @@ static SLibc65Lock* StdioLockOf(FILE* pcFile)
 //Where formatted output goes: a file, or a buffer of uiSize bytes (the count goes on past it).
 struct SFormatOutput
 {
+	//noinspection LockConsistency: each printf's is a local of its own.
 	FILE*	pcFile;
+	//noinspection LockConsistency: as pcFile.
 	char*	szDest;
+	//noinspection LockConsistency: as pcFile.
 	size_t	uiSize;
+	//noinspection LockConsistency: as pcFile.
 	size_t	uiCount;
 };
 
