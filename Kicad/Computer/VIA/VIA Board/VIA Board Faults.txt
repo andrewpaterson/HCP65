@@ -30,11 +30,16 @@ board hasn't been reviewed.
    Fixed in the schematic 2026-12-24, with fault 5: the VIAs' data is on a bus of its own, VD0-VD7, behind IC4.  The PCB
    is still to be updated and routed.
 
-3. Possible: the VIAs' IRQ pull-ups push current into the 3.3V rail (B1, B4, B6, B7 pins 3 and 26)
+3. The VIAs' IRQ pull-ups push current into the 3.3V rail (B1, B4, B6, B7 pins 3 and 26)
 
    The W65C22S's IRQ output is push-pull at 5V, and RN1 (6.8k) pulls each line up to /3.3V.  Eight VIA outputs high push
    about 2mA into a rail whose only other load is IC3, and the AP7365 regulator can't sink current, so /3.3V can rise.
    With push-pull outputs the pull-ups aren't needed.
+
+   Fixed in the schematic 2026-12-25: RN1's common pin (1) is on 5V, so an idle line is at 5V at both ends and no
+   current flows.  The pull-ups stay, as they hold the line of an empty VIA socket high.  VIA Control's IC9
+   (74LVC08A) and IC11 (74LCX540) take 5V on their inputs, as they did from the VIAs.  The PCB is still to be updated
+   and routed.
 
 4. Possible: a VIA and the Device Buffer can fight on D at the edges of an access (B1, B4, B6, B7, B2)
 
