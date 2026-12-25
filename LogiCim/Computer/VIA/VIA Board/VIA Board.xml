@@ -5,7 +5,7 @@
     <Include file="../../Component Boards/Device Decode stage A/Device Decode stage A.xml"/>
     <Include file="../VIA Breakout/VIA Breakout.xml"/>
     <Include file="../VIA Control/VIA Control.xml"/>
-    <Schematic file="../../../../Kicad/Computer/VIA/VIA Board/VIA Board.kicad_sch" madeWith="12" contents="5715507983264795527" converted="-161459034783372968" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/VIA/VIA Board/VIA Board.kicad_sch" madeWith="12" contents="-909640096961713922" converted="-107966351478396688" pinsPlaced="false">
       <Connector reference="J3" pins="20">
         <ConnectorPin number="1" x="116.84" y="124.45999999999999"/>
         <ConnectorPin number="2" x="116.84" y="127"/>
@@ -937,14 +937,14 @@
       <Logic74Package name="IC4" x="8" y="201" rotation="East" schematicSymbol="78311c7b-5f93-409b-a33c-c80225865332" schematicPins="DIR=2,OE=22,B7=14,B6=15,B5=16,B4=17,B3=18,B2=19,B1=20,B0=21,A7=10,A6=9,A5=8,A4=7,A3=6,A2=5,A1=4,A0=3" family="LVC" explicitPowerPorts="false" impliedVCC="5" impliedVCCB="3.29999995" vccRail="5V" gndRail="GND" vccBRail="3.3V" partType="4245" pinSpacing="2" singlePins="false" pinLayout="A=L12,B=R12,DIR=R2,OE=R0"/>
       <Logic74Package name="IC5" x="65" y="240" rotation="East" schematicSymbol="b65cac08-7535-44fd-a4f9-621aa909f687" schematicPins="OE=22,DIR=2,B7=14,B6=15,B5=16,B4=17,B3=18,B2=19,B1=20,B0=21,A7=10,A6=9,A5=8,A4=7,A3=6,A2=5,A1=4,A0=3" family="LVC" explicitPowerPorts="false" impliedVCC="5" impliedVCCB="3.29999995" vccRail="5V" gndRail="GND" vccBRail="3.3V" partType="4245" pinSpacing="2" pinLayout="OE=R0,DIR=R2,B7=R4,B6=R6,B5=R8,B4=R10,B3=R12,B2=R14,B1=R16,B0=R18,A7=L4,A6=L6,A5=L8,A4=L10,A3=L12,A2=L14,A1=L16,A0=L18"/>
       <Logic74Unit name="IC6" x="231" y="241" rotation="East" schematicSymbol="3374ae65-d882-4714-8030-2ec4f7018e38" schematicPins="Input 0=2,Input 1=1,Output=4" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G32" unit="A" pinSpacing="2"/>
-      <Pull name="RN1.2" x="142" y="57" rotation="East" schematicSymbol="570c82d3-c4de-466d-b687-f981c3b48fd4" resistance="6800" direction="Up" rail="3.3V" capacitance="8"/>
-      <Pull name="RN1.3" x="142" y="65" rotation="East" schematicSymbol="570c82d3-c4de-466d-b687-f981c3b48fd4" resistance="6800" direction="Up" rail="3.3V" capacitance="8"/>
-      <Pull name="RN1.4" x="134" y="57" rotation="East" schematicSymbol="570c82d3-c4de-466d-b687-f981c3b48fd4" resistance="6800" direction="Up" rail="3.3V" capacitance="8"/>
-      <Pull name="RN1.5" x="150" y="57" rotation="East" schematicSymbol="570c82d3-c4de-466d-b687-f981c3b48fd4" resistance="6800" direction="Up" rail="3.3V" capacitance="8"/>
-      <Pull name="RN1.6" x="134" y="62" rotation="East" schematicSymbol="570c82d3-c4de-466d-b687-f981c3b48fd4" resistance="6800" direction="Up" rail="3.3V" capacitance="8"/>
-      <Pull name="RN1.7" x="142" y="73" rotation="East" schematicSymbol="570c82d3-c4de-466d-b687-f981c3b48fd4" resistance="6800" direction="Up" rail="3.3V" capacitance="8"/>
-      <Pull name="RN1.8" x="150" y="65" rotation="East" schematicSymbol="570c82d3-c4de-466d-b687-f981c3b48fd4" resistance="6800" direction="Up" rail="3.3V" capacitance="8"/>
-      <Pull name="RN1.9" x="134" y="67" rotation="East" schematicSymbol="570c82d3-c4de-466d-b687-f981c3b48fd4" resistance="6800" direction="Up" rail="3.3V" capacitance="8"/>
+      <Pull name="RN1.2" x="142" y="57" rotation="East" schematicSymbol="570c82d3-c4de-466d-b687-f981c3b48fd4" resistance="6800" direction="Up" rail="5V" capacitance="8"/>
+      <Pull name="RN1.3" x="142" y="65" rotation="East" schematicSymbol="570c82d3-c4de-466d-b687-f981c3b48fd4" resistance="6800" direction="Up" rail="5V" capacitance="8"/>
+      <Pull name="RN1.4" x="134" y="57" rotation="East" schematicSymbol="570c82d3-c4de-466d-b687-f981c3b48fd4" resistance="6800" direction="Up" rail="5V" capacitance="8"/>
+      <Pull name="RN1.5" x="150" y="57" rotation="East" schematicSymbol="570c82d3-c4de-466d-b687-f981c3b48fd4" resistance="6800" direction="Up" rail="5V" capacitance="8"/>
+      <Pull name="RN1.6" x="134" y="62" rotation="East" schematicSymbol="570c82d3-c4de-466d-b687-f981c3b48fd4" resistance="6800" direction="Up" rail="5V" capacitance="8"/>
+      <Pull name="RN1.7" x="142" y="73" rotation="East" schematicSymbol="570c82d3-c4de-466d-b687-f981c3b48fd4" resistance="6800" direction="Up" rail="5V" capacitance="8"/>
+      <Pull name="RN1.8" x="150" y="65" rotation="East" schematicSymbol="570c82d3-c4de-466d-b687-f981c3b48fd4" resistance="6800" direction="Up" rail="5V" capacitance="8"/>
+      <Pull name="RN1.9" x="134" y="67" rotation="East" schematicSymbol="570c82d3-c4de-466d-b687-f981c3b48fd4" resistance="6800" direction="Up" rail="5V" capacitance="8"/>
       <Pull name="NT3" x="58" y="257" rotation="East" schematicSymbol="9017b73a-f177-4c6a-8928-a52fabf6bdfe" resistance="0.00999999978" direction="Down" rail="GND" capacitance="13"/>
       <Ground name="GND" x="25" y="146" rotation="East" rail="GND"/>
       <PositivePower name="12V" x="65" y="262" rotation="East" riseTime="1000000" rail="12V" voltage="12"/>
