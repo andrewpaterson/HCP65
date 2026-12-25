@@ -60,6 +60,9 @@ What the board is meant to do (as traced, with IC6 wired as a NOR as intended):
    and R1 and R2 (6.8k) pull MPU0 and MPU1 to GND, so the processor is number 0 unless the mainboard says otherwise.
    The PCB is still to be updated and routed.
 
+   Mainboard Small pulls ~{Set Break}1 and 2 up to 5V itself (its fault 4).  IC7 takes that, and only about 0.2mA goes
+   from there into the 3.3V rail through RN1.
+
 4. Possible: the register writes act on unsettled data (IC11, IC1)
 
    D0-D5 are gated with Register 7 AND ~{WD} as a level for the whole of PHI2 high.  Until the W65C816's write data

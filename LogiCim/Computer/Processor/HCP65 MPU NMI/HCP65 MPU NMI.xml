@@ -37,6 +37,7 @@
         <ConnectorPin number="17" x="52.069999999999993" y="154.94" supply="5V"/>
       </Connector>
     </Schematic>
+    <FaultMark mark="Recorded" fault="Pull-up too low" part="RN1" symbol="9eb97831-87f3-4b38-ab13-c3806dada923" pin="7" text="Mainboard Small 4"/>
     <Test name="Flags" circuit="HCP65 MPU NMI">
       <Column pins="~{Reset}"/>
       <Column pins="~{NMI State}"/>
