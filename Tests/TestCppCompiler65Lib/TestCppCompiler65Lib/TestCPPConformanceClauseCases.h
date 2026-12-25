@@ -21000,6 +21000,83 @@ static const SConformanceCase gasConformanceClause11[] =
 		"A::I h(A::I p) { return p * 100; }\n"
 		"int main() { A a; return a.Run(); }\n"
 	},
+	//11 [class.access] p6: a constructor's parameter, a trailing return type, a class named by a typedef, an array's bound, two static members in one declaration
+	{
+		"AccessPrivateTypeDeclaratorForms", 47,
+		"class A { struct K { int v; }; typedef int I; enum { N = 2 }; int m; A(K k); I f(I); I g(I); static I a[N]; static I x, y; public: static int Run(); };\n"
+		"typedef A TA;\n"
+		"A::A(K k) : m(k.v) { }\n"
+		"auto A::f(I p) -> I { return p + m; }\n"
+		"A::I TA::g(A::I p) { return p * 2; }\n"
+		"A::I A::a[A::N] = { 5, 6 };\n"
+		"A::I A::x = 7, A::y = 8;\n"
+		"int A::Run() { K k; k.v = 4; A a(k); return a.f(3) + a.g(7) + A::a[0] + A::a[1] + x + y; }\n"
+		"int main() { return A::Run(); }\n"
+	},
+	//11 [class.access] p6: a class template's members defined outside it, an explicit specialisation of one, and a member template's
+	{
+		"AccessPrivateTypeClassTemplateMembers", 34,
+		"template<class T> class X { typedef T I; struct N { T v; }; I f(I p); static I s; int g(N* p); template<class U> I h(U u, I p); public: int Run() { N n; n.v = 1; return f(3) + s + g(&n) + h('\\1', 2); } };\n"
+		"template<class T> typename X<T>::I X<T>::f(typename X<T>::I p) { return p; }\n"
+		"template<class T> typename X<T>::I X<T>::s = 4;\n"
+		"template<class T> int X<T>::g(N* p) { return p->v; }\n"
+		"template<class T> template<class U> typename X<T>::I X<T>::h(U u, typename X<T>::I p) { return u + p; }\n"
+		"template<> X<char>::I X<char>::f(X<char>::I p) { return p * 5; }\n"
+		"int main() { X<int> x; X<char> c; return x.Run() + c.Run(); }\n"
+	},
+	//11 [class.access] p6, 11.3 [class.friend] p2: the members of a friend class, and of a class nested in it, name the private type in their declarations
+	{
+		"AccessPrivateTypeFriendClassMembers", 33,
+		"class X;\n"
+		"class A { typedef int I; friend class X; };\n"
+		"class X { public: A::I f(A::I p); static A::I s; class Y { public: A::I f(A::I p); }; };\n"
+		"A::I X::f(A::I p) { return p + s; }\n"
+		"A::I X::s = 4;\n"
+		"A::I X::Y::f(A::I p) { return p; }\n"
+		"int main() { X x; X::Y y; return x.f(6) + y.f(23); }\n"
+	},
+	//11 [class.access] p6, 11.4 [class.protected]: a member of a derived class names the base's protected type in its declaration
+	{
+		"AccessProtectedTypeInDerivedMember", 35,
+		"class B { protected: typedef int T; struct S { int v; }; };\n"
+		"class D : public B { public: T f(T p); static T s; int g(S* p); int Run() { S t; t.v = 28; return f(4) + g(&t); } };\n"
+		"B::T D::f(B::T p) { return p + s; }\n"
+		"D::T D::s = 3;\n"
+		"int D::g(S* p) { return p->v; }\n"
+		"int main() { D d; return d.Run(); }\n"
+	},
+	//11.7 [class.access.nest] p1: a nested class defined outside its class, and its members, name the enclosing class's private type
+	{
+		"AccessPrivateTypeNestedDefinedOutside", 11,
+		"class A { typedef int I; class B; class C { typedef int J; J f(J p); friend class A; }; public: int Run(); };\n"
+		"class A::B { public: A::I f(A::I p); };\n"
+		"A::I A::B::f(A::I p) { return p; }\n"
+		"A::C::J A::C::f(J p) { return p; }\n"
+		"int A::Run() { B b; C c; return b.f(6) + c.f(5); }\n"
+		"int main() { A a; return a.Run(); }\n"
+	},
+	//11 [class.access] p6: another class's member is no member of the class whose private type it names
+	{
+		"AccessPrivateTypeOtherMemberRefused", CONFORMANCE_REFUSED,
+		"class A { typedef int I; };\n"
+		"class B { public: int f(int p); };\n"
+		"int B::f(A::I p) { return p; }\n"
+		"int main() { B b; return b.f(1); }\n"
+	},
+	//11 [class.access] p6: a type named for two declarators must be one that each may name
+	{
+		"AccessPrivateTypeSecondDeclaratorRefused", CONFORMANCE_REFUSED,
+		"class A { typedef int I; static I x; };\n"
+		"A::I A::x = 2, y = 3;\n"
+		"int main() { return y; }\n"
+	},
+	//11 [class.access] p6: a friend declared again in another function's body is named in that function
+	{
+		"AccessPrivateTypeBlockDeclarationRefused", CONFORMANCE_REFUSED,
+		"class A { typedef int I; friend int h(int); };\n"
+		"int k() { int h(A::I); return 0; }\n"
+		"int main() { return k(); }\n"
+	},
 	//11.3 [class.friend] p1: a friend declaration names one function, not every overload of its name
 	{
 		"AccessFriendByNameOnlyRefused", CONFORMANCE_REFUSED,
