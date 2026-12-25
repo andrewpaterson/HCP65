@@ -2509,9 +2509,9 @@ int main() { V<int> v = { 3 }; M m; return operator+<int>(v, 4) + operator< <int
 template<class T> struct V { T v; };
 template<class T> int operator+(V<T> a, int b);
 template<class T> int operator-(V<T> a, int b);
-class A { static const int k = 7; friend int operator+<int>(V<int>, int); friend int operator-<>(V<int>, int); };
-template<class T> int operator+(V<T> a, int b) { return A::k; }
-template<class T> int operator-(V<T> a, int b) { return A::k; }
+template<class T> class A { static const int k = 7; friend int operator+<T>(V<T>, int); friend int operator-<>(V<T>, int); };
+template<class T> int operator+(V<T> a, int b) { return A<T>::k; }
+template<class T> int operator-(V<T> a, int b) { return A<T>::k; }
 int main() { V<int> v = { 3 }; return (v + 4) + (v - 4); }
 
 ### TempNamesOperatorInstantiation | 1 | 14.2 [temp.names] p1, 14.7.2 [temp.explicit] p3: an explicit instantiation of an operator template
@@ -2579,3 +2579,75 @@ int main() { return sizeof(X<int>::a); }
 template<class T> struct X { static const T a[]; };
 template<class T> const T X<T>::a[] = { 1, "a" };
 int main() { return X<int>::a[0]; }
+
+### TempFriendDependentArguments | 35 | 14.5.4 [temp.friend] p1: a class template's friend that is a function template's specialisation for its own parameters: the class's instance for them is the one it is a friend of
+template<class T> class B;
+template<class T> int F(T);
+template<class T, class U> class C;
+template<class T, class U> int G(T, U);
+template<int N> class D;
+template<int N> int H();
+template<class T> class B { static const int k = sizeof(T); friend int F<T>(T); };
+template<class T, class U> class C { static const int k = 20; friend int G<U, T>(U, T); };
+template<int N> class D { static const int k = N; friend int H<N + 1>(); };
+template<class T> int F(T) { return B<T>::k; }
+template<class T, class U> int G(T, U) { return C<U, T>::k; }
+template<int N> int H() { return D<N - 1>::k; }
+struct A8 { char a[8]; };
+int main() { return F('a') + F(A8()) + G(1, 'a') + H<7>(); }
+
+### TempFriendDependentMembers | 63 | 14.5.4 [temp.friend] p1: it may name each kind of member: a field, a static function, a constructor, a type, an enumerator, and the operand of sizeof
+template<class T> class B;
+template<class T> int F(T);
+template<class T> class B { B() : v(1) { } int v; static int g() { return 2; } typedef int I; enum { e = 8 }; friend int F<T>(T); };
+template<class T> int F(T)
+{
+	B<T> b;
+	typename B<T>::I i = 4;
+	return b.v + B<T>::g() + i + B<T>::e + (sizeof(B<T>::g()) == sizeof(int) ? 48 : 0);
+}
+int main() { return F(1); }
+
+### TempFriendDependentPlaces | 28 | 14.5.4 [temp.friend] p1: the friend is a namespace's template, a member template, an explicit specialisation, or one of a partial specialisation's
+template<class T> class B;
+namespace N { template<class T> int F(T); }
+struct G { template<class T> static int F(T); };
+template<class T> int H(T);
+template<class T> int J(T);
+template<class T> class B { static const int k = 7; friend int N::F<T>(T); friend int G::F<T>(T); friend int H<T>(T); };
+template<class T> class P { };
+template<class T> class P<T*> { static const int k = 7; friend int J<T>(T); };
+template<class T> int N::F(T) { return B<T>::k; }
+template<class T> int G::F(T) { return B<T>::k; }
+template<> int H<int>(int) { return B<int>::k; }
+template<class T> int J(T) { return P<T*>::k; }
+int main() { return N::F(1) + G::F(1) + H(1) + J(1); }
+
+### TempFriendDependentProtected | 14 | 14.5.4 [temp.friend] p1, 11.2 [class.access.base] p5: a protected member, named through a class derived from the instance, and in a lambda
+template<class T> class B;
+template<class T> int F(T);
+template<class T> class B { protected: static const int k = 7; friend int F<T>(T); };
+template<class T> class E : public B<T> { };
+template<class T> int F(T) { return E<T>::k + [] { return (int)B<T>::k; }(); }
+int main() { return F(1); }
+
+### TempFriendDependentOtherRefused | REFUSED | 14.5.4 [temp.friend] p1: the friend of one instance isn't another's
+template<class T> class B;
+template<class T> int F(T);
+template<class T> class B { static const int k = 7; friend int F<T>(T); };
+template<class T> int F(T) { return B<char>::k; }
+int main() { return F(1); }
+
+### TempFriendDependentObjectRefused | REFUSED | 14.5.4 [temp.friend] p1: nor through an object of the other instance
+template<class T> class B;
+template<class T> int F(T);
+template<class T> class B { int v; friend int F<T>(T); public: B() : v(7) { } };
+template<class T> int F(T) { B<char> b; return b.v; }
+int main() { return F(1); }
+
+### TempFriendDependentPointerRefused | REFUSED | 14.5.4 [temp.friend] p1: the friend for T* isn't the one for T
+template<class T> class B;
+template<class T> int F(T);
+template<class T> class B { static const int k = 7; friend int F<T*>(T*); };
+template<class T> int F(T) { return B<T>::k; }
+int main() { return F(1); }
