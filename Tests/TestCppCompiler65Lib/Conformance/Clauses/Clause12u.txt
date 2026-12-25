@@ -198,3 +198,77 @@ int main() { const A a = A(); volatile A b; const A* p = &a; return a.operator i
 ### SpecialConversionNamedReference | 12 | 12.3.2 [class.conv.fct] p1, 13.3.1 [over.match.funcs] p4: one for an lvalue and one for an rvalue
 struct A { operator int() & { return 1; } operator int() && { return 2; } };
 int main() { A a; return a.operator int() * 10 + A().operator int(); }
+
+### SpecialConversionTypeOfClass | 43 | 3.4.1 [basic.lookup.unqual] p8, 12.3.2 [class.conv.fct] p1: the type of a conversion function defined outside its class is looked for in the class: a private typedef, a pointer and a reference to it, a nested class, an enumeration, a base's typedef and one that hides a namespace's
+typedef char* I;
+struct Z { typedef int V; };
+class A : public Z
+{
+	typedef int I;
+	struct B { int v; };
+	enum E { P = 2 };
+	int i;
+	operator I();
+	operator I*();
+	operator const long&() const;
+	operator B() const;
+	explicit operator E();
+public:
+	operator V&();
+	int R();
+};
+A::operator I() { return 10; }
+A::operator I*() { return &i; }
+A::operator const long&() const { static const long l = 5; return l; }
+A::operator B() const { B b = { 7 }; return b; }
+A::operator E() { return P; }
+A::operator V&() { return i; }
+int A::R() { i = 9; int* p = *this; B b = *this; const long& l = *this; return operator I() + *p + (int)l + b.v + (E)*this + operator V&() + 1; }
+int main() { A a; return a.R(); }
+
+### SpecialConversionTypeOfInstance | 24 | 3.4.1 [basic.lookup.unqual] p8, 14.7.3 [temp.expl.spec] p5: of a class template's member, an instance's explicitly specialised member, an explicit specialisation's own type and a class nested in a namespace's
+template<class T> struct V { T v; };
+template<class T> struct X { typedef T I; struct N { T v; }; N n; operator I(); operator N*(); operator V<I>(); };
+template<class T> X<T>::operator I() { return 4; }
+template<class T> X<T>::operator N*() { return &n; }
+template<class T> X<T>::operator V<I>() { V<I> v = { 6 }; return v; }
+template<> X<char>::operator I() { return 3; }
+template<> struct X<long> { typedef int J; operator J(); };
+X<long>::operator J() { return 2; }
+namespace N { struct A { typedef int I; struct B { operator I(); }; }; }
+N::A::B::operator I() { return 4; }
+int main()
+{
+	X<int> x;
+	X<char> c;
+	X<long> l;
+	N::A::B b;
+	x.n.v = 5;
+	X<int>::N* p = x;
+	V<int> v = x;
+	return x.operator int() + p->v + v.v + (char)c + l + b;
+}
+
+### SpecialConversionTypeNamed | 24 | 3.4.3.1 [class.qual] p1, 11.3 [class.friend] p1: the class's type in the name of a function whose address is taken, that is called qualified and that is a friend
+struct A { typedef int I; operator I(); };
+class B { static const int k = 8; friend A::operator I(); };
+A::operator I() { return B::k; }
+int main() { A a; int (A::*p)() = &A::operator I; return (a.*p)() + a.A::operator I() + a; }
+
+### SpecialConversionToMemberPointer | 12 | 12.3.2 [class.conv.fct] p1: a conversion function's type may be a pointer to member
+struct B { int v; int F() { return v + 2; } };
+struct A { typedef int I; operator I B::*(); operator long B::*() { return 0; } };
+A::operator I B::*() { return &B::v; }
+int main() { A a; B b = { 12 }; int B::*p = a; long B::*q = a; return q ? 1 : b.*p; }
+
+### SpecialConversionTypeOfOtherClassRefused | REFUSED | 3.4.1 [basic.lookup.unqual] p8: a type of another class isn't found
+struct B { typedef int J; };
+struct A { operator int(); };
+A::operator J() { return 0; }
+int main() { A a; return a; }
+
+### SpecialConversionTypeNotDeclaredRefused | REFUSED | 9.3 [class.mfct] p2: the class's type of the name is taken before a namespace's, and the class has no conversion function to it
+typedef int I;
+struct A { typedef char* I; operator int(); };
+A::operator I() { return 0; }
+int main() { A a; return a; }
