@@ -20,6 +20,9 @@ From the review of 2026-11-23.  Only the data transceiver was checked; the rest 
    Fix: swap the ports, so the processor's D0-D7 are on A0-A7 (5V) and the connector's on B0-B7 (3.3V), and check DIR:
    with the ports swapped, R/~W high (a read) must drive B to A.
 
+   Fixed in the schematic 2026-12-25: IC6's ports are swapped, and its DIR is W~{R}, R/~W inverted by the half of IC3
+   (74LVC139) that was spare.  The PCB is still to be updated and routed.
+
 Used on Coprocessor Board - Main (B2, B6) and Coprocessor Board - Additional (B18, B24).  Those boards' own faults
 files cover how the sockets are wired (PHI2 into the Latch boards, and ~DE).
 
