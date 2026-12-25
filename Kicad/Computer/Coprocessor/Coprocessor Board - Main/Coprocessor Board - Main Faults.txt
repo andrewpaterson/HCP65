@@ -136,6 +136,9 @@ their own.
    Fix: an edge triggered latch (a 74LVC574 clocked as the write ends) for F0-F5 on the Flags board, or move the
    resets into an edge triggered register.
 
+   Fixed 2026-12-25 on the Flags Enable Interrupt board: its IC8 is a 74LVC273 that takes the flags as the write
+   ends, and ~{Reset} clears them, so the coprocessors' resets change once and are on after a reset.
+
 10. Possible: a stopped coprocessor keeps its write strobe on, so handing its memory over can corrupt a byte (B34, B5,
     B8, B13, B14)
 
