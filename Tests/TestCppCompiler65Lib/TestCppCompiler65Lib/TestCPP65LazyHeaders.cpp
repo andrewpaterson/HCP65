@@ -238,6 +238,54 @@ void TestCPP65LazyHeadersNamespaces(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The LazyAssociatedProject: Main.cpp calls Area and Twice of a namespace by
+// their names alone, so only their argument's class leads to them, after
+// First.cpp has had them left unparsed.  Before a call looked for what is
+// unparsed there, Twice was said not to be declared, and Area was silently
+// Main.cpp's own, which takes the argument less well, whenever First.cpp was
+// compiled first.  Eager and lazy give the same program.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPP65LazyHeadersAssociated(void)
+{
+	static const char*	aszUnits[] = { "Input/CPP65/LazyAssociatedProject/First.cpp", "Input/CPP65/LazyAssociatedProject/Main.cpp", NULL };
+	CCPP65Builder		cEager;
+	CCPP65Builder		cLazy;
+	CCPP65Builder*		pcBuilder;
+	STestCPP65Run		sRun;
+	int					j;
+	bool				abLinked[2];
+
+	for (j = 0; j < 2; j++)
+	{
+		pcBuilder = (j == 0) ? &cEager : &cLazy;
+		pcBuilder->Init();
+		pcBuilder->SetTarget(TestCPPTarget65C64());
+		TestCPP65AddIncludeDirectories(pcBuilder);
+		pcBuilder->SetLazyHeaders(j == 1);
+		pcBuilder->AddStartUp();
+		TestCPP65AddUnits(pcBuilder, aszUnits, true);
+		abLinked[j] = pcBuilder->Link();
+		AssertString("", pcBuilder->GetErrors());
+		AssertTrue(abLinked[j]);
+	}
+	AssertSize(3, cLazy.NumLazySkipped());
+	AssertString(cEager.GetMap(), cLazy.GetMap());
+	if (abLinked[1])
+	{
+		TestCPP65BeginBuilt(&sRun, &cLazy);
+		AssertTrue(TestCPP65Run(&sRun, 1000000) < 1000000);
+		AssertInt(6 + 12 + 20 * 100 + 40 * 10000, (int32)TestCPP65MPU(&sRun)->GetA());
+		TestCPP65End(&sRun);
+	}
+
+	cLazy.Kill();
+	cEager.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The header index's places: a declaration is found only at its own file,
 // line and column; one with the same tokens published again there goes;
 // one with other tokens there follows it.
@@ -300,6 +348,7 @@ void TestCPP65LazyHeaders(void)
 	TestCPP65LazyHeadersFriends();
 	TestCPP65LazyHeadersMembers();
 	TestCPP65LazyHeadersNamespaces();
+	TestCPP65LazyHeadersAssociated();
 
 	TestStatistics();
 }
