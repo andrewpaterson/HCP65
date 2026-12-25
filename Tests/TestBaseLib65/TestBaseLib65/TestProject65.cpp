@@ -63,8 +63,9 @@
 //The instructions a program may run before it is taken to be stuck (TEST_PROJECT65_STEPS=millions overrides it): a hang
 //costs a few minutes at most.  TestSupportLib's TestMeshEdgeCollapseSphereAttributes runs 4,000 to 4,050 million on the
 //W65C816, and TestWindowLib's TestRichView 5,000 to 5,500 million (2026-12-22: 6,500 to 7,000 million before
-//CommonLibraries 969adc642, 0cad3fd91 and c06d2279e made drawing faster there).
-#define TEST_PROJECT65_MAX_STEPS		6000000000ULL
+//CommonLibraries 969adc642, 0cad3fd91 and c06d2279e made drawing faster there) and its TestTree 6,400 to 6,600 million
+//(2026-12-25).
+#define TEST_PROJECT65_MAX_STEPS		8000000000ULL
 
 //How many programs run side by side, each on its own thread with its own emulator and copy of the test project's
 //directory (TEST_PROJECT65_RUNS=n, 1 for one after another).  The profile, TEST_PROJECT65_CYCLES and
