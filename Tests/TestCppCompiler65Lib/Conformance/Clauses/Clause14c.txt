@@ -2482,3 +2482,62 @@ int main() { X<int> x; (void)x; return X<char>::s + X<G>::s + (sizeof(X<int>::s)
 ### TempInstVariableTemplateUsedRefused | REFUSED | 14.7.1 [temp.inst] p2, 14 [temp] p6: a variable template's instance that is used
 template<class T> int gt = T::none;
 int main() { return gt<int>; }
+
+### TempNamesOperatorSpecialisation | 20 | 14.2 [temp.names] p1, 14.7.3 [temp.expl.spec] p1: an operator's name with template arguments in an explicit specialisation: +, < and << (a space before the arguments), [] and a member's
+template<class T> struct V { T v; };
+template<class T> int operator+(V<T> a, int b) { return 1; }
+template<class T> int operator<(V<T> a, int b) { return 1; }
+template<class T> int operator<<(V<T> a, int b) { return 1; }
+struct M { template<class T> int operator[](T t) { return 1; } template<class T> int operator+(T t) { return 1; } };
+template<> int operator+<int>(V<int> a, int b) { return a.v + b; }
+template<> int operator< <int>(V<int> a, int b) { return 2; }
+template<> int operator<< <int>(V<int> a, int b) { return 3; }
+template<> int M::operator[]<char>(char t) { return 4; }
+template<> int M::operator+<int>(int t) { return t; }
+int main() { V<int> v = { 3 }; M m; return (v + 3) + (v < 1) + (v << 1) + m['a'] + (m + 5); }
+
+### TempNamesOperatorCall | 16 | 14.2 [temp.names] p1, 14.8.1 [temp.arg.explicit] p1: called by its name with template arguments: a function, a member through an object, in the class and through a dependent one, and a literal operator
+template<class T> struct V { T v; };
+template<class T> int operator+(V<T> a, int b) { return 1; }
+template<class T> int operator<(V<T> a, int b) { return 2; }
+struct M { template<class T> int operator+(T t) { return sizeof(T); } template<class T> int operator()(T t) { return sizeof(T); } int F() { return operator+<short>(1); } };
+template<class S> int G(S s) { return s.template operator+<short>(5); }
+template<char... C> int operator"" _n() { return sizeof...(C); }
+int main() { V<int> v = { 3 }; M m; return operator+<int>(v, 4) + operator< <int>(v, 4) + m.operator+<char>(5) + m.operator()<short>(5) + m.operator()<char>(5) + m.F() + G(m) + operator"" _n<'a', 'b', 'c', 'd', 'e'>(); }
+
+### TempNamesOperatorFriend | 14 | 14.2 [temp.names] p1, 14.5.4 [temp.friend] p1: a friend that is an operator template's specialisation, with its arguments and with none written
+template<class T> struct V { T v; };
+template<class T> int operator+(V<T> a, int b);
+template<class T> int operator-(V<T> a, int b);
+class A { static const int k = 7; friend int operator+<int>(V<int>, int); friend int operator-<>(V<int>, int); };
+template<class T> int operator+(V<T> a, int b) { return A::k; }
+template<class T> int operator-(V<T> a, int b) { return A::k; }
+int main() { V<int> v = { 3 }; return (v + 4) + (v - 4); }
+
+### TempNamesOperatorInstantiation | 1 | 14.2 [temp.names] p1, 14.7.2 [temp.explicit] p3: an explicit instantiation of an operator template
+template<class T> struct V { T v; };
+template<class T> int operator+(V<T> a, int b) { return 1; }
+template int operator+<int>(V<int>, int);
+template int operator+(V<char>, int);
+int main() { V<int> v = { 3 }; return v + 4; }
+
+### TempNamesOperatorInlineNamespace | 5 | 14.7.3 [temp.expl.spec] p2, 7.3.1 [namespace.def] p8: an operator template of an inline namespace specialised outside it, and one of a namespace by its qualified name
+template<class T> struct V { T v; };
+inline namespace I { template<class T> int operator+(V<T> a, int b) { return 1; } }
+namespace N { template<class T> int operator-(V<T> a, int b) { return 1; } }
+template<> int operator+<int>(V<int> a, int b) { return 2; }
+template<> int N::operator-<int>(V<int> a, int b) { return 3; }
+using namespace N;
+int main() { V<int> v = { 3 }; return (v + 4) + (v - 4); }
+
+### TempNamesOperatorNoTemplateRefused | REFUSED | 14.7.3 [temp.expl.spec] p1: the specialisation of an operator that is no template
+struct S { int v; };
+int operator+(S s, int i) { return 1; }
+template<> int operator+<int>(S s, int i) { return 2; }
+int main() { S s = { 1 }; return s + 1; }
+
+### TempNamesOperatorFriendRefused | REFUSED | 14.5.4 [temp.friend] p1, 14.8.2.6 [temp.deduct.decl] p1: a friend that is the operator's template's by its name only: no instance for the arguments has its type
+template<class T> struct V { T v; };
+template<class T> int operator+(V<T> a, int b) { return 1; }
+class A { friend int operator+<int>(V<char>, int); };
+int main() { A a; (void)a; return 0; }

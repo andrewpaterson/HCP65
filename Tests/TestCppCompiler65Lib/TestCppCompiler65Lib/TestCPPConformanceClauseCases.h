@@ -30818,6 +30818,79 @@ static const SConformanceCase gasConformanceClause14[] =
 		"template<class T> int gt = T::none;\n"
 		"int main() { return gt<int>; }\n"
 	},
+	//14.2 [temp.names] p1, 14.7.3 [temp.expl.spec] p1: an operator's name with template arguments in an explicit specialisation: +, < and << (a space before the arguments), [] and a member's
+	{
+		"TempNamesOperatorSpecialisation", 20,
+		"template<class T> struct V { T v; };\n"
+		"template<class T> int operator+(V<T> a, int b) { return 1; }\n"
+		"template<class T> int operator<(V<T> a, int b) { return 1; }\n"
+		"template<class T> int operator<<(V<T> a, int b) { return 1; }\n"
+		"struct M { template<class T> int operator[](T t) { return 1; } template<class T> int operator+(T t) { return 1; } };\n"
+		"template<> int operator+<int>(V<int> a, int b) { return a.v + b; }\n"
+		"template<> int operator< <int>(V<int> a, int b) { return 2; }\n"
+		"template<> int operator<< <int>(V<int> a, int b) { return 3; }\n"
+		"template<> int M::operator[]<char>(char t) { return 4; }\n"
+		"template<> int M::operator+<int>(int t) { return t; }\n"
+		"int main() { V<int> v = { 3 }; M m; return (v + 3) + (v < 1) + (v << 1) + m['a'] + (m + 5); }\n"
+	},
+	//14.2 [temp.names] p1, 14.8.1 [temp.arg.explicit] p1: called by its name with template arguments: a function, a member through an object, in the class and through a dependent one, and a literal operator
+	{
+		"TempNamesOperatorCall", 16,
+		"template<class T> struct V { T v; };\n"
+		"template<class T> int operator+(V<T> a, int b) { return 1; }\n"
+		"template<class T> int operator<(V<T> a, int b) { return 2; }\n"
+		"struct M { template<class T> int operator+(T t) { return sizeof(T); } template<class T> int operator()(T t) { return sizeof(T); } int F() { return operator+<short>(1); } };\n"
+		"template<class S> int G(S s) { return s.template operator+<short>(5); }\n"
+		"template<char... C> int operator\"\" _n() { return sizeof...(C); }\n"
+		"int main() { V<int> v = { 3 }; M m; return operator+<int>(v, 4) + operator< <int>(v, 4) + m.operator+<char>(5) + m.operator()<short>(5) + m.operator()<char>(5) + m.F() + G(m) + operator\"\" _n<'a', 'b', 'c', 'd', 'e'>(); }\n"
+	},
+	//14.2 [temp.names] p1, 14.5.4 [temp.friend] p1: a friend that is an operator template's specialisation, with its arguments and with none written
+	{
+		"TempNamesOperatorFriend", 14,
+		"template<class T> struct V { T v; };\n"
+		"template<class T> int operator+(V<T> a, int b);\n"
+		"template<class T> int operator-(V<T> a, int b);\n"
+		"class A { static const int k = 7; friend int operator+<int>(V<int>, int); friend int operator-<>(V<int>, int); };\n"
+		"template<class T> int operator+(V<T> a, int b) { return A::k; }\n"
+		"template<class T> int operator-(V<T> a, int b) { return A::k; }\n"
+		"int main() { V<int> v = { 3 }; return (v + 4) + (v - 4); }\n"
+	},
+	//14.2 [temp.names] p1, 14.7.2 [temp.explicit] p3: an explicit instantiation of an operator template
+	{
+		"TempNamesOperatorInstantiation", 1,
+		"template<class T> struct V { T v; };\n"
+		"template<class T> int operator+(V<T> a, int b) { return 1; }\n"
+		"template int operator+<int>(V<int>, int);\n"
+		"template int operator+(V<char>, int);\n"
+		"int main() { V<int> v = { 3 }; return v + 4; }\n"
+	},
+	//14.7.3 [temp.expl.spec] p2, 7.3.1 [namespace.def] p8: an operator template of an inline namespace specialised outside it, and one of a namespace by its qualified name
+	{
+		"TempNamesOperatorInlineNamespace", 5,
+		"template<class T> struct V { T v; };\n"
+		"inline namespace I { template<class T> int operator+(V<T> a, int b) { return 1; } }\n"
+		"namespace N { template<class T> int operator-(V<T> a, int b) { return 1; } }\n"
+		"template<> int operator+<int>(V<int> a, int b) { return 2; }\n"
+		"template<> int N::operator-<int>(V<int> a, int b) { return 3; }\n"
+		"using namespace N;\n"
+		"int main() { V<int> v = { 3 }; return (v + 4) + (v - 4); }\n"
+	},
+	//14.7.3 [temp.expl.spec] p1: the specialisation of an operator that is no template
+	{
+		"TempNamesOperatorNoTemplateRefused", CONFORMANCE_REFUSED,
+		"struct S { int v; };\n"
+		"int operator+(S s, int i) { return 1; }\n"
+		"template<> int operator+<int>(S s, int i) { return 2; }\n"
+		"int main() { S s = { 1 }; return s + 1; }\n"
+	},
+	//14.5.4 [temp.friend] p1, 14.8.2.6 [temp.deduct.decl] p1: a friend that is the operator's template's by its name only: no instance for the arguments has its type
+	{
+		"TempNamesOperatorFriendRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct V { T v; };\n"
+		"template<class T> int operator+(V<T> a, int b) { return 1; }\n"
+		"class A { friend int operator+<int>(V<char>, int); };\n"
+		"int main() { A a; (void)a; return 0; }\n"
+	},
 	//14.5.2 [temp.mem] p2: a local class has no member templates
 	{
 		"TempLocalClassMemberTemplateRefused", CONFORMANCE_REFUSED,
