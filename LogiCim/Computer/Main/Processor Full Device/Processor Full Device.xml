@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Main/Processor Full Device/Processor Full Device.kicad_sch" madeWith="12" contents="2423802425398350662" converted="-7225315041429987421" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Main/Processor Full Device/Processor Full Device.kicad_sch" madeWith="12" contents="-3443549467133964387" converted="-36983367156477481" pinsPlaced="true">
       <Connector reference="J1" pins="40">
         <ConnectorPin number="1" x="41.909999999999997" y="191.77000000000001"/>
         <ConnectorPin number="2" x="41.909999999999997" y="194.31"/>
@@ -155,7 +155,7 @@
       <Row cells="7 H"/>
     </Test>
     <Circuit type="Processor Full Device" leftPositions="18" bottomPositions="8">
-      <Logic74Unit name="IC10" x="104" y="63" rotation="East" schematicSymbol="10f02219-e673-4367-9732-fb184770b0ab" schematicPins="Input 0=8,Input 1=9,Output=10" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="02" unit="C" pinSpacing="2"/>
+      <Logic74Unit name="IC10" x="104" y="63" rotation="East" schematicSymbol="10f02219-e673-4367-9732-fb184770b0ab" schematicPins="Input 0=9,Input 1=10,Output=8" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="32" unit="C" pinSpacing="2"/>
       <Logic74Package name="IC1" x="203" y="80" rotation="East" schematicSymbol="18c4e576-a76c-4f3f-ba69-afbbb149a1f1" schematicPins="1A=1,2A=3,3A=6,2Y=5,3Y=2,1Y=7" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="3G04" pinSpacing="2"/>
       <Logic74Package name="IC13" x="203" y="29" rotation="East" schematicSymbol="234d6e9c-5841-42df-93b9-cf7969fe3f1d" schematicPins="CP=11,D0=3,D1=4,D2=7,D3=8,D4=13,D5=14,D6=17,D7=18,Q0=2,Q1=5,Q2=6,Q3=9,Q4=12,Q5=15,Q6=16,Q7=19,MR=1" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="273" pinSpacing="2" pinLayout="CP=L2,D0=L4,D1=L6,D2=L8,D3=L10,D4=L12,D5=L14,D6=L16,D7=L18,Q0=R4,Q1=R6,Q2=R8,Q3=R10,Q4=R12,Q5=R14,Q6=R16,Q7=R18,MR=L0"/>
       <Logic74Package name="IC8" x="246" y="29" rotation="East" schematicSymbol="24e7716b-a8ca-4211-87b1-3ac7f3738f46" schematicPins="OE1=1,OE2=19,A7=9,A6=8,A5=7,A4=6,A3=5,A2=4,A1=3,A0=2,Y7=11,Y6=12,Y5=13,Y4=14,Y3=15,Y2=16,Y1=17,Y0=18" family="LCX" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="540" pinSpacing="2" pinLayout="OE1=L0,OE2=L2,A7=L4,A6=L6,A5=L8,A4=L10,A3=L12,A2=L14,A1=L16,A0=L18,Y7=R4,Y6=R6,Y5=R8,Y4=R10,Y3=R12,Y2=R14,Y1=R16,Y0=R18"/>
@@ -163,10 +163,10 @@
       <Logic74Package name="IC7" x="246" y="72" rotation="East" schematicSymbol="3d1fb00a-bf70-4e2f-aa33-a1cf8d874b1b" schematicPins="OE1=1,OE2=19,A7=9,A6=8,A5=7,A4=6,A3=5,A2=4,A1=3,A0=2,Y7=11,Y6=12,Y5=13,Y4=14,Y3=15,Y2=16,Y1=17,Y0=18" family="LCX" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="540" pinSpacing="2" pinLayout="OE1=L0,OE2=L2,A7=L4,A6=L6,A5=L8,A4=L10,A3=L12,A2=L14,A1=L16,A0=L18,Y7=R4,Y6=R6,Y5=R8,Y4=R10,Y3=R12,Y2=R14,Y1=R16,Y0=R18"/>
       <Logic74Package name="IC11" x="246" y="113" rotation="East" schematicSymbol="4b565cb0-a8cf-4d10-a1d0-c679e25a9441" schematicPins="OE1=1,OE2=19,A7=9,A6=8,A5=7,A4=6,A3=5,A2=4,A1=3,A0=2,Y7=11,Y6=12,Y5=13,Y4=14,Y3=15,Y2=16,Y1=17,Y0=18" family="LCX" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="540" pinSpacing="2" pinLayout="OE1=L0,OE2=L2,A7=L4,A6=L6,A5=L8,A4=L10,A3=L12,A2=L14,A1=L16,A0=L18,Y7=R4,Y6=R6,Y5=R8,Y4=R10,Y3=R12,Y2=R14,Y1=R16,Y0=R18"/>
       <Logic74Package name="IC4" x="69" y="50" rotation="East" schematicSymbol="6af75e3e-2220-4e6d-b067-427f5dbf50a8" schematicPins="E3=6,A2=3,A1=2,A0=1,Y0=15,Y1=14,Y2=13,Y3=12,Y4=11,Y5=10,Y6=9,Y7=7,E1=4,E2=5" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="138" pinSpacing="2" pinLayout="E3=L4,A2=L8,A1=L10,A0=L12,Y0=R2,Y1=R4,Y2=R6,Y3=R8,Y4=R10,Y5=R12,Y6=R14,Y7=R16,E1=L0,E2=L2"/>
-      <Logic74Unit name="IC10" x="104" y="49" rotation="East" schematicSymbol="762c5643-2563-45fb-b61b-ef67279e78a0" schematicPins="Input 0=5,Input 1=6,Output=4" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="02" unit="B" pinSpacing="2"/>
+      <Logic74Unit name="IC10" x="104" y="49" rotation="East" schematicSymbol="762c5643-2563-45fb-b61b-ef67279e78a0" schematicPins="Input 0=4,Input 1=5,Output=6" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="32" unit="B" pinSpacing="2"/>
       <Logic74Unit name="IC5" x="197" y="149" rotation="East" schematicSymbol="7bc8be46-3e22-418b-b508-47d052cbf761" schematicPins="Input 0=1,Input 1=3,Input 2=6,Output=4" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G11" unit="A" pinSpacing="2"/>
-      <Logic74Unit name="IC10" x="30" y="46" rotation="East" schematicSymbol="7bd7e23a-9d58-48fe-9124-e2047eaba9e3" schematicPins="Input 0=11,Input 1=12,Output=13" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="02" unit="D" pinSpacing="2"/>
-      <Logic74Unit name="IC10" x="104" y="34" rotation="East" schematicSymbol="87d80a82-0aaf-4972-aadb-f347990e6618" schematicPins="Input 0=2,Input 1=3,Output=1" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="02" unit="A" pinSpacing="2"/>
+      <Logic74Unit name="IC10" x="30" y="46" rotation="East" schematicSymbol="7bd7e23a-9d58-48fe-9124-e2047eaba9e3" schematicPins="Input 0=12,Input 1=13,Output=11" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="32" unit="D" pinSpacing="2"/>
+      <Logic74Unit name="IC10" x="104" y="34" rotation="East" schematicSymbol="87d80a82-0aaf-4972-aadb-f347990e6618" schematicPins="Input 0=1,Input 1=2,Output=3" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="32" unit="A" pinSpacing="2"/>
       <Logic74Package name="IC9" x="202" y="172" rotation="East" schematicSymbol="89598535-aa1a-467f-8284-9feaee349cfa" schematicPins="OE1=1,OE2=19,A7=9,A6=8,A5=7,A4=6,A3=5,A2=4,A1=3,A0=2,Y7=11,Y6=12,Y5=13,Y4=14,Y3=15,Y2=16,Y1=17,Y0=18" family="LCX" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="540" pinSpacing="2" pinLayout="OE1=L0,OE2=L2,A7=L4,A6=L6,A5=L8,A4=L10,A3=L12,A2=L14,A1=L16,A0=L18,Y7=R4,Y6=R6,Y5=R8,Y4=R10,Y3=R12,Y2=R14,Y1=R16,Y0=R18"/>
       <Logic74Package name="IC17" x="107" y="109" rotation="East" schematicSymbol="97e8649f-8136-412c-942d-595c85748fc6" schematicPins="1A=1,2A=3,3A=6,1Y=7,2Y=5,3Y=2" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="3G17" pinSpacing="2"/>
       <Logic74Package name="IC2" x="203" y="121" rotation="East" schematicSymbol="af838e4f-c2ec-45d6-9628-b27dcc1ec018" schematicPins="1A=1,2A=3,3A=6,2Y=5,3Y=2,1Y=7" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="3G04" pinSpacing="2"/>
@@ -207,6 +207,10 @@
       <Pin name="~{MPU2 IRQ}_{out}" x="56" y="241" rotation="East" schematicSymbol="e054a3ca-6434-4b49-a1bc-2b23990e9f5c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="12" inverting="true" clockNotch="false" connectorPins="J1 22"/>
       <Pin name="~{MPU1 IRQ}_{out}" x="56" y="246" rotation="East" schematicSymbol="e054a3ca-6434-4b49-a1bc-2b23990e9f5c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="11" inverting="true" clockNotch="false" connectorPins="J1 21"/>
       <Logic74Package name="IC12" x="162" y="72" rotation="East" schematicSymbol="ea25d7a6-98c5-4f2d-a73b-15bea31d2ed2" schematicPins="CP=11,D0=3,D1=4,D2=7,D3=8,D4=13,D5=14,D6=17,D7=18,Q0=2,Q1=5,Q2=6,Q3=9,Q4=12,Q5=15,Q6=16,Q7=19,MR=1" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="273" pinSpacing="2" pinLayout="CP=L2,D0=L4,D1=L6,D2=L8,D3=L10,D4=L12,D5=L14,D6=L16,D7=L18,Q0=R4,Q1=R6,Q2=R8,Q3=R10,Q4=R12,Q5=R14,Q6=R16,Q7=R18,MR=L0"/>
+      <Logic74Unit name="IC3" x="57" y="82" rotation="East" schematicSymbol="81fc6999-73c3-424b-b88e-d5b185bca316" schematicPins="Input 0=1,Input 1=3,Input 2=6,Output=4" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G332" unit="A" pinSpacing="2"/>
+      <Pull name="R1" x="168" y="162" rotation="East" schematicSymbol="7cbeb408-5897-42c3-9a9a-f28153914b53" resistance="6800" direction="Up" rail="3.3V" capacitance="25"/>
+      <Pull name="R2" x="168" y="168" rotation="East" schematicSymbol="71ccdb79-1f4b-40a7-aa3c-936cf03adadf" resistance="6800" direction="Up" rail="3.3V" capacitance="25"/>
+      <Pull name="R3" x="168" y="174" rotation="East" schematicSymbol="98deaa7e-f44a-4573-9198-d8c87a9d14df" resistance="6800" direction="Up" rail="3.3V" capacitance="25"/>
       <PositivePower name="5V" x="13" y="209" rotation="East" riseTime="1000000" rail="5V" voltage="5"/>
       <Ground name="GND" x="28" y="163" rotation="East" rail="GND"/>
       <Regulator name="IC6" x="24" y="209" rotation="East" schematicSymbol="b4ee3465-e6d3-4314-a2ec-3e4d6aa12bf0" riseTime="200000" rail="3.3V" voltage="3.29999995" dropout="0.300000012" part="AP7365-33WG-7"/>
@@ -218,6 +222,7 @@
       <Tunnel name="~{MPU1 IRQ}_{out}" x="59" y="246" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.4035714285714285" bottom="0.82857142857142851"/>
       <Tunnel name="~{MPU1 IRQ}_{out}" x="209" y="123" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.4035714285714285" bottom="0.82857142857142851"/>
       <Tunnel name="3.3V" x="59" y="209" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="3.3V" x="64" y="46" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="~{Y3}" x="75" y="50" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="2.4035714285714285" bottom="0.82857142857142851"/>
       <Tunnel name="~{Y3}" x="103" y="62" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.4035714285714285" bottom="0.82857142857142851"/>
       <Tunnel name="~{Y3}" x="240" y="105" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.4035714285714285" bottom="0.82857142857142851"/>
@@ -286,10 +291,10 @@
       <Tunnel name="~{WD}" x="103" y="50" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.9035714285714285" bottom="0.82857142857142851"/>
       <Tunnel name="~{WD}" x="103" y="35" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.9035714285714285" bottom="0.82857142857142851"/>
       <Tunnel name="~{WD}" x="33" y="201" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.9035714285714285" bottom="0.82857142857142851"/>
-      <Tunnel name="Y3•WD" x="107" y="63" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="4.0250000000000004" bottom="0.65000000000000002"/>
-      <Tunnel name="Y3•WD" x="156" y="107" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.0250000000000004" bottom="0.65000000000000002"/>
-      <Tunnel name="Y1•WD" x="198" y="23" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.0250000000000004" bottom="0.65000000000000002"/>
-      <Tunnel name="Y1•WD" x="107" y="34" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="4.0250000000000004" bottom="0.65000000000000002"/>
+      <Tunnel name="~{Y3•WD}" x="106" y="63" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.2035714285714292" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Y3•WD}" x="156" y="107" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.2035714285714292" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Y1•WD}" x="198" y="23" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.2035714285714292" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Y1•WD}" x="106" y="34" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.2035714285714292" bottom="0.82857142857142851"/>
       <Tunnel name="~{D2}" x="198" y="35" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.5035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{D2}" x="113" y="153" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="2.5035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{D1}" x="198" y="37" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.5035714285714286" bottom="0.82857142857142851"/>
@@ -304,7 +309,6 @@
       <Tunnel name="~{RD}" x="240" y="66" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.7035714285714287" bottom="0.82857142857142851"/>
       <Tunnel name="~{RD}" x="240" y="107" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.7035714285714287" bottom="0.82857142857142851"/>
       <Tunnel name="~{RD}" x="196" y="166" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.7035714285714287" bottom="0.82857142857142851"/>
-      <Tunnel name="~{RD}" x="101" y="122" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.7035714285714287" bottom="0.82857142857142851"/>
       <Tunnel name="~{RD}" x="101" y="124" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.7035714285714287" bottom="0.82857142857142851"/>
       <Tunnel name="~{RD}" x="33" y="156" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.7035714285714287" bottom="0.82857142857142851"/>
       <Tunnel name="DO2" x="252" y="35" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
@@ -336,6 +340,7 @@
       <Tunnel name="D0" x="33" y="246" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="A2" x="64" y="50" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="A2" x="33" y="176" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="A2" x="56" y="84" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="A1" x="64" y="52" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="A1" x="33" y="166" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="A0" x="64" y="54" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
@@ -344,22 +349,28 @@
       <Tunnel name="~{Y0}" x="196" y="164" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.4035714285714285" bottom="0.82857142857142851"/>
       <Tunnel name="~{Device Select}" x="63" y="42" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="8.1035714285714278" bottom="0.82857142857142851"/>
       <Tunnel name="~{Device Select}" x="33" y="171" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="8.1035714285714278" bottom="0.82857142857142851"/>
-      <Tunnel name="A4" x="63" y="44" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
-      <Tunnel name="A4" x="33" y="191" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
-      <Tunnel name="Y2•WD" x="107" y="49" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="4.0250000000000004" bottom="0.65000000000000002"/>
-      <Tunnel name="Y2•WD" x="157" y="66" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.0250000000000004" bottom="0.65000000000000002"/>
+      <Tunnel name="~{Device Select}" x="56" y="80" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="8.1035714285714278" bottom="0.82857142857142851"/>
+      <Tunnel name="A3+A4" x="63" y="44" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.3250000000000002" bottom="0.65000000000000002"/>
+      <Tunnel name="A3+A4" x="32" y="46" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="4.3250000000000002" bottom="0.65000000000000002"/>
+      <Tunnel name="A3+A4" x="56" y="82" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.3250000000000002" bottom="0.65000000000000002"/>
+      <Tunnel name="~{Y2•WD}" x="106" y="49" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.2035714285714292" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Y2•WD}" x="157" y="66" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.2035714285714292" bottom="0.82857142857142851"/>
       <Tunnel name="~{MPU1 IRQ}_{in}" x="196" y="147" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="7.003571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{MPU1 IRQ}_{in}" x="197" y="182" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="7.003571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{MPU1 IRQ}_{in}" x="56" y="156" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.003571428571429" bottom="0.82857142857142851"/>
+      <Tunnel name="~{MPU1 IRQ}_{in}" x="170" y="162" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.003571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{MPU2 IRQ}_{in}" x="196" y="149" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="7.003571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{MPU2 IRQ}_{in}" x="197" y="180" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="7.003571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{MPU2 IRQ}_{in}" x="56" y="171" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.003571428571429" bottom="0.82857142857142851"/>
+      <Tunnel name="~{MPU2 IRQ}_{in}" x="170" y="168" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.003571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{MPU3 IRQ}_{in}" x="196" y="151" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="7.003571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{MPU3 IRQ}_{in}" x="197" y="178" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="7.003571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{MPU3 IRQ}_{in}" x="56" y="161" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.003571428571429" bottom="0.82857142857142851"/>
+      <Tunnel name="~{MPU3 IRQ}_{in}" x="170" y="174" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.003571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="A3" x="29" y="45" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
-      <Tunnel name="A3" x="29" y="47" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="A3" x="33" y="186" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="A4" x="29" y="47" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="A4" x="33" y="191" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="DI2" x="113" y="107" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.625" bottom="0.65000000000000002"/>
       <Tunnel name="DI2" x="156" y="119" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.625" bottom="0.65000000000000002"/>
       <Tunnel name="DI2" x="157" y="78" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.625" bottom="0.65000000000000002"/>
@@ -369,6 +380,8 @@
       <Tunnel name="DI0" x="113" y="111" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.625" bottom="0.65000000000000002"/>
       <Tunnel name="DI0" x="156" y="123" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.625" bottom="0.65000000000000002"/>
       <Tunnel name="DI0" x="157" y="82" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.625" bottom="0.65000000000000002"/>
+      <Tunnel name="~{Y0..Y3}" x="101" y="122" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.3035714285714288" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Y0..Y3}" x="59" y="82" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.3035714285714288" bottom="0.82857142857142851"/>
       <Tunnel name="D7" x="112" y="126" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="D7" x="33" y="206" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="D6" x="112" y="128" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
@@ -409,7 +422,6 @@
       <Trace x0="65" y0="211" x1="56" y1="211"/>
       <Trace x0="103" y0="48" x1="75" y1="48"/>
       <Trace x0="59" y0="209" x1="28" y1="209"/>
-      <Trace x0="33" y0="46" x1="64" y1="46"/>
       <Trace x0="93" y0="62" x1="103" y1="62"/>
       <Trace x0="93" y0="50" x1="93" y1="62"/>
       <Trace x0="75" y0="50" x1="93" y1="50"/>
