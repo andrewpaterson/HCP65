@@ -10,7 +10,7 @@
     <Include file="../../Component Boards/State Reader 8bit/State Reader 8bit.xml"/>
     <Include file="../PS2 FIFO/PS2 FIFO.xml"/>
     <Include file="../PS2 Timing/PS2 Timing.xml"/>
-    <Schematic file="../../../../Kicad/Computer/PS2/PS2 Board/PS2 Board.kicad_sch" madeWith="12" contents="-3037298581013340152" converted="-6016289165318549277" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/PS2/PS2 Board/PS2 Board.kicad_sch" madeWith="12" contents="-5091112954288509583" converted="4284545434079445696" pinsPlaced="false">
       <Connector reference="J1" pins="98">
         <ConnectorPin number="B1" x="38.100000000000001" y="30.48" supply="12V"/>
         <ConnectorPin number="B2" x="38.100000000000001" y="33.020000000000003" supply="GND"/>
@@ -112,7 +112,75 @@
         <ConnectorPin number="C18" x="60.960000000000001" y="152.40000000000001"/>
       </Connector>
     </Schematic>
-    <FaultMark mark="Recorded" fault="Signal left open" part="B9" symbol="fdcc689c-ce0d-4317-910f-025c499178e4" pin="32" text="1"/>
+    <Test name="A key" circuit="PS2 Board">
+      <Column pins="~{Reset System}"/>
+      <Column pins="~{Reset Device}"/>
+      <Column pins="~{Select Device}"/>
+      <Column pins="D~{RD}"/>
+      <Column pins="D~{WD}"/>
+      <Column pins="AD0..AD16"/>
+      <Column pins="DD0..DD7"/>
+      <Column pins="B2/Clock_{IN}" volts="5"/>
+      <Column pins="B2/Data_{IN}" volts="5"/>
+      <Column pins="B3/~{Packet Waiting}"/>
+      <Column pins="B3/~{Code Waiting}"/>
+      <Column pins="B3/Output Ready"/>
+      <Row cells="0 0 1 1 1 0 X 1 1 H H L" time="40000000" note="Reset"/>
+      <Row cells="1 1 1 1 1 0 X 1 1 H H L" time="1000"/>
+      <Row cells="1 1 1 1 1 0 X 0 0 H H L" time="40000" note="A frame, F0: the start bit"/>
+      <Row cells="1 1 1 1 1 0 X 1 0 H H L" time="40000"/>
+      <Row cells="1 1 1 1 1 0 X 0 0 H H L" time="40000"/>
+      <Row cells="1 1 1 1 1 0 X 1 0 H H L" time="40000"/>
+      <Row cells="1 1 1 1 1 0 X 0 0 H H L" time="40000"/>
+      <Row cells="1 1 1 1 1 0 X 1 0 H H L" time="40000"/>
+      <Row cells="1 1 1 1 1 0 X 0 0 H H L" time="40000"/>
+      <Row cells="1 1 1 1 1 0 X 1 0 H H L" time="40000"/>
+      <Row cells="1 1 1 1 1 0 X 0 0 H H L" time="40000"/>
+      <Row cells="1 1 1 1 1 0 X 1 0 H H L" time="40000"/>
+      <Row cells="1 1 1 1 1 0 X 0 1 H H L" time="40000"/>
+      <Row cells="1 1 1 1 1 0 X 1 1 H H L" time="40000"/>
+      <Row cells="1 1 1 1 1 0 X 0 1 H H L" time="40000"/>
+      <Row cells="1 1 1 1 1 0 X 1 1 H H L" time="40000"/>
+      <Row cells="1 1 1 1 1 0 X 0 1 H H L" time="40000"/>
+      <Row cells="1 1 1 1 1 0 X 1 1 H H L" time="40000"/>
+      <Row cells="1 1 1 1 1 0 X 0 1 H H L" time="40000"/>
+      <Row cells="1 1 1 1 1 0 X 1 1 H H L" time="40000"/>
+      <Row cells="1 1 1 1 1 0 X 0 1 H H L" time="40000"/>
+      <Row cells="1 1 1 1 1 0 X 1 1 H H L" time="40000"/>
+      <Row cells="1 1 1 1 1 0 X 0 1 H H L" time="40000"/>
+      <Row cells="1 1 1 1 1 0 X 1 1 H H L" time="40000"/>
+      <Row cells="1 1 1 1 1 0 X 1 1 L H H" time="1000000" note="It ends, and is in the FIFO"/>
+      <Row cells="1 1 1 1 1 0 X 0 0 L H H" time="40000" note="Another, 1C, 1ms later"/>
+      <Row cells="1 1 1 1 1 0 X 1 0 L H H" time="40000"/>
+      <Row cells="1 1 1 1 1 0 X 0 0 L H H" time="40000"/>
+      <Row cells="1 1 1 1 1 0 X 1 0 L H H" time="40000"/>
+      <Row cells="1 1 1 1 1 0 X 0 0 L H H" time="40000"/>
+      <Row cells="1 1 1 1 1 0 X 1 0 L H H" time="40000"/>
+      <Row cells="1 1 1 1 1 0 X 0 1 L H H" time="40000"/>
+      <Row cells="1 1 1 1 1 0 X 1 1 L H H" time="40000"/>
+      <Row cells="1 1 1 1 1 0 X 0 1 L H H" time="40000"/>
+      <Row cells="1 1 1 1 1 0 X 1 1 L H H" time="40000"/>
+      <Row cells="1 1 1 1 1 0 X 0 1 L H H" time="40000"/>
+      <Row cells="1 1 1 1 1 0 X 1 1 L H H" time="40000"/>
+      <Row cells="1 1 1 1 1 0 X 0 0 L H H" time="40000"/>
+      <Row cells="1 1 1 1 1 0 X 1 0 L H H" time="40000"/>
+      <Row cells="1 1 1 1 1 0 X 0 0 L H H" time="40000"/>
+      <Row cells="1 1 1 1 1 0 X 1 0 L H H" time="40000"/>
+      <Row cells="1 1 1 1 1 0 X 0 0 L H H" time="40000"/>
+      <Row cells="1 1 1 1 1 0 X 1 0 L H H" time="40000"/>
+      <Row cells="1 1 1 1 1 0 X 0 0 L H H" time="40000"/>
+      <Row cells="1 1 1 1 1 0 X 1 0 L H H" time="40000"/>
+      <Row cells="1 1 1 1 1 0 X 0 1 L H H" time="40000"/>
+      <Row cells="1 1 1 1 1 0 X 1 1 L H H" time="40000"/>
+      <Row cells="1 1 1 1 1 0 X 1 1 L H H" time="1000000" note="It ends, and is in the FIFO"/>
+      <Row cells="1 1 1 1 1 0 X 1 1 L L H" time="30000000" note="The code has ended"/>
+      <Row cells="1 1 0 0 1 401 =F0 1 1 L L X" time="200" note="Read"/>
+      <Row cells="1 1 1 1 1 401 X 1 1 L L H" time="200"/>
+      <Row cells="1 1 0 0 1 401 =1C 1 1 L L X" time="200" note="Read"/>
+      <Row cells="1 1 1 1 1 401 X 1 1 L L L" time="200"/>
+      <Row cells="1 1 0 1 0 401 00 1 1 H H L" time="200" note="Cleared"/>
+      <Row cells="1 1 1 1 1 401 X 1 1 H H L" time="200"/>
+    </Test>
     <Circuit type="PS2 Board">
       <Logic74Unit name="IC5" x="155" y="120" rotation="East" schematicSymbol="091443b8-844b-4f7e-8b85-63da4273a0da" schematicPins="Input 0=2,Input 1=1,Output=4" family="LVC" explicitPowerPorts="false" vccRail="3.3V" gndRail="GND" partType="1G08" unit="A" pinSpacing="2"/>
       <Subcircuit name="B7" x="261" y="161" rotation="East" schematicSymbol="55e92a74-6a61-44ad-ad0c-7692daec8189" type="PS2 Timing" file="../PS2 Timing/PS2 Timing.xml" comment="PS2 Timing" left="-14" top="-17" right="13" bottom="17" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2">
@@ -220,7 +288,7 @@
           <Pin name="~{Code Pulse}" alignment="left" anchour="negative" weight="2" inverting="true"/>
           <Pin name="Clear Packet Waiting" alignment="left" anchour="negative" weight="0" inverting="true"/>
           <Pin name="Clear Code Waiting" alignment="left" anchour="negative" weight="1" inverting="true"/>
-          <Pin name="Packet Pulse" alignment="left" anchour="negative" weight="3"/>
+          <Pin name="J1-8" alignment="left" anchour="negative" weight="3"/>
           <Pin name="~{Reset}" alignment="left" anchour="negative" weight="6" inverting="true"/>
           <Pin name="J1-10" alignment="left" anchour="negative" weight="10"/>
           <Pin name="J1-11" alignment="left" anchour="negative" weight="11"/>
@@ -365,7 +433,7 @@
           <Pin name="~{Code Pulse}" alignment="left" anchour="negative" weight="2" inverting="true"/>
           <Pin name="Clear Packet Waiting" alignment="left" anchour="negative" weight="0" inverting="true"/>
           <Pin name="Clear Code Waiting" alignment="left" anchour="negative" weight="1" inverting="true"/>
-          <Pin name="Packet Pulse" alignment="left" anchour="negative" weight="3"/>
+          <Pin name="J1-8" alignment="left" anchour="negative" weight="3"/>
           <Pin name="~{Reset}" alignment="left" anchour="negative" weight="6" inverting="true"/>
           <Pin name="J1-10" alignment="left" anchour="negative" weight="10"/>
           <Pin name="J1-11" alignment="left" anchour="negative" weight="11"/>
@@ -605,6 +673,7 @@
       <Tunnel name="~{Reset}" x="157" y="16" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}" x="245" y="101" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}" x="298" y="53" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Reset}" x="214" y="140" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Device Select}" x="123" y="6" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="8.1035714285714278" bottom="0.82857142857142851"/>
       <Tunnel name="~{Device Select}" x="93" y="-3" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="8.1035714285714278" bottom="0.82857142857142851"/>
       <Tunnel name="~{Device Select}" x="182" y="15" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="8.1035714285714278" bottom="0.82857142857142851"/>
