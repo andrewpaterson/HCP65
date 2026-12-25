@@ -30,6 +30,8 @@ Signals (three times) boards.  As drawn the logic is right, and IC2's and IC4's 
    Fix: correct the symbol's pin numbers (it is also used by Device Decode stage A, Processor Full Device, Kernal
    Mode, Device Reset, Instruction Code and MPU NMI) and re-route the four chips.
 
+   Fixed in the schematic 2026-12-25, and in the library.  The PCB is still to be updated and routed.
+
 2. Possible: the write strobes start before the write data is valid
 
    Yn+W is high for the whole time ~{WD} is low.  ~{WD} falls as PHI2 rises, and the W65C816's write data is only

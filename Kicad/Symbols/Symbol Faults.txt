@@ -24,6 +24,9 @@ Serious: wrong pin numbers on a symbol that is used
      Main/Processor Full Device (IC10)
    Each board's own faults file says what the misplaced pins do there.
 
+   Fixed 2026-12-25, in the library and on Device Decode stage A and B.  The other five boards still have the old
+   symbol: Update Symbols from Library would move their pins and not their wires.
+
 2. JST:SDK-9BNS-K13-GS-TB_LF__SN_1 (full size SD socket) - every pin name is one contact off
 
    Symbol:              1=DAT2    2=CD/DAT3 3=CMD  4=VSS 5=VDD  6=CLK  7=VSS  8=DAT0 9=DAT1
