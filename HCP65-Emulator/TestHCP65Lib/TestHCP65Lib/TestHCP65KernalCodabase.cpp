@@ -222,10 +222,10 @@ void TestHCP65KernalCodabase(STestKernal* psKernal)
 		if (i == 0)
 		{
 			szPC = TestCodabaseCopyInput();
-			AssertInt(0, ChangeCodabaseFormat(szPC, false, IWT_No));
+			AssertInt(0, ChangeCodabaseFormat(szPC, false));
 			TestCodabaseSame(szPC, szDirectory.Text());
 		}
-		pcCodabase = OpenCodabaseFormat(szDirectory.Text(), false, IWT_No);
+		pcCodabase = OpenCodabaseFormat(szDirectory.Text(), false);
 		AssertNotNull(pcCodabase);
 		if (pcCodabase != NULL)
 		{
