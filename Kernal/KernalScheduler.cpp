@@ -410,6 +410,27 @@ void KernalInitScheduler(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// KernalSwitch's frame at puiStack, so that it "returns" to
+// KernalProcessEntry: D, B (the entry's bank), P, the entry less one.
+//
+//////////////////////////////////////////////////////////////////////////
+static void KernalWriteNewFrame(uint8* puiStack)
+{
+	uint32	uiEntry;
+
+	uiEntry = (uint32)&KernalProcessEntry - 1;
+	puiStack[0] = 0;
+	puiStack[1] = 0;
+	puiStack[2] = (uint8)(uiEntry >> 16);
+	puiStack[3] = KERNAL_NEW_STATUS;
+	puiStack[4] = (uint8)uiEntry;
+	puiStack[5] = (uint8)(uiEntry >> 8);
+	puiStack[6] = (uint8)(uiEntry >> 16);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Mainboard Full (Q25): starts the forwarding context, which runs the
 // calls other processors send this one (KernalForwardMain), one at a
 // time, on a kernal stack of its own (KERNAL_FORWARD_STACK_BOTTOM), so a
@@ -420,7 +441,6 @@ void KernalStartForwarding(void)
 {
 	SKernalProcessEntry*	psEntry;
 	uint8*					puiStack;
-	uint32					uiEntry;
 
 	psEntry = KernalEntry(KERNAL_FORWARD_CONTEXT);
 	if (psEntry->uiState != KERNAL_PROCESS_STATE_FREE)
@@ -429,15 +449,8 @@ void KernalStartForwarding(void)
 	}
 	gfKernalForwardMain = KernalForwardMain;
 	memcpy((uint8*)KERNAL_FORWARD_STACK_BOTTOM, gauiKernalStackCanary, KERNAL_CANARY_SIZE);
-	uiEntry = (uint32)&KernalProcessEntry - 1;
 	puiStack = (uint8*)(KERNAL_FORWARD_STACK_BOTTOM + KERNAL_FORWARD_STACK_SIZE - KERNAL_NEW_FRAME_SIZE);
-	puiStack[0] = 0;
-	puiStack[1] = 0;
-	puiStack[2] = (uint8)(uiEntry >> 16);
-	puiStack[3] = KERNAL_NEW_STATUS;
-	puiStack[4] = (uint8)uiEntry;
-	puiStack[5] = (uint8)(uiEntry >> 8);
-	puiStack[6] = (uint8)(uiEntry >> 16);
+	KernalWriteNewFrame(puiStack);
 	memset(psEntry, 0, sizeof(SKernalProcessEntry));
 	psEntry->uiS = (uint16)((uint32)puiStack - 1);
 	psEntry->uiParent = KERNAL_KERNAL_CONTEXT;
@@ -1213,25 +1226,15 @@ static uint8 KernalFreeSlot(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Slot uiProcess's kernal stack, KernalSwitch's frame on it, so that it
-// "returns" to KernalProcessEntry: D, B (the entry's bank), P, the entry
-// less one.
+// Slot uiProcess's kernal stack, a new process's frame on it.
 //
 //////////////////////////////////////////////////////////////////////////
 static void KernalPutNewFrame(uint8 uiProcess, SKernalProcessEntry* psEntry)
 {
 	uint8*	puiStack;
-	uint32	uiEntry;
 
-	uiEntry = (uint32)&KernalProcessEntry - 1;
 	puiStack = KernalStackBottom((uint8)(uiProcess - KERNAL_PROCESS_BASE_ID)) + KERNAL_PROCESS_STACK_SIZE - KERNAL_NEW_FRAME_SIZE;
-	puiStack[0] = 0;
-	puiStack[1] = 0;
-	puiStack[2] = (uint8)(uiEntry >> 16);
-	puiStack[3] = KERNAL_NEW_STATUS;
-	puiStack[4] = (uint8)uiEntry;
-	puiStack[5] = (uint8)(uiEntry >> 8);
-	puiStack[6] = (uint8)(uiEntry >> 16);
+	KernalWriteNewFrame(puiStack);
 	psEntry->uiS = (uint16)((uint32)puiStack - 1);
 }
 
@@ -1308,6 +1311,35 @@ uint16 KernalCreateProcessFrom(const char* szPath, const uint8* puiBytes, uint32
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Sleeps until something may have ended, as a wait of uiTicks from uiStart
+// does between its looks.  KERNAL_PROCESS_NONE, to look again; _RUNNING, out of
+// time; or _ENDED, the waiter asked to end.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 KernalSleepForEnd(uint32 uiTicks, uint32 uiStart)
+{
+	if ((uiTicks != KERNAL_WAIT_FOREVER) && (guiKernalTicks - uiStart >= uiTicks))
+	{
+		return KERNAL_PROCESS_RUNNING;
+	}
+	if (KernalIsEndAsked())
+	{
+		return KERNAL_PROCESS_ENDED;
+	}
+	if (uiTicks == KERNAL_WAIT_FOREVER)
+	{
+		KernalSleepFor(KERNAL_WAKE_EVENT, 0);
+	}
+	else
+	{
+		KernalSleepFor(KERNAL_WAKE_EVENT | KERNAL_WAKE_DEADLINE, uiTicks - (guiKernalTicks - uiStart));
+	}
+	return KERNAL_PROCESS_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Waits up to uiTicks (KERNAL_WAIT_FOREVER: no limit) for uiProcess, a
 // child of the running process, to end, and frees it: its result and exit
 // code.  KERNAL_PROCESS_RUNNING if it hasn't ended in time,
@@ -1319,6 +1351,7 @@ uint16 KernalWaitForProcess(uint8 uiProcess, uint32 uiTicks, uint16* puiExitCode
 {
 	SKernalProcessEntry*	psEntry;
 	uint32					uiStart;
+	uint16					uiResult;
 
 	if (!KernalIsProcessID(uiProcess))
 	{
@@ -1338,21 +1371,10 @@ uint16 KernalWaitForProcess(uint8 uiProcess, uint32 uiTicks, uint16* puiExitCode
 			psEntry->uiState = KERNAL_PROCESS_STATE_FREE;
 			return psEntry->uiResult;
 		}
-		if ((uiTicks != KERNAL_WAIT_FOREVER) && (guiKernalTicks - uiStart >= uiTicks))
+		uiResult = KernalSleepForEnd(uiTicks, uiStart);
+		if (uiResult != KERNAL_PROCESS_NONE)
 		{
-			return KERNAL_PROCESS_RUNNING;
-		}
-		if (KernalIsEndAsked())
-		{
-			return KERNAL_PROCESS_ENDED;
-		}
-		if (uiTicks == KERNAL_WAIT_FOREVER)
-		{
-			KernalSleepFor(KERNAL_WAKE_EVENT, 0);
-		}
-		else
-		{
-			KernalSleepFor(KERNAL_WAKE_EVENT | KERNAL_WAKE_DEADLINE, uiTicks - (guiKernalTicks - uiStart));
+			return uiResult;
 		}
 	}
 }
@@ -1957,6 +1979,7 @@ static uint16 KernalWaitForThread(uint8 uiThread, uint32 uiTicks, uint32* puiRes
 {
 	SKernalProcessEntry*	psEntry;
 	uint32					uiStart;
+	uint16					uiResult;
 
 	uiStart = guiKernalTicks;
 	for (;;)
@@ -1972,21 +1995,10 @@ static uint16 KernalWaitForThread(uint8 uiThread, uint32 uiTicks, uint32* puiRes
 			KernalFreeThread(psEntry, KernalRunningProgram());
 			return KERNAL_PROCESS_NONE;
 		}
-		if ((uiTicks != KERNAL_WAIT_FOREVER) && (guiKernalTicks - uiStart >= uiTicks))
+		uiResult = KernalSleepForEnd(uiTicks, uiStart);
+		if (uiResult != KERNAL_PROCESS_NONE)
 		{
-			return KERNAL_PROCESS_RUNNING;
-		}
-		if (KernalIsEndAsked())
-		{
-			return KERNAL_PROCESS_ENDED;
-		}
-		if (uiTicks == KERNAL_WAIT_FOREVER)
-		{
-			KernalSleepFor(KERNAL_WAKE_EVENT, 0);
-		}
-		else
-		{
-			KernalSleepFor(KERNAL_WAKE_EVENT | KERNAL_WAKE_DEADLINE, uiTicks - (guiKernalTicks - uiStart));
+			return uiResult;
 		}
 	}
 }
