@@ -3,20 +3,49 @@
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A board with 5V and two grounds down each side: the left side's pins from
+// the top, then the right's from the top.
 //
 //////////////////////////////////////////////////////////////////////////
-void SetupStandard24PinBoard(CBoardPins* pcBoard, char* szName, char* szVersion)
+static void SetupStandardPinBoard(CBoardPins* pcBoard, char* szName, char* szVersion, size uiLeft5V, size uiLeftGround1, size uiLeftGround2, size uiRightGround1, size uiRightGround2, size uiRight5V)
 {
 	pcBoard->SetName(szName);
 	pcBoard->SetVersion(szVersion);
 
-	pcBoard->AddPower(1, PP_5V);
-	pcBoard->AddPower(4, PP_Ground);
-	pcBoard->AddPower(9, PP_Ground);
+	pcBoard->AddPower(uiLeft5V, PP_5V);
+	pcBoard->AddPower(uiLeftGround1, PP_Ground);
+	pcBoard->AddPower(uiLeftGround2, PP_Ground);
 
-	pcBoard->AddPower(21, PP_Ground);
-	pcBoard->AddPower(16, PP_Ground);
-	pcBoard->AddPower(13, PP_5V);
+	pcBoard->AddPower(uiRightGround1, PP_Ground);
+	pcBoard->AddPower(uiRightGround2, PP_Ground);
+	pcBoard->AddPower(uiRight5V, PP_5V);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A board with 5V on the last pin of its left side and ground on its last
+// pin, as a DIP's are.
+//
+//////////////////////////////////////////////////////////////////////////
+static void SetupAlternatePinBoard(CBoardPins* pcBoard, char* szName, char* szVersion, size uiPins)
+{
+	pcBoard->SetName(szName);
+	pcBoard->SetVersion(szVersion);
+
+	pcBoard->AddPower(uiPins / 2, PP_5V);
+
+	pcBoard->AddPower(uiPins, PP_Ground);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void SetupStandard24PinBoard(CBoardPins* pcBoard, char* szName, char* szVersion)
+{
+	SetupStandardPinBoard(pcBoard, szName, szVersion, 1, 4, 9, 21, 16, 13);
 }
 
 
@@ -26,12 +55,7 @@ void SetupStandard24PinBoard(CBoardPins* pcBoard, char* szName, char* szVersion)
 //////////////////////////////////////////////////////////////////////////
 void SetupAlternate24PinBoard(CBoardPins* pcBoard, char* szName, char* szVersion)
 {
-	pcBoard->SetName(szName);
-	pcBoard->SetVersion(szVersion);
-
-	pcBoard->AddPower(12, PP_5V);
-
-	pcBoard->AddPower(24, PP_Ground);
+	SetupAlternatePinBoard(pcBoard, szName, szVersion, 24);
 }
 
 
@@ -41,16 +65,7 @@ void SetupAlternate24PinBoard(CBoardPins* pcBoard, char* szName, char* szVersion
 //////////////////////////////////////////////////////////////////////////
 void SetupStandard32PinBoard(CBoardPins* pcBoard, char* szName, char* szVersion)
 {
-	pcBoard->SetName(szName);
-	pcBoard->SetVersion(szVersion);
-
-	pcBoard->AddPower(1, PP_5V);
-	pcBoard->AddPower(5, PP_Ground);
-	pcBoard->AddPower(12, PP_Ground);
-
-	pcBoard->AddPower(28, PP_Ground);
-	pcBoard->AddPower(21, PP_Ground);
-	pcBoard->AddPower(17, PP_5V);
+	SetupStandardPinBoard(pcBoard, szName, szVersion, 1, 5, 12, 28, 21, 17);
 }
 
 
@@ -60,12 +75,7 @@ void SetupStandard32PinBoard(CBoardPins* pcBoard, char* szName, char* szVersion)
 //////////////////////////////////////////////////////////////////////////
 void SetupAlternate32PinBoard(CBoardPins* pcBoard, char* szName, char* szVersion)
 {
-	pcBoard->SetName(szName);
-	pcBoard->SetVersion(szVersion);
-
-	pcBoard->AddPower(16, PP_5V);
-
-	pcBoard->AddPower(32, PP_Ground);
+	SetupAlternatePinBoard(pcBoard, szName, szVersion, 32);
 }
 
 
@@ -75,16 +85,7 @@ void SetupAlternate32PinBoard(CBoardPins* pcBoard, char* szName, char* szVersion
 //////////////////////////////////////////////////////////////////////////
 void SetupStandard40PinBoard(CBoardPins* pcBoard, char* szName, char* szVersion)
 {
-	pcBoard->SetName(szName);
-	pcBoard->SetVersion(szVersion);
-
-	pcBoard->AddPower(3, PP_5V);
-	pcBoard->AddPower(7, PP_Ground);
-	pcBoard->AddPower(14, PP_Ground);
-
-	pcBoard->AddPower(34, PP_Ground);
-	pcBoard->AddPower(27, PP_Ground);
-	pcBoard->AddPower(23, PP_5V);
+	SetupStandardPinBoard(pcBoard, szName, szVersion, 3, 7, 14, 34, 27, 23);
 }
 
 
@@ -94,12 +95,7 @@ void SetupStandard40PinBoard(CBoardPins* pcBoard, char* szName, char* szVersion)
 //////////////////////////////////////////////////////////////////////////
 void SetupAlternate40PinBoard(CBoardPins* pcBoard, char* szName, char* szVersion)
 {
-	pcBoard->SetName(szName);
-	pcBoard->SetVersion(szVersion);
-
-	pcBoard->AddPower(20, PP_5V);
-
-	pcBoard->AddPower(40, PP_Ground);
+	SetupAlternatePinBoard(pcBoard, szName, szVersion, 40);
 }
 
 
@@ -109,16 +105,7 @@ void SetupAlternate40PinBoard(CBoardPins* pcBoard, char* szName, char* szVersion
 //////////////////////////////////////////////////////////////////////////
 void SetupStandard56PinBoard(CBoardPins* pcBoard, char* szName, char* szVersion)
 {
-	pcBoard->SetName(szName);
-	pcBoard->SetVersion(szVersion);
-
-	pcBoard->AddPower(3, PP_5V);
-	pcBoard->AddPower(9, PP_Ground);
-	pcBoard->AddPower(20, PP_Ground);
-
-	pcBoard->AddPower(48, PP_Ground);
-	pcBoard->AddPower(37, PP_Ground);
-	pcBoard->AddPower(31, PP_5V);
+	SetupStandardPinBoard(pcBoard, szName, szVersion, 3, 9, 20, 48, 37, 31);
 }
 
 
@@ -128,12 +115,7 @@ void SetupStandard56PinBoard(CBoardPins* pcBoard, char* szName, char* szVersion)
 //////////////////////////////////////////////////////////////////////////
 void SetupAlternate56PinBoard(CBoardPins* pcBoard, char* szName, char* szVersion)
 {
-	pcBoard->SetName(szName);
-	pcBoard->SetVersion(szVersion);
-
-	pcBoard->AddPower(28, PP_5V);
-
-	pcBoard->AddPower(56, PP_Ground);
+	SetupAlternatePinBoard(pcBoard, szName, szVersion, 56);
 }
 
 
@@ -143,16 +125,7 @@ void SetupAlternate56PinBoard(CBoardPins* pcBoard, char* szName, char* szVersion
 //////////////////////////////////////////////////////////////////////////
 void SetupStandard64PinBoard(CBoardPins* pcBoard, char* szName, char* szVersion)
 {
-	pcBoard->SetName(szName);
-	pcBoard->SetVersion(szVersion);
-
-	pcBoard->AddPower(3, PP_5V);
-	pcBoard->AddPower(10, PP_Ground);
-	pcBoard->AddPower(23, PP_Ground);
-
-	pcBoard->AddPower(55, PP_Ground);
-	pcBoard->AddPower(42, PP_Ground);
-	pcBoard->AddPower(35, PP_5V);
+	SetupStandardPinBoard(pcBoard, szName, szVersion, 3, 10, 23, 55, 42, 35);
 }
 
 
@@ -162,11 +135,6 @@ void SetupStandard64PinBoard(CBoardPins* pcBoard, char* szName, char* szVersion)
 //////////////////////////////////////////////////////////////////////////
 void SetupAlternate64PinBoard(CBoardPins* pcBoard, char* szName, char* szVersion)
 {
-	pcBoard->SetName(szName);
-	pcBoard->SetVersion(szVersion);
-
-	pcBoard->AddPower(32, PP_5V);
-
-	pcBoard->AddPower(64, PP_Ground);
+	SetupAlternatePinBoard(pcBoard, szName, szVersion, 64);
 }
 
