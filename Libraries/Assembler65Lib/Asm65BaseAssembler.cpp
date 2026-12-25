@@ -1335,6 +1335,48 @@ bool CAsm65BaseAssembler::SymbolBinding(SAsm65Token* psDirective)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What a directive only an object has starts with: "string", number, the number
+// at least iLeast and at most iMost.  The string, or NULL after an error.
+//
+//////////////////////////////////////////////////////////////////////////
+SAsm65Token* CAsm65BaseAssembler::ObjectStringNumber(SAsm65Token* psDirective, const char* szNotObject, const char* szExpected, int64 iLeast, int64 iMost, const char* szNotInRange, int64* piNumber)
+{
+	SAsm65Token*	psString;
+	SAsm65Token*	psNumber;
+
+	if (!mbObject)
+	{
+		Error(psDirective, szNotObject);
+		return NULL;
+	}
+	psString = Peek();
+	if (psString->eType != AT65_String)
+	{
+		ErrorExpected(psString, szExpected);
+		return NULL;
+	}
+	Next();
+	if (!Accept(AP65_Comma))
+	{
+		ErrorExpected(Peek(), "','");
+		return NULL;
+	}
+	psNumber = Peek();
+	if (!ExpressionValue(piNumber))
+	{
+		return NULL;
+	}
+	if ((*piNumber < iLeast) || (*piNumber > iMost))
+	{
+		Error(psNumber, szNotInRange);
+		return NULL;
+	}
+	return psString;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // .line "file", line
 // The code from here is for the line (1 based) of the source file, for the
 // linker's line table (CAsm65Output) and a profile of the program by line.
@@ -1343,31 +1385,12 @@ bool CAsm65BaseAssembler::SymbolBinding(SAsm65Token* psDirective)
 bool CAsm65BaseAssembler::SourceLine(SAsm65Token* psDirective)
 {
 	SAsm65Token*	psFile;
-	SAsm65Token*	psLine;
 	int64			iLine;
 
-	if (!mbObject)
-	{
-		return Error(psDirective, ".line is only allowed when assembling an object");
-	}
-	psFile = Peek();
-	if (psFile->eType != AT65_String)
-	{
-		return ErrorExpected(psFile, "a file name");
-	}
-	Next();
-	if (!Accept(AP65_Comma))
-	{
-		return ErrorExpected(Peek(), "','");
-	}
-	psLine = Peek();
-	if (!ExpressionValue(&iLine))
+	psFile = ObjectStringNumber(psDirective, ".line is only allowed when assembling an object", "a file name", 1, 0x7FFFFFFF, "A line number must be 1 or more", &iLine);
+	if (!psFile)
 	{
 		return false;
-	}
-	if ((iLine < 1) || (iLine > 0x7FFFFFFF))
-	{
-		return Error(psLine, "A line number must be 1 or more");
 	}
 	if (mbFinal)
 	{
@@ -1387,32 +1410,13 @@ bool CAsm65BaseAssembler::SourceLine(SAsm65Token* psDirective)
 bool CAsm65BaseAssembler::Fingerprint(SAsm65Token* psDirective)
 {
 	SAsm65Token*	psLabel;
-	SAsm65Token*	psHash;
 	int64			iHash;
 	int64			iTime;
 
-	if (!mbObject)
-	{
-		return Error(psDirective, ".fingerprint is only allowed when assembling an object");
-	}
-	psLabel = Peek();
-	if (psLabel->eType != AT65_String)
-	{
-		return ErrorExpected(psLabel, "a label");
-	}
-	Next();
-	if (!Accept(AP65_Comma))
-	{
-		return ErrorExpected(Peek(), "','");
-	}
-	psHash = Peek();
-	if (!ExpressionValue(&iHash))
+	psLabel = ObjectStringNumber(psDirective, ".fingerprint is only allowed when assembling an object", "a label", 0, 0xFFFFFFFFll, "A fingerprint's hash is 32 bits", &iHash);
+	if (!psLabel)
 	{
 		return false;
-	}
-	if ((iHash < 0) || (iHash > 0xFFFFFFFFll))
-	{
-		return Error(psHash, "A fingerprint's hash is 32 bits");
 	}
 	if (!Accept(AP65_Comma))
 	{

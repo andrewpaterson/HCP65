@@ -171,6 +171,7 @@ protected:
 	bool			SectionOptions(SAsm65Token* psName, SAsm65Token** ppsGroup, SAsm65Token** ppsAssociated, bool* pbKeep, bool* pbResident, bool* pbAt, uint32* puiAt);
 	void			Associate(void);
 	bool			SymbolBinding(SAsm65Token* psDirective);
+	SAsm65Token*	ObjectStringNumber(SAsm65Token* psDirective, const char* szNotObject, const char* szExpected, int64 iLeast, int64 iMost, const char* szNotInRange, int64* piNumber);
 	bool			SourceLine(SAsm65Token* psDirective);
 	void			SourceFileLine(uint32 uiSection);
 	bool			Fingerprint(SAsm65Token* psDirective);
@@ -232,6 +233,7 @@ protected:
 	bool			Additive(SAsm65Value* psValue);
 	bool			Multiplicative(SAsm65Value* psValue);
 	bool			Unary(SAsm65Value* psValue);
+	bool			UnaryNumber(SAsm65Value* psValue);
 	bool			Primary(SAsm65Value* psValue);
 	bool			ExpressionValue(int64* piValue);
 	bool			FormTerm(SAsm65Value* psValue, SAsm65Value* psRight, int64 iOperand, uint8 uiForm);
