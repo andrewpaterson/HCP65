@@ -345,13 +345,36 @@ bool CBoardPins::Set(size iPinNumber, bool bValue)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A pin's bit, the highest of a digit's first: every fourth appends their hex
+// digit.
+//
+//////////////////////////////////////////////////////////////////////////
+static void AppendHexBit(bool bValue, size* piCount, uint8* puiValue, CChars* psz)
+{
+	if (*piCount == 0)
+	{
+		*puiValue = 0;
+	}
+	if (bValue)
+	{
+		*puiValue |= 1 << (3 - *piCount);
+	}
+	(*piCount)++;
+	if (*piCount == 4)
+	{
+		psz->Append(ToUpper(GetHexChar(*puiValue)));
+		*piCount = 0;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void CBoardPins::GenerateLeft(CArrayBit* psArray, CChars* psz)
 {
 	size	ui;
-	bool	bValue;
-	char	c;
 	uint8	uiValue;
 	size	iCount;
 	size	uiHalfPins;
@@ -361,30 +384,7 @@ void CBoardPins::GenerateLeft(CArrayBit* psArray, CChars* psz)
 	uiValue = 0;
 	for (ui = uiHalfPins-1; ui != SIZE_MAX ; ui--)
 	{
-		bValue = psArray->Get(ui);
-
-		if (iCount == 0)
-		{
-			uiValue = 0;
-		}
-		if (iCount <= 3)
-		{
-			if (bValue)
-			{
-				uiValue |= 1 << (3 - iCount);
-			}
-		}
-		if (iCount == 3)
-		{
-			c = GetHexChar(uiValue);
-			c = ToUpper(c);
-			psz->Append(c);
-			iCount = 0;
-		}
-		else
-		{
-			iCount++;
-		}
+		AppendHexBit(psArray->Get(ui), &iCount, &uiValue, psz);
 	}
 }
 
@@ -396,10 +396,8 @@ void CBoardPins::GenerateLeft(CArrayBit* psArray, CChars* psz)
 void CBoardPins::GenerateRight(CArrayBit* psArray, CChars* psz)
 {
 	size	ui;
-	bool	bValue;
-	char	c;
 	uint8	uiValue;
-	int		iCount;
+	size	iCount;
 	size	uiHalfPins;
 
 	uiHalfPins = miNumPins / 2;
@@ -407,30 +405,7 @@ void CBoardPins::GenerateRight(CArrayBit* psArray, CChars* psz)
 	uiValue = 0;
 	for (ui = uiHalfPins; ui < miNumPins; ui++)
 	{
-		bValue = psArray->Get(ui);
-
-		if (iCount == 0)
-		{
-			uiValue = 0;
-		}
-		if (iCount <= 3)
-		{
-			if (bValue)
-			{
-				uiValue |= 1 << (3 - iCount);
-			}
-		}
-		if (iCount == 3)
-		{
-			c = GetHexChar(uiValue);
-			c = ToUpper(c);
-			psz->Append(c);
-			iCount = 0;
-		}
-		else
-		{
-			iCount++;
-		}
+		AppendHexBit(psArray->Get(ui), &iCount, &uiValue, psz);
 	}
 }
 
@@ -652,43 +627,29 @@ bool CBoardPins::IsGroundStyleD(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether the pin has the power, on a board of a size the styles are known for.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBoardPins::HasPower(size iPin, EPowerPin ePower)
+{
+	EPowerPin*	pePower;
+
+	if ((miNumPins != 24) && (miNumPins != 32) && (miNumPins != 40) && (miNumPins != 56) && (miNumPins != 64))
+	{
+		return false;
+	}
+	pePower = (EPowerPin*)mmPinPowers.Get((int)iPin);
+	return pePower && (*pePower == ePower);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 bool CBoardPins::IsGroundStyleC(void)
 {
-	EPowerPin	*piG;
-	bool		 bG;
-
-	piG = NULL;
-
-	if (miNumPins == 24)
-	{
-		piG = (EPowerPin*)mmPinPowers.Get(24);
-	}
-	else if (miNumPins == 32)
-	{
-		piG = (EPowerPin*)mmPinPowers.Get(32);
-	}
-	else if (miNumPins == 40)
-	{
-		piG = (EPowerPin*)mmPinPowers.Get(40);
-	}
-	else if (miNumPins == 56)
-	{
-		piG = (EPowerPin*)mmPinPowers.Get(56);
-	}
-	else if (miNumPins == 64)
-	{
-		piG = (EPowerPin*)mmPinPowers.Get(64);
-	}
-
-	bG = piG && ((*piG) == PP_Ground);
-
-	if (bG)
-	{
-		return true;
-	}
-	return false;
+	return HasPower(miNumPins, PP_Ground);
 }
 
 
@@ -746,39 +707,7 @@ bool CBoardPins::Is5VStyleC(void)
 //////////////////////////////////////////////////////////////////////////
 bool CBoardPins::Is5VStyleB(void)
 {
-	EPowerPin	*pi5;
-	bool	 	 b5;
-
-	pi5 = NULL;
-
-	if (miNumPins == 24)
-	{
-		pi5 = (EPowerPin*)mmPinPowers.Get(12);
-
-	}
-	else if (miNumPins == 32)
-	{
-		pi5 = (EPowerPin*)mmPinPowers.Get(16);
-	}
-	else if (miNumPins == 40)
-	{
-		pi5 = (EPowerPin*)mmPinPowers.Get(20);
-	}
-	else if (miNumPins == 56)
-	{
-		pi5 = (EPowerPin*)mmPinPowers.Get(28);
-	}
-	else if (miNumPins == 64)
-	{
-		pi5 = (EPowerPin*)mmPinPowers.Get(32);
-	}
-
-	b5 = pi5 && ((*pi5) == PP_5V);
-	if (b5)
-	{
-		return true;
-	}
-	return false;
+	return HasPower(miNumPins / 2, PP_5V);
 }
 
 
