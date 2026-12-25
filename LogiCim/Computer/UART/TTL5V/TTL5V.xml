@@ -45,7 +45,6 @@
         <ConnectorPin number="6" x="170.17999999999998" y="41.909999999999997"/>
       </Connector>
     </Schematic>
-    <FaultMark mark="Recorded" fault="Not driven" part="IC2" symbol="56160b16-f7a4-44ce-805d-f0bbb658110c" pin="24" text="1"/>
     <FaultMark mark="Recorded" fault="Not driven" part="IC2" symbol="56160b16-f7a4-44ce-805d-f0bbb658110c" pin="39" text="2"/>
     <FaultMark mark="Recorded" fault="Not driven" part="IC2" symbol="56160b16-f7a4-44ce-805d-f0bbb658110c" pin="40" text="2"/>
     <FaultMark mark="Not a fault" fault="Control floats" part="IC2" symbol="56160b16-f7a4-44ce-805d-f0bbb658110c" pin="14" text="~{Reset} turns Y1 off, so XIN floats only while the UART is held in reset too"/>

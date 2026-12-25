@@ -13,3 +13,5 @@ From the socket review of 2026-11-23.  The board's own circuit hasn't been revie
 
    Fix: tie ~ADS to GND here (the 16C550 then passes its address and chip selects straight through), or on the UART
    Board.  See UART Board Faults.txt.
+
+   Fixed on the UART Board 2026-12-25.  Nothing changes on this board.

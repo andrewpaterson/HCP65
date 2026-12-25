@@ -14,6 +14,9 @@ board hasn't been reviewed.
 
    Fix: tie pin 3 of B3 and B5 to GND (the 16C550's ~ADS low makes the address and chip select inputs transparent).
 
+   Fixed in the schematic 2026-12-25, as above.  The symbols' pin 3 was an output and is an input.  The UART Board's
+   test program passes with it.  The PCB is still to be updated and routed.
+
 2. Possible: ~Device Enable only says "enabled" while the UART is being accessed (B6 pin 8)
 
    UART Signals' ~Device Enable is tied through NT1 to ~Device Select.  The HCP65 Device Interrupts board reads

@@ -7,7 +7,7 @@
     <Include file="../RS232/RS232.xml"/>
     <Include file="../TTL5V/TTL5V.xml"/>
     <Include file="../UART Signals/UART Signals.xml"/>
-    <Schematic file="../../../../Kicad/Computer/UART/UART Board/UART Board.kicad_sch" madeWith="12" contents="-128653013759954825" converted="1612077391807538223" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/UART/UART Board/UART Board.kicad_sch" madeWith="12" contents="-1487141089325472841" converted="-2451854930555177393" pinsPlaced="false">
       <Connector reference="J5" pins="98">
         <ConnectorPin number="A1" x="69.849999999999994" y="85.090000000000003"/>
         <ConnectorPin number="A2" x="69.849999999999994" y="87.63000000000001"/>
@@ -406,6 +406,8 @@
       <Regulator name="IC1" x="28" y="207" rotation="East" schematicSymbol="dcb71a27-a69a-4208-b2ef-d06954bbc80e" riseTime="1000000" rail="5V" voltage="5" dropout="1.10000002" part="LD1117S50C"/>
       <Tunnel name="5V" x="76" y="207" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="44" y="217" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="265" y="142" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="265" y="83" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="172" y="159" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="172" y="161" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="172" y="167" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
@@ -779,9 +781,9 @@
       <Trace x0="253" y0="175" x1="253" y1="189"/>
       <Trace x0="257" y0="175" x1="253" y1="175"/>
       <Trace x0="257" y0="167" x1="257" y1="175"/>
-      <Trace x0="267" y0="167" x1="257" y1="167"/>
-      <Trace x0="267" y0="127" x1="267" y1="167"/>
-      <Trace x0="253" y0="127" x1="267" y1="127"/>
+      <Trace x0="270" y0="167" x1="257" y1="167"/>
+      <Trace x0="270" y0="127" x1="270" y1="167"/>
+      <Trace x0="253" y0="127" x1="270" y1="127"/>
       <Trace x0="253" y0="122" x1="253" y1="127"/>
       <Trace x0="252" y0="122" x1="253" y1="122"/>
       <Trace x0="233" y0="67" x1="233" y1="81"/>
@@ -838,8 +840,12 @@
       <Trace x0="232" y0="129" x1="232" y1="146"/>
       <Trace x0="265" y0="129" x1="232" y1="129"/>
       <Trace x0="265" y0="99" x1="265" y1="129"/>
-      <Trace x0="267" y0="99" x1="265" y1="99"/>
-      <Trace x0="267" y0="68" x1="267" y1="99"/>
+      <Trace x0="266" y0="99" x1="265" y1="99"/>
+      <Trace x0="266" y0="84" x1="266" y1="99"/>
+      <Trace x0="270" y0="84" x1="266" y1="84"/>
+      <Trace x0="270" y0="82" x1="270" y1="84"/>
+      <Trace x0="267" y0="82" x1="270" y1="82"/>
+      <Trace x0="267" y0="68" x1="267" y1="82"/>
       <Trace x0="266" y0="68" x1="267" y1="68"/>
       <Trace x0="266" y0="33" x1="266" y1="68"/>
       <Trace x0="237" y0="33" x1="266" y1="33"/>
