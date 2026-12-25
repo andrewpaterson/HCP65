@@ -9552,11 +9552,10 @@
 						)
 					)
 				)
-				(pin no_connect line
-					(at 35.56 -17.78 180)
+				(pin input inverted
+					(at -5.08 -12.7 0)
 					(length 5.08)
-					(hide yes)
-					(name "N.C."
+					(name "~{Reset}"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -28623,6 +28622,16 @@
 			(justify left bottom)
 		)
 		(uuid "ff874422-c972-41c2-ba79-2f4b716e1b4e")
+	)
+	(label "~{Reset}"
+		(at 151.13 59.69 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "f5d367ec-6d0b-4a8c-99ba-28c2496d370a")
 	)
 	(global_label "AM22"
 		(shape tri_state)

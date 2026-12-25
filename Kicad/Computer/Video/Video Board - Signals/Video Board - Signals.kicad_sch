@@ -10605,11 +10605,10 @@
 						)
 					)
 				)
-				(pin no_connect line
-					(at 35.56 -17.78 180)
+				(pin input inverted
+					(at -5.08 -12.7 0)
 					(length 5.08)
-					(hide yes)
-					(name "N.C."
+					(name "~{Reset}"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -49715,6 +49714,16 @@
 			(justify right bottom)
 		)
 		(uuid "fff6bde4-fcd1-4607-9939-55e0bd2aa377")
+	)
+	(label "~{Reset}"
+		(at 243.84 198.12 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "50bd2e8b-8f46-4689-bc63-02064ef84cdc")
 	)
 	(global_label "AM3"
 		(shape tri_state)

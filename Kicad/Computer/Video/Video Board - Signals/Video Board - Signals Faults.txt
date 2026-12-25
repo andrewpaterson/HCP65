@@ -93,6 +93,10 @@ Boards, Clock Hold Standard.
    Interrupt/Flags Enable Interrupt Faults.txt.  Reset doesn't turn Enable
    off, and Enable can float.
 
+   Fixed in the schematic 2026-12-25: B8 pin 32 is on ~{Reset}.  The PCB is still to be updated and routed.
+   LogiCim's Video Board Picture test passed until then only as fault 2 has it read the interrupt where it looks for
+   Enable, and Enable had come up on by itself.
+
 
 7. The notes don't match the wiring
 

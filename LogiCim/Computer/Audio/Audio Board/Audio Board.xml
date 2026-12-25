@@ -13,7 +13,7 @@
     <Include file="../../Component Boards/Selector 12bit/Selector 12bit.xml"/>
     <Include file="../Audio Address Decode/Audio Address Decode.xml"/>
     <Include file="../Audio Clock/Audio Clock.xml"/>
-    <Schematic file="../../../../Kicad/Computer/Audio/Audio Board/Audio Board.kicad_sch" madeWith="12" contents="-8242000589850233758" converted="451741003285166781" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Audio/Audio Board/Audio Board.kicad_sch" madeWith="12" contents="3148566934875930928" converted="4549722782372923449" pinsPlaced="false">
       <Connector reference="J5" pins="98">
         <ConnectorPin number="A1" x="57.149999999999999" y="128.27000000000001"/>
         <ConnectorPin number="A2" x="57.149999999999999" y="130.81"/>
@@ -800,6 +800,8 @@
       <Tunnel name="B ~{OE}" x="241" y="105" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="3.8035714285714284" bottom="0.82857142857142851"/>
       <Tunnel name="B ~{WE}" x="304" y="94" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.903571428571428" bottom="0.82857142857142851"/>
       <Tunnel name="B ~{WE}" x="241" y="107" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="3.903571428571428" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Reset}" x="250" y="181" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Reset}" x="347" y="269" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="Device ~{CS}" x="216" y="171" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="6.4035714285714285" bottom="0.82857142857142851"/>
       <Tunnel name="Device ~{CS}" x="59" y="249" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="6.4035714285714285" bottom="0.82857142857142851"/>
       <Tunnel name="Device ~{CS}" x="89" y="145" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="6.4035714285714285" bottom="0.82857142857142851"/>
@@ -1489,9 +1491,9 @@
       <Trace x0="256" y0="247" x1="312" y1="247"/>
       <Trace x0="256" y0="270" x1="256" y1="247"/>
       <Trace x0="241" y0="270" x1="256" y1="270"/>
-      <Trace x0="349" y0="251" x1="347" y1="251"/>
-      <Trace x0="349" y0="308" x1="349" y1="251"/>
-      <Trace x0="257" y0="308" x1="349" y1="308"/>
+      <Trace x0="353" y0="251" x1="347" y1="251"/>
+      <Trace x0="353" y0="308" x1="353" y1="251"/>
+      <Trace x0="257" y0="308" x1="353" y1="308"/>
       <Trace x0="257" y0="265" x1="257" y1="308"/>
       <Trace x0="211" y0="265" x1="257" y1="265"/>
       <Trace x0="211" y0="272" x1="211" y1="265"/>

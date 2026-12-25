@@ -17,7 +17,7 @@
     <Include file="../Coprocessor Memory Select/Coprocessor Memory Select.xml"/>
     <Include file="../Coprocessor Support/Coprocessor Support.xml"/>
     <Include file="../Coprocessor Transceiver/Coprocessor Transceiver.xml"/>
-    <Schematic file="../../../../Kicad/Computer/Coprocessor/Coprocessor Board - Main/Coprocessor Board - Main.kicad_sch" madeWith="12" contents="100550562946928688" converted="-4649954123236938651" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Coprocessor/Coprocessor Board - Main/Coprocessor Board - Main.kicad_sch" madeWith="12" contents="-8822679328955068858" converted="8925073848377038383" pinsPlaced="false">
       <Connector reference="J4" pins="20">
         <ConnectorPin number="1" x="34.289999999999999" y="182.88" supply="GND"/>
         <ConnectorPin number="2" x="34.289999999999999" y="185.42000000000002"/>
@@ -1213,6 +1213,7 @@
       <Tunnel name="~{Reset}" x="149" y="17" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}" x="416" y="245" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}" x="416" y="72" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Reset}" x="151" y="165" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="C~{Reset}3" x="27" y="327" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="5.503571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="C~{Reset}3" x="151" y="153" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="5.503571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="CAccess3" x="27" y="332" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="6.1250000000000009" bottom="0.65000000000000002"/>
@@ -3167,8 +3168,8 @@
       <Trace x0="68" y0="221" x1="196" y1="221"/>
       <Trace x0="68" y0="244" x1="68" y1="221"/>
       <Trace x0="45" y0="244" x1="68" y1="244"/>
-      <Trace x0="317" y0="87" x1="317" y1="72"/>
-      <Trace x0="175" y0="87" x1="317" y1="87"/>
+      <Trace x0="315" y0="87" x1="315" y1="72"/>
+      <Trace x0="175" y0="87" x1="315" y1="87"/>
       <Trace x0="175" y0="133" x1="175" y1="87"/>
       <Trace x0="172" y0="133" x1="175" y1="133"/>
       <Trace x0="172" y0="138" x1="172" y1="133"/>
