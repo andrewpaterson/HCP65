@@ -293,6 +293,36 @@ static uint32_t KernalHandleCall(uint16_t uiCall, int iHandle, uint32_t uiAddres
 }
 
 
+//A call with nothing but the handle: 1 if it was done, 0 if not.
+static int KernalHandleDone(uint16_t uiCall, int iHandle)
+{
+	bool	bDone;
+
+	KernalHandleCall(uiCall, iHandle, 0, 0, 0, &bDone);
+	return bDone ? 1 : 0;
+}
+
+
+//A call that says a position or a size: -1 if it can't.
+static long long KernalHandlePosition(uint16_t uiCall, int iHandle)
+{
+	bool		bDone;
+	uint32_t	uiResult;
+
+	uiResult = KernalHandleCall(uiCall, iHandle, 0, 0, 0, &bDone);
+	return bDone ? (long long)uiResult : -1;
+}
+
+
+//A read or a write: how many bytes were moved.
+static uint32_t KernalHandleTransfer(uint16_t uiCall, int iHandle, uint32_t uiBuffer, uint32_t uiBytes)
+{
+	bool	bDone;
+
+	return KernalHandleCall(uiCall, iHandle, uiBuffer, uiBytes, 0, &bDone);
+}
+
+
 //HOST_FIND_NONE, HOST_FIND_FILE or HOST_FIND_DIRECTORY, and a file's size in *puiSize.
 static int KernalFind(const char* szPath, uint32_t* puiSize)
 {
@@ -407,6 +437,15 @@ static uint32_t PathCommand(int iCommand, const char* szPath)
 }
 
 
+static uint32_t TransferCommand(int iCommand, int iHandle, uint32_t uiBuffer, uint32_t uiBytes)
+{
+	HOST_ARGUMENT_0 = (uint32_t)iHandle;
+	HOST_ARGUMENT_1 = uiBuffer;
+	HOST_ARGUMENT_2 = uiBytes;
+	return Command(iCommand);
+}
+
+
 int HostOpen(const char* szPath, int iMode) noexcept
 {
 #if defined(__W65C816__)
@@ -434,12 +473,9 @@ int HostOpen(const char* szPath, int iMode) noexcept
 int HostClose(int iHandle) noexcept
 {
 #if defined(__W65C816__)
-	bool	bDone;
-
 	if (IsKernal())
 	{
-		KernalHandleCall(HOST_FILE_CALL_CLOSE, iHandle, 0, 0, 0, &bDone);
-		return bDone ? 1 : 0;
+		return KernalHandleDone(HOST_FILE_CALL_CLOSE, iHandle);
 	}
 #endif
 	HOST_ARGUMENT_0 = (uint32_t)iHandle;
@@ -450,34 +486,24 @@ int HostClose(int iHandle) noexcept
 uint32_t HostRead(int iHandle, void* pvBuffer, uint32_t uiBytes) noexcept
 {
 #if defined(__W65C816__)
-	bool	bDone;
-
 	if (IsKernal())
 	{
-		return KernalHandleCall(HOST_FILE_CALL_READ, iHandle, (uint32_t)pvBuffer, uiBytes, 0, &bDone);
+		return KernalHandleTransfer(HOST_FILE_CALL_READ, iHandle, (uint32_t)pvBuffer, uiBytes);
 	}
 #endif
-	HOST_ARGUMENT_0 = (uint32_t)iHandle;
-	HOST_ARGUMENT_1 = (uint32_t)pvBuffer;
-	HOST_ARGUMENT_2 = uiBytes;
-	return Command(HOST_READ_FILE);
+	return TransferCommand(HOST_READ_FILE, iHandle, (uint32_t)pvBuffer, uiBytes);
 }
 
 
 uint32_t HostWrite(int iHandle, const void* pvBuffer, uint32_t uiBytes) noexcept
 {
 #if defined(__W65C816__)
-	bool	bDone;
-
 	if (IsKernal())
 	{
-		return KernalHandleCall(HOST_FILE_CALL_WRITE, iHandle, (uint32_t)pvBuffer, uiBytes, 0, &bDone);
+		return KernalHandleTransfer(HOST_FILE_CALL_WRITE, iHandle, (uint32_t)pvBuffer, uiBytes);
 	}
 #endif
-	HOST_ARGUMENT_0 = (uint32_t)iHandle;
-	HOST_ARGUMENT_1 = (uint32_t)pvBuffer;
-	HOST_ARGUMENT_2 = uiBytes;
-	return Command(HOST_WRITE_FILE);
+	return TransferCommand(HOST_WRITE_FILE, iHandle, (uint32_t)pvBuffer, uiBytes);
 }
 
 
@@ -526,13 +552,9 @@ int HostSeek(int iHandle, long long iOffset, int iOrigin) noexcept
 long long HostTell(int iHandle) noexcept
 {
 #if defined(__W65C816__)
-	bool		bDone;
-	uint32_t	uiResult;
-
 	if (IsKernal())
 	{
-		uiResult = KernalHandleCall(HOST_FILE_CALL_TELL, iHandle, 0, 0, 0, &bDone);
-		return bDone ? (long long)uiResult : -1;
+		return KernalHandlePosition(HOST_FILE_CALL_TELL, iHandle);
 	}
 #endif
 	HOST_ARGUMENT_0 = (uint32_t)iHandle;
@@ -543,13 +565,9 @@ long long HostTell(int iHandle) noexcept
 long long HostSize(int iHandle) noexcept
 {
 #if defined(__W65C816__)
-	bool		bDone;
-	uint32_t	uiResult;
-
 	if (IsKernal())
 	{
-		uiResult = KernalHandleCall(HOST_FILE_CALL_SIZE, iHandle, 0, 0, 0, &bDone);
-		return bDone ? (long long)uiResult : -1;
+		return KernalHandlePosition(HOST_FILE_CALL_SIZE, iHandle);
 	}
 #endif
 	HOST_ARGUMENT_0 = (uint32_t)iHandle;
@@ -582,12 +600,9 @@ int HostTruncate(int iHandle, long long iSize) noexcept
 int HostFlush(int iHandle) noexcept
 {
 #if defined(__W65C816__)
-	bool	bDone;
-
 	if (IsKernal())
 	{
-		KernalHandleCall(HOST_FILE_CALL_FLUSH, iHandle, 0, 0, 0, &bDone);
-		return bDone ? 1 : 0;
+		return KernalHandleDone(HOST_FILE_CALL_FLUSH, iHandle);
 	}
 #endif
 	HOST_ARGUMENT_0 = (uint32_t)iHandle;
