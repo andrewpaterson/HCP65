@@ -846,6 +846,18 @@ bool CIR65Selector::Store(CIRBlock* pcBlock, size uiIndex)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// True if psNext has sValue as its operand uiArgument, 0 or 1, and not as
+// the other, and its opcode has uiFlag (IR65F_).
+//
+//////////////////////////////////////////////////////////////////////////
+bool CIR65Selector::TakesAs(SIRInstruction* psNext, SIRReference sValue, size uiArgument, uint8 uiFlag)
+{
+	return psNext->asArguments[uiArgument].Equals(sValue) && !psNext->asArguments[1 - uiArgument].Equals(sValue) && (IR65OpcodeFlags(psNext->uiOpcode) & uiFlag);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // True if psNext's lowering takes sValue (its first operand, and not its
 // second) from A when the instruction before left it there, so a result
 // it alone uses needn't be kept.
@@ -853,7 +865,7 @@ bool CIR65Selector::Store(CIRBlock* pcBlock, size uiIndex)
 //////////////////////////////////////////////////////////////////////////
 bool CIR65Selector::TakesInA(SIRInstruction* psNext, SIRReference sValue)
 {
-	return psNext->asArguments[0].Equals(sValue) && !psNext->asArguments[1].Equals(sValue) && (IR65OpcodeFlags(psNext->uiOpcode) & IR65F_TAKES_A);
+	return TakesAs(psNext, sValue, 0, IR65F_TAKES_A);
 }
 
 
@@ -949,5 +961,5 @@ void CIR65Selector::LoadOperands(SIRInstruction* psInstruction, EIR65Extend eExt
 //////////////////////////////////////////////////////////////////////////
 bool CIR65Selector::TakesInB(SIRInstruction* psNext, SIRReference sValue)
 {
-	return psNext->asArguments[1].Equals(sValue) && !psNext->asArguments[0].Equals(sValue) && (IR65OpcodeFlags(psNext->uiOpcode) & IR65F_TAKES_B);
+	return TakesAs(psNext, sValue, 1, IR65F_TAKES_B);
 }
