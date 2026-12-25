@@ -9540,10 +9540,10 @@
 						)
 					)
 				)
-				(pin output line
+				(pin input line
 					(at 35.56 -78.74 180)
 					(length 5.08)
-					(name "C0"
+					(name "Opcode_Read"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -9558,10 +9558,10 @@
 						)
 					)
 				)
-				(pin output line
+				(pin input line
 					(at 35.56 -76.2 180)
 					(length 5.08)
-					(name "C1"
+					(name "VPA"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -9576,10 +9576,10 @@
 						)
 					)
 				)
-				(pin output line
+				(pin input line
 					(at 35.56 -73.66 180)
 					(length 5.08)
-					(name "C2"
+					(name "~{BANK_0}"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -10116,10 +10116,10 @@
 						)
 					)
 				)
-				(pin output line
+				(pin input line
 					(at 35.56 -71.12 180)
 					(length 5.08)
-					(name "C3"
+					(name "~{Bank_Claim}"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -19565,7 +19565,7 @@
 				(pin output line
 					(at 35.56 -93.98 180)
 					(length 5.08)
-					(name "VPA·VDA"
+					(name "Opcode_Read"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -23695,14 +23695,6 @@
 		(uuid "0693cb9c-ff4e-4ae6-80fc-e81ae1c25814")
 	)
 	(no_connect
-		(at 367.03 143.51)
-		(uuid "0820a0a6-f29c-49e9-b6c6-c3a72ecbe170")
-	)
-	(no_connect
-		(at 511.81 113.03)
-		(uuid "0ae63fdf-f5c0-4762-b3a4-c59a6763deeb")
-	)
-	(no_connect
 		(at 104.14 346.71)
 		(uuid "0b19c2a2-1eea-45bc-bc39-5a3340bcd3b0")
 	)
@@ -23743,10 +23735,6 @@
 		(uuid "4701c288-c5e9-4c83-97ff-74d06ef6a990")
 	)
 	(no_connect
-		(at 511.81 110.49)
-		(uuid "4928af8b-3885-4451-b1a2-945bc56ff08e")
-	)
-	(no_connect
 		(at 193.04 160.02)
 		(uuid "4b1094eb-017c-4a33-b04e-574dee842c4c")
 	)
@@ -23761,10 +23749,6 @@
 	(no_connect
 		(at 104.14 344.17)
 		(uuid "5ffeb4d1-b2af-4056-83ae-c4cb167dc844")
-	)
-	(no_connect
-		(at 511.81 107.95)
-		(uuid "6807ede7-4a1b-4382-aee0-984fce77fada")
 	)
 	(no_connect
 		(at 285.75 530.86)
@@ -23839,10 +23823,6 @@
 		(uuid "bcd8f90f-bd9f-4baa-a706-03a2d3c8fd70")
 	)
 	(no_connect
-		(at 260.35 128.27)
-		(uuid "bdc533ac-c683-4b5f-8652-16c037b5b9ee")
-	)
-	(no_connect
 		(at 104.14 359.41)
 		(uuid "c1d072b2-b7ef-40b7-99fe-99561d9f835e")
 	)
@@ -23867,10 +23847,6 @@
 		(uuid "cd717c0f-6e0c-4c5d-8efc-428714d26f0d")
 	)
 	(no_connect
-		(at 260.35 140.97)
-		(uuid "cfe78651-ea3d-4d8c-8a20-8a2be079332d")
-	)
-	(no_connect
 		(at 386.08 303.53)
 		(uuid "d14a90cd-0a66-4a01-be97-6ab2cffca13c")
 	)
@@ -23889,10 +23865,6 @@
 	(no_connect
 		(at 386.08 285.75)
 		(uuid "db83bfe5-af00-4e05-8521-48703dc497ec")
-	)
-	(no_connect
-		(at 511.81 105.41)
-		(uuid "e14d1d07-9a94-4e64-aecc-3b336e05aaf0")
 	)
 	(no_connect
 		(at 193.04 93.98)
@@ -52371,6 +52343,76 @@
 			(justify right bottom)
 		)
 		(uuid "87efc1d9-8a9a-452c-8b01-06e4ae66a771")
+	)
+	(label "Opcode Read"
+		(at 260.35 128.27 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "b3fdf413-80cf-46ec-96ff-9822f02da1ac")
+	)
+	(label "~{BANK 0}"
+		(at 260.35 140.97 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "2ea54f2f-85c2-4412-97d5-fd151bbfc7a2")
+	)
+	(label "~{Bank Claim}"
+		(at 367.03 143.51 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "faebf86a-f439-4011-a054-dcd162a704ff")
+	)
+	(label "Opcode Read"
+		(at 511.81 113.03 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "bfcf228c-9ac1-43fd-a1ce-db8113ae449a")
+	)
+	(label "VPA"
+		(at 511.81 110.49 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "5cf0ae8f-3bb7-4ec9-8d87-fc51a00ed134")
+	)
+	(label "~{BANK 0}"
+		(at 511.81 107.95 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "b0732ccf-5dbb-4ca3-86d1-a1926d22012c")
+	)
+	(label "~{Bank Claim}"
+		(at 511.81 105.41 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "e47b6a88-7b50-4e7d-a007-1cbd1c501ad6")
 	)
 	(global_label "HD1"
 		(shape tri_state)
