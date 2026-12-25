@@ -18,6 +18,7 @@ Update and route
 [ ] Computer/Component Boards/Device Buffer
 [ ] Computer/Component Boards/Device Decode stage A
 [ ] Computer/Component Boards/Device Decode stage B
+[ ] Computer/Component Boards/Flags Enable Interrupt
 [ ] Computer/Component Boards/GPIO 4bit
 [ ] Computer/Component Boards/State Reader 8bit
 [ ] Computer/Coprocessor/Coprocessor Clock

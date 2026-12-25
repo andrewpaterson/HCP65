@@ -28,7 +28,7 @@ HCP65 Flags Enable Interrupt - schematic faults
 Found in the review of 2026-11-23
 ---------------------------------
 
-2. Possible: Enable is set and cleared asynchronously from D6 for the whole of Write Flags (IC7, IC2B)
+2. Enable is set and cleared asynchronously from D6 for the whole of Write Flags (IC7, IC2B)
 
    ~{Set Enable} = NAND(Write Flags, D6) and ~{Set Disable} = NOT NAND(~{Reset}, NAND(Write Flags, NOT D6)) go
    straight to IC2B's ~{SD} and ~{RD}.  They respond to D6 at every moment Write Flags is high, not only to its
@@ -44,7 +44,15 @@ Found in the review of 2026-11-23
    Fix: latch D6 in IC8 (Q6 is spare) and take the set and clear from IC8 Q6, or clock IC2B from the end of Write
    Flags with D = D6 and keep ~{RD} for reset only.
 
-3. Possible: the F flags and Interrupt Enable aren't reset (IC8)
+   All of the flags have this, not only Enable: IC8 (74LVC573) follows D0-D7 for the whole of Write Flags.  Simulated
+   since the Device Buffer's data buffer was turned round, Enable went high for about 2ns at the start of a write on
+   the PS2, SD Card and Audio Boards.
+
+   Fixed in the schematic 2026-12-25: IC8 is a 74LVC273, whose clock is ~{Write Flags} from IC3F, so the flags change
+   once, as the write ends.  D6's output is Enable, and IC3D makes ~{Enable}.  IC2B, IC7A, IC7B, IC7C and IC3C are
+   spare, and NT1 and NT2 are gone.  The PCB is still to be updated and routed.
+
+3. The F flags and Interrupt Enable aren't reset (IC8)
 
    IC8 (74LVC573) has no reset, so F0-F5 and F_{Interrupt Enable} power up random and stay so until the first write
    of the flags.  On the Audio Board F0 and F1 are Clock Select S0 and S1.
@@ -54,6 +62,9 @@ Found in the review of 2026-11-23
 
    Fix: accept it and have the driver write the flags before enabling the device, or replace IC8 with a register
    that has a clear (for example a 74LVC273 clocked at the end of Write Flags, with ~{MR} from ~{Reset}).
+
+   Fixed in the schematic 2026-12-25 with fault 2: ~{Reset} clears IC8.  R1 (10k) pulls ~{Reset} up, for the boards
+   that don't join pin 32 yet (fault 1): on those the flags aren't cleared until they do.
 
 4. Possible: one decoupling capacitor short on 3.3V
 
