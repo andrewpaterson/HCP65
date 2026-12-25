@@ -2895,7 +2895,7 @@
 						)
 					)
 				)
-				(number "6"
+				(number "9"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -3392,7 +3392,7 @@
 			(pin tri_state line
 				(at -53.34 -43.18 0)
 				(length 5.08)
-				(name "A28"
+				(name "A30"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -3410,7 +3410,7 @@
 			(pin tri_state line
 				(at -53.34 -45.72 0)
 				(length 5.08)
-				(name "A29"
+				(name "A31"
 					(effects
 						(font
 							(size 1.27 1.27)

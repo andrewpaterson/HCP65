@@ -710,7 +710,7 @@
 			(pin passive line
 				(at 41.91 -12.7 180)
 				(length 5.08)
-				(name "Cathode"
+				(name "Anode"
 					(effects
 						(font
 							(size 1.27 1.27)

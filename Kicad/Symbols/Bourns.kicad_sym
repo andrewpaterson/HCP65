@@ -5035,7 +5035,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer_Part_Number" "CAY16-000J4LF"
+		(property "Manufacturer_Part_Number" "CAY16-000J2LF"
 			(at 20.32 -33.655 0)
 			(effects
 				(font
@@ -5110,7 +5110,7 @@
 						)
 					)
 				)
-				(number "7"
+				(number "3"
 					(effects
 						(font
 							(size 1.27 1.27)

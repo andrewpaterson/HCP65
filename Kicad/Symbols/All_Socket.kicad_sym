@@ -1884,7 +1884,7 @@
 				)
 			)
 		)
-		(property "Footprint" "SamacSys_Parts:AllSocket-QFP-100-14X14-0.5-Clamshell"
+		(property "Footprint" ""
 			(at 21.59 -42.545 0)
 			(effects
 				(font
