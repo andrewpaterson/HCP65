@@ -4,7 +4,7 @@ PCBs to re-route
 Boards whose schematic was changed after the PCB was routed.  For each: Tools > Update PCB from Schematic, then route.
 Put an x in the box when it's done.  A board's Faults file says what was changed.
 
-Last checked against every schematic 2026-12-24.
+Last checked against every schematic 2026-12-24; the changes since are added as they are made.
 
 
 Update and route
@@ -28,6 +28,9 @@ Update and route
 [ ] Computer/Processor/Processor Board
 [ ] Computer/Processor/W65C816 Breakout
 [ ] Computer/SD Card/SD Card Board
+[ ] Computer/SD Card/SD Card Clock
+[ ] Computer/SD Card/SD Card Read Function
+[ ] Computer/SD Card/SD Card Read Signals
 [ ] Computer/SDRAM/Microcode Memory
 [ ] Computer/UART/UART Board
 [ ] Computer/VIA/VIA Board

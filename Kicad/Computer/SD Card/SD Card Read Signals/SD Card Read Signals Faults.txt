@@ -1,0 +1,15 @@
+SD Card Read Signals - schematic faults
+=======================================
+
+The board's faults are in ../SD Card Board/SD Card Board Faults.txt, where they were found: 3 (the start bit test is
+inverted), 6 (the nybbles aren't lined up with the start bit), 7 (the address counter's load) and 11 (short load
+pulses).
+
+Fixed in the schematic 2026-12-25, for 3, 6 and 11:
+- IC6, the Funk counter, is clocked by Fast CLK (J8 pin 31, which wasn't connected).  Read Funk Step is its enable.
+- IC7, a new 74LVC74, finds the start bit on DAT0 and holds Count Enable (J8 pin 22) for one Fast CLK after the data.
+- IC5 gates 3 and 4 make ~{Wait For Start Bit} (J8 pin 20) and ~{Read Transmit Started}.  Gates 1 and 2 aren't used.
+- DAT1 to DAT3 still come in on J8 and nothing uses them.
+The PCB is still to be updated and routed.
+
+7 isn't fixed.

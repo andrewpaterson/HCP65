@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/SD Card/SD Card Clock/SD Card Clock.kicad_sch" madeWith="12" contents="-4616207370092357568" converted="-7793523193075525270" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/SD Card/SD Card Clock/SD Card Clock.kicad_sch" madeWith="12" contents="3167774393573646258" converted="6033098640094945359" pinsPlaced="true">
       <Connector reference="J2" pins="24">
         <ConnectorPin number="1" x="27.940000000000001" y="31.75" supply="5V"/>
         <ConnectorPin number="2" x="27.940000000000001" y="34.289999999999999"/>
@@ -33,6 +33,7 @@
     <Test name="Starts and stops" circuit="SD Card Clock">
       <Column pins="~{Reset}"/>
       <Column pins="Write Read Start"/>
+      <Column pins="~{Wait For Start Bit}"/>
       <Column pins="~{Stop Funk}"/>
       <Column pins="Fast CLK"/>
       <Column pins="SD CLK"/>
@@ -40,28 +41,33 @@
       <Column pins="Second Half CLK"/>
       <Column pins="~{Second Half CLK}_{Dragged1}..~{Second Half CLK}_{Dragged2}"/>
       <Column pins="~{Write Read Start}"/>
-      <Row cells="0 0 1 0 Z L H =3 H" note="Reset"/>
-      <Row cells="1 0 1 0 Z L H =3 H"/>
-      <Row cells="1 1 1 0 L L H =0 L" note="Start"/>
-      <Row cells="1 0 1 0 L L H =0 H"/>
-      <Row cells="1 0 1 1 H H L =0 H" note="First half"/>
-      <Row cells="1 0 1 0 L H L =0 H"/>
-      <Row cells="1 0 1 1 H L H =1 H" note="Second"/>
-      <Row cells="1 0 1 0 L L H =1 H"/>
-      <Row cells="1 0 1 1 H H L =2 H" note="First"/>
-      <Row cells="1 0 1 0 L H L =2 H"/>
-      <Row cells="1 0 1 1 H L H =1 H" note="Second"/>
-      <Row cells="1 0 1 0 L L H =1 H"/>
-      <Row cells="1 0 0 0 Z X X X H" note="Stop"/>
-      <Row cells="1 0 1 0 Z X X X H"/>
-      <Row cells="1 0 1 1 Z X X X H" note="It stays stopped"/>
-      <Row cells="1 1 1 0 L L H =0 L" note="Start again"/>
-      <Row cells="1 0 1 0 L L H =0 H"/>
-      <Row cells="0 0 1 0 Z L H =3 H" note="Reset"/>
+      <Row cells="0 0 1 1 0 Z L H =3 H" note="Reset"/>
+      <Row cells="1 0 1 1 0 Z L H =3 H"/>
+      <Row cells="1 1 1 1 0 L L H =0 L" note="Start"/>
+      <Row cells="1 0 0 1 0 L L H =0 H" note="Waiting: the halves are held"/>
+      <Row cells="1 0 0 1 1 H L H =0 H"/>
+      <Row cells="1 0 0 1 0 L L H =0 H"/>
+      <Row cells="1 0 0 1 1 H L H =0 H"/>
+      <Row cells="1 0 1 1 1 H L H =0 H" note="The start bit"/>
+      <Row cells="1 0 1 1 0 L L H =0 H"/>
+      <Row cells="1 0 1 1 1 H H L =0 H" note="First half"/>
+      <Row cells="1 0 1 1 0 L H L =0 H"/>
+      <Row cells="1 0 1 1 1 H L H =1 H" note="Second"/>
+      <Row cells="1 0 1 1 0 L L H =1 H"/>
+      <Row cells="1 0 1 1 1 H H L =2 H" note="First"/>
+      <Row cells="1 0 1 1 0 L H L =2 H"/>
+      <Row cells="1 0 1 1 1 H L H =1 H" note="Second"/>
+      <Row cells="1 0 1 1 0 L L H =1 H"/>
+      <Row cells="1 0 1 0 0 Z L H =1 H" note="Stop: SD CLK does, the halves go on"/>
+      <Row cells="1 0 1 0 1 Z H L =2 H"/>
+      <Row cells="1 0 1 0 0 Z H L =2 H"/>
+      <Row cells="1 1 1 1 0 L H L =0 L" note="Start again"/>
+      <Row cells="1 0 0 1 0 L L H =0 H" note="Waiting"/>
+      <Row cells="0 0 1 1 0 Z L H =3 H" note="Reset"/>
     </Test>
     <Circuit type="SD Card Clock">
       <Pin name="~{Stop Funk}" x="22" y="27" rotation="West" schematicSymbol="25eeb48e-75ad-45db-aea1-974e26659128" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="2" inverting="true" clockNotch="false" connectorPins="J2 2"/>
-      <Pin name="J2-3" x="22" y="32" rotation="West" schematicSymbol="25eeb48e-75ad-45db-aea1-974e26659128" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="3" inverting="false" clockNotch="false" connectorPins="J2 3"/>
+      <Pin name="~{Wait For Start Bit}" x="22" y="32" rotation="West" schematicSymbol="25eeb48e-75ad-45db-aea1-974e26659128" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="4" inverting="true" clockNotch="false" connectorPins="J2 3"/>
       <Pin name="Fast CLK" x="22" y="42" rotation="West" schematicSymbol="25eeb48e-75ad-45db-aea1-974e26659128" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="1" inverting="false" clockNotch="true" connectorPins="J2 5"/>
       <Pin name="J2-6" x="22" y="47" rotation="West" schematicSymbol="25eeb48e-75ad-45db-aea1-974e26659128" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="6" inverting="false" clockNotch="false" connectorPins="J2 6"/>
       <Pin name="J2-7" x="22" y="52" rotation="West" schematicSymbol="25eeb48e-75ad-45db-aea1-974e26659128" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="7" inverting="false" clockNotch="false" connectorPins="J2 7"/>
@@ -69,20 +75,20 @@
       <Pin name="J2-10" x="22" y="67" rotation="West" schematicSymbol="25eeb48e-75ad-45db-aea1-974e26659128" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="10" inverting="false" clockNotch="false" connectorPins="J2 10"/>
       <Pin name="J2-11" x="22" y="72" rotation="West" schematicSymbol="25eeb48e-75ad-45db-aea1-974e26659128" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="11" inverting="false" clockNotch="false" connectorPins="J2 11"/>
       <Pin name="~{Reset}" x="22" y="77" rotation="West" schematicSymbol="25eeb48e-75ad-45db-aea1-974e26659128" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="true" clockNotch="false" connectorPins="J2 12"/>
-      <Pin name="Write Read Start" x="47" y="27" rotation="East" schematicSymbol="25eeb48e-75ad-45db-aea1-974e26659128" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="3" inverting="false" clockNotch="false" connectorPins="J2 23"/>
-      <Pin name="SD CLK" x="47" y="32" rotation="East" schematicSymbol="25eeb48e-75ad-45db-aea1-974e26659128" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="4" inverting="false" clockNotch="true" connectorPins="J2 22"/>
-      <Pin name="~{Second Half CLK}_{Dragged1}" x="47" y="42" rotation="East" schematicSymbol="25eeb48e-75ad-45db-aea1-974e26659128" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="7" inverting="true" clockNotch="true" connectorPins="J2 20"/>
-      <Pin name="First Half CLK" x="47" y="47" rotation="East" schematicSymbol="25eeb48e-75ad-45db-aea1-974e26659128" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="5" inverting="false" clockNotch="true" connectorPins="J2 19"/>
-      <Pin name="Second Half CLK" x="47" y="52" rotation="East" schematicSymbol="25eeb48e-75ad-45db-aea1-974e26659128" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="6" inverting="false" clockNotch="true" connectorPins="J2 18"/>
-      <Pin name="~{Second Half CLK}_{Dragged2}" x="47" y="57" rotation="East" schematicSymbol="25eeb48e-75ad-45db-aea1-974e26659128" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="8" inverting="true" clockNotch="true" connectorPins="J2 17"/>
-      <Pin name="~{Write Read Start}" x="47" y="67" rotation="East" schematicSymbol="25eeb48e-75ad-45db-aea1-974e26659128" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="15" inverting="false" clockNotch="false" connectorPins="J2 15"/>
-      <Pin name="J2-14" x="47" y="72" rotation="East" schematicSymbol="25eeb48e-75ad-45db-aea1-974e26659128" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="9" inverting="true" clockNotch="false" connectorPins="J2 14"/>
+      <Pin name="Write Read Start" x="51" y="27" rotation="East" schematicSymbol="25eeb48e-75ad-45db-aea1-974e26659128" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="3" inverting="false" clockNotch="false" connectorPins="J2 23"/>
+      <Pin name="SD CLK" x="51" y="32" rotation="East" schematicSymbol="25eeb48e-75ad-45db-aea1-974e26659128" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="4" inverting="false" clockNotch="true" connectorPins="J2 22"/>
+      <Pin name="~{Second Half CLK}_{Dragged1}" x="51" y="42" rotation="East" schematicSymbol="25eeb48e-75ad-45db-aea1-974e26659128" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="7" inverting="true" clockNotch="true" connectorPins="J2 20"/>
+      <Pin name="First Half CLK" x="51" y="47" rotation="East" schematicSymbol="25eeb48e-75ad-45db-aea1-974e26659128" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="5" inverting="false" clockNotch="true" connectorPins="J2 19"/>
+      <Pin name="Second Half CLK" x="51" y="52" rotation="East" schematicSymbol="25eeb48e-75ad-45db-aea1-974e26659128" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="6" inverting="false" clockNotch="true" connectorPins="J2 18"/>
+      <Pin name="~{Second Half CLK}_{Dragged2}" x="51" y="57" rotation="East" schematicSymbol="25eeb48e-75ad-45db-aea1-974e26659128" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="8" inverting="true" clockNotch="true" connectorPins="J2 17"/>
+      <Pin name="~{Write Read Start}" x="51" y="67" rotation="East" schematicSymbol="25eeb48e-75ad-45db-aea1-974e26659128" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="15" inverting="false" clockNotch="false" connectorPins="J2 15"/>
+      <Pin name="J2-14" x="51" y="72" rotation="East" schematicSymbol="25eeb48e-75ad-45db-aea1-974e26659128" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="9" inverting="true" clockNotch="false" connectorPins="J2 14"/>
       <Logic74Package name="IC6" x="80" y="36" rotation="East" schematicSymbol="2d9977ba-4931-4e8c-a98f-849a57437adb" schematicPins="1A=1,1B=2,2A=5,2B=6,1Y=7,2Y=3" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="2G08" pinSpacing="2"/>
       <Logic74Package name="IC8" x="126" y="66" rotation="East" schematicSymbol="3b9eb6a3-e196-4343-a2c8-727a387a0cbd" schematicPins="1CP=3,1SD=4,1D=2,1RD=1,2CP=11,2SD=10,2D=12,2RD=13,1Q=5,1QB=6,2Q=9,2QB=8" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="74" pinSpacing="2" pinLayout="1CP=L0,1SD=L2,1D=L4,1RD=L6,2CP=L8,2SD=L10,2D=L12,2RD=L14,1Q=R2,1QB=R4,2Q=R10,2QB=R12"/>
       <Logic74Unit name="IC2" x="83" y="55" rotation="East" schematicSymbol="3e8b8a1e-8e1d-430b-9968-21435e957189" schematicPins="Input=2,Output=4" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G04" unit="A" pinSpacing="2"/>
       <Logic74Package name="IC10" x="83" y="16" rotation="East" schematicSymbol="4ee5ae03-40f3-40b3-a009-42247f125543" schematicPins="OE=1,A=2,Y=4" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G125" pinSpacing="2" pinLayout="OE=L0,A=L2,Y=R2"/>
       <Logic74Package name="IC5" x="132" y="29" rotation="East" schematicSymbol="efcf9dda-dfcb-450d-a286-dd2bb712ce2b" schematicPins="1CP=3,1SD=4,1D=2,1RD=1,2CP=11,2SD=10,2D=12,2RD=13,1Q=5,1QB=6,2Q=9,2QB=8" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="74" pinSpacing="2" pinLayout="1CP=L0,1SD=L2,1D=L4,1RD=L6,2CP=L8,2SD=L10,2D=L12,2RD=L14,1Q=R2,1QB=R4,2Q=R10,2QB=R12"/>
-      <Ground name="GND" x="17" y="32" rotation="East" rail="GND"/>
+      <Ground name="GND" x="17" y="37" rotation="East" rail="GND"/>
       <PositivePower name="5V" x="7" y="69" rotation="East" riseTime="1000000" rail="5V" voltage="5"/>
       <Regulator name="IC1" x="15" y="68" rotation="East" schematicSymbol="b4ee3465-e6d3-4314-a2ec-3e4d6aa12bf0" riseTime="200000" rail="3.3V" voltage="3.29999995" dropout="0.300000012" part="AP7365-33WG-7"/>
       <Tunnel name="3.3V" x="56" y="69" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
@@ -91,26 +97,27 @@
       <Tunnel name="GND" x="127" y="31" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="127" y="35" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="5V" x="17" y="63" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
-      <Tunnel name="Second Half CLK" x="50" y="52" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="9.9250000000000007" bottom="0.65000000000000002"/>
+      <Tunnel name="Second Half CLK" x="54" y="52" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="9.9250000000000007" bottom="0.65000000000000002"/>
       <Tunnel name="Second Half CLK" x="121" y="64" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="9.9250000000000007" bottom="0.65000000000000002"/>
       <Tunnel name="Second Half CLK" x="127" y="27" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="9.9250000000000007" bottom="0.65000000000000002"/>
       <Tunnel name="Second Half CLK" x="138" y="27" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="9.9250000000000007" bottom="0.65000000000000002"/>
       <Tunnel name="~{Second Half CLK}_{Dragged1}" x="39" y="37" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="13.303571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{Second Half CLK}_{Dragged1}" x="132" y="64" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="13.303571428571429" bottom="0.82857142857142851"/>
-      <Tunnel name="First Half CLK" x="50" y="47" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="8.3250000000000011" bottom="0.65000000000000002"/>
+      <Tunnel name="First Half CLK" x="30" y="47" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="8.3250000000000011" bottom="0.65000000000000002"/>
       <Tunnel name="First Half CLK" x="137" y="25" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="8.3250000000000011" bottom="0.65000000000000002"/>
-      <Tunnel name="SD CLK" x="33" y="32" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="5.0250000000000004" bottom="0.65000000000000002"/>
+      <Tunnel name="SD CLK" x="37" y="32" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="5.0250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="SD CLK" x="88" y="18" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="5.0250000000000004" bottom="0.65000000000000002"/>
-      <Tunnel name="~{Second Half CLK}_{Dragged2}" x="50" y="57" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="13.303571428571429" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Second Half CLK}_{Dragged2}" x="54" y="57" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="13.303571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{Second Half CLK}_{Dragged2}" x="132" y="72" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="13.303571428571429" bottom="0.82857142857142851"/>
-      <Tunnel name="~{Write Read Start}" x="50" y="65" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="9.6035714285714295" bottom="0.82857142857142851"/>
-      <Tunnel name="~{Write Read Start}" x="75" y="35" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="9.6035714285714295" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Write Read Start}" x="39" y="62" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="9.6035714285714295" bottom="0.82857142857142851"/>
       <Tunnel name="~{Write Read Start}" x="120" y="62" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="9.6035714285714295" bottom="0.82857142857142851"/>
       <Tunnel name="~{Write Read Start}" x="120" y="70" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="9.6035714285714295" bottom="0.82857142857142851"/>
       <Tunnel name="~{Write Read Start}" x="85" y="55" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="9.6035714285714295" bottom="0.82857142857142851"/>
       <Tunnel name="~{Write Read Start}" x="126" y="33" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="9.6035714285714295" bottom="0.82857142857142851"/>
       <Tunnel name="~{Stop Funk}" x="22" y="27" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="6.6035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Stop Funk}" x="75" y="39" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="6.6035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Wait For Start Bit}" x="22" y="32" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="10.10357142857143" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Wait For Start Bit}" x="75" y="35" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="10.10357142857143" bottom="0.82857142857142851"/>
       <Tunnel name="Fast CLK" x="22" y="42" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.8250000000000011" bottom="0.65000000000000002"/>
       <Tunnel name="Fast CLK" x="121" y="60" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.8250000000000011" bottom="0.65000000000000002"/>
       <Tunnel name="Fast CLK" x="121" y="68" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.8250000000000011" bottom="0.65000000000000002"/>
@@ -121,7 +128,7 @@
       <Tunnel name="~{Reset}" x="75" y="37" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}" x="120" y="66" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}" x="120" y="74" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
-      <Tunnel name="Write Read Start" x="47" y="27" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="9.4250000000000007" bottom="0.65000000000000002"/>
+      <Tunnel name="Write Read Start" x="51" y="27" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="9.4250000000000007" bottom="0.65000000000000002"/>
       <Tunnel name="Write Read Start" x="82" y="55" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="9.4250000000000007" bottom="0.65000000000000002"/>
       <Tunnel name="~{Reset Clock Flop}" x="86" y="34" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="10.10357142857143" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset Clock Flop}" x="126" y="29" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="10.10357142857143" bottom="0.82857142857142851"/>
@@ -131,29 +138,35 @@
       <Tunnel name="Second Half CLK_{Dragged1}" x="131" y="62" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="13.125" bottom="0.65000000000000002"/>
       <Tunnel name="CLK ~{OE}" x="77" y="16" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="5.3035714285714288" bottom="0.82857142857142851"/>
       <Tunnel name="CLK ~{OE}" x="138" y="35" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="5.3035714285714288" bottom="0.82857142857142851"/>
-      <Trace x0="50" y0="52" x1="47" y1="52"/>
-      <Trace x0="50" y0="47" x1="47" y1="47"/>
-      <Trace x0="50" y0="57" x1="47" y1="57"/>
+      <Trace x0="54" y0="52" x1="51" y1="52"/>
+      <Trace x0="54" y0="57" x1="51" y1="57"/>
       <Trace x0="10" y0="69" x1="8" y1="69"/>
       <Trace x0="10" y0="68" x1="10" y1="69"/>
       <Trace x0="11" y0="68" x1="10" y1="68"/>
-      <Trace x0="49" y0="67" x1="47" y1="67"/>
-      <Trace x0="49" y0="65" x1="49" y1="67"/>
-      <Trace x0="50" y0="65" x1="49" y1="65"/>
       <Trace x0="10" y0="64" x1="10" y1="68"/>
       <Trace x0="18" y0="64" x1="10" y1="64"/>
       <Trace x0="18" y0="63" x1="18" y1="64"/>
       <Trace x0="17" y0="63" x1="18" y1="63"/>
-      <Trace x0="48" y0="42" x1="47" y1="42"/>
-      <Trace x0="48" y0="39" x1="48" y1="42"/>
-      <Trace x0="38" y0="39" x1="48" y1="39"/>
+      <Trace x0="52" y0="32" x1="51" y1="32"/>
+      <Trace x0="52" y0="30" x1="52" y1="32"/>
+      <Trace x0="36" y0="30" x1="52" y1="30"/>
+      <Trace x0="36" y0="32" x1="36" y1="30"/>
+      <Trace x0="37" y0="32" x1="36" y1="32"/>
+      <Trace x0="52" y0="42" x1="51" y1="42"/>
+      <Trace x0="52" y0="39" x1="52" y1="42"/>
+      <Trace x0="38" y0="39" x1="52" y1="39"/>
       <Trace x0="38" y0="37" x1="38" y1="39"/>
       <Trace x0="39" y0="37" x1="38" y1="37"/>
-      <Trace x0="48" y0="32" x1="47" y1="32"/>
-      <Trace x0="48" y0="30" x1="48" y1="32"/>
-      <Trace x0="32" y0="30" x1="48" y1="30"/>
-      <Trace x0="32" y0="32" x1="32" y1="30"/>
-      <Trace x0="33" y0="32" x1="32" y1="32"/>
+      <Trace x0="52" y0="67" x1="51" y1="67"/>
+      <Trace x0="52" y0="64" x1="52" y1="67"/>
+      <Trace x0="38" y0="64" x1="52" y1="64"/>
+      <Trace x0="38" y0="62" x1="38" y1="64"/>
+      <Trace x0="39" y0="62" x1="38" y1="62"/>
+      <Trace x0="52" y0="47" x1="51" y1="47"/>
+      <Trace x0="52" y0="49" x1="52" y1="47"/>
+      <Trace x0="29" y0="49" x1="52" y1="49"/>
+      <Trace x0="29" y0="47" x1="29" y1="49"/>
+      <Trace x0="30" y0="47" x1="29" y1="47"/>
       <Trace x0="20" y0="68" x1="19" y1="68"/>
       <Trace x0="20" y0="69" x1="20" y1="68"/>
       <Trace x0="56" y0="69" x1="20" y1="69"/>

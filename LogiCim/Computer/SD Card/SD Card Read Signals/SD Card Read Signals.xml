@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/SD Card/SD Card Read Signals/SD Card Read Signals.kicad_sch" madeWith="12" contents="3993324028136889397" converted="-5209017723317782185" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/SD Card/SD Card Read Signals/SD Card Read Signals.kicad_sch" madeWith="12" contents="-5796613252711746182" converted="6358261151194072671" pinsPlaced="true">
       <Connector reference="J8" pins="32">
         <ConnectorPin number="1" x="43.180000000000007" y="85.090000000000003" supply="5V"/>
         <ConnectorPin number="2" x="43.180000000000007" y="87.63000000000001"/>
@@ -40,38 +40,56 @@
     <FaultMark mark="Recorded" fault="Not driven" part="IC2" symbol="9f58e552-4e78-4a27-98dc-cc5e10f82641" pin="5" text="SD Card Board 13"/>
     <Test name="A read&apos;s steps" circuit="SD Card Read Signals">
       <Column pins="~{Reset}"/>
+      <Column pins="Fast CLK"/>
       <Column pins="~{Write Read Start}"/>
-      <Column pins="DAT0..DAT3"/>
+      <Column pins="DAT0"/>
       <Column pins="~{TCD}_{8..11}"/>
       <Column pins="~{Wait For Read Transmit}"/>
-      <Column pins="Read Data Wide"/>
+      <Column pins="~{Wait For Start Bit}"/>
+      <Column pins="Count Enable"/>
       <Column pins="Read CRC Wide"/>
       <Column pins="~{Stop Read Funk}"/>
-      <Column pins="~{Read Transmit Started}"/>
       <Column pins="~{Read CRC Started}"/>
       <Column pins="~{Load Down Count}"/>
-      <Row cells="0 1 F 1 H L L H H H H" note="Reset"/>
-      <Row cells="1 1 F 1 H L L H H H H"/>
-      <Row cells="1 0 F 1 L L L H H H H" note="Start: waits"/>
-      <Row cells="1 1 F 1 L L L H H H H"/>
-      <Row cells="1 1 E 1 L L L H H H H" note="Not all low"/>
-      <Row cells="1 1 7 1 L L L H H H H"/>
-      <Row cells="1 1 0 1 H H L H H H H" note="The start bit: data"/>
-      <Row cells="1 1 5 1 H H L H H H H"/>
-      <Row cells="1 1 0 1 H H L H H H H"/>
-      <Row cells="1 1 A 0 H L H H H H H" note="The count is up: the CRC"/>
-      <Row cells="1 1 A 1 H L H H H H H"/>
-      <Row cells="1 1 3 1 H L H H H H H"/>
-      <Row cells="1 1 3 0 H L L L H H H" note="Up again: it stops"/>
-      <Row cells="1 1 F 1 H L L L H H H"/>
-      <Row cells="1 1 0 1 H L L L H H H"/>
-      <Row cells="1 0 F 1 L L L H H H H" note="The next read"/>
-      <Row cells="1 1 F 1 L L L H H H H"/>
+      <Row cells="0 0 1 1 1 H H L L H H H" note="Reset"/>
+      <Row cells="1 0 1 1 1 H H L L H H H"/>
+      <Row cells="1 1 1 1 1 H H L L H H H"/>
+      <Row cells="1 0 1 1 1 H H L L H H H"/>
+      <Row cells="1 0 0 1 1 H H L L H H H" note="Start"/>
+      <Row cells="1 1 0 1 1 L L L L H H L" note="A clock on: waits"/>
+      <Row cells="1 0 0 1 1 L L L L H H L"/>
+      <Row cells="1 1 1 1 1 L L L L H H L"/>
+      <Row cells="1 0 1 1 1 L L L L H H L"/>
+      <Row cells="1 0 1 0 1 L L L L H H L" note="The start bit"/>
+      <Row cells="1 1 1 0 1 L H L L H H H"/>
+      <Row cells="1 0 1 1 1 L H L L H H H"/>
+      <Row cells="1 1 1 1 1 H H L L H H H" note="The next clock: data"/>
+      <Row cells="1 0 1 0 1 H H L L H H H"/>
+      <Row cells="1 1 1 0 1 H H H L H H H" note="The address counts"/>
+      <Row cells="1 0 1 0 1 H H H L H H H"/>
+      <Row cells="1 1 1 0 1 H H H L H H H"/>
+      <Row cells="1 0 1 0 0 H H H L H L L" note="The count is up"/>
+      <Row cells="1 1 1 0 0 H H H H H H H" note="The CRC"/>
+      <Row cells="1 0 1 0 1 H H H H H H H"/>
+      <Row cells="1 1 1 0 1 H H L H H H H"/>
+      <Row cells="1 0 1 0 1 H H L H H H H"/>
+      <Row cells="1 1 1 0 1 H H L H H H H"/>
+      <Row cells="1 0 1 1 0 H H L H H H H" note="Up again"/>
+      <Row cells="1 1 1 1 0 H H L L L H H" note="It stops"/>
+      <Row cells="1 0 1 1 1 H H L L L H H"/>
+      <Row cells="1 1 1 1 1 H H L L L H H"/>
+      <Row cells="1 0 1 0 1 H H L L L H H"/>
+      <Row cells="1 1 1 0 1 H H L L L H H"/>
+      <Row cells="1 0 0 1 1 H H L L L H H" note="The next read"/>
+      <Row cells="1 1 0 1 1 L L L L H H L"/>
+      <Row cells="1 0 1 1 1 L L L L H H L"/>
+      <Row cells="1 1 1 1 1 L L L L H H L"/>
     </Test>
     <Test name="Main memory" circuit="SD Card Read Signals">
       <Column pins="~{Reset}"/>
+      <Column pins="Fast CLK"/>
       <Column pins="~{Write Read Start}"/>
-      <Column pins="DAT0..DAT3"/>
+      <Column pins="DAT0"/>
       <Column pins="~{TCD}_{8..11}"/>
       <Column pins="Second Half CLK"/>
       <Column pins="~{Second Half CLK}_{Dragged1}..~{Second Half CLK}_{Dragged2}"/>
@@ -80,15 +98,23 @@
       <Column pins="Write Count Bank Address"/>
       <Column pins="Write Count High Address"/>
       <Column pins="Write Count Low Address"/>
-      <Row cells="0 1 F 1 0 0 H L 0 0 0" note="Reset"/>
-      <Row cells="1 0 F 1 0 0 H L 0 0 0" note="Start"/>
-      <Row cells="1 1 F 1 1 1 H L 0 0 0" note="Waiting: nothing is written"/>
-      <Row cells="1 1 F 1 1 0 H L 0 0 0"/>
-      <Row cells="1 1 0 1 0 2 H H 0 0 0" note="The start bit"/>
-      <Row cells="1 1 0 1 1 1 L L 0 0 0" note="A second half: writes"/>
-      <Row cells="1 1 0 1 0 2 H H 0 0 0" note="and steps the address"/>
-      <Row cells="1 1 0 1 1 1 L L 0 0 0"/>
-      <Row cells="1 1 0 1 0 2 H H 0 0 0"/>
+      <Row cells="0 0 1 1 1 0 0 H L 0 0 0" note="Reset"/>
+      <Row cells="1 0 0 1 1 0 0 H L 0 0 0" note="Start"/>
+      <Row cells="1 1 0 1 1 0 0 H L 0 0 0"/>
+      <Row cells="1 0 1 1 1 1 1 H L 0 0 0" note="Waiting: nothing is written"/>
+      <Row cells="1 1 1 1 1 1 0 H L 0 0 0"/>
+      <Row cells="1 0 1 0 1 1 0 H L 0 0 0" note="The start bit"/>
+      <Row cells="1 1 1 0 1 1 0 H L 0 0 0"/>
+      <Row cells="1 0 1 0 1 1 0 H L 0 0 0"/>
+      <Row cells="1 1 1 0 1 0 0 H L 0 0 0" note="Data: a first half"/>
+      <Row cells="1 0 1 0 1 0 0 H L 0 0 0"/>
+      <Row cells="1 1 1 0 1 1 1 L L 0 0 0" note="A second half: writes"/>
+      <Row cells="1 0 1 0 1 1 1 L L 0 0 0"/>
+      <Row cells="1 1 1 0 1 0 2 H H 0 0 0" note="and steps the address"/>
+      <Row cells="1 0 1 0 1 0 2 H H 0 0 0"/>
+      <Row cells="1 1 1 0 1 1 1 L L 0 0 0"/>
+      <Row cells="1 0 1 0 1 1 1 L L 0 0 0"/>
+      <Row cells="1 1 1 0 1 0 2 H H 0 0 0"/>
     </Test>
     <Test name="Address writes" circuit="SD Card Read Signals">
       <Column pins="Write Count Bank Address"/>
@@ -105,7 +131,7 @@
       <Row cells="0 0 1 0 H H L H"/>
       <Row cells="0 0 0 0 H H H L"/>
     </Test>
-    <Circuit type="SD Card Read Signals" leftPositions="25" bottomPositions="4">
+    <Circuit type="SD Card Read Signals" leftPositions="25" rightPositions="25" bottomPositions="4">
       <Logic74Package name="IC3" x="185" y="36" rotation="East" schematicSymbol="2c269115-c6be-4ade-99a8-feb8c016e9bd" schematicPins="1A=1,1B=2,2A=4,2B=5,3A=9,3B=10,4A=12,4B=13,1Y=3,2Y=6,3Y=8,4Y=11" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="32" pinSpacing="2"/>
       <Logic74Package name="IC8" x="101" y="114" rotation="East" schematicSymbol="2d05ce50-00b1-485e-989e-3aae1af7c433" schematicPins="1A=1,2A=3,3A=5,4A=9,5A=11,6A=13,1Y=2,2Y=4,3Y=6,4Y=8,5Y=10,6Y=12" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="04" pinSpacing="2"/>
       <Pin name="Second Half CLK" x="34" y="72" rotation="West" schematicSymbol="8f02d338-ef27-4327-a69a-8bfc22dfbfbf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="1" inverting="false" clockNotch="true" connectorPins="J8 2"/>
@@ -121,24 +147,25 @@
       <Pin name="DAT2" x="34" y="132" rotation="West" schematicSymbol="8f02d338-ef27-4327-a69a-8bfc22dfbfbf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="bottom" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J8 14"/>
       <Pin name="DAT1" x="34" y="137" rotation="West" schematicSymbol="8f02d338-ef27-4327-a69a-8bfc22dfbfbf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="bottom" anchour="negative" weight="1" inverting="false" clockNotch="false" connectorPins="J8 15"/>
       <Pin name="DAT0" x="34" y="142" rotation="West" schematicSymbol="8f02d338-ef27-4327-a69a-8bfc22dfbfbf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="bottom" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J8 16"/>
-      <Pin name="~{Wait For Read Transmit}" x="70" y="67" rotation="East" schematicSymbol="8f02d338-ef27-4327-a69a-8bfc22dfbfbf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="15" inverting="true" clockNotch="false" connectorPins="J8 32"/>
-      <Pin name="J8-31" x="70" y="72" rotation="East" schematicSymbol="8f02d338-ef27-4327-a69a-8bfc22dfbfbf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="31" inverting="false" clockNotch="false" connectorPins="J8 31"/>
-      <Pin name="~{Main}" x="70" y="77" rotation="East" schematicSymbol="8f02d338-ef27-4327-a69a-8bfc22dfbfbf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="4" inverting="true" clockNotch="false" connectorPins="J8 30"/>
-      <Pin name="Address CLK" x="70" y="82" rotation="East" schematicSymbol="8f02d338-ef27-4327-a69a-8bfc22dfbfbf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="12" inverting="false" clockNotch="true" connectorPins="J8 29"/>
-      <Pin name="~{Load Down Count}" x="70" y="92" rotation="East" schematicSymbol="8f02d338-ef27-4327-a69a-8bfc22dfbfbf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="11" inverting="true" clockNotch="false" connectorPins="J8 27"/>
-      <Pin name="~{Read CRC Started}" x="70" y="97" rotation="East" schematicSymbol="8f02d338-ef27-4327-a69a-8bfc22dfbfbf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="10" inverting="true" clockNotch="false" connectorPins="J8 26"/>
-      <Pin name="~{Write Count Bank Address}" x="70" y="102" rotation="East" schematicSymbol="8f02d338-ef27-4327-a69a-8bfc22dfbfbf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="7" inverting="true" clockNotch="false" connectorPins="J8 25"/>
-      <Pin name="~{Write Count High Address}" x="70" y="107" rotation="East" schematicSymbol="8f02d338-ef27-4327-a69a-8bfc22dfbfbf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="8" inverting="true" clockNotch="false" connectorPins="J8 24"/>
-      <Pin name="~{Write Count Low Address}" x="70" y="112" rotation="East" schematicSymbol="8f02d338-ef27-4327-a69a-8bfc22dfbfbf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="9" inverting="true" clockNotch="false" connectorPins="J8 23"/>
-      <Pin name="Read Data Wide" x="70" y="117" rotation="East" schematicSymbol="8f02d338-ef27-4327-a69a-8bfc22dfbfbf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="13" inverting="false" clockNotch="false" connectorPins="J8 22"/>
-      <Pin name="~{Read Transmit Started}" x="70" y="127" rotation="East" schematicSymbol="8f02d338-ef27-4327-a69a-8bfc22dfbfbf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="6" inverting="true" clockNotch="false" connectorPins="J8 20"/>
-      <Pin name="~{Stop Read Funk}" x="70" y="132" rotation="East" schematicSymbol="8f02d338-ef27-4327-a69a-8bfc22dfbfbf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="5" inverting="true" clockNotch="false" connectorPins="J8 19"/>
-      <Pin name="Read CRC Wide" x="70" y="137" rotation="East" schematicSymbol="8f02d338-ef27-4327-a69a-8bfc22dfbfbf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="14" inverting="false" clockNotch="false" connectorPins="J8 18"/>
+      <Pin name="~{Wait For Read Transmit}" x="70" y="67" rotation="East" schematicSymbol="8f02d338-ef27-4327-a69a-8bfc22dfbfbf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="21" inverting="true" clockNotch="false" connectorPins="J8 32"/>
+      <Pin name="Fast CLK" x="70" y="72" rotation="East" schematicSymbol="8f02d338-ef27-4327-a69a-8bfc22dfbfbf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="10" inverting="false" clockNotch="true" connectorPins="J8 31"/>
+      <Pin name="~{Main}" x="70" y="77" rotation="East" schematicSymbol="8f02d338-ef27-4327-a69a-8bfc22dfbfbf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="10" inverting="true" clockNotch="false" connectorPins="J8 30"/>
+      <Pin name="Address CLK" x="70" y="82" rotation="East" schematicSymbol="8f02d338-ef27-4327-a69a-8bfc22dfbfbf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="18" inverting="false" clockNotch="true" connectorPins="J8 29"/>
+      <Pin name="~{Load Down Count}" x="70" y="92" rotation="East" schematicSymbol="8f02d338-ef27-4327-a69a-8bfc22dfbfbf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="17" inverting="true" clockNotch="false" connectorPins="J8 27"/>
+      <Pin name="~{Read CRC Started}" x="70" y="97" rotation="East" schematicSymbol="8f02d338-ef27-4327-a69a-8bfc22dfbfbf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="16" inverting="true" clockNotch="false" connectorPins="J8 26"/>
+      <Pin name="~{Write Count Bank Address}" x="70" y="102" rotation="East" schematicSymbol="8f02d338-ef27-4327-a69a-8bfc22dfbfbf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="13" inverting="true" clockNotch="false" connectorPins="J8 25"/>
+      <Pin name="~{Write Count High Address}" x="70" y="107" rotation="East" schematicSymbol="8f02d338-ef27-4327-a69a-8bfc22dfbfbf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="14" inverting="true" clockNotch="false" connectorPins="J8 24"/>
+      <Pin name="~{Write Count Low Address}" x="70" y="112" rotation="East" schematicSymbol="8f02d338-ef27-4327-a69a-8bfc22dfbfbf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="15" inverting="true" clockNotch="false" connectorPins="J8 23"/>
+      <Pin name="Count Enable" x="70" y="117" rotation="East" schematicSymbol="8f02d338-ef27-4327-a69a-8bfc22dfbfbf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="19" inverting="false" clockNotch="false" connectorPins="J8 22"/>
+      <Pin name="~{Wait For Start Bit}" x="70" y="127" rotation="East" schematicSymbol="8f02d338-ef27-4327-a69a-8bfc22dfbfbf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="12" inverting="true" clockNotch="false" connectorPins="J8 20"/>
+      <Pin name="~{Stop Read Funk}" x="70" y="132" rotation="East" schematicSymbol="8f02d338-ef27-4327-a69a-8bfc22dfbfbf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="11" inverting="true" clockNotch="false" connectorPins="J8 19"/>
+      <Pin name="Read CRC Wide" x="70" y="137" rotation="East" schematicSymbol="8f02d338-ef27-4327-a69a-8bfc22dfbfbf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="20" inverting="false" clockNotch="false" connectorPins="J8 18"/>
       <Logic74Package name="IC2" x="66" y="36" rotation="East" schematicSymbol="9f58e552-4e78-4a27-98dc-cc5e10f82641" schematicPins="1A=1,1B=2,2A=4,2B=5,3A=9,3B=10,4A=12,4B=13,1Y=3,2Y=6,3Y=8,4Y=11" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="08" pinSpacing="2"/>
       <Logic74Package name="IC4" x="136" y="76" rotation="East" schematicSymbol="b557f021-841d-40d5-9a0e-898577c4810c" schematicPins="E3=6,A2=3,A1=2,A0=1,Y0=15,Y1=14,Y2=13,Y3=12,Y4=11,Y5=10,Y6=9,Y7=7,E1=4,E2=5" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="138" pinSpacing="2" pinLayout="E3=L4,A2=L8,A1=L10,A0=L12,Y0=R2,Y1=R4,Y2=R6,Y3=R8,Y4=R10,Y5=R12,Y6=R14,Y7=R16,E1=L0,E2=L2"/>
       <Logic74Package name="IC1" x="123" y="36" rotation="East" schematicSymbol="b79fc162-1ca6-4714-958a-a535b5530daf" schematicPins="1A=1,1B=2,1C=13,2A=3,2B=4,2C=5,3A=9,3B=10,3C=11,1Y=12,2Y=6,3Y=8" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="10" pinSpacing="2"/>
       <Logic74Package name="IC6" x="101" y="75" rotation="East" schematicSymbol="ea552292-e592-4d79-b2a6-85292bdddeb3" schematicPins="Reset=1,Load=9,Clock=2,Data 0=3,Data 1=4,Data 2=5,Data 3=6,Enable=7,Enable Terminal=10,Count 0=14,Count 1=13,Count 2=12,Count 3=11,Terminal Count=15" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="161" pinSpacing="2" pinLayout="Reset=L0,Load=L2,Clock=L4,Data 0=L6,Data 1=L8,Data 2=L10,Data 3=L12,Enable=L14,Enable Terminal=L16,Count 0=R6,Count 1=R8,Count 2=R10,Count 3=R12,Terminal Count=R16"/>
       <Logic74Package name="IC5" x="192" y="76" rotation="East" schematicSymbol="eace4977-a7b2-4cba-b0dd-5ec2c2a9ac45" schematicPins="1A=1,1B=2,2A=4,2B=5,3A=9,3B=10,4A=12,4B=13,1Y=3,2Y=6,3Y=8,4Y=11" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="32" pinSpacing="2"/>
+      <Logic74Package name="IC7" x="162" y="110" rotation="East" schematicSymbol="4db8f8fa-c4ab-4cbf-92a3-fd8a43b9877a" schematicPins="1CP=3,1SD=4,1D=2,1RD=1,2CP=11,2SD=10,2D=12,2RD=13,1Q=5,1QB=6,2Q=9,2QB=8" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="74" pinSpacing="2" pinLayout="1CP=L0,1SD=L2,1D=L4,1RD=L6,2CP=L8,2SD=L10,2D=L12,2RD=L14,1Q=R2,1QB=R4,2Q=R10,2QB=R12"/>
       <Ground name="GND" x="54" y="89" rotation="West" rail="GND"/>
       <PositivePower name="5V" x="20" y="140" rotation="East" riseTime="1000000" rail="5V" voltage="5"/>
       <Regulator name="IC45" x="46" y="140" rotation="East" schematicSymbol="c114c226-caea-41a0-a5fe-4afd73f55f15" riseTime="200000" rail="3.3V" voltage="3.29999995" dropout="0.300000012" part="AP7365-33WG-7"/>
@@ -156,19 +183,26 @@
       <Tunnel name="GND" x="96" y="73" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="96" y="75" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="96" y="79" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="187" y="69" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="187" y="71" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="187" y="73" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="187" y="75" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="~{Stop Read Funk}" x="47" y="132" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="9.6035714285714295" bottom="0.82857142857142851"/>
       <Tunnel name="~{Stop Read Funk}" x="142" y="84" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="9.6035714285714295" bottom="0.82857142857142851"/>
       <Tunnel name="~{Stop Read Funk}" x="96" y="81" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="9.6035714285714295" bottom="0.82857142857142851"/>
       <Tunnel name="3.3V" x="64" y="141" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="3.3V" x="61" y="35" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="3.3V" x="131" y="76" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="3.3V" x="118" y="40" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="3.3V" x="96" y="77" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="3.3V" x="96" y="83" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="3.3V" x="156" y="114" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="5V" x="26" y="140" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="~{Load Down Count}" x="73" y="92" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="10.803571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{Load Down Count}" x="72" y="38" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="10.803571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{Wait For Read Transmit}" x="39" y="67" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="13.50357142857143" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Wait For Read Transmit}" x="96" y="112" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="13.50357142857143" bottom="0.82857142857142851"/>
       <Tunnel name="~{Wait For Read Transmit}" x="142" y="78" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="13.50357142857143" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Wait For Read Transmit}" x="187" y="77" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="13.50357142857143" bottom="0.82857142857142851"/>
       <Tunnel name="~{Wait For Read Transmit}" x="187" y="81" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="13.50357142857143" bottom="0.82857142857142851"/>
       <Tunnel name="~{Write Count High Address}" x="2" y="107" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="14.90357142857143" bottom="0.82857142857142851"/>
       <Tunnel name="~{Write Count High Address}" x="107" y="118" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="14.90357142857143" bottom="0.82857142857142851"/>
@@ -181,18 +215,20 @@
       <Tunnel name="~{Read CRC Started}" x="191" y="30" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="10.60357142857143" bottom="0.82857142857142851"/>
       <Tunnel name="~{Read CRC Started}" x="61" y="31" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="10.60357142857143" bottom="0.82857142857142851"/>
       <Tunnel name="~{Read CRC Started}" x="61" y="39" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="10.60357142857143" bottom="0.82857142857142851"/>
-      <Tunnel name="~{Read Transmit Started}" x="51" y="122" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="12.90357142857143" bottom="0.82857142857142851"/>
-      <Tunnel name="~{Read Transmit Started}" x="61" y="29" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="12.90357142857143" bottom="0.82857142857142851"/>
-      <Tunnel name="~{Read Transmit Started}" x="61" y="37" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="12.90357142857143" bottom="0.82857142857142851"/>
-      <Tunnel name="~{Read Transmit Started}" x="198" y="82" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="12.90357142857143" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Wait For Start Bit}" x="46" y="127" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="10.10357142857143" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Wait For Start Bit}" x="61" y="37" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="10.10357142857143" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Wait For Start Bit}" x="198" y="78" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="10.10357142857143" bottom="0.82857142857142851"/>
       <Tunnel name="Read CRC Wide" x="73" y="137" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="9.2250000000000014" bottom="0.65000000000000002"/>
       <Tunnel name="Read CRC Wide" x="107" y="110" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="9.2250000000000014" bottom="0.65000000000000002"/>
-      <Tunnel name="Read Data Wide" x="47" y="117" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="9.2250000000000014" bottom="0.65000000000000002"/>
-      <Tunnel name="Read Data Wide" x="107" y="114" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="9.2250000000000014" bottom="0.65000000000000002"/>
-      <Tunnel name="Read Data Wide" x="118" y="38" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="9.2250000000000014" bottom="0.65000000000000002"/>
-      <Tunnel name="~{Write Count Low Address}" x="2" y="112" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="14.703571428571429" bottom="0.82857142857142851"/>
+      <Tunnel name="Count Enable" x="50" y="117" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="8.125" bottom="0.65000000000000002"/>
+      <Tunnel name="Count Enable" x="167" y="114" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="8.125" bottom="0.65000000000000002"/>
+      <Tunnel name="~{Write Count Low Address}" x="51" y="122" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="14.703571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{Write Count Low Address}" x="107" y="120" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="14.703571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{Write Count Low Address}" x="118" y="32" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="14.703571428571429" bottom="0.82857142857142851"/>
+      <Tunnel name="Fast CLK" x="51" y="72" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="5.8250000000000011" bottom="0.65000000000000002"/>
+      <Tunnel name="Fast CLK" x="96" y="71" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.8250000000000011" bottom="0.65000000000000002"/>
+      <Tunnel name="Fast CLK" x="157" y="104" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.8250000000000011" bottom="0.65000000000000002"/>
+      <Tunnel name="Fast CLK" x="157" y="112" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.8250000000000011" bottom="0.65000000000000002"/>
       <Tunnel name="~{Read Data Wide}" x="180" y="29" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="9.4035714285714302" bottom="0.82857142857142851"/>
       <Tunnel name="~{Read Data Wide}" x="96" y="114" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="9.4035714285714302" bottom="0.82857142857142851"/>
       <Tunnel name="~{Read Data Wide}" x="142" y="80" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="9.4035714285714302" bottom="0.82857142857142851"/>
@@ -208,33 +244,30 @@
       <Tunnel name="~{Second Half CLK}_{Dragged2}" x="34" y="97" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="13.303571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{Stop Read Funk Started}" x="191" y="34" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="13.703571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{Stop Read Funk Started}" x="61" y="33" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="13.703571428571429" bottom="0.82857142857142851"/>
-      <Tunnel name="DAT_{0..3} Zero" x="96" y="112" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="7.1250000000000009" bottom="0.65000000000000002"/>
-      <Tunnel name="DAT_{0..3} Zero" x="198" y="78" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="7.1250000000000009" bottom="0.65000000000000002"/>
       <Tunnel name="Write Count Bank Address" x="96" y="116" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="14.925000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="Write Count Bank Address" x="34" y="102" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="14.925000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="Write Count High Address" x="96" y="118" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="14.725000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="Write Count High Address" x="34" y="107" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="14.725000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="Write Count Low Address" x="96" y="120" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="14.525" bottom="0.65000000000000002"/>
       <Tunnel name="Write Count Low Address" x="34" y="112" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="14.525" bottom="0.65000000000000002"/>
-      <Tunnel name="~{DAT_{0..3} Zero}" x="107" y="112" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.3035714285714288" bottom="0.82857142857142851"/>
-      <Tunnel name="~{DAT_{0..3} Zero}" x="187" y="83" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="7.3035714285714288" bottom="0.82857142857142851"/>
+      <Tunnel name="Wait For Read Transmit" x="107" y="112" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="13.325000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="Wait For Read Transmit" x="156" y="106" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="13.325000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="Read Data Wide" x="107" y="114" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="9.2250000000000014" bottom="0.65000000000000002"/>
+      <Tunnel name="Read Data Wide" x="118" y="38" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="9.2250000000000014" bottom="0.65000000000000002"/>
+      <Tunnel name="Read Data Wide" x="157" y="116" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="9.2250000000000014" bottom="0.65000000000000002"/>
       <Tunnel name="Second Half CLK" x="34" y="72" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="9.9250000000000007" bottom="0.65000000000000002"/>
       <Tunnel name="Second Half CLK" x="118" y="34" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="9.9250000000000007" bottom="0.65000000000000002"/>
       <Tunnel name="~{Reset}" x="34" y="82" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}" x="95" y="67" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Reset}" x="156" y="118" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Second Half CLK}_{Dragged1}" x="34" y="92" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="13.303571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{Second Half CLK}_{Dragged1}" x="118" y="36" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="13.303571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{Write Read Start}" x="34" y="117" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="9.6035714285714295" bottom="0.82857142857142851"/>
-      <Tunnel name="~{Write Read Start}" x="61" y="35" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="9.6035714285714295" bottom="0.82857142857142851"/>
       <Tunnel name="~{Write Read Start}" x="95" y="69" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="9.6035714285714295" bottom="0.82857142857142851"/>
-      <Tunnel name="DAT3" x="34" y="127" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
-      <Tunnel name="DAT3" x="187" y="75" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
-      <Tunnel name="DAT2" x="34" y="132" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
-      <Tunnel name="DAT2" x="187" y="73" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
-      <Tunnel name="DAT1" x="34" y="137" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
-      <Tunnel name="DAT1" x="187" y="71" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="DAT0" x="34" y="142" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
-      <Tunnel name="DAT0" x="187" y="69" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="DAT0" x="157" y="108" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="~{Read Transmit Started}" x="61" y="29" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="12.90357142857143" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Read Transmit Started}" x="198" y="82" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="12.90357142857143" bottom="0.82857142857142851"/>
       <Tunnel name="~{RTS}•~{RCRCS}" x="72" y="30" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.2035714285714283" bottom="0.82857142857142851"/>
       <Tunnel name="~{RTS}•~{RCRCS}" x="118" y="42" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="7.2035714285714283" bottom="0.82857142857142851"/>
       <Tunnel name="~{SRFS}•~{WCSS}" x="72" y="34" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.2035714285714283" bottom="0.82857142857142851"/>
@@ -245,12 +278,13 @@
       <Tunnel name="Funk1" x="106" y="75" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="4.2249999999999996" bottom="0.65000000000000002"/>
       <Tunnel name="Funk0" x="131" y="80" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.2249999999999996" bottom="0.65000000000000002"/>
       <Tunnel name="Funk0" x="106" y="73" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="4.2249999999999996" bottom="0.65000000000000002"/>
-      <Tunnel name="Read Funk Clock" x="129" y="42" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="9.9250000000000007" bottom="0.65000000000000002"/>
-      <Tunnel name="Read Funk Clock" x="96" y="71" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="9.9250000000000007" bottom="0.65000000000000002"/>
-      <Tunnel name="DAT0+DAT1" x="187" y="77" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="7.3250000000000011" bottom="0.65000000000000002"/>
-      <Tunnel name="DAT0+DAT1" x="198" y="70" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="7.3250000000000011" bottom="0.65000000000000002"/>
-      <Tunnel name="DAT2+DAT3" x="187" y="79" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="7.3250000000000011" bottom="0.65000000000000002"/>
-      <Tunnel name="DAT2+DAT3" x="198" y="74" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="7.3250000000000011" bottom="0.65000000000000002"/>
+      <Tunnel name="Read Funk Step" x="129" y="42" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="9.3250000000000011" bottom="0.65000000000000002"/>
+      <Tunnel name="Read Funk Step" x="96" y="83" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="9.3250000000000011" bottom="0.65000000000000002"/>
+      <Tunnel name="Start Bit" x="187" y="79" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.2250000000000005" bottom="0.65000000000000002"/>
+      <Tunnel name="Start Bit" x="168" y="108" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="5.2250000000000005" bottom="0.65000000000000002"/>
+      <Tunnel name="~{Start Bit}" x="187" y="83" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="5.4035714285714285" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Start Bit}" x="156" y="110" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="5.4035714285714285" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Start Bit}" x="167" y="106" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="5.4035714285714285" bottom="0.82857142857142851"/>
       <Trace x0="73" y0="102" x1="70" y1="102"/>
       <Trace x0="73" y0="92" x1="70" y1="92"/>
       <Trace x0="73" y0="97" x1="70" y1="97"/>
@@ -264,11 +298,21 @@
       <Trace x0="50" y0="75" x1="71" y1="75"/>
       <Trace x0="50" y0="77" x1="50" y1="75"/>
       <Trace x0="51" y0="77" x1="50" y1="77"/>
+      <Trace x0="71" y0="72" x1="70" y1="72"/>
+      <Trace x0="71" y0="70" x1="71" y1="72"/>
+      <Trace x0="50" y0="70" x1="71" y1="70"/>
+      <Trace x0="50" y0="72" x1="50" y1="70"/>
+      <Trace x0="51" y0="72" x1="50" y1="72"/>
       <Trace x0="71" y0="82" x1="70" y1="82"/>
       <Trace x0="71" y0="80" x1="71" y1="82"/>
       <Trace x0="49" y0="80" x1="71" y1="80"/>
       <Trace x0="49" y0="82" x1="49" y1="80"/>
       <Trace x0="50" y0="82" x1="49" y1="82"/>
+      <Trace x0="71" y0="117" x1="70" y1="117"/>
+      <Trace x0="71" y0="115" x1="71" y1="117"/>
+      <Trace x0="49" y0="115" x1="71" y1="115"/>
+      <Trace x0="49" y0="117" x1="49" y1="115"/>
+      <Trace x0="50" y0="117" x1="49" y1="117"/>
       <Trace x0="23" y0="140" x1="21" y1="140"/>
       <Trace x0="23" y0="139" x1="23" y1="140"/>
       <Trace x0="32" y0="139" x1="23" y1="139"/>
@@ -279,15 +323,15 @@
       <Trace x0="46" y0="130" x1="71" y1="130"/>
       <Trace x0="46" y0="132" x1="46" y1="130"/>
       <Trace x0="47" y0="132" x1="46" y1="132"/>
-      <Trace x0="71" y0="117" x1="70" y1="117"/>
-      <Trace x0="71" y0="115" x1="71" y1="117"/>
-      <Trace x0="46" y0="115" x1="71" y1="115"/>
-      <Trace x0="46" y0="117" x1="46" y1="115"/>
-      <Trace x0="47" y0="117" x1="46" y1="117"/>
       <Trace x0="71" y0="127" x1="70" y1="127"/>
-      <Trace x0="71" y0="124" x1="71" y1="127"/>
-      <Trace x0="50" y0="124" x1="71" y1="124"/>
-      <Trace x0="50" y0="122" x1="50" y1="124"/>
+      <Trace x0="71" y0="125" x1="71" y1="127"/>
+      <Trace x0="45" y0="125" x1="71" y1="125"/>
+      <Trace x0="45" y0="127" x1="45" y1="125"/>
+      <Trace x0="46" y0="127" x1="45" y1="127"/>
+      <Trace x0="72" y0="112" x1="70" y1="112"/>
+      <Trace x0="72" y0="120" x1="72" y1="112"/>
+      <Trace x0="50" y0="120" x1="72" y1="120"/>
+      <Trace x0="50" y0="122" x1="50" y1="120"/>
       <Trace x0="51" y0="122" x1="50" y1="122"/>
       <Trace x0="71" y0="67" x1="70" y1="67"/>
       <Trace x0="71" y0="65" x1="71" y1="67"/>
@@ -299,11 +343,6 @@
       <Trace x0="1" y0="105" x1="71" y1="105"/>
       <Trace x0="1" y0="107" x1="1" y1="105"/>
       <Trace x0="2" y0="107" x1="1" y1="107"/>
-      <Trace x0="71" y0="112" x1="70" y1="112"/>
-      <Trace x0="71" y0="110" x1="71" y1="112"/>
-      <Trace x0="1" y0="110" x1="71" y1="110"/>
-      <Trace x0="1" y0="112" x1="1" y1="110"/>
-      <Trace x0="2" y0="112" x1="1" y1="112"/>
     </Circuit>
   </Circuits>
 </Logicim>
