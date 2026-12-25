@@ -138,7 +138,9 @@ protected:
 	bool			OperandW65C816(SAsmW65C816Operand* psOperand);
 	bool			InnerW65C816(SAsmW65C816Operand* psOperand);
 	bool			IndexW65C816(char* pcIndex, bool bAllowY);
+	bool			CloseW65C816(SAsm65Token* psToken, const char* szError, bool* pbLong);
 	bool			BitsW65C816(uint8* puiBits, bool bAllow24);
+	bool			WidthRegister(bool* pbA, bool* pbX, const char* szExpected);
 	bool			Width(void);
 	bool			StatusBits(uint8* puiBits);
 	void			ChangeWidths(bool bSet, uint8 uiBits);
