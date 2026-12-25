@@ -160,5 +160,6 @@ Found from the UART Board's ~Device Enable, 2026-12-25
 
    Fixed in the schematic 2026-12-25: B12's 11 enable inputs are on the ~{Reset} lines B3 drives, so a read returns
    what was written (D0 of register 3 reads as 1).  The slots' ~{Device Enable} lines are still pulled up here (RN8,
-   RN9), and nothing reads them.  B12's pins keep their names, and the Device Interrupts board doesn't change.  The
-   Processor Board's test program reads both registers back.  The PCB is still to be updated and routed.
+   RN9), and nothing reads them.  B12's pins and the Device Interrupts board's labels are renamed ~{Reset} to match,
+   and that board's wiring doesn't change.  The Processor Board's test program reads both registers back.  The PCB is
+   still to be updated and routed.

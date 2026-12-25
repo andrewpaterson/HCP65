@@ -22,7 +22,7 @@
     <Include file="../W65C816 Latch/W65C816 Latch.xml"/>
     <Include file="../W65C816 Opcode Display/W65C816 Opcode Display.xml"/>
     <Include file="../W65C816 Power/W65C816 Power.xml"/>
-    <Schematic file="../../../../Kicad/Computer/Processor/Processor Board/Processor Board.kicad_sch" madeWith="12" contents="4266588150161230658" converted="-6925513178916520801" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Processor/Processor Board/Processor Board.kicad_sch" madeWith="12" contents="2831980390422478414" converted="-8198954208587594973" pinsPlaced="false">
       <Connector reference="J2" pins="8">
         <ConnectorPin number="1" x="167.64000000000001" y="397.50999999999999" supply="GND"/>
         <ConnectorPin number="2" x="167.64000000000001" y="400.05000000000001"/>
@@ -198,9 +198,9 @@
           <Pin name="~{Interrupt}_{Device}1" alignment="left" anchour="negative" weight="6" inverting="true"/>
           <Pin name="~{Device Interrupt}_{ 1..7}" alignment="left" anchour="negative" weight="1" inverting="true"/>
           <Pin name="~{Device Interrupt}_{ 16..19}" alignment="left" anchour="negative" weight="2" inverting="true"/>
-          <Pin name="~{Device Enable}_{ 1..7}" alignment="left" anchour="negative" weight="3" inverting="true"/>
+          <Pin name="~{Device Reset}_{ 1..7}" alignment="left" anchour="negative" weight="3" inverting="true"/>
           <Pin name="~{RD}" alignment="left" anchour="negative" weight="0" inverting="true"/>
-          <Pin name="~{Device Enable}_{ 16..19}" alignment="left" anchour="negative" weight="4" inverting="true"/>
+          <Pin name="~{Device Reset}_{ 16..19}" alignment="left" anchour="negative" weight="4" inverting="true"/>
           <Pin name="D0" alignment="bottom" anchour="negative" weight="0"/>
           <Pin name="D1" alignment="bottom" anchour="negative" weight="1"/>
           <Pin name="D2" alignment="bottom" anchour="negative" weight="2"/>
@@ -209,7 +209,7 @@
           <Pin name="D5" alignment="bottom" anchour="negative" weight="5"/>
           <Pin name="D6" alignment="bottom" anchour="negative" weight="6"/>
           <Pin name="D7" alignment="bottom" anchour="negative" weight="7"/>
-          <Pin name="~{Enable}_{Device}19" alignment="left" anchour="negative" weight="28" inverting="true"/>
+          <Pin name="~{Reset}_{Device}19" alignment="left" anchour="negative" weight="28" inverting="true"/>
           <Pin name="~{INT}" alignment="right" anchour="negative" weight="4" inverting="true"/>
           <Pin name="~{Interrupt}_{Device}5" alignment="left" anchour="negative" weight="10" inverting="true"/>
           <Pin name="~{Interrupt}_{Device}6" alignment="left" anchour="negative" weight="11" inverting="true"/>
@@ -218,16 +218,16 @@
           <Pin name="~{Interrupt}_{Device}17" alignment="left" anchour="negative" weight="14" inverting="true"/>
           <Pin name="~{Interrupt}_{Device}18" alignment="left" anchour="negative" weight="15" inverting="true"/>
           <Pin name="~{Interrupt}_{Device}19" alignment="left" anchour="negative" weight="16" inverting="true"/>
-          <Pin name="~{Enable}_{Device}1" alignment="left" anchour="negative" weight="18" inverting="true"/>
-          <Pin name="~{Enable}_{Device}2" alignment="left" anchour="negative" weight="19" inverting="true"/>
-          <Pin name="~{Enable}_{Device}3" alignment="left" anchour="negative" weight="20" inverting="true"/>
-          <Pin name="~{Enable}_{Device}4" alignment="left" anchour="negative" weight="21" inverting="true"/>
-          <Pin name="~{Enable}_{Device}5" alignment="left" anchour="negative" weight="22" inverting="true"/>
-          <Pin name="~{Enable}_{Device}6" alignment="left" anchour="negative" weight="23" inverting="true"/>
-          <Pin name="~{Enable}_{Device}7" alignment="left" anchour="negative" weight="24" inverting="true"/>
-          <Pin name="~{Enable}_{Device}16" alignment="left" anchour="negative" weight="25" inverting="true"/>
-          <Pin name="~{Enable}_{Device}17" alignment="left" anchour="negative" weight="26" inverting="true"/>
-          <Pin name="~{Enable}_{Device}18" alignment="left" anchour="negative" weight="27" inverting="true"/>
+          <Pin name="~{Reset}_{Device}1" alignment="left" anchour="negative" weight="18" inverting="true"/>
+          <Pin name="~{Reset}_{Device}2" alignment="left" anchour="negative" weight="19" inverting="true"/>
+          <Pin name="~{Reset}_{Device}3" alignment="left" anchour="negative" weight="20" inverting="true"/>
+          <Pin name="~{Reset}_{Device}4" alignment="left" anchour="negative" weight="21" inverting="true"/>
+          <Pin name="~{Reset}_{Device}5" alignment="left" anchour="negative" weight="22" inverting="true"/>
+          <Pin name="~{Reset}_{Device}6" alignment="left" anchour="negative" weight="23" inverting="true"/>
+          <Pin name="~{Reset}_{Device}7" alignment="left" anchour="negative" weight="24" inverting="true"/>
+          <Pin name="~{Reset}_{Device}16" alignment="left" anchour="negative" weight="25" inverting="true"/>
+          <Pin name="~{Reset}_{Device}17" alignment="left" anchour="negative" weight="26" inverting="true"/>
+          <Pin name="~{Reset}_{Device}18" alignment="left" anchour="negative" weight="27" inverting="true"/>
         </Pins>
       </Subcircuit>
       <PositivePower name="3.3V" x="441" y="205" rotation="West" riseTime="1000000" voltage="3.29999995"/>

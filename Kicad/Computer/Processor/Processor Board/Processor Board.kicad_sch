@@ -5915,7 +5915,7 @@
 				(pin input inverted
 					(at -5.08 -7.62 0)
 					(length 5.08)
-					(name "~{Device_Enable}_{_1..7}"
+					(name "~{Device_Reset}_{_1..7}"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -5951,7 +5951,7 @@
 				(pin input inverted
 					(at -5.08 -10.16 0)
 					(length 5.08)
-					(name "~{Device_Enable}_{_16..19}"
+					(name "~{Device_Reset}_{_16..19}"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -6113,7 +6113,7 @@
 				(pin input inverted
 					(at -5.08 -71.12 0)
 					(length 5.08)
-					(name "~{Enable}_{Device}19"
+					(name "~{Reset}_{Device}19"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -6167,7 +6167,7 @@
 				(pin input inverted
 					(at -5.08 -68.58 0)
 					(length 5.08)
-					(name "~{Enable}_{Device}18"
+					(name "~{Reset}_{Device}18"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -6185,7 +6185,7 @@
 				(pin input inverted
 					(at -5.08 -66.04 0)
 					(length 5.08)
-					(name "~{Enable}_{Device}17"
+					(name "~{Reset}_{Device}17"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -6203,7 +6203,7 @@
 				(pin input inverted
 					(at -5.08 -63.5 0)
 					(length 5.08)
-					(name "~{Enable}_{Device}16"
+					(name "~{Reset}_{Device}16"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -6221,7 +6221,7 @@
 				(pin input inverted
 					(at -5.08 -60.96 0)
 					(length 5.08)
-					(name "~{Enable}_{Device}7"
+					(name "~{Reset}_{Device}7"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -6239,7 +6239,7 @@
 				(pin input inverted
 					(at -5.08 -58.42 0)
 					(length 5.08)
-					(name "~{Enable}_{Device}6"
+					(name "~{Reset}_{Device}6"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -6257,7 +6257,7 @@
 				(pin input inverted
 					(at -5.08 -55.88 0)
 					(length 5.08)
-					(name "~{Enable}_{Device}5"
+					(name "~{Reset}_{Device}5"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -6275,7 +6275,7 @@
 				(pin input inverted
 					(at -5.08 -53.34 0)
 					(length 5.08)
-					(name "~{Enable}_{Device}4"
+					(name "~{Reset}_{Device}4"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -6293,7 +6293,7 @@
 				(pin input inverted
 					(at -5.08 -50.8 0)
 					(length 5.08)
-					(name "~{Enable}_{Device}3"
+					(name "~{Reset}_{Device}3"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -6311,7 +6311,7 @@
 				(pin input inverted
 					(at -5.08 -48.26 0)
 					(length 5.08)
-					(name "~{Enable}_{Device}2"
+					(name "~{Reset}_{Device}2"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -6329,7 +6329,7 @@
 				(pin input inverted
 					(at -5.08 -45.72 0)
 					(length 5.08)
-					(name "~{Enable}_{Device}1"
+					(name "~{Reset}_{Device}1"
 						(effects
 							(font
 								(size 1.27 1.27)
