@@ -7,7 +7,7 @@
     <Include file="../../SNES/SNES Controller Clock/SNES Controller Clock.xml"/>
     <Include file="../../SNES/SNES Controller Reader/SNES Controller Reader.xml"/>
     <Include file="../LCD Display/LCD Display.xml"/>
-    <Schematic file="../../../../Kicad/Computer/LCD/LCD Board/LCD Board.kicad_sch" madeWith="12" contents="-310405072539500898" converted="-3207824333696629587" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/LCD/LCD Board/LCD Board.kicad_sch" madeWith="12" contents="513505605760473224" converted="510149428386682094" pinsPlaced="false">
       <Connector reference="J1" pins="98">
         <ConnectorPin number="A1" x="55.880000000000003" y="57.149999999999999"/>
         <ConnectorPin number="A2" x="55.880000000000003" y="59.689999999999998"/>
@@ -109,8 +109,6 @@
         <ConnectorPin number="D18" x="33.020000000000003" y="179.06999999999999" supply="GND"/>
       </Connector>
     </Schematic>
-    <FaultMark mark="Recorded" fault="Signal on another pin" part="B4" symbol="6b9be94d-7423-435e-895f-ad21ac8904fc" pin="5" text="3"/>
-    <FaultMark mark="Recorded" fault="Signal on another pin" part="B5" symbol="c3b4e4be-e1be-4ce4-bb0d-9b88583b201d" pin="5" text="3"/>
     <Circuit type="LCD Board">
       <Subcircuit name="B2" x="209" y="26" rotation="East" schematicSymbol="19aa358a-47a6-44db-94e0-cc956726ab9f" type="SNES Controller Clock" file="../../SNES/SNES Controller Clock/SNES Controller Clock.xml" comment="SNES Controller Clock" left="-17" top="-15" right="15" bottom="15" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2">
         <Pins>
@@ -186,7 +184,6 @@
           <Pin name="~{Read High}" alignment="left" anchour="negative" weight="1" inverting="true"/>
         </Pins>
       </Subcircuit>
-      <Ground name="GND" x="272" y="211" rotation="North"/>
       <Subcircuit name="B1" x="148" y="164" rotation="East" schematicSymbol="74e9d795-464c-4071-ac86-f721e56c71b8" type="LCD Display" file="../LCD Display/LCD Display.xml" comment="LCD Display" left="-11" top="-17" right="8" bottom="17" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2">
         <Pins>
           <Pin name="J1-2" alignment="left" anchour="negative" weight="2"/>
@@ -333,7 +330,6 @@
           <Pin name="~{Read High}" alignment="left" anchour="negative" weight="1" inverting="true"/>
         </Pins>
       </Subcircuit>
-      <Ground name="GND" x="322" y="211" rotation="North"/>
       <Pin name="~{Reset System}" x="42" y="45" rotation="East" schematicSymbol="de4652b1-2434-4c8e-97b7-4868cbf7bc18" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J1 A1"/>
       <Pin name="J1-A2" x="42" y="50" rotation="East" schematicSymbol="de4652b1-2434-4c8e-97b7-4868cbf7bc18" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J1 A2"/>
       <Pin name="J1-A3" x="42" y="55" rotation="East" schematicSymbol="de4652b1-2434-4c8e-97b7-4868cbf7bc18" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J1 A3"/>
@@ -431,7 +427,6 @@
       <PositivePower name="12V" x="15" y="222" rotation="East" riseTime="1000000" rail="12V" voltage="12"/>
       <Regulator name="IC3" x="49" y="222" rotation="East" schematicSymbol="7dcbaabe-369f-44ad-9833-4238cefe4114" riseTime="1000000" rail="5V" voltage="5" dropout="1.10000002" part="LD1117S50C"/>
       <Tunnel name="GND" x="28" y="232" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="GND" x="278" y="180" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="132" y="96" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="132" y="98" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="57" y="76" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
@@ -443,7 +438,6 @@
       <Tunnel name="GND" x="201" y="200" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="201" y="196" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="201" y="194" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="GND" x="328" y="180" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="~{Device ROM}" x="191" y="94" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="7.503571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{Device ROM}" x="166" y="94" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.503571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{Device ROM}" x="200" y="188" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="7.503571428571429" bottom="0.82857142857142851"/>
@@ -545,9 +539,9 @@
       <Splitter name="" x="90" y="124" rotation="East" bitWidth="8" fanOut="8" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="7 6 5 4 3 2 1 0"/>
       <Splitter name="" x="216" y="198" rotation="East" bitWidth="8" fanOut="8" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="7 6 5 4 3 2 1 0"/>
       <Splitter name="" x="264" y="217" rotation="East" bitWidth="8" fanOut="8" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="6 5 4 3 2 7 1 0"/>
-      <Splitter name="" x="274" y="207" rotation="East" bitWidth="8" fanOut="2" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="1 1 1 1 1 0 1 1"/>
+      <Splitter name="" x="283" y="182" rotation="East" bitWidth="8" fanOut="2" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="0 0 0 0 0 1 0 0"/>
       <Splitter name="" x="314" y="217" rotation="East" bitWidth="8" fanOut="8" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="6 5 4 3 2 7 1 0"/>
-      <Splitter name="" x="324" y="207" rotation="East" bitWidth="8" fanOut="2" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="1 1 1 1 1 0 1 1"/>
+      <Splitter name="" x="333" y="182" rotation="East" bitWidth="8" fanOut="2" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="0 0 0 0 0 1 0 0"/>
       <Splitter name="" x="117" y="100" rotation="West" bitWidth="17" fanOut="8" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="7 7 7 6 5 7 7 7 7 7 4 3 2 1 0 7 7"/>
       <Splitter name="" x="128" y="155" rotation="West" bitWidth="17" fanOut="4" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="2 1 0 3 3 3 3 3 3 3 3 3 3 3 3 3 3"/>
       <Splitter name="" x="188" y="204" rotation="West" bitWidth="17" fanOut="11" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="9 8 7 6 5 4 3 2 1 0 10 10 10 10 10 10 10"/>
@@ -638,13 +632,17 @@
       <Trace x0="258" y0="211" x1="258" y1="199"/>
       <Trace x0="262" y0="211" x1="258" y1="211"/>
       <Trace x0="261" y0="197" x1="261" y1="195"/>
-      <Trace x0="270" y0="197" x1="261" y1="197"/>
-      <Trace x0="270" y0="218" x1="270" y1="197"/>
-      <Trace x0="260" y0="218" x1="270" y1="218"/>
+      <Trace x0="271" y0="197" x1="261" y1="197"/>
+      <Trace x0="271" y0="218" x1="271" y1="197"/>
+      <Trace x0="260" y0="218" x1="271" y1="218"/>
       <Trace x0="260" y0="213" x1="260" y1="218"/>
       <Trace x0="262" y0="213" x1="260" y1="213"/>
-      <Trace x0="257" y0="215" x1="257" y1="195"/>
-      <Trace x0="262" y0="215" x1="257" y1="215"/>
+      <Trace x0="257" y0="198" x1="257" y1="195"/>
+      <Trace x0="272" y0="198" x1="257" y1="198"/>
+      <Trace x0="272" y0="219" x1="272" y1="198"/>
+      <Trace x0="259" y0="219" x1="272" y1="219"/>
+      <Trace x0="259" y0="215" x1="259" y1="219"/>
+      <Trace x0="262" y0="215" x1="259" y1="215"/>
       <Trace x0="255" y0="217" x1="255" y1="195"/>
       <Trace x0="262" y0="217" x1="255" y1="217"/>
       <Trace x0="319" y0="202" x1="319" y1="195"/>
@@ -664,13 +662,17 @@
       <Trace x0="308" y0="211" x1="308" y1="199"/>
       <Trace x0="312" y0="211" x1="308" y1="211"/>
       <Trace x0="311" y0="197" x1="311" y1="195"/>
-      <Trace x0="320" y0="197" x1="311" y1="197"/>
-      <Trace x0="320" y0="218" x1="320" y1="197"/>
-      <Trace x0="310" y0="218" x1="320" y1="218"/>
+      <Trace x0="321" y0="197" x1="311" y1="197"/>
+      <Trace x0="321" y0="218" x1="321" y1="197"/>
+      <Trace x0="310" y0="218" x1="321" y1="218"/>
       <Trace x0="310" y0="213" x1="310" y1="218"/>
       <Trace x0="312" y0="213" x1="310" y1="213"/>
-      <Trace x0="307" y0="215" x1="307" y1="195"/>
-      <Trace x0="312" y0="215" x1="307" y1="215"/>
+      <Trace x0="307" y0="198" x1="307" y1="195"/>
+      <Trace x0="322" y0="198" x1="307" y1="198"/>
+      <Trace x0="322" y0="219" x1="322" y1="198"/>
+      <Trace x0="309" y0="219" x1="322" y1="219"/>
+      <Trace x0="309" y0="215" x1="309" y1="219"/>
+      <Trace x0="312" y0="215" x1="309" y1="215"/>
       <Trace x0="305" y0="217" x1="305" y1="195"/>
       <Trace x0="312" y0="217" x1="305" y1="217"/>
       <Trace x0="166" y0="94" x1="191" y1="94"/>
@@ -710,37 +712,23 @@
       <Trace x0="235" y0="21" x1="225" y1="21"/>
       <Trace x0="235" y0="192" x1="235" y1="21"/>
       <Trace x0="245" y0="192" x1="235" y1="192"/>
-      <Trace x0="286" y0="109" x1="236" y1="109"/>
-      <Trace x0="286" y0="188" x1="286" y1="109"/>
+      <Trace x0="286" y0="37" x1="236" y1="37"/>
+      <Trace x0="286" y0="188" x1="286" y1="37"/>
       <Trace x0="295" y0="188" x1="286" y1="188"/>
-      <Trace x0="285" y0="152" x1="235" y1="152"/>
-      <Trace x0="285" y0="192" x1="285" y1="152"/>
-      <Trace x0="295" y0="192" x1="285" y1="192"/>
+      <Trace x0="285" y0="115" x1="235" y1="115"/>
+      <Trace x0="285" y0="181" x1="285" y1="115"/>
+      <Trace x0="287" y0="181" x1="285" y1="181"/>
+      <Trace x0="287" y0="192" x1="287" y1="181"/>
+      <Trace x0="295" y0="192" x1="287" y1="192"/>
       <Trace x0="16" y0="135" x1="19" y1="135"/>
+      <Trace x0="331" y0="180" x1="328" y1="180"/>
+      <Trace x0="281" y0="180" x1="278" y1="180"/>
       <Trace x0="16" y0="150" x1="19" y1="150"/>
-      <Trace x0="322" y0="208" x1="322" y1="211"/>
-      <Trace x0="321" y0="208" x1="322" y1="208"/>
-      <Trace x0="321" y0="207" x1="321" y1="208"/>
-      <Trace x0="322" y0="207" x1="321" y1="207"/>
-      <Trace x0="272" y0="208" x1="272" y1="211"/>
-      <Trace x0="271" y0="208" x1="272" y1="208"/>
-      <Trace x0="271" y0="207" x1="271" y1="208"/>
-      <Trace x0="272" y0="207" x1="271" y1="207"/>
       <Trace x0="65" y0="222" x1="53" y1="222"/>
       <Trace x0="113" y0="100" x1="116" y1="100"/>
       <Trace x0="113" y0="108" x1="113" y1="100"/>
       <Trace x0="110" y0="108" x1="113" y1="108"/>
       <Trace x0="30" y0="222" x1="45" y1="222"/>
-      <Trace x0="269" y0="217" x1="265" y1="217"/>
-      <Trace x0="269" y0="209" x1="269" y1="217"/>
-      <Trace x0="276" y0="209" x1="269" y1="209"/>
-      <Trace x0="276" y0="207" x1="276" y1="209"/>
-      <Trace x0="275" y0="207" x1="276" y1="207"/>
-      <Trace x0="319" y0="217" x1="315" y1="217"/>
-      <Trace x0="319" y0="209" x1="319" y1="217"/>
-      <Trace x0="326" y0="209" x1="319" y1="209"/>
-      <Trace x0="326" y0="207" x1="326" y1="209"/>
-      <Trace x0="325" y0="207" x1="326" y1="207"/>
       <Trace x0="27" y0="222" x1="16" y1="222"/>
       <Trace x0="27" y0="223" x1="27" y1="222"/>
       <Trace x0="31" y0="223" x1="27" y1="223"/>
@@ -749,10 +737,24 @@
       <Trace x0="49" y0="228" x1="49" y1="224"/>
       <Trace x0="28" y0="228" x1="49" y1="228"/>
       <Trace x0="28" y0="232" x1="28" y1="228"/>
-      <Trace x0="294" y0="209" x1="276" y1="209"/>
-      <Trace x0="294" y0="219" x1="294" y1="209"/>
-      <Trace x0="316" y0="219" x1="294" y1="219"/>
-      <Trace x0="316" y0="217" x1="316" y1="219"/>
+      <Trace x0="273" y0="217" x1="265" y1="217"/>
+      <Trace x0="273" y0="196" x1="273" y1="217"/>
+      <Trace x0="279" y0="196" x1="273" y1="196"/>
+      <Trace x0="279" y0="183" x1="279" y1="196"/>
+      <Trace x0="285" y0="183" x1="279" y1="183"/>
+      <Trace x0="285" y0="182" x1="285" y1="183"/>
+      <Trace x0="284" y0="182" x1="285" y1="182"/>
+      <Trace x0="323" y0="217" x1="315" y1="217"/>
+      <Trace x0="323" y0="196" x1="323" y1="217"/>
+      <Trace x0="329" y0="196" x1="323" y1="196"/>
+      <Trace x0="329" y0="183" x1="329" y1="196"/>
+      <Trace x0="335" y0="183" x1="329" y1="183"/>
+      <Trace x0="335" y0="182" x1="335" y1="183"/>
+      <Trace x0="334" y0="182" x1="335" y1="182"/>
+      <Trace x0="298" y0="196" x1="279" y1="196"/>
+      <Trace x0="298" y0="220" x1="298" y1="196"/>
+      <Trace x0="316" y0="220" x1="298" y1="220"/>
+      <Trace x0="316" y0="217" x1="316" y1="220"/>
       <Trace x0="315" y0="217" x1="316" y1="217"/>
       <Trace x0="115" y0="99" x1="115" y1="100"/>
       <Trace x0="123" y0="99" x1="115" y1="99"/>
@@ -763,9 +765,9 @@
       <Trace x0="123" y0="155" x1="123" y1="117"/>
       <Trace x0="127" y0="155" x1="123" y1="155"/>
       <Trace x0="240" y0="198" x1="217" y1="198"/>
-      <Trace x0="240" y0="219" x1="240" y1="198"/>
-      <Trace x0="266" y0="219" x1="240" y1="219"/>
-      <Trace x0="266" y0="217" x1="266" y1="219"/>
+      <Trace x0="240" y0="220" x1="240" y1="198"/>
+      <Trace x0="266" y0="220" x1="240" y1="220"/>
+      <Trace x0="266" y0="217" x1="266" y1="220"/>
       <Trace x0="265" y0="217" x1="266" y1="217"/>
       <Trace x0="109" y0="165" x1="127" y1="165"/>
       <Trace x0="109" y0="124" x1="109" y1="165"/>

@@ -13,5 +13,4 @@ From the socket review of 2026-11-23.  The board's own circuit hasn't been revie
 
    Fix: swap pins 4 and 5 in the symbol and update the LCD Board.
 
-   Fixed in the library 2026-12-25.  The LCD Board is still to be changed (its fault 3): don't update
-   symbols from the library there on its own, as that moves the pins and not their wires.
+   Fixed 2026-12-25, in the library and on the LCD Board, whose PCB is still to be updated and routed.
