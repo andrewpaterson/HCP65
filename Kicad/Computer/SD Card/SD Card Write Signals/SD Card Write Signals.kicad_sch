@@ -10,6 +10,337 @@
 		(rev "V0")
 	)
 	(lib_symbols
+		(symbol "Nexperia:74LVC1G00GV,125"
+			(pin_names
+				(offset 0.762)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "IC"
+				(at 11.43 6.35 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "74LVC1G00GV,125"
+				(at 3.81 4.445 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(bold yes)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" "SamacSys_Parts:SOT95P275X110-5N"
+				(at 21.59 -17.78 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC1G00.pdf"
+				(at 21.59 -20.32 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Description" "2-Input NAND gate"
+				(at 12.7 -8.255 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Height" "1.1"
+				(at 21.59 -22.86 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Mouser Part Number" "771-LVC1G00GV125"
+				(at 21.59 -25.4 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Nexperia/74LVC1G00GV125?qs=me8TqzrmIYUdcQ5DZJlNiw%3D%3D"
+				(at 21.59 -27.94 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Manufacturer_Name" "Nexperia"
+				(at 21.59 -12.7 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Manufacturer_Part_Number" "74LVC1G00GV,125"
+				(at 21.59 -30.48 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Silkscreen" "'1G00"
+				(at 21.59 -15.24 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(symbol "74LVC1G00GV,125_0_0"
+				(pin input line
+					(at 0 0 0)
+					(length 5.08)
+					(name "A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at 0 -2.54 0)
+					(length 5.08)
+					(name "B"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -5.08 0)
+					(length 5.08)
+					(hide yes)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 25.4 1.27 180)
+					(length 5.08)
+					(hide yes)
+					(name "3V"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output inverted
+					(at 25.4 -1.27 180)
+					(length 5.08)
+					(name "Y"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "74LVC1G00GV,125_0_1"
+				(polyline
+					(pts
+						(xy 5.08 3.175) (xy 20.32 3.175) (xy 20.32 -6.985) (xy 5.08 -6.985) (xy 5.08 3.175)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy 8.89 0) (xy 10.1599 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 8.89 -2.54) (xy 10.1599 -2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 10.248 0.635) (xy 10.248 -3.175)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy 12.065 0.635) (xy 10.248 0.635)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy 12.065 -3.175) (xy 10.248 -3.175)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(arc
+					(start 14.605 -1.27)
+					(mid 13.6635 -2.6605)
+					(end 12.065 -3.175)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 12.065 0.635)
+					(mid 13.664 0.1212)
+					(end 14.605 -1.27)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 15.328 -1.27)
+					(radius 0.508)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 15.963 -1.27) (xy 17.145 -1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Diodes_Inc:AP7365-33WG-7"
 			(pin_names
 				(offset 0.762)
@@ -4525,10 +4856,6 @@
 		(uuid "52103e68-ca8a-425c-8992-df599881bee7")
 	)
 	(no_connect
-		(at 177.8 106.68)
-		(uuid "69181d0d-6f9f-4ea3-8984-60f45b4ed209")
-	)
-	(no_connect
 		(at 50.8 101.6)
 		(uuid "6b2f77e5-6c26-471e-9e2c-a7a22fdd526c")
 	)
@@ -4557,10 +4884,6 @@
 		(uuid "aaee0c8d-eb39-4b69-b629-8069212bac67")
 	)
 	(no_connect
-		(at 177.8 104.14)
-		(uuid "b33b56d3-d262-4c86-882a-631c64491c86")
-	)
-	(no_connect
 		(at 50.8 93.98)
 		(uuid "b40647ac-2c5a-407d-840b-a824b1194219")
 	)
@@ -4581,16 +4904,20 @@
 		(uuid "e2ffb18b-8bd2-4b46-9dc6-ecb030f4252e")
 	)
 	(no_connect
-		(at 177.8 109.22)
-		(uuid "ec728f73-c73f-48c9-8e3d-f7364d9e588b")
-	)
-	(no_connect
 		(at 71.12 83.82)
 		(uuid "f6f83de8-fc60-4d4d-acef-4bb73cc1e29c")
 	)
 	(no_connect
-		(at 238.76 106.68)
-		(uuid "febd32f9-94ff-47ca-ae88-23a44f8c1d4c")
+		(at 177.8 101.6)
+		(uuid "8c19da3f-a188-43e4-a99e-feafbdb693b1")
+	)
+	(no_connect
+		(at 177.8 99.06)
+		(uuid "cef5ac1e-cdea-4ffa-a5f8-0a1e3bf8c3cc")
+	)
+	(no_connect
+		(at 177.8 96.52)
+		(uuid "89f24735-34e4-41c0-89a6-69d697eae0fb")
 	)
 	(wire
 		(pts
@@ -4984,26 +5311,6 @@
 	)
 	(wire
 		(pts
-			(xy 125.73 26.67) (xy 148.59 26.67)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "edebc3f7-eb5d-474c-9b9b-8106f02a5ce4")
-	)
-	(wire
-		(pts
-			(xy 177.8 101.6) (xy 213.36 101.6)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "eeb3df76-4a60-4703-971c-dfed2173d1dd")
-	)
-	(wire
-		(pts
 			(xy 256.54 55.88) (xy 256.54 82.55)
 		)
 		(stroke
@@ -5092,7 +5399,7 @@
 		)
 		(uuid "0b35dccb-1625-41c8-8617-df55684a2ede")
 	)
-	(label "~{Fast CLK}"
+	(label "Nybble CLK"
 		(at 148.59 26.67 180)
 		(effects
 			(font
@@ -5101,16 +5408,6 @@
 			(justify right bottom)
 		)
 		(uuid "0e960355-e60d-4d0e-8fd5-1e5c9b4c1901")
-	)
-	(label "~{Stop Write}"
-		(at 177.8 101.6 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "0eee38e3-455c-464e-968a-76f1c06cd672")
 	)
 	(label "3.3V"
 		(at 238.76 93.98 0)
@@ -5172,16 +5469,6 @@
 		)
 		(uuid "2b4d4e11-00aa-48d8-af20-1a7d0f9eb621")
 	)
-	(label "~{Write Low Nybble}"
-		(at 177.8 99.06 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "2d6a2d44-bf8c-44a6-ae8a-d147c449f591")
-	)
 	(label "GND"
 		(at 152.4 93.98 180)
 		(effects
@@ -5222,7 +5509,7 @@
 		)
 		(uuid "4562b22b-97b6-45e5-8b8b-ed8232fc57e2")
 	)
-	(label "GND"
+	(label "~{Fast CLK}"
 		(at 213.36 104.14 180)
 		(effects
 			(font
@@ -5322,16 +5609,6 @@
 		)
 		(uuid "60f2ef0b-8946-432b-ba1c-d834ef88b410")
 	)
-	(label "~{Write High Nybble}"
-		(at 177.8 96.52 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "6a89b408-7e79-4b1f-b3f7-55c2367b3e85")
-	)
 	(label "Fast CLK"
 		(at 215.9 53.34 180)
 		(effects
@@ -5412,7 +5689,7 @@
 		)
 		(uuid "7edf8639-4151-4e55-bc9d-9db018b7c168")
 	)
-	(label "3.3V"
+	(label "~{Reset}"
 		(at 213.36 111.76 180)
 		(effects
 			(font
@@ -5442,7 +5719,7 @@
 		)
 		(uuid "9a55f280-f6f0-40af-a289-3bf48784c767")
 	)
-	(label "GND"
+	(label "~{Reset}"
 		(at 213.36 93.98 180)
 		(effects
 			(font
@@ -5592,7 +5869,7 @@
 		)
 		(uuid "cdc75ec3-ad9f-4773-a9e5-5b2a44bdeec3")
 	)
-	(label "GND"
+	(label "Nybble A1"
 		(at 213.36 109.22 180)
 		(effects
 			(font
@@ -5791,6 +6068,116 @@
 			(justify left bottom)
 		)
 		(uuid "fedbeb89-2345-4ffb-8131-5ee20ebd61b9")
+	)
+	(label "~{Write High Nybble}"
+		(at 177.8 104.14 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "909ff89f-ee87-4807-a4e4-3a5cab9178b1")
+	)
+	(label "~{Write Low Nybble}"
+		(at 177.8 106.68 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "2f7e578b-84e3-4733-97a1-3d88930e0ca9")
+	)
+	(label "~{Stop Write}"
+		(at 177.8 109.22 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "b0fe8a45-7130-4fea-907d-eff2d38b3a8e")
+	)
+	(label "Clock Nybbles"
+		(at 238.76 106.68 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "5a112791-d540-454a-b3eb-c5a0930f6b56")
+	)
+	(label "Fast CLK"
+		(at 210.82 26.67 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "fe7da48b-55f2-4611-aa8d-d234529f68bc")
+	)
+	(label "Clock Nybbles"
+		(at 210.82 24.13 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "1512c654-8adf-4a2e-8d0e-65c4fa4a2619")
+	)
+	(label "GND"
+		(at 210.82 29.21 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "111b57cf-8f31-468f-9cd2-8d5a070f48f3")
+	)
+	(label "Nybble CLK"
+		(at 236.22 25.4 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "d3465e54-226e-400a-ac13-cb59cdefc4dc")
+	)
+	(label "3.3V"
+		(at 236.22 22.86 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "931d9d9c-8ac8-46be-b3ca-6312fb26944c")
+	)
+	(label "3.3V"
+		(at 160.02 148.59 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "a27b13e4-0380-4ef3-9a88-85aa5576a11a")
+	)
+	(label "GND"
+		(at 165.1 148.59 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "9d710a98-c8d7-4db8-8f2e-042f08a94696")
 	)
 	(global_label "GND"
 		(shape passive)
@@ -8288,6 +8675,237 @@
 			(project "SD Card Write Signals"
 				(path "/337b5f72-8be1-4121-9dc6-479b565482b2"
 					(reference "IC2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Nexperia:74LVC1G00GV,125")
+		(at 210.82 24.13 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "397935aa-25b2-432c-8511-7d8004f2d98a")
+		(property "Reference" "IC10"
+			(at 222.25 17.78 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "74LVC1G00GV,125"
+			(at 214.63 19.685 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+					(bold yes)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "SamacSys_Parts:SOT95P275X110-5N"
+			(at 232.41 40.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC1G00.pdf"
+			(at 232.41 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Description" "2-Input NAND gate"
+			(at 214.63 32.385 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Height" "1.1"
+			(at 232.41 48.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Manufacturer_Name" "Nexperia"
+			(at 232.41 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Manufacturer_Part_Number" "74LVC1G00GV,125"
+			(at 232.41 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Mouser Part Number" "771-LVC1G00GV125"
+			(at 232.41 55.88 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Nexperia/74LVC1G00GV125?qs=me8TqzrmIYUdcQ5DZJlNiw%3D%3D"
+			(at 232.41 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Silkscreen" "'1G00"
+			(at 223.52 34.925 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "1b222aa7-59e4-4fb5-a51b-9488c4d5f067")
+		)
+		(pin "2"
+			(uuid "5ea9f525-b0e3-462c-9e8b-43f29f8ed0e1")
+		)
+		(pin "3"
+			(uuid "b01d090d-cb57-4894-b69b-3b3981eb2fc8")
+		)
+		(pin "4"
+			(uuid "716f7a89-b7ff-43d6-a492-134e8fe69f97")
+		)
+		(pin "5"
+			(uuid "15078133-d4a8-4b2c-b7eb-a810ba515116")
+		)
+		(instances
+			(project "SD Card Write Signals"
+				(path "/337b5f72-8be1-4121-9dc6-479b565482b2"
+					(reference "IC10")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "HCP65:C_0805")
+		(at 160.02 148.59 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "54984678-c85b-4c95-9ac4-852d64f960fa")
+		(property "Reference" "C8"
+			(at 162.306 146.05 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1μF"
+			(at 162.56 151.13 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "SamacSys_Parts:C_0805"
+			(at 176.784 156.21 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 162.2425 148.2725 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 160.02 148.59 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "a23d7b9f-5cb0-45dc-a632-1d39b15580e9")
+		)
+		(pin "2"
+			(uuid "5a2d18ed-0262-4e5c-a86a-c31ed81aed99")
+		)
+		(instances
+			(project "SD Card Write Signals"
+				(path "/337b5f72-8be1-4121-9dc6-479b565482b2"
+					(reference "C8")
 					(unit 1)
 				)
 			)
