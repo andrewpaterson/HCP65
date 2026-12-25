@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 MPU NMI/HCP65 MPU NMI.kicad_sch" madeWith="12" contents="6683868119037049189" converted="156363540718813637" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 MPU NMI/HCP65 MPU NMI.kicad_sch" madeWith="12" contents="3930002704368017378" converted="-1749102749468939242" pinsPlaced="true">
       <Connector reference="J2" pins="32">
         <ConnectorPin number="1" x="31.749999999999996" y="116.84" supply="5V"/>
         <ConnectorPin number="2" x="31.749999999999996" y="119.38000000000001"/>
@@ -37,8 +37,6 @@
         <ConnectorPin number="17" x="52.069999999999993" y="154.94" supply="5V"/>
       </Connector>
     </Schematic>
-    <FaultMark mark="Recorded" fault="Not reset" part="IC8" symbol="1a89a605-1995-41f0-b0d2-e4c97bb98b77" pin="5" text="2"/>
-    <FaultMark mark="Recorded" fault="Not reset" part="IC13" symbol="ab2f1f82-c5fa-4a8d-b25b-3705480d0682" pin="5" text="2"/>
     <Test name="Flags" circuit="HCP65 MPU NMI">
       <Column pins="~{Reset}"/>
       <Column pins="~{NMI State}"/>
@@ -56,21 +54,29 @@
       <Row cells="1 1 1 1 Z 1 7 0 0 X H X" note="Enabled"/>
       <Row cells="1 0 1 1 1F 1 7 0 0 X X X" note="Clears every flag"/>
       <Row cells="1 0 1 0 1F 1 7 0 0 X X X"/>
+      <Row cells="1 0 1 1 1F 1 7 0 0 X X X"/>
+      <Row cells="1 1 0 1 Z 1 7 0 0 X X X"/>
       <Row cells="1 1 1 1 Z 1 7 0 0 H H =0"/>
       <Row cells="1 1 1 1 Z 0 7 0 0 L H =0" note="The timer"/>
       <Row cells="1 1 1 1 Z 1 7 0 0 L H =0"/>
       <Row cells="1 0 1 1 01 1 7 0 0 X X X" note="Cleared"/>
       <Row cells="1 0 1 0 01 1 7 0 0 X X X"/>
+      <Row cells="1 0 1 1 01 1 7 0 0 X X X"/>
+      <Row cells="1 1 0 1 Z 1 7 0 0 X X X"/>
       <Row cells="1 1 1 1 Z 1 7 0 0 H H =0"/>
       <Row cells="1 1 1 1 Z 1 6 0 0 L H =1" note="Break 1"/>
       <Row cells="1 1 1 1 Z 1 7 0 0 L H =1"/>
       <Row cells="1 0 1 1 02 1 7 0 0 X X X" note="Cleared"/>
       <Row cells="1 0 1 0 02 1 7 0 0 X X X"/>
+      <Row cells="1 0 1 1 02 1 7 0 0 X X X"/>
+      <Row cells="1 1 0 1 Z 1 7 0 0 X X X"/>
       <Row cells="1 1 1 1 Z 1 7 0 0 H H =0"/>
       <Row cells="1 1 1 1 Z 1 5 0 0 L H =2" note="Break 2"/>
       <Row cells="1 1 1 1 Z 1 7 0 0 L H =2"/>
       <Row cells="1 0 1 1 04 1 7 0 0 X X X" note="Cleared"/>
       <Row cells="1 0 1 0 04 1 7 0 0 X X X"/>
+      <Row cells="1 0 1 1 04 1 7 0 0 X X X"/>
+      <Row cells="1 1 0 1 Z 1 7 0 0 X X X"/>
       <Row cells="1 1 1 1 Z 1 7 0 0 H H =0"/>
       <Row cells="1 1 1 1 Z 1 3 0 0 L H =4" note="Break 3"/>
       <Row cells="1 1 1 1 Z 1 7 0 0 L H =4"/>
@@ -78,9 +84,13 @@
       <Row cells="1 1 1 1 Z 1 7 0 0 L H =6"/>
       <Row cells="1 0 1 1 08 1 7 0 0 X X X" note="Clears only its own"/>
       <Row cells="1 0 1 0 08 1 7 0 0 X X X"/>
+      <Row cells="1 0 1 1 08 1 7 0 0 X X X"/>
+      <Row cells="1 1 0 1 Z 1 7 0 0 X X X"/>
       <Row cells="1 1 1 1 Z 1 7 0 0 L H =2"/>
       <Row cells="1 0 1 1 04 1 7 0 0 X X X"/>
       <Row cells="1 0 1 0 04 1 7 0 0 X X X"/>
+      <Row cells="1 0 1 1 04 1 7 0 0 X X X"/>
+      <Row cells="1 1 0 1 Z 1 7 0 0 X X X"/>
       <Row cells="1 1 1 1 Z 1 7 0 0 H H =0"/>
     </Test>
     <Test name="Enables" circuit="HCP65 MPU NMI">
@@ -100,6 +110,8 @@
       <Row cells="1 1 1 1 Z 1 7 0 0 X H X" note="Enabled"/>
       <Row cells="1 0 1 1 1F 1 7 0 0 X X X" note="Clears every flag"/>
       <Row cells="1 0 1 0 1F 1 7 0 0 X X X"/>
+      <Row cells="1 0 1 1 1F 1 7 0 0 X X X"/>
+      <Row cells="1 1 0 1 Z 1 7 0 0 X X X"/>
       <Row cells="1 1 1 1 Z 1 7 0 0 H H =0"/>
       <Row cells="1 1 1 1 Z 1 7 1 0 H L =0" note="Disabled as an interrupt is entered"/>
       <Row cells="1 1 1 1 Z 1 7 0 0 H L =0"/>
@@ -109,12 +121,18 @@
       <Row cells="1 1 1 1 Z 1 7 0 0 L H =0"/>
       <Row cells="1 0 1 1 20 1 7 0 0 X X X" note="Disabled by a write"/>
       <Row cells="1 0 1 0 20 1 7 0 0 X X X"/>
+      <Row cells="1 0 1 1 20 1 7 0 0 X X X"/>
+      <Row cells="1 1 0 1 Z 1 7 0 0 X X X"/>
       <Row cells="1 1 1 1 Z 1 7 0 0 H L =0"/>
       <Row cells="1 0 1 1 10 1 7 0 0 X X X" note="Enabled by one"/>
       <Row cells="1 0 1 0 10 1 7 0 0 X X X"/>
+      <Row cells="1 0 1 1 10 1 7 0 0 X X X"/>
+      <Row cells="1 1 0 1 Z 1 7 0 0 X X X"/>
       <Row cells="1 1 1 1 Z 1 7 0 0 L H =0"/>
       <Row cells="1 0 1 1 01 1 7 0 0 X X X" note="The timer is cleared"/>
       <Row cells="1 0 1 0 01 1 7 0 0 X X X"/>
+      <Row cells="1 0 1 1 01 1 7 0 0 X X X"/>
+      <Row cells="1 1 0 1 Z 1 7 0 0 X X X"/>
       <Row cells="1 1 1 1 Z 1 7 0 0 H H =0"/>
     </Test>
     <Test name="Reads" circuit="HCP65 MPU NMI">
@@ -135,6 +153,8 @@
       <Row cells="1 1 1 1 Z 1 7 0 0 X H X 2" note="Enabled"/>
       <Row cells="1 0 1 1 1F 1 7 0 0 X X X 2" note="Clears every flag"/>
       <Row cells="1 0 1 0 1F 1 7 0 0 X X X 2"/>
+      <Row cells="1 0 1 1 1F 1 7 0 0 X X X 2"/>
+      <Row cells="1 1 0 1 Z 1 7 0 0 X X X 2"/>
       <Row cells="1 1 1 1 Z 1 7 0 0 H H =0 2"/>
       <Row cells="1 0 0 1 =90 1 7 0 0 H H =0 2" note="No flag, and MPU 2"/>
       <Row cells="1 1 1 1 Z 1 7 0 0 H H =0 2"/>
@@ -148,6 +168,8 @@
       <Row cells="1 1 1 1 Z 1 7 0 0 L H =5 2"/>
       <Row cells="1 0 1 1 20 1 7 0 0 X X X 2"/>
       <Row cells="1 0 1 0 20 1 7 0 0 X X X 2"/>
+      <Row cells="1 0 1 1 20 1 7 0 0 X X X 2"/>
+      <Row cells="1 1 0 1 Z 1 7 0 0 X X X 2"/>
       <Row cells="1 1 1 1 Z 1 7 0 0 H L =5 2"/>
       <Row cells="1 0 0 1 =8B 1 7 0 0 H L =5 2" note="Disabled"/>
       <Row cells="1 1 1 1 Z 1 7 0 0 H L =5 2"/>
@@ -182,11 +204,11 @@
       <Logic74Unit name="IC7" x="135" y="75" rotation="East" schematicSymbol="75a07fe9-441a-4866-9fc2-86173de24795" schematicPins="Input=11,Output=10" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="14" unit="E" pinSpacing="2"/>
       <Logic74Unit name="IC2" x="281" y="52" rotation="East" schematicSymbol="76e74807-ab8b-4ad9-abbc-5b998f49904e" schematicPins="Input 0=2,Input 1=1,Output=4" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G32" unit="A" pinSpacing="2"/>
       <Logic74Unit name="IC7" x="235" y="115" rotation="East" schematicSymbol="85fedbb5-172a-498b-807e-11ced0d5bc68" schematicPins="Input=3,Output=4" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="14" unit="B" pinSpacing="2"/>
-      <Logic74Package name="IC11" x="144" y="181" rotation="East" schematicSymbol="8685c09b-4d97-4a28-83a8-3e8b4eafdc55" schematicPins="1A=1,1B=2,2A=4,2B=5,3A=9,3B=10,4A=12,4B=13,1Y=3,2Y=6,3Y=8,4Y=11" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="00" pinSpacing="2"/>
+      <Logic74Package name="IC11" x="144" y="181" rotation="East" schematicSymbol="8685c09b-4d97-4a28-83a8-3e8b4eafdc55" schematicPins="1A=2,1B=3,2A=5,2B=6,3A=8,3B=9,4A=11,4B=12,1Y=1,2Y=4,3Y=10,4Y=13" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="02" pinSpacing="2"/>
       <Logic74Package name="IC4" x="291" y="132" rotation="East" schematicSymbol="8c2e5ad1-1f61-4df9-a369-aea2b0472746" schematicPins="1CP=3,1SD=4,1D=2,1RD=1,2CP=11,2SD=10,2D=12,2RD=13,1Q=5,1QB=6,2Q=9,2QB=8" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="74" pinSpacing="2" pinLayout="1CP=L0,1SD=L2,1D=L4,1RD=L6,2CP=L8,2SD=L10,2D=L12,2RD=L14,1Q=R2,1QB=R4,2Q=R10,2QB=R12"/>
       <Logic74Package name="IC9" x="147" y="151" rotation="East" schematicSymbol="9a761f22-dd61-4f15-b26b-35515afe935d" schematicPins="OE1=1,OE2=19,A7=9,A6=8,A5=7,A4=6,A3=5,A2=4,A1=3,A0=2,Y7=11,Y6=12,Y5=13,Y4=14,Y3=15,Y2=16,Y1=17,Y0=18" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="541" pinSpacing="2" pinLayout="OE1=L0,OE2=L2,A7=L4,A6=L6,A5=L8,A4=L10,A3=L12,A2=L14,A1=L16,A0=L18,Y7=R4,Y6=R6,Y5=R8,Y4=R10,Y3=R12,Y2=R14,Y1=R16,Y0=R18"/>
       <Logic74Package name="IC13" x="175" y="75" rotation="East" schematicSymbol="ab2f1f82-c5fa-4a8d-b25b-3705480d0682" schematicPins="1CP=3,1SD=4,1D=2,1RD=1,2CP=11,2SD=10,2D=12,2RD=13,1Q=5,1QB=6,2Q=9,2QB=8" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="74" pinSpacing="2" pinLayout="1CP=L0,1SD=L2,1D=L4,1RD=L6,2CP=L8,2SD=L10,2D=L12,2RD=L14,1Q=R2,1QB=R4,2Q=R10,2QB=R12"/>
-      <Logic74Unit name="IC6" x="110" y="174" rotation="East" schematicSymbol="b26f591b-4b0d-4a82-97cc-b3ddaa837cd8" schematicPins="Input 0=2,Input 1=3,Output=1" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="02" unit="A" pinSpacing="2"/>
+      <Logic74Unit name="IC6" x="242" y="188" rotation="East" schematicSymbol="b26f591b-4b0d-4a82-97cc-b3ddaa837cd8" schematicPins="Input 0=2,Input 1=3,Output=1" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="02" unit="A" pinSpacing="2"/>
       <Logic74Unit name="IC1" x="285" y="169" rotation="East" schematicSymbol="bc518dab-e745-449d-b3e5-8adef5ba5c23" schematicPins="Input 0=1,Input 1=2,Output=3" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="08" unit="A" pinSpacing="2"/>
       <Logic74Unit name="IC7" x="261" y="115" rotation="East" schematicSymbol="bf0b280c-152f-4506-a6b3-6e8305d5b0b6" schematicPins="Input=5,Output=6" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="14" unit="C" pinSpacing="2"/>
       <Logic74Unit name="IC6" x="246" y="142" rotation="East" schematicSymbol="cd2d5066-f034-4182-b9fa-ec3e7abd7191" schematicPins="Input 0=8,Input 1=9,Output=10" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="02" unit="C" pinSpacing="2"/>
@@ -215,6 +237,14 @@
       <Pin name="Break_{1}" x="44" y="142" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="22" inverting="false" clockNotch="false" connectorPins="J2 22"/>
       <Pin name="Break_{2}" x="44" y="152" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="20" inverting="false" clockNotch="false" connectorPins="J2 20"/>
       <Pin name="Break_{3}" x="44" y="157" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="19" inverting="false" clockNotch="false" connectorPins="J2 19"/>
+      <Logic74Unit name="IC12" x="110" y="209" rotation="East" schematicSymbol="a01878e3-6c80-4d54-8867-c2217034cfd2" schematicPins="Input 0=2,Input 1=1,Output=4" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G32" unit="A" pinSpacing="2"/>
+      <Logic74Package name="IC3" x="152" y="208" rotation="East" schematicSymbol="62b0dc43-b8b9-4290-95be-7eb9a102fcd4" schematicPins="CP=11,D0=3,D1=4,D2=7,D3=8,D4=13,D5=14,D6=17,D7=18,Q0=2,Q1=5,Q2=6,Q3=9,Q4=12,Q5=15,Q6=16,Q7=19,MR=1" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="273" pinSpacing="2" pinLayout="CP=L2,D0=L4,D1=L6,D2=L8,D3=L10,D4=L12,D5=L14,D6=L16,D7=L18,Q0=R4,Q1=R6,Q2=R8,Q3=R10,Q4=R12,Q5=R14,Q6=R16,Q7=R18,MR=L0"/>
+      <Pull name="RN1.8" x="36" y="176" rotation="East" schematicSymbol="9eb97831-87f3-4b38-ab13-c3806dada923" resistance="4700" direction="Up" rail="3.3V" capacitance="18"/>
+      <Pull name="RN1.7" x="36" y="171" rotation="East" schematicSymbol="9eb97831-87f3-4b38-ab13-c3806dada923" resistance="4700" direction="Up" rail="3.3V" capacitance="18"/>
+      <Pull name="RN1.6" x="36" y="181" rotation="East" schematicSymbol="9eb97831-87f3-4b38-ab13-c3806dada923" resistance="4700" direction="Up" rail="3.3V" capacitance="18"/>
+      <Pull name="RN1.5" x="36" y="166" rotation="East" schematicSymbol="9eb97831-87f3-4b38-ab13-c3806dada923" resistance="4700" direction="Up" rail="3.3V" capacitance="18"/>
+      <Pull name="R1" x="36" y="188" rotation="East" schematicSymbol="788a857d-4091-47cb-99ff-ad72e9744c28" resistance="6800" direction="Down" rail="GND" capacitance="18"/>
+      <Pull name="R2" x="36" y="194" rotation="East" schematicSymbol="1ee476fe-3109-4867-9ce4-308869416296" resistance="6800" direction="Down" rail="GND" capacitance="18"/>
       <PositivePower name="5V" x="19" y="92" rotation="East" riseTime="1000000" rail="5V" voltage="5"/>
       <Ground name="GND" x="46" y="112" rotation="West" rail="GND"/>
       <Regulator name="IC5" x="237" y="172" rotation="East" schematicSymbol="b4ee3465-e6d3-4314-a2ec-3e4d6aa12bf0" riseTime="200000" rail="3.3V" voltage="3.29999995" dropout="0.300000012" part="AP7365-33WG-7"/>
@@ -222,25 +252,27 @@
       <Tunnel name="Timer" x="142" y="161" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.9249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="~{Set Break}_{1}" x="93" y="41" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="6.503571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{Set Break}_{1}" x="44" y="107" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="6.503571428571429" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Set Break}_{1}" x="38" y="171" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="6.503571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="NMI Enabled" x="93" y="153" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="7.5250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="NMI Enabled" x="309" y="130" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="7.5250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="NMI Enabled" x="44" y="132" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="7.5250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="Write Disable NMI" x="212" y="127" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="10.125" bottom="0.65000000000000002"/>
-      <Tunnel name="Write Disable NMI" x="190" y="115" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="10.125" bottom="0.65000000000000002"/>
+      <Tunnel name="Write Disable NMI" x="157" y="214" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="10.125" bottom="0.65000000000000002"/>
       <Tunnel name="5V" x="225" y="172" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="~{Clear Break}_{3}" x="190" y="187" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.503571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{Clear Break}_{3}" x="169" y="83" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="7.503571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="D6" x="190" y="149" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="D6" x="25" y="162" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="D1" x="190" y="159" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
-      <Tunnel name="D1" x="139" y="180" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="D1" x="25" y="132" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="D1" x="147" y="206" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="Break_{3}" x="47" y="157" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="4.3250000000000002" bottom="0.65000000000000002"/>
       <Tunnel name="Break_{3}" x="309" y="73" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="4.3250000000000002" bottom="0.65000000000000002"/>
       <Tunnel name="Break_{3}" x="180" y="79" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="4.3250000000000002" bottom="0.65000000000000002"/>
       <Tunnel name="Break_{3}" x="142" y="155" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.3250000000000002" bottom="0.65000000000000002"/>
       <Tunnel name="~{Set Timer}" x="93" y="37" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="6.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Set Timer}" x="44" y="127" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="6.1035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Set Timer}" x="38" y="176" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="6.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="3.3V" x="264" y="172" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="3.3V" x="169" y="45" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="3.3V" x="170" y="47" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
@@ -253,6 +285,7 @@
       <Tunnel name="3.3V" x="170" y="81" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="MPU0" x="93" y="149" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.9249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="MPU0" x="25" y="122" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="MPU0" x="38" y="188" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.9249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="D7" x="185" y="147" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="D7" x="25" y="167" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="Set Enable NMI" x="212" y="143" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="8.8250000000000011" bottom="0.65000000000000002"/>
@@ -261,18 +294,21 @@
       <Tunnel name="Break_{1}" x="180" y="53" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="4.3250000000000002" bottom="0.65000000000000002"/>
       <Tunnel name="Break_{1}" x="142" y="159" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.3250000000000002" bottom="0.65000000000000002"/>
       <Tunnel name="~{Reset}" x="212" y="115" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Reset}" x="143" y="130" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}" x="25" y="97" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
-      <Tunnel name="~{WD}" x="109" y="175" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.9035714285714285" bottom="0.82857142857142851"/>
       <Tunnel name="~{WD}" x="25" y="107" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.9035714285714285" bottom="0.82857142857142851"/>
+      <Tunnel name="~{WD}" x="109" y="208" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.9035714285714285" bottom="0.82857142857142851"/>
       <Tunnel name="D2" x="185" y="157" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
-      <Tunnel name="D2" x="139" y="184" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="D2" x="25" y="137" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="D2" x="147" y="208" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="D5" x="185" y="151" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
-      <Tunnel name="D5" x="143" y="116" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="D5" x="25" y="157" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="D5" x="147" y="214" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="D3" x="190" y="155" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
-      <Tunnel name="D3" x="139" y="188" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="D3" x="25" y="142" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="D3" x="147" y="210" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="143" y="114" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="143" y="116" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="284" y="182" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="284" y="184" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="286" y="130" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
@@ -280,9 +316,13 @@
       <Tunnel name="GND" x="286" y="138" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="285" y="140" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="142" y="151" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="241" y="187" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="241" y="189" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="237" y="174" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="284" y="168" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="284" y="170" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="147" y="216" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="147" y="218" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="~{Clear Timer}" x="190" y="175" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Clear Timer}" x="169" y="49" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="7.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="Break_{2}" x="180" y="71" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="4.3250000000000002" bottom="0.65000000000000002"/>
@@ -295,35 +335,50 @@
       <Tunnel name="NMI Mask" x="280" y="51" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.9250000000000007" bottom="0.65000000000000002"/>
       <Tunnel name="~{Clear Break}_{2}" x="190" y="183" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.503571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{Clear Break}_{2}" x="169" y="75" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="7.503571428571429" bottom="0.82857142857142851"/>
+      <Tunnel name="~{RD}" x="143" y="128" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.7035714285714287" bottom="0.82857142857142851"/>
       <Tunnel name="~{RD}" x="141" y="145" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.7035714285714287" bottom="0.82857142857142851"/>
       <Tunnel name="~{RD}" x="25" y="102" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.7035714285714287" bottom="0.82857142857142851"/>
       <Tunnel name="D4" x="195" y="153" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
-      <Tunnel name="D4" x="143" y="130" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="D4" x="25" y="152" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="D4" x="147" y="212" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="~{Clear Break}_{1}" x="190" y="179" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.503571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{Clear Break}_{1}" x="169" y="57" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="7.503571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{Set Break}_{3}" x="93" y="45" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="6.503571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{Set Break}_{3}" x="44" y="97" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="6.503571428571429" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Set Break}_{3}" x="38" y="166" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="6.503571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="D0" x="185" y="161" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
-      <Tunnel name="D0" x="139" y="176" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="D0" x="25" y="127" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
-      <Tunnel name="NMI State·WD" x="139" y="174" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="7.7250000000000005" bottom="0.65000000000000002"/>
-      <Tunnel name="NMI State·WD" x="143" y="114" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="7.7250000000000005" bottom="0.65000000000000002"/>
-      <Tunnel name="NMI State·WD" x="143" y="128" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="7.7250000000000005" bottom="0.65000000000000002"/>
-      <Tunnel name="NMI State·WD" x="139" y="178" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="7.7250000000000005" bottom="0.65000000000000002"/>
-      <Tunnel name="NMI State·WD" x="139" y="182" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="7.7250000000000005" bottom="0.65000000000000002"/>
-      <Tunnel name="NMI State·WD" x="139" y="186" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="7.7250000000000005" bottom="0.65000000000000002"/>
+      <Tunnel name="D0" x="147" y="204" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="Reset" x="237" y="115" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="Reset" x="139" y="174" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="Reset" x="139" y="178" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="Reset" x="139" y="182" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="Reset" x="139" y="186" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.9249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="Set Disable NMI" x="212" y="131" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="9.125" bottom="0.65000000000000002"/>
       <Tunnel name="Set Disable NMI" x="44" y="117" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="9.125" bottom="0.65000000000000002"/>
       <Tunnel name="~{Set Break}_{2}" x="93" y="49" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="6.503571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{Set Break}_{2}" x="44" y="102" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="6.503571428571429" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Set Break}_{2}" x="38" y="181" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="6.503571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="MPU1" x="86" y="147" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.9249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="MPU1" x="25" y="117" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.9249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="~{NMI State}" x="93" y="173" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="6.1035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="MPU1" x="38" y="194" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="Write Enable NMI" x="212" y="139" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="9.8250000000000011" bottom="0.65000000000000002"/>
+      <Tunnel name="Write Enable NMI" x="157" y="212" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="9.8250000000000011" bottom="0.65000000000000002"/>
+      <Tunnel name="~{RD}·~{Reset}" x="146" y="129" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="5.7035714285714283" bottom="0.82857142857142851"/>
+      <Tunnel name="~{RD}·~{Reset}" x="146" y="200" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="5.7035714285714283" bottom="0.82857142857142851"/>
+      <Tunnel name="Write Clear Timer" x="139" y="176" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="9.9250000000000007" bottom="0.65000000000000002"/>
+      <Tunnel name="Write Clear Timer" x="157" y="204" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="9.9250000000000007" bottom="0.65000000000000002"/>
+      <Tunnel name="Write Clear Break_{1}" x="139" y="180" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="10.325000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="Write Clear Break_{1}" x="157" y="206" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="10.325000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="Write Clear Break_{2}" x="139" y="184" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="10.325000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="Write Clear Break_{2}" x="157" y="208" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="10.325000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="Write Clear Break_{3}" x="139" y="188" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="10.325000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="Write Clear Break_{3}" x="157" y="210" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="10.325000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="~{NMI State}" x="141" y="143" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="6.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{NMI State}" x="44" y="137" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="6.1035714285714286" bottom="0.82857142857142851"/>
-      <Tunnel name="Write Enable NMI" x="212" y="139" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="9.8250000000000011" bottom="0.65000000000000002"/>
-      <Tunnel name="Write Enable NMI" x="146" y="129" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="9.8250000000000011" bottom="0.65000000000000002"/>
+      <Tunnel name="~{NMI State}" x="109" y="210" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="6.1035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Write NMI State}" x="112" y="209" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="9.1035714285714295" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Write NMI State}" x="147" y="202" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="9.1035714285714295" bottom="0.82857142857142851"/>
       <Trace x0="240" y0="50" x1="247" y1="50"/>
       <Trace x0="240" y0="48" x1="240" y1="50"/>
       <Trace x0="222" y0="48" x1="240" y1="48"/>
@@ -347,12 +402,10 @@
       <Trace x0="303" y0="128" x1="296" y1="128"/>
       <Trace x0="303" y0="126" x1="303" y1="128"/>
       <Trace x0="309" y0="126" x1="303" y1="126"/>
-      <Trace x0="93" y0="173" x1="109" y1="173"/>
       <Trace x0="212" y0="115" x1="234" y1="115"/>
       <Trace x0="264" y0="172" x1="241" y1="172"/>
       <Trace x0="260" y0="115" x1="237" y1="115"/>
       <Trace x0="309" y0="52" x1="283" y1="52"/>
-      <Trace x0="113" y0="174" x1="139" y1="174"/>
       <Trace x0="265" y0="51" x1="250" y1="51"/>
       <Trace x0="265" y0="53" x1="265" y1="51"/>
       <Trace x0="280" y0="53" x1="265" y1="53"/>
@@ -393,7 +446,6 @@
       <Trace x0="114" y0="37" x1="114" y1="39"/>
       <Trace x0="93" y0="37" x1="114" y1="37"/>
       <Trace x0="195" y0="153" x1="152" y1="153"/>
-      <Trace x0="190" y0="115" x1="146" y1="115"/>
       <Trace x0="269" y0="132" x1="285" y1="132"/>
       <Trace x0="269" y0="142" x1="269" y1="132"/>
       <Trace x0="249" y0="142" x1="269" y1="142"/>
