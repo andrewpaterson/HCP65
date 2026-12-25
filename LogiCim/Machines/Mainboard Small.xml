@@ -20,6 +20,12 @@
       <Column pins="Processor Board/B6/PID0..PID7"/>
       <Row cells="=A5" time="700000" note="Every read was as it should be"/>
     </Test>
+    <Test name="Kernal Mode" circuit="Mainboard Small Machine">
+      <Part path="Processor Board/B4/IC46" contents="../Programs/Kernal Mode.bin"/>
+      <Part path="Mainboard Small/B16/IC2" resetTime="1500003"/>
+      <Column pins="Processor Board/B6/PID0..PID7"/>
+      <Row cells="=A5" time="1200000" note="Every step passed"/>
+    </Test>
     <Test name="Clock Device" circuit="Mainboard Small Machine">
       <Part path="Processor Board/B4/IC46" contents="../Programs/Clock Device.bin"/>
       <Part path="Mainboard Small/B16/IC2" resetTime="1500003"/>
