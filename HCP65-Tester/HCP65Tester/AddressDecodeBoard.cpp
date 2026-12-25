@@ -9,6 +9,7 @@
 //
 //
 //////////////////////////////////////////////////////////////////////////
+//noinspection DuplicatedCode: the board's pins, a line each.
 void SetupAddressDecode(CBoardPins* pcBoard)
 {
 	SetupStandard56PinBoard(pcBoard, "Address Decode", "V1");
