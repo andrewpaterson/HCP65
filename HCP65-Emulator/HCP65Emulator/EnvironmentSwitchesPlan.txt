@@ -1,6 +1,6 @@
-Status: in progress 2026-12-25 — recorded as outstanding 2026-12-19; the five below decided, not built; the other programs' switches surveyed, of them (step 3) group 1 removed, groups 2 to 5 kept and listed, and group 6 made arguments
+Status: in progress 2026-12-25 — recorded as outstanding 2026-12-19; the five below decided, not built; the other programs' switches surveyed, of them (step 3) group 1 removed, groups 2 to 5 and 7 kept and listed, and group 6 made arguments
 Next: step 1, the emulator's three made arguments, when I say so
-Waiting on the user: step 3's groups 7 and 8
+Waiting on the user: step 3's group 8
 
 Cleaning up the environment variables the emulator reads
 =========================================================
@@ -69,6 +69,7 @@ the IDE's and Sculpt's were short.  The IDE's checks name theirs without HCP65_I
   6. The SFT emulator's, 3: SFT_EMULATOR_SECONDS, _FRAMES and _INPUT.  Decided 2026-12-25: arguments, as its other
      options are.  Built 2026-12-25: --seconds, --frames and --input, and the variables are gone.
   7. The Board Tester's HCP65_TESTER_VERIFY_REDRAW, and WindowInputTester's 4: _VERIFY_REDRAW, _OPEN, _SLOW_PAINT_MS
-     and _LONG_WORK.  Proposed: kept, and those on no page listed.
+     and _LONG_WORK.  Decided 2026-12-25: kept, and those on no page listed.  Built 2026-12-25: WindowInputTester's
+     README.md; the Board Tester's is on tester.md and WindowLib's drawing.md already.
   8. The games', 16, on no page: Into Oblivion's 5 (IOX_*), SiberCity's 6 (SIBERCITY_*) and Melee's 5 (MELEE_*).
      Proposed: arguments.
