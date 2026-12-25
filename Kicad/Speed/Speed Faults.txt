@@ -11,3 +11,16 @@ From the socket review of 2026-11-23.  This test project wasn't reviewed in deta
 
    Fix: update the symbols from the library (Tools > Update Symbols from Library) before using it, then re-check the
    sockets.
+
+
+Found fixing the UART Board, 2026-12-25
+---------------------------------------
+
+2. The UART's ~ADS input floats (B2, RS232, pin 3)
+
+   As on the UART Board (UART Board Faults.txt, fault 1): pin 3 is ~{ADS}, the TL16C550's address strobe, and nothing on
+   either board holds it.
+
+   Effect: the UART latches its address and chip selects at random.
+
+   Fix: tie B2 pin 3 to GND.

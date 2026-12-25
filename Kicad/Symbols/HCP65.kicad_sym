@@ -123526,7 +123526,7 @@
 					)
 				)
 			)
-			(pin output inverted
+			(pin input inverted
 				(at 35.56 -22.86 180)
 				(length 5.08)
 				(name "~{ADS}"
@@ -124218,7 +124218,7 @@
 					)
 				)
 			)
-			(pin output inverted
+			(pin input inverted
 				(at 35.56 -22.86 180)
 				(length 5.08)
 				(name "~{ADS}"
