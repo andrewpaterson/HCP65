@@ -351,8 +351,6 @@
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFloat32Symmetric3x3.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestFloat64SparseMatrix.cpp" />
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestNoise.cpp" />
-    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestDouble4x4.cpp" />
-    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestVecFunctions.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\ArrayTemplateTestClasses.h" />
