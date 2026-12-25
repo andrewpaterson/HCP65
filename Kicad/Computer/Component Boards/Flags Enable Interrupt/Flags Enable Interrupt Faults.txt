@@ -22,6 +22,9 @@ HCP65 Flags Enable Interrupt - schematic faults
    file: Audio Board, Blitter Board, Coprocessor Board - Main, Graphics
    Board, PS2 Board, SD Card Board and Video Board - Signals.
 
+   Fixed 2026-12-25 in the library's symbol and on the SD Card Board.  The other
+   boards' symbols are still to be updated from the library, and pin 32 joined.
+
 Found in the review of 2026-11-23
 ---------------------------------
 
