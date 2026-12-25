@@ -486,6 +486,23 @@ int32 CIRW65C816Backend::ArgumentPlace(SIRRegisterArgument* psArgument, int32* p
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Prints the function's finished code into pszDest, from uiStart, and frees it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CIRW65C816Backend::WriteFunction(const char* szLabel, CIRW65C816Code* pcCode, CChars* pszDest, size uiStart)
+{
+	KeepFacts(szLabel);
+	pcCode->Write(pszDest, uiStart);
+	pcCode->Kill();
+	mpcCode = NULL;
+	mpszOut = pszDest;
+	pszDest->AppendNewLine();
+	return mbResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 bool CIRW65C816Backend::GenerateFunction(CIRFunction* pcFunction, const char* szLabel, CChars* pszDest, CCPPErrors* pcErrors)
@@ -536,13 +553,7 @@ bool CIRW65C816Backend::GenerateFunction(CIRFunction* pcFunction, const char* sz
 		{
 			IR816ClearExitCarries(mpcCode);
 		}
-		KeepFacts(szLabel);
-		cCode.Write(pszDest, uiStart);
-		cCode.Kill();
-		mpcCode = NULL;
-		mpszOut = pszDest;
-		pszDest->AppendNewLine();
-		return mbResult;
+		return WriteFunction(szLabel, &cCode, pszDest, uiStart);
 	}
 	cJump.Kill();
 
@@ -578,13 +589,7 @@ bool CIRW65C816Backend::GenerateFunction(CIRFunction* pcFunction, const char* sz
 	//printed code (in FinishFunction, between taking them out and putting them back).
 	MarkExits();
 	IR816TidyExits(mpcCode, msFrame.bNoResult);
-	KeepFacts(szLabel);
-	cCode.Write(pszDest, uiStart);
-	cCode.Kill();
-	mpcCode = NULL;
-	mpszOut = pszDest;
-	pszDest->AppendNewLine();
-	return mbResult;
+	return WriteFunction(szLabel, &cCode, pszDest, uiStart);
 }
 
 

@@ -278,6 +278,7 @@ public:
 	void			FinishFunction(CChars* pszCode, const char* szLabel, CIRWrittenFunction* pcWritten, bool bRecursive, CAsmProfile* pcProfile) override;
 	void			MarkExits(void);
 	void			KeepFacts(const char* szLabel);
+	bool			WriteFunction(const char* szLabel, CIRW65C816Code* pcCode, CChars* pszDest, size uiStart);
 	void			KeepDescribeFacts(const char* szLabel);
 	void			DescribeFrame(CChars* pszCode, const char* szLabel, CIRWrittenFunction* pcWritten) override;
 	bool			AlignFrame(CChars* pszCode, const char* szLabel, CIRW65C816Written* pcWritten, bool bRecursive, CAsmProfile* pcProfile);
