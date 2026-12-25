@@ -69,6 +69,7 @@
         <ConnectorPin number="33" x="52.069999999999993" y="105.41"/>
       </Connector>
     </Schematic>
+    <FaultMark mark="Recorded" fault="Hold too short" part="IC1" symbol="7445907a-e452-42a2-8f4c-acd8b951f7d3" pin="19" text="VIA Control 3"/>
     <Test name="The first VIA: ports A and B" circuit="VIA Breakout">
       <Column pins="~{Reset}" volts="5"/>
       <Column pins="PHI2" volts="5"/>
