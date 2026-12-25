@@ -93,7 +93,8 @@ Step4:
 		bne Step5
 		ldx 4
 
-		; 5: the devices' resets, which can only be written: the machine's test looks at the Device Reset board's pins.
+		; 5: the devices' resets, read back as they were written, as the kernal changes one by reading them all.  D0 has no
+		; device in the first and reads as 1.  The machine's test looks at the Device Reset board's pins as well.
 Step5:
 		lda 5
 		sta [PROCESS_ID]:24
@@ -101,6 +102,18 @@ Step5:
 		sta [DEVICE_RESET_1_7]:24
 		lda RESETS_16_19
 		sta [DEVICE_RESET_16_19]:24
+		lda [DEVICE_RESET_1_7]:24
+		and 0xFE
+		cmp RESETS_1_7
+		bne Step5Failed
+		lda [DEVICE_RESET_16_19]:24
+		and 0x0F
+		cmp RESETS_16_19
+		beq Step6
+Step5Failed:
+		cpx 0
+		bne Step6
+		ldx 5
 
 		; 6: NMIs disabled and enabled.  Their flags are cleared first: they can be set at power-up, which would
 		; interrupt as soon as NMIs are enabled.
