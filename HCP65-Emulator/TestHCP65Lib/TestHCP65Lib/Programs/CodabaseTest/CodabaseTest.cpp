@@ -22,12 +22,12 @@ static int TestStore(const char* szDirectory, bool bSmallCaches, int iStep)
 	CCodabase*	pcCodabase;
 	int			iLine;
 
-	pcCodabase = OpenCodabaseFormat(szDirectory, bSmallCaches, IWT_No);
+	pcCodabase = OpenCodabaseFormat(szDirectory, bSmallCaches);
 	if (pcCodabase == NULL)
 	{
 		return iStep * 1000;
 	}
-	if (OpenCodabaseFormat(szDirectory, true, IWT_No) != NULL)
+	if (OpenCodabaseFormat(szDirectory, true) != NULL)
 	{
 		return 12 * 1000;
 	}
@@ -35,9 +35,9 @@ static int TestStore(const char* szDirectory, bool bSmallCaches, int iStep)
 	SafeKill(pcCodabase);
 	STEP(iStep + 1, iLine);
 
-	STEP(iStep + 2, ChangeCodabaseFormat(szDirectory, bSmallCaches, IWT_No));
+	STEP(iStep + 2, ChangeCodabaseFormat(szDirectory, bSmallCaches));
 
-	pcCodabase = OpenCodabaseFormat(szDirectory, bSmallCaches, IWT_No);
+	pcCodabase = OpenCodabaseFormat(szDirectory, bSmallCaches);
 	if (pcCodabase == NULL)
 	{
 		return (iStep + 3) * 1000;
