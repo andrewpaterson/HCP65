@@ -794,6 +794,36 @@ void CIR65Places::Join(int32 iLeader1, int32 iLeader2)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The index of the first of the sorted positions at or after iFrom, their
+// number if there isn't one.
+//
+//////////////////////////////////////////////////////////////////////////
+static size FirstPositionFrom(CArrayTemplate<int32>* paiPositions, int32 iFrom)
+{
+	size	uiLow;
+	size	uiHigh;
+	size	uiMiddle;
+
+	uiLow = 0;
+	uiHigh = paiPositions->NumElements();
+	while (uiLow < uiHigh)
+	{
+		uiMiddle = (uiLow + uiHigh) / 2;
+		if (*paiPositions->Get(uiMiddle) < iFrom)
+		{
+			uiLow = uiMiddle + 1;
+		}
+		else
+		{
+			uiHigh = uiMiddle;
+		}
+	}
+	return uiLow;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // True if the class is live across an instruction at one of paiPositions
 // (sorted): live both where it reads and where it writes.
 //
@@ -805,9 +835,7 @@ bool CIR65Places::Crosses(int32 iLeader, CArrayTemplate<int32>* paiPositions)
 	SIRRange*		psRanges;
 	size			uiNumRanges;
 	size			ui;
-	size			uiLow;
-	size			uiHigh;
-	size			uiMiddle;
+	size			uiPosition;
 
 	if (paiPositions->NumElements() == 0)
 	{
@@ -820,21 +848,8 @@ bool CIR65Places::Crosses(int32 iLeader, CArrayTemplate<int32>* paiPositions)
 		uiNumRanges = mpcBackend->mcLiveness.NumRanges(sMember);
 		for (ui = 0; ui < uiNumRanges; ui++)
 		{
-			uiLow = 0;
-			uiHigh = paiPositions->NumElements();
-			while (uiLow < uiHigh)
-			{
-				uiMiddle = (uiLow + uiHigh) / 2;
-				if (*paiPositions->Get(uiMiddle) < psRanges[ui].iFrom)
-				{
-					uiLow = uiMiddle + 1;
-				}
-				else
-				{
-					uiHigh = uiMiddle;
-				}
-			}
-			if ((uiLow < paiPositions->NumElements()) && (*paiPositions->Get(uiLow) + 1 < psRanges[ui].iTo))
+			uiPosition = FirstPositionFrom(paiPositions, psRanges[ui].iFrom);
+			if ((uiPosition < paiPositions->NumElements()) && (*paiPositions->Get(uiPosition) + 1 < psRanges[ui].iTo))
 			{
 				return true;
 			}
@@ -856,9 +871,7 @@ bool CIR65Places::LiveAt(int32 iLeader, CArrayTemplate<int32>* paiPositions)
 	SIRRange*		psRanges;
 	size			uiNumRanges;
 	size			ui;
-	size			uiLow;
-	size			uiHigh;
-	size			uiMiddle;
+	size			uiPosition;
 
 	if (paiPositions->NumElements() == 0)
 	{
@@ -870,21 +883,8 @@ bool CIR65Places::LiveAt(int32 iLeader, CArrayTemplate<int32>* paiPositions)
 		uiNumRanges = mpcBackend->mcLiveness.NumRanges(IRReference(IRRK_Temporary, (uint32)iMember));
 		for (ui = 0; ui < uiNumRanges; ui++)
 		{
-			uiLow = 0;
-			uiHigh = paiPositions->NumElements();
-			while (uiLow < uiHigh)
-			{
-				uiMiddle = (uiLow + uiHigh) / 2;
-				if (*paiPositions->Get(uiMiddle) < psRanges[ui].iFrom)
-				{
-					uiLow = uiMiddle + 1;
-				}
-				else
-				{
-					uiHigh = uiMiddle;
-				}
-			}
-			if ((uiLow < paiPositions->NumElements()) && (*paiPositions->Get(uiLow) < psRanges[ui].iTo))
+			uiPosition = FirstPositionFrom(paiPositions, psRanges[ui].iFrom);
+			if ((uiPosition < paiPositions->NumElements()) && (*paiPositions->Get(uiPosition) < psRanges[ui].iTo))
 			{
 				return true;
 			}
@@ -1114,29 +1114,14 @@ static void IR65LineUsesB(const char* szLine, size uiLength, bool* pbReads, bool
 //////////////////////////////////////////////////////////////////////////
 static void IR65AddPosition(CArrayTemplate<int32>* paiPositions, int32 iPosition)
 {
-	size	uiLow;
-	size	uiHigh;
-	size	uiMiddle;
+	size	uiAt;
 
-	uiLow = 0;
-	uiHigh = paiPositions->NumElements();
-	while (uiLow < uiHigh)
-	{
-		uiMiddle = (uiLow + uiHigh) / 2;
-		if (*paiPositions->Get(uiMiddle) < iPosition)
-		{
-			uiLow = uiMiddle + 1;
-		}
-		else
-		{
-			uiHigh = uiMiddle;
-		}
-	}
-	if ((uiLow < paiPositions->NumElements()) && (*paiPositions->Get(uiLow) == iPosition))
+	uiAt = FirstPositionFrom(paiPositions, iPosition);
+	if ((uiAt < paiPositions->NumElements()) && (*paiPositions->Get(uiAt) == iPosition))
 	{
 		return;
 	}
-	paiPositions->InsertAt(&iPosition, uiLow);
+	paiPositions->InsertAt(&iPosition, uiAt);
 }
 
 
