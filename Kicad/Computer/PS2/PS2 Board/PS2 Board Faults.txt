@@ -19,5 +19,6 @@ The board also uses standard boards with faults of their own, which it has
 with them (see each one's Faults file in Component Boards):
   - Clock Hold Standard: a NOR where an OR is needed, so the clock hold code
     is fought over on every cycle.
-  - PS2 FIFO (two on this board): its FIFOs are held in reset, and it latches
-    each byte at the start of the next frame.  See PS2 FIFO/PS2 FIFO Bugs.txt.
+  - PS2 FIFO (two on this board): its FIFOs were held in reset, and it latched
+    each byte at the start of the next frame.  Both are fixed in its schematic
+    since 2026-12-25.  See PS2 FIFO/PS2 FIFO Bugs.txt.

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/PS2/PS2 FIFO/PS2 FIFO.kicad_sch" madeWith="12" contents="681615710701186837" converted="-4061634519386191431" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/PS2/PS2 FIFO/PS2 FIFO.kicad_sch" madeWith="12" contents="2162971966982896002" converted="-7220999705852270621" pinsPlaced="true">
       <Connector reference="J1" pins="32">
         <ConnectorPin number="1" x="45.719999999999999" y="74.930000000000007" supply="5V"/>
         <ConnectorPin number="2" x="45.719999999999999" y="77.470000000000013"/>
@@ -41,7 +41,6 @@
       <Column pins="~{Reset}"/>
       <Column pins="Data"/>
       <Column pins="~{Clock}"/>
-      <Column pins="Packet Pulse"/>
       <Column pins="~{Packet Pulse}"/>
       <Column pins="Packet Pulse_{2}"/>
       <Column pins="~{Code Pulse}"/>
@@ -52,68 +51,70 @@
       <Column pins="~{Code Waiting}"/>
       <Column pins="Output Ready"/>
       <Column pins="D0..D7"/>
-      <Row cells="0 1 0 0 1 0 1 0 0 0 H H L Z" note="Reset"/>
-      <Row cells="1 1 0 0 1 0 1 0 0 0 H H L Z"/>
-      <Row cells="1 0 0 0 1 0 1 0 0 0 H H L Z" note="A byte, 1C"/>
-      <Row cells="1 0 1 0 1 0 1 0 0 0 H H L Z"/>
-      <Row cells="1 0 1 1 0 1 0 0 0 0 H H L Z" note="The packet starts with its first clock"/>
-      <Row cells="1 0 0 1 0 1 0 0 0 0 H H L Z"/>
-      <Row cells="1 0 0 1 0 1 0 0 0 0 H H L Z"/>
-      <Row cells="1 0 C 1 0 1 0 0 0 0 H H L Z"/>
-      <Row cells="1 0 0 1 0 1 0 0 0 0 H H L Z"/>
-      <Row cells="1 0 C 1 0 1 0 0 0 0 H H L Z"/>
-      <Row cells="1 1 0 1 0 1 0 0 0 0 H H L Z"/>
-      <Row cells="1 1 C 1 0 1 0 0 0 0 H H L Z"/>
-      <Row cells="1 1 0 1 0 1 0 0 0 0 H H L Z"/>
-      <Row cells="1 1 C 1 0 1 0 0 0 0 H H L Z"/>
-      <Row cells="1 1 0 1 0 1 0 0 0 0 H H L Z"/>
-      <Row cells="1 1 C 1 0 1 0 0 0 0 H H L Z"/>
-      <Row cells="1 0 0 1 0 1 0 0 0 0 H H L Z"/>
-      <Row cells="1 0 C 1 0 1 0 0 0 0 H H L Z"/>
-      <Row cells="1 0 0 1 0 1 0 0 0 0 H H L Z"/>
-      <Row cells="1 0 C 1 0 1 0 0 0 0 H H L Z"/>
-      <Row cells="1 0 0 1 0 1 0 0 0 0 H H L Z"/>
-      <Row cells="1 0 C 1 0 1 0 0 0 0 H H L Z"/>
-      <Row cells="1 0 0 1 0 1 0 0 0 0 H H L Z"/>
-      <Row cells="1 0 C 1 0 1 0 0 0 0 H H L Z"/>
-      <Row cells="1 1 0 1 0 1 0 0 0 0 H H L Z"/>
-      <Row cells="1 1 C 1 0 1 0 0 0 0 H H L Z"/>
-      <Row cells="1 1 0 0 1 0 0 0 0 0 L H H Z" note="and ends"/>
-      <Row cells="1 1 0 0 1 0 0 0 1 0 H H H Z" note="Clears packet waiting"/>
-      <Row cells="1 1 0 0 1 0 0 0 0 0 H H H Z"/>
-      <Row cells="1 0 0 0 1 0 0 0 0 0 H H H Z" note="Another, F2"/>
-      <Row cells="1 0 1 0 1 0 0 0 0 0 H H H Z"/>
-      <Row cells="1 0 1 1 0 1 0 0 0 0 H H H Z" note="The packet starts with its first clock"/>
-      <Row cells="1 0 0 1 0 1 0 0 0 0 H H H Z"/>
-      <Row cells="1 0 0 1 0 1 0 0 0 0 H H H Z"/>
-      <Row cells="1 0 C 1 0 1 0 0 0 0 H H H Z"/>
-      <Row cells="1 1 0 1 0 1 0 0 0 0 H H H Z"/>
-      <Row cells="1 1 C 1 0 1 0 0 0 0 H H H Z"/>
-      <Row cells="1 0 0 1 0 1 0 0 0 0 H H H Z"/>
-      <Row cells="1 0 C 1 0 1 0 0 0 0 H H H Z"/>
-      <Row cells="1 0 0 1 0 1 0 0 0 0 H H H Z"/>
-      <Row cells="1 0 C 1 0 1 0 0 0 0 H H H Z"/>
-      <Row cells="1 1 0 1 0 1 0 0 0 0 H H H Z"/>
-      <Row cells="1 1 C 1 0 1 0 0 0 0 H H H Z"/>
-      <Row cells="1 1 0 1 0 1 0 0 0 0 H H H Z"/>
-      <Row cells="1 1 C 1 0 1 0 0 0 0 H H H Z"/>
-      <Row cells="1 1 0 1 0 1 0 0 0 0 H H H Z"/>
-      <Row cells="1 1 C 1 0 1 0 0 0 0 H H H Z"/>
-      <Row cells="1 1 0 1 0 1 0 0 0 0 H H H Z"/>
-      <Row cells="1 1 C 1 0 1 0 0 0 0 H H H Z"/>
-      <Row cells="1 0 0 1 0 1 0 0 0 0 H H H Z"/>
-      <Row cells="1 0 C 1 0 1 0 0 0 0 H H H Z"/>
-      <Row cells="1 1 0 1 0 1 0 0 0 0 H H H Z"/>
-      <Row cells="1 1 C 1 0 1 0 0 0 0 H H H Z"/>
-      <Row cells="1 1 0 0 1 0 0 0 0 0 L H H Z" note="and ends"/>
-      <Row cells="1 1 0 0 1 0 1 0 0 0 L L H Z" note="The code ends"/>
-      <Row cells="1 1 0 0 1 0 1 1 0 0 L L X =1C" note="Reads the first"/>
-      <Row cells="1 1 0 0 1 0 1 0 0 0 L L H Z"/>
-      <Row cells="1 1 0 0 1 0 1 1 0 0 L L X =F2" note="Reads the second"/>
-      <Row cells="1 1 0 0 1 0 1 0 0 0 L L L Z" note="It&apos;s empty"/>
-      <Row cells="1 1 0 0 1 0 1 0 1 0 H L L Z"/>
-      <Row cells="1 1 0 0 1 0 1 0 0 1 H H L Z"/>
-      <Row cells="1 1 0 0 1 0 1 0 0 0 H H L Z"/>
+      <Row cells="0 1 0 1 0 1 0 0 0 H H L Z" note="Reset"/>
+      <Row cells="1 1 0 1 0 1 0 0 0 H H L Z"/>
+      <Row cells="1 0 0 1 0 1 0 0 0 H H L Z" note="A byte, 1C"/>
+      <Row cells="1 0 1 1 0 1 0 0 0 H H L Z"/>
+      <Row cells="1 0 1 0 1 0 0 0 0 H H L Z" note="The packet starts with its first clock"/>
+      <Row cells="1 0 0 0 1 0 0 0 0 H H L Z"/>
+      <Row cells="1 0 0 0 1 0 0 0 0 H H L Z"/>
+      <Row cells="1 0 C 0 1 0 0 0 0 H H L Z"/>
+      <Row cells="1 0 0 0 1 0 0 0 0 H H L Z"/>
+      <Row cells="1 0 C 0 1 0 0 0 0 H H L Z"/>
+      <Row cells="1 1 0 0 1 0 0 0 0 H H L Z"/>
+      <Row cells="1 1 C 0 1 0 0 0 0 H H L Z"/>
+      <Row cells="1 1 0 0 1 0 0 0 0 H H L Z"/>
+      <Row cells="1 1 C 0 1 0 0 0 0 H H L Z"/>
+      <Row cells="1 1 0 0 1 0 0 0 0 H H L Z"/>
+      <Row cells="1 1 C 0 1 0 0 0 0 H H L Z"/>
+      <Row cells="1 0 0 0 1 0 0 0 0 H H L Z"/>
+      <Row cells="1 0 C 0 1 0 0 0 0 H H L Z"/>
+      <Row cells="1 0 0 0 1 0 0 0 0 H H L Z"/>
+      <Row cells="1 0 C 0 1 0 0 0 0 H H L Z"/>
+      <Row cells="1 0 0 0 1 0 0 0 0 H H L Z"/>
+      <Row cells="1 0 C 0 1 0 0 0 0 H H L Z"/>
+      <Row cells="1 0 0 0 1 0 0 0 0 H H L Z"/>
+      <Row cells="1 0 C 0 1 0 0 0 0 H H L Z"/>
+      <Row cells="1 1 0 0 1 0 0 0 0 H H L Z"/>
+      <Row cells="1 1 C 0 1 0 0 0 0 H H L Z"/>
+      <Row cells="1 1 0 1 1 0 0 0 0 L H L Z" note="and ends"/>
+      <Row cells="1 1 0 1 0 0 0 0 0 L H H Z" note="and goes into the FIFO"/>
+      <Row cells="1 1 0 1 0 0 0 1 0 H H H Z" note="Clears packet waiting"/>
+      <Row cells="1 1 0 1 0 0 0 0 0 H H H Z"/>
+      <Row cells="1 0 0 1 0 0 0 0 0 H H H Z" note="Another, F2"/>
+      <Row cells="1 0 1 1 0 0 0 0 0 H H H Z"/>
+      <Row cells="1 0 1 0 1 0 0 0 0 H H H Z" note="The packet starts with its first clock"/>
+      <Row cells="1 0 0 0 1 0 0 0 0 H H H Z"/>
+      <Row cells="1 0 0 0 1 0 0 0 0 H H H Z"/>
+      <Row cells="1 0 C 0 1 0 0 0 0 H H H Z"/>
+      <Row cells="1 1 0 0 1 0 0 0 0 H H H Z"/>
+      <Row cells="1 1 C 0 1 0 0 0 0 H H H Z"/>
+      <Row cells="1 0 0 0 1 0 0 0 0 H H H Z"/>
+      <Row cells="1 0 C 0 1 0 0 0 0 H H H Z"/>
+      <Row cells="1 0 0 0 1 0 0 0 0 H H H Z"/>
+      <Row cells="1 0 C 0 1 0 0 0 0 H H H Z"/>
+      <Row cells="1 1 0 0 1 0 0 0 0 H H H Z"/>
+      <Row cells="1 1 C 0 1 0 0 0 0 H H H Z"/>
+      <Row cells="1 1 0 0 1 0 0 0 0 H H H Z"/>
+      <Row cells="1 1 C 0 1 0 0 0 0 H H H Z"/>
+      <Row cells="1 1 0 0 1 0 0 0 0 H H H Z"/>
+      <Row cells="1 1 C 0 1 0 0 0 0 H H H Z"/>
+      <Row cells="1 1 0 0 1 0 0 0 0 H H H Z"/>
+      <Row cells="1 1 C 0 1 0 0 0 0 H H H Z"/>
+      <Row cells="1 0 0 0 1 0 0 0 0 H H H Z"/>
+      <Row cells="1 0 C 0 1 0 0 0 0 H H H Z"/>
+      <Row cells="1 1 0 0 1 0 0 0 0 H H H Z"/>
+      <Row cells="1 1 C 0 1 0 0 0 0 H H H Z"/>
+      <Row cells="1 1 0 1 1 0 0 0 0 L H H Z" note="and ends"/>
+      <Row cells="1 1 0 1 0 0 0 0 0 L H H Z" note="and goes into the FIFO"/>
+      <Row cells="1 1 0 1 0 1 0 0 0 L L H Z" note="The code ends"/>
+      <Row cells="1 1 0 1 0 1 1 0 0 L L X =1C" note="Reads the first"/>
+      <Row cells="1 1 0 1 0 1 0 0 0 L L H Z"/>
+      <Row cells="1 1 0 1 0 1 1 0 0 L L X =F2" note="Reads the second"/>
+      <Row cells="1 1 0 1 0 1 0 0 0 L L L Z" note="It&apos;s empty"/>
+      <Row cells="1 1 0 1 0 1 0 1 0 H L L Z"/>
+      <Row cells="1 1 0 1 0 1 0 0 1 H H L Z"/>
+      <Row cells="1 1 0 1 0 1 0 0 0 H H L Z"/>
     </Test>
     <Test name="Packet and code waiting" circuit="PS2 FIFO">
       <Column pins="~{Reset}"/>
@@ -143,7 +144,7 @@
       <Pin name="~{Code Pulse}" x="36" y="74" rotation="West" schematicSymbol="70f3f34a-c9a2-4ebf-9485-4770704ce4ce" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="2" inverting="true" clockNotch="false" connectorPins="J1 4"/>
       <Pin name="Clear Packet Waiting" x="36" y="84" rotation="West" schematicSymbol="70f3f34a-c9a2-4ebf-9485-4770704ce4ce" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="true" clockNotch="false" connectorPins="J1 6"/>
       <Pin name="Clear Code Waiting" x="36" y="89" rotation="West" schematicSymbol="70f3f34a-c9a2-4ebf-9485-4770704ce4ce" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="1" inverting="true" clockNotch="false" connectorPins="J1 7"/>
-      <Pin name="Packet Pulse" x="36" y="94" rotation="West" schematicSymbol="70f3f34a-c9a2-4ebf-9485-4770704ce4ce" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="3" inverting="false" clockNotch="false" connectorPins="J1 8"/>
+      <Pin name="J1-8" x="36" y="94" rotation="West" schematicSymbol="70f3f34a-c9a2-4ebf-9485-4770704ce4ce" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="3" inverting="false" clockNotch="false" connectorPins="J1 8"/>
       <Pin name="~{Reset}" x="36" y="99" rotation="West" schematicSymbol="70f3f34a-c9a2-4ebf-9485-4770704ce4ce" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="6" inverting="true" clockNotch="false" connectorPins="J1 9"/>
       <Pin name="J1-10" x="36" y="104" rotation="West" schematicSymbol="70f3f34a-c9a2-4ebf-9485-4770704ce4ce" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="10" inverting="false" clockNotch="false" connectorPins="J1 10"/>
       <Pin name="J1-11" x="36" y="109" rotation="West" schematicSymbol="70f3f34a-c9a2-4ebf-9485-4770704ce4ce" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="11" inverting="false" clockNotch="false" connectorPins="J1 11"/>
@@ -168,6 +169,8 @@
       <Logic74Package name="IC4" x="44" y="28" rotation="East" schematicSymbol="a74915d7-8ad5-4d6e-908b-55a0a8588ebd" schematicPins="1A=1,2A=3,3A=5,4A=9,5A=11,6A=13,1Y=2,2Y=4,3Y=6,4Y=8,5Y=10,6Y=12" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="04" pinSpacing="2"/>
       <Logic74Package name="IC3" x="134" y="25" rotation="East" schematicSymbol="cc9ed959-af96-4d27-a800-f5d911ca671d" schematicPins="1CP=3,1SD=4,1D=2,1RD=1,2CP=11,2SD=10,2D=12,2RD=13,1Q=5,1QB=6,2Q=9,2QB=8" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="74" pinSpacing="2" pinLayout="1CP=L0,1SD=L2,1D=L4,1RD=L6,2CP=L8,2SD=L10,2D=L12,2RD=L14,1Q=R2,1QB=R4,2Q=R10,2QB=R12"/>
       <Logic74Package name="IC9" x="89" y="51" rotation="East" schematicSymbol="dedc718a-04fd-4696-9959-73712ff3295d" schematicPins="OE=13,MR=10,DS=14,SHCP=11,STCP=12,Q7=7,Q6=6,Q5=5,Q4=4,Q3=3,Q2=2,Q1=1,Q0=15,Q7S=9" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="595" pinSpacing="2" pinLayout="OE=L0,MR=L2,DS=L4,SHCP=L6,STCP=L8,Q7=R2,Q6=R4,Q5=R6,Q4=R8,Q3=R10,Q2=R12,Q1=R14,Q0=R16,Q7S=R18"/>
+      <DTypeFlipFlop name="IC10" x="141" y="103" rotation="East" schematicSymbol="2b1460aa-76dd-4fb6-a720-6379cde7a754" schematicPins="D=2,Q=5,CP=1,SD=7,RD=6,QB=3" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND"/>
+      <Logic74Unit name="IC11" x="181" y="101" rotation="East" schematicSymbol="e719cbb0-dfc8-4614-a460-d7e3e161bdfb" schematicPins="Input 0=2,Input 1=1,Output=4" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G02" unit="A" pinSpacing="2"/>
       <PositivePower name="5V" x="17" y="103" rotation="East" riseTime="1000000" rail="5V" voltage="5"/>
       <Ground name="GND" x="57" y="79" rotation="West" rail="GND"/>
       <Regulator name="IC1" x="25" y="103" rotation="East" schematicSymbol="3303b0db-52f7-4081-9894-912e7c6baed9" riseTime="200000" rail="3.3V" voltage="3.29999995" dropout="0.300000012" part="AP7365-33WG-7"/>
@@ -180,7 +183,6 @@
       <Tunnel name="GND" x="128" y="45" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="25" y="105" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="83" y="72" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="GND" x="39" y="34" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="83" y="43" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="Output Ready" x="61" y="80" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="8.3250000000000011" bottom="0.65000000000000002"/>
       <Tunnel name="Output Ready" x="139" y="78" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="8.3250000000000011" bottom="0.65000000000000002"/>
@@ -189,13 +191,11 @@
       <Tunnel name="3.3V" x="129" y="23" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="3.3V" x="128" y="29" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="3.3V" x="129" y="31" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="~{Reset}" x="129" y="74" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
-      <Tunnel name="~{Reset}" x="129" y="47" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
-      <Tunnel name="~{Reset}" x="83" y="74" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
-      <Tunnel name="~{Reset}" x="36" y="99" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
-      <Tunnel name="~{Reset}" x="88" y="24" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
-      <Tunnel name="~{Reset}" x="88" y="28" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
-      <Tunnel name="~{Reset}" x="83" y="45" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="3.3V" x="138" y="104" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="3.3V" x="137" y="102" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="Reset" x="129" y="74" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="Reset" x="129" y="47" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="Reset" x="50" y="34" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.9249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="Q4" x="129" y="80" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="Q4" x="94" y="49" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="Q5" x="129" y="82" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.4249999999999998" bottom="0.65000000000000002"/>
@@ -204,9 +204,9 @@
       <Tunnel name="Q6" x="94" y="53" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="Q7" x="129" y="86" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="Q7" x="94" y="55" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.4249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="Packet Pulse_{2}" x="129" y="76" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="8.0250000000000004" bottom="0.65000000000000002"/>
-      <Tunnel name="Packet Pulse_{2}" x="129" y="49" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="8.0250000000000004" bottom="0.65000000000000002"/>
-      <Tunnel name="Packet Pulse_{2}" x="36" y="119" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="8.0250000000000004" bottom="0.65000000000000002"/>
+      <Tunnel name="Load" x="129" y="76" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.625" bottom="0.65000000000000002"/>
+      <Tunnel name="Load" x="129" y="49" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.625" bottom="0.65000000000000002"/>
+      <Tunnel name="Load" x="184" y="101" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.625" bottom="0.65000000000000002"/>
       <Tunnel name="~{Read}_{3}" x="128" y="78" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.2035714285714292" bottom="0.82857142857142851"/>
       <Tunnel name="~{Read}_{3}" x="128" y="51" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.2035714285714292" bottom="0.82857142857142851"/>
       <Tunnel name="~{Read}_{3}" x="50" y="28" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.2035714285714292" bottom="0.82857142857142851"/>
@@ -240,24 +240,35 @@
       <Tunnel name="Q2" x="94" y="45" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="Q3" x="129" y="59" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="Q3" x="94" y="47" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="~{Reset}" x="83" y="74" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Reset}" x="36" y="99" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Reset}" x="88" y="24" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Reset}" x="88" y="28" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Reset}" x="39" y="34" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Reset}" x="83" y="45" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Reset}" x="137" y="106" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Clock}" x="84" y="78" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Clock}" x="63" y="64" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Clock}" x="84" y="49" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
-      <Tunnel name="Packet Pulse" x="84" y="80" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="7.6250000000000009" bottom="0.65000000000000002"/>
-      <Tunnel name="Packet Pulse" x="36" y="94" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="7.6250000000000009" bottom="0.65000000000000002"/>
-      <Tunnel name="Packet Pulse" x="84" y="51" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="7.6250000000000009" bottom="0.65000000000000002"/>
+      <Tunnel name="~{Packet Pulse}" x="84" y="80" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="7.8035714285714288" bottom="0.82857142857142851"/>
       <Tunnel name="~{Packet Pulse}" x="36" y="64" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="7.8035714285714288" bottom="0.82857142857142851"/>
       <Tunnel name="~{Packet Pulse}" x="129" y="27" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="7.8035714285714288" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Packet Pulse}" x="84" y="51" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="7.8035714285714288" bottom="0.82857142857142851"/>
       <Tunnel name="~{Code Pulse}" x="36" y="74" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="7.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Code Pulse}" x="129" y="19" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="7.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="Clear Packet Waiting" x="36" y="84" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="11.725000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="Clear Packet Waiting" x="39" y="30" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="11.725000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="Clear Code Waiting" x="36" y="89" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="11.025" bottom="0.65000000000000002"/>
       <Tunnel name="Clear Code Waiting" x="39" y="32" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="11.025" bottom="0.65000000000000002"/>
+      <Tunnel name="Packet Pulse_{2}" x="36" y="119" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="8.0250000000000004" bottom="0.65000000000000002"/>
+      <Tunnel name="Packet Pulse_{2}" x="138" y="100" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="8.0250000000000004" bottom="0.65000000000000002"/>
+      <Tunnel name="Packet Pulse_{2}" x="180" y="102" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="8.0250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="Data" x="63" y="59" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="Data" x="84" y="47" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="Read_{2}" x="39" y="28" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.0250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="Read_{2}" x="50" y="26" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="4.0250000000000004" bottom="0.65000000000000002"/>
+      <Tunnel name="~{Had Packet}" x="145" y="104" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.003571428571429" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Had Packet}" x="180" y="100" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="7.003571428571429" bottom="0.82857142857142851"/>
       <Splitter name="" x="155" y="72" rotation="East" bitWidth="8" fanOut="8" gridSpacing="2" appearance="left_handed" endOffset="6" splitIndices="7 6 5 4 3 2 1 0"/>
       <Tunnel name="S0" x="153" y="58" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="S1" x="153" y="60" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
