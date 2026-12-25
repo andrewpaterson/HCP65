@@ -48,6 +48,7 @@ Update and route
 [ ] Computer/SD Card/SD Card Write Signals
 [ ] Computer/SDRAM/Microcode Memory
 [ ] Computer/SNES/SNES Controller Clock
+[ ] Computer/UART/TTL5V
 [ ] Computer/UART/UART Board
 [ ] Computer/VIA/VIA Board
 [ ] Computer/VIA/VIA Control
