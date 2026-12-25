@@ -107,6 +107,9 @@ all still in the schematic)
    Instruction Code, MPU NMI, Device Decode stage A/B and Processor Full
    Device) and re-route IC10.
 
+   Fixed in the schematic 2026-12-25, and in the library.  The PCB is still
+   to be updated and routed.
+
 5. The interrupt depth counters are held clear (IC9, IC5)
 
    The 74HCT193's MR (pin 14 on both) is active high, but it is on ~{Reset}.
