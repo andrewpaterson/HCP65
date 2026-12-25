@@ -3,6 +3,10 @@ SD Card Clock - schematic faults
 
 From the socket review of 2026-11-23.  The board's own circuit hasn't been reviewed.
 
+Changed in the schematic 2026-12-25: IC6 pin 2 is on ~{Wait For Start Bit}, a new input on socket pin 3, which holds
+the halves until a block's start bit has gone.  See ../SD Card Board/SD Card Board Faults.txt, fault 6.  The PCB is
+still to be updated and routed.
+
 1. The socket symbol has ~Write Read Start one pin off (pins 14 and 15)
 
    On this board ~{Write Read Start} is on pin 15 and pin 14 isn't connected.  The HCP65:SD_Card_Clock symbol puts it

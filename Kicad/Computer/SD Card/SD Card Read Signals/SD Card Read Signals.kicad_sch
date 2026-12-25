@@ -10,6 +10,399 @@
 		(rev "V0")
 	)
 	(lib_symbols
+		(symbol "Nexperia:74LVC74APW,118"
+			(pin_names
+				(offset 0.762)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "IC"
+				(at 12.065 5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "74LVC74APW,118"
+				(at 12.7 3.175 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(bold yes)
+					)
+				)
+			)
+			(property "Footprint" "SamacSys_Parts:SOP65P640X110-14N"
+				(at 24.765 -25.4 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC74A.pdf"
+				(at 24.765 -27.94 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Description" "D-type flip-flop"
+				(at 12.7 -23.495 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Height" "1.1"
+				(at 24.765 -33.02 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Mouser Part Number" "771-74LVC74APW-T"
+				(at 24.765 -35.56 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Nexperia/74LVC74APW118?qs=me8TqzrmIYVtXwVfet0lzw%3D%3D"
+				(at 24.765 -38.1 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Manufacturer_Name" "Nexperia"
+				(at 24.765 -40.64 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Manufacturer_Part_Number" "74LVC74APW,118"
+				(at 24.765 -43.18 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Silkscreen" "74LVC74"
+				(at 12.7 -26.035 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Garbage" "74LVC74A - Dual D-type flip-flop with set and reset; positive-edge trigger@en-us"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "74LVC74APW,118_0_0"
+				(pin input clock
+					(at 0 0 0)
+					(length 5.08)
+					(name "1CP"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input inverted
+					(at 0 -2.54 0)
+					(length 5.08)
+					(name "~{1SD}"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at 0 -5.08 0)
+					(length 5.08)
+					(name "1D"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input inverted
+					(at 0 -7.62 0)
+					(length 5.08)
+					(name "~{1RD}"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input clock
+					(at 0 -10.16 0)
+					(length 5.08)
+					(name "2CP"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "11"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input inverted
+					(at 0 -12.7 0)
+					(length 5.08)
+					(name "~{2SD}"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "10"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at 0 -15.24 0)
+					(length 5.08)
+					(name "2D"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "12"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input inverted
+					(at 0 -17.78 0)
+					(length 5.08)
+					(name "~{2RD}"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "13"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -20.32 0)
+					(length 5.08)
+					(hide yes)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 25.4 0 180)
+					(length 5.08)
+					(hide yes)
+					(name "3V"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "14"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output line
+					(at 25.4 -2.54 180)
+					(length 5.08)
+					(name "1Q"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output inverted
+					(at 25.4 -5.08 180)
+					(length 5.08)
+					(name "~{1Q}"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output line
+					(at 25.4 -12.7 180)
+					(length 5.08)
+					(name "2Q"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output inverted
+					(at 25.4 -15.24 180)
+					(length 5.08)
+					(name "~{2Q}"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "74LVC74APW,118_0_1"
+				(polyline
+					(pts
+						(xy 5.08 1.905) (xy 20.32 1.905) (xy 20.32 -22.225) (xy 5.08 -22.225) (xy 5.08 1.905)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Diodes_Inc:AP7365-33WG-7"
 			(pin_names
 				(offset 0.762)
@@ -5783,16 +6176,6 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "(Count Enable)"
-		(exclude_from_sim no)
-		(at 84.836 110.744 0)
-		(effects
-			(font
-				(size 1 1)
-			)
-		)
-		(uuid "00c7df23-f19d-4864-9ba9-d58a1220dfd6")
-	)
 	(junction
 		(at 76.2 177.8)
 		(diameter 0)
@@ -5808,10 +6191,6 @@
 	(no_connect
 		(at 185.42 88.9)
 		(uuid "1184557f-2916-4bbb-ad2b-5578cb5719f2")
-	)
-	(no_connect
-		(at 63.5 87.63)
-		(uuid "16e006ce-5f7d-450e-b85f-13b71249a842")
 	)
 	(no_connect
 		(at 223.52 101.6)
@@ -5848,6 +6227,18 @@
 	(no_connect
 		(at 100.33 53.34)
 		(uuid "fd7fcd8b-deb5-4fe8-869d-e478e7a18622")
+	)
+	(no_connect
+		(at 260.35 88.9)
+		(uuid "9d6eca6e-c5d4-43fd-a76e-95a196b21595")
+	)
+	(no_connect
+		(at 260.35 93.98)
+		(uuid "06d8220d-3550-4371-8c44-5dfab0809085")
+	)
+	(no_connect
+		(at 218.44 147.32)
+		(uuid "479ddaf7-0d86-4fa7-b79a-74929495e377")
 	)
 	(wire
 		(pts
@@ -6099,7 +6490,17 @@
 		)
 		(uuid "fd7d1a4b-65a9-4172-b81c-754f840bbed8")
 	)
-	(label "DAT_{0..3} Zero"
+	(wire
+		(pts
+			(xy 64.77 87.63) (xy 63.5 87.63)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c1835bed-de88-4e3b-839d-f2094add5cd2")
+	)
+	(label "~{Wait For Read Transmit}"
 		(at 115.57 140.97 180)
 		(effects
 			(font
@@ -6159,7 +6560,7 @@
 		)
 		(uuid "128b38ab-1306-4a01-a1ae-ab349efd82b6")
 	)
-	(label "DAT2"
+	(label "GND"
 		(at 234.95 92.71 180)
 		(effects
 			(font
@@ -6219,7 +6620,7 @@
 		)
 		(uuid "20727317-a32d-4aa4-ae1d-3f86c8f4c1f5")
 	)
-	(label "3.3V"
+	(label "Read Funk Step"
 		(at 115.57 105.41 180)
 		(effects
 			(font
@@ -6278,16 +6679,6 @@
 			(justify right bottom)
 		)
 		(uuid "2822b179-ea20-486d-98f9-e3d8b1d3daba")
-	)
-	(label "DAT0+DAT1"
-		(at 260.35 88.9 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "28fcbd08-1ee1-47fb-a2d7-eb2f8b77fdbb")
 	)
 	(label "GND"
 		(at 160.02 88.9 180)
@@ -6399,16 +6790,6 @@
 		)
 		(uuid "46b9a5dd-ec7f-40e2-9eb4-b5bab344ef2e")
 	)
-	(label "DAT2+DAT3"
-		(at 260.35 93.98 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "4a59e2bd-cc36-4339-8306-6e1c9b2f68eb")
-	)
 	(label "~{Write Count Low Address}"
 		(at 149.86 40.64 180)
 		(effects
@@ -6449,7 +6830,7 @@
 		)
 		(uuid "515a6ee8-980b-4805-8783-d0e51eda3313")
 	)
-	(label "~{DAT_{0..3} Zero}"
+	(label "Wait For Read Transmit"
 		(at 140.97 140.97 0)
 		(effects
 			(font
@@ -6489,7 +6870,7 @@
 		)
 		(uuid "58fcb1cd-c186-4a2d-b0e6-7dd3d441a18b")
 	)
-	(label "~{DAT_{0..3} Zero}"
+	(label "~{Start Bit}"
 		(at 234.95 105.41 180)
 		(effects
 			(font
@@ -6559,7 +6940,7 @@
 		)
 		(uuid "5eb14b71-cdaa-419b-8272-23510c32911b")
 	)
-	(label "DAT2+DAT3"
+	(label "Start Bit"
 		(at 234.95 100.33 180)
 		(effects
 			(font
@@ -6619,7 +7000,7 @@
 		)
 		(uuid "6b837bb6-66be-4323-979f-522c36a8740a")
 	)
-	(label "DAT0"
+	(label "GND"
 		(at 234.95 87.63 180)
 		(effects
 			(font
@@ -6649,7 +7030,7 @@
 		)
 		(uuid "71db8b90-9313-465b-90eb-83d6f1a30807")
 	)
-	(label "Read Funk Clock"
+	(label "Fast CLK"
 		(at 115.57 90.17 180)
 		(effects
 			(font
@@ -6739,7 +7120,7 @@
 		)
 		(uuid "81f43fd3-e0b6-4a0a-baf0-8bb8d4ac73a4")
 	)
-	(label "~{Read Transmit Started}"
+	(label "~{Wait For Start Bit}"
 		(at 74.93 46.99 180)
 		(effects
 			(font
@@ -6819,7 +7200,7 @@
 		)
 		(uuid "90d3a2db-a6aa-4aa5-acd8-a1295a251282")
 	)
-	(label "DAT_{0..3} Zero"
+	(label "~{Wait For Start Bit}"
 		(at 260.35 99.06 0)
 		(effects
 			(font
@@ -6829,7 +7210,7 @@
 		)
 		(uuid "9118acc8-4030-40a1-8382-4576ad0d3e02")
 	)
-	(label "DAT0+DAT1"
+	(label "~{Wait For Read Transmit}"
 		(at 234.95 97.79 180)
 		(effects
 			(font
@@ -6929,7 +7310,7 @@
 		)
 		(uuid "a0593d77-c2e6-4240-bb2a-9128f3bb7151")
 	)
-	(label "~{Write Read Start}"
+	(label "3.3V"
 		(at 74.93 44.45 180)
 		(effects
 			(font
@@ -6949,7 +7330,7 @@
 		)
 		(uuid "a6e893be-be50-4fc9-ab1b-dac4906dc739")
 	)
-	(label "DAT3"
+	(label "GND"
 		(at 234.95 95.25 180)
 		(effects
 			(font
@@ -7069,7 +7450,7 @@
 		)
 		(uuid "cecf64c0-2b15-43a4-8289-32482125e897")
 	)
-	(label "Read Funk Clock"
+	(label "Read Funk Step"
 		(at 175.26 53.34 0)
 		(effects
 			(font
@@ -7229,7 +7610,7 @@
 		)
 		(uuid "fb8134ed-a7cd-43b8-b1fa-056fa8eec565")
 	)
-	(label "DAT1"
+	(label "GND"
 		(at 234.95 90.17 180)
 		(effects
 			(font
@@ -7248,6 +7629,156 @@
 			(justify right bottom)
 		)
 		(uuid "feb06b2b-ed20-4b1b-92a6-a2e3c444088d")
+	)
+	(label "Fast CLK"
+		(at 193.04 132.08 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "d9f2bbb9-af17-4508-89e2-c57c40381980")
+	)
+	(label "Wait For Read Transmit"
+		(at 193.04 134.62 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "c81c7573-c01f-4ca8-9cb1-9b0eb2511d85")
+	)
+	(label "DAT0"
+		(at 193.04 137.16 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "5f9deaf9-225b-48a3-ada6-54227575ce8a")
+	)
+	(label "~{Start Bit}"
+		(at 193.04 139.7 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "6283098e-bfcc-4de1-a92a-058e8b4618de")
+	)
+	(label "Fast CLK"
+		(at 193.04 142.24 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "bcbab17d-8cdc-4593-b675-7fe557484da0")
+	)
+	(label "3.3V"
+		(at 193.04 144.78 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "9411cfb8-7e92-463b-9bca-84e280a8c589")
+	)
+	(label "Read Data Wide"
+		(at 193.04 147.32 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "849317e9-f3b3-4973-aaea-b39eaf160189")
+	)
+	(label "~{Reset}"
+		(at 193.04 149.86 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "5c5b182b-dad3-448e-a12e-d702cc95b934")
+	)
+	(label "GND"
+		(at 193.04 152.4 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "8f37fea7-5782-4901-bd59-94ee14de47b1")
+	)
+	(label "3.3V"
+		(at 218.44 132.08 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "2a7efd1c-e1bf-462a-9276-4ac46a43054d")
+	)
+	(label "~{Start Bit}"
+		(at 218.44 134.62 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "48ddb0c5-809e-4588-87be-f5a64f986e11")
+	)
+	(label "Start Bit"
+		(at 218.44 137.16 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "f6af3f7c-b89a-4b95-b53f-42c06e8322fc")
+	)
+	(label "Count Enable"
+		(at 218.44 144.78 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "7a4c4950-d9e5-4641-8338-6f81e05ab190")
+	)
+	(label "3.3V"
+		(at 153.67 187.96 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "2c09208a-838c-46c0-bf57-04343a574718")
+	)
+	(label "GND"
+		(at 158.75 187.96 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "3126ddaf-19fe-4b64-98cc-08c6a100b58b")
 	)
 	(global_label "~{Read CRC Started}"
 		(shape output)
@@ -7657,7 +8188,7 @@
 			)
 		)
 	)
-	(global_label "~{Read Transmit Started}"
+	(global_label "~{Wait For Start Bit}"
 		(shape output)
 		(at 64.77 115.57 0)
 		(fields_autoplaced yes)
@@ -7825,7 +8356,7 @@
 			)
 		)
 	)
-	(global_label "Read Data Wide"
+	(global_label "Count Enable"
 		(shape output)
 		(at 64.77 110.49 0)
 		(fields_autoplaced yes)
@@ -7991,6 +8522,30 @@
 					(size 1.27 1.27)
 				)
 				(justify right)
+				(hide yes)
+			)
+		)
+	)
+	(global_label "Fast CLK"
+		(shape input)
+		(at 64.77 87.63 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.2)
+				(bold yes)
+			)
+			(justify left)
+		)
+		(uuid "5090653b-ee35-42c0-b513-29b4f334a02a")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 82.9345 87.63 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
 				(hide yes)
 			)
 		)
@@ -10084,6 +10639,247 @@
 			(project "SD Card Read Signals"
 				(path "/5ce90b85-49a2-4937-86c7-662b0d6f8431"
 					(reference "C2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Nexperia:74LVC74APW,118")
+		(at 193.04 132.08 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "4db8f8fa-c4ab-4cbf-92a3-fd8a43b9877a")
+		(property "Reference" "IC7"
+			(at 205.105 127 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "74LVC74APW,118"
+			(at 205.74 128.905 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+					(bold yes)
+				)
+			)
+		)
+		(property "Footprint" "SamacSys_Parts:SOP65P640X110-14N"
+			(at 217.805 157.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC74A.pdf"
+			(at 217.805 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Description" "D-type flip-flop"
+			(at 205.74 155.575 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Height" "1.1"
+			(at 217.805 165.1 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Mouser Part Number" "771-74LVC74APW-T"
+			(at 217.805 167.64 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Nexperia/74LVC74APW118?qs=me8TqzrmIYVtXwVfet0lzw%3D%3D"
+			(at 217.805 170.18 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer_Name" "Nexperia"
+			(at 217.805 172.72 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer_Part_Number" "74LVC74APW,118"
+			(at 217.805 175.26 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Silkscreen" "74LVC74"
+			(at 205.74 158.115 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Garbage" "74LVC74A - Dual D-type flip-flop with set and reset; positive-edge trigger@en-us"
+			(at 193.04 132.08 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "3d49a78c-a1a8-4e7a-b8d3-4fdcf2f304b0")
+		)
+		(pin "5"
+			(uuid "6ab819a0-bfe6-4159-8c4f-6bfc4a076623")
+		)
+		(pin "8"
+			(uuid "b9c2f47e-1f22-4fbd-bb84-d3c22aa863f4")
+		)
+		(pin "3"
+			(uuid "b481e7f4-d29a-478e-8288-cc56e6738d13")
+		)
+		(pin "11"
+			(uuid "da17cdef-f6b2-4a61-ad86-94669e783708")
+		)
+		(pin "13"
+			(uuid "302b5b27-2ccf-415b-9c78-aac291502888")
+		)
+		(pin "10"
+			(uuid "07667c42-14b3-4c5c-8d6e-2a0fce8b96b7")
+		)
+		(pin "14"
+			(uuid "6f394286-f4be-4376-90c8-9ddba8fea9f4")
+		)
+		(pin "12"
+			(uuid "236acbdf-e2c8-490d-836a-1291caa644e8")
+		)
+		(pin "4"
+			(uuid "cbb39d49-1966-4a3e-88e3-e7c24ddeef4c")
+		)
+		(pin "6"
+			(uuid "a19feb59-c048-416f-bf8b-61e96fc4201f")
+		)
+		(pin "2"
+			(uuid "10aaa976-bd14-416f-8476-d329b1841a8f")
+		)
+		(pin "7"
+			(uuid "fcafdf43-f1a4-45af-bc81-8bbd73671090")
+		)
+		(pin "9"
+			(uuid "e3d1125f-9771-4d31-9cbe-6864a64ae5e9")
+		)
+		(instances
+			(project "SD Card Read Signals"
+				(path "/5ce90b85-49a2-4937-86c7-662b0d6f8431"
+					(reference "IC7")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "HCP65:C_0805")
+		(at 153.67 187.96 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "9238f372-fa17-4076-8499-afe3f9aa9173")
+		(property "Reference" "C12"
+			(at 155.956 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1μF"
+			(at 156.21 190.5 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "SamacSys_Parts:C_0805"
+			(at 170.434 195.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 155.8925 187.6425 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 153.67 187.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "f580f3a6-c2c7-4ce8-a248-7ee3dc4a9cc3")
+		)
+		(pin "2"
+			(uuid "e1a4c52a-ed22-421b-ae35-f2bed762907f")
+		)
+		(instances
+			(project "SD Card Read Signals"
+				(path "/5ce90b85-49a2-4937-86c7-662b0d6f8431"
+					(reference "C12")
 					(unit 1)
 				)
 			)

@@ -2,7 +2,7 @@ SD Card Read Function - schematic faults
 ========================================
 
 Found by running the SD Card Board in LogiCim, 2026-12-24.  The rest of the board hasn't been reviewed.  The counters
-don't count at all as it is: see SD Card Board Faults.txt, fault 2.  This one shows once they do.
+didn't count at all: see SD Card Board Faults.txt, fault 2.  This one shows once they do.
 
 1. The count ends too late (IC3, IC4, IC5)
 
@@ -10,9 +10,18 @@ don't count at all as it is: see SD Card Board Faults.txt, fault 2.  This one sh
    ~{TCD}_{8..11}) ends the block.  A borrow only lasts while Second Half CLK is low, which is one Fast CLK, 50ns at
    20MHz.  Each counter takes about 23ns to pass it along, so it needs about 70ns, and more with slower parts.
 
-   Effect: the block ends a byte late, and the board writes one byte past the end of the buffer in main memory.  A count
-   of one less only hides it: how late it ends depends on how fast the parts are.
+   Effect: the block ends a byte late, and the board writes one byte past the end of the buffer in main memory.  A
+   count of one less only hides it: how late it ends depends on how fast the parts are.
 
    Fix: counters that all change on the same clock, for example 74LVC163s clocked by Fast CLK.  They count up, so the
-   count has to reach them inverted.  Their load is clocked too, so it needs a load that lasts a whole Fast CLK: see SD
-   Card Board Faults.txt, fault 11.
+   count has to reach them inverted.  Their load is clocked too, so it needs a load that lasts a whole Fast CLK: see
+   SD Card Board Faults.txt, fault 11.
+
+   Fixed in the schematic 2026-12-25:
+   - IC3, IC4 and IC5 are 74LVC163s on 3.3V, clocked by Fast CLK (J7 pin 35, which wasn't connected) and enabled by
+     Second Half CLK, on the footprint the 74HCT193s had.
+   - IC7, a new 74LCX540, inverts D0 to D7 for the count latches IC2 and IC6.
+   - IC8, a new 74LVC1G00, makes ~{TCD}_{8..11} from IC5's TC and Second Half CLK.
+   - J7 pin 5 is ~{Wait For Start Bit}, and pins 21 and 22 aren't connected.
+   - C8 and C9 are new, and C1 to C3 are on 3.3V.
+   The PCB is still to be updated and routed.

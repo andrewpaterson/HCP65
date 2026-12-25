@@ -110357,11 +110357,10 @@
 					)
 				)
 			)
-			(pin no_connect line
+			(pin input inverted
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(hide yes)
-				(name "N.C."
+				(name "~{Wait_For_Start_Bit}"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -112959,7 +112958,7 @@
 			(pin input inverted
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "~{Read_Transmit_Started}"
+				(name "~{Wait_For_Start_Bit}"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -113244,10 +113243,11 @@
 					)
 				)
 			)
-			(pin output inverted
+			(pin no_connect line
 				(at 35.56 -53.34 180)
 				(length 5.08)
-				(name "~{TCD}_{0..3}"
+				(hide yes)
+				(name "N.C."
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -113262,10 +113262,11 @@
 					)
 				)
 			)
-			(pin output inverted
+			(pin no_connect line
 				(at 35.56 -50.8 180)
 				(length 5.08)
-				(name "~{TCD}_{4..7}"
+				(hide yes)
+				(name "N.C."
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -113478,11 +113479,10 @@
 					)
 				)
 			)
-			(pin no_connect line
-				(at 35.56 -10.16 180)
+			(pin input clock
+				(at -5.08 -22.86 0)
 				(length 5.08)
-				(hide yes)
-				(name "N.C."
+				(name "Fast_CLK"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -114027,7 +114027,7 @@
 			(pin output inverted
 				(at 35.56 -30.48 180)
 				(length 5.08)
-				(name "~{Read_Transmit_Started}"
+				(name "~{Wait_For_Start_Bit}"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -114063,7 +114063,7 @@
 			(pin output line
 				(at 35.56 -48.26 180)
 				(length 5.08)
-				(name "Read_Data_Wide"
+				(name "Count_Enable"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -114222,11 +114222,10 @@
 					)
 				)
 			)
-			(pin no_connect line
-				(at 35.56 -15.24 180)
+			(pin input clock
+				(at -5.08 -25.4 0)
 				(length 5.08)
-				(hide yes)
-				(name "N.C."
+				(name "Fast_CLK"
 					(effects
 						(font
 							(size 1.27 1.27)

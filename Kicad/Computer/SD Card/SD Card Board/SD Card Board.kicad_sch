@@ -11202,11 +11202,10 @@
 						)
 					)
 				)
-				(pin no_connect line
+				(pin input inverted
 					(at -5.08 -10.16 0)
 					(length 5.08)
-					(hide yes)
-					(name "N.C."
+					(name "~{Wait_For_Start_Bit}"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -13760,7 +13759,7 @@
 				(pin input inverted
 					(at -5.08 -5.08 0)
 					(length 5.08)
-					(name "~{Read_Transmit_Started}"
+					(name "~{Wait_For_Start_Bit}"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -14045,10 +14044,11 @@
 						)
 					)
 				)
-				(pin output inverted
+				(pin no_connect line
 					(at 35.56 -53.34 180)
 					(length 5.08)
-					(name "~{TCD}_{0..3}"
+					(hide yes)
+					(name "N.C."
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -14063,10 +14063,11 @@
 						)
 					)
 				)
-				(pin output inverted
+				(pin no_connect line
 					(at 35.56 -50.8 180)
 					(length 5.08)
-					(name "~{TCD}_{4..7}"
+					(hide yes)
+					(name "N.C."
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -14279,11 +14280,10 @@
 						)
 					)
 				)
-				(pin no_connect line
-					(at 35.56 -10.16 180)
+				(pin input clock
+					(at -5.08 -22.86 0)
 					(length 5.08)
-					(hide yes)
-					(name "N.C."
+					(name "Fast_CLK"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -14817,7 +14817,7 @@
 				(pin output inverted
 					(at 35.56 -30.48 180)
 					(length 5.08)
-					(name "~{Read_Transmit_Started}"
+					(name "~{Wait_For_Start_Bit}"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -14853,7 +14853,7 @@
 				(pin output line
 					(at 35.56 -48.26 180)
 					(length 5.08)
-					(name "Read_Data_Wide"
+					(name "Count_Enable"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -15012,11 +15012,10 @@
 						)
 					)
 				)
-				(pin no_connect line
-					(at 35.56 -15.24 180)
+				(pin input clock
+					(at -5.08 -25.4 0)
 					(length 5.08)
-					(hide yes)
-					(name "N.C."
+					(name "Fast_CLK"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -17872,10 +17871,6 @@
 		(uuid "36c418d3-51a4-46d9-bb8d-900cd7f1a2b0")
 	)
 	(no_connect
-		(at 571.5 355.6)
-		(uuid "3c19083d-4705-4d22-87b0-b9304f72b9e6")
-	)
-	(no_connect
 		(at 320.04 281.94)
 		(uuid "408cff0a-cad9-4e76-af59-e632210eaa36")
 	)
@@ -17914,10 +17909,6 @@
 	(no_connect
 		(at 571.5 322.58)
 		(uuid "5d5240e2-ca15-40d4-958d-05fdc4e32d0c")
-	)
-	(no_connect
-		(at 571.5 353.06)
-		(uuid "61f13192-bb6e-4c73-a2c0-36e05fc31465")
 	)
 	(no_connect
 		(at 396.24 196.85)
@@ -25704,7 +25695,7 @@
 		)
 		(uuid "09183fc2-49b1-4397-980b-a9c843f37650")
 	)
-	(label "Read Data Wide"
+	(label "Count Enable"
 		(at 281.94 114.3 180)
 		(effects
 			(font
@@ -27500,7 +27491,7 @@
 		)
 		(uuid "55fc8da5-bebf-43af-be76-2cce21c0baa4")
 	)
-	(label "~{Read Transmit Started}"
+	(label "~{Wait For Start Bit}"
 		(at 506.73 254 0)
 		(effects
 			(font
@@ -29454,7 +29445,7 @@
 		)
 		(uuid "aed23f65-2a91-4392-820b-152bf6d1d8b3")
 	)
-	(label "~{Read Transmit Started}"
+	(label "~{Wait For Start Bit}"
 		(at 530.86 307.34 180)
 		(effects
 			(font
@@ -30839,7 +30830,7 @@
 		)
 		(uuid "e9269806-f604-4084-9e23-43d88b136266")
 	)
-	(label "Read Data Wide"
+	(label "Count Enable"
 		(at 506.73 271.78 0)
 		(effects
 			(font
@@ -31311,6 +31302,36 @@
 			(justify right bottom)
 		)
 		(uuid "fffc206d-1a24-4b62-bda6-08a76602ead0")
+	)
+	(label "~{Wait For Start Bit}"
+		(at 355.6 173.99 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "b006a939-b526-4dfc-bb95-488db67c2d21")
+	)
+	(label "Fast CLK"
+		(at 466.09 248.92 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "8bdd48a7-fbe2-4fd8-9433-7c24f7bef67f")
+	)
+	(label "Fast CLK"
+		(at 530.86 325.12 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "e55e3c5c-957e-40fb-869b-3f48e9cc4713")
 	)
 	(global_label "HD1"
 		(shape tri_state)
