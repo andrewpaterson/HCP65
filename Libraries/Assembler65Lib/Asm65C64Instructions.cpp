@@ -1783,6 +1783,30 @@ bool CAsm65C64Assembler::ExtendWidth(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A branch's target, the token it starts at and its offset from an
+// instruction of one word.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CAsm65C64Assembler::BranchTarget(SAsm65Value* psTarget, SAsm65Token** ppsToken, int64* piOffset)
+{
+	*ppsToken = Peek();
+	mbRelative = true;
+	if (!Expression(psTarget))
+	{
+		return false;
+	}
+	mbRelative = false;
+	if (!RelativeTarget(psTarget, *ppsToken))
+	{
+		return false;
+	}
+	*piOffset = RelativeOffset(psTarget, muiStatementAddress, 1);
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // brac flag, target       bras flag, target       (flag: 0, 1, c, z, n, v, f or g)
 // brasa (flag, second), target    braso (flag, second), target    (second: c, z, n or v)
 // The target is an address (a value using a label), C + offset or a raw byte offset.
@@ -1800,7 +1824,6 @@ bool CAsm65C64Assembler::Branch(uint16 uiCondition)
 	int64				iOffset;
 	uint8				uiBytes;
 	int					i;
-	bool				bRelocatable;
 
 	uiSecond = 2;
 	if (uiCondition >= 2)
@@ -1828,21 +1851,11 @@ bool CAsm65C64Assembler::Branch(uint16 uiCondition)
 		return false;
 	}
 
-	psToken = Peek();
-	mbRelative = true;
-	if (!Expression(&sTarget))
+	if (!BranchTarget(&sTarget, &psToken, &iOffset))
 	{
 		return false;
 	}
-	mbRelative = false;
-	if (!RelativeTarget(&sTarget, psToken))
-	{
-		return false;
-	}
-
-	bRelocatable = TargetIsRelocatable(&sTarget);
-	iOffset = RelativeOffset(&sTarget, muiStatementAddress, 1);
-	if (!bRelocatable && (GetMinimumLength() <= 1))
+	if (!TargetIsRelocatable(&sTarget) && (GetMinimumLength() <= 1))
 	{
 		for (i = 0; i < 8; i++)
 		{
@@ -1888,7 +1901,6 @@ bool CAsm65C64Assembler::BranchEqual(uint16 uiSub)
 	int64				iOffset;
 	uint8				uiBytes;
 	int					i;
-	bool				bRelocatable;
 
 	if (!Expect(AP65_LeftRound, "'('") || !Flag(&uiFirst, false, "a status flag") || !Expect(AP65_Comma, "','") ||
 		!Flag(&uiSecond, false, "a status flag") || !Expect(AP65_RightRound, "')'") || !Expect(AP65_Comma, "','"))
@@ -1897,21 +1909,11 @@ bool CAsm65C64Assembler::BranchEqual(uint16 uiSub)
 	}
 	uiFlags = (uint16)((uiFirst << 13) | (uiSecond << 10) | (uiSub << 6) | (2 << 4) | 12);
 
-	psToken = Peek();
-	mbRelative = true;
-	if (!Expression(&sTarget))
+	if (!BranchTarget(&sTarget, &psToken, &iOffset))
 	{
 		return false;
 	}
-	mbRelative = false;
-	if (!RelativeTarget(&sTarget, psToken))
-	{
-		return false;
-	}
-
-	bRelocatable = TargetIsRelocatable(&sTarget);
-	iOffset = RelativeOffset(&sTarget, muiStatementAddress, 1);
-	if (!bRelocatable && (GetMinimumLength() <= 1))
+	if (!TargetIsRelocatable(&sTarget) && (GetMinimumLength() <= 1))
 	{
 		for (i = 0; i < 4; i++)
 		{
@@ -2315,12 +2317,30 @@ bool CAsm65C64Assembler::BitIndex(uint16* puiStyle, uint16* puiWord, bool bForce
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A bit to a status flag (uiSub 4) or a flag to a bit (5).
+//
+//////////////////////////////////////////////////////////////////////////
+void CAsm65C64Assembler::EmitStatusBit(uint16 uiSub, uint8 uiFlag, E65Register eRegister, uint16 uiStyle, uint16 uiWord)
+{
+	SAsm65C64Instruction	sInstruction;
+
+	StartInstruction(&sInstruction, (uint16)((uiFlag << 13) | (eRegister << 10) | (uiStyle << 7) | (uiSub << 4) | 15));
+	if (uiStyle >= 6)
+	{
+		sInstruction.auiWords[1] = uiWord;
+		sInstruction.uiWords = 2;
+	}
+	Emit(&sInstruction);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // bist flag, (R, index): bit index of R into the flag (c, z, n, v, f or g).
 //
 //////////////////////////////////////////////////////////////////////////
 bool CAsm65C64Assembler::BitToStatus(void)
 {
-	SAsm65C64Instruction	sInstruction;
 	E65Register			eRegister;
 	uint8				uiFlag;
 	uint16				uiStyle;
@@ -2332,13 +2352,7 @@ bool CAsm65C64Assembler::BitToStatus(void)
 		return false;
 	}
 
-	StartInstruction(&sInstruction, (uint16)((uiFlag << 13) | (eRegister << 10) | (uiStyle << 7) | (4 << 4) | 15));
-	if (uiStyle >= 6)
-	{
-		sInstruction.auiWords[1] = uiWord;
-		sInstruction.uiWords = 2;
-	}
-	Emit(&sInstruction);
+	EmitStatusBit(4, uiFlag, eRegister, uiStyle, uiWord);
 	return true;
 }
 
@@ -2352,7 +2366,6 @@ bool CAsm65C64Assembler::BitToStatus(void)
 //////////////////////////////////////////////////////////////////////////
 bool CAsm65C64Assembler::StatusToBit(void)
 {
-	SAsm65C64Instruction	sInstruction;
 	SAsm65Token*		psToken;
 	E65Register			eRegister;
 	E65Register			eRepeat;
@@ -2424,13 +2437,7 @@ bool CAsm65C64Assembler::StatusToBit(void)
 		return false;
 	}
 
-	StartInstruction(&sInstruction, (uint16)((uiFlag << 13) | (eRegister << 10) | (uiStyle << 7) | (5 << 4) | 15));
-	if (uiStyle >= 6)
-	{
-		sInstruction.auiWords[1] = uiWord;
-		sInstruction.uiWords = 2;
-	}
-	Emit(&sInstruction);
+	EmitStatusBit(5, uiFlag, eRegister, uiStyle, uiWord);
 	return true;
 }
 
