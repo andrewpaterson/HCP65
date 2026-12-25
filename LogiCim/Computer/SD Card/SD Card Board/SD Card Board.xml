@@ -18,7 +18,7 @@
     <Include file="../SD Card Read Signals/SD Card Read Signals.xml"/>
     <Include file="../SD Card Write Data/SD Card Write Data.xml"/>
     <Include file="../SD Card Write Signals/SD Card Write Signals.xml"/>
-    <Schematic file="../../../../Kicad/Computer/SD Card/SD Card Board/SD Card Board.kicad_sch" madeWith="12" contents="-2425670939713894659" converted="7237608983093718961" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/SD Card/SD Card Board/SD Card Board.kicad_sch" madeWith="12" contents="2355458645830866793" converted="7440116850081743072" pinsPlaced="false">
       <Connector reference="J1" pins="98">
         <ConnectorPin number="A1" x="57.149999999999999" y="115.56999999999999"/>
         <ConnectorPin number="A2" x="57.149999999999999" y="118.11"/>
@@ -875,6 +875,7 @@
           <Pin name="J5-20" alignment="left" anchour="negative" weight="20"/>
         </Pins>
       </Subcircuit>
+      <Logic74Unit name="IC2" x="347" y="308" rotation="East" schematicSymbol="a02177c7-1f29-429e-acf3-5f6430c55737" schematicPins="Input 0=2,Input 1=1,Output=4" family="LVC" explicitPowerPorts="false" vccRail="3.3V" gndRail="GND" partType="1G02" unit="A" pinSpacing="2"/>
       <Ground name="GND" x="20" y="160" rotation="East" rail="GND"/>
       <PositivePower name="12V" x="21" y="95" rotation="East" riseTime="1000000" rail="12V" voltage="12"/>
       <PositivePower name="3.3V" x="353" y="18" rotation="West" riseTime="1000000" rail="3.3V" voltage="3.29999995"/>
@@ -893,6 +894,9 @@
       <Tunnel name="GND" x="77" y="166" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="234" y="17" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="234" y="19" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="Write Clear Interrupt" x="222" y="211" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="11.525" bottom="0.65000000000000002"/>
+      <Tunnel name="Write Clear Interrupt" x="165" y="159" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="11.525" bottom="0.65000000000000002"/>
+      <Tunnel name="Write Clear Interrupt" x="346" y="309" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="11.525" bottom="0.65000000000000002"/>
       <Tunnel name="5V" x="82" y="334" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="Second Half CLK" x="399" y="147" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="9.9250000000000007" bottom="0.65000000000000002"/>
       <Tunnel name="Second Half CLK" x="391" y="185" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="9.9250000000000007" bottom="0.65000000000000002"/>
@@ -953,8 +957,6 @@
       <Tunnel name="MD7" x="424" y="145" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
       <Tunnel name="MD7" x="78" y="300" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
       <Tunnel name="~{Reset}" x="309" y="42" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
-      <Tunnel name="~{Reset}" x="391" y="183" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
-      <Tunnel name="~{Reset}" x="310" y="143" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}" x="171" y="15" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}" x="235" y="65" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}" x="440" y="263" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
@@ -967,9 +969,14 @@
       <Tunnel name="Write Data" x="309" y="90" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="6.3250000000000011" bottom="0.65000000000000002"/>
       <Tunnel name="~{TCD}_{8..11}" x="391" y="199" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="5.003571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{TCD}_{8..11}" x="478" y="287" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="5.003571428571429" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Reset Read}" x="391" y="183" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="7.1035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Reset Read}" x="310" y="143" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="7.1035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Reset Read}" x="350" y="308" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Stop Read Funk}" x="435" y="205" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="9.6035714285714295" bottom="0.82857142857142851"/>
       <Tunnel name="~{Stop Read Funk}" x="310" y="147" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="9.6035714285714295" bottom="0.82857142857142851"/>
       <Tunnel name="~{Stop Read Funk}" x="222" y="215" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="9.6035714285714295" bottom="0.82857142857142851"/>
+      <Tunnel name="Reset" x="171" y="17" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="Reset" x="346" y="307" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.9249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="~{A3}" x="171" y="13" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="2.5035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{A3}" x="135" y="141" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.5035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Device Select}" x="137" y="5" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="8.1035714285714278" bottom="0.82857142857142851"/>
@@ -1784,9 +1791,9 @@
       <Trace x0="345" y0="113" x1="345" y1="83"/>
       <Trace x0="327" y0="113" x1="345" y1="113"/>
       <Trace x0="327" y0="139" x1="327" y1="113"/>
-      <Trace x0="304" y0="139" x1="327" y1="139"/>
-      <Trace x0="304" y0="145" x1="304" y1="139"/>
-      <Trace x0="310" y0="145" x1="304" y1="145"/>
+      <Trace x0="301" y0="139" x1="327" y1="139"/>
+      <Trace x0="301" y0="145" x1="301" y1="139"/>
+      <Trace x0="310" y0="145" x1="301" y1="145"/>
       <Trace x0="367" y0="97" x1="393" y1="97"/>
       <Trace x0="367" y0="143" x1="367" y1="97"/>
       <Trace x0="345" y0="143" x1="367" y1="143"/>
@@ -1826,9 +1833,9 @@
       <Trace x0="288" y0="149" x1="310" y1="149"/>
       <Trace x0="288" y0="161" x1="288" y1="149"/>
       <Trace x0="165" y0="161" x1="288" y1="161"/>
-      <Trace x0="213" y0="17" x1="213" y1="7"/>
-      <Trace x0="172" y0="17" x1="213" y1="17"/>
-      <Trace x0="172" y0="32" x1="172" y1="17"/>
+      <Trace x0="220" y0="18" x1="220" y1="7"/>
+      <Trace x0="172" y0="18" x1="220" y1="18"/>
+      <Trace x0="172" y0="32" x1="172" y1="18"/>
       <Trace x0="165" y0="32" x1="172" y1="32"/>
       <Trace x0="165" y0="77" x1="165" y1="32"/>
       <Trace x0="134" y0="77" x1="165" y1="77"/>
