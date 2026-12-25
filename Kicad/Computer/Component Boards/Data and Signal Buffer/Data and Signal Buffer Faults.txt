@@ -36,12 +36,13 @@ What the board does there:
    HD1=1, HD2=1 is 6 hold cycles but reaches the counter as 3.  The fix is on the Processor Board (swap B23 pins 5 and
    7); this board passes the bits straight through.
 
-4. Possible: the device clocks only run during a device access
+4. The device clocks only run during a device access
 
    Device CLK and ~{Device CLK} go through IC2, so they only run while ~{Device} is low.  In between they float up
    slowly through the 10k pull-ups, both ending high, and each release gives a slow spurious rising edge.
 
-   Effect: device boards that need a continuous PHI2 (65C22 timers, 65C51) will misbehave.
+   Effect: device boards that need a continuous PHI2 (65C22 timers, 65C51) will misbehave.  Found 2026-12-25, simulating
+   the LCD Board: its SNES Controller Clock counts Device CLK, so the controllers' clock stands still between accesses.
 
    Fix: buffer the clocks through a separate, always-enabled gate.
 

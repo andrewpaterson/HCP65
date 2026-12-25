@@ -36,6 +36,20 @@ HCP65 LCD and SNES Board - schematic faults
    them, for example decoded from a third 74LVC161 counting them.  The
    registers and the order the bits arrive in stay the same.
 
+   Fixed in the schematic 2026-12-25:
+   - Serial CP is IC2's Q3, the device clock / 256: 78kHz at 20MHz.
+   - IC6, a new 74LVC161, counts 16 of those, and IC7, a new 74LVC2G74, takes its TC with the device clock / 16.
+     IC7's Q is Serial PL: 12.8us, once every 205us.  It rises 8 device clocks after the sixteenth bit has been
+     shifted in, where it used to rise with it, and falls well before Serial CP rises.
+   - C3 and C4 are new.
+   The SNES Controller Clock's PCB is still to be updated and routed.
+
+   Two things to know:
+   - The first reading is ready 193us after the board's reset ends (at 20MHz).  Before that the ports read as anything.
+   - The device clock only runs while a device is being accessed (Data and Signal Buffer Faults.txt, fault 4), and the
+     controllers' clock with it.  They can't be read properly until that is fixed too.  With it fixed in a copy, the
+     LCD Board's test program reads $FF from both ports with nothing plugged in.
+
 Notes (as meant, not faults):
   - Registers: $400-$407 are the display's pins.  Any access to one, read or
     write, latches A0 onto E, A1 onto RS and A2 onto R/~W (IC13, 74LVC16373);
