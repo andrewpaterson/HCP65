@@ -272,6 +272,7 @@ public:
 	void	Kill(void);
 	void	Add(int32 iTemporary, int32 iStart, int32 iEnd);
 	void	AddPair(SIRReference sOne, SIRReference sOther, int32 iPosition, int32 iWeight);
+	void	AddPairOf(int32 iOne, int32 iOther, int32 iPosition, int32 iWeight);
 	bool	IsPair(int32 iOne, int32 iOther, int32 iPosition);
 	bool	IsPaired(int32 iOne, int32 iOther);
 	bool	Interferes(int32 iOne, int32 iOther, bool bSamePlace);
@@ -381,11 +382,28 @@ void CIRW65C816LiveRanges::Add(int32 iTemporary, int32 iStart, int32 iEnd)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The pair in iOne's list.
+//
+//////////////////////////////////////////////////////////////////////////
+void CIRW65C816LiveRanges::AddPairOf(int32 iOne, int32 iOther, int32 iPosition, int32 iWeight)
+{
+	int32	iPair;
+
+	iPair = (int32)maiPairOther.NumElements();
+	maiPairOther.Add(&iOther);
+	maiPairPosition.Add(&iPosition);
+	maiPairWeight.Add(&iWeight);
+	maiPairNext.Add(maiPairFirst.Get(iOne));
+	*maiPairFirst.Get(iOne) = iPair;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void CIRW65C816LiveRanges::AddPair(SIRReference sOne, SIRReference sOther, int32 iPosition, int32 iWeight)
 {
-	int32	iPair;
 	int32	iOne;
 	int32	iOther;
 
@@ -396,19 +414,8 @@ void CIRW65C816LiveRanges::AddPair(SIRReference sOne, SIRReference sOther, int32
 	iOne = (int32)sOne.Index();
 	iOther = (int32)sOther.Index();
 
-	iPair = (int32)maiPairOther.NumElements();
-	maiPairOther.Add(&iOther);
-	maiPairPosition.Add(&iPosition);
-	maiPairWeight.Add(&iWeight);
-	maiPairNext.Add(maiPairFirst.Get(iOne));
-	*maiPairFirst.Get(iOne) = iPair;
-
-	iPair = (int32)maiPairOther.NumElements();
-	maiPairOther.Add(&iOne);
-	maiPairPosition.Add(&iPosition);
-	maiPairWeight.Add(&iWeight);
-	maiPairNext.Add(maiPairFirst.Get(iOther));
-	*maiPairFirst.Get(iOther) = iPair;
+	AddPairOf(iOne, iOther, iPosition, iWeight);
+	AddPairOf(iOther, iOne, iPosition, iWeight);
 }
 
 
