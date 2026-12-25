@@ -29,3 +29,14 @@ reviewed.
    (74LVC1G04), and chooses the hold for IC8.  C16 and C17 are their 1µF.  The PCB is still to be updated and
    routed.  With this, fault 1 and VIA Board's faults 1 and 5 fixed, every access in the simulation is right at 20MHz,
    with PHI2 at CLK/2, 10MHz.
+
+3. Possible: an access can start just after the VIAs' PHI2 rises (IC4)
+
+   An access starts at any point of the VIAs' PHI2, and the selects come straight from the address decode.  Simulating
+   the VIA Board in Mainboard Small at 20MHz, a select came 5.1ns after PHI2 rose.  LogiCim's check wants a select steady
+   for 10ns after that edge.
+
+   Effect: a VIA may take an access in the cycle it came late in, and again in the next one.  The second write or read
+   is the same as the first, so it looks harmless, and the VIA Board's test passes.
+
+   Left as it is, 2026-12-25.  Fix, if it ever matters: hold the selects back until PHI2 is low.
