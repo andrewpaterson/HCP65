@@ -1,6 +1,6 @@
-Status: in progress 2026-12-25 — recorded as outstanding 2026-12-19; the five below decided, not built; the other programs' switches surveyed, and group 1 of them (step 3) removed
+Status: in progress 2026-12-25 — recorded as outstanding 2026-12-19; the five below decided, not built; the other programs' switches surveyed, group 1 of them (step 3) removed and group 2 kept and listed
 Next: step 1, the emulator's three made arguments, when I say so
-Waiting on the user: step 3's groups 2 to 8
+Waiting on the user: step 3's groups 3 to 8
 
 Cleaning up the environment variables the emulator reads
 =========================================================
@@ -58,7 +58,9 @@ the IDE's and Sculpt's were short.  The IDE's checks name theirs without HCP65_I
      runs any command by its name, clickmenu:, saveall, scroll:, closetab, references), but EXPAND, which has no step.
      Decided 2026-12-25: removed.  Built 2026-12-25.
   2. The IDE's its checks set, and HCP65_IDE_INDEX, which the IDE sets for Claude Code: 66.
-     Proposed: kept, and all listed in a table on the checks' design page.
+     Decided 2026-12-25: kept, and all listed in a table on the checks' design page, with a check that fails if the IDE
+     reads one that isn't there.  Built 2026-12-25: checks.md's Variables, with group 3's 7 as the IDE reads them too,
+     and the check variables-listed.
   3. The IDE's set by hand, 7: STEP_TIMES, PRESENT_HASH, PRESENT_HASH_AREA, CONTINUOUS, FRAMES, FRAME_INTERVAL and
      VULKAN.  Written up on checks.md and WindowLib's backends.md.  Proposed: kept.
   4. LogiCim's, 12, all in app.md's table.  Proposed: kept.
