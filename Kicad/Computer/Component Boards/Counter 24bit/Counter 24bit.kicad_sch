@@ -5320,7 +5320,7 @@
 		)
 		(uuid "d778549e-72fb-468f-8435-3636a7929d4e")
 	)
-	(label "3.3V"
+	(label "Count Enable"
 		(at 142.24 55.88 180)
 		(effects
 			(font
