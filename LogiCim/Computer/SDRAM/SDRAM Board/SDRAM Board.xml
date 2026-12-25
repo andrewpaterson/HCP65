@@ -17,7 +17,7 @@
     <Include file="../SDRAM Clock/SDRAM Clock.xml"/>
     <Include file="../SDRAM Conditions/SDRAM Conditions.xml"/>
     <Include file="../SDRAM Data Path/SDRAM Data Path.xml"/>
-    <Schematic file="../../../../Kicad/Computer/SDRAM/SDRAM Board/SDRAM Board.kicad_sch" madeWith="12" contents="9202704761911237904" converted="8139848905252387140" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/SDRAM/SDRAM Board/SDRAM Board.kicad_sch" madeWith="12" contents="2284291339873124707" converted="2696565591913245940" pinsPlaced="false">
       <Connector reference="J1" pins="98">
         <ConnectorPin number="A1" x="60.960000000000001" y="50.799999999999997"/>
         <ConnectorPin number="A2" x="60.960000000000001" y="53.339999999999996"/>
@@ -1199,6 +1199,7 @@
       <Tunnel name="Present1" x="231" y="174" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.5250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="~{Reset}" x="192" y="397" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}" x="349" y="397" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Reset}" x="183" y="89" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}" x="118" y="128" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}" x="227" y="15" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}" x="349" y="331" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
