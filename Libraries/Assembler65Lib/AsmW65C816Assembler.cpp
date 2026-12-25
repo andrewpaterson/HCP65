@@ -119,6 +119,31 @@ void CAsmW65C816Assembler::SectionStarted(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//////////////////////////////////////////////////////////////////////////
+bool CAsmW65C816Assembler::WidthRegister(bool* pbA, bool* pbX, const char* szExpected)
+{
+	SAsm65Token*	psToken;
+
+	psToken = Next();
+	if (psToken->IsIdentifier("A"))
+	{
+		*pbA = true;
+	}
+	else if (psToken->IsIdentifier("X") || psToken->IsIdentifier("Y"))
+	{
+		*pbX = true;
+	}
+	else
+	{
+		return ErrorExpected(psToken, szExpected);
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // .width A, 16  .width X, 8  .width (A, X), 16
 //
 //////////////////////////////////////////////////////////////////////////
@@ -139,18 +164,9 @@ bool CAsmW65C816Assembler::Width(void)
 	{
 		do
 		{
-			psToken = Next();
-			if (psToken->IsIdentifier("A"))
+			if (!WidthRegister(&bA, &bX, "A or X"))
 			{
-				bA = true;
-			}
-			else if (psToken->IsIdentifier("X") || psToken->IsIdentifier("Y"))
-			{
-				bX = true;
-			}
-			else
-			{
-				return ErrorExpected(psToken, "A or X");
+				return false;
 			}
 			iCount++;
 		}
@@ -166,18 +182,9 @@ bool CAsmW65C816Assembler::Width(void)
 	}
 	else
 	{
-		psToken = Next();
-		if (psToken->IsIdentifier("A"))
+		if (!WidthRegister(&bA, &bX, "A, X or (A, X)"))
 		{
-			bA = true;
-		}
-		else if (psToken->IsIdentifier("X") || psToken->IsIdentifier("Y"))
-		{
-			bX = true;
-		}
-		else
-		{
-			return ErrorExpected(psToken, "A, X or (A, X)");
+			return false;
 		}
 	}
 
@@ -398,6 +405,32 @@ bool CAsmW65C816Assembler::InnerW65C816(SAsmW65C816Operand* psOperand)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The ] after an address or a pointer, and its :24 (*pbLong) if it has one.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CAsmW65C816Assembler::CloseW65C816(SAsm65Token* psToken, const char* szError, bool* pbLong)
+{
+	uint8	uiBits;
+
+	if (!Expect(AP65_RightSquare, "']'"))
+	{
+		return false;
+	}
+	if (!BitsW65C816(&uiBits, true))
+	{
+		return false;
+	}
+	if ((uiBits != 0) && (uiBits != 24))
+	{
+		return Error(psToken, szError);
+	}
+	*pbLong = uiBits == 24;
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A, value{:bits}, [inner]{:24} or [[inner]{:24} {+ Y}].
 //
 //////////////////////////////////////////////////////////////////////////
@@ -405,7 +438,6 @@ bool CAsmW65C816Assembler::OperandW65C816(SAsmW65C816Operand* psOperand)
 {
 	SAsm65Token*	psToken;
 	char			cIndex;
-	uint8			uiBits;
 
 	memset(psOperand, 0, sizeof(SAsmW65C816Operand));
 	psToken = Peek();
@@ -435,19 +467,10 @@ bool CAsmW65C816Assembler::OperandW65C816(SAsmW65C816Operand* psOperand)
 		{
 			return false;
 		}
-		if (!Expect(AP65_RightSquare, "']'"))
+		if (!CloseW65C816(psToken, "A pointer is 16 bits, or 24 with :24", &psOperand->bLongPointer))
 		{
 			return false;
 		}
-		if (!BitsW65C816(&uiBits, true))
-		{
-			return false;
-		}
-		if ((uiBits != 0) && (uiBits != 24))
-		{
-			return Error(psToken, "A pointer is 16 bits, or 24 with :24");
-		}
-		psOperand->bLongPointer = uiBits == 24;
 		if (!IndexW65C816(&psOperand->cIndex, true))
 		{
 			return false;
@@ -465,19 +488,10 @@ bool CAsmW65C816Assembler::OperandW65C816(SAsmW65C816Operand* psOperand)
 		}
 		psOperand->cIndex = cIndex;
 	}
-	if (!Expect(AP65_RightSquare, "']'"))
+	if (!CloseW65C816(psToken, "An address is 16 bits, or 24 with :24", &psOperand->bLong))
 	{
 		return false;
 	}
-	if (!BitsW65C816(&uiBits, true))
-	{
-		return false;
-	}
-	if ((uiBits != 0) && (uiBits != 24))
-	{
-		return Error(psToken, "An address is 16 bits, or 24 with :24");
-	}
-	psOperand->bLong = uiBits == 24;
 	return true;
 }
 
