@@ -29,6 +29,10 @@
         <ConnectorPin number="13" x="49.530000000000001" y="66.040000000000006" supply="5V"/>
       </Connector>
     </Schematic>
+    <FaultMark mark="Not a fault" fault="Setup too short" part="IC12" symbol="16994fe6-9b78-4bc8-8a83-85b8139d1ec8" pin="2" text="CRun0 comes from the processor&apos;s clock and can change at any moment.  IC12 is there to take it in, and IC10 takes it from IC12 a whole clock later"/>
+    <FaultMark mark="Not a fault" fault="Hold too short" part="IC12" symbol="16994fe6-9b78-4bc8-8a83-85b8139d1ec8" pin="2" text="CRun0 comes from the processor&apos;s clock and can change at any moment.  IC12 is there to take it in, and IC10 takes it from IC12 a whole clock later"/>
+    <FaultMark mark="Not a fault" fault="Setup too short" part="IC12" symbol="16994fe6-9b78-4bc8-8a83-85b8139d1ec8" pin="12" text="CRun1 comes from the processor&apos;s clock and can change at any moment.  IC12 is there to take it in, and IC10 takes it from IC12 a whole clock later"/>
+    <FaultMark mark="Not a fault" fault="Hold too short" part="IC12" symbol="16994fe6-9b78-4bc8-8a83-85b8139d1ec8" pin="12" text="CRun1 comes from the processor&apos;s clock and can change at any moment.  IC12 is there to take it in, and IC10 takes it from IC12 a whole clock later"/>
     <Test name="Runs and stops" circuit="Coprocessor Clock">
       <Column pins="~{Reset}"/>
       <Column pins="40MHz"/>
