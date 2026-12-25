@@ -53,6 +53,9 @@ data bus reaches the mainboard in the right bit order, even where a daughter boa
 
    Fix: pull-ups to 3.3V, like R6 and R7.
 
+   Since 2026-12-25 the MPU NMI board has the resistors for the NMI inputs and for MPU0 and MPU1 (its fault 3).
+   HD0-HD2 still float.
+
 6. Minor: B10 pin 24 (GND) has no connection
 
    The MPU Timer board has GND on that pin.  Its other three grounds are connected.
@@ -96,3 +99,16 @@ Changed for the Hold Count board, 2026-12-24
 
    Changed in the schematic 2026-12-24: B23 pin 22, which was spare, is on /~{RAM}, the address decode's (B5 pin 32).
    See Hold Count Faults.txt, fault 1.  The PCB is still to be updated and routed.
+
+
+Changed for the Kernal Mode board, 2026-12-25
+---------------------------------------------
+
+13. The Kernal Mode board needs four more signals (B6 pins 12, 13, 14 and 52)
+
+   Changed in the schematic 2026-12-25, on pins of B6 that nothing used, for Kernal Mode Faults.txt, faults 7, 11 and 12:
+   - Opcode Read: B1 pin 62 to B6 pin 12.  B1 pin 62 was VPA.VDA, which nothing used.
+   - VPA: B6 pin 13 joins its net.
+   - ~{BANK 0}: B1 pin 33 to B6 pin 14.
+   - ~{Bank Claim}, register 4's select: B5 pin 10 to B6 pin 52.
+   The symbols of both boards have the new pin names, here and in the library.  The PCB is still to be updated and routed.

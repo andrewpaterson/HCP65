@@ -78534,10 +78534,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin input line
 				(at 35.56 -78.74 180)
 				(length 5.08)
-				(name "C0"
+				(name "Opcode_Read"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -78552,10 +78552,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin input line
 				(at 35.56 -76.2 180)
 				(length 5.08)
-				(name "C1"
+				(name "VPA"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -78570,10 +78570,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin input line
 				(at 35.56 -73.66 180)
 				(length 5.08)
-				(name "C2"
+				(name "~{BANK_0}"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -79110,10 +79110,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin input line
 				(at 35.56 -71.12 180)
 				(length 5.08)
-				(name "C3"
+				(name "~{Bank_Claim}"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -139579,7 +139579,7 @@
 			(pin output line
 				(at 35.56 -93.98 180)
 				(length 5.08)
-				(name "VPA·VDA"
+				(name "Opcode_Read"
 					(effects
 						(font
 							(size 1.27 1.27)
