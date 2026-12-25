@@ -168,6 +168,7 @@ def write_device(lines, prefix, sources):
 def write_variables(lines, device):
 	"""The keyboard's variables, as the calls CInputDevicesReader's ReadVariables1 and ReadVariables2 make."""
 	variables = device.find("Variables").findall("Variable")
+	lines.append("//noinspection DuplicatedCode: the keyboard's variables, a line each.")
 	lines.append("static void WinHCP65KeyboardVariables(CInputDeviceDesc* pcDesc)")
 	lines.append("{")
 	lines.append("\tCInputDeviceVariableDesc*\t\tpcVariable;")
