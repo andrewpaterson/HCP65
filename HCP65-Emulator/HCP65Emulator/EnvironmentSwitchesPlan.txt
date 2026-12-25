@@ -1,6 +1,6 @@
-Status: not started 2026-12-19 — recorded as outstanding; the user: "we're not going to fix it now but add cleaning up those environment variables as an outstanding item"
+Status: in progress 2026-12-25 — recorded as outstanding 2026-12-19; the five below decided, not built; the other programs' switches surveyed, and group 1 of them (step 3) removed
 Next: step 1, the emulator's three made arguments, when I say so
-Waiting on the user: the other programs' switches, gone through in groups (step 3)
+Waiting on the user: step 3's groups 2 to 8
 
 Cleaning up the environment variables the emulator reads
 =========================================================
@@ -43,6 +43,28 @@ Decided 2026-12-25:
    HCP65_EMULATOR_SECONDS, _TRACE and _VERIFY_REDRAW removed.  The emulator's page (Docs/hcp65/design/emulator.md),
    WindowLib's drawing.md and the CMakeLists.txt comment name the arguments instead.
 2. WINDOWLIB_INPUT_TIMES listed on WindowLib's pages; BASELIB_BREAK is on BaseLib's Logger page already.
-3. The other programs' switches read one by one and put to me in groups: the IDE's, LogiCim's, Sculpt's, the Board
-   Tester's and WindowInputTester's.  A kept one is listed where its program's options are written up; one made an
+3. The other programs' switches read one by one and put to me in groups (below).  A kept one is listed where its program's options are written up; one made an
    argument, or removed, has its callers changed (the IDE checks, the CLAUDE.md recipes).
+
+
+The other programs' switches (surveyed 2026-12-25)
+--------------------------------------------------
+
+131 in nine programs, not the 83 or so counted on 2026-12-19: that count left out the SFT emulator's and the games', and
+the IDE's and Sculpt's were short.  The IDE's checks name theirs without HCP65_IDE_, which their script adds.
+
+  1. The IDE's that nothing sets, 13: ATTACH, CLOSE, CLOSE_SOLUTION, COMPARE, EXPAND, RECENT_OPEN, REFERENCES, REMOVE,
+     REOPEN, SAVE, SCROLL, STARTUP and TYPE_AFTER.  Each did at the start what a check's steps do now (command:, which
+     runs any command by its name, clickmenu:, saveall, scroll:, closetab, references), but EXPAND, which has no step.
+     Decided 2026-12-25: removed.  Built 2026-12-25.
+  2. The IDE's its checks set, and HCP65_IDE_INDEX, which the IDE sets for Claude Code: 66.
+     Proposed: kept, and all listed in a table on the checks' design page.
+  3. The IDE's set by hand, 7: STEP_TIMES, PRESENT_HASH, PRESENT_HASH_AREA, CONTINUOUS, FRAMES, FRAME_INTERVAL and
+     VULKAN.  Written up on checks.md and WindowLib's backends.md.  Proposed: kept.
+  4. LogiCim's, 12, all in app.md's table.  Proposed: kept.
+  5. Sculpt's, 9, in its index.md's table but HCP65_SCULPT_LAYOUT.  Proposed: kept, and LAYOUT added to the table.
+  6. The SFT emulator's, 3: SFT_EMULATOR_SECONDS, _FRAMES and _INPUT.  Proposed: arguments, as its other options are.
+  7. The Board Tester's HCP65_TESTER_VERIFY_REDRAW, and WindowInputTester's 4: _VERIFY_REDRAW, _OPEN, _SLOW_PAINT_MS
+     and _LONG_WORK.  Proposed: kept, and those on no page listed.
+  8. The games', 16, on no page: Into Oblivion's 5 (IOX_*), SiberCity's 6 (SIBERCITY_*) and Melee's 5 (MELEE_*).
+     Proposed: arguments.
