@@ -675,6 +675,7 @@ static const SWinHCP65Test gasMouseTests[] =
 	{ 6, ISCC_GreaterThanEquals, 0 },
 };
 
+//noinspection DuplicatedCode: the keyboard's variables, a line each.
 static void WinHCP65KeyboardVariables(CInputDeviceDesc* pcDesc)
 {
 	CInputDeviceVariableDesc*		pcVariable;
