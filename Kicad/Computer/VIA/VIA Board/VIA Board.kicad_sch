@@ -9223,11 +9223,10 @@
 						)
 					)
 				)
-				(pin no_connect line
-					(at 35.56 -27.94 180)
+				(pin input inverted
+					(at -5.08 -10.16 0)
 					(length 5.08)
-					(hide yes)
-					(name "N.C."
+					(name "~{RD}"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -21563,6 +21562,16 @@
 			(justify left bottom)
 		)
 		(uuid "010016e0-711e-47c0-b966-2df14adda2d3")
+	)
+	(label "~{RD}"
+		(at 199.39 39.37 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "5b20ef0d-1df6-4afa-a387-b5f27a353668")
 	)
 	(global_label "AD6"
 		(shape input)

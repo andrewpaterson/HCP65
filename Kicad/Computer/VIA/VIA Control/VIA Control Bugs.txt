@@ -24,3 +24,6 @@ HCP65 VIA Control (V0) - schematic bugs
    Control J3 / VIA Board B5 pins 29, 33, 34, 35, 38, 47 and 49 are unconnected
    on both), and put IC11 pin 19 ~{OE2} on it instead of ~{A0..A7}.  Pin 1
    ~{OE1} stays on ~{A0..A7}.
+
+   Fixed in the schematic 2026-12-25, on pin 29 of both boards.  Their PCBs are
+   still to be updated and routed.
