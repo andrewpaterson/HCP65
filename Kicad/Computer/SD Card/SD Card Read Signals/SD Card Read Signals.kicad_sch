@@ -6225,20 +6225,12 @@
 		(uuid "ee8b2a4b-08c4-4182-95d4-827d062c6685")
 	)
 	(no_connect
-		(at 100.33 53.34)
-		(uuid "fd7fcd8b-deb5-4fe8-869d-e478e7a18622")
-	)
-	(no_connect
-		(at 260.35 88.9)
-		(uuid "9d6eca6e-c5d4-43fd-a76e-95a196b21595")
-	)
-	(no_connect
-		(at 260.35 93.98)
-		(uuid "06d8220d-3550-4371-8c44-5dfab0809085")
-	)
-	(no_connect
 		(at 218.44 147.32)
 		(uuid "479ddaf7-0d86-4fa7-b79a-74929495e377")
+	)
+	(no_connect
+		(at 251.46 48.26)
+		(uuid "4ce7a3b2-8c94-4107-93b1-8efb53b96646")
 	)
 	(wire
 		(pts
@@ -6510,16 +6502,6 @@
 		)
 		(uuid "05e435ed-2b9a-4bc9-93f9-45d835e878a9")
 	)
-	(label "Address CLK"
-		(at 251.46 48.26 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "08004bf6-caf3-4788-b666-c796d8e0ffa1")
-	)
 	(label "3.3V"
 		(at 123.19 179.07 180)
 		(effects
@@ -6530,7 +6512,7 @@
 		)
 		(uuid "0880ca65-11c9-4039-99d7-78dea1cad684")
 	)
-	(label "~{Write Count Bank Address}"
+	(label "Reading"
 		(at 140.97 146.05 0)
 		(effects
 			(font
@@ -6560,7 +6542,7 @@
 		)
 		(uuid "128b38ab-1306-4a01-a1ae-ab349efd82b6")
 	)
-	(label "GND"
+	(label "~{Reading}"
 		(at 234.95 92.71 180)
 		(effects
 			(font
@@ -6630,7 +6612,7 @@
 		)
 		(uuid "21116590-32bf-45ab-b347-9f9b5fbd8544")
 	)
-	(label "~{Second Half CLK}_{Dragged2}"
+	(label "GND"
 		(at 226.06 49.53 180)
 		(effects
 			(font
@@ -6670,7 +6652,7 @@
 		)
 		(uuid "26828f96-32eb-459d-b10f-e65f9cfc1a6c")
 	)
-	(label "~{Write Count Bank Address}"
+	(label "Funk2"
 		(at 149.86 35.56 180)
 		(effects
 			(font
@@ -6730,7 +6712,7 @@
 		)
 		(uuid "3a8e8941-c448-424b-8c4c-79b13c785931")
 	)
-	(label "~{Write Count High Address}"
+	(label "~{Stop Read Funk}"
 		(at 149.86 38.1 180)
 		(effects
 			(font
@@ -6790,7 +6772,7 @@
 		)
 		(uuid "46b9a5dd-ec7f-40e2-9eb4-b5bab344ef2e")
 	)
-	(label "~{Write Count Low Address}"
+	(label "3.3V"
 		(at 149.86 40.64 180)
 		(effects
 			(font
@@ -6810,7 +6792,7 @@
 		)
 		(uuid "4d684e3a-cab1-49d8-97d9-1354c5ec7e6f")
 	)
-	(label "Write Count Address"
+	(label "GND"
 		(at 226.06 46.99 180)
 		(effects
 			(font
@@ -7000,7 +6982,7 @@
 		)
 		(uuid "6b837bb6-66be-4323-979f-522c36a8740a")
 	)
-	(label "GND"
+	(label "Reading"
 		(at 234.95 87.63 180)
 		(effects
 			(font
@@ -7080,7 +7062,7 @@
 		)
 		(uuid "7c20d0f4-03f6-40bd-aef8-9b72989f881a")
 	)
-	(label "GND"
+	(label "Idle CLK"
 		(at 74.93 52.07 180)
 		(effects
 			(font
@@ -7130,7 +7112,7 @@
 		)
 		(uuid "84a190eb-fbdb-4c89-b06d-f24bd87532d8")
 	)
-	(label "GND"
+	(label "Read CLK"
 		(at 74.93 54.61 180)
 		(effects
 			(font
@@ -7320,7 +7302,7 @@
 		)
 		(uuid "a1b9eb33-d8b0-482a-b713-d311aa800ba1")
 	)
-	(label "Write Count Bank Address"
+	(label "~{Reading}"
 		(at 115.57 146.05 180)
 		(effects
 			(font
@@ -7330,7 +7312,7 @@
 		)
 		(uuid "a6e893be-be50-4fc9-ab1b-dac4906dc739")
 	)
-	(label "GND"
+	(label "~{Second Half CLK}_{Dragged2}"
 		(at 234.95 95.25 180)
 		(effects
 			(font
@@ -7400,7 +7382,7 @@
 		)
 		(uuid "c1838639-81bb-4a0a-8b36-b7e34f587867")
 	)
-	(label "Write Count Address"
+	(label "~{Reading}"
 		(at 175.26 38.1 0)
 		(effects
 			(font
@@ -7610,7 +7592,7 @@
 		)
 		(uuid "fb8134ed-a7cd-43b8-b1fa-056fa8eec565")
 	)
-	(label "GND"
+	(label "Fast CLK"
 		(at 234.95 90.17 180)
 		(effects
 			(font
@@ -7779,6 +7761,36 @@
 			(justify left bottom)
 		)
 		(uuid "3126ddaf-19fe-4b64-98cc-08c6a100b58b")
+	)
+	(label "Idle CLK"
+		(at 260.35 88.9 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "83abe6ee-ccee-42b2-8e8d-0e3a38c6bb3c")
+	)
+	(label "Read CLK"
+		(at 260.35 93.98 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "733e765d-544c-4869-b5fa-c44607766663")
+	)
+	(label "Address CLK"
+		(at 100.33 53.34 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "72e6f540-17a0-459b-bb8c-c67a0f9787cf")
 	)
 	(global_label "~{Read CRC Started}"
 		(shape output)

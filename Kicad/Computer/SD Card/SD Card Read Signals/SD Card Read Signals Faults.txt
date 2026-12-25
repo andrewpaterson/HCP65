@@ -8,8 +8,13 @@ pulses).
 Fixed in the schematic 2026-12-25, for 3, 6 and 11:
 - IC6, the Funk counter, is clocked by Fast CLK (J8 pin 31, which wasn't connected).  Read Funk Step is its enable.
 - IC7, a new 74LVC74, finds the start bit on DAT0 and holds Count Enable (J8 pin 22) for one Fast CLK after the data.
-- IC5 gates 3 and 4 make ~{Wait For Start Bit} (J8 pin 20) and ~{Read Transmit Started}.  Gates 1 and 2 aren't used.
+- IC5 gates 3 and 4 make ~{Wait For Start Bit} (J8 pin 20) and ~{Read Transmit Started}.
 - DAT1 to DAT3 still come in on J8 and nothing uses them.
-The PCB is still to be updated and routed.
 
-7 isn't fixed.
+And for 7:
+- IC1 gate 1 is low while the Funk counter is reading (states 4 to 6), and IC8 gate 4 inverts it.
+- IC5 gates 1 and 2 let Fast CLK through while it isn't and ~{Second Half CLK}_{Dragged2} while it is, and IC2 gate 4
+  joins them as Address CLK (J8 pin 29).  IC3 gate 3 isn't used any more.
+- Write Count Bank Address and its inverse (J8 pins 8 and 25) aren't joined to anything.  The other two address
+  strobes are only inverted, on J8 pins 23 and 24, and nothing uses those.
+The PCB is still to be updated and routed.

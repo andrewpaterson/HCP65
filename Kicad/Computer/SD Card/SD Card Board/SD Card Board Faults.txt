@@ -73,6 +73,10 @@ Timing problems (likely)
    edge, at the start of the strobe (before the data is valid, and racing ~PE's setup time), or none at all when
    ~Dragged2 was already high.  The load wants one edge at the end of the strobe, with the dragged clock kept out
    while idle.
+   Fixed in the schematics 2026-12-25, with the Counter 24bit's fault 1: while the board isn't reading, Address CLK is
+   Fast CLK (Read Signals IC5 gates 1 and 2, IC2 gate 4), so the counter loads on every edge in the strobe.  In
+   LogiCim at 20MHz the strobe has two, with the data there before the first and still there as the strobe ends.  A
+   strobe has to be longer than one Fast CLK.  The PCBs are still to be updated and routed.
 
 8. Extra SD clocks while Write Data ($0E/$0F) is being written.
    SD Card Write Signals (B14): ~Write Data sets the SD Write latch and holds the nybble counter at 0 for the whole
