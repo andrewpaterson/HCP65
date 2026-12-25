@@ -40,6 +40,12 @@ Found in the socket review of 2026-11-23
 
    Fix: feed pin 3 an inverted CPHI2 (a 74LVC1G04 per CPU).
 
+   Fixed in the schematic 2026-12-25, with a 74LVC2G04 a coprocessor (IC5, IC6) and not the one inverter.  Its first
+   gate makes the Latch board's ~{PHI2} and its second makes PHI2 again for the Minimal, a gate later, so the bank
+   latch closes before the W65C816 changes its data pins to the byte it writes.  Simulated with a 74LVC1G04 it closed
+   too late: the bank lines followed the data for a few ns in every write, and the chip selects with them.  The PCB
+   is still to be updated and routed.
+
 3. The Minimals' data transceivers are enabled for the whole cycle (B2, B6 pin 38; B7, B32 pin 9)
 
    The Latch boards' ~{Data Output} (pin 9) isn't connected, and the Minimals' ~DE (pin 38) is tied straight to
@@ -50,6 +56,10 @@ Found in the socket review of 2026-11-23
    fight every cycle.
 
    Fix: ~DE = CAccess OR ~{Data Output}.
+
+   Fixed in the schematic 2026-12-25: IC7 and IC8, a 74LVC1G32 each.  The PCB is still to be updated and routed.
+   With this, fault 2 and the Minimal's fault 1 fixed, LogiCim's Coprocessor Board Run test passes with an oscillator
+   of 30MHz or less, and with any one of them left it doesn't: see Coprocessor Clock Faults.txt, fault 1.
 
 4. Possible: the Coprocessor Transceiver can join the buses while a coprocessor is using its memory (B37)
 
@@ -62,6 +72,8 @@ Found in the socket review of 2026-11-23
    Confirmed: the 65816 (5V) is on the 74LVC4245's 3.3V B port and the connector on its 5V A port.  Reads give the
    65816 3.3V highs, below its 4.0V input high; writes drive 5V into the B port and onto the 3.3V SRAMs.  See
    Processor/W65C816 Minimal/W65C816 Minimal Faults.txt.
+
+   Fixed in the Minimal's schematic 2026-12-25.
 
 6. Possible: the coprocessors' control state is random at power up
 

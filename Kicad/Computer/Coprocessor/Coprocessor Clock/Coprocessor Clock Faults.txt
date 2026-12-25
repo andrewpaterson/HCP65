@@ -33,6 +33,11 @@ pinouts agree with the datasheets.
 
    Note: the coprocessors' supply is only 5.0V, not the ~5.3V the overclock needs (W65C816 Power Faults.txt, fault 3).
 
+   Measured since: a variant of this board that I have is stable at 36MHz and unstable at 39MHz, probably because of
+   a mistake of mine, and someone else has reached 40MHz at 5.2V.  So the oscillator stays at 40MHz.  LogiCim runs
+   the coprocessor at 30MHz and not at 33MHz, as it takes every chip at its slowest, so its Coprocessor Board Run
+   test fails at 40MHz.
+
 
 Found by simulating the machine in LogiCim, 2026-12-24
 ------------------------------------------------------
