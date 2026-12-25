@@ -36,6 +36,7 @@ void CHCP65::Init(uint64 uiClockRate)
 	mbPhysicalHitHeld = false;
 	mbRemapChanged = false;
 	mbStopRun = false;
+	mbRunEnded = false;
 	mbHeldInReset = false;
 	mbContentionSeen = false;
 	mpcProfilers = NULL;
@@ -310,6 +311,7 @@ uint64 CHCP65::Run(uint64 uiCycles)
 	bool	bWaiting;
 	bool	bStepped;
 
+	mbRunEnded = false;
 	if (mbHeldInReset)
 	{
 		Idle(uiCycles);
@@ -354,6 +356,7 @@ uint64 CHCP65::Run(uint64 uiCycles)
 		UpdateInterrupts();
 	}
 	muiChunkEnd = 0;
+	mbRunEnded = !bRunning || mbStopRun;
 	return mcMPU.NumCycles() - uiStart;
 }
 
@@ -615,6 +618,19 @@ void CHCP65::StopRun(void)
 {
 	mbStopRun = true;
 	EndChunk();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether something ended the last Run: the processor stopping, a
+// breakpoint, a watched access or StopRun.  The cycles it ran don't say:
+// the instruction that ended it can be the one that crossed the end.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65::IsRunEnded(void) const
+{
+	return mbRunEnded;
 }
 
 

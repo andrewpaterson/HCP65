@@ -2164,6 +2164,49 @@ void TestHCP65MachineInterleave(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Each write to a watched address ends the machine's run, whichever
+// instruction of a burst makes it: bursts of every length put it at each
+// place in one, the last (the only one of the exact mode's) with none of
+// the burst's cycles left.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestHCP65MachineStops(void)
+{
+	CHCP65Machine		cMachine;
+	CHCP65				cHCP65;
+	int					iBurst;
+	int					i;
+
+	static const uint8 auiWrites[] = {
+		0x18, 0xFB,					//8000 clc  xce
+		0xEE, 0x00, 0x83,			//8002 inc $8300
+		0x80, 0xFB };				//8005 bra $8002
+
+	for (iBurst = HCP65_MACHINE_INSTRUCTION; iBurst <= 40; iBurst++)
+	{
+		cMachine.Init();
+		cHCP65.Init(TEST_HCP65_MACHINE_CLOCK_RATE);
+		TestHCP65Program(&cHCP65, auiWrites, sizeof(auiWrites));
+		AssertTrue(cMachine.AddProcessor(&cHCP65));
+		cMachine.SetBurst(iBurst);
+		cMachine.Reset();
+		cHCP65.GetModeDataWatches(true)->GetWrites()->Add(0x8300, true);
+		cHCP65.GetMPU()->WatchesChanged();
+		for (i = 1; i <= 20; i++)
+		{
+			cMachine.Run(10000);
+			AssertInt(0, cMachine.GetStoppedProcessor());
+			AssertTrue(cHCP65.GetMPU()->IsAtWatch());
+			AssertInt(i, cHCP65.GetMPURAM()[0x8300]);
+		}
+		cMachine.Kill();
+		cHCP65.Kill();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A Mainboard Full machine from its description, as the emulator app makes
 // it, running one program on all three (every Processor Board has the same
 // ROM).  Each enables NMIs and device 7 and reads which processor it is
@@ -2326,6 +2369,7 @@ void TestHCP65Machine(void)
 	TestHCP65MainboardFull();
 	TestHCP65ProcessorDevices();
 	TestHCP65MachineInterleave();
+	TestHCP65MachineStops();
 	TestHCP65MainboardFullMachine();
 
 	TestStatistics();

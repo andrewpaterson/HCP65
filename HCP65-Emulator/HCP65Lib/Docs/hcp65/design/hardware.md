@@ -224,8 +224,9 @@ written back keeps its `<Clock>` tag as read.
 mode (the description's `Interleave="Instruction"`), in which each runs an instruction and waits for the others, so
 the one furthest behind goes next.  The W65C816 model runs whole instructions, so that is exact to an instruction:
 enough to show races between processors on main memory, not the order of cycles inside two instructions.  A processor
-held in reset or stopped by STP lets the time pass ([`CHCP65::Idle`]).  A breakpoint, a physical watch or a stop in
-one processor ends the machine's run ([`CHCP65Machine::GetStoppedProcessor`]).
+held in reset or stopped by STP lets the time pass ([`CHCP65::Idle`]).  A breakpoint, a watched access or a stop in
+one processor ([`CHCP65::IsRunEnded`]) ends the machine's run ([`CHCP65Machine::GetStoppedProcessor`]), on whichever
+instruction of the burst it comes.
 
 ### SD Card Board
 
