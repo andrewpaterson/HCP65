@@ -8,12 +8,13 @@ What the board does:
 - IC1 (74ALVC164245) shifts levels.  Half 1 is D0-D7, with direction from R~{W} and enable ~{DE}.  Half 2 is fixed
   3.3V to 5V for BE, ~{ABORT}, ~{IRQ}, ~{NMI}, ~{RES} and PHI2 (through R3, 20 ohm).  The 5V input-high threshold
   (0.8 x VDD = 4.0V) is met for all of those.
-- IC3 (74LVC139) half 1 makes ~{RD} and ~{WD} from R~{W}, PHI2 and VPA+VDA, buffered by IC19.  Half 2 makes ~{DE} =
-  BE.DE.~(~{Data Output}); DE is tied to PHI2 on the Processor Board.
-- IC5 (74VHCT573) latches the bank byte on Bank Latch.  Until 2026-12-24 IC20 (74CBT3244) was a bypass while Bank
-  Latch.BE (faults 3 to 5).
+- IC3 (74LVC139) half 1 makes ~{RD} and ~{WD} from R~{W}, the 3.3V PHI2 and VPA+VDA, buffered by IC19.  Half 2 makes
+  ~{DE} = BE.DE.~(~{Data Output}); DE is tied to PHI2 on the Processor Board.
+- IC5 (74VHCT573) latches the bank byte on Bank Latch, with IC20 (74CBT3244) as a bypass while ~{PHI2}.BE (faults 3 to
+  5).
 - IC6 latches M and X.  IC9B is the Native Latch: cleared by reset, set while E is low.
-- Opcode Valid = VPA.VDA.(A0 XOR the previous cycle's A0), from IC9A, IC18 and IC7.
+- Opcode Valid = VPA.VDA.PHI2, from IC7: one pulse for each opcode fetch.  Opcode Read, from IC9A, is VPA.VDA a cycle
+  late: high for the cycle after an opcode's fetch.
 
 1. RDY is tied to the Processor Board's 3.3V rail (J7 pin 21)
 
@@ -45,6 +46,11 @@ What the board does:
    Fix: use VPA.VDA itself, registered on a PHI2 edge.  If the A0 gate is there to stop RDY-stretched cycles being
    counted twice, qualify with RDY instead.
 
+   Fixed in the schematic 2026-12-25: IC7 pin 1 is on PHI2, so Opcode Valid is VPA.VDA while PHI2 is high, after both
+   have settled.  IC9A takes VPA.VDA in place of A0, and its output is the new net Opcode Read, on J7 pin 62 where
+   VPA.VDA was (nothing used it there); the Kernal Mode board uses it.  IC18 and C11 are taken out.  The PCB is still
+   to be updated and routed.
+
 3. Possible: bus contention at PHI2 rising
 
    The W65C816 only holds the bank byte on D0-D7 for tBH = 10ns after its PHI2 rises.  IC1 starts driving D0-D7 for
@@ -53,6 +59,9 @@ What the board does:
    A16-A23 at the start of PHI2 high.
 
    Fix: see W65C816 Latch Faults.txt.
+
+   Since 2026-12-25 IC20 is switched by ~{PHI2} itself, not by the later Bank Latch, so it turns off about 6ns sooner
+   (fault 4).
 
 4. Possible: IC20 turning on at PHI2 falling can break the read data hold time
 
@@ -65,9 +74,15 @@ What the board does:
    Simulating the machine in LogiCim showed a fault at the other end too: IC20 is still turning off as a write's data
    arrives, about 16ns after PHI2 rises.  That disturbs BA16-23, and ~{RAM} from the address decode, for about 2ns.
 
-   Fixed in the schematic 2026-12-24: the bypass is gone, so IC20, IC4 that drove it, and their capacitors C9 and C19
-   are taken out.  BA16-23 come from IC5 alone, through RN1 and RN2.  The PCB is still to be updated and routed.  On a
-   board that is already made, lift IC4 pin 4 and tie IC20 pins 1 and 19 to 5V (or leave IC20 and IC4 off).
+   Fixed in the schematic 2026-12-25: IC4 pin 1 is on ~{PHI2} in place of Bank Latch, so IC20 is off before a write's
+   data arrives.  Its turn-on is sooner too, but the W65C816 needs its read data held for only about 1ns (measured),
+   and the simulation finds nothing that breaks it.  The PCB is still to be updated and routed.  On a board that is
+   already made, move IC4 pin 1 from Bank Latch to ~{PHI2}.
+
+   On 2026-12-24 the bypass was taken out instead, and that was a mistake.  Without IC20 the bank byte reaches BA16-23
+   about 4ns later, 20ns after PHI2 falls and not 16ns, and the bank remap's lookup then misses the end of PHI2 low at
+   20MHz: a process in user mode gets the bank of the access before.  Simulated with IC20 on ~{PHI2}, the kernal mode
+   program runs at 20 and 21MHz and fails at 22MHz.
 
 
 Found in the review of 2026-11-23 (from the W65C816 Minimal, which has the same circuit)
@@ -87,8 +102,7 @@ Found in the review of 2026-11-23 (from the W65C816 Minimal, which has the same 
    2.0V threshold.  Only by the datasheet's minimum output current would it lose, and I have found the W65C816's
    datasheet very conservative.  Each changed bit draws a spike of up to about 20mA for those few ns.
 
-   Effect: none.  I confirm the W65C816 drives fairly hard, so it wins cleanly.  With IC20 gone (fault 4) it no longer
-   happens.
+   Effect: none.  I confirm the W65C816 drives fairly hard, so it wins cleanly.
 
 
 Found by simulating the machine in LogiCim, 2026-12-24
@@ -111,6 +125,10 @@ Found by simulating the machine in LogiCim, 2026-12-24
    Fix: end ~{WD} sooner, for example by making it from the 3.3V PHI2 rather than from the 5V one.  This hasn't been
    simulated.  ~{WD} then has to stay long enough for a one clock RAM write (Triple MPU Clock Generator Faults.txt,
    fault 2).
+
+   Fixed in the schematic 2026-12-25: IC3 pin 3 is on PHI2, not PHI2_{5V}, so ~{WD} and ~{RD} end about 4ns sooner,
+   and simulated at 20MHz a write to a register or the MPU RAM keeps its data past the end of ~{WD}.  The PCB is still
+   to be updated and routed.
 
 7. R/~W is pulled up to the 3.3V rail (R4)
 
