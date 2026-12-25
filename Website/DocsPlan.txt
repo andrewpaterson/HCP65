@@ -492,8 +492,9 @@ H. Claude
      by area (G4, decision 19): built 2026-11-26 (see G).
   4. Later: the IDE serves its live index over MCP (find definition, find usages including Documentation, the pages
      that cover a symbol), so Claude asks the index instead of grepping (decision 18: the running IDE only).
-     Built 2026-12-25 (HCP65-IDE's ClaudeIndexPlan.txt), with three tools more: a symbol by part of its name, a class's
-     or virtual function's hierarchy, and callers.  Its design is in code-model.md, "The index for Claude Code".
+     Built 2026-12-25 (HCP65-IDE's ClaudeIndexPlan.txt, deleted; its last commit there is 1e0f93f7), with three tools
+     more: a symbol by part of its name, a class's or virtual function's hierarchy, and callers.  Its design is in
+     code-model.md, "The index for Claude Code".
   5. Only if the site is published: llms.txt (mkdocs-llmstxt) at the site root.
      Parked 2026-12-19 until the site is published (the user, asked against building it now and dropping it): the
      site is only served locally, and Claude here reads the repositories' pages and CLAUDE.md files directly.
