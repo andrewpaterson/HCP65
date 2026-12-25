@@ -27654,6 +27654,89 @@ static const SConformanceCase gasConformanceClause14[] =
 		"template<class T = int> int A<T>::F() { return 1; }\n"
 		"int main() { return 0; }\n"
 	},
+	//14.5.4 [temp.friend] p1: a friend that is a function template's specialisation is no function of its own: a call that deduces the arguments finds the template, with and without an explicit specialisation, in a namespace, of a pointer's overload, of a class template's friend and of the class itself
+	{
+		"TempFriendSpecialisationCalled", 63,
+		"template<class T> int h(T t) { return 1; }\n"
+		"template<class T> int h(T* t) { return 2; }\n"
+		"template<class T> int k(T t) { return 0; }\n"
+		"template<class T> int m(const T& t) { return t.v; }\n"
+		"namespace N { template<class T> int n(T t) { return 8; } }\n"
+		"class A\n"
+		"{\n"
+		"	typedef int I;\n"
+		"	int v;\n"
+		"	friend int h<int>(int), h<int>(int*);\n"
+		"	friend int k<int>(int);\n"
+		"	friend int k<>(char);\n"
+		"	friend int m<A>(const A&);\n"
+		"	friend int N::n<int>(int);\n"
+		"public:\n"
+		"	A() : v(16) { }\n"
+		"};\n"
+		"template<class T> class B { friend int h<T>(T); };\n"
+		"template<> int k<int>(A::I p) { return p; }\n"
+		"int main()\n"
+		"{\n"
+		"	A a;\n"
+		"	B<char> b;\n"
+		"	(void)b;\n"
+		"	int i = 0;\n"
+		"	return h(7) + h(&i) + k(4) + k('a') + N::n(3) + m(a) + h('b') + 31;\n"
+		"}\n"
+	},
+	//14.5.4 [temp.friend] p1: beside a friend function of the name, which a call takes first
+	{
+		"TempFriendSpecialisationAndFunction", 12,
+		"template<class T> int h(T t) { return 1; }\n"
+		"class A { static const int k = 9; friend int h<int>(int); friend int h(int); };\n"
+		"int h(int p) { return A::k + p; }\n"
+		"int main() { return h(2) + h<int>(2); }\n"
+	},
+	//14.8.2.6 [temp.deduct.decl] p1, p2: a friend that is a specialisation of no template
+	{
+		"TempFriendSpecialisationNoMatchRefused", CONFORMANCE_REFUSED,
+		"template<class T> int h(T t) { return 1; }\n"
+		"class A { friend int h<int>(char*); };\n"
+		"int main() { A a; (void)a; return h(7); }\n"
+	},
+	//14.8.2.6 [temp.deduct.decl] p1, p2: or returns another type
+	{
+		"TempFriendSpecialisationReturnRefused", CONFORMANCE_REFUSED,
+		"template<class T> int h(T t) { return 1; }\n"
+		"class A { friend char h<int>(int); };\n"
+		"int main() { A a; (void)a; return h(7); }\n"
+	},
+	//11.3 [class.friend] p6, 14.5.4 [temp.friend] p1: a friend that is a specialisation isn't defined in the class
+	{
+		"TempFriendSpecialisationDefinedRefused", CONFORMANCE_REFUSED,
+		"template<class T> int h(T t) { return 1; }\n"
+		"class A { friend int h<int>(int p) { return p; } };\n"
+		"int main() { A a; (void)a; return h(7); }\n"
+	},
+	//14.7.3 [temp.expl.spec] p20: nor given a default argument
+	{
+		"TempFriendSpecialisationDefaultRefused", CONFORMANCE_REFUSED,
+		"template<class T> int h(T t) { return 1; }\n"
+		"class A { friend int h<int>(int p = 3); };\n"
+		"int main() { A a; (void)a; return h(7); }\n"
+	},
+	//14.7.3 [temp.expl.spec] p20: nor inline
+	{
+		"TempFriendSpecialisationInlineRefused", CONFORMANCE_REFUSED,
+		"template<class T> int h(T t) { return 1; }\n"
+		"class A { friend inline int h<int>(int); };\n"
+		"int main() { A a; (void)a; return h(7); }\n"
+	},
+	//14.7.3 [temp.expl.spec] p2, 3.2 [basic.def.odr] p1: a function template's explicit specialisation defined twice, its parameter's type written another way
+	{
+		"TempSpecialisedTwiceOtherTypeRefused", CONFORMANCE_REFUSED,
+		"template<class T> int h(T t) { return 1; }\n"
+		"typedef int I;\n"
+		"template<> int h<int>(I p) { return p; }\n"
+		"template<> int h<int>(int p) { return p; }\n"
+		"int main() { return h(7); }\n"
+	},
 	//14.6 [temp.res] p2, p3: a dependent qualified name is a type only when typename says so
 	{
 		"TempResTypenameRequiredRefused", CONFORMANCE_REFUSED,
