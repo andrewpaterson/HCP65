@@ -133,7 +133,9 @@ Found later (2026-11-16, reading the Video Board and the Component Boards it sha
     - Clock Hold Standard (B4): a NOR where an OR is needed, so the clock hold code is fought over on every cycle.
     - Counter 24bit (B8, the DMA address counter): its upper 20 bits count whenever the low nibble is $F, whether or not
       Count Enable is high.  (The board's address counter only counts up by one byte at a time, so this matters only if
-      Count Enable is ever low while the low nibble is $F.)
+      Count Enable is ever low while the low nibble is $F.)  With fault 7 fixed it is, as the counter is clocked while
+      the board is idle.
+    Both are fixed in their schematics, the Clock Hold Standard 2026-12-24 and the Counter 24bit 2026-12-25.
 
 
 Found in the socket review of 2026-11-23

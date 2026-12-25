@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Component Boards/Counter 24bit/Counter 24bit.kicad_sch" madeWith="12" contents="1109871467578955259" converted="-3516516348464983272" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Component Boards/Counter 24bit/Counter 24bit.kicad_sch" madeWith="12" contents="1524117481386505349" converted="756345839091735929" pinsPlaced="true">
       <Connector reference="J1" pins="56">
         <ConnectorPin number="1" x="34.290000000000006" y="48.259999999999998"/>
         <ConnectorPin number="2" x="34.290000000000006" y="50.799999999999997"/>
@@ -231,7 +231,6 @@
       <Tunnel name="C19" x="183" y="68" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="3.3V" x="63" y="121" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="3.3V" x="117" y="72" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="3.3V" x="117" y="44" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="C0" x="48" y="168" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="C0" x="127" y="34" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="52" y="123" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
@@ -334,6 +333,7 @@
       <Tunnel name="D3" x="117" y="96" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="D3" x="173" y="68" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="Count Enable" x="117" y="42" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="8.125" bottom="0.65000000000000002"/>
+      <Tunnel name="Count Enable" x="117" y="44" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="8.125" bottom="0.65000000000000002"/>
       <Tunnel name="Count Enable" x="27" y="163" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="8.125" bottom="0.65000000000000002"/>
       <Tunnel name="~{Latch Bank}" x="172" y="86" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="7.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Latch Bank}" x="80" y="59" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.1035714285714286" bottom="0.82857142857142851"/>

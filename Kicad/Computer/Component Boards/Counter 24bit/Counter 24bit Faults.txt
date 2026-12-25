@@ -22,8 +22,10 @@ HCP65 Counter 24bit - schematic faults
    Fix: put Count Enable on IC3's CET (pin 10) too, so that TC_{0..3} is only
    high while counting.
 
+   Fixed in the schematic 2026-12-25.  The PCB is still to be updated and routed.
+
    Every board with a Counter 24bit has this: Video Board - Memory, Blitter
-   Board, Graphics Board and SD Card Board.
+   Board, Graphics Board, SD Card Board and SDRAM Board.
 
 
 Found in the review of 2026-11-23
