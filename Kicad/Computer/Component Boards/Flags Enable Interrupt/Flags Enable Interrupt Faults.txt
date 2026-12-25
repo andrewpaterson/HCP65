@@ -22,9 +22,7 @@ HCP65 Flags Enable Interrupt - schematic faults
    file: Audio Board, Blitter Board, Coprocessor Board - Main, Graphics
    Board, PS2 Board, SD Card Board and Video Board - Signals.
 
-   Fixed 2026-12-25 in the library's symbol and on the SD Card Board, the PS2 Board and the SDRAM Board.  The other
-   boards' symbols are still to be updated from the library, and pin 32 joined.  Until it is, Enable comes up either
-   way at power up.
+   Fixed 2026-12-25 in the library's symbol and on every board that has one: the boards above and the SDRAM Board.
 
 Found in the review of 2026-11-23
 ---------------------------------
@@ -64,10 +62,10 @@ Found in the review of 2026-11-23
    Fix: accept it and have the driver write the flags before enabling the device, or replace IC8 with a register
    that has a clear (for example a 74LVC273 clocked at the end of Write Flags, with ~{MR} from ~{Reset}).
 
-   Fixed in the schematic 2026-12-25 with fault 2: ~{Reset} clears IC8.  R1 (10k) pulls ~{Reset} up, for the boards
-   that don't join pin 32 yet (fault 1): on those the flags aren't cleared until they do.
+   Fixed in the schematic 2026-12-25 with fault 2: ~{Reset} clears IC8.  R1 (10k) pulls ~{Reset} up, for a board whose
+   PCB doesn't join pin 32 yet (fault 1).
 
-4. Possible: one decoupling capacitor short on 3.3V
+4. One decoupling capacitor short on 3.3V
 
    Six ICs run on 3.3V (IC1, IC2, IC3, IC6, IC7, IC8) and there are five 1uF capacitors (C1, C2, C7, C8, C9) beside
    C5 (10uF) at the regulator.
@@ -75,6 +73,9 @@ Found in the review of 2026-11-23
    Effect: one IC has no local decoupling.
 
    Fix: add a sixth 1uF beside the IC that has none.
+
+   Fixed in the schematic 2026-12-25: C10 (1uF), to be placed beside that IC.  The PCB is still to be updated and
+   routed.
 
 
 Found by the board's tests in LogiCim, 2026-12-24
