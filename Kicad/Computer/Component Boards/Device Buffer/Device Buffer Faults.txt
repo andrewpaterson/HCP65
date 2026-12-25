@@ -21,9 +21,16 @@ Bit order is straight through on every channel.
    Effect: a short fight on D0-D7 at the end of each device read: supply noise and ground bounce on the device board,
    and on fast parts a corrupted read hold time.
 
-   Fix: take DIR from a signal that doesn't change while IC4 is enabled, and enable IC4 only during a strobe.  For
-   example DIR = local ~{WD} (B to A except during a write) and ~{OE} = Device ~{CS} OR (~{RD} AND ~{WD}), one small
-   gate on this board.  With that, ~{RD} rising disables IC4 without changing its direction.
+   Fix: turn IC4 round, with its A side on the board's D0-D7 and its B side on the bus, and take DIR from the local
+   ~{WD}.  It then points at the bus except during a write, so the end of a read doesn't turn it.  (Corrected
+   2026-12-25: DIR from ~{WD} without turning IC4 round, as this said before, points it the wrong way for reads and
+   writes.)
+
+   Fixed in the schematic 2026-12-25, as above, together with Data and Signal Buffer's fault 1: with only one of them
+   changed, the two buffers fight each other for 3.4ns.  IC4 needs no gate on its ~{OE}: between strobes it only
+   drives the bus, which Data and Signal Buffer has let go of by then.  In LogiCim no fight is left on the data bus
+   of the UART, PS2, SD Card, Audio, VIA and Memory Boards; there were some of 1.3 to 6.2ns.  The connector doesn't
+   change.  The PCB is still to be updated and routed.
 
 2. Possible: ABT high levels onto 3.3V device boards (IC1-IC4)
 

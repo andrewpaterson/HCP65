@@ -41,7 +41,7 @@ board hasn't been reviewed.
    (74LVC08A) and IC11 (74LCX540) take 5V on their inputs, as they did from the VIAs.  The PCB is still to be updated
    and routed.
 
-4. Possible: a VIA and the Device Buffer can fight on D at the edges of an access (B1, B4, B6, B7, B2)
+4. A VIA and the Device Buffer can fight on D at the edges of an access (B1, B4, B6, B7, B2)
 
    Each VIA's R/~W comes from /~WD, so it treats every non-write as a read and drives D whenever it is selected and its
    PHI2 is high.  The Device Buffer's IC4 drives local D (DIR = ~RD) whenever Device ~CS is low and ~RD is high.  If
@@ -51,6 +51,9 @@ board hasn't been reviewed.
    Since fault 5 was fixed it is IC4 that can fight the Device Buffer, as its direction also comes from ~{WD}, and it is
    on whenever a VIA is selected.  In LogiCim they fight for about 2ns, as IC3 and the Device Buffer do (Device Buffer's
    fault 1).
+
+   Fixed 2026-12-25 on the Device Buffer (its fault 1), which now drives D only during a write.  In LogiCim they
+   fought for 1.3ns, and don't now.  Nothing changes on this board.
 
 
 Found by the voltage check and by simulating the machine in LogiCim, 2026-12-24
