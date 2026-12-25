@@ -51,6 +51,22 @@ void CKernalScreen::Init(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Opens a unit of the first board of a kind, as the console.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 KernalOpenBoard(const char* szManufacturer, const char* szName, uint16 uiUnit, CKernalDriver** ppcDriver)
+{
+	*ppcDriver = KernalFindDriver(szManufacturer, szName, 0);
+	if (!*ppcDriver)
+	{
+		return KERNAL_DEVICE_NOT_FOUND;
+	}
+	return (*ppcDriver)->Open(uiUnit, KERNAL_CONSOLE_OWNER);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The running process has the picture, in uiMode: the Video Board is
 // taken if it isn't already, and the console stops drawing.  Palette 0,
 // which the driver has made the window palette again, is the one set.
@@ -76,12 +92,7 @@ uint16 CKernalScreen::SetMode(uint16 uiMode)
 	pcVideo = mpcVideo;
 	if (!pcVideo)
 	{
-		pcVideo = KernalFindDriver(VIDEO_BOARD_MANUFACTURER, VIDEO_BOARD_NAME, 0);
-		if (!pcVideo)
-		{
-			return KERNAL_DEVICE_NOT_FOUND;
-		}
-		uiResult = pcVideo->Open(VIDEO_BOARD_PIXELS, KERNAL_CONSOLE_OWNER);
+		uiResult = KernalOpenBoard(VIDEO_BOARD_MANUFACTURER, VIDEO_BOARD_NAME, VIDEO_BOARD_PIXELS, &pcVideo);
 		if (uiResult != KERNAL_DRIVER_SUCCESS)
 		{
 			return uiResult;
@@ -341,12 +352,7 @@ uint16 CKernalScreen::TakePointer(void)
 	{
 		return KERNAL_DEVICE_SUCCESS;
 	}
-	pcPS2 = KernalFindDriver(PS2_BOARD_MANUFACTURER, PS2_BOARD_NAME, 0);
-	if (!pcPS2)
-	{
-		return KERNAL_DEVICE_NOT_FOUND;
-	}
-	uiResult = pcPS2->Open(PS2_BOARD_PORT_2, KERNAL_CONSOLE_OWNER);
+	uiResult = KernalOpenBoard(PS2_BOARD_MANUFACTURER, PS2_BOARD_NAME, PS2_BOARD_PORT_2, &pcPS2);
 	if (uiResult != KERNAL_DRIVER_SUCCESS)
 	{
 		return uiResult;
