@@ -190,6 +190,7 @@ void Raster65ClearBand(void)
 // depth, UV and light.  The band is cleared already.
 //
 //////////////////////////////////////////////////////////////////////////
+//noinspection DuplicatedCode: the drawing loop, whose edges are worked out in it so that it calls nothing.
 void Raster65Band(void)
 {
 	uint16*				puiList;
