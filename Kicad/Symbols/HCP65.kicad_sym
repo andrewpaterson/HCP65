@@ -127147,11 +127147,10 @@
 					)
 				)
 			)
-			(pin no_connect line
-				(at 35.56 -27.94 180)
+			(pin input inverted
+				(at -5.08 -10.16 0)
 				(length 5.08)
-				(hide yes)
-				(name "N.C."
+				(name "~{RD}"
 					(effects
 						(font
 							(size 1.27 1.27)
