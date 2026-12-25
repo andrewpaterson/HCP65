@@ -13,5 +13,8 @@ From the socket review of 2026-11-23.  The board's own circuit hasn't been revie
 
    Fix: put ~Done on pin 9 in the symbol and update both host boards.
 
+   Fixed in the library 2026-12-25.  The Graphics and Blitter Boards are still to be changed (fault 2 of each): don't update
+   symbols from the library there on its own, as that moves the pins and not their wires.
+
 Checked and not a fault: pin 31 (~MCLK) is driven on this board (IC9's ~Y through R2) and only used here, so the hosts
 leaving it open is harmless.
