@@ -1,6 +1,5 @@
 #ifndef __TEST_PROJECT_65_H__
 #define __TEST_PROJECT_65_H__
-#include "BaseLib/Define.h"
 #include "BaseLib/PrimitiveTypes.h"
 #include "TestTarget65.h"
 

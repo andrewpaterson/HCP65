@@ -1,3 +1,4 @@
+#include "BaseLib/Define.h"
 #include "../../TestBaseLib65/TestBaseLib65/TestProject65.h"
 
 
