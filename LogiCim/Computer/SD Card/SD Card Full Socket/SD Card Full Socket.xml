@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/SD Card/SD Card Full Socket/SD Card Full Socket.kicad_sch" madeWith="12" contents="-975782508155948479" converted="-8927730321251727227" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/SD Card/SD Card Full Socket/SD Card Full Socket.kicad_sch" madeWith="12" contents="6165169999763889883" converted="100089952799748572" pinsPlaced="true">
       <Connector reference="J2" pins="0"/>
       <Connector reference="J3" pins="0"/>
       <Connector reference="J6" pins="20">
@@ -49,7 +49,6 @@
         <ConnectorPin number="20" x="34.289999999999999" y="100.33000000000001"/>
       </Connector>
     </Schematic>
-    <FaultMark mark="Recorded" fault="Wrong pinout" part="J1" symbol="571ffa08-df57-4f9e-aabe-63e702d02a9e" pin="1" text="1"/>
     <FaultMark mark="Recorded" fault="Pull-up too low" part="R1" symbol="7dd2f6d8-d050-4129-8600-c54b7697b92f" pin="1" text="SD Card Board 5"/>
     <FaultMark mark="Recorded" fault="Pull-up too low" part="R2" symbol="50b29026-6d71-4278-a6ba-88d2b3118f5f" pin="1" text="SD Card Board 5"/>
     <FaultMark mark="Recorded" fault="Pull-up too low" part="R3" symbol="e2d11c41-986a-48b5-8f5a-e722d3ae5ce1" pin="1" text="SD Card Board 5"/>
@@ -66,7 +65,7 @@
       <Row cells="1 Z Z Z"/>
     </Test>
     <Circuit type="SD Card Full Socket" bottomPositions="4">
-      <SDCard name="J1" x="117" y="32" rotation="East" schematicSymbol="571ffa08-df57-4f9e-aabe-63e702d02a9e" schematicPins="CLK=6,CMD=3,DAT0=8,DAT1=9,DAT2=1,DAT3=2" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" pinSpacing="2" pinLayout="CLK=L10,CMD=L4,DAT0=L14,DAT1=L16,DAT2=L0,DAT3=L2"/>
+      <SDCard name="J1" x="117" y="32" rotation="East" schematicSymbol="571ffa08-df57-4f9e-aabe-63e702d02a9e" schematicPins="CLK=5,CMD=2,DAT0=7,DAT1=8,DAT2=9,DAT3=1" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" pinSpacing="2" pinLayout="CLK=L10,CMD=L4,DAT0=L14,DAT1=L16,DAT2=L0,DAT3=L2"/>
       <Logic74Package name="IC2" x="82" y="28" rotation="East" schematicSymbol="9feafb5b-1163-47cb-8f68-d1cf64e69ea4" schematicPins="1OE=1,1A0=2,1A1=4,1A2=6,1A3=8,2OE=19,2A0=11,2A1=13,2A2=15,2A3=17,1B0=18,1B1=16,1B2=14,1B3=12,2B0=9,2B1=7,2B2=5,2B3=3" family="CBT" explicitPowerPorts="false" vccRail="5V" gndRail="GND" partType="3244" pinSpacing="2" pinLayout="1OE=L0,1A0=L2,1A1=L4,1A2=L6,1A3=L8,2OE=L10,2A0=L12,2A1=L14,2A2=L16,2A3=L18,1B0=R2,1B1=R4,1B2=R6,1B3=R8,2B0=R12,2B1=R14,2B2=R16,2B3=R18"/>
       <Pin name="J6-1" x="49" y="136" rotation="East" schematicSymbol="ce15e44b-cce0-42cf-a2ca-fd28c3a574e2" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="1" inverting="false" clockNotch="false" connectorPins="J6 1"/>
       <Pin name="J6-2" x="49" y="131" rotation="East" schematicSymbol="ce15e44b-cce0-42cf-a2ca-fd28c3a574e2" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J6 2"/>

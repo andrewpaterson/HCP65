@@ -36,6 +36,8 @@ Serious: wrong pin numbers on a symbol that is used
 
    Fix: renumber the symbol's pins to the SD numbering above.
 
+   Fixed 2026-12-25, in the library and on the SD Card Full Socket.
+
 3. Kingbright:KCPSA04-107 - the common pin is an anode, not a cathode
 
    Pin 14 is named "Cathode", but KCPSA04-107 is common anode (KCPSC04-107 is the common cathode part).  All 15

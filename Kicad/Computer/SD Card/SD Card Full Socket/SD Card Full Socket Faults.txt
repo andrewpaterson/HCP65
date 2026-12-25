@@ -21,3 +21,5 @@ From the symbol library review of 2026-11-23.
 
    Fix: renumber the symbol's pins to the SD numbering (see Symbols/Symbol Faults.txt, item 2), update the symbol in
    this schematic, and re-route the board.
+
+   Fixed in the schematic 2026-12-25.  The PCB is still to be updated and routed.

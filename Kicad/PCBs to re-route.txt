@@ -30,6 +30,7 @@ Update and route
 [ ] Computer/Processor/W65C816 Breakout
 [ ] Computer/SD Card/SD Card Board
 [ ] Computer/SD Card/SD Card Clock
+[ ] Computer/SD Card/SD Card Full Socket
 [ ] Computer/SD Card/SD Card Read Data
 [ ] Computer/SD Card/SD Card Read Function
 [ ] Computer/SD Card/SD Card Read Signals
