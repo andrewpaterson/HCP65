@@ -1,6 +1,6 @@
-Status: in progress 2026-12-25 — recorded as outstanding 2026-12-19; the five below decided, not built; the other programs' switches surveyed, of them (step 3) group 1 removed, groups 2 to 5 and 7 kept and listed, and group 6 made arguments
+Status: in progress 2026-12-25 — recorded as outstanding 2026-12-19; step 3 (the other programs' switches) built; steps 1 and 2 (the five below) decided, not built
 Next: step 1, the emulator's three made arguments, when I say so
-Waiting on the user: step 3's group 8
+Waiting on the user: nothing
 
 Cleaning up the environment variables the emulator reads
 =========================================================
@@ -72,4 +72,7 @@ the IDE's and Sculpt's were short.  The IDE's checks name theirs without HCP65_I
      and _LONG_WORK.  Decided 2026-12-25: kept, and those on no page listed.  Built 2026-12-25: WindowInputTester's
      README.md; the Board Tester's is on tester.md and WindowLib's drawing.md already.
   8. The games', 17, on no page: Into Oblivion's 5 (IOX_*), SiberCity's 7 (SIBERCITY_*) and Melee's 5 (MELEE_*).
-     Proposed: arguments.
+     Decided 2026-12-25: arguments.  Built 2026-12-25: --snapshot and --exit in all three; Into Oblivion's --snapshot-x,
+     --no-vulkan and --fullscreen; Melee's --snapshot-seconds, --demo and --no-vulkan; SiberCity's --seed, --place,
+     --time, --who and --board.  The variables are gone.  Into Oblivion's are in its README.md, the others' in
+     MeleeApp.h and CityWindow.h.
