@@ -2438,3 +2438,47 @@ template<class T> int C(T* const* a) { return 3; }
 template<class T> int D(void (*)(T const&), int (*)()) { return 4; }
 template<class T> int E(P<T*> p, int (*)(int)) { return 5; }
 template<class R> int F(R (*const f)(int*)) { return 13; }
+
+### TempInstStaticOutsideUsedRefused | REFUSED | 14.7.1 [temp.inst] p2, p3: a class template's static member's definition outside the class is instantiated where the member is used, so what is wrong in it is an error
+template<class T> struct X { static int s; };
+template<class T> int X<T>::s = T::none;
+int main() { return X<int>::s; }
+
+### TempInstStaticOutsideNotDependentRefused | REFUSED | 14.7.1 [temp.inst] p2, p3: used in a member function that is called, its initialiser naming nothing declared
+template<class T> struct X { static int s; int F() { return s; } };
+template<class T> int X<T>::s = nothing;
+int main() { X<int> x; return x.F(); }
+
+### TempInstStaticOutsideTypeRefused | REFUSED | 14.7.1 [temp.inst] p2, p3: used through an object, its initialiser of another type
+template<class T> struct X { static T* s; };
+template<class T> T* X<T>::s = T();
+int main() { X<int> x; X<char> y; return (x.s == 0) + (y.s == 0) + (X<X<int>*>::s == 0) + (X<double>::s == 0); }
+
+### TempInstStaticOutsideConstructorRefused | REFUSED | 14.7.1 [temp.inst] p2, 12.1 [class.ctor] p4: of a class with no default constructor
+struct K { K(int); };
+template<class T> struct X { static K k; };
+template<class T> K X<T>::k;
+int main() { return &X<int>::k != 0; }
+
+### TempInstStaticOutsideThroughAnotherRefused | REFUSED | 14.7.1 [temp.inst] p2, p3: used only by another member's definition that is used
+template<class T> struct Y { static T v; };
+template<class T> T Y<T>::v = T::none;
+template<class T> struct X { static int s; };
+template<class T> int X<T>::s = Y<T>::v;
+int main() { return X<int>::s; }
+
+### TempInstStaticOutsideNested | 9 | 14.5.1.3 [temp.static] p1: of a class nested in the template's
+template<class T> struct X { typedef T V; struct N { static V s; }; };
+template<class T> typename X<T>::V X<T>::N::s = 9;
+int main() { return X<int>::N::s; }
+
+### TempInstStaticOutsideUnusedValid | 13 | 14.7.1 [temp.inst] p1, p2: one that isn't used isn't instantiated: named in sizeof, in a member function nothing calls, of a specialised member and of another instance
+template<class T> struct X { static int s; int F() { return s; } };
+template<class T> int X<T>::s = T::none;
+template<> int X<char>::s = 5;
+struct G { static const int none = 4; };
+int main() { X<int> x; (void)x; return X<char>::s + X<G>::s + (sizeof(X<int>::s) ? 4 : 0); }
+
+### TempInstVariableTemplateUsedRefused | REFUSED | 14.7.1 [temp.inst] p2, 14 [temp] p6: a variable template's instance that is used
+template<class T> int gt = T::none;
+int main() { return gt<int>; }
