@@ -18,7 +18,7 @@
     <Include file="../SD Card Read Signals/SD Card Read Signals.xml"/>
     <Include file="../SD Card Write Data/SD Card Write Data.xml"/>
     <Include file="../SD Card Write Signals/SD Card Write Signals.xml"/>
-    <Schematic file="../../../../Kicad/Computer/SD Card/SD Card Board/SD Card Board.kicad_sch" madeWith="12" contents="225249177382149420" converted="-6223994143170308629" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/SD Card/SD Card Board/SD Card Board.kicad_sch" madeWith="12" contents="-5328392135510005454" converted="-5437321645416245745" pinsPlaced="false">
       <Connector reference="J1" pins="98">
         <ConnectorPin number="A1" x="57.149999999999999" y="115.56999999999999"/>
         <ConnectorPin number="A2" x="57.149999999999999" y="118.11"/>
@@ -1103,9 +1103,9 @@
       <Tunnel name="AM6" x="50" y="335" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
       <Tunnel name="AM6" x="109" y="176" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
       <Tunnel name="~{Main RD}" x="27" y="295" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="5.503571428571429" bottom="0.82857142857142851"/>
-      <Tunnel name="~{Main RD}" x="109" y="162" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="5.503571428571429" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Main RD}" x="109" y="160" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="5.503571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{Main WD}" x="27" y="300" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="5.7035714285714283" bottom="0.82857142857142851"/>
-      <Tunnel name="~{Main WD}" x="109" y="160" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="5.7035714285714283" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Main WD}" x="109" y="162" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="5.7035714285714283" bottom="0.82857142857142851"/>
       <Tunnel name="AM5" x="27" y="305" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
       <Tunnel name="AM5" x="109" y="174" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
       <Tunnel name="AM4" x="27" y="310" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>

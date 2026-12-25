@@ -36,6 +36,8 @@ Faults
    the board's DMA writes arrive at main memory as reads (with the board also driving DM0-DM7).
    The Processor Board wires its Main Memory Address board (B7) the same way, so this is system wide; fix it in one
    place (the Main Memory Address symbol's M~WD/M~RD pins, or the parent nets) for every board.
+   Fixed in the schematic 2026-12-25: B3 pin 60 is on ~{Main WD} (D11) and pin 61 on ~{Main RD} (D10), as on the
+   Processor Board.  The PCB is still to be updated and routed.
 
 5. GPIO 4bit (B1) drives 5V onto the SD bus.
    Its output buffer IC4 (74AHC125) has VCC on 5V, and so do the OE NANDs (IC6, 74AHCT132) and the latch (IC1,
