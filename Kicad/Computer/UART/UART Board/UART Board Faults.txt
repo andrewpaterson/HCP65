@@ -17,9 +17,12 @@ board hasn't been reviewed.
    Fixed in the schematic 2026-12-25, as above.  The symbols' pin 3 was an output and is an input.  The UART Board's
    test program passes with it.  The PCB is still to be updated and routed.
 
-2. Possible: ~Device Enable only says "enabled" while the UART is being accessed (B6 pin 8)
+2. ~Device Enable only says "enabled" while the UART is being accessed (B6 pin 8)
 
    UART Signals' ~Device Enable is tied through NT1 to ~Device Select.  The HCP65 Device Interrupts board reads
    ~Device Enable as a status bit, so a status read always sees this slot as disabled.  Other boards drive it from a
    Flags board, and the VIA Board ties it to GND (always enabled).  Whether this matters depends on how the kernal uses
    that bit.
+
+   Fixed in the schematic 2026-12-25: ~Device Enable (J5.B22) is on GND through NT1, as on the VIA Board, and B6 pin 8
+   isn't connected.  UART Signals doesn't change.  The PCB is still to be updated and routed.

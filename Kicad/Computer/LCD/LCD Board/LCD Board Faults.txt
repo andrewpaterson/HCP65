@@ -76,11 +76,11 @@ Notes (as meant, not faults):
     last eight (A, X, L, R and four that are always high).  The readers' D0-D7
     are wired to the board's D7-D0, so the first one sent (B) is D0.  0 is
     pressed; an unplugged controller reads $FF (R1 pulls Serial Data up).
-  - ~{Device Enable} (J1 B22) is tied to ~{Device Select} (NT3).  The
-    processor board reads the devices' enables (Device Interrupts), and this
-    board shows as enabled only while it is being accessed, never when they
-    are read.  GND, always enabled like the Small Mainboard's devices 1, 2 and
-    7, may be what was meant.
+  - ~{Device Enable} (J1 B22) is on GND through NT3: always enabled, like the
+    VIA and UART Boards and the Small Mainboard's devices 1, 2 and 7.  It was
+    tied to ~{Device Select}, so the board showed as enabled only while it was
+    being accessed.  Fixed in the schematic 2026-12-25; the PCB is still to be
+    updated and routed.
   - ~{Device Interrupt} is tied high (NT1): the board never interrupts.
   - The display's backlight (LEDA, LEDK) isn't connected: the
     NMTC-S16205DRGHS-07 is grey and reflective, with no backlight.  (The

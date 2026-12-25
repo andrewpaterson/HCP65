@@ -7,7 +7,7 @@
     <Include file="../../SNES/SNES Controller Clock/SNES Controller Clock.xml"/>
     <Include file="../../SNES/SNES Controller Reader/SNES Controller Reader.xml"/>
     <Include file="../LCD Display/LCD Display.xml"/>
-    <Schematic file="../../../../Kicad/Computer/LCD/LCD Board/LCD Board.kicad_sch" madeWith="12" contents="513505605760473224" converted="510149428386682094" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/LCD/LCD Board/LCD Board.kicad_sch" madeWith="12" contents="-7027533222357504306" converted="2687779220539824794" pinsPlaced="false">
       <Connector reference="J1" pins="98">
         <ConnectorPin number="A1" x="55.880000000000003" y="57.149999999999999"/>
         <ConnectorPin number="A2" x="55.880000000000003" y="59.689999999999998"/>
@@ -420,7 +420,7 @@
       <Pin name="J1-D15" x="19" y="270" rotation="West" schematicSymbol="de4652b1-2434-4c8e-97b7-4868cbf7bc18" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J1 D15"/>
       <Pin name="J1-D16" x="19" y="275" rotation="West" schematicSymbol="de4652b1-2434-4c8e-97b7-4868cbf7bc18" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J1 D16"/>
       <Pin name="J1-D17" x="19" y="280" rotation="West" schematicSymbol="de4652b1-2434-4c8e-97b7-4868cbf7bc18" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J1 D17"/>
-      <Tunnel name="~{Device Enable}" x="144" y="26" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="8.5035714285714299" bottom="0.82857142857142851"/>
+      <Pull name="NT3" x="146" y="26" rotation="East" schematicSymbol="9017b73a-f177-4c6a-8928-a52fabf6bdfe" resistance="0.00999999978" direction="Down" rail="GND" capacitance="13"/>
       <Pull name="NT1" x="146" y="21" rotation="East" schematicSymbol="ac793a7d-dc30-40b5-96b6-089da7fc6132" resistance="0.00999999978" direction="Up" rail="3.3V" capacitance="13"/>
       <Ground name="GND" x="21" y="47" rotation="East" rail="GND"/>
       <PositivePower name="3.3V" x="138" y="21" rotation="East" riseTime="1000000" rail="3.3V" voltage="3.29999995"/>
@@ -452,6 +452,7 @@
       <Tunnel name="~{Device Registers}" x="166" y="96" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="9.9035714285714302" bottom="0.82857142857142851"/>
       <Tunnel name="~{Device Registers}" x="191" y="15" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="9.9035714285714302" bottom="0.82857142857142851"/>
       <Tunnel name="~{Device Enable}" x="16" y="150" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="8.5035714285714299" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Device Enable}" x="148" y="26" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="8.5035714285714299" bottom="0.82857142857142851"/>
       <Tunnel name="~{A3}" x="191" y="23" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.5035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{A3}" x="166" y="102" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="2.5035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{RD}" x="191" y="17" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.7035714285714287" bottom="0.82857142857142851"/>
@@ -777,11 +778,6 @@
       <Trace x0="112" y0="77" x1="100" y1="77"/>
       <Trace x0="112" y0="94" x1="112" y1="77"/>
       <Trace x0="132" y0="94" x1="112" y1="94"/>
-      <Trace x0="101" y0="64" x1="100" y1="64"/>
-      <Trace x0="101" y0="25" x1="101" y1="64"/>
-      <Trace x0="145" y0="25" x1="101" y1="25"/>
-      <Trace x0="145" y0="26" x1="145" y1="25"/>
-      <Trace x0="144" y0="26" x1="145" y1="26"/>
       <Trace x0="125" y0="180" x1="125" y1="155"/>
       <Trace x0="130" y0="180" x1="125" y1="180"/>
       <Trace x0="130" y0="204" x1="130" y1="180"/>
@@ -815,9 +811,9 @@
       <Trace x0="226" y0="13" x1="225" y1="13"/>
       <Trace x0="226" y0="9" x1="226" y1="13"/>
       <Trace x0="159" y0="9" x1="226" y1="9"/>
-      <Trace x0="159" y0="23" x1="159" y1="9"/>
-      <Trace x0="157" y0="23" x1="159" y1="23"/>
-      <Trace x0="157" y0="91" x1="157" y1="23"/>
+      <Trace x0="159" y0="27" x1="159" y1="9"/>
+      <Trace x0="157" y0="27" x1="159" y1="27"/>
+      <Trace x0="157" y0="91" x1="157" y1="27"/>
       <Trace x0="179" y0="91" x1="157" y1="91"/>
       <Trace x0="179" y0="121" x1="179" y1="91"/>
       <Trace x0="157" y0="121" x1="179" y1="121"/>
