@@ -817,7 +817,9 @@ A sector's three steps after the command are assembly, in [`KernalSDCard.asm`]:
 
 Each byte of the stream is a store of its own.  A 16 bit store would send two, as Write Data is at two addresses, but
 the board clocks a byte's two nybbles out after its store, so a store in the next cycle would cut the second one short.
-The emulated board doesn't time the stream, so it wouldn't show the fault.
+The next store has to start five and a half clocks or more after the last ended: the board waits two for the store's
+end, then takes one for each nybble and stops.  The emulated board doesn't time the stream, so it wouldn't show the
+fault.
 
 `WriteSectors` waits for a busy card, after each sector and after CMD12, for a little over 500ms, then fails with [`KERNAL_SD_WRITE_TIMEOUT`].  The SD
 Physical Layer Specification (4.6.2.2) lets an SDHC card be busy for 250ms and an SDXC card for 500ms, and says a host
