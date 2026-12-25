@@ -18,7 +18,7 @@
     <Include file="../SD Card Read Signals/SD Card Read Signals.xml"/>
     <Include file="../SD Card Write Data/SD Card Write Data.xml"/>
     <Include file="../SD Card Write Signals/SD Card Write Signals.xml"/>
-    <Schematic file="../../../../Kicad/Computer/SD Card/SD Card Board/SD Card Board.kicad_sch" madeWith="12" contents="6287612862253175018" converted="4777878938202475530" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/SD Card/SD Card Board/SD Card Board.kicad_sch" madeWith="12" contents="-2425670939713894659" converted="7237608983093718961" pinsPlaced="false">
       <Connector reference="J1" pins="98">
         <ConnectorPin number="A1" x="57.149999999999999" y="115.56999999999999"/>
         <ConnectorPin number="A2" x="57.149999999999999" y="118.11"/>
@@ -121,7 +121,6 @@
       </Connector>
     </Schematic>
     <FaultMark mark="Recorded" fault="Signal on another pin" part="B3" symbol="b9c6db1d-bce9-41d4-8c8c-347be11f902d" pin="60" text="4"/>
-    <FaultMark mark="Recorded" fault="Signal left open" part="B9" symbol="fdcc689c-ce0d-4317-910f-025c499178e4" pin="32" text="11 (the second)"/>
     <Circuit type="SD Card Board">
       <Logic74Package name="IC8" x="338" y="26" rotation="East" schematicSymbol="0a625964-8cb4-4397-a531-0b90906fab29" schematicPins="A0=1,A1=2,A2=3,E1=4,E2=5,E3=6,Y7=7,Y6=9,Y5=10,Y4=11,Y3=12,Y2=13,Y1=14,Y0=15" family="LVC" explicitPowerPorts="false" vccRail="3.3V" gndRail="GND" partType="138" pinSpacing="2" pinLayout="A0=L12,A1=L10,A2=L8,E1=L0,E2=L2,E3=L4,Y7=R16,Y6=R14,Y5=R12,Y4=R10,Y3=R8,Y2=R6,Y1=R4,Y0=R2"/>
       <Subcircuit name="B10" x="413" y="153" rotation="East" schematicSymbol="17d1d88e-8f17-4045-8e5a-044553dfe2cc" type="SD Card Read Data" file="../SD Card Read Data/SD Card Read Data.xml" comment="SD Card Read Data" left="-13" top="-10" right="10" bottom="10" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2">
@@ -959,6 +958,7 @@
       <Tunnel name="~{Reset}" x="171" y="15" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}" x="235" y="65" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}" x="440" y="263" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Reset}" x="257" y="235" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Write Low Nybble}" x="344" y="44" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="10.40357142857143" bottom="0.82857142857142851"/>
       <Tunnel name="~{Write Low Nybble}" x="309" y="88" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="10.40357142857143" bottom="0.82857142857142851"/>
       <Tunnel name="~{Write High Nybble}" x="344" y="42" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="10.60357142857143" bottom="0.82857142857142851"/>

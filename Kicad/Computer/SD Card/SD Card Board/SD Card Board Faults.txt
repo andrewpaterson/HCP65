@@ -139,6 +139,8 @@ Found later (2026-11-16, reading the Video Board and the Component Boards it sha
     B9's pin 32 is ~Reset on the Flags & Interrupt board (it clears Enable), but the HCP65:Flags_Interrupt symbol names
     the pin N.C., so it is unconnected here and the input floats: reset doesn't turn Enable off.  Every board with a
     Flags & Interrupt has this; see Component Boards/Flags Enable Interrupt/Flags Enable Interrupt Faults.txt.
+    Fixed in the schematic 2026-12-25: the symbol, in the library and here, has ~{Reset} on pin 32.  The PCB is still
+    to be updated and routed.
 
 16. Two of the Component Boards it uses have faults of their own (see their Faults files in Component Boards):
     - Clock Hold Standard (B4): a NOR where an OR is needed, so the clock hold code is fought over on every cycle.
