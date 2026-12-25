@@ -1,8 +1,3 @@
-#include "BaseLib/LeakDetector.h"
-#include "BaseLib/TypeNames.h"
-#include "BaseLib/TypeConverter.h"
-#include "BaseLib/NumberControl.h"
-#include "TestLib/Assert.h"
 #include "../../TestBaseLib65/TestBaseLib65/TestProject65.h"
 
 
@@ -18,28 +13,6 @@ void TestSupportLib65Tests(void);
 //////////////////////////////////////////////////////////////////////////
 int __cdecl main(int argc, char** argv)
 {
-	int	iTotalTestsFailed;
-
-	if (!TestProject65ChooseTarget(argc, argv))
-	{
-		return 2;
-	}
-	BreakOnAllocation(0);
-	InitTotalStatistics();
-
-	TypesInit();
-	TypeConverterInit();
-	NumberInit();
-
-	TestSupportLib65Tests();
-
-	NumberKill();
-	TypeConverterKill();
-	TypesKill();
-
-	iTotalTestsFailed = TestTotalStatistics();
-
-	LeakDetection();
-	return iTotalTestsFailed;
+	return TestProject65Main(argc, argv, TestSupportLib65Tests);
 }
 

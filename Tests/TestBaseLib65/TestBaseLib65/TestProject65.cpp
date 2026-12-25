@@ -5,6 +5,10 @@
 #include "Assembler65Lib/AsmW65C816FrameCheck.h"
 #include "AssemblerLib/AsmProfile.h"
 #include "Assembler65Lib/Asm65ProfiledCore.h"
+#include "BaseLib/LeakDetector.h"
+#include "BaseLib/TypeNames.h"
+#include "BaseLib/TypeConverter.h"
+#include "BaseLib/NumberControl.h"
 #include "BaseLib/TextFile.h"
 #include "BaseLib/FileUtil.h"
 #include "BaseLib/ArrayChars.h"
@@ -1356,3 +1360,37 @@ bool TestProject65ChooseTarget(int argc, char** argv)
 	return TestTarget65Choose(argc, argv, &gpcTestProject65Target);
 }
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A 65 suite's main: the target its command line names, the types and
+// numbers the tests use, the tests themselves (fTests), and how many of
+// them failed; 2 for an argument it doesn't know.
+//
+//////////////////////////////////////////////////////////////////////////
+int TestProject65Main(int argc, char** argv, void (*fTests)(void))
+{
+	int	iTotalTestsFailed;
+
+	if (!TestProject65ChooseTarget(argc, argv))
+	{
+		return 2;
+	}
+	BreakOnAllocation(0);
+	InitTotalStatistics();
+
+	TypesInit();
+	TypeConverterInit();
+	NumberInit();
+
+	fTests();
+
+	NumberKill();
+	TypeConverterKill();
+	TypesKill();
+
+	iTotalTestsFailed = TestTotalStatistics();
+
+	LeakDetection();
+	return iTotalTestsFailed;
+}
