@@ -1540,6 +1540,7 @@ static int DRGViewShow(SDRGView* psView, CWinHCP65Input* pcInput, bool bTest)
 		pView->ClearFrame();
 	}
 
+	//noinspection DuplicatedCode: the window's parts are let go of a line each, its children before it.
 	pSource = NULL;
 	pInput = NULL;
 	pRate = NULL;
@@ -1548,6 +1549,7 @@ static int DRGViewShow(SDRGView* psView, CWinHCP65Input* pcInput, bool bTest)
 	pStatus = NULL;
 	pStatusBack = NULL;
 	pStatusPanel = NULL;
+	//noinspection DuplicatedCode: as those above.
 	pMiddle = NULL;
 	pBar = NULL;
 	pPause = NULL;
