@@ -495,6 +495,7 @@ uint32_t HostRead(int iHandle, void* pvBuffer, uint32_t uiBytes) noexcept
 }
 
 
+//noinspection DuplicatedCode: HostRead's steps with a call and a command of its own.
 uint32_t HostWrite(int iHandle, const void* pvBuffer, uint32_t uiBytes) noexcept
 {
 #if defined(__W65C816__)
@@ -562,6 +563,7 @@ long long HostTell(int iHandle) noexcept
 }
 
 
+//noinspection DuplicatedCode: HostTell's steps with a call and a command of its own.
 long long HostSize(int iHandle) noexcept
 {
 #if defined(__W65C816__)
@@ -597,6 +599,7 @@ int HostTruncate(int iHandle, long long iSize) noexcept
 }
 
 
+//noinspection DuplicatedCode: HostClose's steps with a call and a command of its own.
 int HostFlush(int iHandle) noexcept
 {
 #if defined(__W65C816__)
