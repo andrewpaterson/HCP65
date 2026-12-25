@@ -5,3 +5,22 @@ int main() { int F = 0; N::S s; return F(s); }
 namespace N { struct S { }; int F(S) { return 1; } }
 struct C { int operator()(N::S) { return 2; } };
 int main() { C F; N::S s; return F(s); }
+
+### BasicNamespaceQualifiedNotMember | 234 | 3.4.3.2 [namespace.qual] p1: a call of a namespace's operator, function and function template by a qualified name, in a member of a class that has its own
+namespace A { struct S { }; }
+namespace B { int operator+(A::S, int) { return 2; } int g(int) { return 3; } template<class T> int h(T) { return 4; } }
+struct X
+{
+	int operator+(int) { return 9; }
+	int g(int) { return 9; }
+	int h(int) { return 9; }
+	int F() { A::S s; return B::operator+(s, 4) * 100 + B::g(1) * 10 + B::h(1); }
+};
+int main() { X x; return x.F(); }
+
+### BasicNamespaceQualifiedNotBaseMember | 22 | 3.4.3.2 [namespace.qual] p1: nor is it a base's member, or a static one
+namespace B { int g(int) { return 2; } }
+struct Y { int g(int) { return 9; } };
+struct X : Y { int F() { return B::g(1); } };
+struct Z { static int g(int) { return 9; } int F() { return B::g(1); } };
+int main() { X x; Z z; return x.F() * 10 + z.F(); }
