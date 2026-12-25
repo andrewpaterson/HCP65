@@ -266,6 +266,22 @@ void CCPPTarget65C64::AppendRuntime(CCPPRuntimeWriter* pcWriter)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Pulls X, and negates a register if it is negative.  The label after is szName and
+// cLabel.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCPPTarget65C64::AppendNegateBySign(CChars* pszCode, char cRegister, const char* szName, char cLabel)
+{
+	pszCode->Append("\t\tpul X\n");
+	pszCode->Append("\t\tcmp X, 0\n");
+	pszCode->Append("\t\tbrac n, ")->Append(szName)->Append(cLabel)->AppendNewLine();
+	pszCode->Append("\t\tneg ")->Append(cRegister)->Append(", ")->Append(cRegister)->AppendNewLine();
+	pszCode->Append(szName)->Append(cLabel)->Append(":\n");
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Signed divide: A / B.  The quotient is in A and the remainder in B.  The quotient
 // is negative when the signs differ, the remainder has the dividend's sign.  The
 // 64 bit routine is called with A and B 64 bits wide and leaves them so; it widens
@@ -278,29 +294,18 @@ void CCPPTarget65C64::AppendDivideSigned(CChars* pszCode, const char* szName, in
 	{
 		pszCode->Append("\t\twtth (X, Y), 64")->AppendNewLine();
 	}
-	pszCode->Append("\t\tcpy X, A")->AppendNewLine();
-	pszCode->Append("\t\txor X, B")->AppendNewLine();
-	pszCode->Append("\t\tpsh X")->AppendNewLine();
-	pszCode->Append("\t\tpsh A")->AppendNewLine();
-	pszCode->Append("\t\tabs Y, A")->AppendNewLine();
-	pszCode->Append("\t\tabs A, B")->AppendNewLine();
-	pszCode->Append("\t\tcpy B, 0")->AppendNewLine();
-	pszCode->Append("\t\tcpy W, 0")->AppendNewLine();
-	pszCode->Append("\t\tdiv")->AppendNewLine();
-	pszCode->Append("\t\tpul X")->AppendNewLine();
-	pszCode->Append("\t\tcmp X, 0")->AppendNewLine();
-	pszCode->Append("\t\tbrac n, ")->Append(szName)->Append('1')->AppendNewLine();
-	pszCode->Append("\t\tneg B, B")->AppendNewLine();
-	pszCode->Append(szName);
-	pszCode->Append("1:");
-	pszCode->AppendNewLine();
-	pszCode->Append("\t\tpul X")->AppendNewLine();
-	pszCode->Append("\t\tcmp X, 0")->AppendNewLine();
-	pszCode->Append("\t\tbrac n, ")->Append(szName)->Append('2')->AppendNewLine();
-	pszCode->Append("\t\tneg Y, Y")->AppendNewLine();
-	pszCode->Append(szName);
-	pszCode->Append("2:");
-	pszCode->AppendNewLine();
+	pszCode->Append(
+		"\t\tcpy X, A\n"
+		"\t\txor X, B\n"
+		"\t\tpsh X\n"
+		"\t\tpsh A\n"
+		"\t\tabs Y, A\n"
+		"\t\tabs A, B\n"
+		"\t\tcpy B, 0\n"
+		"\t\tcpy W, 0\n"
+		"\t\tdiv\n");
+	AppendNegateBySign(pszCode, 'B', szName, '1');
+	AppendNegateBySign(pszCode, 'Y', szName, '2');
 	pszCode->Append("\t\tcpy A, Y")->AppendNewLine();
 	if (iBytes == 8)
 	{
