@@ -331,12 +331,36 @@ bool CAsm65BaseAssembler::Multiplicative(SAsm65Value* psValue)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What ~ and ! are of, which have just been read: a number, not an address.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CAsm65BaseAssembler::UnaryNumber(SAsm65Value* psValue)
+{
+	SAsm65Token*	psOperator;
+
+	psOperator = mcTokeniser.Get(muiToken - 1);
+	if (!Unary(psValue))
+	{
+		return false;
+	}
+	if (psValue->iProgramCounter != 0)
+	{
+		return Error(psOperator, "C can only have an offset added or subtracted");
+	}
+	if (psValue->iTerms != 0)
+	{
+		return Error(psOperator, "A section address can only have a constant added or subtracted");
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 bool CAsm65BaseAssembler::Unary(SAsm65Value* psValue)
 {
-	SAsm65Token*	psOperator;
-
 	if (Accept(AP65_Minus))
 	{
 		if (!Unary(psValue))
@@ -358,36 +382,18 @@ bool CAsm65BaseAssembler::Unary(SAsm65Value* psValue)
 	}
 	else if (Accept(AP65_Not))
 	{
-		psOperator = mcTokeniser.Get(muiToken - 1);
-		if (!Unary(psValue))
+		if (!UnaryNumber(psValue))
 		{
 			return false;
-		}
-		if (psValue->iProgramCounter != 0)
-		{
-			return Error(psOperator, "C can only have an offset added or subtracted");
-		}
-		if (psValue->iTerms != 0)
-		{
-			return Error(psOperator, "A section address can only have a constant added or subtracted");
 		}
 		psValue->iValue = ~psValue->iValue;
 		return true;
 	}
 	else if (Accept(AP65_LogicalNot))
 	{
-		psOperator = mcTokeniser.Get(muiToken - 1);
-		if (!Unary(psValue))
+		if (!UnaryNumber(psValue))
 		{
 			return false;
-		}
-		if (psValue->iProgramCounter != 0)
-		{
-			return Error(psOperator, "C can only have an offset added or subtracted");
-		}
-		if (psValue->iTerms != 0)
-		{
-			return Error(psOperator, "A section address can only have a constant added or subtracted");
 		}
 		psValue->iValue = !psValue->iValue;
 		return true;
