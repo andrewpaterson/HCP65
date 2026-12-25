@@ -270,8 +270,10 @@ Besides those listed in SDRAMBoardPlan.txt section B:
     strobe after the data is valid (fault 7).  B19's Step Microcode and Go Request use the strobe's start, which needs
     no data.
   - Hold Count faults 1 and 2 and Clock Hold Standard fault 1: they set how long a register write is (fault 7).
-  - Main Memory Address fault 1: B8.60 (M~WD) goes to D10 (~Main RD), as on the Processor Board, so the system wide
-    fix on the symbol covers this board.  Its fault 2: faults 5 and 6 here.
+  - Main Memory Address fault 1: B8.60 (M~WD) goes to D10 (~Main RD), as it did on the Processor Board.
+    Fixed in the schematic 2026-12-25: B8 pin 60 is on ~{Main WD} (D11) and pin 61 on ~{Main RD} (D10).  This board
+    isn't routed yet.
+    Its fault 2: faults 5 and 6 here.
   - Device Buffer fault 2: ABT levels into IC3, the 3.3V-only flash, as on the SD Card Board.
 
 

@@ -24,6 +24,7 @@ KA23 to J5.C1.
    IC1 pins 35 and 36 on this board.
 
    Fixed in the Processor Board's schematic 2026-12-24 (its fault 1).  Its PCB is still to be updated and routed.
+   Fixed in the SDRAM Board's schematic 2026-12-25 (B8).  It isn't routed yet.
 
 2. Possible: the strobes are released, not driven high, when the slot ends
 
