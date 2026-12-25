@@ -1,5 +1,4 @@
-Status: reference 2026-10-28 — the 65C64 assembler's syntax, objects and linker as built, with the user's rulings of 2026-10-23 to 2026-10-28
-Waiting on the user: whether bra and brsr follow the branch operands' rule (Choices: "Not ruled on by me")
+Status: reference 2026-10-28 — the 65C64 assembler's syntax, objects and linker as built, with the user's rulings of 2026-10-23 to 2026-10-28 and 2026-12-25
 
 65C64 assembler
 ===============
@@ -247,7 +246,7 @@ Choices (not in the spreadsheet)
   label (2026-10-23): "brac z, Loop" and "brac z, -8" both work.
   C is the real program counter and is never assembled as a value; in a
   target, C + offset is the offset (2026-10-23).
-  Not ruled on by me: bra and brsr following the same rule.
+  bra and brsr follow the same rule (2026-12-25).
 - Signed (sign extend) is a :s suffix on the second operand, or :s16 etc. with
   a width.  A negative constant sign extends without it.
 - An immediate is the narrowest width that holds it; the PDF's 32 bit default is
