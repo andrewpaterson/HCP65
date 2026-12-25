@@ -325,30 +325,20 @@ bool CIRW65C816Code::IsInstructionLine(size uiLine)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether a line is a directive (".width ...").
+// Whether a line is text after its tabs, starting with c.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CIRW65C816Code::IsDirective(size uiLine)
+bool CIRW65C816Code::IsTabbedStarting(size uiLine, char c)
 {
 	SIRW65C816CodeLine*	psCode;
 
 	psCode = Line(uiLine);
-	return psCode->bText && (psCode->uiKind == IR816CL_TABBED) && (psCode->szText.Text()[2] == '.');
+	return psCode->bText && (psCode->uiKind == IR816CL_TABBED) && (psCode->szText.Text()[2] == c);
 }
 
 
-//////////////////////////////////////////////////////////////////////////
-//
-// Whether a line is a comment (a tabbed line starting ';').
-//
-//////////////////////////////////////////////////////////////////////////
-bool CIRW65C816Code::IsComment(size uiLine)
-{
-	SIRW65C816CodeLine*	psCode;
-
-	psCode = Line(uiLine);
-	return psCode->bText && (psCode->uiKind == IR816CL_TABBED) && (psCode->szText.Text()[2] == ';');
-}
+bool CIRW65C816Code::IsDirective(size uiLine) { return IsTabbedStarting(uiLine, '.'); }	//".width ..."
+bool CIRW65C816Code::IsComment(size uiLine) { return IsTabbedStarting(uiLine, ';'); }
 
 
 //////////////////////////////////////////////////////////////////////////
