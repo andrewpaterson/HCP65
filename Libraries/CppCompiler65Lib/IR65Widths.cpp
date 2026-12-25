@@ -152,6 +152,7 @@ bool CIR65Widths::Run(CIR65Code* pcCode)
 // its code is written again if it could be read.  For the tests.
 //
 //////////////////////////////////////////////////////////////////////////
+//noinspection DuplicatedCode: CIR65Flags', which runs its own pass over the code: the two share no base.
 void CIR65Widths::Optimise(CChars* pszCode, size uiStart)
 {
 	CIR65Code	cCode;

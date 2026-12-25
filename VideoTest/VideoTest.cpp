@@ -685,6 +685,7 @@ uint16 VideoTestImageRows(void)
 // ((2d + 1) x s) / 2n, counted from the end if bMirror.
 //
 //////////////////////////////////////////////////////////////////////////
+//noinspection DuplicatedCode: the board's VideoScaledOffset, worked out by the test for itself to check it.
 uint16 VideoTestNearest(uint16 uiDrawn, uint16 uiSize, uint16 uiDrawnSize, bool bMirror)
 {
 	uint16	uiAt;

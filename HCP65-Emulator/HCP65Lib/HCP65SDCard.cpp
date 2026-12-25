@@ -468,6 +468,7 @@ bool CHCP65SDCard::HasCard(void) const
 //
 //
 //////////////////////////////////////////////////////////////////////////
+//noinspection DuplicatedCode: CHCP65BlitterBoard's: each board has its own ROM and registers, which CHCP65Device doesn't.
 uint8 CHCP65SDCard::Read(uint32 uiOffset)
 {
 	if (uiOffset < DEVICE_ROM_SIZE)

@@ -77,6 +77,7 @@ void CAsmW65C816Lockstep::SetFrameCheck(CAsmW65C816FrameCheck* pcFrameCheck)
 // steps (0 for only at the end).  Returns the number of steps.
 //
 //////////////////////////////////////////////////////////////////////////
+//noinspection DuplicatedCode: CAsm65C64Lockstep's, over a processor of another class.
 size CAsmW65C816Lockstep::Run(size uiMaxSteps, size uiMemoryInterval)
 {
 	size	i;
