@@ -75,9 +75,12 @@
 struct SHostFileCall
 {
 	uint16_t	uiCall;
+	//noinspection LockConsistency: a call's is a local of the function making it.
 	uint16_t	uiHandle;
 	uint32_t	uiPath;
+	//noinspection LockConsistency: as uiHandle.
 	uint32_t	uiAddress;
+	//noinspection LockConsistency: as uiHandle.
 	uint32_t	uiLength;
 	uint32_t	uiOffset;
 	uint32_t	uiResult;
