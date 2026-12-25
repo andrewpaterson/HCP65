@@ -116,3 +116,29 @@ Changed for the Kernal Mode board, 2026-12-25
    - ~{BANK 0}: B1 pin 33 to B6 pin 14.
    - ~{Bank Claim}, register 4's select: B5 pin 10 to B6 pin 52.
    The symbols of both boards have the new pin names, here and in the library.  The PCB is still to be updated and routed.
+
+
+Found from the hold counts, 2026-12-25
+--------------------------------------
+
+14. A main memory access has to take one clock, 50ns, and doesn't
+
+   To be looked at first: every program runs from main memory, and the Mainboard Full's main memory slots depend on it.
+
+   The MPU Memory board asks for a hold of 0 for main memory, so an access is meant to be one clock, 50ns at 20MHz.
+   Two things stop it:
+   - The hold counter is never reset, so even a hold of 0 can be up to about 16 clocks: Hold Count Faults.txt, fault 1.
+     The change of 2026-12-24 there, since undone, made it two clocks, 100ns.
+   - The byte only just misses.  Reading in user mode on Mainboard Small, simulated in LogiCim with that change, the
+     bank lookup is over before PHI2 rises.  Then, from PHI2 rising at the W65C816:
+        3ns   the process's bank is on the address
+        7ns   ~{RD} is low
+       11ns   ~{Main RD} is low at the Memory Board
+       18ns   the byte is on the main bus
+       21ns   the byte is on D0-D7
+     PHI2 is high for about 21ns of a 50ns clock, so there is nothing to spare.  4ns of it is ~{RD} starting after
+     the address, 4ns the strobe's way to the memory, and 3ns the byte's way back through Main Memory Data.
+
+   Not looked at yet: a write in one clock, and whether ~{Main} is early enough to end the hold as ~{RAM} was.
+
+   On Mainboard Full a slot is only 16.7ns: see Triple MPU Clock Generator Faults.txt, fault 1.

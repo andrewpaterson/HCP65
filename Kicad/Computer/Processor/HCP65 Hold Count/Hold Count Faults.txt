@@ -33,8 +33,8 @@ Clock Hold board's ~{Hold High}.
    In the simulation RAM keeps up with one CLK at 20MHz, but not at 22MHz: see the Triple MPU Clock Generator's fault 2.
 
    Undone 2026-12-25, so this fault is open again.  The change gave every access but RAM's at least two clocks, which
-   makes main memory 100ns at 20MHz where a hold of 0 was meant to be one clock, 50ns.  How long a main memory access
-   should be is still to be decided.
+   makes main memory 100ns at 20MHz.  A hold of 0 has to be one clock, 50ns, for main memory too: see Processor Board
+   Faults.txt, fault 14.
 
 2. H0-H2 reach Latch0-2 in reverse bit order (on the Processor Board)
 
