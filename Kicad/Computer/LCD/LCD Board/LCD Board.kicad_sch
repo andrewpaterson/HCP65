@@ -9420,16 +9420,6 @@
 	)
 	(wire
 		(pts
-			(xy 134.62 96.52) (xy 134.62 33.02)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "03eb1d5b-8946-4bbe-a634-a6150349ebb0")
-	)
-	(wire
-		(pts
 			(xy 210.82 137.16) (xy 210.82 33.02)
 		)
 		(stroke
@@ -10598,16 +10588,6 @@
 			(type default)
 		)
 		(uuid "7bf28c3c-73e4-4305-9614-8f7162580a90")
-	)
-	(wire
-		(pts
-			(xy 134.62 33.02) (xy 152.4 33.02)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "7d011b33-3b4f-400c-8588-23db2c5ce4eb")
 	)
 	(wire
 		(pts
@@ -12988,16 +12968,6 @@
 		)
 		(uuid "780f0182-a971-4e2c-a034-7c20c690d036")
 	)
-	(label "~{Device Select}"
-		(at 151.13 33.02 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "7a4e79f7-f020-40c1-8077-9965cf381dc0")
-	)
 	(label "A13"
 		(at 124.46 116.84 0)
 		(effects
@@ -14146,6 +14116,16 @@
 			(justify right bottom)
 		)
 		(uuid "fdbcfcb1-54c8-4268-9f11-770d344e5a87")
+	)
+	(label "GND"
+		(at 152.4 33.02 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "56f56362-c1bc-40d8-b6e3-dedae50a39c5")
 	)
 	(global_label "DD1"
 		(shape tri_state)
