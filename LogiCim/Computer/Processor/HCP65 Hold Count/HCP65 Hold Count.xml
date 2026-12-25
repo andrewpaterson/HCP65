@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 Hold Count/HCP65 Hold Count.kicad_sch" madeWith="12" contents="4602096589202925072" converted="-4483580873564234872" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 Hold Count/HCP65 Hold Count.kicad_sch" madeWith="12" contents="6047871464898533258" converted="-3498726953606636090" pinsPlaced="true">
       <Connector reference="J1" pins="24">
         <ConnectorPin number="1" x="30.48" y="31.75" supply="5V"/>
         <ConnectorPin number="2" x="30.48" y="34.289999999999999"/>
@@ -112,7 +112,7 @@
       <Pin name="Count1" x="44" y="70" rotation="East" schematicSymbol="6ec2fe1b-0ebb-4c1b-b4de-37a0ab9c0b6c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="8" inverting="false" clockNotch="false" connectorPins="J1 15"/>
       <Pin name="Count2" x="44" y="75" rotation="East" schematicSymbol="6ec2fe1b-0ebb-4c1b-b4de-37a0ab9c0b6c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="7" inverting="false" clockNotch="false" connectorPins="J1 14"/>
       <Logic74Unit name="IC26" x="127" y="88" rotation="East" schematicSymbol="886da4a4-194d-4a60-9801-c02e4a897c4b" schematicPins="Input 0=9,Input 1=10,Output=8" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="32" unit="C" pinSpacing="2"/>
-      <Logic74Package name="IC23" x="122" y="37" rotation="East" schematicSymbol="93e39bce-14cb-4281-9cdf-bc6bb2f91e27" schematicPins="Reset=1,Load=9,Clock=2,Data 0=3,Data 1=4,Data 2=5,Data 3=6,Enable=7,Enable Terminal=10,Count 0=14,Count 1=13,Count 2=12,Count 3=11,Terminal Count=15" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="163" pinSpacing="2" pinLayout="Reset=L0,Load=L2,Clock=L4,Data 0=L6,Data 1=L8,Data 2=L10,Data 3=L12,Enable=L14,Enable Terminal=L16,Count 0=R6,Count 1=R8,Count 2=R10,Count 3=R12,Terminal Count=R16"/>
+      <Logic74Package name="IC23" x="122" y="37" rotation="East" schematicSymbol="93e39bce-14cb-4281-9cdf-bc6bb2f91e27" schematicPins="Reset=1,Load=9,Clock=2,Data 0=3,Data 1=4,Data 2=5,Data 3=6,Enable=7,Enable Terminal=10,Count 0=14,Count 1=13,Count 2=12,Count 3=11,Terminal Count=15" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="161" pinSpacing="2" pinLayout="Reset=L0,Load=L2,Clock=L4,Data 0=L6,Data 1=L8,Data 2=L10,Data 3=L12,Enable=L14,Enable Terminal=L16,Count 0=R6,Count 1=R8,Count 2=R10,Count 3=R12,Terminal Count=R16"/>
       <Logic74Package name="IC24" x="57" y="79" rotation="East" schematicSymbol="fc815dac-e233-418b-8bc1-70fb6c962490" schematicPins="1A=1,1B=2,2A=4,2B=5,3A=9,3B=10,4A=12,4B=13,1Y=3,2Y=6,3Y=8,4Y=11" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="86" pinSpacing="2"/>
       <PositivePower name="5V" x="18" y="25" rotation="East" riseTime="1000000" rail="5V" voltage="5"/>
       <Ground name="GND" x="49" y="41" rotation="West" rail="GND"/>
