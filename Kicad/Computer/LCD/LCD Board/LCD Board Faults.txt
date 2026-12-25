@@ -108,3 +108,5 @@ Found in the socket review of 2026-11-23
 
    Fix: swap pins 4 and 5 in the SNES_Controller_Reader symbol (D5 on pin 5, GND on pin 4), update it here, and
    re-route B4 and B5.
+
+   Fixed in the schematic 2026-12-25.  The PCB is still to be updated and routed.
