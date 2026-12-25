@@ -2844,6 +2844,22 @@
 		(at 46.99 101.6)
 		(uuid "feb459ba-b786-4adb-912e-1f9848d4a176")
 	)
+	(no_connect
+		(at 238.76 95.25)
+		(uuid "8849434d-9f8b-4b21-b395-11df9f8e55da")
+	)
+	(no_connect
+		(at 238.76 97.79)
+		(uuid "b55f88fe-2f1e-4758-9234-95e7992be314")
+	)
+	(no_connect
+		(at 238.76 100.33)
+		(uuid "69e5b9a9-798c-40b8-a2b1-154a5e4b4be5")
+	)
+	(no_connect
+		(at 238.76 102.87)
+		(uuid "a0db19fc-33a1-480d-b67e-39f98df308ce")
+	)
 	(wire
 		(pts
 			(xy 68.58 66.04) (xy 67.31 66.04)
@@ -3494,16 +3510,6 @@
 		)
 		(uuid "52766c8e-42f1-4507-a6ba-1c8161eaca5e")
 	)
-	(label "Vertical Blank _{CYCLE 4}"
-		(at 238.76 102.87 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "52870ea3-ca20-4897-92c2-d7bfb190da90")
-	)
 	(label "Horizontal Sync _{CYCLE 1H}"
 		(at 158.75 64.77 0)
 		(effects
@@ -3764,16 +3770,6 @@
 		)
 		(uuid "9b4069ef-1c15-4576-8ced-e7d0ab8c3a0b")
 	)
-	(label "Horizontal Sync _{CYCLE 4}"
-		(at 238.76 95.25 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "9e97c674-3e19-4e01-b5e6-2ca86be2c019")
-	)
 	(label "3.3V"
 		(at 204.47 149.86 180)
 		(effects
@@ -3843,16 +3839,6 @@
 			(justify right bottom)
 		)
 		(uuid "b2f27802-d855-48de-802d-19ba7407d0f5")
-	)
-	(label "Horizontal Blank _{CYCLE 4}"
-		(at 238.76 97.79 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "b33553bf-6324-439f-b3d8-dd37d03f5ea5")
 	)
 	(label "3.3V"
 		(at 77.47 147.32 0)
@@ -3943,16 +3929,6 @@
 			(justify left bottom)
 		)
 		(uuid "d33a31c1-1d6a-488c-8896-0c254c8e1d0e")
-	)
-	(label "Vertical Sync _{CYCLE 4}"
-		(at 238.76 100.33 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "d3934767-7afc-4eed-a191-02fb86761fab")
 	)
 	(label "Vertical Sync _{CYCLE 4H}"
 		(at 158.75 100.33 0)
@@ -4112,7 +4088,7 @@
 			)
 		)
 	)
-	(global_label "Horizontal Blank _{CYCLE 4}"
+	(global_label "Horizontal Blank _{CYCLE 3}"
 		(shape output)
 		(at 68.58 101.6 0)
 		(fields_autoplaced yes)
@@ -4136,7 +4112,7 @@
 			)
 		)
 	)
-	(global_label "Horizontal Blank _{CYCLE 3H}"
+	(global_label "Horizontal Blank _{CYCLE 2H}"
 		(shape output)
 		(at 68.58 66.04 0)
 		(fields_autoplaced yes)
@@ -4160,7 +4136,7 @@
 			)
 		)
 	)
-	(global_label "Vertical Blank _{CYCLE 3H}"
+	(global_label "Vertical Blank _{CYCLE 2H}"
 		(shape output)
 		(at 68.58 60.96 0)
 		(fields_autoplaced yes)
@@ -4208,7 +4184,7 @@
 			)
 		)
 	)
-	(global_label "Vertical Sync _{CYCLE 4}"
+	(global_label "Vertical Sync _{CYCLE 3}"
 		(shape output)
 		(at 68.58 99.06 0)
 		(fields_autoplaced yes)
@@ -4232,7 +4208,7 @@
 			)
 		)
 	)
-	(global_label "Horizontal Sync _{CYCLE 3H}"
+	(global_label "Horizontal Sync _{CYCLE 2H}"
 		(shape output)
 		(at 68.58 68.58 0)
 		(fields_autoplaced yes)
@@ -4256,7 +4232,7 @@
 			)
 		)
 	)
-	(global_label "Vertical Sync _{CYCLE 4H}"
+	(global_label "Vertical Sync _{CYCLE 3H}"
 		(shape output)
 		(at 68.58 86.36 0)
 		(fields_autoplaced yes)
@@ -4280,7 +4256,7 @@
 			)
 		)
 	)
-	(global_label "Horizontal Blank _{CYCLE 3}"
+	(global_label "Horizontal Blank _{CYCLE 2}"
 		(shape output)
 		(at 68.58 78.74 0)
 		(fields_autoplaced yes)
@@ -4352,7 +4328,7 @@
 			)
 		)
 	)
-	(global_label "Horizontal Blank _{CYCLE 4H}"
+	(global_label "Horizontal Blank _{CYCLE 3H}"
 		(shape output)
 		(at 68.58 88.9 0)
 		(fields_autoplaced yes)
@@ -4424,7 +4400,7 @@
 			)
 		)
 	)
-	(global_label "Horizontal Sync _{CYCLE 4}"
+	(global_label "Horizontal Sync _{CYCLE 3}"
 		(shape output)
 		(at 68.58 106.68 0)
 		(fields_autoplaced yes)
@@ -4448,7 +4424,7 @@
 			)
 		)
 	)
-	(global_label "Vertical Blank _{CYCLE 4H}"
+	(global_label "Vertical Blank _{CYCLE 3H}"
 		(shape output)
 		(at 68.58 83.82 0)
 		(fields_autoplaced yes)
@@ -4496,7 +4472,7 @@
 			)
 		)
 	)
-	(global_label "Vertical Blank _{CYCLE 4}"
+	(global_label "Vertical Blank _{CYCLE 3}"
 		(shape output)
 		(at 68.58 96.52 0)
 		(fields_autoplaced yes)
@@ -4520,7 +4496,7 @@
 			)
 		)
 	)
-	(global_label "Vertical Sync _{CYCLE 3H}"
+	(global_label "Vertical Sync _{CYCLE 2H}"
 		(shape output)
 		(at 68.58 63.5 0)
 		(fields_autoplaced yes)
@@ -4568,7 +4544,7 @@
 			)
 		)
 	)
-	(global_label "Horizontal Sync _{CYCLE 3}"
+	(global_label "Horizontal Sync _{CYCLE 2}"
 		(shape output)
 		(at 68.58 81.28 0)
 		(fields_autoplaced yes)
@@ -4616,7 +4592,7 @@
 			)
 		)
 	)
-	(global_label "Horizontal Sync _{CYCLE 4H}"
+	(global_label "Horizontal Sync _{CYCLE 3H}"
 		(shape output)
 		(at 68.58 91.44 0)
 		(fields_autoplaced yes)
@@ -4688,7 +4664,7 @@
 			)
 		)
 	)
-	(global_label "Vertical Blank _{CYCLE 3}"
+	(global_label "Vertical Blank _{CYCLE 2}"
 		(shape output)
 		(at 68.58 71.12 0)
 		(fields_autoplaced yes)
@@ -4712,7 +4688,7 @@
 			)
 		)
 	)
-	(global_label "Vertical Sync _{CYCLE 3}"
+	(global_label "Vertical Sync _{CYCLE 2}"
 		(shape output)
 		(at 68.58 73.66 0)
 		(fields_autoplaced yes)

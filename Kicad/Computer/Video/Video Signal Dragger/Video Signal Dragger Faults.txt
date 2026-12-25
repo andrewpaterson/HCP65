@@ -1,0 +1,16 @@
+Video Signal Dragger - schematic faults
+=======================================
+
+Found by drawing a few lines of picture in LogiCim, 2026-12-24.
+
+1. Every signal delay is a pixel clock too long
+
+   The delays to choose from are the outputs of CYCLE 3H, 3, 4H and 4.  The blanking and the syncs come out at least a
+   pixel clock after the pixels they belong to, whichever is chosen.
+
+   Effect: the picture is a pixel out against its blanking at every setting of the signal delay ($417).
+
+   Fix: take the outputs a clock sooner, from CYCLE 2H, 2, 3H and 3.
+
+   Fixed in the schematic 2026-12-25.  IC4's Q4 to Q7 aren't used any more.  The PCB is still to be updated and
+   routed.

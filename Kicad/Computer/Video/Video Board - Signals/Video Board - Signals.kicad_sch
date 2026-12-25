@@ -15861,7 +15861,7 @@
 				(pin output line
 					(at 35.56 -22.86 180)
 					(length 5.08)
-					(name "Vertical_Sync__{CYCLE_3H}"
+					(name "Vertical_Sync__{CYCLE_2H}"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -15879,7 +15879,7 @@
 				(pin output line
 					(at 35.56 -25.4 180)
 					(length 5.08)
-					(name "Horizontal_Blank__{CYCLE_3H}"
+					(name "Horizontal_Blank__{CYCLE_2H}"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -15897,7 +15897,7 @@
 				(pin output line
 					(at 35.56 -27.94 180)
 					(length 5.08)
-					(name "Horizontal_Sync__{CYCLE_3H}"
+					(name "Horizontal_Sync__{CYCLE_2H}"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -15915,7 +15915,7 @@
 				(pin output line
 					(at 35.56 -33.02 180)
 					(length 5.08)
-					(name "Vertical_Blank__{CYCLE_3}"
+					(name "Vertical_Blank__{CYCLE_2}"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -15933,7 +15933,7 @@
 				(pin output line
 					(at 35.56 -38.1 180)
 					(length 5.08)
-					(name "Horizontal_Blank__{CYCLE_3}"
+					(name "Horizontal_Blank__{CYCLE_2}"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -15951,7 +15951,7 @@
 				(pin output line
 					(at 35.56 -40.64 180)
 					(length 5.08)
-					(name "Horizontal_Sync__{CYCLE_3}"
+					(name "Horizontal_Sync__{CYCLE_2}"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -16397,7 +16397,7 @@
 				(pin output line
 					(at 35.56 -20.32 180)
 					(length 5.08)
-					(name "Vertical_Blank__{CYCLE_3H}"
+					(name "Vertical_Blank__{CYCLE_2H}"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -16415,7 +16415,7 @@
 				(pin output line
 					(at 35.56 -35.56 180)
 					(length 5.08)
-					(name "Vertical_Sync__{CYCLE_3}"
+					(name "Vertical_Sync__{CYCLE_2}"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -16433,7 +16433,7 @@
 				(pin output line
 					(at 35.56 -45.72 180)
 					(length 5.08)
-					(name "Vertical_Blank__{CYCLE_4H}"
+					(name "Vertical_Blank__{CYCLE_3H}"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -16451,7 +16451,7 @@
 				(pin output line
 					(at 35.56 -48.26 180)
 					(length 5.08)
-					(name "Vertical_Sync__{CYCLE_4H}"
+					(name "Vertical_Sync__{CYCLE_3H}"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -16469,7 +16469,7 @@
 				(pin output line
 					(at 35.56 -50.8 180)
 					(length 5.08)
-					(name "Horizontal_Blank__{CYCLE_4H}"
+					(name "Horizontal_Blank__{CYCLE_3H}"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -16487,7 +16487,7 @@
 				(pin output line
 					(at 35.56 -53.34 180)
 					(length 5.08)
-					(name "Horizontal_Sync__{CYCLE_4H}"
+					(name "Horizontal_Sync__{CYCLE_3H}"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -16505,7 +16505,7 @@
 				(pin output line
 					(at 35.56 -58.42 180)
 					(length 5.08)
-					(name "Vertical_Blank__{CYCLE_4}"
+					(name "Vertical_Blank__{CYCLE_3}"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -16523,7 +16523,7 @@
 				(pin output line
 					(at 35.56 -60.96 180)
 					(length 5.08)
-					(name "Vertical_Sync__{CYCLE_4}"
+					(name "Vertical_Sync__{CYCLE_3}"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -16541,7 +16541,7 @@
 				(pin output line
 					(at 35.56 -63.5 180)
 					(length 5.08)
-					(name "Horizontal_Blank__{CYCLE_4}"
+					(name "Horizontal_Blank__{CYCLE_3}"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -16559,7 +16559,7 @@
 				(pin output line
 					(at 35.56 -66.04 180)
 					(length 5.08)
-					(name "Horizontal_Sync__{CYCLE_4}"
+					(name "Horizontal_Sync__{CYCLE_3}"
 						(effects
 							(font
 								(size 1.27 1.27)
