@@ -21,8 +21,8 @@ page.
 - NMI is separate: the processor board's timer and break sources, latched in register 7.
 - Most boards (SD Card, Sound, PS2, Video, Graphics, Blitter) use the Flags & Interrupt component board: reading
   Flags gives D6 Enable and D7 interrupt pending, and writing it sets D7 interrupt enable.  Writing back what was
-  read with D7 clear turns only the interrupt off, and a latched interrupt stays latched while it is off.  The VIA,
-  UART and LCD boards don't have it.
+  read with D7 clear turns the interrupt off and leaves Enable on.  It also clears an interrupt that is on, which
+  comes back once D7 is set again only if what set it is still there.  The VIA, UART and LCD boards don't have it.
 
 ## Main memory contention
 
