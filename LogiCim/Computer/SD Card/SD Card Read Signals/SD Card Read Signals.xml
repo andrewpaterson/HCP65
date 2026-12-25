@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/SD Card/SD Card Read Signals/SD Card Read Signals.kicad_sch" madeWith="12" contents="-5796613252711746182" converted="6358261151194072671" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/SD Card/SD Card Read Signals/SD Card Read Signals.kicad_sch" madeWith="12" contents="3503621030298718203" converted="-4825052995082625320" pinsPlaced="true">
       <Connector reference="J8" pins="32">
         <ConnectorPin number="1" x="43.180000000000007" y="85.090000000000003" supply="5V"/>
         <ConnectorPin number="2" x="43.180000000000007" y="87.63000000000001"/>
@@ -95,41 +95,50 @@
       <Column pins="~{Second Half CLK}_{Dragged1}..~{Second Half CLK}_{Dragged2}"/>
       <Column pins="~{Main}"/>
       <Column pins="Address CLK"/>
-      <Column pins="Write Count Bank Address"/>
       <Column pins="Write Count High Address"/>
       <Column pins="Write Count Low Address"/>
-      <Row cells="0 0 1 1 1 0 0 H L 0 0 0" note="Reset"/>
-      <Row cells="1 0 0 1 1 0 0 H L 0 0 0" note="Start"/>
-      <Row cells="1 1 0 1 1 0 0 H L 0 0 0"/>
-      <Row cells="1 0 1 1 1 1 1 H L 0 0 0" note="Waiting: nothing is written"/>
-      <Row cells="1 1 1 1 1 1 0 H L 0 0 0"/>
-      <Row cells="1 0 1 0 1 1 0 H L 0 0 0" note="The start bit"/>
-      <Row cells="1 1 1 0 1 1 0 H L 0 0 0"/>
-      <Row cells="1 0 1 0 1 1 0 H L 0 0 0"/>
-      <Row cells="1 1 1 0 1 0 0 H L 0 0 0" note="Data: a first half"/>
-      <Row cells="1 0 1 0 1 0 0 H L 0 0 0"/>
-      <Row cells="1 1 1 0 1 1 1 L L 0 0 0" note="A second half: writes"/>
-      <Row cells="1 0 1 0 1 1 1 L L 0 0 0"/>
-      <Row cells="1 1 1 0 1 0 2 H H 0 0 0" note="and steps the address"/>
-      <Row cells="1 0 1 0 1 0 2 H H 0 0 0"/>
-      <Row cells="1 1 1 0 1 1 1 L L 0 0 0"/>
-      <Row cells="1 0 1 0 1 1 1 L L 0 0 0"/>
-      <Row cells="1 1 1 0 1 0 2 H H 0 0 0"/>
+      <Row cells="0 0 1 1 1 0 0 H L 0 0" note="Reset"/>
+      <Row cells="1 0 0 1 1 0 0 H L 0 0" note="Start"/>
+      <Row cells="1 1 0 1 1 0 0 H L 0 0"/>
+      <Row cells="1 0 1 1 1 1 1 H L 0 0" note="Waiting: nothing is written"/>
+      <Row cells="1 1 1 1 1 1 0 H L 0 0"/>
+      <Row cells="1 0 1 0 1 1 0 H L 0 0" note="The start bit"/>
+      <Row cells="1 1 1 0 1 1 0 H L 0 0"/>
+      <Row cells="1 0 1 0 1 1 0 H L 0 0"/>
+      <Row cells="1 1 1 0 1 0 0 H L 0 0" note="Data: a first half"/>
+      <Row cells="1 0 1 0 1 0 0 H L 0 0"/>
+      <Row cells="1 1 1 0 1 1 1 L L 0 0" note="A second half: writes"/>
+      <Row cells="1 0 1 0 1 1 1 L L 0 0"/>
+      <Row cells="1 1 1 0 1 0 2 H H 0 0" note="and steps the address"/>
+      <Row cells="1 0 1 0 1 0 2 H H 0 0"/>
+      <Row cells="1 1 1 0 1 1 1 L L 0 0"/>
+      <Row cells="1 0 1 0 1 1 1 L L 0 0"/>
+      <Row cells="1 1 1 0 1 0 2 H H 0 0"/>
     </Test>
-    <Test name="Address writes" circuit="SD Card Read Signals">
-      <Column pins="Write Count Bank Address"/>
-      <Column pins="Write Count High Address"/>
-      <Column pins="Write Count Low Address"/>
+    <Test name="Address CLK" circuit="SD Card Read Signals">
+      <Column pins="~{Reset}"/>
+      <Column pins="Fast CLK"/>
+      <Column pins="~{Write Read Start}"/>
+      <Column pins="DAT0"/>
+      <Column pins="~{TCD}_{8..11}"/>
       <Column pins="~{Second Half CLK}_{Dragged1}..~{Second Half CLK}_{Dragged2}"/>
-      <Column pins="~{Write Count Bank Address}"/>
-      <Column pins="~{Write Count High Address}"/>
-      <Column pins="~{Write Count Low Address}"/>
       <Column pins="Address CLK"/>
-      <Row cells="0 0 0 0 H H H L" note="None"/>
-      <Row cells="1 0 0 0 L H H H" note="Each clocks the address"/>
-      <Row cells="0 1 0 0 H L H H"/>
-      <Row cells="0 0 1 0 H H L H"/>
-      <Row cells="0 0 0 0 H H H L"/>
+      <Row cells="0 0 1 1 1 0 L" note="Reset"/>
+      <Row cells="1 0 1 1 1 0 L" note="Idle: Fast CLK, for the address to load on"/>
+      <Row cells="1 1 1 1 1 0 H"/>
+      <Row cells="1 1 1 1 1 2 H" note="whatever the halves do"/>
+      <Row cells="1 0 1 1 1 2 L"/>
+      <Row cells="1 1 1 1 1 2 H"/>
+      <Row cells="1 1 1 1 1 0 H"/>
+      <Row cells="1 0 1 1 1 0 L"/>
+      <Row cells="1 0 0 1 1 0 L" note="Start"/>
+      <Row cells="1 1 0 1 1 0 L" note="Reading: the halves"/>
+      <Row cells="1 0 0 1 1 0 L"/>
+      <Row cells="1 0 1 1 1 2 H"/>
+      <Row cells="1 1 1 1 1 2 H"/>
+      <Row cells="1 1 1 1 1 0 L"/>
+      <Row cells="1 0 1 1 1 0 L"/>
+      <Row cells="0 0 1 1 1 2 L" note="Reset: idle again"/>
     </Test>
     <Circuit type="SD Card Read Signals" leftPositions="25" rightPositions="25" bottomPositions="4">
       <Logic74Package name="IC3" x="185" y="36" rotation="East" schematicSymbol="2c269115-c6be-4ade-99a8-feb8c016e9bd" schematicPins="1A=1,1B=2,2A=4,2B=5,3A=9,3B=10,4A=12,4B=13,1Y=3,2Y=6,3Y=8,4Y=11" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="32" pinSpacing="2"/>
@@ -169,13 +178,10 @@
       <Ground name="GND" x="54" y="89" rotation="West" rail="GND"/>
       <PositivePower name="5V" x="20" y="140" rotation="East" riseTime="1000000" rail="5V" voltage="5"/>
       <Regulator name="IC45" x="46" y="140" rotation="East" schematicSymbol="c114c226-caea-41a0-a5fe-4afd73f55f15" riseTime="200000" rail="3.3V" voltage="3.29999995" dropout="0.300000012" part="AP7365-33WG-7"/>
-      <Tunnel name="~{Write Count Bank Address}" x="73" y="102" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="15.10357142857143" bottom="0.82857142857142851"/>
-      <Tunnel name="~{Write Count Bank Address}" x="107" y="116" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="15.10357142857143" bottom="0.82857142857142851"/>
-      <Tunnel name="~{Write Count Bank Address}" x="118" y="28" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="15.10357142857143" bottom="0.82857142857142851"/>
+      <Tunnel name="GND" x="180" y="37" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="180" y="39" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="180" y="41" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="180" y="43" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="GND" x="61" y="41" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="GND" x="61" y="43" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="130" y="68" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="130" y="68" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="130" y="70" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
@@ -183,16 +189,14 @@
       <Tunnel name="GND" x="96" y="73" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="96" y="75" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="96" y="79" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="GND" x="187" y="69" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="GND" x="187" y="71" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="GND" x="187" y="73" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="GND" x="187" y="75" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="~{Stop Read Funk}" x="47" y="132" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="9.6035714285714295" bottom="0.82857142857142851"/>
       <Tunnel name="~{Stop Read Funk}" x="142" y="84" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="9.6035714285714295" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Stop Read Funk}" x="118" y="30" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="9.6035714285714295" bottom="0.82857142857142851"/>
       <Tunnel name="~{Stop Read Funk}" x="96" y="81" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="9.6035714285714295" bottom="0.82857142857142851"/>
       <Tunnel name="3.3V" x="64" y="141" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="3.3V" x="61" y="35" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="3.3V" x="131" y="76" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="3.3V" x="118" y="32" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="3.3V" x="118" y="40" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="3.3V" x="96" y="77" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="3.3V" x="156" y="114" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
@@ -204,11 +208,10 @@
       <Tunnel name="~{Wait For Read Transmit}" x="142" y="78" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="13.50357142857143" bottom="0.82857142857142851"/>
       <Tunnel name="~{Wait For Read Transmit}" x="187" y="77" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="13.50357142857143" bottom="0.82857142857142851"/>
       <Tunnel name="~{Wait For Read Transmit}" x="187" y="81" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="13.50357142857143" bottom="0.82857142857142851"/>
-      <Tunnel name="~{Write Count High Address}" x="2" y="107" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="14.90357142857143" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Write Count High Address}" x="73" y="103" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="14.90357142857143" bottom="0.82857142857142851"/>
       <Tunnel name="~{Write Count High Address}" x="107" y="118" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="14.90357142857143" bottom="0.82857142857142851"/>
-      <Tunnel name="~{Write Count High Address}" x="118" y="30" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="14.90357142857143" bottom="0.82857142857142851"/>
       <Tunnel name="Address CLK" x="50" y="82" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="7.9250000000000007" bottom="0.65000000000000002"/>
-      <Tunnel name="Address CLK" x="191" y="38" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="7.9250000000000007" bottom="0.65000000000000002"/>
+      <Tunnel name="Address CLK" x="72" y="42" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="7.9250000000000007" bottom="0.65000000000000002"/>
       <Tunnel name="~{Main}" x="51" y="77" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="3.6035714285714282" bottom="0.82857142857142851"/>
       <Tunnel name="~{Main}" x="129" y="36" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="3.6035714285714282" bottom="0.82857142857142851"/>
       <Tunnel name="~{Read CRC Started}" x="73" y="97" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="10.60357142857143" bottom="0.82857142857142851"/>
@@ -224,9 +227,9 @@
       <Tunnel name="Count Enable" x="167" y="114" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="8.125" bottom="0.65000000000000002"/>
       <Tunnel name="~{Write Count Low Address}" x="51" y="122" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="14.703571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{Write Count Low Address}" x="107" y="120" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="14.703571428571429" bottom="0.82857142857142851"/>
-      <Tunnel name="~{Write Count Low Address}" x="118" y="32" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="14.703571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="Fast CLK" x="51" y="72" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="5.8250000000000011" bottom="0.65000000000000002"/>
       <Tunnel name="Fast CLK" x="96" y="71" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.8250000000000011" bottom="0.65000000000000002"/>
+      <Tunnel name="Fast CLK" x="187" y="71" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.8250000000000011" bottom="0.65000000000000002"/>
       <Tunnel name="Fast CLK" x="157" y="104" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.8250000000000011" bottom="0.65000000000000002"/>
       <Tunnel name="Fast CLK" x="157" y="112" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.8250000000000011" bottom="0.65000000000000002"/>
       <Tunnel name="~{Read Data Wide}" x="180" y="29" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="9.4035714285714302" bottom="0.82857142857142851"/>
@@ -238,14 +241,11 @@
       <Tunnel name="~{Read CRC Wide}" x="180" y="33" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="9.4035714285714302" bottom="0.82857142857142851"/>
       <Tunnel name="~{Read CRC Wide}" x="96" y="110" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="9.4035714285714302" bottom="0.82857142857142851"/>
       <Tunnel name="~{Read CRC Wide}" x="142" y="82" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="9.4035714285714302" bottom="0.82857142857142851"/>
-      <Tunnel name="Write Count Address" x="180" y="37" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="11.925000000000001" bottom="0.65000000000000002"/>
-      <Tunnel name="Write Count Address" x="129" y="30" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="11.925000000000001" bottom="0.65000000000000002"/>
-      <Tunnel name="~{Second Half CLK}_{Dragged2}" x="180" y="39" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="13.303571428571429" bottom="0.82857142857142851"/>
-      <Tunnel name="~{Second Half CLK}_{Dragged2}" x="34" y="97" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="13.303571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{Stop Read Funk Started}" x="191" y="34" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="13.703571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{Stop Read Funk Started}" x="61" y="33" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="13.703571428571429" bottom="0.82857142857142851"/>
-      <Tunnel name="Write Count Bank Address" x="96" y="116" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="14.925000000000001" bottom="0.65000000000000002"/>
-      <Tunnel name="Write Count Bank Address" x="34" y="102" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="14.925000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="~{Reading}" x="96" y="116" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="5.503571428571429" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Reading}" x="129" y="30" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="5.503571428571429" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Reading}" x="187" y="73" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="5.503571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="Write Count High Address" x="96" y="118" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="14.725000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="Write Count High Address" x="34" y="107" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="14.725000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="Write Count Low Address" x="96" y="120" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="14.525" bottom="0.65000000000000002"/>
@@ -255,6 +255,8 @@
       <Tunnel name="Read Data Wide" x="107" y="114" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="9.2250000000000014" bottom="0.65000000000000002"/>
       <Tunnel name="Read Data Wide" x="118" y="38" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="9.2250000000000014" bottom="0.65000000000000002"/>
       <Tunnel name="Read Data Wide" x="157" y="116" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="9.2250000000000014" bottom="0.65000000000000002"/>
+      <Tunnel name="Reading" x="107" y="116" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="5.3250000000000011" bottom="0.65000000000000002"/>
+      <Tunnel name="Reading" x="187" y="69" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.3250000000000011" bottom="0.65000000000000002"/>
       <Tunnel name="Second Half CLK" x="34" y="72" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="9.9250000000000007" bottom="0.65000000000000002"/>
       <Tunnel name="Second Half CLK" x="118" y="34" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="9.9250000000000007" bottom="0.65000000000000002"/>
       <Tunnel name="~{Reset}" x="34" y="82" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
@@ -262,17 +264,24 @@
       <Tunnel name="~{Reset}" x="156" y="118" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Second Half CLK}_{Dragged1}" x="34" y="92" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="13.303571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{Second Half CLK}_{Dragged1}" x="118" y="36" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="13.303571428571429" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Second Half CLK}_{Dragged2}" x="34" y="97" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="13.303571428571429" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Second Half CLK}_{Dragged2}" x="187" y="75" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="13.303571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{Write Read Start}" x="34" y="117" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="9.6035714285714295" bottom="0.82857142857142851"/>
       <Tunnel name="~{Write Read Start}" x="95" y="69" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="9.6035714285714295" bottom="0.82857142857142851"/>
       <Tunnel name="DAT0" x="34" y="142" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="DAT0" x="157" y="108" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="~{Read Transmit Started}" x="61" y="29" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="12.90357142857143" bottom="0.82857142857142851"/>
       <Tunnel name="~{Read Transmit Started}" x="198" y="82" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="12.90357142857143" bottom="0.82857142857142851"/>
+      <Tunnel name="Idle CLK" x="61" y="41" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.4250000000000007" bottom="0.65000000000000002"/>
+      <Tunnel name="Idle CLK" x="198" y="70" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="5.4250000000000007" bottom="0.65000000000000002"/>
+      <Tunnel name="Read CLK" x="61" y="43" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="6.2250000000000005" bottom="0.65000000000000002"/>
+      <Tunnel name="Read CLK" x="198" y="74" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="6.2250000000000005" bottom="0.65000000000000002"/>
       <Tunnel name="~{RTS}•~{RCRCS}" x="72" y="30" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.2035714285714283" bottom="0.82857142857142851"/>
       <Tunnel name="~{RTS}•~{RCRCS}" x="118" y="42" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="7.2035714285714283" bottom="0.82857142857142851"/>
       <Tunnel name="~{SRFS}•~{WCSS}" x="72" y="34" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="7.2035714285714283" bottom="0.82857142857142851"/>
       <Tunnel name="~{SRFS}•~{WCSS}" x="118" y="44" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="7.2035714285714283" bottom="0.82857142857142851"/>
       <Tunnel name="Funk2" x="131" y="72" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.2249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="Funk2" x="118" y="28" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.2249999999999996" bottom="0.65000000000000002"/>
       <Tunnel name="Funk2" x="106" y="77" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="4.2249999999999996" bottom="0.65000000000000002"/>
       <Tunnel name="Funk1" x="131" y="78" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.2249999999999996" bottom="0.65000000000000002"/>
       <Tunnel name="Funk1" x="106" y="75" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="4.2249999999999996" bottom="0.65000000000000002"/>
@@ -285,10 +294,12 @@
       <Tunnel name="~{Start Bit}" x="187" y="83" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="5.4035714285714285" bottom="0.82857142857142851"/>
       <Tunnel name="~{Start Bit}" x="156" y="110" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="5.4035714285714285" bottom="0.82857142857142851"/>
       <Tunnel name="~{Start Bit}" x="167" y="106" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="5.4035714285714285" bottom="0.82857142857142851"/>
-      <Trace x0="73" y0="102" x1="70" y1="102"/>
       <Trace x0="73" y0="92" x1="70" y1="92"/>
       <Trace x0="73" y0="97" x1="70" y1="97"/>
       <Trace x0="73" y0="137" x1="70" y1="137"/>
+      <Trace x0="72" y0="107" x1="70" y1="107"/>
+      <Trace x0="72" y0="103" x1="72" y1="107"/>
+      <Trace x0="73" y0="103" x1="72" y1="103"/>
       <Trace x0="57" y0="140" x1="50" y1="140"/>
       <Trace x0="57" y0="141" x1="57" y1="140"/>
       <Trace x0="64" y0="141" x1="57" y1="141"/>
@@ -338,11 +349,6 @@
       <Trace x0="38" y0="65" x1="71" y1="65"/>
       <Trace x0="38" y0="67" x1="38" y1="65"/>
       <Trace x0="39" y0="67" x1="38" y1="67"/>
-      <Trace x0="71" y0="107" x1="70" y1="107"/>
-      <Trace x0="71" y0="105" x1="71" y1="107"/>
-      <Trace x0="1" y0="105" x1="71" y1="105"/>
-      <Trace x0="1" y0="107" x1="1" y1="105"/>
-      <Trace x0="2" y0="107" x1="1" y1="107"/>
     </Circuit>
   </Circuits>
 </Logicim>
