@@ -37,7 +37,6 @@
         <ConnectorPin number="17" x="63.5" y="123.19" supply="5V"/>
       </Connector>
     </Schematic>
-    <FaultMark mark="Recorded" fault="Not driven" part="IC2" symbol="9f58e552-4e78-4a27-98dc-cc5e10f82641" pin="5" text="SD Card Board 13"/>
     <Test name="A read&apos;s steps" circuit="SD Card Read Signals">
       <Column pins="~{Reset}"/>
       <Column pins="Fast CLK"/>

@@ -11241,7 +11241,7 @@
 				(pin input clock
 					(at -5.08 -2.54 0)
 					(length 5.08)
-					(name "Main_CLK"
+					(name "CLK_{M}"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -11408,14 +11408,14 @@
 				(pin output inverted
 					(at 35.56 -30.48 180)
 					(length 5.08)
-					(name "~{Write_Clock_Speed_Select}"
+					(name "~{Write_Read_Start}"
 						(effects
 							(font
 								(size 1.27 1.27)
 							)
 						)
 					)
-					(number "14"
+					(number "15"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -11434,7 +11434,7 @@
 							)
 						)
 					)
-					(number "15"
+					(number "14"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -11571,7 +11571,7 @@
 				(pin input line
 					(at -5.08 -7.62 0)
 					(length 5.08)
-					(name "Write_Clock_Speed_Select"
+					(name "Write_Read_Start"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -16120,7 +16120,7 @@
 							)
 						)
 					)
-					(number "24"
+					(number "25"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -16139,7 +16139,7 @@
 							)
 						)
 					)
-					(number "25"
+					(number "24"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -17779,12 +17779,6 @@
 		(uuid "ada06c83-a8b1-43ac-af89-5b820bae8b8a")
 	)
 	(junction
-		(at 332.74 102.87)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "bc90e732-282c-475f-84fa-3ea48c71c09e")
-	)
-	(junction
 		(at 425.45 121.92)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -18093,6 +18087,10 @@
 	(no_connect
 		(at 571.5 330.2)
 		(uuid "fd33246f-efa7-489a-8f67-a26dd79b9361")
+	)
+	(no_connect
+		(at 130.81 294.64)
+		(uuid "16e2a35b-2a49-4b4f-bfae-f5f5d0e12d76")
 	)
 	(bus_entry
 		(at 435.61 134.62)
@@ -20076,16 +20074,6 @@
 			(color 230 221 81 1)
 		)
 		(uuid "07aabc45-328f-4a90-a5ec-903fd7a72ce4")
-	)
-	(wire
-		(pts
-			(xy 140.97 294.64) (xy 130.81 294.64)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "085ffd3d-f5f0-45b9-a8bd-e30577e38203")
 	)
 	(bus
 		(pts
@@ -22577,16 +22565,6 @@
 	)
 	(wire
 		(pts
-			(xy 332.74 102.87) (xy 140.97 102.87)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "7480665f-7aff-4d2c-9013-10a7ad693ce3")
-	)
-	(wire
-		(pts
 			(xy 506.73 269.24) (xy 534.67 269.24)
 		)
 		(stroke
@@ -24643,16 +24621,6 @@
 			(color 24 199 56 1)
 		)
 		(uuid "d95d5410-9d8c-4e3c-b760-4bf574a96ac9")
-	)
-	(wire
-		(pts
-			(xy 140.97 102.87) (xy 140.97 294.64)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "d9a91f1d-f103-4117-aad8-ba38d7df8a39")
 	)
 	(bus
 		(pts
@@ -26911,7 +26879,7 @@
 		)
 		(uuid "3ba4a3b2-cdab-48bf-a8e8-f82c9a984b13")
 	)
-	(label "Fast CLK"
+	(label "Main CLK"
 		(at 355.6 166.37 180)
 		(effects
 			(font
@@ -27301,7 +27269,7 @@
 		)
 		(uuid "4d4864ce-6ae8-41f7-b9f5-093d06f0960e")
 	)
-	(label "Fast CLK"
+	(label "Main CLK"
 		(at 355.6 74.93 180)
 		(effects
 			(font
@@ -29118,16 +29086,6 @@
 			(justify right bottom)
 		)
 		(uuid "a062fdd7-1424-4213-8456-bd0d44697a50")
-	)
-	(label "Fast CLK"
-		(at 130.81 294.64 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "a0acac50-3afe-4cae-a1ad-35dbaf6dd7f7")
 	)
 	(label "~{Select Device}"
 		(at 82.55 40.64 180)
@@ -31313,7 +31271,7 @@
 		)
 		(uuid "b006a939-b526-4dfc-bb95-488db67c2d21")
 	)
-	(label "Fast CLK"
+	(label "Main CLK"
 		(at 466.09 248.92 180)
 		(effects
 			(font
@@ -31323,7 +31281,7 @@
 		)
 		(uuid "8bdd48a7-fbe2-4fd8-9433-7c24f7bef67f")
 	)
-	(label "Fast CLK"
+	(label "Main CLK"
 		(at 530.86 325.12 180)
 		(effects
 			(font

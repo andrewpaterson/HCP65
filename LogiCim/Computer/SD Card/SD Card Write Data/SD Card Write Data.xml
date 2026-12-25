@@ -29,7 +29,6 @@
         <ConnectorPin number="13" x="60.959999999999994" y="57.150000000000006" supply="5V"/>
       </Connector>
     </Schematic>
-    <FaultMark mark="Recorded" fault="Not driven" part="IC3" symbol="5acbeba1-9356-41d1-b939-37faed80f37d" pin="25" text="SD Card Board 14"/>
     <Test name="Halves" circuit="SD Card Write Data">
       <Column pins="Write Data"/>
       <Column pins="D0..D7"/>
