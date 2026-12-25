@@ -200,6 +200,7 @@ uint16 PS2TestNothing(uint16 uiPort2)
 // the reads.
 //
 //////////////////////////////////////////////////////////////////////////
+//noinspection DuplicatedCode: the test's steps, each with a failure of its own.
 uint16 PS2TestCommands(uint16 uiPort1)
 {
 	static const uint8	auiReset[] = { PS2_KEYBOARD_ACK, PS2_KEYBOARD_BAT_OK };
@@ -730,6 +731,7 @@ static bool PS2TestIsBackground(int16 iX, int16 iY, uint16 uiWidth, uint16 uiHei
 //    then the arrow again.
 //
 //////////////////////////////////////////////////////////////////////////
+//noinspection DuplicatedCode: the test's steps, each with a failure of its own.
 static uint16 PS2TestDrawn(void)
 {
 	uint16	uiPalette;
@@ -1002,6 +1004,7 @@ static uint16 PS2TestFull(void)
 // pixel on again.
 //
 //////////////////////////////////////////////////////////////////////////
+//noinspection DuplicatedCode: the test's steps, each with a failure of its own.
 static uint16 PS2TestFollow(void)
 {
 	uint16	uiPalette;
