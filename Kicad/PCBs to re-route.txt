@@ -21,6 +21,7 @@ Update and route
 [ ] Computer/Component Boards/Flags Enable Interrupt
 [ ] Computer/Component Boards/GPIO 4bit
 [ ] Computer/Component Boards/State Reader 8bit
+[ ] Computer/Coprocessor/Coprocessor Board - Additional
 [ ] Computer/Coprocessor/Coprocessor Board - Main
 [ ] Computer/Coprocessor/Coprocessor Clock
 [ ] Computer/Graphics/Graphics Board
