@@ -10,6 +10,617 @@
 		(rev "V1")
 	)
 	(lib_symbols
+		(symbol "HCP65:R_0805"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "R"
+				(at 2.54 1.778 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "?Ω"
+				(at 2.54 -1.905 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "SamacSys_Parts:R_0805"
+				(at 17.526 -7.62 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "R_0805_0_1"
+				(rectangle
+					(start 0.762 0.762)
+					(end 4.318 -0.762)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "R_0805_1_1"
+				(pin passive line
+					(at 0 0 0)
+					(length 0.72)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 5.08 0 180)
+					(length 0.72)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Nexperia:74LVC273PW,118"
+			(pin_names
+				(offset 0.762)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "IC"
+				(at 12.7 5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "74LVC273PW,118"
+				(at 12.7 3.175 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(bold yes)
+					)
+				)
+			)
+			(property "Footprint" "SamacSys_Parts:SOP65P640X110-20N"
+				(at 33.655 -31.75 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC273.pdf"
+				(at 33.655 -34.29 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Description" "8-bit D-Type flip-flop"
+				(at 12.7 -28.575 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Height" "1.1"
+				(at 33.655 -39.37 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Manufacturer_Name" "Nexperia"
+				(at 33.655 -41.91 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Manufacturer_Part_Number" "74LVC273PW,118"
+				(at 33.655 -44.45 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Mouser Part Number" "771-74LVC273PW-T"
+				(at 33.655 -46.99 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Mouser Price/Stock" "https://www.mouser.com/Search/Refine.aspx?Keyword=771-74LVC273PW-T"
+				(at 33.655 -49.53 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Silkscreen" "74LVC273"
+				(at 12.7 -31.115 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "74LVC273PW,118_0_0"
+				(pin input line
+					(at 0 -2.54 0)
+					(length 5.08)
+					(name "CP"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "11"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at 0 -5.08 0)
+					(length 5.08)
+					(name "D0"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at 0 -7.62 0)
+					(length 5.08)
+					(name "D1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at 0 -10.16 0)
+					(length 5.08)
+					(name "D2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at 0 -12.7 0)
+					(length 5.08)
+					(name "D3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at 0 -15.24 0)
+					(length 5.08)
+					(name "D4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "13"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at 0 -17.78 0)
+					(length 5.08)
+					(name "D5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "14"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at 0 -20.32 0)
+					(length 5.08)
+					(name "D6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "17"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at 0 -22.86 0)
+					(length 5.08)
+					(name "D7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "18"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output line
+					(at 25.4 -5.08 180)
+					(length 5.08)
+					(name "Q0"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output line
+					(at 25.4 -7.62 180)
+					(length 5.08)
+					(name "Q1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output line
+					(at 25.4 -10.16 180)
+					(length 5.08)
+					(name "Q2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output line
+					(at 25.4 -12.7 180)
+					(length 5.08)
+					(name "Q3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output line
+					(at 25.4 -15.24 180)
+					(length 5.08)
+					(name "Q4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "12"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output line
+					(at 25.4 -17.78 180)
+					(length 5.08)
+					(name "Q5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "15"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output line
+					(at 25.4 -20.32 180)
+					(length 5.08)
+					(name "Q6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "16"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output line
+					(at 25.4 -22.86 180)
+					(length 5.08)
+					(name "Q7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "19"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "74LVC273PW,118_0_1"
+				(polyline
+					(pts
+						(xy 5.08 1.905) (xy 20.32 1.905) (xy 20.32 -27.305) (xy 5.08 -27.305) (xy 5.08 1.905)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "74LVC273PW,118_1_0"
+				(pin input inverted
+					(at 0 0 0)
+					(length 5.08)
+					(name "~{MR}"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -25.4 0)
+					(length 5.08)
+					(hide yes)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "10"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 25.4 0 180)
+					(length 5.08)
+					(hide yes)
+					(name "3V"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "20"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "74LVC04APW,118_Multi_1"
 			(pin_names
 				(offset 0.762)
@@ -6519,7 +7130,7 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "If ~{Reset} is low then Enable is set low.\n\nIf ~{Reset} is high and Write Flags is high \n  and D6 is low then Enable is set low.\n  and D6 is high then Enable is set high."
+	(text "~{Reset} clears all of the flags.\n\nThe flags change as Write Flags ends:\n  D6 is Enable.\n  D7 is Interrupt Enable."
 		(exclude_from_sim no)
 		(at 15.24 62.23 0)
 		(effects
@@ -6559,12 +7170,6 @@
 		(uuid "413af9fc-5730-4581-bcd6-4066802553e7")
 	)
 	(junction
-		(at 278.13 48.26)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "7a872fe8-1a31-4bc5-b84d-1c13ea1ce75e")
-	)
-	(junction
 		(at 113.03 180.34)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -6583,12 +7188,28 @@
 		(uuid "4947c58a-19ba-42ee-b49a-bd69a5db66ba")
 	)
 	(no_connect
-		(at 66.04 105.41)
-		(uuid "cefbacc6-94d3-4186-95af-c79b9fdfaa88")
+		(at 269.24 35.56)
+		(uuid "ef9c9a3a-9031-4c92-931e-e18df2d7798f")
 	)
 	(no_connect
-		(at 109.22 165.1)
-		(uuid "d96a3b56-6906-449b-8a66-0b3a31c1ee00")
+		(at 269.24 33.02)
+		(uuid "8d69bca3-9e00-4787-85c0-536cf217b3e6")
+	)
+	(no_connect
+		(at 110.49 50.8)
+		(uuid "d4f8de4e-e6e5-4cb0-a7fb-4f1d8e64d2b4")
+	)
+	(no_connect
+		(at 110.49 76.2)
+		(uuid "af29ab5d-3cd0-4b7c-91ae-2affb30bea98")
+	)
+	(no_connect
+		(at 154.94 74.93)
+		(uuid "5e6c977b-d22f-4d6d-823e-c4b2c09d025e")
+	)
+	(no_connect
+		(at 66.04 77.47)
+		(uuid "5b963e27-6358-45aa-b8a7-51be4b7b45c2")
 	)
 	(bus_entry
 		(at 72.39 115.57)
@@ -6688,15 +7309,6 @@
 			(type default)
 		)
 		(uuid "83812d11-2750-4ac8-9f4e-2243774cf538")
-	)
-	(bus_entry
-		(at 36.83 100.33)
-		(size -2.54 2.54)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "847f9006-7a49-4bde-ac48-2afc42b48fab")
 	)
 	(bus_entry
 		(at 280.67 124.46)
@@ -6864,16 +7476,6 @@
 	)
 	(wire
 		(pts
-			(xy 243.84 33.02) (xy 220.98 33.02)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "04fc5998-7f78-476c-8a6e-7b165ce898aa")
-	)
-	(wire
-		(pts
 			(xy 31.75 175.26) (xy 33.02 175.26)
 		)
 		(stroke
@@ -6881,16 +7483,6 @@
 			(type default)
 		)
 		(uuid "0783659e-59de-4b4f-9af6-ac08b29ff614")
-	)
-	(wire
-		(pts
-			(xy 243.84 38.1) (xy 232.41 38.1)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "0c410b67-6730-4692-8d15-29f8c36529b6")
 	)
 	(bus
 		(pts
@@ -6961,16 +7553,6 @@
 			(type default)
 		)
 		(uuid "19a067f7-3b78-44ce-b525-44396f135bc2")
-	)
-	(wire
-		(pts
-			(xy 232.41 74.93) (xy 219.71 74.93)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "1a65336c-2fec-48ff-afcc-6f8830a836ba")
 	)
 	(wire
 		(pts
@@ -7132,16 +7714,6 @@
 		)
 		(uuid "3ef17047-0f5d-47dc-9d44-0265e98fd2cf")
 	)
-	(wire
-		(pts
-			(xy 22.86 77.47) (xy 40.64 77.47)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "3fd9b97d-1f12-446f-bf8c-2965fc3ebe8e")
-	)
 	(bus
 		(pts
 			(xy 74.93 113.03) (xy 74.93 115.57)
@@ -7151,16 +7723,6 @@
 			(type default)
 		)
 		(uuid "44109e66-4e84-4ad9-a6f0-c84cb894a8de")
-	)
-	(wire
-		(pts
-			(xy 232.41 38.1) (xy 232.41 74.93)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "458d6cc4-21d5-47c7-85b8-1e4be17b1214")
 	)
 	(wire
 		(pts
@@ -7314,16 +7876,6 @@
 	)
 	(wire
 		(pts
-			(xy 40.64 100.33) (xy 36.83 100.33)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "5b6c0a20-cfe2-41e0-ae73-15412d158bc6")
-	)
-	(wire
-		(pts
 			(xy 110.49 101.6) (xy 129.54 101.6)
 		)
 		(stroke
@@ -7351,16 +7903,6 @@
 			(type default)
 		)
 		(uuid "5e3a9b31-02f7-4b13-b396-5696076868ae")
-	)
-	(wire
-		(pts
-			(xy 278.13 33.02) (xy 278.13 48.26)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "648631da-689a-467a-a412-31b20bd62b2c")
 	)
 	(bus
 		(pts
@@ -7594,26 +8136,6 @@
 	)
 	(wire
 		(pts
-			(xy 220.98 33.02) (xy 220.98 50.8)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a27d3a80-9d95-4f53-bdb7-6ff6a4667687")
-	)
-	(wire
-		(pts
-			(xy 269.24 33.02) (xy 278.13 33.02)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a3ed3871-80cc-4b46-8be8-fcecfc5047fa")
-	)
-	(wire
-		(pts
 			(xy 109.22 180.34) (xy 113.03 180.34)
 		)
 		(stroke
@@ -7631,16 +8153,6 @@
 			(type default)
 		)
 		(uuid "a747f2e9-bdb9-4cd8-99f4-b4ccfe84acee")
-	)
-	(wire
-		(pts
-			(xy 66.04 77.47) (xy 85.09 77.47)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a7f9d60f-16af-4259-8f0d-4f9e37eecb06")
 	)
 	(bus
 		(pts
@@ -7671,16 +8183,6 @@
 			(type default)
 		)
 		(uuid "aa69cce8-609b-48ca-8aa0-782c7d378f23")
-	)
-	(wire
-		(pts
-			(xy 110.49 76.2) (xy 129.54 76.2)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ab04e57c-c25a-4d5f-9a3e-bb82098e1f88")
 	)
 	(bus
 		(pts
@@ -7834,16 +8336,6 @@
 	)
 	(wire
 		(pts
-			(xy 110.49 50.8) (xy 220.98 50.8)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ddfd7177-ac09-4026-b262-dd1375b99e8d")
-	)
-	(wire
-		(pts
 			(xy 276.86 127) (xy 280.67 127)
 		)
 		(stroke
@@ -7851,16 +8343,6 @@
 			(type default)
 		)
 		(uuid "dfa46522-3745-4e42-9c62-00f1e6f120b1")
-	)
-	(wire
-		(pts
-			(xy 22.86 52.07) (xy 85.09 52.07)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "e344f98a-f809-4f29-afdc-ffcc1cbcbf7d")
 	)
 	(wire
 		(pts
@@ -7972,6 +8454,26 @@
 		)
 		(uuid "f7fec57c-21bc-4619-9152-e8fddc1a22a0")
 	)
+	(wire
+		(pts
+			(xy 160.02 127) (xy 160.02 129.54)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3dd08d6b-bcc1-4808-bd47-f7c84450c52b")
+	)
+	(wire
+		(pts
+			(xy 160.02 134.62) (xy 160.02 137.16)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1fd6863d-5e33-4360-8b6c-5cbc2dd439fa")
+	)
 	(bus
 		(pts
 			(xy 242.57 147.32) (xy 74.93 147.32)
@@ -7991,16 +8493,6 @@
 			(type default)
 		)
 		(uuid "f87bffc6-515b-45af-bcf5-378cbb841314")
-	)
-	(wire
-		(pts
-			(xy 154.94 74.93) (xy 194.31 74.93)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "fb51ab21-e7ef-49f3-805a-e2933b680f7d")
 	)
 	(label "F5"
 		(at 66.04 107.95 0)
@@ -8212,16 +8704,6 @@
 		)
 		(uuid "2fb60d29-7fe5-4c71-920b-ba81a898c405")
 	)
-	(label "~{Set Disable}"
-		(at 243.84 38.1 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "31921d08-06d4-4ac2-9262-81f639dcd4f1")
-	)
 	(label "3.3V"
 		(at 218.44 116.84 0)
 		(effects
@@ -8311,26 +8793,6 @@
 			(justify right bottom)
 		)
 		(uuid "47d2502c-5742-4892-a601-e4d8b2225d2f")
-	)
-	(label "Write Flags"
-		(at 40.64 100.33 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "482368ec-8ed7-4d25-b666-f71ece45a213")
-	)
-	(label "GND"
-		(at 83.82 165.1 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "48cf7324-3f26-460e-be0e-0e3c54a70c71")
 	)
 	(label "D6"
 		(at 40.64 105.41 180)
@@ -8442,16 +8904,6 @@
 		)
 		(uuid "5f11d522-2ca4-4063-95dc-5bcf3176b73a")
 	)
-	(label "Enable Bit High"
-		(at 85.09 52.07 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "5f51bd31-4d11-4db4-b175-a0cc345e0a77")
-	)
 	(label "GND"
 		(at 83.82 185.42 180)
 		(effects
@@ -8472,26 +8924,6 @@
 		)
 		(uuid "64c27e0b-5b2e-4dbf-9fa3-ac3d84aaa2bc")
 	)
-	(label "Enable Bit_Low"
-		(at 40.64 77.47 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "67284ac8-484d-4983-805a-7759d192f938")
-	)
-	(label "~{Enable Bit}"
-		(at 85.09 77.47 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "6814615e-c533-493c-9f7f-d3832f7f56b9")
-	)
 	(label "3.3V"
 		(at 154.94 99.06 0)
 		(effects
@@ -8501,26 +8933,6 @@
 			(justify left bottom)
 		)
 		(uuid "6a2ed5f9-f0c2-4823-8c46-23a37a5ac0cd")
-	)
-	(label "GND"
-		(at 243.84 35.56 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "6d0976fc-ad35-4fec-8236-36e9410f21ec")
-	)
-	(label "Set Disable"
-		(at 194.31 74.93 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "6df4fd8d-5bdc-4aae-8ca9-99ea3ada1d19")
 	)
 	(label "Interrupt Enable"
 		(at 154.94 101.6 0)
@@ -8562,16 +8974,6 @@
 		)
 		(uuid "75a04922-e8f1-4dde-bc26-324423fe91fc")
 	)
-	(label "D6"
-		(at 17.78 77.47 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "7e08b150-55aa-4f57-bc15-ea78210a42aa")
-	)
 	(label "3.3V"
 		(at 163.83 175.26 180)
 		(effects
@@ -8601,16 +9003,6 @@
 			(justify left bottom)
 		)
 		(uuid "8313d70a-2d1c-46b8-99b7-c476faed514d")
-	)
-	(label "~{Set Enable}"
-		(at 110.49 50.8 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "83696758-12aa-4880-a0df-39ebcf93de67")
 	)
 	(label "F3"
 		(at 251.46 134.62 180)
@@ -8702,26 +9094,6 @@
 		)
 		(uuid "96317b79-f537-4048-875b-b697537cb2d5")
 	)
-	(label "GND"
-		(at 243.84 30.48 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "97cd0ce7-98e0-445a-94f0-c802b95593d4")
-	)
-	(label "D6"
-		(at 17.78 52.07 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "99a29687-f814-4db8-8fdd-c34ace48772f")
-	)
 	(label "~{Set Interrupt on CLK}"
 		(at 243.84 25.4 180)
 		(effects
@@ -8741,16 +9113,6 @@
 			(justify right bottom)
 		)
 		(uuid "9ba6e57f-d64b-4f42-aaee-b4227a4c6566")
-	)
-	(label "~{Set Enable}"
-		(at 243.84 33.02 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "a2258594-2165-4ae6-b92b-ea7f79ca2730")
 	)
 	(label "D3"
 		(at 40.64 113.03 180)
@@ -8782,26 +9144,6 @@
 		)
 		(uuid "a6227a01-731e-42a4-bd08-f9bfca6e3ddf")
 	)
-	(label "GND"
-		(at 40.64 97.79 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "ac4df5a3-4cc7-41c1-8fdf-4faca74c6e8a")
-	)
-	(label "~{Reset}"
-		(at 129.54 73.66 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "b0045964-0392-4d33-a7d1-cb590dfa1889")
-	)
 	(label "F2"
 		(at 251.46 137.16 180)
 		(effects
@@ -8831,16 +9173,6 @@
 			(justify left bottom)
 		)
 		(uuid "b39af118-c84e-4c7c-86e2-a785c4040d1a")
-	)
-	(label "Write Flags"
-		(at 85.09 49.53 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "b7c0b398-851b-4213-b0f5-8596aed05127")
 	)
 	(label "GND"
 		(at 194.31 27.94 180)
@@ -8972,26 +9304,6 @@
 		)
 		(uuid "e6944ecf-32d8-46c0-8eee-a626f1de3758")
 	)
-	(label "~{Set Disable}"
-		(at 219.71 74.93 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "e8885b18-218f-4656-be16-4bcb8b906bb8")
-	)
-	(label "Write Flags"
-		(at 85.09 74.93 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "e8d1950f-cb22-4e4b-9f5f-7edfcebbac1e")
-	)
 	(label "D0"
 		(at 40.64 120.65 180)
 		(effects
@@ -9052,16 +9364,6 @@
 		)
 		(uuid "f0fdd7cd-9a63-437c-8655-b7111f21694c")
 	)
-	(label "Enable"
-		(at 269.24 33.02 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "f158e3c0-b35e-4121-a67f-6aeaa1124389")
-	)
 	(label "F_{Interrupt Enable}"
 		(at 66.04 102.87 0)
 		(effects
@@ -9102,16 +9404,6 @@
 		)
 		(uuid "f6897e51-9ede-4e0c-84d8-215ee392bfa6")
 	)
-	(label "~{Enable}"
-		(at 269.24 35.56 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "fb948171-94d5-4bb4-85ff-f3e547ffbcb7")
-	)
 	(label "3.3V"
 		(at 109.22 162.56 0)
 		(effects
@@ -9131,6 +9423,206 @@
 			(justify left bottom)
 		)
 		(uuid "fdf71b77-a130-47a1-a416-af607427336f")
+	)
+	(label "Write Flags"
+		(at 83.82 165.1 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "d75714dd-4d78-45b5-b91a-03dd634d699b")
+	)
+	(label "~{Write Flags}"
+		(at 109.22 165.1 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "b4153808-cf29-48d7-b5c0-db3d56b1330c")
+	)
+	(label "~{Reset}"
+		(at 40.64 97.79 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "de223513-a337-481e-bf5a-efa66aafcc6b")
+	)
+	(label "~{Write Flags}"
+		(at 40.64 100.33 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "27cdfd80-4856-45e1-8b40-1baa263ef347")
+	)
+	(label "Enable"
+		(at 66.04 105.41 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "36fc81ef-3921-4f13-bdd0-7cf8bca305ce")
+	)
+	(label "3.3V"
+		(at 243.84 33.02 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "a7368bc7-7f70-4212-a6d0-a29a7bc32793")
+	)
+	(label "GND"
+		(at 243.84 30.48 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "145d9357-f14c-4cf7-836e-e2846dc77e2b")
+	)
+	(label "GND"
+		(at 243.84 35.56 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "3520d4a4-b21e-4e10-bf2c-722186624be2")
+	)
+	(label "3.3V"
+		(at 243.84 38.1 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "e334acf9-2713-4aaf-9ffd-0896434b52aa")
+	)
+	(label "GND"
+		(at 85.09 49.53 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "fd607c26-f8fb-4784-901e-ea247a1434f5")
+	)
+	(label "GND"
+		(at 85.09 52.07 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "6c7a90d8-5099-4c4f-8806-5161bc828bdd")
+	)
+	(label "GND"
+		(at 85.09 74.93 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "e5d0ac79-2262-4952-8c60-a14fac2ca5c6")
+	)
+	(label "GND"
+		(at 85.09 77.47 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "90f91f26-62cb-447e-ba2b-70f1a2492395")
+	)
+	(label "GND"
+		(at 129.54 73.66 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "44c216d6-7768-402e-9861-b67094649ba8")
+	)
+	(label "GND"
+		(at 129.54 76.2 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "14bd9ee4-c727-4ff0-b061-9d4608d62bdf")
+	)
+	(label "GND"
+		(at 40.64 77.47 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "4687dedc-3f10-447f-95ca-eade524f48ba")
+	)
+	(label "Enable"
+		(at 194.31 74.93 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "1732d053-f19e-4841-b84a-8c05ee77a2a4")
+	)
+	(label "~{Enable}"
+		(at 219.71 74.93 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "4f4a2344-6271-4325-be47-9c1df496874f")
+	)
+	(label "3.3V"
+		(at 160.02 127 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "f70998eb-f243-465c-b7f0-181f5df76989")
+	)
+	(label "~{Reset}"
+		(at 160.02 137.16 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "8155cba3-86ad-4884-8b86-d44b693abab7")
 	)
 	(global_label "~{Reset}"
 		(shape input)
@@ -10045,73 +10537,6 @@
 				(path "/337b5f72-8be1-4121-9dc6-479b565482b2"
 					(reference "IC7")
 					(unit 2)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:NetTie_2")
-		(at 20.32 77.47 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid "37658e6c-db1c-4780-99b1-5fd2feb9e251")
-		(property "Reference" "NT2"
-			(at 20.32 76.2 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "NetTie_2"
-			(at 20.32 78.74 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "NetTie:NetTie-2_SMD_Pad0.5mm"
-			(at 20.32 77.47 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 20.32 77.47 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Net tie, 2 pins"
-			(at 20.32 77.47 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "f25e2dfb-c8ca-441c-b045-2232a3e9b749")
-		)
-		(pin "2"
-			(uuid "eb6b0972-8a7a-4fb3-8f41-b9101f7ac78e")
-		)
-		(instances
-			(project "Flags Enable Interrupt"
-				(path "/337b5f72-8be1-4121-9dc6-479b565482b2"
-					(reference "NT2")
-					(unit 1)
 				)
 			)
 		)
@@ -11827,73 +12252,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:NetTie_2")
-		(at 20.32 52.07 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid "ac1969db-6efa-43b2-950c-a6294753e362")
-		(property "Reference" "NT1"
-			(at 20.32 50.8 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "NetTie_2"
-			(at 20.32 53.34 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "NetTie:NetTie-2_SMD_Pad0.5mm"
-			(at 20.32 52.07 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 20.32 52.07 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Net tie, 2 pins"
-			(at 20.32 52.07 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "5dcfdf91-8aa0-4343-9b41-408c4d902b07")
-		)
-		(pin "2"
-			(uuid "6b4ef01e-6236-4ff3-b286-ca0c7854898a")
-		)
-		(instances
-			(project "Flags Enable Interrupt"
-				(path "/337b5f72-8be1-4121-9dc6-479b565482b2"
-					(reference "NT1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Nexperia:74LVC00APW,112_Multi")
 		(at 129.54 73.66 0)
 		(unit 3)
@@ -12949,7 +13307,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Nexperia:74LVC573APW,118")
+		(lib_id "Nexperia:74LVC273PW,118")
 		(at 40.64 97.79 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -12965,7 +13323,7 @@
 				)
 			)
 		)
-		(property "Value" "74LVC573APW,118"
+		(property "Value" "74LVC273PW,118"
 			(at 53.34 94.615 0)
 			(effects
 				(font
@@ -12975,7 +13333,7 @@
 			)
 		)
 		(property "Footprint" "SamacSys_Parts:SOP65P640X110-20N"
-			(at 66.675 131.445 0)
+			(at 74.295 129.54 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12984,8 +13342,8 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC573A.pdf"
-			(at 66.675 133.985 0)
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC273.pdf"
+			(at 74.295 132.08 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12994,7 +13352,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "8-bit D-type latch"
+		(property "Description" "8-bit D-Type flip-flop"
 			(at 53.34 126.365 0)
 			(effects
 				(font
@@ -13003,27 +13361,7 @@
 			)
 		)
 		(property "Height" "1.1"
-			(at 66.675 139.065 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "Mouser Part Number" "771-74LVC573APW-T"
-			(at 66.675 141.605 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Nexperia/74LVC573APW118/?qs=me8TqzrmIYU4mlL%252B5pgpig%3D%3D"
-			(at 66.675 144.145 0)
+			(at 74.295 137.16 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13033,7 +13371,7 @@
 			)
 		)
 		(property "Manufacturer_Name" "Nexperia"
-			(at 66.675 146.685 0)
+			(at 74.295 139.7 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13042,8 +13380,8 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer_Part_Number" "74LVC573APW,118"
-			(at 66.675 149.225 0)
+		(property "Manufacturer_Part_Number" "74LVC273PW,118"
+			(at 74.295 142.24 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13052,17 +13390,28 @@
 				(hide yes)
 			)
 		)
-		(property "Silkscreen" "74LVC573"
+		(property "Mouser Part Number" "771-74LVC273PW-T"
+			(at 74.295 144.78 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Mouser Price/Stock" "https://www.mouser.com/Search/Refine.aspx?Keyword=771-74LVC273PW-T"
+			(at 74.295 147.32 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Silkscreen" "74LVC273"
 			(at 53.34 128.905 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Garbage" "74LVC573A - Octal D-type transparent latch with 5 V tolerant inputs/outputs; 3-state@en-us"
-			(at 40.64 97.79 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13306,6 +13655,85 @@
 				(path "/337b5f72-8be1-4121-9dc6-479b565482b2"
 					(reference "IC3")
 					(unit 4)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "HCP65:R_0805")
+		(at 160.02 134.62 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "043349f4-179c-4994-a03c-dc123e154d96")
+		(property "Reference" "R1"
+			(at 158.242 132.08 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "10KΩ"
+			(at 161.925 132.08 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "SamacSys_Parts:R_0805"
+			(at 167.64 117.094 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 160.02 134.62 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 160.02 134.62 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "0c250d22-c064-4631-8255-df636b25bf6e")
+		)
+		(pin "2"
+			(uuid "08dfbcc1-7c3c-4b4d-9157-47f275b45bfd")
+		)
+		(instances
+			(project "Sound"
+				(path "/8357857d-ab8c-4646-b786-aad4001c0a6b/f77e925c-a0a2-46fc-a442-a4077818f930"
+					(reference "R1")
+					(unit 1)
 				)
 			)
 		)
