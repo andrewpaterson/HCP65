@@ -1,5 +1,6 @@
 Status: not started 2026-12-19 — recorded as outstanding; the user: "we're not going to fix it now but add cleaning up those environment variables as an outstanding item"
-Waiting on the user: what to do with each switch below (keep and list it, make it a command-line argument, or remove it), and whether the other programs' switches are part of this
+Next: step 1, the emulator's three made arguments, when I say so
+Waiting on the user: the other programs' switches, gone through in groups (step 3)
 
 Cleaning up the environment variables the emulator reads
 =========================================================
@@ -32,6 +33,16 @@ site's compiler/testing.md.
 Steps
 -----
 
-1. The user rules on each of the five, and on whether the other programs' switches come into this.
-2. Each kept switch is listed where its program's options are written up (the emulator's on its pages, Docs/hcp65);
-   a switch made an argument, or removed, has its callers changed (the IDE checks, the CLAUDE.md recipes).
+Decided 2026-12-25:
+  - The emulator's three become arguments, and the variables go.
+  - BASELIB_BREAK and WINDOWLIB_INPUT_TIMES stay environment variables, as they are for every program that links the
+    libraries, and are listed.
+  - The other programs' switches come into this: each is kept, made an argument or removed.
+
+1. --seconds n, --trace and --verify-redraw beside the others in HCP65Emulator.h (HCP65_EMULATOR_ARGUMENT_*), and
+   HCP65_EMULATOR_SECONDS, _TRACE and _VERIFY_REDRAW removed.  The emulator's page (Docs/hcp65/design/emulator.md),
+   WindowLib's drawing.md and the CMakeLists.txt comment name the arguments instead.
+2. WINDOWLIB_INPUT_TIMES listed on WindowLib's pages; BASELIB_BREAK is on BaseLib's Logger page already.
+3. The other programs' switches read one by one and put to me in groups: the IDE's, LogiCim's, Sculpt's, the Board
+   Tester's and WindowInputTester's.  A kept one is listed where its program's options are written up; one made an
+   argument, or removed, has its callers changed (the IDE checks, the CLAUDE.md recipes).
