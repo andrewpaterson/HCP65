@@ -1,6 +1,6 @@
-Status: in progress 2026-12-26 — the emulator, the kernal and the Processor Board's schematic have it (B24); the daughter board's schematic is drawn, not its PCB
-Next: the daughter board's PCB: its outline, header, parts and nets, for me to route
-Waiting on the user: the Processor Board's PCB: update it from the schematic, place B24 and route
+Status: in progress 2026-12-26 — the emulator, the kernal, the Processor Board's schematic (B24) and the daughter board's have it, and it works in LogiCim; the PCBs are not routed
+Next: nothing for the kernal or the schematics; the two PCBs, below
+Waiting on the user: the daughter board's PCB: move its parts as wanted and route; the Processor Board's: update it from the schematic, place B24 and route
 
 Bad Access Detection
 ====================
@@ -180,7 +180,8 @@ The board
 ---------
 32 pins (decided 2026-12-26: the length is for the room), two rows 15.24mm apart, as on the MPU Timer board.  The outline is
 18.8 x 40.55mm: 1.35mm past the first pins and 1.1mm past the last, where DIP-32_Board_W15.24mm has 2.6mm at each end.  The
-daughter board's PCB needs that shorter outline, which is the one its footprint, HCP65_Bad_Access, has.
+daughter board's PCB has that shorter outline, from its header, DIP-32_Board_Short_W15.24mm, which is the one its
+footprint, HCP65_Bad_Access, has.  Its parts are placed in the order the signals go, with a capacitor behind each.
 
 Its place on the Processor Board is the gap below Instruction Code (B17), between Board Presence (B20) and Device Interrupts
 (B12), above RN8 and RN9.  B17 has gone up 3.81mm for it, to (181.61, -135.89), and nothing else moves: with the longer

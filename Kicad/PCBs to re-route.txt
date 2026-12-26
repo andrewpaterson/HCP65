@@ -82,6 +82,7 @@ Update only: a part has changed, on the same pads and nets
 Not routed yet
 --------------
 
+[ ] Computer/Processor/HCP65 Bad Access
 [ ] Computer/SDRAM/SDRAM 64MB
 [ ] Computer/SDRAM/SDRAM Board
 [ ] Computer/SDRAM/SDRAM Clock

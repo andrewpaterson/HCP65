@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits powerUp="Random" powerUpSeed="1">
-    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 Bad Access/HCP65 Bad Access.kicad_sch" madeWith="12" contents="1718208609359256771" converted="-2268307098947163635" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 Bad Access/HCP65 Bad Access.kicad_sch" madeWith="12" contents="5066308741369348702" converted="-2268307098947163635" pinsPlaced="false">
       <Connector reference="J1" pins="32">
         <ConnectorPin number="1" x="35.560000000000002" y="50.799999999999997" supply="5V"/>
         <ConnectorPin number="2" x="35.560000000000002" y="53.339999999999996"/>
@@ -52,7 +52,7 @@
       <Row cells="1 1 FF 1 0 1 1 1 X H"/>
       <Row cells="0 1 FF 1 0 1 1 1 X H"/>
       <Row cells="1 1 FF 1 0 1 1 1 X H" note="Nothing from before the reset"/>
-      <Row cells="1 1 FF 1 0 1 1 0 X L" note="A device's interrupt"/>
+      <Row cells="1 1 FF 1 0 1 1 0 X L" note="A device&apos;s interrupt"/>
       <Row cells="1 1 FF 1 0 1 1 1 X H"/>
       <Row cells="0 1 1 0 1 1 1 1 X H"/>
       <Row cells="1 1 1 0 1 1 1 1 X H" note="A write to a bank it has, KA16"/>
@@ -87,17 +87,17 @@
       <Row cells="0 1 FF 1 0 1 1 1 X H"/>
       <Row cells="1 1 FF 1 0 1 1 1 X H"/>
       <Row cells="0 1 0 1 1 1 1 1 X H"/>
-      <Row cells="1 1 0 1 1 1 1 1 X H" note="A read of a bank it hasn't"/>
+      <Row cells="1 1 0 1 1 1 1 1 X H" note="A read of a bank it hasn&apos;t"/>
       <Row cells="0 1 FF 1 0 1 1 1 X H"/>
       <Row cells="1 1 FF 1 0 1 1 1 X H"/>
       <Row cells="0 1 0 0 0 1 1 1 X H"/>
-      <Row cells="1 1 0 0 0 1 1 1 X H" note="The kernal's write to bank 0"/>
+      <Row cells="1 1 0 0 0 1 1 1 X H" note="The kernal&apos;s write to bank 0"/>
       <Row cells="0 1 FF 1 0 1 1 1 X H"/>
       <Row cells="1 1 FF 1 0 1 1 1 X H"/>
       <Row cells="0 1 FF 1 0 0 0 1 H H" note="Register 1 says so"/>
       <Row cells="1 1 FF 1 0 1 1 1 X H"/>
       <Row cells="0 1 0 0 1 1 1 1 X H"/>
-      <Row cells="1 1 0 0 1 1 1 1 X H" note="A process's write to a bank it hasn't"/>
+      <Row cells="1 1 0 0 1 1 1 1 X H" note="A process&apos;s write to a bank it hasn&apos;t"/>
       <Row cells="0 1 FF 1 0 1 1 1 X H"/>
       <Row cells="1 1 FF 1 0 1 1 1 X L" note="The next cycle flags it"/>
       <Row cells="0 1 FF 1 0 1 1 1 X L"/>
@@ -113,7 +113,7 @@
       <Row cells="1 0 0 0 1 1 1 1 X H"/>
       <Row cells="1 1 FF 1 0 1 1 1 X H"/>
       <Row cells="0 1 FF 1 0 1 1 1 X H"/>
-      <Row cells="1 1 FF 1 0 1 1 1 X H" note="isn't flagged"/>
+      <Row cells="1 1 FF 1 0 1 1 1 X H" note="isn&apos;t flagged"/>
     </Test>
     <Circuit type="HCP65 Bad Access">
       <Pin name="~{Reset}" x="28" y="45" rotation="West" schematicSymbol="47f7349d-0512-4a3e-9548-ed391446a69a" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J1 2"/>

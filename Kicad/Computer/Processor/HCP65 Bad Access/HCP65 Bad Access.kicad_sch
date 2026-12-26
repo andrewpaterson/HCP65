@@ -4991,7 +4991,7 @@
 				)
 			)
 		)
-		(property "Footprint" "SamacSys_Parts:DIP-32_Board_W15.24mm"
+		(property "Footprint" "SamacSys_Parts:DIP-32_Board_Short_W15.24mm"
 			(at 46.355 96.52 0)
 			(show_name no)
 			(do_not_autoplace no)
