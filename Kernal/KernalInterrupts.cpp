@@ -3,10 +3,17 @@
 #include "KernalInterrupts.h"
 
 
+#define KERNAL_REGISTER_BAD_ACCESS		1
 #define KERNAL_REGISTER_TIMER_SPEED		6
 #define KERNAL_REGISTER_NMI_STATE		7
 #define KERNAL_NMI_CLEAR_SOURCES		0x0F
 #define KERNAL_NMI_ENABLE				0x10
+#define KERNAL_REGISTER_BOARD_STATE		10
+#define KERNAL_NO_BAD_ACCESS			0x01		//Bad Access's D0: 0 once there has been one.
+#define KERNAL_BOARD_STATE_HALF			0x03		//Board State's D0 and D1: which half of the presence bits was read,
+#define KERNAL_BOARD_STATE_LOW			0x01		//S0 to S5
+#define KERNAL_BOARD_STATE_HIGH			0x02		//or S6 to S11, on D2 to D7.
+#define KERNAL_BOARD_STATE_BAD_ACCESS	0x80		//The high half's S11: the Bad Access board is fitted.
 
 
 SKernalInterrupt	gasKernalInterrupts[KERNAL_NUM_DEVICE_SLOTS];
@@ -14,6 +21,7 @@ volatile uint8		gbKernalMainBusBusy;
 volatile uint32		guiKernalTicks;
 volatile uint32		guiKernalInterrupts;
 uint32				guiKernalClockRate;
+static bool			gbKernalBadAccessBoard;		//The Bad Access board is fitted (KernalHasBadAccessBoard).
 
 //Start.asm's KernalIrq and KernalNmi save registers here (without the stack).
 extern "C" uint16	gauiKernalIrqSave[5];
@@ -54,15 +62,69 @@ static uint32 KernalMeasureClockRate(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether the Bad Access board is fitted: Board State gives one half of the
+// presence bits at each read, then the other, and says which.  Without a
+// board, or a Board Presence board that changes halves, nothing sure drives
+// register 1's D0, so it isn't believed.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool KernalHasBadAccessBoard(void)
+{
+	uint8	uiLow;
+	uint8	uiHigh;
+	uint8	uiSwap;
+
+	uiLow = KernalReadRegister(KERNAL_REGISTER_BOARD_STATE);
+	uiHigh = KernalReadRegister(KERNAL_REGISTER_BOARD_STATE);
+	if ((uiLow & KERNAL_BOARD_STATE_HALF) == KERNAL_BOARD_STATE_HIGH)
+	{
+		uiSwap = uiLow;
+		uiLow = uiHigh;
+		uiHigh = uiSwap;
+	}
+	if (((uiLow & KERNAL_BOARD_STATE_HALF) != KERNAL_BOARD_STATE_LOW) || ((uiHigh & KERNAL_BOARD_STATE_HALF) != KERNAL_BOARD_STATE_HIGH) ||
+		!(uiHigh & KERNAL_BOARD_STATE_BAD_ACCESS))
+	{
+		return false;
+	}
+	KernalWriteRegister(KERNAL_REGISTER_BAD_ACCESS, 0);
+	return (KernalReadRegister(KERNAL_REGISTER_BAD_ACCESS) & KERNAL_NO_BAD_ACCESS) != 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether the program that was running has read or written a bank it
+// hasn't since this was last asked.  The board's flag is cleared even if
+// the board wasn't found, as it would hold IRQ low for good.
+//
+//////////////////////////////////////////////////////////////////////////
+bool KernalTakeBadAccess(void)
+{
+	uint8	uiFlag;
+
+	uiFlag = KernalReadRegister(KERNAL_REGISTER_BAD_ACCESS);
+	if (uiFlag & KERNAL_NO_BAD_ACCESS)
+	{
+		return false;
+	}
+	KernalWriteRegister(KERNAL_REGISTER_BAD_ACCESS, 0);
+	return gbKernalBadAccessBoard;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // No handlers yet (the table is bss), the processor's clock measured
 // against the timer (guiKernalClockRate, and the status's), and the NMI
 // timer ticking every 3.90625ms: KernalNmi counts the ticks, and they end
-// a wait.
+// a wait.  And whether the Bad Access board is fitted.
 //
 //////////////////////////////////////////////////////////////////////////
 void KernalInitInterrupts(void)
 {
 	gbKernalMainBusBusy = 0;
+	gbKernalBadAccessBoard = KernalHasBadAccessBoard();
 	KernalWriteRegister(KERNAL_REGISTER_TIMER_SPEED, KERNAL_TICK_SPEED);
 	guiKernalClockRate = KernalMeasureClockRate();
 	gsKernalStatus.uiClockRate = guiKernalClockRate;

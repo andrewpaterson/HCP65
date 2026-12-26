@@ -184,17 +184,24 @@ were in its heap, so they went with it.  The process ID is free for the next.
 
 ## Mistakes
 
-The kernel catches two common ones, with the [canaries](memory-map.md#a-processs-bank-0) in a
+The kernel catches two common ones on any machine, with the [canaries](memory-map.md#a-processs-bank-0) in a
 process's bank 0: a write through a NULL pointer, and a stack that grows past its room.  Each kernel
 call looks at them (about 200 cycles of the call); a changed one ends the program, and
 [`KernalExecute`] returns [`KERNAL_RESULT_NULL_WRITE`] or [`KERNAL_RESULT_STACK_OVERFLOW`] to the program
 that ran it.  They are noticed at the next call, not when they happen.
 
-What nothing catches is a pointer into a bank the program hasn't.  Its remap entry is 0, which is
-physical bank 0: no process's and not the kernel's (unless a Memory Board has window 0 there is
-nothing there at all), so such a write harms no one but the program that makes it, which reads back
-whatever the bus has.  The same is true of a heap block used after it was freed, which the heap may
-have given to something else.
+A pointer into a bank the program hasn't is caught on a machine with the Bad Access board, which the
+emulator has and the real machine doesn't yet.  The board interrupts at the end of the access
+([Bad Access](registers.md#1-bad-access)), the kernel ends the program within an instruction or so,
+and [`KernalExecute`] returns [`KERNAL_RESULT_BAD_ACCESS`].  A program that has turned interrupts off is
+ended at its next kernel call or the end of its turn.  A read counts as much as a write.
+
+Without the board nothing notices.  The bank's remap entry is 0, which is physical bank 0: no
+process's and not the kernel's (unless a Memory Board has window 0 there is nothing there at all), so
+such a write harms no one but the program that makes it, which reads back whatever the bus has.
+
+What nothing catches is a heap block used after it was freed while the program still has its bank:
+the heap may have given it to something else.
 
 ## On the emulator
 

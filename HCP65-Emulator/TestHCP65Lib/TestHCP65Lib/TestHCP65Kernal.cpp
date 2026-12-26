@@ -4702,7 +4702,7 @@ static void TestKernalTakeBreakThreads(CHCP65* pcHCP65, uint32 uiProcess, STestK
 }
 
 
-static void TestKernalBootPrint(STestKernal* psKernal, const char* szStartUp, FILE* pfFile, STestKernalStatus* psStatus, SDebugProcess* psBreak, uint32* puiBreakAddress, bool bWatch = true, const char* szImage = TEST_HCP65_PRINT_CARD_IMAGE, const char* szMachine = TEST_HCP65_PRINT_MACHINE, uint8* puiBank0 = NULL, const char* szTypeAfter = NULL, const char* szKeys = NULL, SHCP65StackOverflow* psOverflow = NULL, int iMaxRuns = TEST_HCP65_MAX_RUNS, STestKernalBreakThreads* psThreads = NULL)
+static void TestKernalBootPrint(STestKernal* psKernal, const char* szStartUp, FILE* pfFile, STestKernalStatus* psStatus, SDebugProcess* psBreak, uint32* puiBreakAddress, bool bWatch = true, const char* szImage = TEST_HCP65_PRINT_CARD_IMAGE, const char* szMachine = TEST_HCP65_PRINT_MACHINE, uint8* puiBank0 = NULL, const char* szTypeAfter = NULL, const char* szKeys = NULL, SHCP65StackOverflow* psOverflow = NULL, int iMaxRuns = TEST_HCP65_MAX_RUNS, STestKernalBreakThreads* psThreads = NULL, bool bBadAccessBoard = true)
 {
 	CHCP65				cHCP65;
 	CTestMainboard		cMainboard;
@@ -4728,6 +4728,10 @@ static void TestKernalBootPrint(STestKernal* psKernal, const char* szStartUp, FI
 	cPrinter.Attach(pcUART->GetTTL());
 	psBreak->uiProcess = DEBUG_PROCESS_ANY;
 	*puiBreakAddress = 0;
+	if (!bBadAccessBoard)
+	{
+		cHCP65.GetRegisters()->SetBoardPresence(HCP65_ALL_BOARDS & ~HCP65_BOARD_BAD_ACCESS);
+	}
 	TestKernalStart(&cHCP65, psKernal);
 	cHCP65.GetDebugPort()->Watch(bWatch);
 	for (i = 0; i < iMaxRuns; i++)
@@ -4864,11 +4868,14 @@ static void TestKernalStacksSurvived(uint8* puiBank0)
 // The kernal's scheduler: Programs/MultitaskTest, run as \multi.exe, the
 // start up program, starts copies of itself that spin, sleep, leave a child
 // behind and write to the console in the background, and checks what the
-// program calls say of them; shared memory with children; and it waits for
+// program calls say of them; children that read or write banks they haven't,
+// which the kernal ends; shared memory with children; and it waits for
 // a key while a child counts, which this types once it says "Key".  It
 // exits with the line of the check that failed (0 if none did), leaving a
 // spinner running, which the kernal ends.  The console's text (the UART's
 // TTL port) has its lines and its shared child's, not the other child's.
+// Then it runs again on a machine without the Bad Access board, where such a
+// child runs on and exits.
 // TEST_HCP65_VERBOSE: how much of each kernal stack was never used.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -4929,6 +4936,18 @@ void TestHCP65KernalMultitask(STestKernal* psKernal)
 		fflush(stdout);
 	}
 	free(puiBank0);
+
+	pfFile = tmpfile();
+	AssertNotNull(pfFile);
+	if (!pfFile)
+	{
+		return;
+	}
+	TestKernalBootPrint(psKernal, TEST_HCP65_MULTI_PATH " " TEST_HCP65_MULTI_NO_BOARD "\r\nconsole uart\r\n", pfFile, &sStatus, &sBreak, &uiBreakAddress, true, TEST_HCP65_MULTI_CARD_IMAGE, TEST_HCP65_MULTI_MACHINE, NULL, NULL, NULL, NULL, TEST_HCP65_MAX_RUNS, NULL, false);
+	AssertInt(TEST_KERNAL_STATE_BOOT_EXITED, sStatus.uiState);
+	AssertInt(TEST_KERNAL_PROCESS_EXITED, sStatus.uiBootResult);
+	AssertInt(0, sStatus.uiExitCode);
+	fclose(pfFile);
 }
 
 

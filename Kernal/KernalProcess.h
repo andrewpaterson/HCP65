@@ -65,6 +65,7 @@
 #define KERNAL_PROCESS_BAD_TIME			20		//A time or zone the clock doesn't keep.
 #define KERNAL_PROCESS_IN_USE			21		//A program has the file open for writing (KernalOpenResult).
 #define KERNAL_PROCESS_BAD_ARGUMENTS	22		//A command line KERNAL_COMMAND_LINE_SIZE or longer, or not in the caller's memory.
+#define KERNAL_PROCESS_BAD_ACCESS		23		//It read or wrote a bank it hasn't (KernalTakeBadAccess).
 
 
 //The user registers a COP saved and what the kernal call asks for; Start.asm uses its layout (all 16 bit words).
@@ -78,7 +79,8 @@ struct SKernalCall
 	uint16	uiUserDBR;		//+10
 	uint16	uiKernalS;		//+12  The kernal's stack while the process runs (KernalEnterUser saves it); its calls run below it.
 	uint16	uiExit;			//+14  Set by the exit call (KERNAL_PROCESS_EXITED) or a changed canary (KERNAL_PROCESS_STACK_OVERFLOW,
-							//     KERNAL_PROCESS_NULL_WRITE): COP returns to whoever ran the process.
+							//     KERNAL_PROCESS_NULL_WRITE) or a bad access (KERNAL_PROCESS_BAD_ACCESS): COP returns to whoever
+							//     ran the process.
 	uint16	uiExitCode;		//+16
 };
 

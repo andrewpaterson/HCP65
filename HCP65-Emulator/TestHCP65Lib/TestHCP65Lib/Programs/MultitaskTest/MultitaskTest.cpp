@@ -13,6 +13,11 @@
 //  7  Maps the shared block, says so in it, sleeps MULTI_SLEEP_TICKS and exits with 7.
 //  8  Shares a block of its own and exits with its ID without unmapping it: the kernal frees it.
 //  9  Maps the shared block and counts in its first word forever, without a kernal call.
+// 10  Writes to a bank it hasn't, then spins without a kernal call: the interrupt ends it.
+// 11  Reads from a bank it hasn't, then spins.
+// 12  Reads from one with interrupts off, then makes a kernal call, which ends it.  It exits with 12 if nothing does.
+// 13  Writes to one with interrupts off, then spins: the end of its turn ends it.
+//The start up program with 14 checks only that 12 exits, on a machine without the Bad Access board.
 //The shared memory checks (MultiShared) map blocks at different banks in parent and child: offsets, not pointers.
 //The key check (MultiKey) waits for a key typed on the console (the UART: the test types it once "Key" is shown)
 //while a child counts; the count goes on while it sleeps.
@@ -32,10 +37,17 @@
 #define MULTI_HOLD			7
 #define MULTI_OWN			8
 #define MULTI_COUNT			9
+#define MULTI_WILD_WRITE	10
+#define MULTI_WILD_READ		11
+#define MULTI_WILD_CALL		12
+#define MULTI_WILD_HELD		13
+#define MULTI_NO_BOARD		14
 #define MULTI_SLEEP_TICKS	20
 #define MULTI_PARENT_BANK	0xF80000	//Where the parent maps its shared blocks (two banks, below the maths tables),
 #define MULTI_CHILD_BANK	0xE00000	//and its children.
 #define MULTI_LIMIT_BANK	0xE80000	//The parent's blocks of one bank each, to the most there can be.
+#define MULTI_WILD_ADDRESS	0xD01234	//In a bank of the heap's no program here is given.
+#define MULTI_WILD_TICKS	(2 * KERNAL_TICKS_PER_SECOND)
 #define MULTI_KEY_TICKS		(10 * KERNAL_DEVICE_TICKS_PER_SECOND)
 #define MULTI_SLEPT			42
 #define MULTI_PROGRAMS		13		//Programs that can run at once.
@@ -45,6 +57,8 @@
 
 
 static volatile uint16	guiMultiSpun;
+static volatile uint8	guiMultiRead;
+static const uint8		gauiMultiHold[] = { 0x78, 0x6B };	//sei  rtl: interrupts off, as Libc65's atomics have them.
 
 
 static char		gszArguments[KERNAL_NUMBER_ARGUMENTS];	//A number as the arguments of a program it runs (KernalNumberArguments).
@@ -395,6 +409,84 @@ static int MultiKey(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A child that reads or writes a bank it hasn't (modes 10 to 13).
+//
+//////////////////////////////////////////////////////////////////////////
+static int MultiWildChild(uint16 uiMode)
+{
+	volatile uint8*	puiWild;
+
+	puiWild = (volatile uint8*)MULTI_WILD_ADDRESS;
+	if ((uiMode == MULTI_WILD_CALL) || (uiMode == MULTI_WILD_HELD))
+	{
+		((void (*)(void))gauiMultiHold)();
+	}
+	if ((uiMode == MULTI_WILD_WRITE) || (uiMode == MULTI_WILD_HELD))
+	{
+		*puiWild = 0x42;
+	}
+	else
+	{
+		guiMultiRead = *puiWild;
+	}
+	if (uiMode == MULTI_WILD_CALL)
+	{
+		KernalProgramID();
+		return MULTI_WILD_CALL;
+	}
+	for (;;)
+	{
+		guiMultiSpun++;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Children that read or write a bank they haven't are ended, however they
+// go on (MultiWildChild), and the spinner that runs beside them isn't: the
+// bad access is put down to the program that made it.
+//
+//////////////////////////////////////////////////////////////////////////
+static int MultiWild(void)
+{
+	uint16	uiSpinner;
+	uint16	uiProgram;
+	uint16	uiExitCode;
+	uint16	uiMode;
+
+	MULTI_CHECK(KernalStartProgram(MULTI_PATH, KernalNumberArguments(MULTI_SPIN, gszArguments), 0, &uiSpinner) == KERNAL_RESULT_SUCCESS);
+	for (uiMode = MULTI_WILD_WRITE; uiMode <= MULTI_WILD_HELD; uiMode++)
+	{
+		MULTI_CHECK(KernalStartProgram(MULTI_PATH, KernalNumberArguments(uiMode, gszArguments), 0, &uiProgram) == KERNAL_RESULT_SUCCESS);
+		uiExitCode = 1;
+		MULTI_CHECK(KernalWaitForProgram(uiProgram, MULTI_WILD_TICKS, &uiExitCode) == KERNAL_RESULT_BAD_ACCESS);
+		MULTI_CHECK(uiExitCode == 0);
+		MULTI_CHECK(KernalWaitForProgram(uiSpinner, 0, &uiExitCode) == KERNAL_RESULT_RUNNING);
+	}
+	MULTI_CHECK(MultiEnd(uiSpinner));
+	return 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Without the Bad Access board nothing notices: the child exits.
+//
+//////////////////////////////////////////////////////////////////////////
+static int MultiNoBoard(void)
+{
+	uint16	uiExitCode;
+
+	uiExitCode = 0;
+	MULTI_CHECK(KernalExecute(MULTI_PATH, KernalNumberArguments(MULTI_WILD_CALL, gszArguments), &uiExitCode) == KERNAL_RESULT_EXITED);
+	MULTI_CHECK(uiExitCode == MULTI_WILD_CALL);
+	return 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A child's part with the shared block uiShared (modes 6 to 9).
 //
 //////////////////////////////////////////////////////////////////////////
@@ -445,6 +537,14 @@ int main(int argc, char** argv)
 	int		iFailed;
 
 	uiArgument = KernalArgumentNumber(argc, argv);
+	if (uiArgument == MULTI_NO_BOARD)
+	{
+		return MultiNoBoard();
+	}
+	if ((uiArgument >= MULTI_WILD_WRITE) && (uiArgument <= MULTI_WILD_HELD))
+	{
+		return MultiWildChild(uiArgument);
+	}
 	if ((uiArgument & 0xFF) >= MULTI_MAP)
 	{
 		iFailed = MultiChildShared((uint16)(uiArgument & 0xFF), (uint8)(uiArgument >> 8));
@@ -487,6 +587,10 @@ int main(int argc, char** argv)
 	if (iFailed == 0)
 	{
 		iFailed = MultiConsole();
+	}
+	if (iFailed == 0)
+	{
+		iFailed = MultiWild();
 	}
 	if (iFailed == 0)
 	{

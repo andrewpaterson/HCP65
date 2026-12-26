@@ -17,6 +17,10 @@
 //A device that interrupts with no handler is reset (its bit in register 3 or 5 written 0 then 1): a board with the
 //Flags & Interrupt board comes back with Enable off, so it stops interrupting.  Its slot's bit is set in
 //gsKernalStatus.uiStrayInterrupts.
+//
+//The Bad Access board (the Processor Board's Bad Access Detection.txt) holds IRQ low too, once a program has read or
+//written a bank it hasn't: no device is interrupting, so the dispatch calls nothing, and the ways into the kernal from user
+//mode (KernalCopCall, KernalPreemptCheck) look for it with KernalTakeBadAccess.
 //Design page: Docs/hcp65/design/interrupts.md
 
 typedef void (*KernalInterruptHandler)(void* pvContext);
@@ -63,6 +67,7 @@ void				KernalStopInterrupts(void);
 void				KernalSetInterruptHandler(uint16 uiSlot, KernalInterruptHandler fHandler, void* pvContext, volatile uint8* puiFlags, bool bTrusted);
 void				KernalClearInterruptHandler(uint16 uiSlot);
 uint32				KernalTicks(void);
+bool				KernalTakeBadAccess(void);
 
 extern "C" uint32	KernalCountClockLoops(void) noexcept;		//NMIs masked: the loops between KERNAL_CLOCK_TICKS + 1 of the timer's latches.
 extern "C" void		KernalWaitForInterrupt(void) noexcept;		//With I set: waits for an IRQ or NMI, then lets a pending IRQ be dispatched.

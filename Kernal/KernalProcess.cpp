@@ -1767,6 +1767,7 @@ void KernalMoveStackCanary(SKernalCallState* psState, uint16 uiOffset)
 // waits for it to end.  Returns KERNAL_PROCESS_EXITED with its exit code
 // (KERNAL_ENDED_EXIT_CODE if it was ended), KERNAL_PROCESS_STACK_OVERFLOW
 // or KERNAL_PROCESS_NULL_WRITE if a kernal call found a canary changed
+// or KERNAL_PROCESS_BAD_ACCESS if it read or wrote a bank it hasn't
 // (the exit code 0), KERNAL_PROCESS_ENDED if the caller was asked to end
 // while it waited (the process goes on), or why it couldn't run.
 //
@@ -2152,8 +2153,9 @@ extern "C" void KernalCopCall(void)
 	guiKernalCallNumber = *KernalUserAddress(guiKernalCallReturn - 1);
 	gpuiKernalArguments = KernalUserAddress(gsKernalCall.uiA);
 
-	//A process that has written over a canary is ended, whatever it called.
-	gsKernalCall.uiExit = KernalCheckCanaries();
+	//A process that has read or written a bank it hasn't, or written over a canary, is ended, whatever it called.  A bad
+	//access is usually found by its interrupt (KernalPreemptCheck), but the process can have had I set.
+	gsKernalCall.uiExit = KernalTakeBadAccess() ? KERNAL_PROCESS_BAD_ACCESS : KernalCheckCanaries();
 	if (gsKernalCall.uiExit != KERNAL_PROCESS_NONE)
 	{
 		gsKernalCall.uiExitCode = 0;

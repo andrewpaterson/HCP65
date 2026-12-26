@@ -412,6 +412,112 @@ void TestHCP65Bank0Claim(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A program with P uiStatus, on a machine with the sub-boards uiBoards,
+// reads a bank it has, writes one it hasn't, reads another it hasn't, then
+// BRKs.  The IRQ handler counts in MPU RAM and writes register 1.  How many
+// IRQs there were, and in *puiFlag register 1 as the BRK finds it.
+//
+//////////////////////////////////////////////////////////////////////////
+static int TestHCP65RunBadAccesses(uint8 uiStatus, uint16 uiBoards, uint8* puiFlag)
+{
+	CHCP65				cHCP65;
+	CHCP65MemoryBoard	cMemory;
+	uint8*				puiRAM;
+	uint8*				puiMain;
+	int					iCount;
+
+	static const uint8 auiKernal[] = {
+		0x18, 0xFB,					//8000 clc  xce
+		0xA9, 0xFE,					//8002 lda #$FE
+		0x8F, 0x08, 0x00, 0x10,		//8004 sta $100008	Process ID.
+		0xA2, 0xF0,					//8008 ldx #$F0
+		0x9A,						//800A txs
+		0x40 };						//800B rti
+	static const uint8 auiIrq[] = {
+		0xEE, 0x00, 0x90,			//8200 inc $9000
+		0xA9, 0x00,					//8203 lda #$00
+		0x8F, 0x01, 0x00, 0x10,		//8205 sta $100001	The flag cleared.
+		0x40 };						//8209 rti
+	static const uint8 auiUser[] = {
+		0xAF, 0x34, 0x12, 0x01,		//9000 lda $011234	A bank it has.
+		0x8F, 0x34, 0x12, 0x02,		//9004 sta $021234	One it hasn't,
+		0xEA, 0xEA,					//9008 nop  nop
+		0xAF, 0x34, 0x12, 0x03,		//900A lda $031234	and another.
+		0xEA, 0xEA,					//900E nop  nop
+		0x00, 0x00 };				//9010 brk
+
+	cHCP65.Init(TEST_HCP65_MACHINE_CLOCK_RATE);
+	TestHCP65AddMemory(&cHCP65, &cMemory);
+	TestHCP65Program(&cHCP65, auiKernal, sizeof(auiKernal));
+	cHCP65.GetRegisters()->SetBoardPresence(uiBoards);
+	puiRAM = cHCP65.GetMPURAM();
+	puiMain = TestHCP65Main(&cHCP65, 0x220000);
+	puiRAM[HCP65_REMAP_TABLE + 0xFE00 + 0] = 0x22;		//Process $FE's banks 0 and 1; it has no others.
+	puiRAM[HCP65_REMAP_TABLE + 0xFE00 + 1] = 0x23;
+	TestHCP65Put(puiRAM, 0x8200, auiIrq, sizeof(auiIrq));
+	puiRAM[0x8100] = 0xDB;								//stp: the BRK's handler.
+	puiRAM[0x9000] = 0;
+	puiRAM[0xFFE7] = 0x81;								//The vectors: the first byte from the process's bank 0 (0),
+	puiRAM[0xFFEF] = 0x82;								//the second from MPU RAM.
+	puiMain[0xFFE6] = 0x00;
+	puiMain[0xFFEE] = 0x00;
+	TestHCP65Put(puiMain, 0x9000, auiUser, sizeof(auiUser));
+	puiMain[0x00F1] = uiStatus;	//P
+	puiMain[0x00F2] = 0x00;		//PCL
+	puiMain[0x00F3] = 0x90;		//PCH
+	puiMain[0x00F4] = 0x00;		//PBR
+
+	cHCP65.Reset();
+	cHCP65.Run(1000);
+	AssertTrue(cHCP65.IsStopped());
+	AssertInt(0x8101, cHCP65.GetMPU()->GetProgramCounter());
+	AssertInt(0x12, puiMain[0x00F2]);					//The program ran to its BRK: a bad access stops nothing itself.
+	*puiFlag = cHCP65.Read(0x100001);
+	iCount = puiRAM[0x9000];
+
+	//Written, it is cleared, whatever it was.
+	cHCP65.Write(0x100001, 0xFF);
+	AssertInt((uiBoards & HCP65_BOARD_BAD_ACCESS) ? HCP65_NO_BAD_ACCESS : 0xFF, cHCP65.Read(0x100001));
+	cHCP65.Kill();
+	cMemory.Kill();
+	return iCount;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The Bad Access board (the Processor Board's Bad Access Detection.txt): a
+// user mode access to a bank the process hasn't interrupts, once for each,
+// and one to a bank it has doesn't.  With interrupts off the flag waits in
+// register 1.  Without the board nothing is noticed.  Board State says
+// whether it is fitted (S11), and which half of the presence bits it gave.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestHCP65BadAccess(void)
+{
+	CHCP65	cHCP65;
+	uint8	uiFlag;
+
+	AssertInt(2, TestHCP65RunBadAccesses(0x30, HCP65_ALL_BOARDS, &uiFlag));
+	AssertInt(HCP65_NO_BAD_ACCESS, uiFlag);
+	AssertInt(0, TestHCP65RunBadAccesses(0x34, HCP65_ALL_BOARDS, &uiFlag));
+	AssertInt(0, uiFlag);
+	AssertInt(0, TestHCP65RunBadAccesses(0x30, HCP65_ALL_BOARDS & ~HCP65_BOARD_BAD_ACCESS, &uiFlag));
+	AssertInt(0xFF, uiFlag);
+
+	cHCP65.Init(TEST_HCP65_MACHINE_CLOCK_RATE);
+	cHCP65.Reset();
+	AssertInt(0xFC | HCP65_BOARD_STATE_LOW, cHCP65.Read(0x10000A));
+	AssertInt(0xFC | HCP65_BOARD_STATE_HIGH, cHCP65.Read(0x10000A));
+	cHCP65.GetRegisters()->SetBoardPresence(HCP65_ALL_BOARDS & ~HCP65_BOARD_BAD_ACCESS);
+	AssertInt(0xFC | HCP65_BOARD_STATE_LOW, cHCP65.Read(0x10000A));
+	AssertInt(0x7C | HCP65_BOARD_STATE_HIGH, cHCP65.Read(0x10000A));
+	cHCP65.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A processor access to main memory while a device is using it (the SD
 // Card Board's DMA) latches contention: main memory is shut off (the store
 // is lost, reads float to $FF) and NMI fires after the instruction.
@@ -2363,6 +2469,7 @@ void TestHCP65Machine(void)
 	TestHCP65Timer();
 	TestHCP65NMIMask();
 	TestHCP65Bank0Claim();
+	TestHCP65BadAccess();
 	TestHCP65Contention();
 	TestHCP65SharedMainMemory();
 	TestHCP65MainboardChangeBoards();
