@@ -1736,3 +1736,28 @@ int main() { N::K::S s = { 1 }; return ::g(1) + ::h(1) + N::g(1) + (N::operator+
 namespace K { namespace M { struct S { int v; }; } using namespace M; int F(M::S s) { return s.v; } }
 int F(K::M::S s) { return s.v + 2; }
 int main() { K::M::S s = { 1 }; return F(s); }
+
+### BasicConstructorThroughTypedef | 24 | 3.4.3.1 [class.qual] p2, 12.1 [class.ctor] p1: X::T::X, where T is a typedef of X in X, is X's constructor: it and the destructor and members are defined by that name
+struct X { X(int); X(char, int); explicit X(long); ~X(); int f(); int v; typedef X T; };
+namespace N { struct Y { Y(int); int v; }; typedef Y T; }
+struct O { struct Z { Z(int); int v; }; typedef Z T; };
+int g;
+X::T::X(int i) : v(i) { }
+X::T::X(char c, int i) : X(i + c) { }
+X::T::X(long n) : v(n) { }
+X::T::~X() { g++; }
+int X::T::f() { return v; }
+N::T::Y(int i) { v = i; }
+O::T::Z(int i) { v = i; }
+int main()
+{
+	{ X x('\1', 1); X y(3L); g += x.f() + y.f(); }
+	N::Y y(8);
+	O::Z z(9);
+	return g + y.v + z.v;
+}
+
+### BasicConstructorThroughTypedefNameRefused | REFUSED | 12.1 [class.ctor] p1, 7.1.3 [dcl.typedef] p8: X::T::T isn't: a typedef's name names no constructor
+struct X { X(int); int v; typedef X T; };
+X::T::T(int i) { v = i; }
+int main() { X x(5); return x.v; }

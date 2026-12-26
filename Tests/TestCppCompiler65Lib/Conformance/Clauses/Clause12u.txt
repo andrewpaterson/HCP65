@@ -272,3 +272,99 @@ typedef int I;
 struct A { typedef char* I; operator int(); };
 A::operator I() { return 0; }
 int main() { A a; return a; }
+
+### SpecialImplicitAssignmentAddress | 44 | 12.8 [class.copy] p18-p20, 13.4 [over.over] p1: the implicit copy assignment has an address, as has the move assignment, a defaulted one, a class template's, a union's and one among declared others
+struct M { int v; M& operator=(const M& m) { v = m.v + 1; return *this; } M& operator=(M&& m) { v = m.v + 5; return *this; } };
+struct X { M m; };
+struct Y { int v; Y& operator=(const Y&) = default; };
+struct Z { int v; Z& operator=(int n) { v = n; return *this; } };
+template<class T> struct W { T v; };
+union U { int a; char b; };
+struct S { W<int>& (W<int>::*p)(const W<int>&); };
+S s = { &W<int>::operator= };
+void Do(Z& (Z::*p)(const Z&), Z& a, const Z& b) { (a.*p)(b); }
+template<class T> int Kind(T& (T::*)(const T&)) { return 1; }
+int main()
+{
+	X& (X::*copy)(const X&) = &X::operator=;
+	X& (X::*move)(X&&) = &X::operator=;
+	U& (U::*u)(const U&) = &U::operator=;
+	Z& (Z::*z)(int) = &Z::operator=;
+	auto y = &Y::operator=;
+	X a, b, c;
+	a.m.v = 2;
+	X& r = (b.*copy)(a);
+	(c.*move)(static_cast<X&&>(a));
+	Y d = { 5 }, e = { 1 };
+	(e.*y)(d);
+	W<int> f = { 6 }, g = { 1 };
+	(g.*s.p)(f);
+	U h, i;
+	h.a = 7;
+	(i.*u)(h);
+	Z j, k;
+	(j.*z)(8);
+	Do(&Z::operator=, k, j);
+	return (&r == &b) * b.m.v + c.m.v + e.v + g.v + i.a + k.v + Kind<Y>(&Y::operator=) + 7;
+}
+
+### SpecialImplicitAssignmentAddressParts | 24 | 12.8 [class.copy] p28: called through its address it assigns the bases and the members, and leaves the vtable
+struct A { char c; int a[3]; double d; };
+struct V { virtual int f() { return 1; } int v; };
+struct X : V { A a; int f() { return 2; } };
+struct B { int v; B& operator=(int n) { v = n; return *this; } };
+struct C : B { using B::operator=; };
+int main()
+{
+	X& (X::*p)(const X&) = &X::operator=;
+	V& (X::*q)(const V&) = &X::V::operator=;
+	B& (C::*r)(int) = &C::operator=;
+	X x, y;
+	C c;
+	x.v = 1; x.a.c = 2; x.a.a[2] = 3; x.a.d = 4;
+	y.v = 0; y.a.c = 9;
+	(y.*q)(x);
+	int s = y.v + y.a.c;
+	(y.*p)(x);
+	(c.*r)(2);
+	V* w = &y;
+	return s + y.v + y.a.c + y.a.a[2] + (int)y.a.d + w->f() + c.v;
+}
+
+### SpecialImplicitAssignmentAddressNoTargetRefused | REFUSED | 13.4 [over.over] p1: a copy and a move assignment are two overloads: nothing picks one
+struct X { int v; };
+int main() { auto p = &X::operator=; return 0; }
+
+### SpecialImplicitAssignmentAddressDeletedRefused | REFUSED | 8.4.3 [dcl.fct.def.delete] p2, 12.8 [class.copy] p23: one that is deleted, for a const member, has none
+struct X { const int v; };
+int main() { X& (X::*p)(const X&) = &X::operator=; return 0; }
+
+### SpecialImplicitAssignmentAddressMoveRefused | REFUSED | 12.8 [class.copy] p18: nor for a move constructor
+struct X { X(X&&) { } X() { } };
+int main() { X& (X::*p)(const X&) = &X::operator=; return 0; }
+
+### SpecialImplicitAssignmentAddressBaseRefused | REFUSED | 12.8 [class.copy] p18, 3.3.10 [basic.scope.hiding] p3: the implicit one hides a base's operator=
+struct B { B& operator=(int) { return *this; } };
+struct X : B { };
+int main() { B& (X::*p)(int) = &X::operator=; return 0; }
+
+### SpecialImplicitAssignmentAddressPrivateRefused | REFUSED | 11 [class.access] p4: a private one isn't named
+class X { int v; X& operator=(const X&); };
+int main() { X& (X::*p)(const X&) = &X::operator=; return 0; }
+
+### SpecialDeletedAddress | 6 | 8.4.3 [dcl.fct.def.delete] p2: an overload that is deleted isn't in the way of another's address, and no template's instance is formed of a deleted one's
+struct X { void f() = delete; int f(int n) { return n; } };
+int g(int n) { return n; }
+int g(long) = delete;
+template<class T> int Has(decltype(&T::f)*) { return 1; }
+template<class T> int Has(...) { return 2; }
+struct Y { void f() = delete; };
+int main() { int (X::*p)(int) = &X::f; int (*q)(int) = &g; X x; return (x.*p)(1) + q(3) + Has<Y>(0); }
+
+### SpecialDeletedAddressRefused | REFUSED | 8.4.3 [dcl.fct.def.delete] p2: a deleted function's address
+void f() = delete;
+int main() { void (*p)() = &f; return 0; }
+
+### SpecialDeletedMemberAddressRefused | REFUSED | 8.4.3 [dcl.fct.def.delete] p2: and a deleted member function's
+struct X { void f() = delete; };
+int main() { void (X::*p)() = &X::f; return 0; }
