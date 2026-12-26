@@ -164,3 +164,54 @@ int main() { return X::k; }
 struct X { static int k; };
 int X::k("a");
 int main() { return X::k; }
+
+### DeclaratorFriendDefault | 21 | 8.3.6 [dcl.fct.default] p4: a friend declaration that gives a default argument defines the function, a template or an instance's too, and one that gives none is given the namespace's
+class C { friend int F(const C&, int a = 3) { return a; } };
+class D { friend int F(const D&, int a = 2) { return a; } template<class T> friend int G(const D&, T a, int b = 3) { return a + b; } };
+template<class U> class E { friend int F(const E&, U a = 4) { return a; } };
+int H(int a = 5);
+class K { friend int H(int a); };
+int H(int a) { return a; }
+int main() { C c; D d; E<int> e; E<char> f; return F(c) + F(d) + G(d, 1) + F(e) + H() + F(f, 'a') - 'a' + 3; }
+
+### DeclaratorFriendDefaultDeclarationRefused | REFUSED | 8.3.6 [dcl.fct.default] p4: one that is only a declaration
+class C { friend int F(int a = 3); };
+int F(int a) { return a; }
+int main() { return F(1); }
+
+### DeclaratorFriendDefaultMemberRefused | REFUSED | 8.3.6 [dcl.fct.default] p4: another class's member's
+struct X { int M(int a); };
+class C { friend int X::M(int a = 3); };
+int X::M(int a) { return a; }
+int main() { return X().M(1); }
+
+### DeclaratorFriendDefaultTemplateRefused | REFUSED | 8.3.6 [dcl.fct.default] p4: a function template's
+class C { template<class T> friend int F(T a, int b = 3); };
+template<class T> int F(T a, int b) { return a; }
+int main() { return F(1, 1); }
+
+### DeclaratorFriendDefaultInTemplateRefused | REFUSED | 8.3.6 [dcl.fct.default] p4: or one in a class template
+template<class U> class C { friend int F(int a = 3); };
+int main() { C<int> c; return 0; }
+
+### DeclaratorFriendDefaultDeclaredAfterRefused | REFUSED | 8.3.6 [dcl.fct.default] p4: the definition is the only declaration: not before another
+class C { friend int F(const C&, int a = 3) { return a; } };
+int F(const C&, int a);
+int main() { C c; return F(c); }
+
+### DeclaratorFriendDefaultDeclaredBeforeRefused | REFUSED | 8.3.6 [dcl.fct.default] p4: nor after one
+class C;
+int F(const C&, int a);
+class C { friend int F(const C&, int a = 3) { return a; } };
+int main() { C c; return F(c); }
+
+### DeclaratorFriendDefaultOtherFriendRefused | REFUSED | 8.3.6 [dcl.fct.default] p4: nor beside another class's friend declaration
+class D;
+class C { friend int F(const C*, int a = 3) { return a; } };
+class D { friend int F(const C*, int a); };
+int main() { C c; return F(&c); }
+
+### DeclaratorFriendDefaultTemplateDeclaredRefused | REFUSED | 8.3.6 [dcl.fct.default] p4: a template's too
+class C { template<class T> friend int F(const C&, T a, int b = 3) { return a + b; } };
+template<class T> int F(const C&, T a, int b);
+int main() { C c; return F(c, 1); }

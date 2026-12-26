@@ -17086,6 +17086,75 @@ static const SConformanceCase gasConformanceClause8[] =
 		"int X::k(\"a\");\n"
 		"int main() { return X::k; }\n"
 	},
+	//8.3.6 [dcl.fct.default] p4: a friend declaration that gives a default argument defines the function, a template or an instance's too, and one that gives none is given the namespace's
+	{
+		"DeclaratorFriendDefault", 21,
+		"class C { friend int F(const C&, int a = 3) { return a; } };\n"
+		"class D { friend int F(const D&, int a = 2) { return a; } template<class T> friend int G(const D&, T a, int b = 3) { return a + b; } };\n"
+		"template<class U> class E { friend int F(const E&, U a = 4) { return a; } };\n"
+		"int H(int a = 5);\n"
+		"class K { friend int H(int a); };\n"
+		"int H(int a) { return a; }\n"
+		"int main() { C c; D d; E<int> e; E<char> f; return F(c) + F(d) + G(d, 1) + F(e) + H() + F(f, 'a') - 'a' + 3; }\n"
+	},
+	//8.3.6 [dcl.fct.default] p4: one that is only a declaration
+	{
+		"DeclaratorFriendDefaultDeclarationRefused", CONFORMANCE_REFUSED,
+		"class C { friend int F(int a = 3); };\n"
+		"int F(int a) { return a; }\n"
+		"int main() { return F(1); }\n"
+	},
+	//8.3.6 [dcl.fct.default] p4: another class's member's
+	{
+		"DeclaratorFriendDefaultMemberRefused", CONFORMANCE_REFUSED,
+		"struct X { int M(int a); };\n"
+		"class C { friend int X::M(int a = 3); };\n"
+		"int X::M(int a) { return a; }\n"
+		"int main() { return X().M(1); }\n"
+	},
+	//8.3.6 [dcl.fct.default] p4: a function template's
+	{
+		"DeclaratorFriendDefaultTemplateRefused", CONFORMANCE_REFUSED,
+		"class C { template<class T> friend int F(T a, int b = 3); };\n"
+		"template<class T> int F(T a, int b) { return a; }\n"
+		"int main() { return F(1, 1); }\n"
+	},
+	//8.3.6 [dcl.fct.default] p4: or one in a class template
+	{
+		"DeclaratorFriendDefaultInTemplateRefused", CONFORMANCE_REFUSED,
+		"template<class U> class C { friend int F(int a = 3); };\n"
+		"int main() { C<int> c; return 0; }\n"
+	},
+	//8.3.6 [dcl.fct.default] p4: the definition is the only declaration: not before another
+	{
+		"DeclaratorFriendDefaultDeclaredAfterRefused", CONFORMANCE_REFUSED,
+		"class C { friend int F(const C&, int a = 3) { return a; } };\n"
+		"int F(const C&, int a);\n"
+		"int main() { C c; return F(c); }\n"
+	},
+	//8.3.6 [dcl.fct.default] p4: nor after one
+	{
+		"DeclaratorFriendDefaultDeclaredBeforeRefused", CONFORMANCE_REFUSED,
+		"class C;\n"
+		"int F(const C&, int a);\n"
+		"class C { friend int F(const C&, int a = 3) { return a; } };\n"
+		"int main() { C c; return F(c); }\n"
+	},
+	//8.3.6 [dcl.fct.default] p4: nor beside another class's friend declaration
+	{
+		"DeclaratorFriendDefaultOtherFriendRefused", CONFORMANCE_REFUSED,
+		"class D;\n"
+		"class C { friend int F(const C*, int a = 3) { return a; } };\n"
+		"class D { friend int F(const C*, int a); };\n"
+		"int main() { C c; return F(&c); }\n"
+	},
+	//8.3.6 [dcl.fct.default] p4: a template's too
+	{
+		"DeclaratorFriendDefaultTemplateDeclaredRefused", CONFORMANCE_REFUSED,
+		"class C { template<class T> friend int F(const C&, T a, int b = 3) { return a + b; } };\n"
+		"template<class T> int F(const C&, T a, int b);\n"
+		"int main() { C c; return F(c, 1); }\n"
+	},
 };
 
 
