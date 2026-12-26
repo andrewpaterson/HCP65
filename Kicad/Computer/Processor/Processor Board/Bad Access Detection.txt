@@ -1,5 +1,5 @@
 Status: in progress 2026-12-26 — the emulator, the kernal and the Processor Board's schematic have it (B24); the daughter board's schematic is drawn, not its PCB
-Next: the kernal's waiting loop (SharedCopies, under Found by the tests), then the circuit checked in LogiCim, before the daughter board's PCB
+Next: the circuit checked in LogiCim, before the daughter board's PCB
 Waiting on the user: the Processor Board's PCB: update it from the schematic, place B24 and route
 
 Bad Access Detection
@@ -221,12 +221,15 @@ TestHCP65Lib on 2026-12-26: 67,620 checks and none failed before the change, 67,
     only writes are flagged.  A byte is written with an 8 bit store, so no correct program writes to a bank it hasn't.
     Reading bytes with 8 bit loads would make every program slower and larger, and a spare bank after the heap's large
     blocks costs 64KB and covers only the heap.
-  - SharedCopies (8 checks), open: MPU1's UART loses bytes at 115,200 baud, with no bad access flagged.  Its 16 byte
+  - SharedCopies (8 checks), fixed 2026-12-26: MPU1's UART loses bytes at 115,200 baud, with no bad access flagged.  Its 16 byte
     FIFO fills while MPU1's kernal is in its waiting loop (KernalWaitForProcess, KernalReceiveMessage, KernalNextProcess) with
     interrupts off, just after a copy.  It isn't this change's fault, which only moved the timing: the kernal before it,
     run with the bytes and the copies started at eight slightly different times, lost bytes in one and filled the FIFO in
     another.  The waiting loop has to keep interrupts off for less.  interrupts.md's times for this were measured on
     2026-12-17 at 25MHz, the day before the clock went to 20MHz, so they are a quarter longer now.
+    Fixed: the loop lets a pending interrupt in before each program it looks at, and the forwarding of ended programs
+    skips a processor with none.  At nine timings nothing was lost and the FIFO held 14 bytes of 16 at the most.  The
+    whole suite: 67,662 checks, none failed.
 
 
 Not covered
