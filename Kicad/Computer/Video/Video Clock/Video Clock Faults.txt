@@ -16,6 +16,9 @@ HCP65 Video Clock - schematic faults
    Fix: a 74LVC573 with LE on the strobe, or clock the 574 on the inverted
    strobe (the end of the write).
 
+   Fixed in the schematic 2026-12-26: IC1 is a 74LVC273, clocked by the strobe inverted (IC7, a new 74LVC2G04), so
+   it takes the data as the write ends.  The PCB is still to be updated and routed.
+
 
 2. Bit 3 stops the clock, the note says it enables it
 
@@ -31,8 +34,14 @@ HCP65 Video Clock - schematic faults
    Fix: invert Q4 on its way to IC4's ~{OE} (or take bit 3 from a latch
    output that is already inverted).
 
+   Fixed in the schematic 2026-12-26: bit 3 goes through IC7's other inverter to IC4's ~{OE}, so 1 enables the
+   clock.  The PCB is still to be updated and routed.
+
 
 3. Not reset
 
    IC1 has no reset, so at power on the pixel clock is any of the eight, or
    off, until $405 is written.  See Video Board - Signals Faults.txt fault 10.
+
+   Fixed in the schematic 2026-12-26: IC1's ~{MR} is on ~{Reset}, so the clock is stopped until $405 is written.
+   The PCB is still to be updated and routed.
