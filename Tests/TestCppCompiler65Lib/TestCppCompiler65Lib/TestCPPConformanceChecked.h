@@ -55,7 +55,7 @@ static const SConformanceChecked gasConformanceChecked[] =
 	{ "Clause10",
 		"" },
 	{ "Clause11",
-		"AccessFriendByNameOnlyRefused(M) " },
+		"" },
 	{ "Clause12",
 		"" },
 	{ "Clause13",

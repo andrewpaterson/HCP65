@@ -21405,6 +21405,249 @@ static const SConformanceCase gasConformanceClause11[] =
 		"int D2::M(B* pb, D1* p1) { i = 3; B::i = 4; j = 5; B::j = 6; return i + j; }\n"
 		"int main() { D2 d; return F(0, 0, &d) + d.M(0, 0); }\n"
 	},
+	//11.3 [class.friend] p1, p5, 8.3.5 [dcl.fct] p5: each overload declared a friend is one, its parameters' types compared as a function's are
+	{
+		"AccessFriendOverloads", 73,
+		"typedef unsigned int U;\n"
+		"class C { int v = 4; friend int Peek(const C&); friend int Peek(const C, int[3], int(int)); friend int Peek(C*, U, unsigned); friend bool operator==(const C&, const C&); friend int operator-(const C&); };\n"
+		"typedef C D;\n"
+		"int Twice(int a) { return 2 * a; }\n"
+		"int Peek(C const& c) { return c.v; }\n"
+		"int Peek(C c, int* p, int (*f)(int)) { return c.v + f(p[2]); }\n"
+		"int Peek(D* c, unsigned a, U b) { return c->v * (a + b); }\n"
+		"bool operator==(const C& a, const D& b) { return a.v == b.v; }\n"
+		"int operator-(const C& a) { return a.v + 1; }\n"
+		"int main() { C c; int a[3] = { 1, 2, 12 }; return Peek(c) + Peek(c, a, Twice) + Peek(&c, 4, 5) + ((c == c) ? -c : 90) - 0; }\n"
+	},
+	//11.3 [class.friend] p5: a member function is made a friend by its class and its qualifiers too, a constructor, a destructor and a conversion among them
+	{
+		"AccessFriendMemberOverloads", 26,
+		"int g;\n"
+		"class C;\n"
+		"struct M { const C* p; int n; M(const C&); M(int); ~M(); int Get(const C&) { return 1; } int Get(const C&) const; int Ref(const C&) &; int Ref(const C&) && { return 1; } operator int(); operator char() { return 1; } struct In { int Get(const C&); }; };\n"
+		"typedef M TM;\n"
+		"class C { int v = 4; friend M::M(const C&); friend M::~M(); friend int M::Get(const C&) const; friend int TM::Ref(const C&) &; friend M::operator int(); friend int M::In::Get(const C&); };\n"
+		"M::M(const C& c) : p(&c), n(c.v) { }\n"
+		"M::M(int i) : p(0), n(i) { }\n"
+		"M::~M() { g += p ? p->v : 1; }\n"
+		"int M::Get(const C& c) const { return c.v; }\n"
+		"int M::Ref(const C& c) & { return c.v; }\n"
+		"M::operator int() { return p->v; }\n"
+		"int M::In::Get(const C& c) { return c.v; }\n"
+		"int main() { C c; int r = 0; { M m(c); const M& k = m; M i(2); M::In in; r = m.n + k.Get(c) + m.Ref(c) + m.operator int() + in.Get(c) + m.operator char(); } return r + g; }\n"
+	},
+	//11.3 [class.friend] p1, 7.3.1.2 [namespace.memdef] p3: a friend is of the class's namespace, not another's function of the type
+	{
+		"AccessFriendNamespaceFunctionRefused", CONFORMANCE_REFUSED,
+		"class C { int v = 1; friend int Peek(const C&); };\n"
+		"namespace N { int Peek(const C& c) { return c.v; } }\n"
+		"int main() { C c; return N::Peek(c); }\n"
+	},
+	//11.3 [class.friend] p1: a friend N::Peek isn't the global Peek
+	{
+		"AccessFriendOfNamespaceOnlyRefused", CONFORMANCE_REFUSED,
+		"class C;\n"
+		"namespace N { int Peek(const C& c); }\n"
+		"class C { int v = 1; friend int N::Peek(const C&); };\n"
+		"int Peek(const C& c) { return c.v; }\n"
+		"int main() { C c; return Peek(c); }\n"
+	},
+	//11.3 [class.friend] p1, 8.3.5 [dcl.fct] p5: a friend taking C* isn't the function taking const C*
+	{
+		"AccessFriendPointerToConstRefused", CONFORMANCE_REFUSED,
+		"class C { int v = 6; friend int Peek(C*); };\n"
+		"int Peek(const C* c) { return c->v; }\n"
+		"int main() { const C c = C(); return Peek(&c); }\n"
+	},
+	//11.3 [class.friend] p1: an operator for other operands isn't the friend
+	{
+		"AccessFriendOperatorOtherRefused", CONFORMANCE_REFUSED,
+		"class C { int v = 9; public: friend bool operator==(const C& a, const C& b); };\n"
+		"bool operator==(const C& a, const C& b) { return a.v == b.v; }\n"
+		"bool operator==(const C& a, int b) { return a.v == b; }\n"
+		"int main() { C a; return (a == 9) ? 9 : 0; }\n"
+	},
+	//11.3 [class.friend] p5: another class's member function of the name and type isn't the friend
+	{
+		"AccessFriendMemberOfOtherClassRefused", CONFORMANCE_REFUSED,
+		"class C;\n"
+		"struct M { int Get(const C&); };\n"
+		"struct O { int Get(const C&); };\n"
+		"class C { int v = 4; friend int M::Get(const C&); };\n"
+		"int O::Get(const C& c) { return c.v; }\n"
+		"int main() { C c; O m; return m.Get(c); }\n"
+	},
+	//11.3 [class.friend] p5: nor a nested class's
+	{
+		"AccessFriendMemberOfNestedClassRefused", CONFORMANCE_REFUSED,
+		"class C;\n"
+		"struct M { struct In { int Get(const C& c); }; int Get(const C& c); };\n"
+		"class C { int v = 4; friend int M::Get(const C&); };\n"
+		"int M::In::Get(const C& c) { return c.v; }\n"
+		"int main() { C c; M::In b; return b.Get(c); }\n"
+	},
+	//11.3 [class.friend] p5: nor a namespace's function
+	{
+		"AccessFriendMemberNotFunctionRefused", CONFORMANCE_REFUSED,
+		"class C;\n"
+		"struct M { int Get(const C&); };\n"
+		"class C { int v = 4; friend int M::Get(const C&); };\n"
+		"int M::Get(const C& c) { return 1; }\n"
+		"int Get(const C& c) { return c.v; }\n"
+		"int main() { C c; return Get(c); }\n"
+	},
+	//11.3 [class.friend] p1: a friend function isn't a class's member of its name
+	{
+		"AccessFriendFunctionNotMemberRefused", CONFORMANCE_REFUSED,
+		"class C;\n"
+		"struct M { int Get(const C&); };\n"
+		"class C { int v = 4; friend int Get(const C&); };\n"
+		"int M::Get(const C& c) { return c.v; }\n"
+		"int main() { C c; M m; return m.Get(c); }\n"
+	},
+	//11.3 [class.friend] p5: another overload of the member function isn't the friend
+	{
+		"AccessFriendMemberOverloadRefused", CONFORMANCE_REFUSED,
+		"class C;\n"
+		"struct M { int Get(const C&); int Get(const C&, int); };\n"
+		"class C { int v = 4; friend int M::Get(const C&); };\n"
+		"int M::Get(const C& c) { return c.v; }\n"
+		"int M::Get(const C& c, int) { return c.v; }\n"
+		"int main() { C c; M m; return m.Get(c); }\n"
+	},
+	//11.3 [class.friend] p5, 9.3.1 [class.mfct.non-static] p3: nor the one that is const
+	{
+		"AccessFriendMemberConstRefused", CONFORMANCE_REFUSED,
+		"class C;\n"
+		"struct M { int Get(const C&); int Get(const C&) const; };\n"
+		"class C { int v = 4; friend int M::Get(const C&); };\n"
+		"int M::Get(const C& c) { return c.v; }\n"
+		"int M::Get(const C& c) const { return c.v; }\n"
+		"int main() { C c; M m; return m.Get(c); }\n"
+	},
+	//11.3 [class.friend] p5, 8.3.5 [dcl.fct] p6: nor the one for an rvalue
+	{
+		"AccessFriendMemberRefQualifierRefused", CONFORMANCE_REFUSED,
+		"class C;\n"
+		"struct M { int Get(const C&) &; int Get(const C&) &&; };\n"
+		"class C { int v = 6; friend int M::Get(const C&) &; };\n"
+		"int M::Get(const C& c) & { return c.v; }\n"
+		"int M::Get(const C& c) && { return c.v; }\n"
+		"int main() { C c; return M().Get(c); }\n"
+	},
+	//11.3 [class.friend] p5: nor another constructor, whose member initialiser names the private member
+	{
+		"AccessFriendConstructorOverloadRefused", CONFORMANCE_REFUSED,
+		"class C;\n"
+		"struct M { M(const C&); M(const C&, int); int n; };\n"
+		"class C { int v = 4; friend M::M(const C&); };\n"
+		"M::M(const C& c) : n(c.v) { }\n"
+		"M::M(const C& c, int) : n(c.v) { }\n"
+		"int main() { C c; M m(c, 1); return m.n; }\n"
+	},
+	//11.3 [class.friend] p5, 12.3.2 [class.conv.fct] p1: nor the conversion to another type
+	{
+		"AccessFriendConversionOtherRefused", CONFORMANCE_REFUSED,
+		"class C;\n"
+		"struct M { const C* p; operator int(); operator char(); };\n"
+		"class C { int v = 4; friend M::operator int(); };\n"
+		"M::operator int() { return p->v; }\n"
+		"M::operator char() { return p->v; }\n"
+		"int main() { C c; M m; m.p = &c; return m.operator char(); }\n"
+	},
+	//11 [class.access] p6, 11.3 [class.friend] p1: a friend's parameters and return type name the class's private types, where it is declared again and defined
+	{
+		"AccessFriendNamesPrivateTypes", 21,
+		"class A { typedef int I; enum E { e = 4 }; struct P { int n; }; friend I h(I); friend auto k(I) -> I; friend int f(E, P*, int (*)(I), I (&)[2]); friend I m(I); public: static int g(); };\n"
+		"A::I h(A::I p) { A::I q = p; return q; }\n"
+		"auto k(A::I p) -> A::I { return p; }\n"
+		"int One(int a) { return a + 1; }\n"
+		"int f(A::E p, A::P* s, int (*q)(A::I), A::I (&a)[2]) { A::I x = a[1]; return p + A::e + s->n + q(x); }\n"
+		"extern A::I m(A::I = A::I(2));\n"
+		"A::I m(A::I p) { return p; }\n"
+		"int A::g() { P s = { 1 }; int a[2] = { 1, 2 }; return f(e, &s, One, a); }\n"
+		"int main() { return h(3) + k(4) + A::g() + m(); }\n"
+	},
+	//11 [class.access] p6, 11.3 [class.friend] p1: an overload's declaration doesn't name the private type
+	{
+		"AccessFriendTypeInOverloadRefused", CONFORMANCE_REFUSED,
+		"class A { typedef int I; friend I h(I); };\n"
+		"A::I h(A::I p, int) { return p; }\n"
+		"int main() { return h(3, 1); }\n"
+	},
+	//11 [class.access] p6: nor its body
+	{
+		"AccessFriendTypeInOverloadBodyRefused", CONFORMANCE_REFUSED,
+		"class A { class P { public: int n; }; friend int h(P*); };\n"
+		"int h(int) { A::P q = { 4 }; return q.n; }\n"
+		"int main() { return h(0); }\n"
+	},
+	//11 [class.access] p6, 11.3 [class.friend] p5: nor a member function's overload's declaration
+	{
+		"AccessFriendTypeInMemberOverloadRefused", CONFORMANCE_REFUSED,
+		"class C;\n"
+		"struct M { int h(int); int h(int, int); };\n"
+		"class A { typedef int I; friend int M::h(int); };\n"
+		"int M::h(A::I p) { return p; }\n"
+		"int M::h(A::I p, int) { return p; }\n"
+		"int main() { M m; return m.h(1, 2); }\n"
+	},
+	//9.8 [class.local] p1, 11.3 [class.friend] p1: a class in a friend function has the function's access, one nested in it and a lambda too
+	{
+		"AccessFriendLocalClass", 12,
+		"class C { int v = 4; friend int Peek(const C& c); };\n"
+		"int Peek(const C& c) {\n"
+		"	struct L { static int Get(const C& c) { return c.v; } struct In { static int Get(const C& c) { return c.v; } }; };\n"
+		"	auto f = [&c]() { auto g = [&c] { return c.v; }; return g(); };\n"
+		"	return L::Get(c) + L::In::Get(c) + f(); }\n"
+		"int main() { C c; return Peek(c); }\n"
+	},
+	//9.8 [class.local] p1, 11.3 [class.friend] p1: a class in an overload that isn't the friend hasn't
+	{
+		"AccessFriendLocalClassOfOverloadRefused", CONFORMANCE_REFUSED,
+		"class C { int v = 6; friend int Peek(C& c); };\n"
+		"int Peek(C& c, int) { struct L { static int Get(C& c) { return c.v; } }; return L::Get(c); }\n"
+		"int main() { C c; return Peek(c, 1); }\n"
+	},
+	//11 [class.access] p4, 11.3 [class.friend] p1: an overload that isn't the friend makes no object by a private constructor
+	{
+		"AccessFriendConstructsRefused", CONFORMANCE_REFUSED,
+		"class C { C() { } friend C Make(); };\n"
+		"C Make() { return C(); }\n"
+		"C Make(int) { return C(); }\n"
+		"int main() { Make(1); return 0; }\n"
+	},
+	//11 [class.access] p4, 11.3 [class.friend] p1: nor destroys one by a private destructor
+	{
+		"AccessFriendDestroysRefused", CONFORMANCE_REFUSED,
+		"int g;\n"
+		"class C { ~C() { g = 4; } friend void Use(); };\n"
+		"void Use() { }\n"
+		"void Use(int) { C c; }\n"
+		"int main() { Use(1); return g; }\n"
+	},
+	//11.4 [class.protected] p1, 11.3 [class.friend] p1: nor names a protected member through the derived class
+	{
+		"AccessFriendProtectedOverloadRefused", CONFORMANCE_REFUSED,
+		"class B { protected: int v = 6; };\n"
+		"class D : public B { friend int Peek(const D&); };\n"
+		"int Peek(const D& c, int) { return c.v; }\n"
+		"int main() { D d; return Peek(d, 1); }\n"
+	},
+	//11.3 [class.friend] p1, 8.3 [dcl.meaning] p1: a friend with a qualified name is a function declared already
+	{
+		"AccessFriendQualifiedUndeclaredRefused", CONFORMANCE_REFUSED,
+		"class C { int v = 4; friend int ::Nope(const C&); };\n"
+		"int main() { C c; return 4; }\n"
+	},
+	//11.3 [class.friend] p1, 8.3 [dcl.meaning] p1: and one declared with its type
+	{
+		"AccessFriendQualifiedOtherTypeRefused", CONFORMANCE_REFUSED,
+		"class C;\n"
+		"namespace N { int Peek(const C&); }\n"
+		"class C { int v = 4; friend int N::Peek(const C&, int); };\n"
+		"int main() { C c; return 4; }\n"
+	},
 };
 
 
@@ -31267,6 +31510,216 @@ static const SConformanceCase gasConformanceClause14[] =
 		"template<class T> class B { static const int k = 7; friend int F<T*>(T*); };\n"
 		"template<class T> int F(T) { return B<T>::k; }\n"
 		"int main() { return F(1); }\n"
+	},
+	//14.5.4 [temp.friend] p1: a friend whose name is qualified is the template's instance of its type, where no other function is
+	{
+		"TempFriendQualifiedInstance", 12,
+		"class C;\n"
+		"template<class T> int Peek(const C& c, T t);\n"
+		"namespace N { template<class T> int Peek(const C& c, T t); }\n"
+		"struct M { template<class T> int Get(const C& c, T t); };\n"
+		"class C { int v = 4; friend int (::Peek)(const C&, int); friend int N::Peek(const C&, char); friend int M::Get(const C&, int); };\n"
+		"template<class T> int Peek(const C& c, T t) { return c.v; }\n"
+		"template<class T> int N::Peek(const C& c, T t) { return c.v; }\n"
+		"template<class T> int M::Get(const C& c, T t) { return c.v; }\n"
+		"int main() { C c; M m; return Peek(c, 1) + N::Peek(c, 'a') + m.Get(c, 1); }\n"
+	},
+	//14.5.4 [temp.friend] p1, 14.8.2.6 [temp.deduct.decl] p1, p2: a friend's arguments that aren't written are deduced from its type, and the most specialised template is the friend
+	{
+		"TempFriendInstanceDeduced", 9,
+		"template<class T, class U> int F(const U& c);\n"
+		"template<class T> int G(T);\n"
+		"template<class T> int G(T*);\n"
+		"class C { int v = 4; static int s; friend int F<int>(const C&); friend int G<>(int*); };\n"
+		"int C::s = 5;\n"
+		"template<class T, class U> int F(const U& c) { return c.v; }\n"
+		"template<class T> int G(T) { return 1; }\n"
+		"template<class T> int G(T*) { return C::s; }\n"
+		"int main() { C c; int i = 0; return F<int>(c) + G(&i); }\n"
+	},
+	//14.5.4 [temp.friend] p1, 14.8.2.6 [temp.deduct.decl] p1: the instance for another argument isn't the friend
+	{
+		"TempFriendInstanceDeducedOtherRefused", CONFORMANCE_REFUSED,
+		"template<class T, class U> int F(const U& c);\n"
+		"class C { int v = 4; friend int F<int>(const C&); };\n"
+		"template<class T, class U> int F(const U& c) { return c.v; }\n"
+		"int main() { C c; return F<char>(c); }\n"
+	},
+	//14.8.2.6 [temp.deduct.decl] p2: nor is the less specialised template's instance
+	{
+		"TempFriendLessSpecialisedRefused", CONFORMANCE_REFUSED,
+		"template<class T> int F(T);\n"
+		"template<class T> int F(T*);\n"
+		"class C { static int v; friend int F<>(int*); };\n"
+		"int C::v = 4;\n"
+		"template<class T> int F(T) { return C::v; }\n"
+		"template<class T> int F(T*) { return 1; }\n"
+		"int main() { return F<int*>((int*)0) + F(1); }\n"
+	},
+	//14.5.4 [temp.friend] p1: nor another instance of a member template
+	{
+		"TempFriendMemberInstanceRefused", CONFORMANCE_REFUSED,
+		"class C;\n"
+		"struct M { template<class T> int Get(const C& c, T t); };\n"
+		"class C { int v = 4; friend int M::Get<int>(const C&, int); };\n"
+		"template<class T> int M::Get(const C& c, T t) { return c.v; }\n"
+		"int main() { C c; M m; return m.Get(c, 'a'); }\n"
+	},
+	//14.5.4 [temp.friend] p1, 14.5.6.1 [temp.over.link] p5: a friend template is the one of its parameters and type, for a value, an array, a pack, a dependent type and a private one
+	{
+		"TempFriendTemplateOverloads", 24,
+		"class C { typedef int I; int v = 4; template<int N> friend int F(const C&); template<class T, int N> friend int G(const C&, T (&)[N]); template<class... A> friend int H(const C&, A...); template<class T> friend int K(const C&, typename T::X, T); template<class T> friend I L(const C&, T, I); };\n"
+		"template<int N> int F(const C& c) { return c.v; }\n"
+		"template<class U, int M> int G(const C& c, U (&)[M]) { return c.v; }\n"
+		"template<class... B> int H(const C& c, B...) { return c.v; }\n"
+		"struct S { typedef int X; };\n"
+		"template<class T> int K(const C& c, typename T::X, T) { return c.v; }\n"
+		"template<class T> C::I L(const C& c, T, C::I p) { return c.v + p; }\n"
+		"int main() { C c; S s; int a[3]; return F<2>(c) + G(c, a) + H(c, 1, 'a') + K(c, 1, s) + L(c, 'a', 4); }\n"
+	},
+	//14.5.4 [temp.friend] p1: another template of the name, with another parameter, isn't the friend
+	{
+		"TempFriendTemplateOverloadRefused", CONFORMANCE_REFUSED,
+		"class C { int v = 5; template<class T> friend int Peek(const C&, T); };\n"
+		"template<class T> int Peek(const C& c, T t) { return c.v; }\n"
+		"template<class T> int Peek(const C& c, T t, int) { return c.v; }\n"
+		"int main() { C c; return Peek(c, 'a', 1); }\n"
+	},
+	//14.5.6.1 [temp.over.link] p5: nor one whose type is the same only for the instance's arguments
+	{
+		"TempFriendTemplateOtherTypeRefused", CONFORMANCE_REFUSED,
+		"class C { static int v; template<class T> friend int F(T, T); };\n"
+		"int C::v = 4;\n"
+		"template<class T> int F(T, int) { return C::v; }\n"
+		"int main() { return F(1, 1); }\n"
+	},
+	//14.5.6.1 [temp.over.link] p5: nor one with another kind of template parameter
+	{
+		"TempFriendTemplateOtherParameterRefused", CONFORMANCE_REFUSED,
+		"class C { int v = 4; template<int N> friend int F(const C&); };\n"
+		"template<class T> int F(const C& c) { return c.v; }\n"
+		"int main() { C c; return F<int>(c); }\n"
+	},
+	//14.5.4 [temp.friend] p1: nor a function that isn't a template
+	{
+		"TempFriendTemplateNotFunctionRefused", CONFORMANCE_REFUSED,
+		"class C { int v = 5; template<class T> friend int Peek(const C&, T); };\n"
+		"int Peek(const C& c, int t) { return c.v; }\n"
+		"int main() { C c; return Peek(c, 1); }\n"
+	},
+	//14.5.4 [temp.friend] p1: a friend named without arguments isn't a template's instance
+	{
+		"TempFriendFunctionNotTemplateRefused", CONFORMANCE_REFUSED,
+		"class C { int v = 5; friend int Peek(const C&, int); };\n"
+		"template<class T> int Peek(const C& c, T t) { return c.v; }\n"
+		"int main() { C c; return Peek<int>(c, 1); }\n"
+	},
+	//14.5.4 [temp.friend] p5: a class template's members made friends for all its instances, or for one: a function, a constructor, a member template and a nested class's
+	{
+		"TempFriendClassTemplateMembers", 24,
+		"class C;\n"
+		"template<class T> struct B { int n; B(const C& c); int Get(const C& c, T t); template<class U> int Put(const C& c, U); struct In { int Get(const C& c); }; };\n"
+		"template<class T> struct D { int Get(const C& c); };\n"
+		"class C { int v = 4; template<class T> friend B<T>::B(const C&); template<class T> friend int B<T>::Get(const C&, T); template<class T> template<class U> friend int B<T>::Put(const C&, U); template<class T> friend int B<T>::In::Get(const C&); friend int D<int>::Get(const C&); };\n"
+		"template<class T> B<T>::B(const C& c) : n(c.v) { }\n"
+		"template<class T> int B<T>::Get(const C& c, T t) { return c.v; }\n"
+		"template<class T> template<class U> int B<T>::Put(const C& c, U) { return c.v; }\n"
+		"template<class T> int B<T>::In::Get(const C& c) { return c.v; }\n"
+		"template<class T> int D<T>::Get(const C& c) { return c.v; }\n"
+		"int main() { C c; B<int> b(c); B<char> d(c); B<int>::In i; D<int> e; return b.n + d.Get(c, 'a') + b.Get(c, 1) + b.Put(c, 1) + i.Get(c) + e.Get(c); }\n"
+	},
+	//14.5.4 [temp.friend] p5: another overload of the class template's member isn't the friend
+	{
+		"TempFriendClassTemplateMemberOverloadRefused", CONFORMANCE_REFUSED,
+		"class C;\n"
+		"template<class T> struct B { int Get(const C& c); int Get(const C& c, int); };\n"
+		"class C { int v = 4; template<class T> friend int B<T>::Get(const C&); };\n"
+		"template<class T> int B<T>::Get(const C& c) { return c.v; }\n"
+		"template<class T> int B<T>::Get(const C& c, int) { return c.v; }\n"
+		"int main() { C c; B<int> b; return b.Get(c, 1); }\n"
+	},
+	//14.5.4 [temp.friend] p1: nor another instance's member, where one instance's is the friend
+	{
+		"TempFriendClassTemplateMemberOtherRefused", CONFORMANCE_REFUSED,
+		"class C;\n"
+		"template<class T> struct B { int Get(const C& c); };\n"
+		"class C { int v = 4; friend int B<int>::Get(const C&); };\n"
+		"template<class T> int B<T>::Get(const C& c) { return c.v; }\n"
+		"int main() { C c; B<char> b; return b.Get(c); }\n"
+	},
+	//14.5.4 [temp.friend] p1, p4: each instance of a class template has the friend its own arguments make
+	{
+		"TempFriendOfEachInstance", 8,
+		"template<class T> class B;\n"
+		"int Peek(const B<int>& b);\n"
+		"int Peek(const B<char>& b);\n"
+		"template<class T> class B { T v; public: B() : v(4) { } friend int Peek(const B<T>& b); };\n"
+		"int Peek(const B<int>& b) { return b.v; }\n"
+		"int Peek(const B<char>& b) { return b.v; }\n"
+		"int main() { B<int> a; B<char> b; return Peek(a) + Peek(b); }\n"
+	},
+	//14.5.4 [temp.friend] p1, p4: and not another instance's
+	{
+		"TempFriendOfOtherInstanceRefused", CONFORMANCE_REFUSED,
+		"template<class T> class B { T v; public: B() : v(4) { } friend int Peek(const B<T>& b); };\n"
+		"int Peek(const B<int>& b) { B<char> c; return b.v + c.v; }\n"
+		"int main() { B<int> a; return Peek(a); }\n"
+	},
+	//11 [class.access] p6, 11.3 [class.friend] p1, 14.8.2 [temp.deduct] p8: a namespace's friend template and a member one name a private type of their argument in their parameters
+	{
+		"TempFriendTemplatePrivateTypes", 6,
+		"class A;\n"
+		"namespace N { template<class T> int f(typename T::P* p); }\n"
+		"struct M { template<class T> int g(typename T::P* p); };\n"
+		"class A { struct P { }; template<class T> friend int N::f(typename T::P* p); template<class T> friend int M::g(typename T::P* p); };\n"
+		"template<class T> int N::f(typename T::P* p) { typename T::P q; return p ? 1 : 2; }\n"
+		"template<class T> int M::g(typename T::P* p) { typename T::P q; return p ? 1 : 4; }\n"
+		"int main() { M m; return N::f<A>(0) + m.g<A>(0); }\n"
+	},
+	//11 [class.access] p6, 14.5.4 [temp.friend] p1: friend templates whose types are of a class template for their argument, a private one and another
+	{
+		"TempFriendTemplatePrivateResult", 5,
+		"template<class T> struct B { typedef int V; };\n"
+		"class A { template<class T> struct In { typedef T V; }; template<class T> friend typename In<T>::V g(T); template<class T> friend int h(typename B<T>::V, T); static const int k = 5; };\n"
+		"template<class T> typename A::In<T>::V g(T) { return A::k; }\n"
+		"template<class T> int h(typename B<T>::V, T) { return A::k; }\n"
+		"int main() { return g(1) == h(1, 'a') ? g(1) : 0; }\n"
+	},
+	//14.8.2 [temp.deduct] p8, 11.3 [class.friend] p1: an overload that isn't the friend can't name it, so the call finds the other template
+	{
+		"TempFriendTemplatePrivateOverload", 2,
+		"class A { struct P { }; template<class T> friend int f(typename T::P* p); };\n"
+		"template<class T> int f(typename T::P* p, int) { return 1; }\n"
+		"template<class T> int f(...) { return 2; }\n"
+		"int main() { return f<A>(0, 1); }\n"
+	},
+	//14.5.4 [temp.friend] p1, 7.3.1.2 [namespace.memdef] p3: a friend template is its class's namespace's, or the one its name is qualified by, and so is one instance
+	{
+		"TempFriendTemplateNamespaces", 15,
+		"template<class T> int F(T*, int);\n"
+		"namespace N { class C; }\n"
+		"template<class T> int G(const N::C&, T);\n"
+		"namespace N { template<class T> int F(T*, int); class C { int v = 4; static int s; friend int ::F<int>(int*, int); template<class T> friend int ::G(const C&, T); template<class T> friend int H(T); }; int C::s = 5; template<class T> int H(T) { return C::s + 1; } }\n"
+		"template<class T> int F(T*, int) { return N::C::s; }\n"
+		"template<class T> int N::F(T*, int) { return 90; }\n"
+		"template<class T> int G(const N::C& c, T) { return c.v; }\n"
+		"int main() { N::C c; return F((int*)0, 1) + G(c, 1) + N::H(1); }\n"
+	},
+	//14.5.4 [temp.friend] p1, 7.3.1.2 [namespace.memdef] p3: another namespace's template of the name and type isn't the friend
+	{
+		"TempFriendTemplateNamespaceRefused", CONFORMANCE_REFUSED,
+		"namespace N { class C { static int v; template<class T> friend int F(T); }; int C::v = 4; }\n"
+		"template<class T> int F(T) { return N::C::v; }\n"
+		"int main() { return F(1); }\n"
+	},
+	//14.5.4 [temp.friend] p1: nor is its instance, where ::F<int> is
+	{
+		"TempFriendInstanceNamespaceRefused", CONFORMANCE_REFUSED,
+		"template<class T> int F(T*, int);\n"
+		"namespace N { template<class T> int F(T*, int); class C { static int v; friend int ::F<int>(int*, int); }; int C::v = 4; }\n"
+		"template<class T> int F(T*, int) { return 1; }\n"
+		"template<class T> int N::F(T*, int) { return N::C::v; }\n"
+		"int main() { return N::F((int*)0, 1); }\n"
 	},
 	//14.5.2 [temp.mem] p2: a local class has no member templates
 	{
