@@ -894,7 +894,10 @@
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\ParserCustomIdentifier.cpp">
       <Filter>Source\Calculator</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestJSONParser.cpp">
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestJSONDocument.cpp">
+      <Filter>Source\Text\JSON</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestJSONWriter.cpp">
       <Filter>Source\Text\JSON</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\CommonLibraries\Tests\TestBaseLib\TestBaseLib\TestYAMLParser.cpp">
