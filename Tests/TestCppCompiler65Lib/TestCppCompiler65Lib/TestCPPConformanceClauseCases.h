@@ -32975,6 +32975,133 @@ static const SConformanceCase gasConformanceClause14[] =
 		"template<class T> int operator+(const V& a, T b) { return 2; }\n"
 		"int main() { return 0; }\n"
 	},
+	//14.4 [temp.type] p1, 14.7.3 [temp.expl.spec] p1, 14.5.5 [temp.class.spec] p1: a specialisation for a function, an object, a null pointer, a member and a reference is the one that is used, and one for a parameter named twice only for one argument twice
+	{
+		"TempArgAddressSpecialisation", 56,
+		"int g(int n) { return n; }\n"
+		"int h(int n) { return n + 1; }\n"
+		"int a, b;\n"
+		"struct A { int m; int n; };\n"
+		"template<int (*P)(int)> struct F { static const int v = 1; };\n"
+		"template<> struct F<&h> { static const int v = 2; };\n"
+		"template<int* P> struct O { static const int v = 1; };\n"
+		"template<> struct O<&b> { static const int v = 3; };\n"
+		"template<> struct O<nullptr> { static const int v = 4; };\n"
+		"template<int A::*P> struct M { static const int v = 1; };\n"
+		"template<> struct M<&A::n> { static const int v = 5; };\n"
+		"template<int& R> struct R1 { static const int v = 1; };\n"
+		"template<> struct R1<b> { static const int v = 6; };\n"
+		"template<int* P, int* Q> struct T { static const int v = 1; };\n"
+		"template<int* P> struct T<P, P> { static const int v = 7; };\n"
+		"template<int P, int Q> struct N { static const int v = 1; };\n"
+		"template<int P> struct N<P, P> { static const int v = 8; };\n"
+		"int main()\n"
+		"{\n"
+		"	int n = F<g>::v + F<h>::v + O<&a>::v + O<&b>::v + O<(int*)0>::v;\n"
+		"	n += M<&A::m>::v + M<&A::n>::v + R1<a>::v + R1<b>::v;\n"
+		"	return n + T<&a, &b>::v + T<&a, &a>::v + N<1, 2>::v + N<2, 2>::v + 15;\n"
+		"}\n"
+	},
+	//14.3.2 [temp.arg.nontype] p1, 14.1 [temp.param] p9, 14.8.2.5 [temp.deduct.type] p17: an argument that is an address is passed on to another template, is a default, and is deduced
+	{
+		"TempArgAddressPassedOn", 65,
+		"int g(int n) { return n; }\n"
+		"int h(int n) { return n + 1; }\n"
+		"int n = 5;\n"
+		"struct A { int m; int f() const { return m + 1; } };\n"
+		"template<int (*P)(int)> struct C { static int V() { return P(4); } };\n"
+		"template<int (*Q)(int)> struct D : C<Q> { };\n"
+		"template<int (*P)(int) = &g> struct E : C<P> { };\n"
+		"template<int (*P)(int), int (*Q)(int) = P> struct G : C<Q> { };\n"
+		"template<int (*P)(int)> int Deduced(C<P>) { return P(6); }\n"
+		"template<int* P> int Object() { return *P; }\n"
+		"template<int& R> int Reference() { return Object<&n>() + R; }\n"
+		"template<int A::*P> int Field(A& a) { return a.*P; }\n"
+		"template<int A::*P> int Again(A& a) { return Field<P>(a); }\n"
+		"template<int (A::*P)() const> struct M { static int V(const A& a) { return (a.*P)(); } };\n"
+		"template<int (A::*P)() const> struct L : M<P> { };\n"
+		"template<class T, T V> struct I { static constexpr T value = V; };\n"
+		"int main()\n"
+		"{\n"
+		"	A a = { 7 };\n"
+		"	return D<h>::V() + E<>::V() + G<&h>::V() + Deduced(C<h>()) + Reference<n>() + Again<&A::m>(a) + L<&A::f>::V(a) + *I<int*, &n>::value + Deduced(D<g>()) + 8;\n"
+		"}\n"
+	},
+	//14.5.3 [temp.variadic] p4, 14.3.2 [temp.arg.nontype] p1: and is one of a pack, which is expanded, taken apart and deduced
+	{
+		"TempArgAddressPack", 52,
+		"int g(int n) { return n; }\n"
+		"int h(int n) { return n + 1; }\n"
+		"int a = 1, b = 2, c = 3;\n"
+		"struct A { int m; int n; };\n"
+		"struct X { static int s; };\n"
+		"struct Y { static int s; };\n"
+		"int X::s = 4;\n"
+		"int Y::s = 5;\n"
+		"template<int (*... P)(int)> struct L { };\n"
+		"template<int (*... P)(int)> int Calls(L<P...>) { int t[] = { P(1)... }; return t[0] + t[1]; }\n"
+		"template<int*... P> struct S { static int Sum() { return 0; } };\n"
+		"template<int* H, int*... T> struct S<H, T...> { static int Sum() { return *H + S<T...>::Sum(); } };\n"
+		"template<int&... R> int References() { int t[] = { R... }; return t[0] * t[1]; }\n"
+		"template<int A::*... P> int Fields(A& r) { int t[] = { r.*P... }; return t[0] + t[1]; }\n"
+		"template<class... T> struct D { static int V() { return S<&T::s...>::Sum(); } };\n"
+		"template<class T, class U> struct Same { static const int v = 0; };\n"
+		"template<class T> struct Same<T, T> { static const int v = 1; };\n"
+		"int main()\n"
+		"{\n"
+		"	A r = { 6, 7 };\n"
+		"	int n = Calls(L<g, &h>()) + S<&a, &b, &c>::Sum() + References<b, c>() + Fields<&A::m, &A::n>(r) + D<X, Y>::V();\n"
+		"	return n + Same<S<&a, &b>, S<&a, &b>>::v * 15 + Same<S<&a, &b>, S<&b, &a>>::v;\n"
+		"}\n"
+	},
+	//14.3.2 [temp.arg.nontype] p1, 5.3.1 [expr.unary.op] p3: an argument that is a dependent class's static member, one of an overloaded member function's, and a base's member named through a derived class, which is the base's
+	{
+		"TempArgAddressOfMember", 40,
+		"struct X { static int s; };\n"
+		"int X::s = 4;\n"
+		"template<class T> struct W { static T v; };\n"
+		"template<class T> T W<T>::v = 5;\n"
+		"struct A { int n; int f() { return 1; } int f(int) { return 2; } int f(int) const { return 3; } };\n"
+		"struct D : A { };\n"
+		"template<int* P> struct C { static int V() { return *P; } };\n"
+		"template<class T> int Static() { return C<&T::s>::V(); }\n"
+		"template<class T> int Instance() { return C<&W<T>::v>::V(); }\n"
+		"template<class T, int* P = &T::s> int Default() { return *P; }\n"
+		"template<int (A::*P)()> int One() { A a; return (a.*P)(); }\n"
+		"template<int (A::*P)(int)> int Two() { A a; return (a.*P)(0); }\n"
+		"template<int (A::*P)(int) const> int Three() { A a; return (a.*P)(0); }\n"
+		"template<int A::*P> struct M { static const int v = 1; };\n"
+		"template<> struct M<&A::n> { static const int v = 6; };\n"
+		"template<class T> T Plus(T n) { return n + 3; }\n"
+		"template<int (*P)(int)> struct F { static int V() { return P(4); } };\n"
+		"template<class T> int Function() { return F<&Plus<T>>::V(); }\n"
+		"int main() { return Static<X>() + Instance<int>() + Default<X>() + One<&A::f>() + Two<&A::f>() + Three<&A::f>() + M<&D::n>::v + Function<int>() + 8; }\n"
+	},
+	//14.3.2 [temp.arg.nontype] p5: a pointer to a member of another type isn't an argument
+	{
+		"TempArgAddressOtherMemberRefused", CONFORMANCE_REFUSED,
+		"struct A { long n; };\n"
+		"template<int A::*P> struct C { };\n"
+		"C<&A::n> c;\n"
+		"int main() { return 0; }\n"
+	},
+	//14.3.2 [temp.arg.nontype] p5: nor a pointer to an object that would be converted to one to void
+	{
+		"TempArgAddressOtherObjectRefused", CONFORMANCE_REFUSED,
+		"int n;\n"
+		"template<void* P> struct C { };\n"
+		"C<&n> c;\n"
+		"int main() { return 0; }\n"
+	},
+	//14.3.2 [temp.arg.nontype] p5: nor a derived class's object for a reference to its base
+	{
+		"TempArgAddressDerivedObjectRefused", CONFORMANCE_REFUSED,
+		"struct B { };\n"
+		"struct D : B { } d;\n"
+		"template<B& R> struct C { };\n"
+		"C<d> c;\n"
+		"int main() { return 0; }\n"
+	},
 	//14.5.2 [temp.mem] p2: a local class has no member templates
 	{
 		"TempLocalClassMemberTemplateRefused", CONFORMANCE_REFUSED,

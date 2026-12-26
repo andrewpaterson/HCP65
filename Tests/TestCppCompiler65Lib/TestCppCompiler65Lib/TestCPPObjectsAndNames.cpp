@@ -1536,7 +1536,8 @@ void TestCPPNamesLocalClasses(void)
 // types, values (n for a negative one), type and value packs, references
 // and pointers to globals, functions by their labels (a function and its
 // address one argument), pointers to data members,
-// nullptr and templates; member templates, variable templates, static data
+// nullptr and templates; packs of these, each name with its length before
+// it; member templates, variable templates, static data
 // members of an instance and an explicit specialisation.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -1558,6 +1559,10 @@ void TestCPPNamesTemplates(void)
 		"template<int (&F)()> int CallR() { return F(); }\n"
 		"template<int S::* M> int Mem(S s) { return s.*M; }\n"
 		"template<int* P> int Null() { return P ? 1 : 0; }\n"
+		"template<int*... Ps> int Ptrs() { return sizeof...(Ps); }\n"
+		"template<int&... Rs> int Refs() { return sizeof...(Rs); }\n"
+		"template<int (*... Fs)()> int Calls() { return sizeof...(Fs); }\n"
+		"template<int S::*... Ms> int Mems() { return sizeof...(Ms); }\n"
 		"template<template<class, class> class TT> int TTf() { return 6; }\n"
 		"template<bool B, char C> int BC() { return C; }\n"
 		"template<class T> T gVar = T(7);\n"
@@ -1571,6 +1576,7 @@ void TestCPPNamesTemplates(void)
 		"\tBox<int> b; Box<const int> bc = { 1 }; Box<char>::In<long> bi; Arr<3> a3; Arr<-5> a5; Tup<int, char, long> t3; Tup<int> t1; S s = { 9 }; H h;\n"
 		"\tint r = b.Get() + bc.Get() + bi.Get() + Num<7>() + Num<-7>() + a3.Get() + a5.Get() + Count(1, 'c', 2L) + Count() + Sum<1, -2, 3>() + t3.Get() + t1.Get();\n"
 		"\tr += Ref<g>() + Ptr<&g>() + Call<Fn>() + Call<&Fn>() + Call<S::Sf>() + CallR<Fn>() + Mem<&S::m>(s) + Null<nullptr>() + TTf<Box>() + BC<true, 'a'>();\n"
+		"\tr += Ptrs<&g, nullptr>() + Refs<g>() + Calls<Fn, &S::Sf>() + Mems<&S::m>();\n"
 		"\tr += gVar<int> + Cnt<char>::sCount + h.Tm<int>(1) + Add<int>(5, 2) + Add<long>(1L, 2L);\n"
 		"\treturn r;\n"
 		"}\n";
@@ -1595,6 +1601,10 @@ void TestCPPNamesTemplates(void)
 		"\n_CallR__T_X_Fn__FvE:\n",
 		"\n_Mem__T_XMC1SmE__FC1S:\n",
 		"\n_Null__T_XNE:\n",
+		"\n_Ptrs__T_JXA2_gEXNEE:\n",
+		"\n_Refs__T_JX2_gEE:\n",
+		"\n_Calls__T_JX7_Fn__FvEX6_S__SfEE:\n",
+		"\n_Mems__T_JXMC1S1mEE:\n",
 		"\n_TTf__T_YBoxE:\n",
 		"\n_BC__T_L1_L97:\n",
 		"\n_H__Tm__T_i__Fi:\n",
@@ -1611,8 +1621,8 @@ void TestCPPNamesTemplates(void)
 		NULL
 	};
 
-	AssertInt(168, TestCPP65Main(szSource));
-	AssertInt(168, TestCPP816Run(szSource, false));
+	AssertInt(174, TestCPP65Main(szSource));
+	AssertInt(174, TestCPP816Run(szSource, false));
 	ObjectsAndNamesAssemblyHas(szSource, false, aszBoth, NULL, NULL, aszNeither);
 }
 
@@ -2274,6 +2284,7 @@ void TestCPPNamesRead(void)
 		{ "_Make__T_C12NGear__CGear__FC12NGear__CGearA4_iMC4CBoxi", "", "Make", "_C12NGear__CGear", "", "C12NGear__CGearA4_iMC4CBoxi", false, false },
 		{ "_Sum__T_JicE__Fic", "", "Sum", "_JicE", "", "ic", false, false },
 		{ "_Peek__T_XA_giE", "", "Peek", "_XA_giE", "", NULL, false, false },
+		{ "_Ptrs__T_JXA2_gEXNEE__Fi", "", "Ptrs", "_JXA2_gEXNEE", "", "i", false, false },
 		{ "_Count__T_Ln3_L7", "", "Count", "_Ln3_L7", "", NULL, false, false },
 		{ "__Unnamed0__Hidden__Fc", "_Unnamed0", "Hidden", "", "", "c", false, false },
 		{ "_CD__0__B", "CD", "0", "", "", NULL, false, true },
