@@ -415,7 +415,13 @@ bool CRaster65Mesh::Make(CInstanceMesh* pcInstanceMesh, float32 fFieldOfView, CW
 	pMesh = pcInstanceMesh->mpEditor->GetOutput();
 	pCooked = OTMalloc<CCookedMesh>();
 	cPart.Init(pcProgress, RASTER65_MAKE_TURNTABLE, RASTER65_MAKE_COOKED);
-	pCooked->Cook(&pMesh, false, &cPart);	//No bumps are drawn.
+	if (!pCooked->Cook(&pMesh, false, &cPart))	//No bumps are drawn.
+	{
+		mszError.Append("The mesh is too big (no more than ");
+		mszError.Append(RASTER65_MAX_VERTICES);
+		mszError.Append(" vertices or triangles can be drawn), or there isn't the memory for it.");
+		return false;
+	}
 	pcCooked = &pCooked;
 	uiNumVertices = pcCooked->NumVertices();
 	uiNumTriangles = pcCooked->NumTriangles();

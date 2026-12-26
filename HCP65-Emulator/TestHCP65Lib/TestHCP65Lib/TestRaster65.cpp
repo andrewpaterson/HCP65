@@ -579,6 +579,46 @@ static Ptr<CInstanceMesh> TestRaster65Box(bool bSkinned)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// See the header.
+//
+//////////////////////////////////////////////////////////////////////////
+bool TestRaster65WriteStrip(const char* szFile, int iVertices)
+{
+	Ptr<CScene>			pScene;
+	Ptr<CInstance>		pInstance;
+	Ptr<CInstanceMesh>	pInstanceMesh;
+	Ptr<CMesh>			pMesh;
+	int					i;
+	bool				bResult;
+
+	TestRaster65Begin();
+	pMesh = OPMalloc<CMesh>();
+	for (i = 0; i < iVertices; i++)
+	{
+		pMesh->AddCorner((float32)(i / 2), (float32)(i & 1), 0.0f);
+	}
+	for (i = 0; i < iVertices - 2; i++)
+	{
+		pMesh->AddFace(i, i + 1, i + 2);
+	}
+	pInstance = OPMalloc<CInstance>();
+	pInstance->mapConnections.Add(OPMalloc<CConnection>());
+	pInstanceMesh = OPMalloc<CInstanceMesh>(OPMalloc<CMeshEditor>(pMesh));
+	pInstanceMesh->mapConnections.Add(pInstance->mapConnections.Get(0));
+	pInstance->mapMeshes.Add(pInstanceMesh);
+	pScene = OPMallocHeldByRoot<CScene>();
+	pScene->mapInstances.Add(pInstance);
+	bResult = pScene->WriteFile(szFile);
+	pInstanceMesh = NULL;
+	pInstance = NULL;
+	pMesh = NULL;
+	TestRaster65End(pScene);
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The non-black pixels of the frame TestRaster65DrawFrame drew.
 //
 //////////////////////////////////////////////////////////////////////////

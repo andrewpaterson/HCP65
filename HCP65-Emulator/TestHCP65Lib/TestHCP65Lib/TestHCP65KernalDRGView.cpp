@@ -35,6 +35,10 @@
 #define TEST_DRGVIEW_HEAP			0x200000	//The heap it starts with (it grows by the kernal's banks): HCP65DRGView.vcxproj's UserHeapSize.
 #define TEST_DRGVIEW_SCENE			".." _FS_ ".." _FS_ ".." _FS_ "DRGView" _FS_ "Scenes" _FS_ "GOOBER.DRG"
 #define TEST_DRGVIEW_SCENE_PATH		"\\Scenes\\GOOBER.DRG"	//Not DRGView.cpp's DRG_VIEW_SCENE: the command line names it.
+#define TEST_DRGVIEW_STRIP			TestKernalOutput("DRGViewStrip.drg")	//TestRaster65WriteStrip's,
+#define TEST_DRGVIEW_STRIP_PATH		"\\Scenes\\STRIP.DRG"
+#define TEST_DRGVIEW_STRIP_FITS		3000		//of a mesh that can be drawn, and that passed 64KB as it was cooked,
+#define TEST_DRGVIEW_STRIP_TOO_BIG	4400		//and of one too big to be cooked.
 #define TEST_DRGVIEW_FONT_FILE		TestKernalOutput("DRGViewInter12.font65")	//TestWinHCP65WriteSmallFontFile's,
 #define TEST_DRGVIEW_FONT_PATH		"\\OS\\Fonts\\Inter12.font65"				//DRGView.cpp's DRG_VIEW_FONT,
 #define TEST_DRGVIEW_THEME_FILE		TestKernalOutput("DRGViewJewelDark.theme")	//TestWinHCP65WriteThemeFile's,
@@ -457,6 +461,23 @@ static void TestKernalDRGViewStopped(CHCP65CoprocessorBoard* pcCoprocessors)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// drgview.exe given a strip of iVertices vertices, on the machine with no
+// Coprocessor Board, exits with iExitCode.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestKernalDRGViewStrip(STestKernal* psKernal, int iVertices, int iExitCode)
+{
+	char	szArguments[64];
+
+	AssertTrue(TestRaster65WriteStrip(TEST_DRGVIEW_STRIP, iVertices));
+	AssertTrue(FatPutDiskFileOnImage(TEST_DRGVIEW_CARD_IMAGE, TEST_DRGVIEW_STRIP_PATH, TEST_DRGVIEW_STRIP));
+	snprintf(szArguments, sizeof(szArguments), "\"%s\" %s", TEST_DRGVIEW_STRIP_PATH, DRG_VIEW_TEST);
+	TestKernalDRGViewFails(psKernal, TEST_DRGVIEW_NO_COPROCESSORS_MACHINE, szArguments, iExitCode, -1);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // DRGView's error paths, the first scene's load failing once the window is
 // up.  With no scene on its command line it reads
 // DRG_VIEW_SCENE, \GOOBER.DRG, which isn't on the card (the test's Goober
@@ -464,7 +485,8 @@ static void TestKernalDRGViewStopped(CHCP65CoprocessorBoard* pcCoprocessors)
 // Coprocessor Board it reads the scene, makes its tables and bakes the
 // poses, then exits with DRG_VIEW_NO_COPROCESSORS, having put
 // Raster65Host's error last: the first unit couldn't be opened, as there
-// is no such board.
+// is no such board.  A scene whose mesh is nearly as big as can be drawn
+// gets as far; one whose mesh is too big exits with DRG_VIEW_NOT_MADE.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestKernalDRGViewErrors(STestKernal* psKernal)
@@ -474,6 +496,8 @@ static void TestKernalDRGViewErrors(STestKernal* psKernal)
 	TestKernalDRGViewFails(psKernal, TEST_DRGVIEW_MACHINE, DRG_VIEW_TEST, DRG_VIEW_NOT_READ, -1);
 	snprintf(szArguments, sizeof(szArguments), "\"%s\" %s", TEST_DRGVIEW_SCENE_PATH, DRG_VIEW_TEST);
 	TestKernalDRGViewFails(psKernal, TEST_DRGVIEW_NO_COPROCESSORS_MACHINE, szArguments, DRG_VIEW_NO_COPROCESSORS, (RASTER65_HOST_NOT_OPENED << 8) | KERNAL_DEVICE_NOT_FOUND);
+	TestKernalDRGViewStrip(psKernal, TEST_DRGVIEW_STRIP_FITS, DRG_VIEW_NO_COPROCESSORS);
+	TestKernalDRGViewStrip(psKernal, TEST_DRGVIEW_STRIP_TOO_BIG, DRG_VIEW_NOT_MADE);
 }
 
 

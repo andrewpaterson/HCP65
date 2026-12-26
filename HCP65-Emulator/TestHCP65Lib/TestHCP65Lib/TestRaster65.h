@@ -8,5 +8,8 @@
 //fAngle radians, into puiFrame's RASTER65_WIDTH by RASTER65_HEIGHT direct colour pixels.
 bool TestRaster65DrawGoober(float32 fMakeWalk, float32 fPoseWalk, float32 fAngle, uint16* puiFrame);
 
+//A scene file of one rigid mesh, a flat strip of iVertices vertices and two fewer triangles, with no material.
+bool TestRaster65WriteStrip(const char* szFile, int iVertices);
+
 
 #endif // __TEST_RASTER_65_H__
