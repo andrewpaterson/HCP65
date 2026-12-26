@@ -12,7 +12,8 @@ page.
 ## What the hardware gives
 
 - IRQ is low while any device's interrupt line is, and level triggered: a handler must quieten its board before it
-  returns, or the IRQ is taken again at once.  Registers 0 and 2 say which devices are interrupting.
+  returns, or the IRQ is taken again at once.  Registers 0 and 2 say which devices are interrupting.  The Bad Access
+  board holds it low too, with no device interrupting ([Bad accesses](kernal.md#bad-accesses)).
 - The processor board can't mask one device's interrupt.  Each board masks its own (its interrupt enable), the I
   flag masks them all, and a device held in reset (registers 3 and 5) stops signalling.
 - Kernel mode is a non-zero interrupt depth (register 9), counted up by each vector pull and down by each `RTI`.

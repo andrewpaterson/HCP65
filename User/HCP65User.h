@@ -35,6 +35,8 @@
 											//one: it is open for writing, or would be changed while it is open.
 #define KERNAL_RESULT_BAD_ARGUMENTS	22		//KernalExecute and KernalStartProgram: the arguments are KERNAL_COMMAND_LINE_SIZE
 											//or longer, or not in the caller's memory.
+#define KERNAL_RESULT_BAD_ACCESS	23		//KernalExecute: the program read or wrote a bank it hasn't, which ended it.  Only
+											//on a machine with the Bad Access board: without it nothing notices.
 
 #define KERNAL_ENDED_EXIT_CODE		0xFFFE	//The exit code of a program that was ended (KernalEndProgram).
 
@@ -197,9 +199,9 @@ extern "C" uint16	KernalStartProgram(const char* szPath, const char* szArguments
 
 //Waits up to uiTicks (or KERNAL_WAIT_FOREVER) for the caller's child uiProgram to end, then forgets it.  Returns
 //KERNAL_RESULT_EXITED with its exit code in *puiExitCode (KERNAL_ENDED_EXIT_CODE if it was ended), or
-//KERNAL_RESULT_STACK_OVERFLOW or KERNAL_RESULT_NULL_WRITE as KernalExecute does; KERNAL_RESULT_RUNNING if it hasn't
-//ended yet, KERNAL_RESULT_NOT_CHILD if it isn't the caller's child (or was already waited for), and
-//KERNAL_RESULT_ENDED if the caller is asked to end while it waits.
+//KERNAL_RESULT_STACK_OVERFLOW, KERNAL_RESULT_NULL_WRITE or KERNAL_RESULT_BAD_ACCESS as KernalExecute does;
+//KERNAL_RESULT_RUNNING if it hasn't ended yet, KERNAL_RESULT_NOT_CHILD if it isn't the caller's child (or was already
+//waited for), and KERNAL_RESULT_ENDED if the caller is asked to end while it waits.
 extern "C" uint16	KernalWaitForProgram(uint16 uiProgram, uint32 uiTicks, uint16* puiExitCode);
 
 //Asks uiProgram to end: it ends at its next kernal call or turn, its exit code KERNAL_ENDED_EXIT_CODE; a kernal call

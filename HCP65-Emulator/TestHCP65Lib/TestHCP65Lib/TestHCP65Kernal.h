@@ -173,6 +173,7 @@ const char* TestKernalOutput(const char* szName);
 #define TEST_HCP65_MULTI_CARD_IMAGE	TestKernalOutput("MultiCard.img")
 #define TEST_HCP65_MULTI_PROGRAM	"Programs" _FS_ "MultitaskTest" _FS_ "MultitaskTest.vcxproj"
 #define TEST_HCP65_MULTI_PATH		"\\multi.exe"
+#define TEST_HCP65_MULTI_NO_BOARD	"14"			//MultitaskTest.cpp's MULTI_NO_BOARD.
 #define TEST_HCP65_MULTI_TEXT		"Start\nShared\nKey\nEnd\n"	//MultitaskTest.cpp's lines and its shared child's.
 #define TEST_HCP65_MULTI_KEY_TEXT	"Key\n"		//Where it waits for a key, which the test types.
 #define TEST_HCP65_THREADS_CARD_IMAGE	TestKernalOutput("ThreadsCard.img")

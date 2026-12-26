@@ -51,7 +51,8 @@ screen's vertical blank) it lets them in while it does.
 Before anything else, each call looks at the program's
 [canaries](memory-map.md#a-processs-bank-0): if the program has written over either, the call
 ends it instead ([`KERNAL_RESULT_STACK_OVERFLOW`] or [`KERNAL_RESULT_NULL_WRITE`] for the program that
-ran it).
+ran it).  So does one that finds the program has [read or written a bank it hasn't](memory.md#mistakes)
+([`KERNAL_RESULT_BAD_ACCESS`]).
 
 A call is given addresses in the program's memory, as the program sees it.  The kernel reads and
 writes them through the program's page of the remap table, a bank at a time, so what it is given can
@@ -92,6 +93,7 @@ The program, file and memory calls return a `KERNAL_RESULT_*`:
 | [`KERNAL_RESULT_BAD_TIME`] | 20 | [`KernalSetTime`], [`KernalSetZone`]: a time or zone the clock doesn't keep |
 | [`KERNAL_RESULT_IN_USE`] | 21 | [`KernalUnmount`], [`KernalFormat`]: a file on the card is open; a call on a file, or running one: [it is open](#open-files) |
 | [`KERNAL_RESULT_BAD_ARGUMENTS`] | 22 | [`KernalExecute`], [`KernalStartProgram`]: the arguments are 128 bytes long or more, or aren't in the caller's memory |
+| [`KERNAL_RESULT_BAD_ACCESS`] | 23 | [`KernalExecute`]: the program read or wrote a bank it hasn't, on a machine with the Bad Access board |
 
 The device and screen calls return a `KERNAL_DEVICE_*`:
 

@@ -688,8 +688,20 @@ the emulator where the running stack's canary is ([`KernalDebugStack`], [`HCP65_
 to a process or thread, and when main's canary moves.  A message of its own carries it, as a switch can come while
 another message is being filled.  The emulator checks every user mode write against it: S below the canary's top, or
 a write into it, is an overflow, printed with the program address and S as it happens, and a stop at that address
-while a debugger watches ([`CHCP65DebugPort::StackOverflow`]).  A real HCP65 runs the `WDM` as a no-op.  A hardware
-way to catch bad accesses is sketched in the processor board's `Bad Access Detection.txt`; it isn't built.
+while a debugger watches ([`CHCP65DebugPort::StackOverflow`]).  A real HCP65 runs the `WDM` as a no-op.
+
+### Bad accesses
+
+The Bad Access board flags a user mode access through a remap entry of 0 and holds IRQ low until register 1 is
+written ([Bad Access](../registers.md#1-bad-access)).  [`KernalTakeBadAccess`] reads the flag and clears it, and both ways
+in from user mode ask it before another process can run: [`KernalPreemptCheck`], for an IRQ and for the end of a turn,
+and [`KernalCopCall`].  So the flag is always the running process's.  It isn't in the IRQ dispatch, which finds no device
+interrupting and calls nothing.
+
+[`KernalInitInterrupts`] finds out whether the board is fitted from Board State's S11, and a flag without it isn't
+believed: nothing drives register 1's D0 then.  It is still cleared, or a board the kernal couldn't see would interrupt for
+ever.  The circuit, its timing and what is left to do are in `Bad Access Detection.txt`, beside the Processor Board's
+schematic.
 
 ## Kernel calls
 
@@ -1037,8 +1049,8 @@ given aren't cleared (88M to 68M, 2026-11-06), about 2.7 s at 25 MHz.
 - SD card writes haven't been timed on a real card.  The emulated card is busy for 4 clocks after a sector; a real one
   takes longer, by an amount that depends on the card, and a run of sectors should save more there than in the emulator.
 - `BRK` and `ABORT` return at once: no breakpoint or bad access handling in the kernal.
-- The kernal knows nothing of a bad access into a bank a program hasn't; the processor board's `Bad Access
-  Detection.txt` describes a hardware way, not built.
+- The Bad Access board isn't made, so on the real machine the kernal knows nothing of a bad access into a bank a
+  program hasn't ([Bad accesses](#bad-accesses)).
 - Programs could run in the Video Board's memory, written into the same place in both frames, at the cost of that
   much of the picture (2026-12-03); the loader doesn't do it.
 - On Mainboard Full the console's keyboard is one of MPU0's boards.  A keyboard in MPU1's or MPU2's socket is a board

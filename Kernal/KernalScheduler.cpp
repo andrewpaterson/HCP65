@@ -884,8 +884,9 @@ void KernalCallSeen(bool bInterruptsOff)
 // other threads, as Libc65's <atomic>
 // is, yet unable to stop the machine's other programs for longer).  Never
 // while the copier runs.  First, on Mainboard Full, MPU0
-// serves what the satellites sent (KernalServeMessages).  A process that has been asked
-// to end ends instead of going back to user mode (gsKernalCall.uiExit).
+// serves what the satellites sent (KernalServeMessages).  A process that has read or
+// written a bank it hasn't (KernalTakeBadAccess), or been asked
+// to end, ends instead of going back to user mode (gsKernalCall.uiExit).
 //
 //////////////////////////////////////////////////////////////////////////
 extern "C" void KernalPreemptCheck(void)
@@ -896,13 +897,21 @@ extern "C" void KernalPreemptCheck(void)
 	uint8					uiBoost;
 	uint16					uiTurn;
 	bool					bHeld;
+	bool					bBadAccess;
 
+	bBadAccess = KernalTakeBadAccess();		//First, while the process that made it is the one running.
 	if (gbKernalSignalled && gfKernalServeMessages && !gbKernalCopierRunning)
 	{
 		gfKernalServeMessages();
 	}
 	if (!gbKernalSchedulerRunning || (guiKernalRunning == KERNAL_KERNAL_CONTEXT) || gbKernalCopierRunning)
 	{
+		return;
+	}
+	if (bBadAccess)
+	{
+		gsKernalCall.uiExit = KERNAL_PROCESS_BAD_ACCESS;
+		gsKernalCall.uiExitCode = 0;
 		return;
 	}
 	psRunning = KernalEntry(guiKernalRunning);
