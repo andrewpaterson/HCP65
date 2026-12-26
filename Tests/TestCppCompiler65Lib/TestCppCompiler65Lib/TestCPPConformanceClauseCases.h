@@ -24505,6 +24505,47 @@ static const SConformanceCase gasConformanceClause12[] =
 		"struct D : B { using A::A; };\n"
 		"int main() { return 0; }\n"
 	},
+	//12.6.2 [class.base.init] p7: a constructor's list gives a member a value its type takes, whether or not anything calls it
+	{
+		"SpecialUncalledListOtherTypeRefused", CONFORMANCE_REFUSED,
+		"struct S { int* p; S() : p(5) { } };\n"
+		"int main() { return 0; }\n"
+	},
+	//8.5.4 [dcl.init.list] p7: in braces, one that isn't narrowed
+	{
+		"SpecialUncalledListNarrowsRefused", CONFORMANCE_REFUSED,
+		"struct S { int n; S() : n{4.5} { } };\n"
+		"int main() { return 0; }\n"
+	},
+	//12.6.2 [class.base.init] p7: and a member that is an object what one of its constructors takes
+	{
+		"SpecialUncalledListNoConstructorRefused", CONFORMANCE_REFUSED,
+		"struct X { X(int, int) { } };\n"
+		"struct S { X x; S() : x(1) { } };\n"
+		"int main() { return 0; }\n"
+	},
+	//11 [class.access] p4: which the class may call, a base's too
+	{
+		"SpecialUncalledListPrivateBaseRefused", CONFORMANCE_REFUSED,
+		"struct X { private: X(int) { } };\n"
+		"struct S : X { S() : X(1) { } };\n"
+		"int main() { return 0; }\n"
+	},
+	//12.6.2 [class.base.init] p7: a base, a virtual one, an array, a reference, a bit-field, a closure's result and a pack of bases are taken
+	{
+		"SpecialUncalledListTakes", 5,
+		"struct V { int n; V(int i) : n(i) { } };\n"
+		"struct A : virtual V\n"
+		"{\n"
+		"	int a[3]; int b[2]; int& r; const int c; int f : 3; bool t; double d; int (*p)(int); int l;\n"
+		"	static int G(int n) { return n; }\n"
+		"	A(int& n) : V(3), a(), b{ 1, 2 }, r(n), c(4), f(3), t(3), d(2), p(G), l([] { return 6; }()) { }\n"
+		"};\n"
+		"template<class... T> struct M : T... { int n; M(const T&... t) : T(t)..., n(sizeof...(T)) { } };\n"
+		"struct P { int p; };\n"
+		"struct Q { int q; };\n"
+		"int main() { P p = { 1 }; Q q = { 2 }; M<P, Q> m(p, q); return m.p + m.q + m.n; }\n"
+	},
 };
 
 

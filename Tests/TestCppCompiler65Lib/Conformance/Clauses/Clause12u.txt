@@ -410,3 +410,34 @@ struct A { A(int) { } };
 struct B : A { B() : A(1) { } };
 struct D : B { using A::A; };
 int main() { return 0; }
+
+### SpecialUncalledListOtherTypeRefused | REFUSED | 12.6.2 [class.base.init] p7: a constructor's list gives a member a value its type takes, whether or not anything calls it
+struct S { int* p; S() : p(5) { } };
+int main() { return 0; }
+
+### SpecialUncalledListNarrowsRefused | REFUSED | 8.5.4 [dcl.init.list] p7: in braces, one that isn't narrowed
+struct S { int n; S() : n{4.5} { } };
+int main() { return 0; }
+
+### SpecialUncalledListNoConstructorRefused | REFUSED | 12.6.2 [class.base.init] p7: and a member that is an object what one of its constructors takes
+struct X { X(int, int) { } };
+struct S { X x; S() : x(1) { } };
+int main() { return 0; }
+
+### SpecialUncalledListPrivateBaseRefused | REFUSED | 11 [class.access] p4: which the class may call, a base's too
+struct X { private: X(int) { } };
+struct S : X { S() : X(1) { } };
+int main() { return 0; }
+
+### SpecialUncalledListTakes | 5 | 12.6.2 [class.base.init] p7: a base, a virtual one, an array, a reference, a bit-field, a closure's result and a pack of bases are taken
+struct V { int n; V(int i) : n(i) { } };
+struct A : virtual V
+{
+	int a[3]; int b[2]; int& r; const int c; int f : 3; bool t; double d; int (*p)(int); int l;
+	static int G(int n) { return n; }
+	A(int& n) : V(3), a(), b{ 1, 2 }, r(n), c(4), f(3), t(3), d(2), p(G), l([] { return 6; }()) { }
+};
+template<class... T> struct M : T... { int n; M(const T&... t) : T(t)..., n(sizeof...(T)) { } };
+struct P { int p; };
+struct Q { int q; };
+int main() { P p = { 1 }; Q q = { 2 }; M<P, Q> m(p, q); return m.p + m.q + m.n; }
