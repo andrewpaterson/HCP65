@@ -67,6 +67,7 @@ Update and route
 [ ] Computer/Video/Video Clock
 [ ] Computer/Video/Video Data Select
 [ ] Computer/Video/Video Device RAM Select
+[ ] Computer/Video/Video Pixel Advance
 [ ] Computer/Video/Video Row Latch
 [ ] Computer/Video/Video Signal Dragger
 [ ] Programmers/EPM570 Programmer

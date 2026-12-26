@@ -4633,6 +4633,10 @@
 		(at 106.68 33.02)
 		(uuid "ef997134-9dbc-4bbb-a344-c67420326ef6")
 	)
+	(no_connect
+		(at 39.37 116.84)
+		(uuid "7d8821f7-1435-455c-a576-a97eec4b8281")
+	)
 	(wire
 		(pts
 			(xy 215.9 41.91) (xy 222.25 41.91)
@@ -5083,7 +5087,7 @@
 		)
 		(uuid "3030388f-1761-46cb-b97e-da513d175ba9")
 	)
-	(label "~{Reset}"
+	(label "Enable Pattern"
 		(at 123.19 128.27 180)
 		(effects
 			(font
