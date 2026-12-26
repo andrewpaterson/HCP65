@@ -180,15 +180,20 @@ their own.
 
    Fix: measure the current; use a 12V to 5V buck regulator if it is more than about 100mA.
 
-12. Possible: the 3.3V flash is driven by 5V outputs (IC1)
+12. Not a fault: the 3.3V flash is driven by 5V outputs (IC1)
 
-   IC1 (SST39VF010) runs from /3.3V; its maximum input is VDD + 0.5V, 3.8V.  Its address lines, ~{OE} and ~{WE},
-   and on writes its data lines, are driven by the Device Buffer's 74ABT245s on 5V.  ABT outputs go to about 3.5V high
-   rather than to the rail, so this is probably within the limit, but it isn't guaranteed.
+   IC1 (SST39VF010, on /3.3V) may have VDD + 0.5V, 3.8V, on its inputs, or VDD + 2V for less than 20ns.  The Device
+   Buffer's 74ABT245s, on 5V, drive its address lines, ~{OE} and ~{WE}, and its data lines on writes.  An ABT high
+   level isn't the rail: with no load it is typically 3.7V at 5.0V and 25C (TI's ABT Characterization Information,
+   SCBA008B, figure 11), so the inputs are within the limit.
 
-   Effect: possible over-voltage on IC1's inputs, with current through its clamp diodes into /3.3V.
+   It is close.  No maximum is given, and the level goes up with the 5V rail and, I estimate, by about 0.1V at 50C.
+   To be sure, measure ~{WE} (IC1 pin 31) with the board idle: the buffer holds it high then, and it should be 3.8V
+   or less.  IC1 is in a socket, so it can be changed.  An SST39VF010-70-4C-NHE is fitted, the commercial grade (0C
+   to 70C) of the schematic's -4I, with the same limits.
 
-   Fix: an SST39SF010A (the 5V part, same pinout) on /5V; the 74LVC parts on /D0-D7 are 5V tolerant.
+   Effect: none expected.  The 13 device boards with this flash have the same circuit: see Device Buffer Faults.txt,
+   fault 2.
 
 13. Minor: Q0-Q3 show that a Selector board is fitted, not a processor (B8, B13; Additional B20, B26)
 
