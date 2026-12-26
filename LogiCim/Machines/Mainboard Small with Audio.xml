@@ -9,7 +9,7 @@
     <Test name="Audio Board" circuit="Mainboard Small with Audio">
       <Part path="Processor Board/B4/IC46" contents="../Programs/Audio Board.bin"/>
       <Part path="Audio Board/IC2" contents="../Programs/Device ROM.bin"/>
-      <Part path="Mainboard Small/B16/IC2" resetTime="1500003"/>
+      <Part path="Mainboard Small/B16/IC2" resetTime="4500003"/>
       <Column pins="Processor Board/B6/PID0..PID7"/>
       <Row cells="=A5" time="900000" note="Every read was as it should be"/>
     </Test>

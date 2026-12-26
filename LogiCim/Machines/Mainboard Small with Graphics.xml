@@ -9,7 +9,7 @@
     <Test name="Graphics Board" circuit="Mainboard Small with Graphics">
       <Part path="Processor Board/B4/IC46" contents="../Programs/Graphics Board.bin"/>
       <Part path="Graphics Board/IC2" contents="../Programs/Device ROM.bin"/>
-      <Part path="Mainboard Small/B16/IC2" resetTime="1500003"/>
+      <Part path="Mainboard Small/B16/IC2" resetTime="4500003"/>
       <Column pins="Processor Board/B6/PID0..PID7"/>
       <Row cells="=A5" time="1100000" note="Every read was as it should be"/>
     </Test>

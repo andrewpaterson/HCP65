@@ -26,7 +26,8 @@ It makes every access whatever goes wrong, so a failing test's number is the fir
 the program number them.  A program that needs to do more first has its own start and includes `Device Accesses.inc`, the
 part of `Device.inc` that goes through the table, as `SDRAM Board Copy.asm` does to load the board's microcode, and
 `SD Card Board Read.asm` and `SD Card Board Write.asm` to start their card (`Start Card.inc`).
-A machine's test shortens its reset from 150ms to 1.5ms, as late as the last of its supplies needs.
+A machine's test shortens its reset from 150ms to 4.5ms, as late as the last of its supplies needs: the W65C816
+Power board's takes 4ms to rise.
 
 Only the boards of `Kicad/Computer` are here.  A schematic that is a sheet of a board is in the board's file.
 

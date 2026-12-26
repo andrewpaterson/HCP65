@@ -9,7 +9,7 @@
     <Test name="SDRAM Board" circuit="Mainboard Small with SDRAM">
       <Part path="Processor Board/B4/IC46" contents="../Programs/SDRAM Board.bin"/>
       <Part path="SDRAM Board/IC3" contents="../Programs/Device ROM.bin"/>
-      <Part path="Mainboard Small/B16/IC2" resetTime="1500003"/>
+      <Part path="Mainboard Small/B16/IC2" resetTime="4500003"/>
       <Column pins="Processor Board/B6/PID0..PID7"/>
       <Row cells="=A5" time="500000" note="Every read was as it should be"/>
     </Test>
@@ -18,7 +18,7 @@
       <Part path="SDRAM Board/B29/IC2" contents="../Programs/SDRAM Microcode 0.bin"/>
       <Part path="SDRAM Board/B29/IC3" contents="../Programs/SDRAM Microcode 1.bin"/>
       <Part path="SDRAM Board/B29/IC4" contents="../Programs/SDRAM Microcode 2.bin"/>
-      <Part path="Mainboard Small/B16/IC2" resetTime="1500003"/>
+      <Part path="Mainboard Small/B16/IC2" resetTime="4500003"/>
       <Column pins="Processor Board/B6/PID0..PID7"/>
       <Row cells="=A5" time="2200000" note="Every read was as it should be"/>
     </Test>

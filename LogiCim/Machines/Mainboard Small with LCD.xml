@@ -9,7 +9,7 @@
     <Test name="LCD Board" circuit="Mainboard Small with LCD">
       <Part path="Processor Board/B4/IC46" contents="../Programs/LCD Board.bin"/>
       <Part path="LCD Board/IC1" contents="../Programs/Device ROM.bin"/>
-      <Part path="Mainboard Small/B16/IC2" resetTime="1500003"/>
+      <Part path="Mainboard Small/B16/IC2" resetTime="4500003"/>
       <Column pins="Processor Board/B6/PID0..PID7"/>
       <Row cells="=A5" time="700000" note="Every read was as it should be"/>
     </Test>
