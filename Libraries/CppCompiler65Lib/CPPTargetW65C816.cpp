@@ -371,10 +371,11 @@ const char* CCPPTargetW65C816::GetRuntimePrefix(void)
 //////////////////////////////////////////////////////////////////////////
 void CCPPTargetW65C816::AppendCallTerminate(CChars* pszDest, const char* szAfter)
 {
-	pszDest->Append("\t\t.width (A, X), 16\n");
-	pszDest->Append("\t\t.weak ___Terminate\n");
-	pszDest->Append("\t\tlda ___Terminate & 0xFFFF\n");
-	pszDest->Append("\t\tora ___Terminate >> 16\n");
+	pszDest->Append(
+		"\t\t.width (A, X), 16\n"
+		"\t\t.weak ___Terminate\n"
+		"\t\tlda ___Terminate & 0xFFFF\n"
+		"\t\tora ___Terminate >> 16\n");
 	pszDest->Append("\t\tbeq ")->Append(szAfter)->AppendNewLine();
 	pszDest->Append("\t\tjsl ___Terminate\n");
 }
@@ -394,182 +395,191 @@ void CCPPTargetW65C816::AppendCallTerminate(CChars* pszDest, const char* szAfter
 //////////////////////////////////////////////////////////////////////////
 void CCPPTargetW65C816::AppendStartUp(CChars* pszDest, bool bExceptions)
 {
-	pszDest->Append("\t\t.section rodata.ResetVector, at 0xFFFC, keep\n");
-	pszDest->Append("\t\t.word ResetStub\n");
-	pszDest->Append("\t\t.section text.ResetStub, at 0xFF00, keep\n");
-	pszDest->Append("ResetStub:\n");
-	pszDest->Append("\t\tjml Start\n");
-	pszDest->Append("\t\t.section text, keep\n");
-	pszDest->Append("Start:\n");
-	pszDest->Append("\t\tclc\n");
-	pszDest->Append("\t\txce\n");
-	pszDest->Append("\t\trep (m, x)\n");
+	pszDest->Append(
+		"\t\t.section rodata.ResetVector, at 0xFFFC, keep\n"
+		"\t\t.word ResetStub\n"
+		"\t\t.section text.ResetStub, at 0xFF00, keep\n"
+		"ResetStub:\n"
+		"\t\tjml Start\n"
+		"\t\t.section text, keep\n"
+		"Start:\n"
+		"\t\tclc\n"
+		"\t\txce\n"
+		"\t\trep (m, x)\n");
 	pszDest->Append("\t\tlda 0x")->Append(GetStackTop(), 16)->AppendNewLine();
-	pszDest->Append("\t\ttcs\n");
-	pszDest->Append("\t\tlda 0\n");
-	pszDest->Append("\t\ttcd\n");
+	pszDest->Append(
+		"\t\ttcs\n"
+		"\t\tlda 0\n"
+		"\t\ttcd\n");
 
 	//bss (globals with no initialiser) isn't in the program's image, nor is tdata (thread_local data, all zeros), which
 	//follows it: __bss_start to __tdata_end.  Up to 64KB is cleared a word at a time (a long address plus X crosses banks;
 	//an odd size clears the byte after it too, where nothing is yet), more a byte at a time.
-	pszDest->Append("\t\tlda __tdata_end & 0xFFFF\n");
-	pszDest->Append("\t\tsec\n");
-	pszDest->Append("\t\tsbc __bss_start & 0xFFFF\n");
-	pszDest->Append("\t\ttay\n");
-	pszDest->Append("\t\tlda __tdata_end >> 16\n");
-	pszDest->Append("\t\tsbc __bss_start >> 16\n");
-	pszDest->Append("\t\tbne StartClearLarge\n");
-	pszDest->Append("\t\ttya\n");
-	pszDest->Append("\t\tinc A\n");
-	pszDest->Append("\t\tlsr A\n");
-	pszDest->Append("\t\tbeq StartCleared\n");
-	pszDest->Append("\t\ttay\n");
-	pszDest->Append("\t\tldx 0\n");
-	pszDest->Append("\t\tlda 0\n");
-	pszDest->Append("StartClearWord:\n");
-	pszDest->Append("\t\tsta [__bss_start + X]:24\n");
-	pszDest->Append("\t\tinx\n");
-	pszDest->Append("\t\tinx\n");
-	pszDest->Append("\t\tdey\n");
-	pszDest->Append("\t\tbne StartClearWord\n");
-	pszDest->Append("\t\tbra StartCleared\n");
-	pszDest->Append("StartClearLarge:\n");
-	pszDest->Append("\t\tlda __bss_start & 0xFFFF\n");
-	pszDest->Append("\t\tsta [D + 0]\n");
-	pszDest->Append("\t\tlda __bss_start >> 16\n");
-	pszDest->Append("\t\tsta [D + 2]\n");
-	pszDest->Append("StartClear:\n");
-	pszDest->Append("\t\tlda [D + 0]\n");
-	pszDest->Append("\t\tcmp __tdata_end & 0xFFFF\n");
-	pszDest->Append("\t\tbne StartClearByte\n");
-	pszDest->Append("\t\tlda [D + 2]\n");
-	pszDest->Append("\t\tcmp __tdata_end >> 16\n");
-	pszDest->Append("\t\tbeq StartCleared\n");
-	pszDest->Append("StartClearByte:\n");
-	pszDest->Append("\t\tsep m\n");
-	pszDest->Append("\t\tlda 0\n");
-	pszDest->Append("\t\tsta [[D + 0]:24]\n");
-	pszDest->Append("\t\trep m\n");
-	pszDest->Append("\t\tinc [D + 0]\n");
-	pszDest->Append("\t\tbne StartClear\n");
-	pszDest->Append("\t\tinc [D + 2]\n");
-	pszDest->Append("\t\tbra StartClear\n");
-	pszDest->Append("StartCleared:\n");
-	pszDest->Append("\t\tlda __init_start & 0xFFFF\n");
-	pszDest->Append("\t\tsta [D + 0]\n");
-	pszDest->Append("\t\tlda __init_start >> 16\n");
-	pszDest->Append("\t\tsta [D + 2]\n");
-	pszDest->Append("StartInitialise:\n");
-	pszDest->Append("\t\tlda [D + 0]\n");
-	pszDest->Append("\t\tcmp __init_end & 0xFFFF\n");
-	pszDest->Append("\t\tbne StartInitialiseCall\n");
-	pszDest->Append("\t\tlda [D + 2]\n");
-	pszDest->Append("\t\tcmp __init_end >> 16\n");
-	pszDest->Append("\t\tbeq StartMain\n");
-	pszDest->Append("StartInitialiseCall:\n");
-	pszDest->Append("\t\tjsr StartCallEntry\n");
-	pszDest->Append("\t\tclc\n");
-	pszDest->Append("\t\tlda [D + 0]\n");
-	pszDest->Append("\t\tadc 4\n");
-	pszDest->Append("\t\tsta [D + 0]\n");
-	pszDest->Append("\t\tlda [D + 2]\n");
-	pszDest->Append("\t\tadc 0\n");
-	pszDest->Append("\t\tsta [D + 2]\n");
-	pszDest->Append("\t\tbra StartInitialise\n");
-	pszDest->Append("StartMain:\n");
-	pszDest->Append("\t\tjsl _main\n");
+	pszDest->Append(
+		"\t\tlda __tdata_end & 0xFFFF\n"
+		"\t\tsec\n"
+		"\t\tsbc __bss_start & 0xFFFF\n"
+		"\t\ttay\n"
+		"\t\tlda __tdata_end >> 16\n"
+		"\t\tsbc __bss_start >> 16\n"
+		"\t\tbne StartClearLarge\n"
+		"\t\ttya\n"
+		"\t\tinc A\n"
+		"\t\tlsr A\n"
+		"\t\tbeq StartCleared\n"
+		"\t\ttay\n"
+		"\t\tldx 0\n"
+		"\t\tlda 0\n"
+		"StartClearWord:\n"
+		"\t\tsta [__bss_start + X]:24\n"
+		"\t\tinx\n"
+		"\t\tinx\n"
+		"\t\tdey\n"
+		"\t\tbne StartClearWord\n"
+		"\t\tbra StartCleared\n"
+		"StartClearLarge:\n"
+		"\t\tlda __bss_start & 0xFFFF\n"
+		"\t\tsta [D + 0]\n"
+		"\t\tlda __bss_start >> 16\n"
+		"\t\tsta [D + 2]\n"
+		"StartClear:\n"
+		"\t\tlda [D + 0]\n"
+		"\t\tcmp __tdata_end & 0xFFFF\n"
+		"\t\tbne StartClearByte\n"
+		"\t\tlda [D + 2]\n"
+		"\t\tcmp __tdata_end >> 16\n"
+		"\t\tbeq StartCleared\n"
+		"StartClearByte:\n"
+		"\t\tsep m\n"
+		"\t\tlda 0\n"
+		"\t\tsta [[D + 0]:24]\n"
+		"\t\trep m\n"
+		"\t\tinc [D + 0]\n"
+		"\t\tbne StartClear\n"
+		"\t\tinc [D + 2]\n"
+		"\t\tbra StartClear\n"
+		"StartCleared:\n"
+		"\t\tlda __init_start & 0xFFFF\n"
+		"\t\tsta [D + 0]\n"
+		"\t\tlda __init_start >> 16\n"
+		"\t\tsta [D + 2]\n"
+		"StartInitialise:\n"
+		"\t\tlda [D + 0]\n"
+		"\t\tcmp __init_end & 0xFFFF\n"
+		"\t\tbne StartInitialiseCall\n"
+		"\t\tlda [D + 2]\n"
+		"\t\tcmp __init_end >> 16\n"
+		"\t\tbeq StartMain\n"
+		"StartInitialiseCall:\n"
+		"\t\tjsr StartCallEntry\n"
+		"\t\tclc\n"
+		"\t\tlda [D + 0]\n"
+		"\t\tadc 4\n"
+		"\t\tsta [D + 0]\n"
+		"\t\tlda [D + 2]\n"
+		"\t\tadc 0\n"
+		"\t\tsta [D + 2]\n"
+		"\t\tbra StartInitialise\n"
+		"StartMain:\n"
+		"\t\tjsl _main\n");
 	if (bExceptions)
 	{
 		//main left with an exception nobody caught: std::terminate, which the runtime has when anything can throw (a
 		//weak reference, as ___RunAtExit below is); with no runtime linked the program stops here.
-		pszDest->Append("\t\tbcc StartReturned\n");
-		pszDest->Append("\t\t.weak ___Terminate\n");
-		pszDest->Append("\t\tlda ___Terminate & 0xFFFF\n");
-		pszDest->Append("\t\tora ___Terminate >> 16\n");
-		pszDest->Append("\t\tbeq StartUncaught\n");
-		pszDest->Append("\t\tjsl ___Terminate\n");
-		pszDest->Append("StartUncaught:\n");
-		pszDest->Append("\t\tstp\n");
-		pszDest->Append("StartReturned:\n");
+		pszDest->Append(
+			"\t\tbcc StartReturned\n"
+			"\t\t.weak ___Terminate\n"
+			"\t\tlda ___Terminate & 0xFFFF\n"
+			"\t\tora ___Terminate >> 16\n"
+			"\t\tbeq StartUncaught\n"
+			"\t\tjsl ___Terminate\n"
+			"StartUncaught:\n"
+			"\t\tstp\n"
+			"StartReturned:\n");
 	}
-	pszDest->Append("\t\tpha\n");
-	pszDest->Append("\t\t.weak ___RunAtExit\n");
-	pszDest->Append("\t\t.weak R_RunExitLists\n");
-	pszDest->Append("\t\tlda ___RunAtExit & 0xFFFF\n");
-	pszDest->Append("\t\tora ___RunAtExit >> 16\n");
-	pszDest->Append("\t\tbeq StartExitLists\n");
-	pszDest->Append("\t\tjsl ___RunAtExit\n");
-	pszDest->Append("\t\tbra StartAtExitDone\n");
-	pszDest->Append("StartExitLists:\n");
-	pszDest->Append("\t\tlda R_RunExitLists & 0xFFFF\n");
-	pszDest->Append("\t\tora R_RunExitLists >> 16\n");
-	pszDest->Append("\t\tbeq StartAtExitDone\n");
-	pszDest->Append("\t\tjsl R_RunExitLists\n");
-	pszDest->Append("StartAtExitDone:\n");
-	pszDest->Append("\t\tlda __fini_end & 0xFFFF\n");
-	pszDest->Append("\t\tsta [D + 0]\n");
-	pszDest->Append("\t\tlda __fini_end >> 16\n");
-	pszDest->Append("\t\tsta [D + 2]\n");
-	pszDest->Append("StartFinalise:\n");
-	pszDest->Append("\t\tlda [D + 0]\n");
-	pszDest->Append("\t\tcmp __fini_start & 0xFFFF\n");
-	pszDest->Append("\t\tbne StartFinaliseCall\n");
-	pszDest->Append("\t\tlda [D + 2]\n");
-	pszDest->Append("\t\tcmp __fini_start >> 16\n");
-	pszDest->Append("\t\tbeq StartStop\n");
-	pszDest->Append("StartFinaliseCall:\n");
-	pszDest->Append("\t\tsec\n");
-	pszDest->Append("\t\tlda [D + 0]\n");
-	pszDest->Append("\t\tsbc 4\n");
-	pszDest->Append("\t\tsta [D + 0]\n");
-	pszDest->Append("\t\tlda [D + 2]\n");
-	pszDest->Append("\t\tsbc 0\n");
-	pszDest->Append("\t\tsta [D + 2]\n");
-	pszDest->Append("\t\tjsr StartCallEntry\n");
-	pszDest->Append("\t\tbra StartFinalise\n");
-	pszDest->Append("StartStop:\n");
-	pszDest->Append("\t\tpla\n");
-	pszDest->Append("\t\tstp\n");
+	pszDest->Append(
+		"\t\tpha\n"
+		"\t\t.weak ___RunAtExit\n"
+		"\t\t.weak R_RunExitLists\n"
+		"\t\tlda ___RunAtExit & 0xFFFF\n"
+		"\t\tora ___RunAtExit >> 16\n"
+		"\t\tbeq StartExitLists\n"
+		"\t\tjsl ___RunAtExit\n"
+		"\t\tbra StartAtExitDone\n"
+		"StartExitLists:\n"
+		"\t\tlda R_RunExitLists & 0xFFFF\n"
+		"\t\tora R_RunExitLists >> 16\n"
+		"\t\tbeq StartAtExitDone\n"
+		"\t\tjsl R_RunExitLists\n"
+		"StartAtExitDone:\n"
+		"\t\tlda __fini_end & 0xFFFF\n"
+		"\t\tsta [D + 0]\n"
+		"\t\tlda __fini_end >> 16\n"
+		"\t\tsta [D + 2]\n"
+		"StartFinalise:\n"
+		"\t\tlda [D + 0]\n"
+		"\t\tcmp __fini_start & 0xFFFF\n"
+		"\t\tbne StartFinaliseCall\n"
+		"\t\tlda [D + 2]\n"
+		"\t\tcmp __fini_start >> 16\n"
+		"\t\tbeq StartStop\n"
+		"StartFinaliseCall:\n"
+		"\t\tsec\n"
+		"\t\tlda [D + 0]\n"
+		"\t\tsbc 4\n"
+		"\t\tsta [D + 0]\n"
+		"\t\tlda [D + 2]\n"
+		"\t\tsbc 0\n"
+		"\t\tsta [D + 2]\n"
+		"\t\tjsr StartCallEntry\n"
+		"\t\tbra StartFinalise\n"
+		"StartStop:\n"
+		"\t\tpla\n"
+		"\t\tstp\n");
 
 	//Calls the routine the table entry [D + 0] points at: the return address and the routine - 1 are pushed, and rtl
 	//goes to it.
-	pszDest->Append("StartCallEntry:\n");
-	pszDest->Append("\t\t.width (A, X), 16\n");
-	pszDest->Append("\t\tldy 0\n");
-	pszDest->Append("\t\tlda [[D + 0]:24 + Y]\n");
-	pszDest->Append("\t\tsta [D + 4]\n");
-	pszDest->Append("\t\tldy 2\n");
-	pszDest->Append("\t\tlda [[D + 0]:24 + Y]\n");
-	pszDest->Append("\t\tsta [D + 6]\n");
-	pszDest->Append("\t\tphk\n");
-	pszDest->Append("\t\tper StartCallReturn - 1\n");
-	pszDest->Append("\t\tsep m\n");
-	pszDest->Append("\t\tlda [D + 6]\n");
-	pszDest->Append("\t\tpha\n");
-	pszDest->Append("\t\trep m\n");
-	pszDest->Append("\t\tlda [D + 4]\n");
-	pszDest->Append("\t\tdec A\n");
-	pszDest->Append("\t\tpha\n");
-	pszDest->Append("\t\trtl\n");
-	pszDest->Append("StartCallReturn:\n");
-	pszDest->Append("\t\trts\n");
+	pszDest->Append(
+		"StartCallEntry:\n"
+		"\t\t.width (A, X), 16\n"
+		"\t\tldy 0\n"
+		"\t\tlda [[D + 0]:24 + Y]\n"
+		"\t\tsta [D + 4]\n"
+		"\t\tldy 2\n"
+		"\t\tlda [[D + 0]:24 + Y]\n"
+		"\t\tsta [D + 6]\n"
+		"\t\tphk\n"
+		"\t\tper StartCallReturn - 1\n"
+		"\t\tsep m\n"
+		"\t\tlda [D + 6]\n"
+		"\t\tpha\n"
+		"\t\trep m\n"
+		"\t\tlda [D + 4]\n"
+		"\t\tdec A\n"
+		"\t\tpha\n"
+		"\t\trtl\n"
+		"StartCallReturn:\n"
+		"\t\trts\n");
 	//_Exit's stack entry, and its register entry (iStatus in A, as the compiler's callers pass it).
-	pszDest->Append("\t\t.global __Exit, __Exit.a\n");
-	pszDest->Append("__Exit:\n");
-	pszDest->Append("\t\t.width (A, X), 16\n");
-	pszDest->Append("\t\tlda [S + 4]\n");
-	pszDest->Append("__Exit.a:\n");
-	pszDest->Append("\t\tstp\n");
+	pszDest->Append(
+		"\t\t.global __Exit, __Exit.a\n"
+		"__Exit:\n"
+		"\t\t.width (A, X), 16\n"
+		"\t\tlda [S + 4]\n"
+		"__Exit.a:\n"
+		"\t\tstp\n");
 	//Where _Exit's code ends: a program stopped between __Exit and here ended itself (a test asks).
-	pszDest->Append("\t\t.global __ExitEnd\n");
-	pszDest->Append("__ExitEnd:\n");
+	pszDest->Append(
+		"\t\t.global __ExitEnd\n"
+		"__ExitEnd:\n");
 	AppendExitLists(pszDest);
 	//One thread: its thread_local data is the linked copy (HasThreadBlocks).
-	pszDest->Append("\t\t.section data.ThreadDelta, keep\n");
-	pszDest->Append("\t\t.align 4\n");
-	pszDest->Append("\t\t.global __ThreadDelta\n");
-	pszDest->Append("__ThreadDelta:\n");
-	pszDest->Append("\t\t.long 0\n");
+	pszDest->Append(
+		"\t\t.section data.ThreadDelta, keep\n"
+		"\t\t.align 4\n"
+		"\t\t.global __ThreadDelta\n"
+		"__ThreadDelta:\n"
+		"\t\t.long 0\n");
 	pszDest->AppendNewLine();
 }
 
@@ -680,12 +690,13 @@ void CCPPTargetW65C816::AppendAsmRoutine(CChars* pszDest, const char* szText)
 //////////////////////////////////////////////////////////////////////////
 void CCPPTargetW65C816::AppendVirtualCallThunk(CChars* pszDest, int iVtableOffset, int iEntryOffset)
 {
-	pszDest->Append("\t\t.width (A, X), 16\n");
-	pszDest->Append("\t\tphd\n");
-	pszDest->Append("\t\tpha\n");
-	pszDest->Append("\t\tpha\n");
-	pszDest->Append("\t\ttsc\n");
-	pszDest->Append("\t\ttcd\n");
+	pszDest->Append(
+		"\t\t.width (A, X), 16\n"
+		"\t\tphd\n"
+		"\t\tpha\n"
+		"\t\tpha\n"
+		"\t\ttsc\n"
+		"\t\ttcd\n");
 	AppendThunkPointerLoad(pszDest, CPP65_816_VCALL_THIS, iVtableOffset);
 	AppendThunkWord(pszDest, "sta", "D", CPP65_816_VCALL_VTABLE);
 	AppendThunkPointerLoad(pszDest, CPP65_816_VCALL_THIS, iVtableOffset + CPP65_816_WORD_BYTES);
@@ -699,15 +710,17 @@ void CCPPTargetW65C816::AppendVirtualCallThunk(CChars* pszDest, int iVtableOffse
 	pszDest->Append("\t\ttay\n");
 	AppendThunkWord(pszDest, "lda", "D", CPP65_816_VCALL_VTABLE);
 	AppendThunkWord(pszDest, "sta", "D", CPP65_816_VCALL_TARGET);
-	pszDest->Append("\t\ttxa\n");
-	pszDest->Append("\t\tsep m\n");
+	pszDest->Append(
+		"\t\ttxa\n"
+		"\t\tsep m\n");
 	AppendThunkWord(pszDest, "sta", "D", CPP65_816_VCALL_TARGET_BANK);
-	pszDest->Append("\t\tpla\n");
-	pszDest->Append("\t\trep m\n");
-	pszDest->Append("\t\tpla\n");
-	pszDest->Append("\t\ttya\n");
-	pszDest->Append("\t\ttcd\n");
-	pszDest->Append("\t\trtl\n");
+	pszDest->Append(
+		"\t\tpla\n"
+		"\t\trep m\n"
+		"\t\tpla\n"
+		"\t\ttya\n"
+		"\t\ttcd\n"
+		"\t\trtl\n");
 	pszDest->AppendNewLine();
 }
 
