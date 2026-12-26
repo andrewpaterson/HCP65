@@ -19322,6 +19322,34 @@ static const SConformanceCase gasConformanceClause9[] =
 		"int X::n() { return 7; }\n"
 		"int main() { return X::p() + X::r() + X::k() + X::m()() + X::n(); }\n"
 	},
+	//9.8 [class.local] p1, 5.1.2 [expr.prim.lambda] p15: a lambda in a local class's member function captures that function's parameters and variables, by copy or by reference, beside a lambda of the function around it, in a constructor, a class nested deeper and a template
+	{
+		"ClassLocalMemberCaptures", 33,
+		"template<class T> T Same(T t) { struct L { T Get(T d) { auto g = [&] { return d; }; return g(); } }; return L().Get(t); }\n"
+		"int Run(int d)\n"
+		"{\n"
+		"	struct L\n"
+		"	{\n"
+		"		int v;\n"
+		"		L(int n) : v([&] { return n; }()) { }\n"
+		"		int Copy(int d) { auto g = [=] { return d; }; return g(); }\n"
+		"		int Get(int d) { int e = 2; auto g = [&] { e++; return d + e + v; }; return g(); }\n"
+		"		static int Two(int d) { return [&] { return [d] { return d; }(); }(); }\n"
+		"		int Deep(int d) { struct K { int Do(int d) { return [&] { return d; }(); } }; return [&] { return K().Do(d + 1); }(); }\n"
+		"		int Loop(int d) { for (int i = 0; i < 4; i++) { auto g = [&] { d += i; }; g(); } return d; }\n"
+		"	};\n"
+		"	auto h = [&] { return d; };\n"
+		"	L l(2);\n"
+		"	return l.Copy(1) + l.Get(4) + L::Two(5) + l.Deep(3) + l.Loop(-2) + h() + Same(3);\n"
+		"}\n"
+		"int main() { return Run(7) ; }\n"
+	},
+	//9.8 [class.local] p1: but no variable of the function around the class
+	{
+		"ClassLocalMemberCaptureOuterRefused", CONFORMANCE_REFUSED,
+		"int f(int n) { struct L { int Get() { auto g = [&] { return n; }; return g(); } }; return L().Get(); }\n"
+		"int main() { return f(1); }\n"
+	},
 };
 
 

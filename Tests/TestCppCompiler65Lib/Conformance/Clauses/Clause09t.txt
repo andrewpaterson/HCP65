@@ -304,3 +304,27 @@ int X::k() { return 5; }
 int (*X::m())() { return g; }
 int X::n() { return 7; }
 int main() { return X::p() + X::r() + X::k() + X::m()() + X::n(); }
+
+### ClassLocalMemberCaptures | 33 | 9.8 [class.local] p1, 5.1.2 [expr.prim.lambda] p15: a lambda in a local class's member function captures that function's parameters and variables, by copy or by reference, beside a lambda of the function around it, in a constructor, a class nested deeper and a template
+template<class T> T Same(T t) { struct L { T Get(T d) { auto g = [&] { return d; }; return g(); } }; return L().Get(t); }
+int Run(int d)
+{
+	struct L
+	{
+		int v;
+		L(int n) : v([&] { return n; }()) { }
+		int Copy(int d) { auto g = [=] { return d; }; return g(); }
+		int Get(int d) { int e = 2; auto g = [&] { e++; return d + e + v; }; return g(); }
+		static int Two(int d) { return [&] { return [d] { return d; }(); }(); }
+		int Deep(int d) { struct K { int Do(int d) { return [&] { return d; }(); } }; return [&] { return K().Do(d + 1); }(); }
+		int Loop(int d) { for (int i = 0; i < 4; i++) { auto g = [&] { d += i; }; g(); } return d; }
+	};
+	auto h = [&] { return d; };
+	L l(2);
+	return l.Copy(1) + l.Get(4) + L::Two(5) + l.Deep(3) + l.Loop(-2) + h() + Same(3);
+}
+int main() { return Run(7) ; }
+
+### ClassLocalMemberCaptureOuterRefused | REFUSED | 9.8 [class.local] p1: but no variable of the function around the class
+int f(int n) { struct L { int Get() { auto g = [&] { return n; }; return g(); } }; return L().Get(); }
+int main() { return f(1); }
