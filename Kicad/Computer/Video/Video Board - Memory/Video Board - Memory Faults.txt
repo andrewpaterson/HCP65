@@ -40,6 +40,15 @@ the row table and palettes arrives here bit reversed.
    Fix: change the row table only in vertical blank (a driver rule), or hold
    the reload off while ~{Device RAM}_0 is low.
 
+   Decided 2026-12-26: a rule for software, not a gate.  The row table is only read or written in vertical blank, or
+   with the pixel clock stopped, as the driver has it while it sets a mode.  User/HCP65VideoBoard.h says so for
+   programs.
+   A gate that held the reload off would leave that line without its start address.
+   The rule needs the vertical blank interrupt, which can't be cleared yet (Video Board - Signals Faults.txt, fault 5).
+   Still to do: the driver's text scroll (CKernalVideoBoard::WriteTextRows) starts in vertical blank but writes the
+   whole table, about 230 cycles a row by its listing.  For 480 rows at 25MHz that is about 4.4ms, and the blank is
+   1.4ms, so it goes on into the picture; in 800x600 and 1024x768 it goes on for longer.
+
 
 3. The palette lookup has half a pixel clock
 

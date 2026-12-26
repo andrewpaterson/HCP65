@@ -19,6 +19,8 @@
 //    palette p's colour i at 256p + i.
 //  VIDEO_BOARD_ROWS: the row table, each row's start address in its frame as 4 bytes (low, high, bank, unused).  A
 //    mode sets it to one row after another; change it for scrolling, or rows shown twice.
+//    Read or write it only in vertical blank (VIDEO_WAIT_VBLANK): the board reads it at the end of every line, and an
+//    access at that moment starts the next line in the wrong place.
 //An offset or length past the end of a unit is KERNAL_DEVICE_BAD_ARGUMENT.
 //
 //VIDEO_BOARD_FLIP shows the frame that was being drawn, at the start of the next vertical blank, and the other one
