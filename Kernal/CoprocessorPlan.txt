@@ -58,7 +58,8 @@ A4  Timing: each running coprocessor runs its clock's share of cycles in step wi
     are about 50M, so the runner's thread may be enough.  Measure before giving them threads of their own.
 A5  The $xF:FFFF touch: an address hook on each coprocessor (as SetHole does for the debug port) sets INT n.
 A6  Reset, stop and run.  The emulator models the board as intended, with its faults fixed (Q7): after a machine reset
-    every coprocessor is stopped and held in reset, with CAccess 1.
+    every coprocessor is stopped and held in reset, with CAccess 1.  (Since 2026-12-26 as the board's ~Reset leaves
+    them: held in reset, with CAccess 0 and CRun 0.)
 A7  Board scene: export Coprocessor Board - Main.wrl and - Additional.wrl, add a row for Main, and stack Additional on
     it (iStacked) when more than two coprocessors are fitted.
 A8  The Board Configuration dialog offers the board.  Tests in TestHCP65Lib: registers, the hand-over, INT and its

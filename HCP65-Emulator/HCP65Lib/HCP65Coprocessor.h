@@ -73,9 +73,9 @@ struct SHCP65Coprocessor
 //the board and at the end of every run chunk.  While one runs and the board may interrupt, NextEvent ends a chunk
 //every HCP65_COPROCESSOR_QUANTUM cycles so that an INT is seen within that many.
 //
-//The system reset, and the board held in reset, stop every coprocessor and hold it in reset with CAccess 1 (Register
-//$FF, Flags 0), as the fixed board's ~Reset does; the real board's are random at power up (Main Faults 6), and the
-//driver sets them all when it starts.  The memory is kept.
+//The system reset, and the board held in reset, clear the Flags and the Register: every coprocessor is held in reset,
+//with its memory its own and its clock running, as the board's ~Reset does.  The driver stops them all and takes their
+//memory when it starts.  What is in the memory is kept.
 //
 //For a debugger: each coprocessor's CFastW65C816 has its own breakpoints and data watches (GetMPU), at its own
 //addresses.  One that reaches an enabled breakpoint, or reads or writes a watched address, stops there (IsHit) and
