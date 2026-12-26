@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits powerUp="Random" powerUpSeed="1">
-    <Schematic file="../../../../Kicad/Computer/Power/12V Supply Board/12V Supply Board.kicad_sch" madeWith="12" contents="3437898251768592891" converted="254577184871368499" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Power/12V Supply Board/12V Supply Board.kicad_sch" madeWith="12" contents="3437898251768592891" converted="-1865875115493282387" pinsPlaced="false">
       <Connector reference="J1" pins="6">
         <ConnectorPin number="1" x="27.940000000000005" y="73.659999999999997" supply="GND"/>
         <ConnectorPin number="2" x="27.940000000000005" y="76.199999999999989"/>
@@ -43,9 +43,9 @@
       <Pull name="Q1" x="179" y="60" rotation="East" schematicSymbol="808819c5-950a-437a-a6ae-ca04bd989d27" resistance="0.00999999978" direction="Up" rail="18V" capacitance="23"/>
       <PositivePower name="18V" x="35" y="89" rotation="East" riseTime="1000000" rail="18V" voltage="18"/>
       <Ground name="GND" x="41" y="81" rotation="North" rail="GND"/>
-      <Regulator name="U1" x="46" y="26" rotation="East" schematicSymbol="4717bd80-aada-4350-a81b-049dcc405c13" riseTime="4000000" rail="12V_{0}" voltage="12" dropout="0.5" part="AP63300WU-7"/>
-      <Regulator name="U2" x="46" y="57" rotation="East" schematicSymbol="4729257c-4d28-490c-8012-c1440f57f075" riseTime="4000000" rail="12V_{1}" voltage="12" dropout="0.5" part="AP63300WU-7"/>
-      <Regulator name="U3" x="46" y="87" rotation="East" schematicSymbol="f64ad814-29cd-4e1b-848e-ac489189c0c4" riseTime="4000000" rail="12V_{2}" voltage="12" dropout="0.5" part="AP63300WU-7"/>
+      <Regulator name="U1" x="46" y="26" rotation="East" schematicSymbol="4717bd80-aada-4350-a81b-049dcc405c13" riseTime="4000000" rail="12V_{0}" voltage="12.1939392" dropout="0.5" part="AP63300WU-7"/>
+      <Regulator name="U2" x="46" y="57" rotation="East" schematicSymbol="4729257c-4d28-490c-8012-c1440f57f075" riseTime="4000000" rail="12V_{1}" voltage="12.1939392" dropout="0.5" part="AP63300WU-7"/>
+      <Regulator name="U3" x="46" y="87" rotation="East" schematicSymbol="f64ad814-29cd-4e1b-848e-ac489189c0c4" riseTime="4000000" rail="12V_{2}" voltage="12.1939392" dropout="0.5" part="AP63300WU-7"/>
       <Tunnel name="18V" x="46" y="96" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.8249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="18V" x="42" y="87" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.8249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="18V" x="46" y="52" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.8249999999999997" bottom="0.65000000000000002"/>
