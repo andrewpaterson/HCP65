@@ -278,6 +278,7 @@ nav:
           - Docking: libraries/windowlib/docking.md
           - Text Area: libraries/windowlib/text-area.md
           - Diff View: libraries/windowlib/diff-view.md
+          - Merge View: libraries/windowlib/merge-view.md
           - Rich View: libraries/windowlib/rich-view.md
           - Drawing and Speed: libraries/windowlib/drawing.md
           - Input, Focus, Keys and the Clipboard: libraries/windowlib/input.md
@@ -304,6 +305,7 @@ nav:
           - Scatter: libraries/procedurallib/scatter.md
           - Tiles: libraries/procedurallib/tiles.md
           - Texture Generators: libraries/procedurallib/textures.md
+          - Behaviour: libraries/procedurallib/behaviour.md
       - GerberLib: libraries/gerberlib/index.md
       - MicroprocessorLib:
           - libraries/microprocessorlib/index.md
