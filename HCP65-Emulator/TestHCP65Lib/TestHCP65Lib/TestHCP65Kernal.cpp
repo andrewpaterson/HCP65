@@ -4868,8 +4868,8 @@ static void TestKernalStacksSurvived(uint8* puiBank0)
 // The kernal's scheduler: Programs/MultitaskTest, run as \multi.exe, the
 // start up program, starts copies of itself that spin, sleep, leave a child
 // behind and write to the console in the background, and checks what the
-// program calls say of them; children that read or write banks they haven't,
-// which the kernal ends; shared memory with children; and it waits for
+// program calls say of them; children that write to banks they haven't,
+// which the kernal ends, and one that reads one, which it doesn't; shared memory with children; and it waits for
 // a key while a child counts, which this types once it says "Key".  It
 // exits with the line of the check that failed (0 if none did), leaving a
 // spinner running, which the kernal ends.  The console's text (the UART's

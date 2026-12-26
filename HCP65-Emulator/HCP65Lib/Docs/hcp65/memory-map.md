@@ -76,7 +76,7 @@ The kernel uses only the pages of process IDs `$F0` to `$FF`, and keeps code in 
 bank ([OS2.SYS](boot.md#os2sys)).
 
 A 0 means the process hasn't that bank.  An access to it goes to physical bank 0, which is no process's, and
-the Bad Access board, where it is fitted, tells the kernel of it ([Bad Access](registers.md#1-bad-access)).
+the Bad Access board, where it is fitted, tells the kernel of a write there ([Bad Access](registers.md#1-bad-access)).
 
 The lookup happens in the first half of each bus cycle, while PHI2 is low.  No remapping is done in
 kernel mode; the kernel sees physical addresses.

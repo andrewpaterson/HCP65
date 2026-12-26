@@ -884,8 +884,8 @@ void KernalCallSeen(bool bInterruptsOff)
 // other threads, as Libc65's <atomic>
 // is, yet unable to stop the machine's other programs for longer).  Never
 // while the copier runs.  First, on Mainboard Full, MPU0
-// serves what the satellites sent (KernalServeMessages).  A process that has read or
-// written a bank it hasn't (KernalTakeBadAccess), or been asked
+// serves what the satellites sent (KernalServeMessages).  A process that has
+// written to a bank it hasn't (KernalTakeBadAccess), or been asked
 // to end, ends instead of going back to user mode (gsKernalCall.uiExit).
 //
 //////////////////////////////////////////////////////////////////////////

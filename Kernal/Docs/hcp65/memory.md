@@ -190,11 +190,11 @@ call looks at them (about 200 cycles of the call); a changed one ends the progra
 [`KernalExecute`] returns [`KERNAL_RESULT_NULL_WRITE`] or [`KERNAL_RESULT_STACK_OVERFLOW`] to the program
 that ran it.  They are noticed at the next call, not when they happen.
 
-A pointer into a bank the program hasn't is caught on a machine with the Bad Access board, which the
-emulator has and the real machine doesn't yet.  The board interrupts at the end of the access
+A write through a pointer into a bank the program hasn't is caught on a machine with the Bad Access board, which the
+emulator has and the real machine doesn't yet.  The board interrupts at the end of the write
 ([Bad Access](registers.md#1-bad-access)), the kernel ends the program within an instruction or so,
 and [`KernalExecute`] returns [`KERNAL_RESULT_BAD_ACCESS`].  A program that has turned interrupts off is
-ended at its next kernel call or the end of its turn.  A read counts as much as a write.
+ended at its next kernel call or the end of its turn.  A read isn't noticed.
 
 Without the board nothing notices.  The bank's remap entry is 0, which is physical bank 0: no
 process's and not the kernel's (unless a Memory Board has window 0 there is nothing there at all), so

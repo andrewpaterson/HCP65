@@ -94,8 +94,8 @@ static bool KernalHasBadAccessBoard(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether the program that was running has read or written a bank it
-// hasn't since this was last asked.  The board's flag is cleared even if
+// Whether the program that was running has written to a bank it hasn't
+// since this was last asked.  The board's flag is cleared even if
 // the board wasn't found, as it would hold IRQ low for good.
 //
 //////////////////////////////////////////////////////////////////////////

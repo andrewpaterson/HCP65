@@ -51,9 +51,9 @@
 //NMI State's mask is also set by every vector pull and cleared by every RTI (the Kernal Mode board's Enter
 //Interrupt and RTI, wired to the MPU NMI board's Set Disable NMI and Set Enable NMI): SetNMIEnabled.
 //
-//The Bad Access board, if it is fitted (S11), latches a user mode access to a bank its process hasn't (CHCP65::
-//CheckAccess) until register 1 is written or reset, and holds IRQ low meanwhile.  The board sets its flag the
-//cycle after the access; here it is set at once, so the interrupt can come an instruction sooner than on the board.
+//The Bad Access board, if it is fitted (S11), latches a user mode write to a bank its process hasn't (CHCP65::
+//CheckUserWrite) until register 1 is written or reset, and holds IRQ low meanwhile.  The board sets its flag the
+//cycle after the write; here it is set at once, so the interrupt can come an instruction sooner than on the board.
 class CHCP65Registers : public CHCP65Device
 {
 protected:

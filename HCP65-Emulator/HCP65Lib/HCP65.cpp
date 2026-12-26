@@ -1051,12 +1051,14 @@ uint32 CHCP65::ProcessUserAddress(uint8 uiProcess, uint32 uiAddress)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// uiPhysical, where an access through the remap table goes.  Physical bank
-// 0 is a bank the process hasn't: the access goes there all the same, and
-// the Bad Access board, if it is fitted, latches it and pulls IRQ low.
+// uiPhysical, where a write through the remap table goes.  Physical bank 0
+// is a bank the process hasn't: the write goes there all the same, and the
+// Bad Access board, if it is fitted, latches it and pulls IRQ low.  A read
+// isn't looked at: the compiler reads a byte with the one after it, which
+// can be in a bank the process hasn't.
 //
 //////////////////////////////////////////////////////////////////////////
-uint32 CHCP65::CheckAccess(uint32 uiPhysical)
+uint32 CHCP65::CheckUserWrite(uint32 uiPhysical)
 {
 	if ((uiPhysical < 0x10000) && mcRegisters.SetBadAccess())
 	{
@@ -1161,7 +1163,7 @@ uint8 CHCP65::Read(uint32 uiAddress)
 	uiAddress &= 0xFFFFFF;
 	if (!mbKernel || IsProcessBank0(uiAddress, mcMPU.IsFetching()))
 	{
-		return ReadMain(CheckAccess(UserAddress(uiAddress)));
+		return ReadMain(UserAddress(uiAddress));
 	}
 
 	if (uiAddress >= 0x200000)
@@ -1220,7 +1222,7 @@ void CHCP65::Write(uint32 uiAddress, uint8 uiValue)
 		{
 			mcDebugPort.StackOverflow(muiProcessID, mcMPU.GetProgramAddress(), mcMPU.GetS());
 		}
-		WriteMain(CheckAccess(UserAddress(uiAddress)), uiValue);
+		WriteMain(CheckUserWrite(UserAddress(uiAddress)), uiValue);
 		return;
 	}
 

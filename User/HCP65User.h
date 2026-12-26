@@ -35,7 +35,7 @@
 											//one: it is open for writing, or would be changed while it is open.
 #define KERNAL_RESULT_BAD_ARGUMENTS	22		//KernalExecute and KernalStartProgram: the arguments are KERNAL_COMMAND_LINE_SIZE
 											//or longer, or not in the caller's memory.
-#define KERNAL_RESULT_BAD_ACCESS	23		//KernalExecute: the program read or wrote a bank it hasn't, which ended it.  Only
+#define KERNAL_RESULT_BAD_ACCESS	23		//KernalExecute: the program wrote to a bank it hasn't, which ended it.  Only
 											//on a machine with the Bad Access board: without it nothing notices.
 
 #define KERNAL_ENDED_EXIT_CODE		0xFFFE	//The exit code of a program that was ended (KernalEndProgram).

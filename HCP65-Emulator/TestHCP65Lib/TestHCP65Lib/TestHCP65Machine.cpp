@@ -413,8 +413,8 @@ void TestHCP65Bank0Claim(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // A program with P uiStatus, on a machine with the sub-boards uiBoards,
-// reads a bank it has, writes one it hasn't, reads another it hasn't, then
-// BRKs.  The IRQ handler counts in MPU RAM and writes register 1.  How many
+// writes a bank it has, writes one it hasn't, reads another it hasn't and
+// writes that, then BRKs.  The IRQ handler counts in MPU RAM and writes register 1.  How many
 // IRQs there were, and in *puiFlag register 1 as the BRK finds it.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -439,12 +439,14 @@ static int TestHCP65RunBadAccesses(uint8 uiStatus, uint16 uiBoards, uint8* puiFl
 		0x8F, 0x01, 0x00, 0x10,		//8205 sta $100001	The flag cleared.
 		0x40 };						//8209 rti
 	static const uint8 auiUser[] = {
-		0xAF, 0x34, 0x12, 0x01,		//9000 lda $011234	A bank it has.
+		0x8F, 0x34, 0x12, 0x01,		//9000 sta $011234	A bank it has.
 		0x8F, 0x34, 0x12, 0x02,		//9004 sta $021234	One it hasn't,
 		0xEA, 0xEA,					//9008 nop  nop
-		0xAF, 0x34, 0x12, 0x03,		//900A lda $031234	and another.
+		0xAF, 0x34, 0x12, 0x03,		//900A lda $031234	and another: a read isn't noticed.
 		0xEA, 0xEA,					//900E nop  nop
-		0x00, 0x00 };				//9010 brk
+		0x8F, 0x34, 0x12, 0x03,		//9010 sta $031234	A write is.
+		0xEA, 0xEA,					//9014 nop  nop
+		0x00, 0x00 };				//9016 brk
 
 	cHCP65.Init(TEST_HCP65_MACHINE_CLOCK_RATE);
 	TestHCP65AddMemory(&cHCP65, &cMemory);
@@ -471,7 +473,7 @@ static int TestHCP65RunBadAccesses(uint8 uiStatus, uint16 uiBoards, uint8* puiFl
 	cHCP65.Run(1000);
 	AssertTrue(cHCP65.IsStopped());
 	AssertInt(0x8101, cHCP65.GetMPU()->GetProgramCounter());
-	AssertInt(0x12, puiMain[0x00F2]);					//The program ran to its BRK: a bad access stops nothing itself.
+	AssertInt(0x18, puiMain[0x00F2]);					//The program ran to its BRK: a bad access stops nothing itself.
 	*puiFlag = cHCP65.Read(0x100001);
 	iCount = puiRAM[0x9000];
 
@@ -487,8 +489,8 @@ static int TestHCP65RunBadAccesses(uint8 uiStatus, uint16 uiBoards, uint8* puiFl
 //////////////////////////////////////////////////////////////////////////
 //
 // The Bad Access board (the Processor Board's Bad Access Detection.txt): a
-// user mode access to a bank the process hasn't interrupts, once for each,
-// and one to a bank it has doesn't.  With interrupts off the flag waits in
+// user mode write to a bank the process hasn't interrupts, once for each,
+// and a write to a bank it has or a read of one it hasn't doesn't.  With interrupts off the flag waits in
 // register 1.  Without the board nothing is noticed.  Board State says
 // whether it is fitted (S11), and which half of the presence bits it gave.
 //

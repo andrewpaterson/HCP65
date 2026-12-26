@@ -39,10 +39,13 @@ device clears its own interrupt; there is nothing to acknowledge here.
 
 The Bad Access board, an optional sub-board.  It isn't made yet; the emulator has it.
 
-**D0 is 0 after a user program has read or written a bank it hasn't**: one whose entry in its page of the
+**D0 is 0 after a user program has written to a bank it hasn't**: one whose entry in its page of the
 [bank remapping table](memory-map.md#bank-remapping) is 0.  The processor's IRQ input is low until the register is
-written, with any value, or the machine is reset.  The access itself isn't stopped: it goes to physical bank 0, which
+written, with any value, or the machine is reset.  The write itself isn't stopped: it goes to physical bank 0, which
 is no program's.  The kernel ends the program ([Mistakes](memory.md#mistakes)).
+
+A read of such a bank isn't noticed.  Correct programs make them: the compiler reads a byte with a 16 bit load, so
+reading the last byte of a bank reads the first of the next one too.
 
 Without the board nothing drives the register, so D0 means nothing: [Board State](#10-board-state)'s S11 says whether
 it is fitted.

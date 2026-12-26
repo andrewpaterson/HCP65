@@ -65,7 +65,7 @@
 #define KERNAL_PROCESS_BAD_TIME			20		//A time or zone the clock doesn't keep.
 #define KERNAL_PROCESS_IN_USE			21		//A program has the file open for writing (KernalOpenResult).
 #define KERNAL_PROCESS_BAD_ARGUMENTS	22		//A command line KERNAL_COMMAND_LINE_SIZE or longer, or not in the caller's memory.
-#define KERNAL_PROCESS_BAD_ACCESS		23		//It read or wrote a bank it hasn't (KernalTakeBadAccess).
+#define KERNAL_PROCESS_BAD_ACCESS		23		//It wrote to a bank it hasn't (KernalTakeBadAccess).
 
 
 //The user registers a COP saved and what the kernal call asks for; Start.asm uses its layout (all 16 bit words).

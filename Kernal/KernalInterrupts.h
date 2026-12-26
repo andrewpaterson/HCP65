@@ -18,8 +18,8 @@
 //Flags & Interrupt board comes back with Enable off, so it stops interrupting.  Its slot's bit is set in
 //gsKernalStatus.uiStrayInterrupts.
 //
-//The Bad Access board (the Processor Board's Bad Access Detection.txt) holds IRQ low too, once a program has read or
-//written a bank it hasn't: no device is interrupting, so the dispatch calls nothing, and the ways into the kernal from user
+//The Bad Access board (the Processor Board's Bad Access Detection.txt) holds IRQ low too, once a program has written
+//to a bank it hasn't: no device is interrupting, so the dispatch calls nothing, and the ways into the kernal from user
 //mode (KernalCopCall, KernalPreemptCheck) look for it with KernalTakeBadAccess.
 //Design page: Docs/hcp65/design/interrupts.md
 

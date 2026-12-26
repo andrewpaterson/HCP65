@@ -365,7 +365,7 @@ void CHCP65Registers::SetBoardPresence(uint16 uiBoards)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A user mode access to a bank its process hasn't: latched, if the Bad
+// A user mode write to a bank its process hasn't: latched, if the Bad
 // Access board is fitted.  Whether that set the flag.
 //
 //////////////////////////////////////////////////////////////////////////

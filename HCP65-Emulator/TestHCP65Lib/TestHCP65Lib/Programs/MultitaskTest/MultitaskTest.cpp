@@ -14,8 +14,8 @@
 //  8  Shares a block of its own and exits with its ID without unmapping it: the kernal frees it.
 //  9  Maps the shared block and counts in its first word forever, without a kernal call.
 // 10  Writes to a bank it hasn't, then spins without a kernal call: the interrupt ends it.
-// 11  Reads from a bank it hasn't, then spins.
-// 12  Reads from one with interrupts off, then makes a kernal call, which ends it.  It exits with 12 if nothing does.
+// 11  Reads from a bank it hasn't, which nothing notices, makes a kernal call and exits with 11.
+// 12  Writes to one with interrupts off, then makes a kernal call, which ends it.  It exits with 12 if nothing does.
 // 13  Writes to one with interrupts off, then spins: the end of its turn ends it.
 //The start up program with 14 checks only that 12 exits, on a machine without the Bad Access board.
 //The shared memory checks (MultiShared) map blocks at different banks in parent and child: offsets, not pointers.
@@ -409,7 +409,8 @@ static int MultiKey(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A child that reads or writes a bank it hasn't (modes 10 to 13).
+// A child that writes to a bank it hasn't (modes 10, 12 and 13), or reads
+// one (11).
 //
 //////////////////////////////////////////////////////////////////////////
 static int MultiWildChild(uint16 uiMode)
@@ -421,18 +422,18 @@ static int MultiWildChild(uint16 uiMode)
 	{
 		((void (*)(void))gauiMultiHold)();
 	}
-	if ((uiMode == MULTI_WILD_WRITE) || (uiMode == MULTI_WILD_HELD))
-	{
-		*puiWild = 0x42;
-	}
-	else
+	if (uiMode == MULTI_WILD_READ)
 	{
 		guiMultiRead = *puiWild;
 	}
-	if (uiMode == MULTI_WILD_CALL)
+	else
+	{
+		*puiWild = 0x42;
+	}
+	if ((uiMode == MULTI_WILD_CALL) || (uiMode == MULTI_WILD_READ))
 	{
 		KernalProgramID();
-		return MULTI_WILD_CALL;
+		return uiMode;
 	}
 	for (;;)
 	{
@@ -443,9 +444,10 @@ static int MultiWildChild(uint16 uiMode)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Children that read or write a bank they haven't are ended, however they
-// go on (MultiWildChild), and the spinner that runs beside them isn't: the
-// bad access is put down to the program that made it.
+// Children that write to a bank they haven't are ended, however they go on
+// (MultiWildChild), and the spinner that runs beside them isn't: the bad
+// access is put down to the program that made it.  One that only reads such
+// a bank exits.
 //
 //////////////////////////////////////////////////////////////////////////
 static int MultiWild(void)
@@ -460,8 +462,8 @@ static int MultiWild(void)
 	{
 		MULTI_CHECK(KernalStartProgram(MULTI_PATH, KernalNumberArguments(uiMode, gszArguments), 0, &uiProgram) == KERNAL_RESULT_SUCCESS);
 		uiExitCode = 1;
-		MULTI_CHECK(KernalWaitForProgram(uiProgram, MULTI_WILD_TICKS, &uiExitCode) == KERNAL_RESULT_BAD_ACCESS);
-		MULTI_CHECK(uiExitCode == 0);
+		MULTI_CHECK(KernalWaitForProgram(uiProgram, MULTI_WILD_TICKS, &uiExitCode) == ((uiMode == MULTI_WILD_READ) ? KERNAL_RESULT_EXITED : KERNAL_RESULT_BAD_ACCESS));
+		MULTI_CHECK(uiExitCode == ((uiMode == MULTI_WILD_READ) ? MULTI_WILD_READ : 0));
 		MULTI_CHECK(KernalWaitForProgram(uiSpinner, 0, &uiExitCode) == KERNAL_RESULT_RUNNING);
 	}
 	MULTI_CHECK(MultiEnd(uiSpinner));
