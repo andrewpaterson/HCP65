@@ -3,9 +3,12 @@ W65C816 Power - schematic faults
 
 From the review of the Processor Board's daughter boards, 2026-11-23.
 
-What the board does: IC1 (LK112M50) makes W65C816V = 5.0V from 12V, enabled by the Processor Board's 5V.  That rail
-powers the whole Breakout, including the Breakout's own AP7365 3.3V regulator, so the 74ALVC164245's VCC(B) >= VCC(A)
-rule is met.  The unconnected bypass pin is optional.
+What the board does: IC1 (AP63301, a 3A switching regulator) makes W65C816V = 5.28V from 12V, enabled by the host
+board's 5V.  R1 (56K) and R2 (10K) set it: 0.8V x (1 + 56 / 10), 5.14 to 5.42V with 1% resistors.  L1 is 6.8µH, C1
+10µF in, C4 and C5 22µF out, C2 0.1µF from BST to SW and C3 120pF across R1.  That rail powers the whole Breakout,
+including the Breakout's own AP7365 3.3V regulator, so the 74ALVC164245's VCC(B) >= VCC(A) rule is met, or a Minimal
+likewise.  Before 2026-12-26 IC1 was an LK112M50, a 150mA linear regulator making 5.0V: faults 1 and 3 are that
+one's.
 
 The W65C816 is overclocked on purpose: it reaches about 40MHz at about 5.3V.  The main processor runs at 25MHz
 (Triple MPU Clock Generator) and the coprocessors at 40MHz (Coprocessor Clock), which makes faults 1 and 3 definite.
@@ -27,10 +30,17 @@ I have measured the overclocked W65C816 drawing from under 40mA to 160mA.
    Fix: a regulator rated for 200mA or more that can dissipate it (SOT-223 or DPAK with copper), or drop most of the
    12V before it (a switcher from 12V to about 6V, then the LDO).
 
-2. Possible: reset can end before the processor has power
+   Fixed in the schematic 2026-12-26: IC1 is an AP63301WU-7, which gives up to 3A.  From its datasheet's efficiency
+   at 12V to 5V (about 63% at 40mA and 87% at 160mA) it loses about 0.13W at either, a rise of about 12 C at 89 C/W.
+   It is the AP63300 of the 12V Supply Board but always PWM: at a light load the AP63300's output is about 1% higher,
+   too near the 5.5V that the parts on this rail are rated to.  The PCB is still to be updated and routed: the parts
+   fit on its top side, but its text has to move.
 
-   W65C816V only comes up once both 12V and 5V are present.  If 12V is late, ~{Reset} could release before the
-   W65C816 has had a valid VDD and two clocks.  Check this against the reset timing from the mainboard.
+2. Not a fault: reset can end before the processor has power
+
+   W65C816V only comes up once both 12V and 5V are present.  Each board's 5V is made from the 12V, or on the
+   mainboards from another L7812 on the same 18V, so 12V isn't late.  The DS1813 on the 5V holds ~{Reset} low for at
+   least 100ms after that (150ms typically), and IC1's soft start takes 4ms.
 
 3. The supply is 5.0V, not the ~5.3V the overclock needs
 
@@ -42,3 +52,8 @@ I have measured the overclocked W65C816 drawing from under 40mA to 160mA.
    part, so it comes from another range or maker), bearing fault 1's current and heat in mind.  The parts on
    the W65C816's buses are fine at 5.25V: the 74ALVC164245's and 74LVC4245's 5V side, and the 74VHCT573, are rated
    to 5.5V.
+
+   Fixed in the schematic 2026-12-26 with fault 1: R1 and R2 make 5.28V.  At its most, 5.42V, it is within the 5.5V
+   of every part on the rail but the W65C816S, whose own limit is 5.25V (7V absolute) and which is overclocked on
+   purpose.  ~{VP} goes straight to a 74HCT193 on the Kernal Mode board's 5V, 0.28V above its supply, where 0.5V is
+   allowed.

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Processor/W65C816 Power/W65C816 Power.kicad_sch" madeWith="12" contents="2455506996693544489" converted="-901191056643735139" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Processor/W65C816 Power/W65C816 Power.kicad_sch" madeWith="12" contents="9003189123198419415" converted="2598451178849637099" pinsPlaced="true">
       <Connector reference="J2" pins="12">
         <ConnectorPin number="1" x="46.989999999999995" y="53.340000000000003"/>
         <ConnectorPin number="2" x="46.989999999999995" y="55.880000000000003" supply="12V"/>
@@ -28,18 +28,17 @@
       <Pin name="J2-7" x="52" y="67" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="7" inverting="false" clockNotch="false" connectorPins="J2 7"/>
       <Ground name="GND" x="32" y="46" rotation="East" rail="GND"/>
       <PositivePower name="12V" x="31" y="41" rotation="East" riseTime="1000000" rail="12V" voltage="12"/>
-      <Regulator name="IC1" x="30" y="68" rotation="East" schematicSymbol="3390aad3-0853-426b-b87d-1b36850cfdb4" riseTime="1000000" rail="W65C816V" voltage="5" dropout="1" part="LK112M50TR"/>
-      <Tunnel name="GND" x="30" y="70" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="W65C816V" x="62" y="68" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="6.4250000000000007" bottom="0.65000000000000002"/>
+      <Regulator name="IC1" x="30" y="62" rotation="East" schematicSymbol="78b625a0-836f-4b08-a99f-2db183909a47" riseTime="4000000" rail="W65C816V" voltage="5.28000021" dropout="0.5" part="AP63301WU-7"/>
+      <Tunnel name="GND" x="30" y="64" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="12V" x="26" y="62" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.8249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="W65C816V" x="55" y="62" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="6.4250000000000007" bottom="0.65000000000000002"/>
-      <Tunnel name="12V" x="23" y="68" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.8249999999999997" bottom="0.65000000000000002"/>
-      <Trace x0="23" y0="68" x1="26" y1="68"/>
+      <Tunnel name="W65C816V" x="71" y="62" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="6.4250000000000007" bottom="0.65000000000000002"/>
       <Trace x0="55" y0="62" x1="52" y1="62"/>
-      <Trace x0="35" y0="68" x1="34" y1="68"/>
-      <Trace x0="35" y0="69" x1="35" y1="68"/>
-      <Trace x0="53" y0="69" x1="35" y1="69"/>
-      <Trace x0="53" y0="68" x1="53" y1="69"/>
-      <Trace x0="62" y0="68" x1="53" y1="68"/>
+      <Trace x0="35" y0="62" x1="34" y1="62"/>
+      <Trace x0="35" y0="60" x1="35" y1="62"/>
+      <Trace x0="62" y0="60" x1="35" y1="60"/>
+      <Trace x0="62" y0="62" x1="62" y1="60"/>
+      <Trace x0="71" y0="62" x1="62" y1="62"/>
     </Circuit>
   </Circuits>
 </Logicim>

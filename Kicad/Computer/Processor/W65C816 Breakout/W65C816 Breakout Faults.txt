@@ -4,7 +4,7 @@ W65C816 Breakout - schematic faults
 From the review of the Processor Board's daughter boards, 2026-11-23.
 
 What the board does:
-- The W65C816 (IC2) and its address bus run at 5V, from W65C816V (the W65C816 Power board, 5.0V).
+- The W65C816 (IC2) and its address bus run at 5V, from W65C816V (the W65C816 Power board, 5.28V).
 - IC1 (74ALVC164245) shifts levels.  Half 1 is D0-D7, with direction from R~{W} and enable ~{DE}.  Half 2 is fixed
   3.3V to 5V for BE, ~{ABORT}, ~{IRQ}, ~{NMI}, ~{RES} and PHI2 (through R3, 20 ohm).  The 5V input-high threshold
   (0.8 x VDD = 4.0V) is met for all of those.

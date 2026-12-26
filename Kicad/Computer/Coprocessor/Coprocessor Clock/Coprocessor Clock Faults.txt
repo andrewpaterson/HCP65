@@ -31,7 +31,8 @@ flip-flops, so the clocks run during reset.  The 40MHz comes from the Coprocesso
    SRAM (the 8ns IS61WV5128 grade saves 2ns) and take the bank bits out of the chip select's path.  Measure the
    result.  The Run gating here doesn't depend on the frequency.
 
-   Note: the coprocessors' supply is only 5.0V, not the ~5.3V the overclock needs (W65C816 Power Faults.txt, fault 3).
+   Note: the coprocessors' supply was only 5.0V, not the ~5.3V the overclock needs; it is 5.28V in the schematic
+   since 2026-12-26 (W65C816 Power Faults.txt, fault 3).
 
    Measured since: a variant of this board that I have is stable at 36MHz and unstable at 39MHz, probably because of
    a mistake of mine, and someone else has reached 40MHz at 5.2V.  So the oscillator stays at 40MHz.  LogiCim runs

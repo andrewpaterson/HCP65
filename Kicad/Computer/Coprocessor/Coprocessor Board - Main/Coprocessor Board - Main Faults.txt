@@ -119,6 +119,9 @@ their own.
    Fix: a supply that can be set to ~5.3V and handle the current (see W65C816 Power Faults.txt), and measure the
    memory timing at 40MHz.
 
+   Since 2026-12-26 the W65C816 Power boards make 5.28V and up to 3A (an AP63301), in the schematic.  The memory
+   timing is still to be measured.
+
 8. ~{INT}0-3 float when a coprocessor's Support board or the Additional board isn't fitted (B31 pins 2, 3, 4, 6)
 
    The board is meant to work part filled: Q0-Q3 (R1, R2, R4, R5 pull-downs) tell the main processor which

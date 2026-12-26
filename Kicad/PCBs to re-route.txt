@@ -47,6 +47,7 @@ Update and route
 [ ] Computer/Processor/Processor Board
 [ ] Computer/Processor/W65C816 Breakout
 [ ] Computer/Processor/W65C816 Minimal
+[ ] Computer/Processor/W65C816 Power
 [ ] Computer/PS2/PS2 Board
 [ ] Computer/PS2/PS2 FIFO
 [ ] Computer/SD Card/SD Card Board

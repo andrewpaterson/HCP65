@@ -231,7 +231,8 @@ Read from the netlists on 2026-12-14.
   and 5.0V where the overclock wants about 5.3V (its fault 3).  There are five: the Processor Board's B21, Coprocessor
   Board - Main's B18 and B19, and Coprocessor Board - Additional's B1 and B25.  It is a component board of 2 x 6 pads,
   15.24mm apart (18.9 x 18mm, 0.7mm thick): pin 2 12V, pins 3 and 10 GND, pin 4 the enable (the card's 5V), pin 8
-  the output, the other seven not connected.  They stay as they are (Q6).
+  the output, the other seven not connected.  They stay as they are (Q6).  Since 2026-12-26 they don't: each has an
+  AP63301 making 5.28V in place of its LK112, in the schematic.
 
 
 G. The board
@@ -287,6 +288,8 @@ Q5. Which boards get it.  Decided 2026-12-14: b, the cards, the displays and the
        Main, Processor Board, Audio Board, Graphics Board).
 
 Q6. The W65C816 Power boards.  Decided 2026-12-14: c, left as LK112 parts; their faults 1 and 3 stay open there.
+    Changed 2026-12-26: they keep their own board, with an AP63301 set to 5.28V (W65C816 Power Faults.txt).  Its pads
+    are the same, so the Power Regulator could still take its place.
     a. The Power Regulator, fitted with an AP63201 set to 5.31V, in their place (recommended): the same pads, so the
        five cards don't change, and it fixes faults 1 and 3.  The AP63201 is PWM only, so the processor's supply has
        no light-load bursts.

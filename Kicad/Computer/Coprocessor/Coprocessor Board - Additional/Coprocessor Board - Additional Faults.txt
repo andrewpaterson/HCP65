@@ -83,7 +83,7 @@ board's 5V from 12V.
 
    B35 gets /40MHz from the Main board's oscillator over J10 pin 3 and passes it to both W65C816s undivided.  The
    overclock is intended; what follows from it (a 5.0V supply where ~5.3V is needed, the LK112s overheating, and
-   12.5ns for a memory read) is the same as Coprocessor Board - Main Faults.txt fault 7.
+   12.5ns for a memory read) is the same as Coprocessor Board - Main Faults.txt fault 7, where the supply is fixed.
 
 The possible faults 9-11 and minor fault 13 in Coprocessor Board - Main Faults.txt apply to this board too: a write to
 the Flags can pulse C~{Reset}2-3; stopping a coprocessor with PHI2 high leaves ~{WD} on across a hand-over; IC3 drops
