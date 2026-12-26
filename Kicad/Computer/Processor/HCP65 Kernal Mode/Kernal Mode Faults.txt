@@ -217,6 +217,10 @@ all still in the schematic then)
     time, and on a write cycle the transceiver can start driving the
     processor's bank byte onto D0-D7 before IC7 has closed.
 
+    Seen in the simulation 2026-12-26, in the Bad Access test on Mainboard
+    Small: 1D6 changes 0.5ns before 1LE falls, and the 74LVC16373 needs
+    2.0ns.  Every step of the program passed all the same.
+
     Fix: close the remap latch earlier than the bus turnaround, for example
     with a PHI2-derived signal that leads DE, or delay the transceiver
     enable.

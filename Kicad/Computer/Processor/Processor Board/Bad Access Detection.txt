@@ -1,5 +1,5 @@
 Status: in progress 2026-12-26 — the emulator, the kernal and the Processor Board's schematic have it (B24); the daughter board's schematic is drawn, not its PCB
-Next: the circuit checked in LogiCim, before the daughter board's PCB
+Next: the daughter board's PCB: its outline, header, parts and nets, for me to route
 Waiting on the user: the Processor Board's PCB: update it from the schematic, place B24 and route
 
 Bad Access Detection
@@ -81,7 +81,7 @@ the first of them does.  A register takes the result, and the rest have the whol
 1. The end of the access' cycle: the register takes what the access was.
 
        IC1 74LVC32 (quad 2-input OR):   KA16+KA17, KA18+KA19, KA20+KA21, KA22+KA23
-       IC9 74LVC574 (8 D flip-flops):    CP = ~{PHI2} (its rising edge is the end of the cycle), ~OE = GND
+       IC9 74LVC273 (8 D flip-flops):    CP = ~{PHI2} (its rising edge is the end of the cycle), ~MR = ~{Reset}
                D0-D3 = IC1's four outputs, D4 = ~{WD}, D6 = ~{Kernal Mode} OUT, D5 and D7 = GND
 
 2. In the next cycle: was it a user mode write to an unmapped bank?  All from IC9's outputs.
@@ -101,9 +101,10 @@ the first of them does.  A register takes the result, and the rest have the whol
                Q    = Flag
                ~Q   = ~{Flag}
 
-   IC9 has no clear, but by the time the kernal writes register 1 the board has been in kernel mode for many cycles, so
-   what it holds is never a bad access that would set the flag again.  At power up ~{Reset} holds the flag clear while the
-   clock runs.
+   By the time the kernal writes register 1 the board has been in kernel mode for many cycles, so what IC9 holds is never
+   a bad access that would set the flag again.  ~{Reset} clears IC9 as well as the flag: ~{PHI2} doesn't run during a
+   reset, so what IC9 held before it would be taken as the first cycle after it.  It was a 74LVC574, which has no clear, until
+   the machine was simulated (2026-12-26): it powered up holding a bad access, and ~{IRQ} was low from the first clock.
 
 4. Clearing: writing register 1, or reset.
 
@@ -151,15 +152,28 @@ Nexperia's datasheets, at 3.0V to 3.6V and up to 85C, typical and worst: 74LVC32
 4.5ns.  74LVC1G08 is counted as 2.6 and 4.9ns, a 74LVC1G11's, which is
 slower.  The registers' delays and set up times are estimates.
 
-To check in LogiCim, with the rest of the machine, before the board is routed:
+Looked at in LogiCim with the rest of the machine (Simulated, below):
   - IC9's hold time.  IC7 on the Kernal Mode board lets the next cycle's bank byte through as ~{PHI2} rises, the edge IC9
     takes the last one on: IC7's delay and IC1's have to be longer than IC9 needs its inputs held.  ~{Kernal Mode} OUT
     changes on that edge too, and doesn't have IC1 in its way.  ~{WD} ends two gates after PHI2 falls and ~{PHI2} rises
     one after, so it is held for about one gate's delay.  If that isn't enough, R~{W} (B1 pin 24) lasts longer, on a spare
     pin.
   - What IC1's eight inputs add to KA16-KA23.  A main memory read has nothing to spare (fault 14), and the bank byte is the
-    start of it.  IC1 goes next to the header, with short tracks.
+    start of it.  IC1 goes next to the header, with short tracks.  The simulation doesn't have an input's load slow what
+    drives it, so this is still to be measured.
   - ~{IRQ}, which IC7B makes 2 to 4ns later than it is now: at worst an interrupt is seen a cycle later.
+
+
+Simulated
+---------
+In LogiCim on 2026-12-26, on Mainboard Small at 20MHz.  Its Bad Access test runs LogiCim/Programs/Bad Access.asm, a process
+that writes to each of its banks, reads banks it hasn't, and writes to two that it hasn't, one with interrupts off.  All
+nine steps pass, and no input of the board's changes too close to its clock.  The board has a test of its own too, Flag.
+
+The machine had the Hold Count board as it was before 2026-12-25.  With the present one no program runs, this one or the
+others, until its fault 3 is mended (Hold Count Faults.txt).
+
+The program takes about 100 seconds to simulate, for 8ms of the machine's time.
 
 
 The board
