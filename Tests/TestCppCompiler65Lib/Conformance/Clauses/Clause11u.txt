@@ -484,3 +484,194 @@ struct D2 : B { friend int F(B* pb, D1* p1, D2* p2); int M(B* pb, D1* p1); };
 int F(B* pb, D1* p1, D2* p2) { p2->i = 3; p2->B::i = 4; int B::* q = &D2::i; B::j = 5; D2::j = 6; return p2->i + B::j + D2::j + (q != 0); }
 int D2::M(B* pb, D1* p1) { i = 3; B::i = 4; j = 5; B::j = 6; return i + j; }
 int main() { D2 d; return F(0, 0, &d) + d.M(0, 0); }
+
+### AccessFriendOverloads | 73 | 11.3 [class.friend] p1, p5, 8.3.5 [dcl.fct] p5: each overload declared a friend is one, its parameters' types compared as a function's are
+typedef unsigned int U;
+class C { int v = 4; friend int Peek(const C&); friend int Peek(const C, int[3], int(int)); friend int Peek(C*, U, unsigned); friend bool operator==(const C&, const C&); friend int operator-(const C&); };
+typedef C D;
+int Twice(int a) { return 2 * a; }
+int Peek(C const& c) { return c.v; }
+int Peek(C c, int* p, int (*f)(int)) { return c.v + f(p[2]); }
+int Peek(D* c, unsigned a, U b) { return c->v * (a + b); }
+bool operator==(const C& a, const D& b) { return a.v == b.v; }
+int operator-(const C& a) { return a.v + 1; }
+int main() { C c; int a[3] = { 1, 2, 12 }; return Peek(c) + Peek(c, a, Twice) + Peek(&c, 4, 5) + ((c == c) ? -c : 90) - 0; }
+
+### AccessFriendMemberOverloads | 26 | 11.3 [class.friend] p5: a member function is made a friend by its class and its qualifiers too, a constructor, a destructor and a conversion among them
+int g;
+class C;
+struct M { const C* p; int n; M(const C&); M(int); ~M(); int Get(const C&) { return 1; } int Get(const C&) const; int Ref(const C&) &; int Ref(const C&) && { return 1; } operator int(); operator char() { return 1; } struct In { int Get(const C&); }; };
+typedef M TM;
+class C { int v = 4; friend M::M(const C&); friend M::~M(); friend int M::Get(const C&) const; friend int TM::Ref(const C&) &; friend M::operator int(); friend int M::In::Get(const C&); };
+M::M(const C& c) : p(&c), n(c.v) { }
+M::M(int i) : p(0), n(i) { }
+M::~M() { g += p ? p->v : 1; }
+int M::Get(const C& c) const { return c.v; }
+int M::Ref(const C& c) & { return c.v; }
+M::operator int() { return p->v; }
+int M::In::Get(const C& c) { return c.v; }
+int main() { C c; int r = 0; { M m(c); const M& k = m; M i(2); M::In in; r = m.n + k.Get(c) + m.Ref(c) + m.operator int() + in.Get(c) + m.operator char(); } return r + g; }
+
+### AccessFriendNamespaceFunctionRefused | REFUSED | 11.3 [class.friend] p1, 7.3.1.2 [namespace.memdef] p3: a friend is of the class's namespace, not another's function of the type
+class C { int v = 1; friend int Peek(const C&); };
+namespace N { int Peek(const C& c) { return c.v; } }
+int main() { C c; return N::Peek(c); }
+
+### AccessFriendOfNamespaceOnlyRefused | REFUSED | 11.3 [class.friend] p1: a friend N::Peek isn't the global Peek
+class C;
+namespace N { int Peek(const C& c); }
+class C { int v = 1; friend int N::Peek(const C&); };
+int Peek(const C& c) { return c.v; }
+int main() { C c; return Peek(c); }
+
+### AccessFriendPointerToConstRefused | REFUSED | 11.3 [class.friend] p1, 8.3.5 [dcl.fct] p5: a friend taking C* isn't the function taking const C*
+class C { int v = 6; friend int Peek(C*); };
+int Peek(const C* c) { return c->v; }
+int main() { const C c = C(); return Peek(&c); }
+
+### AccessFriendOperatorOtherRefused | REFUSED | 11.3 [class.friend] p1: an operator for other operands isn't the friend
+class C { int v = 9; public: friend bool operator==(const C& a, const C& b); };
+bool operator==(const C& a, const C& b) { return a.v == b.v; }
+bool operator==(const C& a, int b) { return a.v == b; }
+int main() { C a; return (a == 9) ? 9 : 0; }
+
+### AccessFriendMemberOfOtherClassRefused | REFUSED | 11.3 [class.friend] p5: another class's member function of the name and type isn't the friend
+class C;
+struct M { int Get(const C&); };
+struct O { int Get(const C&); };
+class C { int v = 4; friend int M::Get(const C&); };
+int O::Get(const C& c) { return c.v; }
+int main() { C c; O m; return m.Get(c); }
+
+### AccessFriendMemberOfNestedClassRefused | REFUSED | 11.3 [class.friend] p5: nor a nested class's
+class C;
+struct M { struct In { int Get(const C& c); }; int Get(const C& c); };
+class C { int v = 4; friend int M::Get(const C&); };
+int M::In::Get(const C& c) { return c.v; }
+int main() { C c; M::In b; return b.Get(c); }
+
+### AccessFriendMemberNotFunctionRefused | REFUSED | 11.3 [class.friend] p5: nor a namespace's function
+class C;
+struct M { int Get(const C&); };
+class C { int v = 4; friend int M::Get(const C&); };
+int M::Get(const C& c) { return 1; }
+int Get(const C& c) { return c.v; }
+int main() { C c; return Get(c); }
+
+### AccessFriendFunctionNotMemberRefused | REFUSED | 11.3 [class.friend] p1: a friend function isn't a class's member of its name
+class C;
+struct M { int Get(const C&); };
+class C { int v = 4; friend int Get(const C&); };
+int M::Get(const C& c) { return c.v; }
+int main() { C c; M m; return m.Get(c); }
+
+### AccessFriendMemberOverloadRefused | REFUSED | 11.3 [class.friend] p5: another overload of the member function isn't the friend
+class C;
+struct M { int Get(const C&); int Get(const C&, int); };
+class C { int v = 4; friend int M::Get(const C&); };
+int M::Get(const C& c) { return c.v; }
+int M::Get(const C& c, int) { return c.v; }
+int main() { C c; M m; return m.Get(c); }
+
+### AccessFriendMemberConstRefused | REFUSED | 11.3 [class.friend] p5, 9.3.1 [class.mfct.non-static] p3: nor the one that is const
+class C;
+struct M { int Get(const C&); int Get(const C&) const; };
+class C { int v = 4; friend int M::Get(const C&); };
+int M::Get(const C& c) { return c.v; }
+int M::Get(const C& c) const { return c.v; }
+int main() { C c; M m; return m.Get(c); }
+
+### AccessFriendMemberRefQualifierRefused | REFUSED | 11.3 [class.friend] p5, 8.3.5 [dcl.fct] p6: nor the one for an rvalue
+class C;
+struct M { int Get(const C&) &; int Get(const C&) &&; };
+class C { int v = 6; friend int M::Get(const C&) &; };
+int M::Get(const C& c) & { return c.v; }
+int M::Get(const C& c) && { return c.v; }
+int main() { C c; return M().Get(c); }
+
+### AccessFriendConstructorOverloadRefused | REFUSED | 11.3 [class.friend] p5: nor another constructor, whose member initialiser names the private member
+class C;
+struct M { M(const C&); M(const C&, int); int n; };
+class C { int v = 4; friend M::M(const C&); };
+M::M(const C& c) : n(c.v) { }
+M::M(const C& c, int) : n(c.v) { }
+int main() { C c; M m(c, 1); return m.n; }
+
+### AccessFriendConversionOtherRefused | REFUSED | 11.3 [class.friend] p5, 12.3.2 [class.conv.fct] p1: nor the conversion to another type
+class C;
+struct M { const C* p; operator int(); operator char(); };
+class C { int v = 4; friend M::operator int(); };
+M::operator int() { return p->v; }
+M::operator char() { return p->v; }
+int main() { C c; M m; m.p = &c; return m.operator char(); }
+
+### AccessFriendNamesPrivateTypes | 21 | 11 [class.access] p6, 11.3 [class.friend] p1: a friend's parameters and return type name the class's private types, where it is declared again and defined
+class A { typedef int I; enum E { e = 4 }; struct P { int n; }; friend I h(I); friend auto k(I) -> I; friend int f(E, P*, int (*)(I), I (&)[2]); friend I m(I); public: static int g(); };
+A::I h(A::I p) { A::I q = p; return q; }
+auto k(A::I p) -> A::I { return p; }
+int One(int a) { return a + 1; }
+int f(A::E p, A::P* s, int (*q)(A::I), A::I (&a)[2]) { A::I x = a[1]; return p + A::e + s->n + q(x); }
+extern A::I m(A::I = A::I(2));
+A::I m(A::I p) { return p; }
+int A::g() { P s = { 1 }; int a[2] = { 1, 2 }; return f(e, &s, One, a); }
+int main() { return h(3) + k(4) + A::g() + m(); }
+
+### AccessFriendTypeInOverloadRefused | REFUSED | 11 [class.access] p6, 11.3 [class.friend] p1: an overload's declaration doesn't name the private type
+class A { typedef int I; friend I h(I); };
+A::I h(A::I p, int) { return p; }
+int main() { return h(3, 1); }
+
+### AccessFriendTypeInOverloadBodyRefused | REFUSED | 11 [class.access] p6: nor its body
+class A { class P { public: int n; }; friend int h(P*); };
+int h(int) { A::P q = { 4 }; return q.n; }
+int main() { return h(0); }
+
+### AccessFriendTypeInMemberOverloadRefused | REFUSED | 11 [class.access] p6, 11.3 [class.friend] p5: nor a member function's overload's declaration
+class C;
+struct M { int h(int); int h(int, int); };
+class A { typedef int I; friend int M::h(int); };
+int M::h(A::I p) { return p; }
+int M::h(A::I p, int) { return p; }
+int main() { M m; return m.h(1, 2); }
+
+### AccessFriendLocalClass | 12 | 9.8 [class.local] p1, 11.3 [class.friend] p1: a class in a friend function has the function's access, one nested in it and a lambda too
+class C { int v = 4; friend int Peek(const C& c); };
+int Peek(const C& c) {
+	struct L { static int Get(const C& c) { return c.v; } struct In { static int Get(const C& c) { return c.v; } }; };
+	auto f = [&c]() { auto g = [&c] { return c.v; }; return g(); };
+	return L::Get(c) + L::In::Get(c) + f(); }
+int main() { C c; return Peek(c); }
+
+### AccessFriendLocalClassOfOverloadRefused | REFUSED | 9.8 [class.local] p1, 11.3 [class.friend] p1: a class in an overload that isn't the friend hasn't
+class C { int v = 6; friend int Peek(C& c); };
+int Peek(C& c, int) { struct L { static int Get(C& c) { return c.v; } }; return L::Get(c); }
+int main() { C c; return Peek(c, 1); }
+
+### AccessFriendConstructsRefused | REFUSED | 11 [class.access] p4, 11.3 [class.friend] p1: an overload that isn't the friend makes no object by a private constructor
+class C { C() { } friend C Make(); };
+C Make() { return C(); }
+C Make(int) { return C(); }
+int main() { Make(1); return 0; }
+
+### AccessFriendDestroysRefused | REFUSED | 11 [class.access] p4, 11.3 [class.friend] p1: nor destroys one by a private destructor
+int g;
+class C { ~C() { g = 4; } friend void Use(); };
+void Use() { }
+void Use(int) { C c; }
+int main() { Use(1); return g; }
+
+### AccessFriendProtectedOverloadRefused | REFUSED | 11.4 [class.protected] p1, 11.3 [class.friend] p1: nor names a protected member through the derived class
+class B { protected: int v = 6; };
+class D : public B { friend int Peek(const D&); };
+int Peek(const D& c, int) { return c.v; }
+int main() { D d; return Peek(d, 1); }
+
+### AccessFriendQualifiedUndeclaredRefused | REFUSED | 11.3 [class.friend] p1, 8.3 [dcl.meaning] p1: a friend with a qualified name is a function declared already
+class C { int v = 4; friend int ::Nope(const C&); };
+int main() { C c; return 4; }
+
+### AccessFriendQualifiedOtherTypeRefused | REFUSED | 11.3 [class.friend] p1, 8.3 [dcl.meaning] p1: and one declared with its type
+class C;
+namespace N { int Peek(const C&); }
+class C { int v = 4; friend int N::Peek(const C&, int); };
+int main() { C c; return 4; }

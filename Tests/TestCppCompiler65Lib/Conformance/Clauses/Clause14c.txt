@@ -2651,3 +2651,169 @@ template<class T> int F(T);
 template<class T> class B { static const int k = 7; friend int F<T*>(T*); };
 template<class T> int F(T) { return B<T>::k; }
 int main() { return F(1); }
+
+### TempFriendQualifiedInstance | 12 | 14.5.4 [temp.friend] p1: a friend whose name is qualified is the template's instance of its type, where no other function is
+class C;
+template<class T> int Peek(const C& c, T t);
+namespace N { template<class T> int Peek(const C& c, T t); }
+struct M { template<class T> int Get(const C& c, T t); };
+class C { int v = 4; friend int (::Peek)(const C&, int); friend int N::Peek(const C&, char); friend int M::Get(const C&, int); };
+template<class T> int Peek(const C& c, T t) { return c.v; }
+template<class T> int N::Peek(const C& c, T t) { return c.v; }
+template<class T> int M::Get(const C& c, T t) { return c.v; }
+int main() { C c; M m; return Peek(c, 1) + N::Peek(c, 'a') + m.Get(c, 1); }
+
+### TempFriendInstanceDeduced | 9 | 14.5.4 [temp.friend] p1, 14.8.2.6 [temp.deduct.decl] p1, p2: a friend's arguments that aren't written are deduced from its type, and the most specialised template is the friend
+template<class T, class U> int F(const U& c);
+template<class T> int G(T);
+template<class T> int G(T*);
+class C { int v = 4; static int s; friend int F<int>(const C&); friend int G<>(int*); };
+int C::s = 5;
+template<class T, class U> int F(const U& c) { return c.v; }
+template<class T> int G(T) { return 1; }
+template<class T> int G(T*) { return C::s; }
+int main() { C c; int i = 0; return F<int>(c) + G(&i); }
+
+### TempFriendInstanceDeducedOtherRefused | REFUSED | 14.5.4 [temp.friend] p1, 14.8.2.6 [temp.deduct.decl] p1: the instance for another argument isn't the friend
+template<class T, class U> int F(const U& c);
+class C { int v = 4; friend int F<int>(const C&); };
+template<class T, class U> int F(const U& c) { return c.v; }
+int main() { C c; return F<char>(c); }
+
+### TempFriendLessSpecialisedRefused | REFUSED | 14.8.2.6 [temp.deduct.decl] p2: nor is the less specialised template's instance
+template<class T> int F(T);
+template<class T> int F(T*);
+class C { static int v; friend int F<>(int*); };
+int C::v = 4;
+template<class T> int F(T) { return C::v; }
+template<class T> int F(T*) { return 1; }
+int main() { return F<int*>((int*)0) + F(1); }
+
+### TempFriendMemberInstanceRefused | REFUSED | 14.5.4 [temp.friend] p1: nor another instance of a member template
+class C;
+struct M { template<class T> int Get(const C& c, T t); };
+class C { int v = 4; friend int M::Get<int>(const C&, int); };
+template<class T> int M::Get(const C& c, T t) { return c.v; }
+int main() { C c; M m; return m.Get(c, 'a'); }
+
+### TempFriendTemplateOverloads | 24 | 14.5.4 [temp.friend] p1, 14.5.6.1 [temp.over.link] p5: a friend template is the one of its parameters and type, for a value, an array, a pack, a dependent type and a private one
+class C { typedef int I; int v = 4; template<int N> friend int F(const C&); template<class T, int N> friend int G(const C&, T (&)[N]); template<class... A> friend int H(const C&, A...); template<class T> friend int K(const C&, typename T::X, T); template<class T> friend I L(const C&, T, I); };
+template<int N> int F(const C& c) { return c.v; }
+template<class U, int M> int G(const C& c, U (&)[M]) { return c.v; }
+template<class... B> int H(const C& c, B...) { return c.v; }
+struct S { typedef int X; };
+template<class T> int K(const C& c, typename T::X, T) { return c.v; }
+template<class T> C::I L(const C& c, T, C::I p) { return c.v + p; }
+int main() { C c; S s; int a[3]; return F<2>(c) + G(c, a) + H(c, 1, 'a') + K(c, 1, s) + L(c, 'a', 4); }
+
+### TempFriendTemplateOverloadRefused | REFUSED | 14.5.4 [temp.friend] p1: another template of the name, with another parameter, isn't the friend
+class C { int v = 5; template<class T> friend int Peek(const C&, T); };
+template<class T> int Peek(const C& c, T t) { return c.v; }
+template<class T> int Peek(const C& c, T t, int) { return c.v; }
+int main() { C c; return Peek(c, 'a', 1); }
+
+### TempFriendTemplateOtherTypeRefused | REFUSED | 14.5.6.1 [temp.over.link] p5: nor one whose type is the same only for the instance's arguments
+class C { static int v; template<class T> friend int F(T, T); };
+int C::v = 4;
+template<class T> int F(T, int) { return C::v; }
+int main() { return F(1, 1); }
+
+### TempFriendTemplateOtherParameterRefused | REFUSED | 14.5.6.1 [temp.over.link] p5: nor one with another kind of template parameter
+class C { int v = 4; template<int N> friend int F(const C&); };
+template<class T> int F(const C& c) { return c.v; }
+int main() { C c; return F<int>(c); }
+
+### TempFriendTemplateNotFunctionRefused | REFUSED | 14.5.4 [temp.friend] p1: nor a function that isn't a template
+class C { int v = 5; template<class T> friend int Peek(const C&, T); };
+int Peek(const C& c, int t) { return c.v; }
+int main() { C c; return Peek(c, 1); }
+
+### TempFriendFunctionNotTemplateRefused | REFUSED | 14.5.4 [temp.friend] p1: a friend named without arguments isn't a template's instance
+class C { int v = 5; friend int Peek(const C&, int); };
+template<class T> int Peek(const C& c, T t) { return c.v; }
+int main() { C c; return Peek<int>(c, 1); }
+
+### TempFriendClassTemplateMembers | 24 | 14.5.4 [temp.friend] p5: a class template's members made friends for all its instances, or for one: a function, a constructor, a member template and a nested class's
+class C;
+template<class T> struct B { int n; B(const C& c); int Get(const C& c, T t); template<class U> int Put(const C& c, U); struct In { int Get(const C& c); }; };
+template<class T> struct D { int Get(const C& c); };
+class C { int v = 4; template<class T> friend B<T>::B(const C&); template<class T> friend int B<T>::Get(const C&, T); template<class T> template<class U> friend int B<T>::Put(const C&, U); template<class T> friend int B<T>::In::Get(const C&); friend int D<int>::Get(const C&); };
+template<class T> B<T>::B(const C& c) : n(c.v) { }
+template<class T> int B<T>::Get(const C& c, T t) { return c.v; }
+template<class T> template<class U> int B<T>::Put(const C& c, U) { return c.v; }
+template<class T> int B<T>::In::Get(const C& c) { return c.v; }
+template<class T> int D<T>::Get(const C& c) { return c.v; }
+int main() { C c; B<int> b(c); B<char> d(c); B<int>::In i; D<int> e; return b.n + d.Get(c, 'a') + b.Get(c, 1) + b.Put(c, 1) + i.Get(c) + e.Get(c); }
+
+### TempFriendClassTemplateMemberOverloadRefused | REFUSED | 14.5.4 [temp.friend] p5: another overload of the class template's member isn't the friend
+class C;
+template<class T> struct B { int Get(const C& c); int Get(const C& c, int); };
+class C { int v = 4; template<class T> friend int B<T>::Get(const C&); };
+template<class T> int B<T>::Get(const C& c) { return c.v; }
+template<class T> int B<T>::Get(const C& c, int) { return c.v; }
+int main() { C c; B<int> b; return b.Get(c, 1); }
+
+### TempFriendClassTemplateMemberOtherRefused | REFUSED | 14.5.4 [temp.friend] p1: nor another instance's member, where one instance's is the friend
+class C;
+template<class T> struct B { int Get(const C& c); };
+class C { int v = 4; friend int B<int>::Get(const C&); };
+template<class T> int B<T>::Get(const C& c) { return c.v; }
+int main() { C c; B<char> b; return b.Get(c); }
+
+### TempFriendOfEachInstance | 8 | 14.5.4 [temp.friend] p1, p4: each instance of a class template has the friend its own arguments make
+template<class T> class B;
+int Peek(const B<int>& b);
+int Peek(const B<char>& b);
+template<class T> class B { T v; public: B() : v(4) { } friend int Peek(const B<T>& b); };
+int Peek(const B<int>& b) { return b.v; }
+int Peek(const B<char>& b) { return b.v; }
+int main() { B<int> a; B<char> b; return Peek(a) + Peek(b); }
+
+### TempFriendOfOtherInstanceRefused | REFUSED | 14.5.4 [temp.friend] p1, p4: and not another instance's
+template<class T> class B { T v; public: B() : v(4) { } friend int Peek(const B<T>& b); };
+int Peek(const B<int>& b) { B<char> c; return b.v + c.v; }
+int main() { B<int> a; return Peek(a); }
+
+### TempFriendTemplatePrivateTypes | 6 | 11 [class.access] p6, 11.3 [class.friend] p1, 14.8.2 [temp.deduct] p8: a namespace's friend template and a member one name a private type of their argument in their parameters
+class A;
+namespace N { template<class T> int f(typename T::P* p); }
+struct M { template<class T> int g(typename T::P* p); };
+class A { struct P { }; template<class T> friend int N::f(typename T::P* p); template<class T> friend int M::g(typename T::P* p); };
+template<class T> int N::f(typename T::P* p) { typename T::P q; return p ? 1 : 2; }
+template<class T> int M::g(typename T::P* p) { typename T::P q; return p ? 1 : 4; }
+int main() { M m; return N::f<A>(0) + m.g<A>(0); }
+
+### TempFriendTemplatePrivateResult | 5 | 11 [class.access] p6, 14.5.4 [temp.friend] p1: friend templates whose types are of a class template for their argument, a private one and another
+template<class T> struct B { typedef int V; };
+class A { template<class T> struct In { typedef T V; }; template<class T> friend typename In<T>::V g(T); template<class T> friend int h(typename B<T>::V, T); static const int k = 5; };
+template<class T> typename A::In<T>::V g(T) { return A::k; }
+template<class T> int h(typename B<T>::V, T) { return A::k; }
+int main() { return g(1) == h(1, 'a') ? g(1) : 0; }
+
+### TempFriendTemplatePrivateOverload | 2 | 14.8.2 [temp.deduct] p8, 11.3 [class.friend] p1: an overload that isn't the friend can't name it, so the call finds the other template
+class A { struct P { }; template<class T> friend int f(typename T::P* p); };
+template<class T> int f(typename T::P* p, int) { return 1; }
+template<class T> int f(...) { return 2; }
+int main() { return f<A>(0, 1); }
+
+### TempFriendTemplateNamespaces | 15 | 14.5.4 [temp.friend] p1, 7.3.1.2 [namespace.memdef] p3: a friend template is its class's namespace's, or the one its name is qualified by, and so is one instance
+template<class T> int F(T*, int);
+namespace N { class C; }
+template<class T> int G(const N::C&, T);
+namespace N { template<class T> int F(T*, int); class C { int v = 4; static int s; friend int ::F<int>(int*, int); template<class T> friend int ::G(const C&, T); template<class T> friend int H(T); }; int C::s = 5; template<class T> int H(T) { return C::s + 1; } }
+template<class T> int F(T*, int) { return N::C::s; }
+template<class T> int N::F(T*, int) { return 90; }
+template<class T> int G(const N::C& c, T) { return c.v; }
+int main() { N::C c; return F((int*)0, 1) + G(c, 1) + N::H(1); }
+
+### TempFriendTemplateNamespaceRefused | REFUSED | 14.5.4 [temp.friend] p1, 7.3.1.2 [namespace.memdef] p3: another namespace's template of the name and type isn't the friend
+namespace N { class C { static int v; template<class T> friend int F(T); }; int C::v = 4; }
+template<class T> int F(T) { return N::C::v; }
+int main() { return F(1); }
+
+### TempFriendInstanceNamespaceRefused | REFUSED | 14.5.4 [temp.friend] p1: nor is its instance, where ::F<int> is
+template<class T> int F(T*, int);
+namespace N { template<class T> int F(T*, int); class C { static int v; friend int ::F<int>(int*, int); }; int C::v = 4; }
+template<class T> int F(T*, int) { return 1; }
+template<class T> int N::F(T*, int) { return N::C::v; }
+int main() { return N::F((int*)0, 1); }
