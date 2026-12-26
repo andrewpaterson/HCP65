@@ -25,10 +25,10 @@
 #define HCP65_VIDEO_H_END				0x09	//W: Horizontal Back Porch End: the line is 8 times this.
 #define HCP65_VIDEO_PATTERN_LOW			0x0A	//W: D0-D3, the pattern's first 4 steps.
 #define HCP65_VIDEO_PATTERN_HIGH		0x0B	//W: D0-D7, its other 8.
-#define HCP65_VIDEO_V_FRONT_PORCH		0x0C	//W: Vertical Front Porch Start low, then high ($0D, D0-D1).  R: Current Vertical low, then high.
-#define HCP65_VIDEO_V_SYNC				0x0E	//W: Vertical Sync Start low, then high.
-#define HCP65_VIDEO_V_BACK_PORCH		0x10	//W: Vertical Back Porch Start low, then high.
-#define HCP65_VIDEO_V_END				0x12	//W: Vertical Back Porch End low, then high: the frame is this many lines.
+#define HCP65_VIDEO_V_FRONT_PORCH		0x0C	//W: Vertical Front Porch Start less one, low then high ($0D, D0-D1).  R: Current Vertical low, then high.
+#define HCP65_VIDEO_V_SYNC				0x0E	//W: Vertical Sync Start less one, low then high.
+#define HCP65_VIDEO_V_BACK_PORCH		0x10	//W: Vertical Back Porch Start less one, low then high.
+#define HCP65_VIDEO_V_END				0x12	//W: Vertical Back Porch End less one, low then high: the frame is one line more than this.
 #define HCP65_VIDEO_PALETTE_BYTE		0x16	//W.
 #define HCP65_VIDEO_SIGNAL_DELAY		0x17	//W.
 
@@ -70,10 +70,12 @@
 //Its time is in pixel clocks (Clock Select's), counted while the clock is enabled.  A line is 8 x Back Porch End pixel
 //clocks: the active part, 8 x Front Porch Start, then the front porch, sync (from 8 x Sync Start) and back porch.  A
 //frame is Back Porch End lines, the first Front Porch Start of them shown; vertical sync is from Sync Start to Back Porch
-//Start.  Each shown row r starts at row table entry r's address, and on each pixel clock of the active part the pixel
-//at the address is shown, then the address moves on by one if that step of the 12 step pattern is 1 (the pattern starts
-//again at each line).  A pixel's colour is the palettes' entry for its palette number (D0-D6) and index.  The board
-//works a line at a time: a row is drawn when its line ends, from what the memory and registers hold then.
+//Start.  The vertical registers have the line before each of these, as the board takes them when that line's last pixel
+//has been shown.  Each shown row r starts at row table entry r's address, and on each pixel clock of the active part
+//the pixel at the address is shown, then the address moves on by one if that step of the 12 step pattern is 1 (the
+//pattern starts again at each line).  A pixel's colour is the palettes' entry for its palette number (D0-D6) and
+//index.  The board works a line at a time: a row is drawn when its line ends, from what the memory and registers hold
+//then.
 //
 //The interrupt is set at the start of vertical blank (the line after the last one shown) and cleared by Clear
 //Interrupt, or by Enable or the interrupt enable going off.  It is only set while both are on.
@@ -101,7 +103,7 @@ protected:
 	bool		mbPending;				//The interrupt has been set since it was last cleared.
 	uint8		muiClockSelect;
 	uint8		mauiHorizontal[4];		//Front Porch Start, Sync Start, Back Porch Start, Back Porch End.
-	uint16		mauiVertical[4];
+	uint16		mauiVertical[4];		//The registers and one: the lines these start at.
 	uint16		muiPattern;				//Step n is bit n.
 	uint8		muiPaletteByte;
 	uint8		muiSignalDelay;
@@ -128,6 +130,7 @@ protected:
 	uint64		muiFrames;
 	CMutex		mcFrameMutex;
 	uint32		muiShownFrameChanges;	//Memory Frame changed while a line was shown (GetShownFrameChanges).
+	uint32		muiShownRAMAccesses;	//Device RAM read or written then (GetShownRAMAccesses).
 	uint64		muiAwayCycle;			//The processor's cycle Memory Frame last changed at in a blank, HCP65_VIDEO_NOT_AWAY if not
 	uint64		muiAwayFrame;			//in this blank, in the frame
 	uint8		muiAwayFrom;			//from this Memory Frame.
@@ -159,12 +162,14 @@ public:
 	uint32		GetPixelRepeat(void) const override;
 	uint16		GetLine(void) const;
 	uint32		GetShownFrameChanges(void) const;
+	uint32		GetShownRAMAccesses(void) const;
 	uint64		GetMostCyclesAway(void) const;
 	uint32		GetHorizontal(void) const;
 	uint32		GetPixelAddress(void);
 	uint8*		GetChip(int iFrame, int iKind);
 	int			ShownFrame(void);
 	uint8*		GetDeviceRAM(uint32 uiOffset);
+	uint8*		AccessDeviceRAM(uint32 uiOffset);
 
 	static uint64	GetClockRate(int iSelect);
 

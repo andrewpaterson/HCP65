@@ -39,16 +39,16 @@ void TestHCP65VideoBoard(void)
 	AssertInt(0xFF, cVideo.Read(0x414));
 	AssertLong(25175000, (int64)CHCP65VideoBoard::GetClockRate(2));
 
-	//The timing, in 8 pixels and lines; the pattern advances every clock.
+	//The timing, in 8 pixels and lines (a line less than the one each is at); the pattern advances every clock.
 	cVideo.Write(0x400 + HCP65_VIDEO_H_FRONT_PORCH, 2);
 	cVideo.Write(0x400 + HCP65_VIDEO_H_SYNC, 3);
 	cVideo.Write(0x400 + HCP65_VIDEO_H_BACK_PORCH, 4);
 	cVideo.Write(0x400 + HCP65_VIDEO_H_END, 5);
-	cVideo.Write(0x400 + HCP65_VIDEO_V_FRONT_PORCH, 4);
+	cVideo.Write(0x400 + HCP65_VIDEO_V_FRONT_PORCH, 3);
 	cVideo.Write(0x400 + HCP65_VIDEO_V_FRONT_PORCH + 1, 0);
-	cVideo.Write(0x400 + HCP65_VIDEO_V_SYNC, 5);
-	cVideo.Write(0x400 + HCP65_VIDEO_V_BACK_PORCH, 6);
-	cVideo.Write(0x400 + HCP65_VIDEO_V_END, 7);
+	cVideo.Write(0x400 + HCP65_VIDEO_V_SYNC, 4);
+	cVideo.Write(0x400 + HCP65_VIDEO_V_BACK_PORCH, 5);
+	cVideo.Write(0x400 + HCP65_VIDEO_V_END, 6);
 	cVideo.Write(0x420 + HCP65_VIDEO_PATTERN_LOW, 0x0F);
 	cVideo.Write(0x7E0 + HCP65_VIDEO_PATTERN_HIGH, 0xFF);
 	AssertInt(40, (int)cVideo.GetLineLength());
@@ -85,10 +85,16 @@ void TestHCP65VideoBoard(void)
 	cVideo.CatchUp(159);
 	AssertFalse(cVideo.IsInterrupting());
 	AssertInt(3, cVideo.Read(0x400 + HCP65_VIDEO_V_FRONT_PORCH));
+	AssertInt(0, (int)cVideo.GetShownRAMAccesses());
+	AssertInt(48, cVideo.Read(HCP65_VIDEO_ROW_TABLE + 12));
+	cVideo.Write(HCP65_VIDEO_GREEN + 5, 0x10);
+	AssertInt(2, (int)cVideo.GetShownRAMAccesses());
 	cVideo.CatchUp(160);
 	AssertTrue(cVideo.IsInterrupting());
 	AssertInt(0xC0, cVideo.Read(0x400 + HCP65_VIDEO_FLAGS));
 	AssertInt(4, cVideo.Read(0x400 + HCP65_VIDEO_V_FRONT_PORCH));
+	AssertInt(48, cVideo.Read(HCP65_VIDEO_ROW_TABLE + 12));
+	AssertInt(2, (int)cVideo.GetShownRAMAccesses());	//Not in the blank.
 	AssertLong((int64)HCP65_NEVER, (int64)cVideo.NextEvent());
 	AssertFalse(cVideo.IsSignal());
 
@@ -245,11 +251,11 @@ void TestHCP65VideoDirectColour(void)
 	cVideo.Write(0x400 + HCP65_VIDEO_H_SYNC, 3);
 	cVideo.Write(0x400 + HCP65_VIDEO_H_BACK_PORCH, 4);
 	cVideo.Write(0x400 + HCP65_VIDEO_H_END, 5);
-	cVideo.Write(0x400 + HCP65_VIDEO_V_FRONT_PORCH, 4);
+	cVideo.Write(0x400 + HCP65_VIDEO_V_FRONT_PORCH, 3);
 	cVideo.Write(0x400 + HCP65_VIDEO_V_FRONT_PORCH + 1, 0);
-	cVideo.Write(0x400 + HCP65_VIDEO_V_SYNC, 5);
-	cVideo.Write(0x400 + HCP65_VIDEO_V_BACK_PORCH, 6);
-	cVideo.Write(0x400 + HCP65_VIDEO_V_END, 7);
+	cVideo.Write(0x400 + HCP65_VIDEO_V_SYNC, 4);
+	cVideo.Write(0x400 + HCP65_VIDEO_V_BACK_PORCH, 5);
+	cVideo.Write(0x400 + HCP65_VIDEO_V_END, 6);
 
 	//Each pixel twice across: the address moves on at every other clock.  Each row twice down: lines 0 and 1 start at
 	//0, lines 2 and 3 at 8.

@@ -49,9 +49,9 @@ Faults file, fault 2).
    A gate that held the reload off would leave that line without its start address.
    The rule needs the vertical blank interrupt, which can be cleared since 2026-12-26 (Video Board - Signals
    Faults.txt, fault 5).
-   Still to do: the driver's text scroll (CKernalVideoBoard::WriteTextRows) starts in vertical blank but writes the
-   whole table, about 230 cycles a row by its listing.  For 480 rows at 25MHz that is about 4.4ms, and the blank is
-   1.4ms, so it goes on into the picture; in 800x600 and 1024x768 it goes on for longer.
+   The driver keeps to it since 2026-12-26.  Its text scroll took about 4.4ms at 25MHz, where the blank is 1.4ms, and
+   went on into the picture.  It takes 0.3ms now, and waits for the next blank when too little is left of this one.
+   The cursor's blink, a palette, is written only in the blank too.
 
    The rule holds for the palettes too, and for any write to device RAM: while ~{Device RAM} is low the palettes are
    addressed by the device bus, and their outputs float as they are written, so a pixel shown then has the wrong
@@ -80,8 +80,8 @@ Faults file, fault 2).
    about 24.5ns; the row reload, about 33ns) also stop the 65MHz and 74.25MHz
    clocks working, and make the row reload marginal from 32.5MHz.
 
-   Fixed in the schematic 2026-12-26: the latches' LLE (pin 22 of B33, B30 and B27) is on ~{CLK}2.  The PCB is still
-   to be updated and routed.
+   Fixed in part in the schematic 2026-12-26: the latches' LLE (pin 22 of B33, B30 and B27) is on ~{CLK}2.  The PCB
+   is still to be updated and routed.
    In LogiCim every pixel is right at 40MHz, though the worst case above is 1ns more than its clock.  At 65MHz the
    picture is still wrong: only the first line shows, two pixels late.
 

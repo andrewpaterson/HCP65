@@ -256,8 +256,7 @@ const char* TestKernalOutput(const char* szName);
 #define TEST_HCP65_FONT				".." _FS_ ".." _FS_ ".." _FS_ "Fonts" _FS_ "CONSOLE.SFT"
 #define TEST_HCP65_FONT_PATH		"\\OS\\Fonts\\CONSOLE.SFT"
 #define TEST_HCP65_FONT_SIZE		4096		//Its 256 glyphs, a row a byte, to read the screen with.
-#define TEST_HCP65_SCREEN_COLUMNS	80			//The console's 640x480.
-#define TEST_HCP65_SCREEN_ROWS		30
+#define TEST_HCP65_SCREEN_COLUMNS	128			//The most the console has: 1024x768's.
 #define TEST_HCP65_CONSOLE_INK		0xFFAAAAAA	//Light grey on black.
 #define TEST_HCP65_CONSOLE_PAPER	0xFF000000
 #define TEST_HCP65_VIDEO_CARD_IMAGE	TestKernalOutput("VideoCard.img")	//The emulator's Machines/Video.xml boots it.

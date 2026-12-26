@@ -75,6 +75,8 @@ void TestHCP65PS2Port(void)
 	CHCP65PS2Port	cPort;
 	uint8			auiBytes[4];
 	uint64			uiStart;
+	uint8			uiByte;
+	int				i;
 
 	cPort.Init();
 	cPort.SetHeld(false);
@@ -169,6 +171,26 @@ void TestHCP65PS2Port(void)
 	AssertSize(1, cPort.HostReceive(auiBytes, 4));
 	AssertInt(0xED, auiBytes[0]);
 	AssertLong(0, (int64)cPort.NumErrors());
+
+	//The FIFO holds sixteen bytes: those that come while it is full are lost, and counted.
+	cPort.CatchUp(cPort.GetTick() + 10000);
+	while (cPort.IsOutputReady())
+	{
+		cPort.ReadFIFO();
+	}
+	AssertLong(0, (int64)cPort.NumLost());
+	for (i = 0; i < HCP65_PS2_FIFO_SIZE + 2; i++)
+	{
+		uiByte = (uint8)(0x10 + i);
+		cPort.HostSend(&uiByte, 1);
+	}
+	cPort.CatchUp(cPort.GetTick() + (HCP65_PS2_FIFO_SIZE + 3) * 2000);
+	AssertLong(2, (int64)cPort.NumLost());
+	for (i = 0; i < HCP65_PS2_FIFO_SIZE; i++)
+	{
+		AssertInt(0x10 + i, cPort.ReadFIFO());
+	}
+	AssertFalse(cPort.IsOutputReady());
 
 	cPort.Kill();
 }

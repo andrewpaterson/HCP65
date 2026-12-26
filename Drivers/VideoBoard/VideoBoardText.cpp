@@ -34,6 +34,11 @@ extern "C"
 	uint32	guiVideoFillAddress;
 	uint16	guiVideoFillGroups;
 	uint16	guiVideoFillLines;
+	uint32	guiVideoRowTable;
+	uint16	guiVideoRowFirst;
+	uint16	guiVideoRowStep;
+	uint16	guiVideoRowEnd;
+	uint16	gauiVideoRowLines[VIDEO_TEXT_CELL_HEIGHT];
 }
 
 
@@ -86,6 +91,7 @@ bool CKernalVideoBoard::SetTextMode(uint8 uiMode)
 	uint16	uiPalette;
 	uint16	uiRow;
 	uint16	uiCell;
+	uint16	uiLine;
 	uint32	uiPixel;
 	uint32	uiVBlanks;
 
@@ -93,9 +99,18 @@ bool CKernalVideoBoard::SetTextMode(uint8 uiMode)
 	{
 		return false;
 	}
-	mbText = false;
+	Off();					//The palettes are written while nothing is shown.
 	mbDirect = false;		//The text's colours are the palettes.
 	FreePalettes();
+
+	//Each palette p is foreground p & 15 on background (p >> 4) & 7, but the cursor's (VIDEO_TEXT_CURSOR_PALETTE), the
+	//default colour the other way round (which the interrupt swaps to blink it).
+	for (uiPalette = 0; uiPalette < VIDEO_TEXT_CURSOR_PALETTE; uiPalette++)
+	{
+		SetTextPalette((uint8)uiPalette, (uint8)((uiPalette >> 4) & 7), (uint8)(uiPalette & 15));
+	}
+	SetTextPalette(VIDEO_TEXT_CURSOR_PALETTE, VIDEO_TEXT_DEFAULT_COLOUR & 15, (VIDEO_TEXT_DEFAULT_COLOUR >> 4) & 7);
+
 	SetMode(uiMode);
 	guiVideoColumns = (uint16)(muiWidth / VIDEO_TEXT_CELL_WIDTH);
 	guiVideoRows = (uint16)(muiHeight / VIDEO_TEXT_CELL_HEIGHT);
@@ -124,19 +139,27 @@ bool CKernalVideoBoard::SetTextMode(uint8 uiMode)
 	}
 	guiVideoPalette = (uint32)&mpuiRegisters[VIDEO_PALETTE_BYTE];
 
-	//Each palette p is foreground p & 15 on background (p >> 4) & 7, but the cursor's (VIDEO_TEXT_CURSOR_PALETTE), the
-	//default colour the other way round (which the interrupt swaps to blink it).
-	for (uiPalette = 0; uiPalette < VIDEO_TEXT_CURSOR_PALETTE; uiPalette++)
+	//What a scroll changes the row table with.  SetMode wrote it as text not scrolled has it.
+	guiVideoRowTable = mpsDevice->uiAddress + VIDEO_ROW_TABLE;
+	mbLateFlip = false;
+	muiScrollLines = (uint16)((guiVideoRows * (uint32)VIDEO_TEXT_ROW_CYCLES + VIDEO_TEXT_SCROLL_CYCLES) / gauiVideoLineCycles[uiMode] + 1);
+	if (muiScrollLines + VIDEO_TEXT_SPARE_LINES > (uint16)(muiLines - muiBlankFirst))
 	{
-		SetTextPalette((uint8)uiPalette, (uint8)((uiPalette >> 4) & 7), (uint8)(uiPalette & 15));
+		muiScrollLines = (uint16)(muiLines - muiBlankFirst - VIDEO_TEXT_SPARE_LINES);  //A processor too slow for the blank has all of it.
 	}
-	SetTextPalette(VIDEO_TEXT_CURSOR_PALETTE, VIDEO_TEXT_DEFAULT_COLOUR & 15, (VIDEO_TEXT_DEFAULT_COLOUR >> 4) & 7);
+	guiVideoRowStep = (uint16)(mauiRowPixels[1] >> 8);
+	guiVideoRowEnd = (uint16)(mauiRowPixels[guiVideoRows] >> 8);
+	uiLine = 0;
+	for (uiRow = 0; uiRow < VIDEO_TEXT_CELL_HEIGHT; uiRow++)
+	{
+		gauiVideoRowLines[uiRow] = (uint16)(uiLine >> 8);
+		uiLine = (uint16)(uiLine + muiWidth);
+	}
 
 	//Both frames blank (pixels 0 in the default colour's palette): the one drawn, then the other once it is.
 	mpuiRegisters[VIDEO_PALETTE_BYTE] = VIDEO_TEXT_DEFAULT_COLOUR;
 	WriteFlags((uint8)(guiVideoFlags | VIDEO_FLAG_PALETTE_WRITE));
 	ClearTextFrame();
-	WriteTextRows(0);
 	uiVBlanks = muiVBlanks;
 	mbFlip = true;
 	WaitFor(VIDEO_BOARD_TEXT, uiVBlanks, VIDEO_TEXT_FLIP_TICKS);
@@ -282,46 +305,19 @@ bool CKernalVideoBoard::ReadFont(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // The row table for logical row 0 being the physical row uiTop: each
-// line of a logical row the matching line of the row of cells it is.  The
-// lines below the last row (800x600's last 8) show the blank row after
-// them.
+// line of a logical row the matching line of the row of cells it is.
+// Only a line's address's high and bank bytes change, as a row of cells is
+// a multiple of 256 pixels; SetMode wrote the low ones, and the lines
+// below the last row (800x600's last 8), which show the blank row after
+// them.  Only in the vertical blank (HasScrollBlank): writing it while the
+// picture is shown spoils the pixels being shown, and a line whose address
+// is being read.
 //
 //////////////////////////////////////////////////////////////////////////
 void CKernalVideoBoard::WriteTextRows(uint16 uiTop)
 {
-	volatile uint8*	puiRow;
-	uint32			uiAddress;
-	uint16			uiPhysical;
-	uint16			uiRow;
-	uint16			uiLine;
-	uint16			y;
-
-	puiRow = (volatile uint8*)(mpsDevice->uiAddress + VIDEO_ROW_TABLE);
-	uiPhysical = uiTop;
-	uiRow = 0;
-	uiLine = 0;
-	uiAddress = mauiRowPixels[uiPhysical];
-	for (y = 0; y < muiHeight; y++)
-	{
-		puiRow[0] = (uint8)uiAddress;
-		puiRow[1] = (uint8)(uiAddress >> 8);
-		puiRow[2] = (uint8)(uiAddress >> 16);
-		puiRow += 4;
-
-		uiAddress += muiWidth;
-		uiLine++;
-		if (uiLine == VIDEO_TEXT_CELL_HEIGHT)
-		{
-			uiLine = 0;
-			uiRow++;
-			uiPhysical++;
-			if (uiPhysical == guiVideoRows)
-			{
-				uiPhysical = 0;
-			}
-			uiAddress = mauiRowPixels[(uiRow < guiVideoRows) ? uiPhysical : guiVideoRows];
-		}
-	}
+	guiVideoRowFirst = (uint16)(mauiRowPixels[uiTop] >> 8);
+	VideoWriteRows();
 }
 
 
@@ -416,6 +412,24 @@ void CKernalVideoBoard::CatchUp(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// If a scroll has missed a blank and uiPending cells or more are owed to
+// the other frame, sleeps until the next blank shows it: asleep, the
+// blank's interrupt is on time.  What is owed is drawn in one call, which
+// keeps the other boards' interrupts out: a frame of it is long enough for
+// the PS2 Board to lose a key.
+//
+//////////////////////////////////////////////////////////////////////////
+void CKernalVideoBoard::WaitLateFlip(uint16 uiPending)
+{
+	if (mbLateFlip && (guiVideoPending >= uiPending))
+	{
+		WaitFor(VIDEO_BOARD_TEXT, muiVBlanks, VIDEO_TEXT_FLIP_TICKS);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The cell, as gauiVideoChars and gauiVideoCellColours have it, drawn in the frame being
 // drawn and owed to the other, which is shown at the next vertical blank.
 //
@@ -482,6 +496,7 @@ uint16 CKernalVideoBoard::WriteText(uint32 uiCell, uint32 uiUserAddress, uint32 
 		{
 			return KERNAL_DRIVER_BAD_ARGUMENT;
 		}
+		WaitLateFlip(VIDEO_TEXT_LATE_PENDING);
 		CatchUp();
 		guiVideoSource = (uint32)auiChars;
 		guiVideoCount = (uint16)uiChunk;
@@ -513,6 +528,7 @@ uint16 CKernalVideoBoard::ScrollText(uint32 uiLines)
 	{
 		return KERNAL_DRIVER_BAD_ARGUMENT;
 	}
+	WaitLateFlip(0);
 	SetCursorCell(VIDEO_CURSOR_NONE);
 	for (uiLine = 0; uiLine < uiLines; uiLine++)
 	{
@@ -603,7 +619,7 @@ void CKernalVideoBoard::TextBlank(bool bFlipped)
 		}
 	}
 	muiBlink++;
-	if (muiBlink == VIDEO_TEXT_BLINK_FRAMES)
+	if ((muiBlink >= VIDEO_TEXT_BLINK_FRAMES) && (PointerLine() >= muiBlankFirst))	//The palettes too, only in the blank.
 	{
 		muiBlink = 0;
 		puiCursor = (volatile uint8*)(mpsDevice->uiAddress + VIDEO_PALETTES + (uint32)VIDEO_TEXT_CURSOR_PALETTE * 256);

@@ -36,6 +36,10 @@
 //Text.
 #define VIDEO_TEXT_CELL_WIDTH			8
 #define VIDEO_TEXT_CELL_HEIGHT			16
+#define VIDEO_TEXT_ROW_CYCLES			256			//A little more than VideoWriteRows takes to write a row of cells' lines.
+#define VIDEO_TEXT_SCROLL_CYCLES		1000		//The 590 from looking at the line to the first write, and a timer's interrupt on the way.
+#define VIDEO_TEXT_SPARE_LINES			4			//Lines of the blank its interrupt has to come in.
+#define VIDEO_TEXT_LATE_PENDING			512			//Cells owed to the other frame at which text waits for a scroll that missed a blank.
 #define VIDEO_TEXT_MAX_COLUMNS			128			//1024x768's.
 #define VIDEO_TEXT_MAX_ROWS				48
 #define VIDEO_TEXT_MAX_CELLS			(VIDEO_TEXT_MAX_COLUMNS * VIDEO_TEXT_MAX_ROWS)
@@ -132,6 +136,11 @@ extern "C"
 	extern uint32	guiVideoFillAddress;	//VideoFillZero: the first byte
 	extern uint16	guiVideoFillGroups;		//and how many sixteens of them.
 	extern uint16	guiVideoFillLines;		//VideoClearLines: how many lines from guiVideoFillAddress.
+	extern uint32	guiVideoRowTable;		//VideoWriteRows: the row table's address,
+	extern uint16	guiVideoRowFirst;		//the first row's first pixel in a frame, in 256s,
+	extern uint16	guiVideoRowStep;		//how far on the next row's is,
+	extern uint16	guiVideoRowEnd;			//and just past the last row's,
+	extern uint16	gauiVideoRowLines[VIDEO_TEXT_CELL_HEIGHT];	//and each line of a row's first pixel, in whole 256s from the row's.
 	extern uint8*	gpuiVideoBlitCode;		//VideoBlitRuns (VideoBoardBlit.asm): the image's first code (the kernal's pointer),
 	extern uint16	guiVideoBlitEnd;		//just past its bytes in the same bank,
 	extern uint16	guiVideoBlitWidth;		//its size,
@@ -161,6 +170,7 @@ extern "C"
 	void	VideoBlitSpans(void);
 	void	VideoFillZero(void);
 	void	VideoClearLines(void);
+	void	VideoWriteRows(void);
 	void	VideoPointerPut(void);
 	void	VideoPointerRestore(void);
 }
@@ -189,6 +199,8 @@ protected:
 	//Text (the cells themselves are the globals above).
 	bool			mbText;
 	uint16			muiTop;
+	uint16			muiScrollLines;	//The lines of the vertical blank that writing the row table takes.
+	volatile bool	mbLateFlip;		//A scroll has missed a blank, and isn't shown yet.
 	uint16			muiShownTop;	//The row table's.
 	uint8			muiBlink;
 	volatile bool	mbFlipped;
@@ -262,6 +274,8 @@ protected:
 	void	PointerForget(void);
 	bool	PointerPlace(int16* piLeft, int16* piTop);
 	bool	PointerHasBlank(uint16* puiLine);
+	bool	HasScrollBlank(void);
+	void	WaitLateFlip(uint16 uiPending);
 	uint16	PointerLine(void);
 	void	PointerPut(SVideoPointerDrawn* psDrawn, int16 iLeft, int16 iTop);
 	void	PointerRestore(SVideoPointerDrawn* psDrawn);

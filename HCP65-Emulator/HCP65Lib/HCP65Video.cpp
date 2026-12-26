@@ -54,7 +54,10 @@ void CHCP65VideoBoard::Init(void)
 	mbPending = false;
 	muiClockSelect = 0;
 	memset(mauiHorizontal, 0, sizeof(mauiHorizontal));
-	memset(mauiVertical, 0, sizeof(mauiVertical));
+	for (i = 0; i < 4; i++)
+	{
+		mauiVertical[i] = 1;	//The registers are 0.
+	}
 	muiPattern = 0;
 	muiPaletteByte = 0;
 	muiSignalDelay = HCP65_VIDEO_DELAY_OFF;
@@ -75,6 +78,7 @@ void CHCP65VideoBoard::Init(void)
 	muiShownHeight = 0;
 	muiFrames = 0;
 	muiShownFrameChanges = 0;
+	muiShownRAMAccesses = 0;
 	muiAwayCycle = HCP65_VIDEO_NOT_AWAY;
 	muiAwayFrame = 0;
 	muiAwayFrom = 0;
@@ -124,7 +128,7 @@ uint8 CHCP65VideoBoard::Read(uint32 uiOffset)
 	{
 		return ReadRegister(uiOffset & HCP65_VIDEO_DECODE);
 	}
-	puiRAM = GetDeviceRAM(uiOffset);
+	puiRAM = AccessDeviceRAM(uiOffset);
 	return puiRAM ? *puiRAM : 0xFF;
 }
 
@@ -147,7 +151,7 @@ void CHCP65VideoBoard::Write(uint32 uiOffset, uint8 uiValue)
 		WriteRegister(uiOffset & HCP65_VIDEO_DECODE, uiValue);
 		return;
 	}
-	puiRAM = GetDeviceRAM(uiOffset);
+	puiRAM = AccessDeviceRAM(uiOffset);
 	if (puiRAM)
 	{
 		*puiRAM = uiValue;
@@ -184,6 +188,24 @@ uint8* CHCP65VideoBoard::GetDeviceRAM(uint32 uiOffset)
 		return &mpuiBlue[uiOffset - HCP65_VIDEO_BLUE];
 	}
 	return NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same for the processor's read or write.  The board shows a pixel
+// through the memory it is reaching, so one made while a line is shown
+// spoils that line on the real board.  Here it doesn't: it is counted
+// (GetShownRAMAccesses), for the tests.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8* CHCP65VideoBoard::AccessDeviceRAM(uint32 uiOffset)
+{
+	if (IsPicture() && (muiLine < mauiVertical[0]))
+	{
+		muiShownRAMAccesses++;
+	}
+	return GetDeviceRAM(uiOffset);
 }
 
 
@@ -290,11 +312,11 @@ void CHCP65VideoBoard::WriteRegister(uint32 uiRegister, uint8 uiValue)
 			iVertical = (int)(uiRegister - HCP65_VIDEO_V_FRONT_PORCH) / 2;
 			if ((uiRegister - HCP65_VIDEO_V_FRONT_PORCH) & 1)
 			{
-				mauiVertical[iVertical] = (uint16)((mauiVertical[iVertical] & 0x0FF) | ((uiValue & 0x03) << 8));
+				mauiVertical[iVertical] = (uint16)((((mauiVertical[iVertical] - 1) & 0x0FF) | ((uiValue & 0x03) << 8)) + 1);
 			}
 			else
 			{
-				mauiVertical[iVertical] = (uint16)((mauiVertical[iVertical] & 0x300) | uiValue);
+				mauiVertical[iVertical] = (uint16)((((mauiVertical[iVertical] - 1) & 0x300) | uiValue) + 1);
 			}
 		}
 		break;
@@ -810,6 +832,7 @@ uint32 CHCP65VideoBoard::GetLineLength(void) const { return 8 * (uint32)mauiHori
 uint32 CHCP65VideoBoard::GetFrameLines(void) const { return mauiVertical[3]; }
 uint16 CHCP65VideoBoard::GetLine(void) const { return muiLine; }
 uint32 CHCP65VideoBoard::GetShownFrameChanges(void) const { return muiShownFrameChanges; }
+uint32 CHCP65VideoBoard::GetShownRAMAccesses(void) const { return muiShownRAMAccesses; }
 uint64 CHCP65VideoBoard::GetMostCyclesAway(void) const { return muiMostAway; }
 int CHCP65VideoBoard::ProcessorFrame(void) { return (muiFlags & HCP65_VIDEO_FLAG_MEMORY_FRAME) ? 1 : 0; }
 int CHCP65VideoBoard::ShownFrame(void) { return 1 - ProcessorFrame(); }

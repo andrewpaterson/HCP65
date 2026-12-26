@@ -108,6 +108,7 @@ protected:
 	uint8			muiFIFOFirst;
 	uint8			muiFIFOCount;
 	uint8			muiFIFOOutput;		//The byte last read.
+	uint64			muiLost;			//Bytes that came with the FIFO full.
 
 	EHCP65PS2Device	meDevice;
 	uint8			muiDeviceBit;		//Sending, the frame's bit (0 to 10); receiving, the clock (1 to 11).
@@ -151,6 +152,7 @@ public:
 	size	NumHostReceived(void) const;
 	uint64	NumAborts(void) const;
 	uint64	NumErrors(void) const;
+	uint64	NumLost(void) const;
 	uint64	GetTick(void) const;
 
 protected:

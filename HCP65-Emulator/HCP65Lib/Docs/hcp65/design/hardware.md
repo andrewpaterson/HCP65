@@ -95,7 +95,7 @@ channel slot 1 ([`CHCP65MemoryChannel`]); the rest are plugged in from a mainboa
 | VIA Board | [`CHCP65VIABoard`], [`CHCP65VIA`] | Up to eight W65C22S, two per optional breakout; PHI2 is half the CPU clock (VIA Control's clock holds aren't emulated). |
 | PS2 Board | [`CHCP65PS2Board`], [`CHCP65PS2Port`] | Two ports, the line protocol in microseconds; [`CHCP65PS2Keyboard`] is an MF2 keyboard on scan code set 2, [`CHCP65PS2Mouse`] a mouse of three buttons and a wheel. |
 | LCD and SNES Board | [`CHCP65LCDBoard`], [`CHCP65LCDController`] | A KS0066 16 by 2 display with its execution times, and two SNES controller latches. |
-| Video Board | [`CHCP65VideoBoard`] | Works a line at a time; its memory windows are private. |
+| Video Board | [`CHCP65VideoBoard`] | Works a line at a time; its memory windows are private.  [Below](#video-board). |
 | Blitter Board | [`CHCP65BlitterBoard`] | Copies in main memory as the bus master, 2 processor cycles a byte. |
 | Graphics Board | [`CHCP65GraphicsBoard`] | A Blitter Board that reads each byte through an offset table. |
 | Coprocessor Board | [`CHCP65CoprocessorBoard`] | [Below](#coprocessor-board). |
@@ -268,6 +268,18 @@ bit stereo DAC, the interrupt is latched until cleared, and enabling the board l
 tick of the sample clock (the crystal divided by 1, 2, 4 or 8) writes a frame to the DAC.  The frames are kept,
 unsigned 8 bit left and right pairs, in a buffer under a lock (64K frames, the oldest dropped when it is full) for the
 host to play on its own thread; [Emulator](emulator.md#sound) plays them.
+
+### Video Board
+
+[`CHCP65VideoBoard`] counts the pixel clock and draws each row when its line ends, from what the memory and the
+registers hold then.  A vertical register has the line before the one it is for ([Devices](../devices.md#video-board)):
+the board's vertical counter counts, and its comparators are taken, as a line's last pixel is shown.  So the class
+keeps each register's value and one.
+
+On the real board the palettes answer the processor instead of the picture while it reads or writes device RAM.  The
+emulator draws the picture all the same, so a program that breaks the rule looks right in it.
+[`CHCP65VideoBoard::GetShownRAMAccesses`] counts the accesses made while a line is shown, and TestHCP65Lib's console
+test checks that scrolling text makes none.
 
 ### Coprocessor Board
 

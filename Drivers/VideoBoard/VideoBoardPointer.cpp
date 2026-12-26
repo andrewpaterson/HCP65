@@ -265,6 +265,20 @@ bool CKernalVideoBoard::PointerHasBlank(uint16* puiLine)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The same for the lines the row table takes to write.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CKernalVideoBoard::HasScrollBlank(void)
+{
+	uint16	uiLine;
+
+	uiLine = PointerLine();
+	return (uiLine >= muiBlankFirst) && (uiLine < muiLines) && ((uint16)(muiLines - uiLine) > muiScrollLines);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The pointer drawn with its image's top left at (iLeft, iTop) in the
 // frame the processor has, what is under it kept in psDrawn's buffer
 // first.  What is outside the picture isn't drawn.  Palette Write must

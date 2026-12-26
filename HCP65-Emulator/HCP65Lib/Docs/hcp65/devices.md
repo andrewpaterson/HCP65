@@ -206,6 +206,19 @@ as its description, written by hand, does).  The LCD and SNES Board's and the Me
 
 --8<-- "VideoBoard-registers.txt"
 
+A line has its shown part, then the front porch, the sync and the back porch.  The horizontal registers say where
+the last three start and where the line ends, in 8 pixels.  A frame is the same in lines, counted from 0, but each
+vertical register is **one less** than its line, as the board takes it as the line before ends: 640 by 480 writes
+479, 489, 491 and 524.  Line 0 is the first shown, and starts at the row table's entry 0.
+
+The row table and the palettes are in the slot's device RAM.  The board shows each pixel through the palettes and
+starts each line from the row table, so a program reads and writes both only in the vertical blank, or while the
+output is off.  An access while a line is shown spoils the pixels of that moment.  The emulator doesn't show that,
+but counts the accesses ([`CHCP65VideoBoard::GetShownRAMAccesses`]).
+
+Read a position's low byte first (the address, the horizontal or the vertical): the board takes the whole position
+then, and gives its other bytes from what it took.
+
 ### Drivers
 
 The kernel has the SD Card Board's driver built in, as the boot loader in the ROM does: they need the

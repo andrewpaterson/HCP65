@@ -981,6 +981,26 @@ of Memory Frame in the blank, which the emulator does; the board hasn't been tri
 WinHCP65Lib's windows use it ([Windows](windows.md#input)).  `PointerPlan.txt`, finished, is the record of how it
 was built.
 
+**Text scrolls** by the Video Board's row table, not by moving pixels (`Drivers/VideoBoard/VideoBoardText.cpp`).  The
+driver keeps the rows of text in a ring: it clears the row that comes in at the bottom, and changes where each line
+starts.  It writes the row table only in the vertical blank, as the board loses a pixel to each access while it shows
+a line ([Devices](../devices.md#video-board)).
+
+The whole table must fit in one blank, so assembly writes it (`VideoWriteRows` in `VideoBoardRender.asm`).  A row's
+first pixel is always a multiple of 256, so only two bytes a line change.  It takes about 250 cycles a row of text,
+and 590 from looking at the line counter to the first write: 8,100 cycles for 640 by 480 and 12,650 for 1024 by 768.
+
+An interrupt that comes late may leave too little of the blank.  The handler reads the line counter first, and leaves
+a scroll for the next blank when the rest is too short (`HasScrollBlank`).  The next scroll then sleeps until a blank
+has come (`WaitLateFlip`), and that blank's interrupt isn't kept waiting.  Text sleeps too, once it owes the other
+frame 512 cells.
+
+That limit is for the other boards.  The driver draws what the other frame is owed in one kernal call, with interrupts
+off.  Over 1,024 cells it draws the whole screen, which takes about 33 ms, and the PS2 Board's queue of 16 bytes fills
+in less: a key typed then was lost.
+
+The cursor blinks by its palette, so that is written only in the blank too.
+
 **Scaled blits** are a Graphics Board copy a row, its offsets mapping each pixel drawn to the nearest image pixel; the
 offsets are worked out only when the image's width, the drawn width or the mirroring changes.  The rows are the same
 routine's as a plain image's ([`KernalMainCopyRows`]), given a count that doesn't start at 0 and how a row's source

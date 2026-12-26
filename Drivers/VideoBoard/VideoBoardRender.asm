@@ -721,3 +721,93 @@ ClearDone:
 		pla
 		pld
 		rtl
+
+
+; extern "C" void VideoWriteRows(void): the row table for text whose first row is the one whose pixels are at
+; guiVideoRowFirst 256s, for all guiVideoRows of them: each line's address's high and bank bytes.  It is all in one vertical
+; blank, so a row's sixteen lines are written out.  A slot is in one bank, and a frame's addresses in 256s are 13 bits, so
+; adding a line's to a row's never carries.  D has the row's.
+		.global _VideoWriteRows
+_VideoWriteRows:
+		.width (A, X), 16
+		phb
+		phd
+		lda [_guiVideoRowTable]:24
+		tax
+		lda [_guiVideoRows]:24
+		tay
+		lda [_guiVideoRowFirst]:24
+		tcd
+		sep m
+		lda [_guiVideoRowTable + 2]:24
+		pha
+		plb
+		rep m
+		clc
+
+VideoWriteRow:
+		.width (A, X), 16
+		tdc
+		sta [1 + X]
+		tdc
+		adc [_gauiVideoRowLines + 2]:24
+		sta [5 + X]
+		tdc
+		adc [_gauiVideoRowLines + 4]:24
+		sta [9 + X]
+		tdc
+		adc [_gauiVideoRowLines + 6]:24
+		sta [13 + X]
+		tdc
+		adc [_gauiVideoRowLines + 8]:24
+		sta [17 + X]
+		tdc
+		adc [_gauiVideoRowLines + 10]:24
+		sta [21 + X]
+		tdc
+		adc [_gauiVideoRowLines + 12]:24
+		sta [25 + X]
+		tdc
+		adc [_gauiVideoRowLines + 14]:24
+		sta [29 + X]
+		tdc
+		adc [_gauiVideoRowLines + 16]:24
+		sta [33 + X]
+		tdc
+		adc [_gauiVideoRowLines + 18]:24
+		sta [37 + X]
+		tdc
+		adc [_gauiVideoRowLines + 20]:24
+		sta [41 + X]
+		tdc
+		adc [_gauiVideoRowLines + 22]:24
+		sta [45 + X]
+		tdc
+		adc [_gauiVideoRowLines + 24]:24
+		sta [49 + X]
+		tdc
+		adc [_gauiVideoRowLines + 26]:24
+		sta [53 + X]
+		tdc
+		adc [_gauiVideoRowLines + 28]:24
+		sta [57 + X]
+		tdc
+		adc [_gauiVideoRowLines + 30]:24
+		sta [61 + X]
+		txa
+		adc 64
+		tax
+		tdc
+		adc [_guiVideoRowStep]:24
+		cmp [_guiVideoRowEnd]:24
+		bcc VideoWriteRowNext
+		lda 0						; The last row's next is the first.
+		clc
+VideoWriteRowNext:
+		.width (A, X), 16
+		tcd
+		dey
+		bne VideoWriteRow
+		pld
+		plb
+		rtl

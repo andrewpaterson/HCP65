@@ -128,9 +128,15 @@ void CKernalVideoBoard::Interrupt(void)
 	mpuiRegisters[VIDEO_CLEAR_INTERRUPT] = 0;
 	muiVBlanks++;
 	bFlipped = mbFlip;
-	if (mbFlip)
+	if (mbFlip && mbText && (muiShownTop != muiTop) && !HasScrollBlank())
+	{
+		bFlipped = false;	//The interrupt is late: the scroll is shown at a blank there is time for it in.
+		mbLateFlip = true;
+	}
+	if (bFlipped)
 	{
 		mbFlip = false;
+		mbLateFlip = false;
 		WriteFlags((uint8)(guiVideoFlags ^ VIDEO_FLAG_MEMORY_FRAME));
 	}
 	TextBlank(bFlipped);
@@ -258,9 +264,9 @@ uint16 CKernalVideoBoard::Control(uint16 uiUnit, uint16 uiCode, uint32 uiValue, 
 		{
 			return KERNAL_DRIVER_BAD_ARGUMENT;
 		}
-		mbText = false;
-		SetMode((uint8)uiValue);
+		Off();					//The palettes are written while nothing is shown.
 		LoadWindowPalette();
+		SetMode((uint8)uiValue);
 		return KERNAL_DRIVER_SUCCESS;
 
 	case VIDEO_BOARD_GET_WIDTH:
@@ -455,9 +461,11 @@ void CKernalVideoBoard::SetMode(uint8 uiMode)
 	Off();
 	for (i = 0; i < 4; i++)
 	{
+		//The board counts its lines from 0 and takes each of these as the line before it ends.
+		uiLines = (uint16)(psMode->auiVertical[i] - 1);
 		mpuiRegisters[VIDEO_HORIZONTAL + i] = psMode->auiHorizontal[i];
-		mpuiRegisters[VIDEO_VERTICAL + i * 2] = (uint8)psMode->auiVertical[i];
-		mpuiRegisters[VIDEO_VERTICAL + i * 2 + 1] = (uint8)(psMode->auiVertical[i] >> 8);
+		mpuiRegisters[VIDEO_VERTICAL + i * 2] = (uint8)uiLines;
+		mpuiRegisters[VIDEO_VERTICAL + i * 2 + 1] = (uint8)(uiLines >> 8);
 	}
 	mpuiRegisters[VIDEO_PATTERN_LOW] = (psMode->uiRepeat == 2) ? 0x0A : 0x0F;
 	mpuiRegisters[VIDEO_PATTERN_HIGH] = (psMode->uiRepeat == 2) ? 0xAA : 0xFF;

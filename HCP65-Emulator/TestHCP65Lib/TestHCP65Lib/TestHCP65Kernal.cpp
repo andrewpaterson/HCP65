@@ -5868,7 +5868,8 @@ static char TestConsoleCell(STestConsole* psConsole, uint32 uiWidth, uint32 uiCo
 //////////////////////////////////////////////////////////////////////////
 //
 // What the Video Board shows, read back a cell at a time, each row a line
-// without its trailing spaces.  False if it isn't showing 80 by 30 text.
+// without its trailing spaces.  False if it isn't in one of text's three
+// modes.
 //
 //////////////////////////////////////////////////////////////////////////
 bool TestConsoleScreen(STestConsole* psConsole, CChars* pszScreen)
@@ -5877,22 +5878,25 @@ bool TestConsoleScreen(STestConsole* psConsole, CChars* pszScreen)
 	uint32	uiHeight;
 	uint32	uiRow;
 	uint32	uiColumn;
+	uint32	uiColumns;
 	char	szLine[TEST_HCP65_SCREEN_COLUMNS + 1];
 	int		iEnd;
 
 	pszScreen->Kill();
 	pszScreen->Init();
-	if (!psConsole->pcVideo->GetFrame(psConsole->puiFrame, 640, 480, &uiWidth, &uiHeight) || (uiWidth != 640) || (uiHeight != 480))
+	uiColumns = psConsole->pcVideo->GetActiveWidth() / 8;
+	if ((uiColumns < 80) || (uiColumns > TEST_HCP65_SCREEN_COLUMNS) ||
+		!psConsole->pcVideo->GetFrame(psConsole->puiFrame, uiColumns * 8, 768, &uiWidth, &uiHeight) || (uiWidth != uiColumns * 8))
 	{
 		return false;
 	}
-	for (uiRow = 0; uiRow < TEST_HCP65_SCREEN_ROWS; uiRow++)
+	for (uiRow = 0; uiRow < uiHeight / 16; uiRow++)
 	{
-		for (uiColumn = 0; uiColumn < TEST_HCP65_SCREEN_COLUMNS; uiColumn++)
+		for (uiColumn = 0; uiColumn < uiColumns; uiColumn++)
 		{
 			szLine[uiColumn] = TestConsoleCell(psConsole, uiWidth, uiColumn, uiRow);
 		}
-		for (iEnd = TEST_HCP65_SCREEN_COLUMNS; (iEnd > 0) && (szLine[iEnd - 1] == ' '); iEnd--)
+		for (iEnd = (int)uiColumns; (iEnd > 0) && (szLine[iEnd - 1] == ' '); iEnd--)
 		{
 		}
 		szLine[iEnd] = '\0';
@@ -6188,6 +6192,7 @@ void TestConsoleSprites(STestConsole* psConsole, const uint8* puiStage, bool bGr
 			bShown = TestSpritesFrame(psConsole, puiStage, &iLeft, &iRight) && (psConsole->puiFrame[50 * 640 + 10] == TestSpritesStage(puiStage, 10, 50));
 		}
 	}
+	AssertLong(0, (int64)psConsole->pcPS2->GetPort(0)->NumLost());
 	AssertTrue(bShown);
 	AssertInt((int)0xFF000000, (int)psConsole->puiFrame[20 * 640 + 600]);
 	AssertInt((int)0xFF000000, (int)psConsole->puiFrame[470 * 640 + 630]);
@@ -6230,13 +6235,89 @@ void TestConsoleSprites(STestConsole* psConsole, const uint8* puiStage, bool bGr
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Types szMode, the shell's mode command, and runs the machine until the
+// Video Board's lines are uiWidth pixels at uiClockRate.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool TestConsoleMode(STestConsole* psConsole, const char* szMode, uint32 uiWidth, uint64 uiClockRate)
+{
+	int		i;
+
+	TestConsoleType(psConsole, szMode);
+	for (i = 0; i < 2000; i++)
+	{
+		psConsole->cHCP65.Run(TEST_UART_RUN_CYCLES);
+		if ((psConsole->pcVideo->GetActiveWidth() == uiWidth) && (psConsole->pcVideo->GetPixelClockRate() == uiClockRate))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Runs the shell's help iTimes, enough to scroll: the last one's end is at
+// the bottom of the screen, and the driver has not touched the row table
+// or the palettes while a line was shown, nor kept interrupts out for long
+// enough to lose a key.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestConsoleScroll(STestConsole* psConsole, int iTimes, CChars* pszScreen)
+{
+	uint32	uiAccesses;
+	int		i;
+
+	uiAccesses = psConsole->pcVideo->GetShownRAMAccesses();
+	for (i = 0; i < iTimes; i++)
+	{
+		TestConsoleType(psConsole, "help\r");
+		psConsole->cHCP65.Run(TEST_UART_RUN_CYCLES * 20);
+		AssertTrue(TestConsoleRunUntil(psConsole, TEST_HCP65_SHELL_HELP_END, pszScreen));
+	}
+	AssertTrue(pszScreen->EndsWith(TEST_HCP65_SHELL_HELP_END));
+	AssertInt((int)uiAccesses, (int)psConsole->pcVideo->GetShownRAMAccesses());
+	AssertLong(0, (int64)psConsole->pcPS2->GetPort(0)->NumLost());
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether the lines below 800x600's last whole row of text are blank.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool TestConsoleBelowRows(STestConsole* psConsole)
+{
+	uint32	uiWidth;
+	uint32	uiHeight;
+	uint32	i;
+
+	if (!psConsole->pcVideo->GetFrame(psConsole->puiFrame, 800, 600, &uiWidth, &uiHeight) || (uiWidth != 800) || (uiHeight != 600))
+	{
+		return false;
+	}
+	for (i = (uiHeight / 16) * 16 * uiWidth; i < uiHeight * uiWidth; i++)
+	{
+		if (psConsole->puiFrame[i] != TEST_HCP65_CONSOLE_PAPER)
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Boots the system card (Output/SDCard.img) at the real board's 20MHz with
 // the SD Card Board, the Video Board, the PS2 Board (the test's keyboard
 // in port 1) and a Memory Board: the console is the Video Board's text,
 // 640x480's 80 by 30 in CONSOLE.SFT, and the keyboard.  The shell's
 // banner and prompt are on the screen; what is typed is echoed and done;
 // a listing longer than the screen scrolls it; Caps Lock types capitals
-// and lights its LED; mode 2 is 1024x768's 128 by 48.
+// and lights its LED; mode 2 is 1024x768's 128 by 48 and mode 1
+// 800x600's 100 by 37, and each scrolls in the vertical blanks.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestHCP65KernalConsole(STestKernal* psKernal)
@@ -6248,7 +6329,6 @@ void TestHCP65KernalConsole(STestKernal* psKernal)
 	uint8*				puiStage;
 	uint32				uiWidth;
 	uint32				uiHeight;
-	int					i;
 
 	AssertTrue(TestConsoleReadFont(sConsole.auiFont));
 	if (!TestKernalPutSystemFiles())
@@ -6304,13 +6384,8 @@ void TestHCP65KernalConsole(STestKernal* psKernal)
 	AssertInt(0, sConsole.cKeyboard.GetLEDs());
 
 	//help is longer than what is left of the screen: it scrolls, the last line at the bottom.
-	for (i = 0; i < 2; i++)
-	{
-		TestConsoleType(&sConsole, "help\r");
-		AssertTrue(TestConsoleRunUntil(&sConsole, TEST_HCP65_SHELL_HELP_END, &szScreen));
-	}
+	TestConsoleScroll(&sConsole, 2, &szScreen);
 	AssertFalse(strstr(szScreen.Text(), TEST_HCP65_SHELL_BANNER) != NULL);
-	AssertTrue(szScreen.EndsWith(TEST_HCP65_SHELL_HELP_END));
 
 	puiStage = TestSpritesReadStage();
 	AssertTrue(puiStage != NULL);
@@ -6322,17 +6397,13 @@ void TestHCP65KernalConsole(STestKernal* psKernal)
 	AssertFalse(strstr(szScreen.Text(), "?") != NULL);
 
 	//mode 2: 1024x768, 128 by 48, cleared.
-	TestConsoleType(&sConsole, "mode 2\r");
-	for (i = 0; i < 2000; i++)
-	{
-		sConsole.cHCP65.Run(TEST_UART_RUN_CYCLES);
-		if ((sConsole.pcVideo->GetActiveWidth() == 1024) && (sConsole.pcVideo->GetPixelClockRate() == 65000000))
-		{
-			break;
-		}
-	}
-	AssertInt(1024, (int)sConsole.pcVideo->GetActiveWidth());
-	AssertLong(65000000, (int64)sConsole.pcVideo->GetPixelClockRate());
+	AssertTrue(TestConsoleMode(&sConsole, "mode 2\r", 1024, 65000000));
+	TestConsoleScroll(&sConsole, 4, &szScreen);
+
+	//mode 1: 800x600, whose last 8 lines are below the last row.
+	AssertTrue(TestConsoleMode(&sConsole, "mode 1\r", 800, 40000000));
+	TestConsoleScroll(&sConsole, 3, &szScreen);
+	AssertTrue(TestConsoleBelowRows(&sConsole));
 
 	AssertFalse(sConsole.cHCP65.IsStopped());
 	szScreen.Kill();

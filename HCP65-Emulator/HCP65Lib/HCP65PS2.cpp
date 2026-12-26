@@ -40,6 +40,7 @@ void CHCP65PS2Port::Init(void)
 	muiHostSendIndex = 0;
 	macHostReceived.Init();
 	muiAborts = 0;
+	muiLost = 0;
 	muiErrors = 0;
 	mpcDevice = NULL;
 	mbPlugged = true;
@@ -249,6 +250,7 @@ bool CHCP65PS2Port::IsDataHigh(void) const { return !mbBoardDataLow && !mbDevice
 size CHCP65PS2Port::NumHostToSend(void) const { return macHostSend.NumElements() - muiHostSendIndex; }
 size CHCP65PS2Port::NumHostReceived(void) const { return macHostReceived.NumElements(); }
 uint64 CHCP65PS2Port::NumAborts(void) const { return muiAborts; }
+uint64 CHCP65PS2Port::NumLost(void) const { return muiLost; }
 uint64 CHCP65PS2Port::NumErrors(void) const { return muiErrors; }
 uint64 CHCP65PS2Port::GetTick(void) const { return muiTick; }
 
@@ -384,6 +386,10 @@ void CHCP65PS2Port::EndPacket(void)
 	{
 		mauiFIFO[(muiFIFOFirst + muiFIFOCount) % HCP65_PS2_FIFO_SIZE] = LatchedByte();
 		muiFIFOCount++;
+	}
+	else
+	{
+		muiLost++;
 	}
 }
 
