@@ -24932,7 +24932,7 @@
 	(footprint "HCP65_Parts:HCP65_Instruction_Code"
 		(layer "F.Cu")
 		(uuid "ffc50873-d088-4c4f-8b2f-b8237beec820")
-		(at 181.61 -132.08)
+		(at 181.61 -135.89)
 		(descr "HCP65 Instruction Code")
 		(tags "HCP65 Instruction Code")
 		(property "Reference" "B17"

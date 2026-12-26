@@ -33,3 +33,6 @@ drivers only drive during the read.
    The Hold Count board has a presence pin (B23 pin 12) that the Processor Board leaves unconnected, while this
    board's S11 (B20 pin 28) is tied to GND.  Wiring B23 pin 12 to B20 pin 28 on the Processor Board would give Hold
    Count a presence bit with no change to either daughter board.
+
+   2026-12-26: S11 is to be the Bad Access board's (the Processor Board's Bad Access Detection.txt), so that the kernal can
+   tell whether it is fitted.  That needs fault 1 fixed, and leaves no line for the Hold Count board.
