@@ -22,3 +22,6 @@ HCP65 Video Data Select - schematic faults
 
    Fix: In0 = GND and In1 = Palette Write (In2 stays ~{Memory A}): then Y is
    NOT Palette Write during a Memory A access and 1 otherwise.
+
+   Fixed in the schematic 2026-12-26: IC1 pin 3 is on GND and pin 1 on Palette Write.  The PCB is still to be
+   updated and routed.

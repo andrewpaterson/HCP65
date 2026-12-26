@@ -65,6 +65,7 @@ Update and route
 [ ] Computer/VIA/VIA Control
 [ ] Computer/Video/Video Board - Signals
 [ ] Computer/Video/Video Clock
+[ ] Computer/Video/Video Data Select
 [ ] Computer/Video/Video Signal Dragger
 [ ] Programmers/EPM570 Programmer
 [ ] Speed/Speed

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Video/Video Data Select/Video Data Select.kicad_sch" madeWith="12" contents="7827793228594597778" converted="-542056463470165157" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Video/Video Data Select/Video Data Select.kicad_sch" madeWith="12" contents="-8753687761177038120" converted="-1074643264187426385" pinsPlaced="true">
       <Connector reference="J1" pins="40">
         <ConnectorPin number="1" x="45.719999999999999" y="105.41"/>
         <ConnectorPin number="2" x="45.719999999999999" y="107.95"/>
@@ -174,12 +174,11 @@
       <Tunnel name="~{EP1}" x="50" y="128" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="3.1035714285714282" bottom="0.82857142857142851"/>
       <Tunnel name="~{EP1}" x="155" y="66" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="3.1035714285714282" bottom="0.82857142857142851"/>
       <Tunnel name="3.3V" x="63" y="143" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="3.3V" x="88" y="30" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="DP2" x="50" y="163" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.0249999999999999" bottom="0.65000000000000002"/>
       <Tunnel name="DP2" x="203" y="41" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.0249999999999999" bottom="0.65000000000000002"/>
-      <Tunnel name="Palette Write" x="88" y="28" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="7.5250000000000004" bottom="0.65000000000000002"/>
-      <Tunnel name="Palette Write" x="34" y="59" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="7.5250000000000004" bottom="0.65000000000000002"/>
+      <Tunnel name="Palette Write" x="44" y="62" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="7.5250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="Palette Write" x="60" y="93" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="7.5250000000000004" bottom="0.65000000000000002"/>
+      <Tunnel name="Palette Write" x="88" y="30" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="7.5250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="~{EG0}" x="50" y="108" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="3.3035714285714284" bottom="0.82857142857142851"/>
       <Tunnel name="~{EG0}" x="157" y="37" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="3.3035714285714284" bottom="0.82857142857142851"/>
       <Tunnel name="~{CS Memory B}" x="192" y="58" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="8.2035714285714274" bottom="0.82857142857142851"/>
@@ -192,6 +191,7 @@
       <Tunnel name="GND" x="146" y="32" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="146" y="34" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="26" y="145" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="88" y="28" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="DP0" x="50" y="178" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.0249999999999999" bottom="0.65000000000000002"/>
       <Tunnel name="DP0" x="203" y="37" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.0249999999999999" bottom="0.65000000000000002"/>
       <Tunnel name="~{EP0}" x="50" y="123" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="3.1035714285714282" bottom="0.82857142857142851"/>
@@ -257,6 +257,7 @@
       <Trace x0="135" y0="36" x1="146" y1="36"/>
       <Trace x0="135" y0="40" x1="135" y1="36"/>
       <Trace x0="146" y0="40" x1="135" y1="40"/>
+      <Trace x0="44" y0="62" x1="48" y1="62"/>
       <Trace x0="134" y0="62" x1="144" y1="62"/>
       <Trace x0="134" y0="68" x1="134" y1="62"/>
       <Trace x0="144" y0="68" x1="134" y1="68"/>
@@ -333,9 +334,6 @@
       <Trace x0="41" y0="64" x1="48" y1="64"/>
       <Trace x0="41" y0="63" x1="41" y1="64"/>
       <Trace x0="34" y0="63" x1="41" y1="63"/>
-      <Trace x0="41" y0="62" x1="48" y1="62"/>
-      <Trace x0="41" y0="59" x1="41" y1="62"/>
-      <Trace x0="34" y0="59" x1="41" y1="59"/>
       <Trace x0="182" y0="60" x1="193" y1="60"/>
       <Trace x0="182" y0="31" x1="182" y1="60"/>
       <Trace x0="193" y0="31" x1="182" y1="31"/>
@@ -361,17 +359,11 @@
       <Trace x0="176" y0="58" x1="192" y1="58"/>
       <Trace x0="176" y0="29" x1="176" y1="58"/>
       <Trace x0="157" y0="29" x1="176" y1="29"/>
-      <Trace x0="41" y0="57" x1="41" y1="59"/>
-      <Trace x0="59" y0="57" x1="41" y1="57"/>
-      <Trace x0="59" y0="28" x1="59" y1="57"/>
-      <Trace x0="88" y0="28" x1="59" y1="28"/>
       <Trace x0="34" y0="50" x1="136" y1="50"/>
       <Trace x0="34" y0="40" x1="135" y1="40"/>
-      <Trace x0="60" y0="66" x1="133" y1="66"/>
-      <Trace x0="60" y0="68" x1="60" y1="66"/>
-      <Trace x0="47" y0="68" x1="60" y1="68"/>
-      <Trace x0="47" y0="64" x1="47" y1="68"/>
-      <Trace x0="48" y0="64" x1="47" y1="64"/>
+      <Trace x0="46" y0="57" x1="133" y1="57"/>
+      <Trace x0="46" y0="64" x1="46" y1="57"/>
+      <Trace x0="48" y0="64" x1="46" y1="64"/>
       <Trace x0="34" y0="46" x1="136" y1="46"/>
       <Trace x0="127" y0="28" x1="127" y1="50"/>
       <Trace x0="146" y0="28" x1="127" y1="28"/>

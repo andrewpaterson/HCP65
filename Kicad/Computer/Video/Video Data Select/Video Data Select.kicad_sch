@@ -5506,12 +5506,6 @@
 		(uuid "664ddd13-410a-4914-a7be-ba9427b4caa0")
 	)
 	(junction
-		(at 50.8 77.47)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "8945ecc9-34d3-45fe-a9ad-352f7c16a4c1")
-	)
-	(junction
 		(at 158.75 63.5)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -5728,16 +5722,6 @@
 			(type default)
 		)
 		(uuid "31f67b9f-6766-4197-aa8d-a6a0f719e2f5")
-	)
-	(wire
-		(pts
-			(xy 50.8 77.47) (xy 50.8 35.56)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "34127cff-adef-4da4-bced-04e07f47e923")
 	)
 	(wire
 		(pts
@@ -6231,16 +6215,6 @@
 	)
 	(wire
 		(pts
-			(xy 50.8 35.56) (xy 105.41 35.56)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "e87495e2-f072-4f55-b3d1-7d022f1fdcef")
-	)
-	(wire
-		(pts
 			(xy 44.45 120.65) (xy 45.72 120.65)
 		)
 		(stroke
@@ -6299,7 +6273,7 @@
 		)
 		(uuid "fb19afb0-cb39-4bcb-8c9b-b3f7a6661dde")
 	)
-	(label "Palette Write"
+	(label "GND"
 		(at 105.41 35.56 180)
 		(effects
 			(font
@@ -6929,7 +6903,7 @@
 		)
 		(uuid "a5843adc-88a8-4c26-b93e-7203e46a5b3e")
 	)
-	(label "3.3V"
+	(label "Palette Write"
 		(at 105.41 38.1 180)
 		(effects
 			(font
