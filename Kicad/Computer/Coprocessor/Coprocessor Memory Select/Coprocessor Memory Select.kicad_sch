@@ -10,6 +10,279 @@
 		(rev "V0")
 	)
 	(lib_symbols
+		(symbol "Bourns:CAY16-103J4LF"
+			(pin_names
+				(offset 0.762)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "RN"
+				(at 10.16 5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "CAY16-103J4LF"
+				(at 10.16 3.175 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(bold yes)
+					)
+				)
+			)
+			(property "Footprint" "SamacSys_Parts:CAY16-J4"
+				(at 20.32 -23.495 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "https://www.bourns.com/pdfs/CATCAY.pdf"
+				(at 20.32 -26.035 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Description" "10KΩ 4-array resistor"
+				(at 10.16 -10.795 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Height" ""
+				(at 24.13 -5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Manufacturer_Name" "Bourns"
+				(at 20.32 -31.115 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Manufacturer_Part_Number" "CAY16-103J4LF\n"
+				(at 27.94 -32.385 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Mouser Part Number" "652-CAY16-103J4LF"
+				(at 20.32 -36.195 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Bourns/CAY16-472J4LF?qs=vjljXApjgZXDWSqaYW6%252BOA%3D%3D"
+				(at 20.32 -38.735 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Silkscreen" "10KΩ"
+				(at 10.795 -13.335 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "CAY16-103J4LF_0_0"
+				(pin passive line
+					(at 0 0 0)
+					(length 5.08)
+					(name "R1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -2.54 0)
+					(length 5.08)
+					(name "R2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -5.08 0)
+					(length 5.08)
+					(name "R3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -7.62 0)
+					(length 5.08)
+					(name "R4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 20.32 0 180)
+					(length 5.08)
+					(name "R1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 20.32 -2.54 180)
+					(length 5.08)
+					(name "R2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 20.32 -5.08 180)
+					(length 5.08)
+					(name "R3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 20.32 -7.62 180)
+					(length 5.08)
+					(name "R4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "CAY16-103J4LF_0_1"
+				(polyline
+					(pts
+						(xy 5.08 1.905) (xy 15.24 1.905) (xy 15.24 -9.525) (xy 5.08 -9.525) (xy 5.08 1.905)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Diodes_Inc:AP7365-33WG-7"
 			(pin_names
 				(offset 0.762)
@@ -3759,32 +4032,8 @@
 		(uuid "0536a28f-7803-4300-ad73-02b761c343d1")
 	)
 	(no_connect
-		(at 35.56 46.99)
-		(uuid "05c583e6-b509-42e6-b649-c48e468cdf05")
-	)
-	(no_connect
-		(at 35.56 39.37)
-		(uuid "11941ffe-e13a-4517-aa85-50362466b85e")
-	)
-	(no_connect
-		(at 119.38 63.5)
-		(uuid "13ad3939-6f98-439d-ad56-cba990b87795")
-	)
-	(no_connect
 		(at 58.42 97.79)
 		(uuid "2acb9f61-7e35-41b1-ad56-ec6ab018021d")
-	)
-	(no_connect
-		(at 119.38 76.2)
-		(uuid "2de8c174-4fe5-4510-b6b8-c413f0cc1953")
-	)
-	(no_connect
-		(at 35.56 57.15)
-		(uuid "67542933-a9f0-4991-bd22-faf978ecb0fb")
-	)
-	(no_connect
-		(at 55.88 46.99)
-		(uuid "c6998d32-366e-41c0-a9d9-85c7d80fe522")
 	)
 	(no_connect
 		(at 119.38 78.74)
@@ -3793,6 +4042,46 @@
 	(no_connect
 		(at 119.38 66.04)
 		(uuid "daec5627-aeef-4eba-aa1c-78e6041da628")
+	)
+	(no_connect
+		(at 119.38 58.42)
+		(uuid "be149a1f-435f-4ce8-a669-34d39db9cfa7")
+	)
+	(no_connect
+		(at 119.38 60.96)
+		(uuid "db73637f-39d6-4ff2-8b4d-8cf19d411e8b")
+	)
+	(no_connect
+		(at 119.38 73.66)
+		(uuid "aa117a75-f72e-4fd7-a5b8-47ba847ff079")
+	)
+	(no_connect
+		(at 119.38 71.12)
+		(uuid "b17cb322-4350-4c9b-ab4d-aa0df8d0d5a8")
+	)
+	(no_connect
+		(at 175.26 58.42)
+		(uuid "ed74f143-83d9-4e19-a533-768c7cb28206")
+	)
+	(no_connect
+		(at 175.26 60.96)
+		(uuid "0f19b182-15a9-4cf9-be45-49f19309ff69")
+	)
+	(no_connect
+		(at 175.26 63.5)
+		(uuid "9effa756-a277-402f-b997-32c609f82756")
+	)
+	(no_connect
+		(at 175.26 76.2)
+		(uuid "c053196f-53cd-4e88-9cbe-b9fc4a03c3ce")
+	)
+	(no_connect
+		(at 175.26 73.66)
+		(uuid "59756c58-5715-4815-a611-79e791a680a9")
+	)
+	(no_connect
+		(at 175.26 71.12)
+		(uuid "54258c2d-7dc6-4455-b7fb-c75163210188")
 	)
 	(wire
 		(pts
@@ -4114,6 +4403,16 @@
 		)
 		(uuid "feb3deef-e76a-48e4-b26d-4caacefc88ec")
 	)
+	(wire
+		(pts
+			(xy 55.88 46.99) (xy 57.15 46.99)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4a0f5699-e326-4d5a-b058-f9601d1911e5")
+	)
 	(label "GND"
 		(at 27.94 110.49 0)
 		(effects
@@ -4224,26 +4523,6 @@
 		)
 		(uuid "39a24d98-79fa-4707-8558-ed3cf9b2830c")
 	)
-	(label "M~{Memory4•5}"
-		(at 119.38 71.12 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "3c71401d-ab75-420f-899e-15bb3104fef6")
-	)
-	(label "M~{Memory0•1}"
-		(at 119.38 58.42 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "412c362a-1dca-452d-b06d-3521013b443f")
-	)
 	(label "~{INT0•1}"
 		(at 149.86 31.75 180)
 		(effects
@@ -4304,17 +4583,7 @@
 		)
 		(uuid "4be0ff09-98f3-4e02-aeee-e37e904267a2")
 	)
-	(label "M~{Memory2•3}"
-		(at 119.38 60.96 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "4d084505-74c7-4e50-9928-d13d6d955b4d")
-	)
-	(label "GND"
+	(label "CAccess2"
 		(at 93.98 71.12 180)
 		(effects
 			(font
@@ -4504,7 +4773,7 @@
 		)
 		(uuid "9dda25f8-f354-4e14-b203-c76d4196bd02")
 	)
-	(label "GND"
+	(label "CAccess0"
 		(at 93.98 58.42 180)
 		(effects
 			(font
@@ -4593,16 +4862,6 @@
 			(justify right bottom)
 		)
 		(uuid "bcc90e9c-6212-4ef6-96d4-da1fd519af1f")
-	)
-	(label "M~{Memory6•7}"
-		(at 119.38 73.66 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "cc521f4c-0b24-4cd4-8d95-9c2d066aa5cb")
 	)
 	(label "AM20"
 		(at 93.98 60.96 180)
@@ -4743,6 +5002,226 @@
 			(justify right bottom)
 		)
 		(uuid "feee6660-e496-4d37-bda8-5bba5f87afc7")
+	)
+	(label "M~{Memory0•1}"
+		(at 119.38 63.5 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "cf885d29-af64-4cce-84a9-b8909a3d849c")
+	)
+	(label "M~{Memory4•5}"
+		(at 119.38 76.2 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "f9c8d313-d5dd-4fe1-ac42-388ae1086906")
+	)
+	(label "~{Memory A}"
+		(at 149.86 55.88 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "03b280c2-c43d-457e-93f2-65f001d9ca62")
+	)
+	(label "AM20"
+		(at 149.86 60.96 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "87234fef-9877-4885-a1c1-b06803de476f")
+	)
+	(label "CAccess1"
+		(at 149.86 58.42 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "8998fa32-c80e-48c3-ac2d-a63d1c90fe6c")
+	)
+	(label "M~{Memory2•3}"
+		(at 175.26 66.04 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "241f7d6a-e282-4bd4-8350-53ddcd766a53")
+	)
+	(label "GND"
+		(at 149.86 78.74 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "e09962f2-50df-4b51-8ad9-50ca938d8bbe")
+	)
+	(label "M~{Memory6•7}"
+		(at 175.26 78.74 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "8f38e148-bf37-46fb-a395-b96dd0b8871b")
+	)
+	(label "CAccess3"
+		(at 149.86 71.12 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "73078fd7-5f90-42c5-9001-06243ed6840b")
+	)
+	(label "AM20"
+		(at 149.86 73.66 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "67b5b8a1-9840-4d70-9e52-480767e84b04")
+	)
+	(label "~{Memory B}"
+		(at 149.86 68.58 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "f74416a0-bfd5-431e-b233-9c35d8867ac6")
+	)
+	(label "3.3V"
+		(at 175.26 55.88 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "e75dc0aa-5f01-4f2b-8785-7b56738d4cb4")
+	)
+	(label "~{INT0}"
+		(at 58.42 74.93 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "0013b501-ebe3-445f-80cb-c075c51a3d45")
+	)
+	(label "~{INT1}"
+		(at 58.42 77.47 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "8e957e27-4640-43ce-b206-d84b62dd0a14")
+	)
+	(label "~{INT2}"
+		(at 58.42 80.01 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "990fdec5-470c-47e8-8d21-e4fe31376846")
+	)
+	(label "~{INT3}"
+		(at 58.42 82.55 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "20972d94-afa8-4cc7-805e-4bfe88b880d1")
+	)
+	(label "3.3V"
+		(at 78.74 82.55 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "bb06df1e-0a46-4632-80ef-1f7dd4616fc0")
+	)
+	(label "3.3V"
+		(at 78.74 80.01 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "3576f518-c0fd-484d-8884-d0a2c532837b")
+	)
+	(label "3.3V"
+		(at 78.74 77.47 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "55f9505c-f367-4916-839d-0ea1f7402c99")
+	)
+	(label "3.3V"
+		(at 78.74 74.93 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "3c0e80b1-e3a7-4d42-853c-dd1bcf90d89e")
+	)
+	(label "3.3V"
+		(at 55.88 119.38 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "a7c2ba04-4d91-429b-ba22-64858ed14ded")
+	)
+	(label "GND"
+		(at 60.96 119.38 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "8614fb1b-03e3-47d7-8f6f-28f29b7da455")
 	)
 	(global_label "M~{Memory6}"
 		(shape output)
@@ -5412,6 +5891,102 @@
 					(size 1.27 1.27)
 				)
 				(justify right)
+				(hide yes)
+			)
+		)
+	)
+	(global_label "CAccess0"
+		(shape input)
+		(at 35.56 39.37 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.2)
+				(bold yes)
+			)
+			(justify right)
+		)
+		(uuid "ee68fe74-2352-45c1-92bb-7eab0f794779")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 28.4624 39.37 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+				(hide yes)
+			)
+		)
+	)
+	(global_label "CAccess1"
+		(shape input)
+		(at 35.56 46.99 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.2)
+				(bold yes)
+			)
+			(justify right)
+		)
+		(uuid "0196bab1-0eb8-42b1-86a4-2d9124245de8")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 28.4624 46.99 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+				(hide yes)
+			)
+		)
+	)
+	(global_label "CAccess2"
+		(shape input)
+		(at 35.56 57.15 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.2)
+				(bold yes)
+			)
+			(justify right)
+		)
+		(uuid "f73a9481-b284-4e42-ae9a-b65c93644994")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 28.4624 57.15 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+				(hide yes)
+			)
+		)
+	)
+	(global_label "CAccess3"
+		(shape input)
+		(at 57.15 46.99 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.2)
+				(bold yes)
+			)
+			(justify left)
+		)
+		(uuid "cebf7167-b0fc-4d8a-ac0f-8d7087c79353")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 66.3642 46.99 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
 				(hide yes)
 			)
 		)
@@ -7243,6 +7818,390 @@
 			(project "Sound Board"
 				(path "/8357857d-ab8c-4646-b786-aad4001c0a6b"
 					(reference "C23")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Nexperia:74LVC139PW,118")
+		(at 149.86 55.88 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "a5140f77-38c5-47e1-a6a1-3ac6eb19384d")
+		(property "Reference" "IC2"
+			(at 162.56 50.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "74LVC139PW,118"
+			(at 162.56 52.705 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+					(bold yes)
+				)
+			)
+		)
+		(property "Footprint" "SamacSys_Parts:SOP65P640X110-16N"
+			(at 178.435 91.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC139.pdf"
+			(at 178.435 93.98 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Description" "2-to-4 decoder"
+			(at 162.56 81.915 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Height" "1.1"
+			(at 178.435 99.06 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Mouser Part Number" "771-74LVC139PW-T"
+			(at 178.435 101.6 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Nexperia/74LVC139PW118?qs=me8TqzrmIYVduxUT%2FTAZPg%3D%3D"
+			(at 178.435 104.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer_Name" "Nexperia"
+			(at 178.435 106.68 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer_Part_Number" "74LVC139PW,118"
+			(at 178.435 109.22 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Silkscreen" "74LVC139"
+			(at 178.435 96.52 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(pin "3"
+			(uuid "250801d0-8e38-4747-87f4-9da4273e4ac4")
+		)
+		(pin "16"
+			(uuid "e87f4f27-25cf-4cfb-95fc-85c2485b0f98")
+		)
+		(pin "15"
+			(uuid "51e350d5-5836-494b-b67c-e2db882df124")
+		)
+		(pin "5"
+			(uuid "6d7cb032-5311-4562-8f2b-c82cc6ef2ded")
+		)
+		(pin "6"
+			(uuid "07ac79ba-68d1-45b6-8e1f-1e5494a6dcac")
+		)
+		(pin "14"
+			(uuid "45e5e4f3-5a92-46aa-9783-edf37f0c3f40")
+		)
+		(pin "8"
+			(uuid "d600c40c-6a62-4747-a2fd-462359858eb4")
+		)
+		(pin "7"
+			(uuid "96f3522c-0cce-47cc-8bc8-6784d4b005fb")
+		)
+		(pin "11"
+			(uuid "b1093b25-31ac-4394-b759-88cb8ba78573")
+		)
+		(pin "9"
+			(uuid "72281e5b-37f7-4116-af6c-1c57fb4d8a39")
+		)
+		(pin "12"
+			(uuid "5644ad50-2b7b-4579-aedf-5ad9e3374934")
+		)
+		(pin "10"
+			(uuid "4e7b6837-927e-45be-b724-c5fbbe6d8e3f")
+		)
+		(pin "13"
+			(uuid "50362290-ff6c-4d3c-bbdd-de5ba9148f56")
+		)
+		(pin "2"
+			(uuid "d2df617a-50c8-4ea0-8ab4-d0ff7bb3a9e3")
+		)
+		(pin "4"
+			(uuid "27f5b250-03e4-47b1-aa85-e0eb07556f69")
+		)
+		(pin "1"
+			(uuid "7134e014-d077-461a-9c74-091a6f52c129")
+		)
+		(instances
+			(project "Sound"
+				(path "/8357857d-ab8c-4646-b786-aad4001c0a6b/f77e925c-a0a2-46fc-a442-a4077818f930"
+					(reference "IC2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Bourns:CAY16-103J4LF")
+		(at 58.42 74.93 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "9a7db8a3-26f0-4454-bd60-330a1be2670e")
+		(property "Reference" "RN1"
+			(at 68.58 69.85 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "CAY16-103J4LF"
+			(at 68.58 71.755 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+					(bold yes)
+				)
+			)
+		)
+		(property "Footprint" "SamacSys_Parts:CAY16-J4"
+			(at 78.74 98.425 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.bourns.com/pdfs/CATCAY.pdf"
+			(at 78.74 100.965 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Description" "10KΩ 4-array resistor"
+			(at 68.58 85.725 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Height" ""
+			(at 82.55 80.01 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer_Name" "Bourns"
+			(at 78.74 106.045 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer_Part_Number" "CAY16-103J4LF\n"
+			(at 86.36 107.315 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Mouser Part Number" "652-CAY16-103J4LF"
+			(at 78.74 111.125 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Bourns/CAY16-472J4LF?qs=vjljXApjgZXDWSqaYW6%252BOA%3D%3D"
+			(at 78.74 113.665 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Silkscreen" "10KΩ"
+			(at 69.215 88.265 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "784ceaa2-ea8a-49f1-8024-c53b479c9db7")
+		)
+		(pin "2"
+			(uuid "92eda363-a702-4b74-b865-2edfbc783f3c")
+		)
+		(pin "3"
+			(uuid "b7c131e9-1878-4fa1-b0e6-fe6b91306aa9")
+		)
+		(pin "4"
+			(uuid "541c7d89-5960-44f2-a609-c73a78baf32a")
+		)
+		(pin "5"
+			(uuid "fc295fbf-8792-47d9-9e76-d2115d35af1d")
+		)
+		(pin "6"
+			(uuid "4f598724-405d-4d6e-bf7f-27d931adcbe7")
+		)
+		(pin "7"
+			(uuid "4525f034-ed41-4652-94f3-a013de89ca43")
+		)
+		(pin "8"
+			(uuid "52bc51b8-4cd2-42be-b674-21bc9d0bdc21")
+		)
+		(instances
+			(project "Sound"
+				(path "/8357857d-ab8c-4646-b786-aad4001c0a6b/f77e925c-a0a2-46fc-a442-a4077818f930"
+					(reference "RN1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "HCP65:C_0805")
+		(at 55.88 119.38 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "4eba8277-df04-4cc9-b03d-dbbdc70b4452")
+		(property "Reference" "C7"
+			(at 58.166 116.84 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1μF"
+			(at 58.42 121.92 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "SamacSys_Parts:C_0805"
+			(at 72.644 127 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 58.1025 119.0625 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 55.88 119.38 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "49d32d2b-419a-4da7-8ec5-f8be6358cb28")
+		)
+		(pin "2"
+			(uuid "7486c575-662e-4ff5-9a83-d5bf495aad11")
+		)
+		(instances
+			(project "Sound"
+				(path "/8357857d-ab8c-4646-b786-aad4001c0a6b/f77e925c-a0a2-46fc-a442-a4077818f930"
+					(reference "C7")
 					(unit 1)
 				)
 			)

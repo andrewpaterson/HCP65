@@ -67,6 +67,10 @@ Found in the socket review of 2026-11-23
    processor touches a coprocessor's memory window while that coprocessor owns it (CAccess = 0), DM is switched onto
    its memory bus mid-cycle.  It is safe only if software never does that.
 
+   Fixed 2026-12-26 on the Coprocessor Memory Select board, whose spare pins 7, 10, 14 and 23 (B31) this board joins
+   to CAccess0-3: a transceiver is on only while its coprocessor's CAccess is 1.  This covers the Additional board's
+   too.  The PCB is still to be updated and routed.
+
 5. The W65C816 Minimal's data transceiver is the wrong way round (B2, B6)
 
    Confirmed: the 65816 (5V) is on the 74LVC4245's 3.3V B port and the connector on its 5V A port.  Reads give the
@@ -80,6 +84,10 @@ Found in the socket review of 2026-11-23
    Nothing resets B33 (Register 8bit: CAccess0-3, CRun0-3) or B9's F0-F3 latch, which drives C~Reset0-3.  So the
    coprocessors' run, reset and bus ownership come up random.  (Related to fault 1.)
 
+   Fixed 2026-12-26: B33 is cleared by ~{Reset} on its pin 32 (it was ~{OE}, on GND), and B9 was already since fault
+   9.  After a reset each coprocessor is held in reset, has its memory and has its clock.  The PCB is still to be
+   updated and routed.
+
 
 Found in the review of 2026-11-23
 ---------------------------------
@@ -89,7 +97,7 @@ the 1KB device ROM IC1 at $000 and the registers at $400).  Register $403 (B33, 
 in bits 0-3 and CRun0-3 in bits 4-7; Flags $402 (B9) holds C~{Reset}0-3 in F0-F3.  CAccess = 0 gives a coprocessor
 its 1MB (the 74LVC157 Selectors pick their A inputs, and the Minimal's ~DE is enabled); CAccess = 1 gives it to the
 main bus, as window A or B (B31 decodes AM19, AM20, ~{Memory A} and ~{Memory B} into M~{Memory0-7}).  CRun = 1 stops
-a coprocessor's clock (B34's flip-flop forces CPHI2 high); CRun = 0 runs it.  Each Coprocessor Support's INT is read
+a coprocessor's clock (B34's flip-flop holds CPHI2 low); CRun = 0 runs it.  Each Coprocessor Support's INT is read
 in State $404 bits 0-3 and cleared by writing $404-$407; their ~INT are ANDed on B31 into the Flags board's interrupt.
 Coprocessors 2 and 3 are on Coprocessor Board - Additional, which plugs onto J2-J7; every header's pins line up one
 to one with the Additional board's J8-J13, on the PCB and in the schematic.  The host boards have no 74LVC02s of
@@ -124,6 +132,9 @@ their own.
 
    Fix: 10K pull-ups to 5V on ~{INT}0-3 and 10K pull-downs on INT0-3, on this board.
 
+   Fixed in the schematic 2026-12-26: RN1 (CAY16-103J4LF, 10K) pulls INT0-3 down here, and an RN1 on the Coprocessor
+   Memory Select board pulls ~{INT}0-3 up to its 3.3V.  The PCB is still to be updated and routed.
+
 9. Possible: a write to the Flags can pulse the coprocessors' resets (B9 F0-F3, C~{Reset}0-3)
 
    C~{Reset}0-3 come straight from the Flags board's IC8, a 74LVC573 that is transparent while Write Flags is high.
@@ -156,6 +167,9 @@ their own.
    Fix: stop the clock with PHI2 low (the W65C816S can hold PHI2 in either state), where ~{RD} and ~{WD} are both
    inactive: for example clock B34's flip-flop on the 40MHz falling edge and AND its ~Q into PHI2.  The driver must
    set CRun in one write and change CAccess in a later one.
+
+   Fixed 2026-12-26 on the Coprocessor Clock board: CPHI2 stops low.  The driver must still set CRun in one write and
+   change CAccess in a later one, which COPROC.DRV does.
 
 11. Possible: IC3 (LD1117S50C) dissipation
 

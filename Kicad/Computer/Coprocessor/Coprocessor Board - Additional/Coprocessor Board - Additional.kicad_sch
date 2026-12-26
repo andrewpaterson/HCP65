@@ -5145,10 +5145,10 @@
 						)
 					)
 				)
-				(pin output inverted
-					(at 35.56 -12.7 180)
+				(pin input inverted
+					(at -5.08 -5.08 0)
 					(length 5.08)
-					(name "~{CAMemory0}"
+					(name "~{PHI2}"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -20205,7 +20205,7 @@
 		)
 		(uuid "3e568d0d-07a2-48d6-a550-c928889509b4")
 	)
-	(label "~{CA3MMemory0}"
+	(label "CA3M19"
 		(at 318.77 248.92 180)
 		(effects
 			(font
@@ -20645,16 +20645,6 @@
 		)
 		(uuid "519f17d7-5ebc-42c5-a58e-cf04b765b91c")
 	)
-	(label "~{CA3MMemory0}"
-		(at 434.34 320.04 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "51a3eb35-07aa-4371-80f2-a0c7f47dda93")
-	)
 	(label "~{CA3MMemory1}"
 		(at 434.34 322.58 0)
 		(effects
@@ -20774,16 +20764,6 @@
 			(justify right bottom)
 		)
 		(uuid "581d7ba6-582f-4911-ab83-dd947598fad5")
-	)
-	(label "~{CA2MMemory0}"
-		(at 434.34 138.43 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "584766ca-9ccb-4333-b730-5c59bde54813")
 	)
 	(label "Q3D7"
 		(at 245.11 289.56 270)
@@ -21695,7 +21675,7 @@
 		)
 		(uuid "8d65dae3-adf3-4f32-8cf5-e298d667c30c")
 	)
-	(label "~{CA2MMemory0}"
+	(label "CA2M19"
 		(at 318.77 67.31 180)
 		(effects
 			(font
@@ -24494,6 +24474,26 @@
 			(justify left bottom)
 		)
 		(uuid "08c6aa82-697f-427b-9264-afdead0c4d5a")
+	)
+	(label "~{CPHI22}"
+		(at 393.7 130.81 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "207a0813-4425-4180-a17b-0b5a16bbe272")
+	)
+	(label "~{CPHI23}"
+		(at 393.7 312.42 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "bf2e3bc9-735d-4335-a799-b3337c1cbec9")
 	)
 	(symbol
 		(lib_id "HCP65:Selector_12bit")

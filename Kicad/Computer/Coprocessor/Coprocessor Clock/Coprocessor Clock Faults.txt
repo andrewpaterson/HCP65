@@ -3,13 +3,13 @@ Coprocessor Clock - schematic faults
 
 From the review of 2026-11-23.
 
-What the board does: IC13 (74LVC1G04) inverts the incoming 40MHz, which then goes through R6 (47 ohm, with C3 5pF)
-to both halves of IC10 (74LVC74) and to IC11 (74LVC32).  Each half of IC10 samples CRun0/CRun1 on the rising edge of
-the inverted clock, and IC11 makes CPHI2_0/CPHI2_1 = (inverted 40MHz) OR Q, so a high Q holds that coprocessor's PHI2
-high and a low Q lets it run.  Q only changes just after the inverted clock rises, while the OR's output is already
-high, so starting and stopping don't make short pulses.  ~{Reset} clears both flip-flops, so the clocks run during
-reset.  The 40MHz comes from the Coprocessor Memory Select board's Y1 (XLH735040, a 40.000MHz oscillator).  The
-pinouts agree with the datasheets.
+What the board does: IC13 (74LVC2G04) inverts the incoming 40MHz, which then goes through R6 (47 ohm, with C3 5pF) to
+IC11 (74LVC08).  IC13's second gate inverts it again to clock IC12 and IC10 (74LVC74), which take in CRun0/CRun1 one
+after the other as the inverted clock falls.  IC11 makes CPHI2_0/CPHI2_1 = (inverted 40MHz) AND IC10's ~Q, so CRun
+high holds that coprocessor's PHI2 low and CRun low lets it run.  ~Q only changes just after the inverted clock
+falls, while the AND's output is already low, so starting and stopping don't make short pulses.  ~{Reset} clears the
+flip-flops, so the clocks run during reset.  The 40MHz comes from the Coprocessor Memory Select board's Y1
+(XLH735040, a 40.000MHz oscillator).  The pinouts agree with the datasheets.
 
 1. At 40MHz a memory read doesn't fit in the cycle (IC11, IC13)
 
@@ -54,3 +54,12 @@ Found by simulating the machine in LogiCim, 2026-12-24
 
    Fixed in the schematic 2026-12-24: IC12, a 74LVC74, takes in CRun0 and CRun1, and IC10 takes them from it.  C5 is its
    1µF.  A coprocessor now starts and stops one clock later (25ns at 40MHz).  The PCB is still to be updated and routed.
+
+
+Stopping with the clock low
+---------------------------
+
+Changed in the schematic 2026-12-26 for the Coprocessor Board - Main's fault 10: a coprocessor stopped with PHI2
+high, in the middle of a write if it was writing.  IC11 is now a 74LVC08 and IC13 a 74LVC2G04, whose second gate
+clocks IC10 and IC12, so it stops with PHI2 low, where its write strobe is off.  The W65C816S can be held in either
+state.  The PCB is still to be updated and routed.
