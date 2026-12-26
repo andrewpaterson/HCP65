@@ -3305,3 +3305,40 @@ int main()
 	char m = 0;
 	return b.k + d.k + a.F(a) + a.F(c) + a.G(0, &n) + a.G(0, &m) + a.S(a, 0) + a.S(c, 0) + (a + b) + (a + c) + i.F(i) * 2 + i.F(j);
 }
+
+### TempFriendDefinedNamesParameters | 69 | 14.5.4 [temp.friend] p4: a friend function defined in a class template names the template's parameters in its body and default arguments, a local class, a lambda and a deduced result, each instance's its own
+template<class U, int N> struct C
+{
+	U v;
+	static int s;
+	C(U n) : v(n) { }
+	friend int Size(const C&, int n = sizeof(U) * N) { U a[N]; return sizeof(a) + n; }
+	friend auto Get(const C& c) { U u = c.v; return u; }
+	friend C operator+(const C& a, const C& b) { C r(U(a.v + b.v)); return r; }
+	friend void Swap(C& a, C& b) { U t = a.v; a.v = b.v; b.v = t; }
+	friend int Local(const C& c) { struct L { U u; }; L l = { c.v }; auto f = [](U u) { return u + 1; }; return f(l.u); }
+	friend int Count(const C&) { static int n = 0; C::s++; return ++n; }
+	friend constexpr int Times(U n) { return n * N; }
+	int Call() { return Local(*this); }
+	struct I { friend int Inner(const I&) { U u = 9; return u; } };
+};
+template<class U, int N> int C<U, N>::s = 0;
+template<class... U> struct P { friend int Sizes(const P&) { int a[] = { int(sizeof(U))... }; return a[0] + a[1] + sizeof...(U); } };
+int main()
+{
+	C<char, 3> a(5), b(6);
+	C<signed char, 2> c(7);
+	Swap(a, b);
+	Count(a);
+	Count(a);
+	Count(c);
+	C<char, 3>::I i;
+	P<char, signed char> p;
+	return Size(a) + Size(c) + (Get(a) == 6) + Get(a + 4) + a.Call() + Local(c) + Count(a) * 2 + Count(c) + C<char, 3>::s + C<signed char, 2>::s + Inner(i) + Sizes(p) + (Get(b) == 5) + 6;
+}
+
+### TempFriendDefinedTwiceRefused | REFUSED | 14.5.4 [temp.friend] p4, 3.2 [basic.def.odr] p1: one that doesn't name them, and has no parameter of the class, is defined again by the second instance
+template<class U> struct C { friend int F(int n) { return n; } };
+C<int> a;
+C<char> b;
+int main() { return 0; }

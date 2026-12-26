@@ -33190,6 +33190,47 @@ static const SConformanceCase gasConformanceClause14[] =
 		"	return b.k + d.k + a.F(a) + a.F(c) + a.G(0, &n) + a.G(0, &m) + a.S(a, 0) + a.S(c, 0) + (a + b) + (a + c) + i.F(i) * 2 + i.F(j);\n"
 		"}\n"
 	},
+	//14.5.4 [temp.friend] p4: a friend function defined in a class template names the template's parameters in its body and default arguments, a local class, a lambda and a deduced result, each instance's its own
+	{
+		"TempFriendDefinedNamesParameters", 69,
+		"template<class U, int N> struct C\n"
+		"{\n"
+		"	U v;\n"
+		"	static int s;\n"
+		"	C(U n) : v(n) { }\n"
+		"	friend int Size(const C&, int n = sizeof(U) * N) { U a[N]; return sizeof(a) + n; }\n"
+		"	friend auto Get(const C& c) { U u = c.v; return u; }\n"
+		"	friend C operator+(const C& a, const C& b) { C r(U(a.v + b.v)); return r; }\n"
+		"	friend void Swap(C& a, C& b) { U t = a.v; a.v = b.v; b.v = t; }\n"
+		"	friend int Local(const C& c) { struct L { U u; }; L l = { c.v }; auto f = [](U u) { return u + 1; }; return f(l.u); }\n"
+		"	friend int Count(const C&) { static int n = 0; C::s++; return ++n; }\n"
+		"	friend constexpr int Times(U n) { return n * N; }\n"
+		"	int Call() { return Local(*this); }\n"
+		"	struct I { friend int Inner(const I&) { U u = 9; return u; } };\n"
+		"};\n"
+		"template<class U, int N> int C<U, N>::s = 0;\n"
+		"template<class... U> struct P { friend int Sizes(const P&) { int a[] = { int(sizeof(U))... }; return a[0] + a[1] + sizeof...(U); } };\n"
+		"int main()\n"
+		"{\n"
+		"	C<char, 3> a(5), b(6);\n"
+		"	C<signed char, 2> c(7);\n"
+		"	Swap(a, b);\n"
+		"	Count(a);\n"
+		"	Count(a);\n"
+		"	Count(c);\n"
+		"	C<char, 3>::I i;\n"
+		"	P<char, signed char> p;\n"
+		"	return Size(a) + Size(c) + (Get(a) == 6) + Get(a + 4) + a.Call() + Local(c) + Count(a) * 2 + Count(c) + C<char, 3>::s + C<signed char, 2>::s + Inner(i) + Sizes(p) + (Get(b) == 5) + 6;\n"
+		"}\n"
+	},
+	//14.5.4 [temp.friend] p4, 3.2 [basic.def.odr] p1: one that doesn't name them, and has no parameter of the class, is defined again by the second instance
+	{
+		"TempFriendDefinedTwiceRefused", CONFORMANCE_REFUSED,
+		"template<class U> struct C { friend int F(int n) { return n; } };\n"
+		"C<int> a;\n"
+		"C<char> b;\n"
+		"int main() { return 0; }\n"
+	},
 	//14.5.2 [temp.mem] p2: a local class has no member templates
 	{
 		"TempLocalClassMemberTemplateRefused", CONFORMANCE_REFUSED,
