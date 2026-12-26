@@ -49,19 +49,19 @@
       <Column pins="~{RD}"/>
       <Column pins="~{Device Interrupt}_{ 1..7}"/>
       <Column pins="~{Device Interrupt}_{ 16..19}"/>
-      <Column pins="~{Device Enable}_{ 1..7}"/>
-      <Column pins="~{Device Enable}_{ 16..19}"/>
+      <Column pins="~{Device Reset}_{ 1..7}"/>
+      <Column pins="~{Device Reset}_{ 16..19}"/>
       <Column pins="~{Interrupt}_{Device}1..~{Interrupt}_{Device}7"/>
       <Column pins="~{Interrupt}_{Device}16..~{Interrupt}_{Device}19"/>
-      <Column pins="~{Enable}_{Device}1..~{Enable}_{Device}7"/>
-      <Column pins="~{Enable}_{Device}16..~{Enable}_{Device}19"/>
+      <Column pins="~{Reset}_{Device}1..~{Reset}_{Device}7"/>
+      <Column pins="~{Reset}_{Device}16..~{Reset}_{Device}19"/>
       <Column pins="D0..D7"/>
       <Row cells="1 1 1 1 1 2A 5 33 9 Z" note="Not read"/>
       <Row cells="1 0 1 1 1 2A 5 33 9 Z" note="No strobe"/>
       <Row cells="0 1 1 1 1 2A 5 33 9 Z" note="Another register"/>
       <Row cells="0 0 1 1 1 2A 5 33 9 =55" note="Interrupts 1 to 7"/>
       <Row cells="0 1 0 1 1 2A 5 33 9 =F5" note="16 to 19"/>
-      <Row cells="0 1 1 0 1 2A 5 33 9 =67" note="Enables 1 to 7"/>
+      <Row cells="0 1 1 0 1 2A 5 33 9 =67" note="Resets 1 to 7"/>
       <Row cells="0 1 1 1 0 2A 5 33 9 =F9" note="16 to 19"/>
       <Row cells="0 0 1 1 1 55 A 4C 6 =AB" note="and the other bits"/>
       <Row cells="0 1 0 1 1 55 A 4C 6 =FA"/>
