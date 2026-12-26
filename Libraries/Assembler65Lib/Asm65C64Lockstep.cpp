@@ -21,6 +21,7 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 #include <string.h>
 #include "BaseLib/ConstructorCall.h"
 #include "BaseLib/PointerFunctions.h"
+#include "MicroprocessorLib/SimulatorDifference.h"
 #include "Asm65C64Lockstep.h"
 
 
@@ -108,7 +109,7 @@ bool CAsm65C64Lockstep::Step(void)
 
 	szDifferences.Init();
 	mpcFast->AppendDifferences(pcSim, &szDifferences);
-	mpcFast->AppendDifference(&szDifferences, "Running", bSim, bFast);
+	AppendSimulatorDifference(&szDifferences, "Running", bSim, bFast);
 	if (!szDifferences.Empty())
 	{
 		mszDifferences.Append("Step ");
