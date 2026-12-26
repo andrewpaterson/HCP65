@@ -215,3 +215,32 @@ int main() { C c; return F(&c); }
 class C { template<class T> friend int F(const C&, T a, int b = 3) { return a + b; } };
 template<class T> int F(const C&, T a, int b);
 int main() { C c; return F(c, 1); }
+
+### DeclaratorFunctionReturnsConst | 59 | 8.3.5 [dcl.fct] p7: a function that returns const int is of another type than one that returns int, for a specialisation, a deduced type, an overload and a pointer to a member
+template<class A, class B> struct Is { static const int v = 0; };
+template<class A> struct Is<A, A> { static const int v = 1; };
+template<class T> struct X { static const int v = 0; };
+template<class R> struct X<R()> { static const int v = 1 + Is<R, const int>::v; };
+struct S { const int f() { return 5; } };
+template<class R> int Of(R (*)()) { return Is<R, const int>::v; }
+const int A() { return 9; }
+int B() { return 1; }
+int H(const int (*p)()) { return p(); }
+int H(int (*p)()) { return p() + 20; }
+template<class T> const T Mk(T n) { return n; }
+int main()
+{
+	const int (S::*p)() = &S::f;
+	const int (*q)(int) = Mk<int>;
+	S s;
+	return Is<decltype(A), int()>::v * 100 + Is<const int (S::*)(), int (S::*)()>::v * 100 + X<const int()>::v + (Of(A) - Of(B))
+		+ H(A) + H(B) + (s.*p)() + q(6) + (X<int()>::v + Is<decltype(A), const int()>::v) * 7 + Is<int(const int), int(int)>::v;
+}
+
+### DeclaratorFunctionReturnsConstPointerRefused | REFUSED | 8.3.5 [dcl.fct] p7, 4.3 [conv.func] p1: nor does a pointer to one point to the other
+const int Num() { return 5; }
+int main() { int (*p)() = Num; return p(); }
+
+### DeclaratorFunctionReturnsConstMemberRefused | REFUSED | 8.3.5 [dcl.fct] p7: nor a pointer to a member
+struct S { const int f() { return 5; } };
+int main() { int (S::*p)() = &S::f; S s; return (s.*p)(); }

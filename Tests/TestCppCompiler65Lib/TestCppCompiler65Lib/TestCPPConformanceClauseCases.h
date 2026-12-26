@@ -17274,6 +17274,41 @@ static const SConformanceCase gasConformanceClause8[] =
 		"template<class T> int F(const C&, T a, int b);\n"
 		"int main() { C c; return F(c, 1); }\n"
 	},
+	//8.3.5 [dcl.fct] p7: a function that returns const int is of another type than one that returns int, for a specialisation, a deduced type, an overload and a pointer to a member
+	{
+		"DeclaratorFunctionReturnsConst", 59,
+		"template<class A, class B> struct Is { static const int v = 0; };\n"
+		"template<class A> struct Is<A, A> { static const int v = 1; };\n"
+		"template<class T> struct X { static const int v = 0; };\n"
+		"template<class R> struct X<R()> { static const int v = 1 + Is<R, const int>::v; };\n"
+		"struct S { const int f() { return 5; } };\n"
+		"template<class R> int Of(R (*)()) { return Is<R, const int>::v; }\n"
+		"const int A() { return 9; }\n"
+		"int B() { return 1; }\n"
+		"int H(const int (*p)()) { return p(); }\n"
+		"int H(int (*p)()) { return p() + 20; }\n"
+		"template<class T> const T Mk(T n) { return n; }\n"
+		"int main()\n"
+		"{\n"
+		"	const int (S::*p)() = &S::f;\n"
+		"	const int (*q)(int) = Mk<int>;\n"
+		"	S s;\n"
+		"	return Is<decltype(A), int()>::v * 100 + Is<const int (S::*)(), int (S::*)()>::v * 100 + X<const int()>::v + (Of(A) - Of(B))\n"
+		"		+ H(A) + H(B) + (s.*p)() + q(6) + (X<int()>::v + Is<decltype(A), const int()>::v) * 7 + Is<int(const int), int(int)>::v;\n"
+		"}\n"
+	},
+	//8.3.5 [dcl.fct] p7, 4.3 [conv.func] p1: nor does a pointer to one point to the other
+	{
+		"DeclaratorFunctionReturnsConstPointerRefused", CONFORMANCE_REFUSED,
+		"const int Num() { return 5; }\n"
+		"int main() { int (*p)() = Num; return p(); }\n"
+	},
+	//8.3.5 [dcl.fct] p7: nor a pointer to a member
+	{
+		"DeclaratorFunctionReturnsConstMemberRefused", CONFORMANCE_REFUSED,
+		"struct S { const int f() { return 5; } };\n"
+		"int main() { int (S::*p)() = &S::f; S s; return (s.*p)(); }\n"
+	},
 };
 
 

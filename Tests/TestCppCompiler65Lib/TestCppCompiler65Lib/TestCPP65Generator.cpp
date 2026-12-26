@@ -570,8 +570,8 @@ static void TestCPP65GeneratorManyFunctionTypes(CCPP65Types* pcTypes)
 //
 // A class, enum, volatile, pointer to member or function type asked for
 // again is the one made first, not a copy, and a volatile copy of it
-// isn't found in its place.  Function types differing only by volatile
-// are the same type.  The classes and enums are only keys to the types,
+// isn't found in its place.  Function types differing only by a
+// parameter's own volatile are the same type.  The classes and enums are only keys to the types,
 // so any distinct addresses do.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -658,7 +658,12 @@ void TestCPP65GeneratorTypesFoundAgain(void)
 	AssertPointer(psVolatileFirst, cTypes.Function(&cTypes.msVoid, &apsParameters, false));
 	AssertTrue(cTypes.Function(&cTypes.msVoid, &apsParameters, true) != psVolatileFirst);
 	AssertTrue(cTypes.Function(&cTypes.msInt, &apsParameters, false) != psVolatileFirst);
-	AssertPointer(psVolatileFirst, cTypes.Function(cTypes.Volatile(&cTypes.msVoid), &apsParameters, false));
+
+	//One that returns volatile void is another.  [dcl.fct] 7
+	psFunction = cTypes.Function(cTypes.Volatile(&cTypes.msVoid), &apsParameters, false);
+	AssertTrue(psFunction != psVolatileFirst);
+	AssertPointer(psFunction, cTypes.Function(cTypes.Volatile(&cTypes.msVoid), &apsParameters, false));
+	AssertPointer(psVolatileFirst, cTypes.Function(&cTypes.msVoid, &apsParameters, false));
 
 	//f(int*) and f(volatile int*) are two types, and f(int*) and f(int* volatile) are one.  [dcl.fct] 5
 	apsPointers.Init();
