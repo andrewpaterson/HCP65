@@ -83,6 +83,9 @@ uint32	CPP65DebugAddressMask(CAsmDebugRecords* pcRecords);
 int		CPP65DebugAddressDigits(CAsmDebugRecords* pcRecords);
 uint32	CPP65DebugIntBytes(CAsmDebugRecords* pcRecords);
 
+//The bits of d as a float of uiBytes: a float's if that is 4, else a double's.
+uint64	CPP65DebugFloatBits(double d, uint32 uiBytes);
+
 
 //Shows values as Visual Studio's Locals and Watch windows do, read from a stopped processor's memory (C1), and turns
 //what is typed into one's Value into the bytes to write (C2).  Integers are decimal, or hexadecimal (SetHexadecimal);

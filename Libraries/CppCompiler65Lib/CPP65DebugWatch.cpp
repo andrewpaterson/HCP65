@@ -637,7 +637,6 @@ bool CCPP65DebugWatch::Literal(SCPP65DebugValue* psValue)
 	const char*	szText;
 	char*		szEnd;
 	uint64		uiValue;
-	float		f;
 	double		d;
 	size		ui;
 
@@ -648,15 +647,11 @@ bool CCPP65DebugWatch::Literal(SCPP65DebugValue* psValue)
 		d = strtod(szText, &szEnd);
 		if ((*szEnd == 'f') || (*szEnd == 'F'))
 		{
-			f = (float)d;
-			uiValue = 0;
-			memcpy(&uiValue, &f, sizeof(f));
-			psValue->Init(mpcRecords, BuiltIn("float", ADT_Float, 0, 4), uiValue);
+			psValue->Init(mpcRecords, BuiltIn("float", ADT_Float, 0, 4), CPP65DebugFloatBits(d, 4));
 		}
 		else
 		{
-			memcpy(&uiValue, &d, sizeof(d));
-			psValue->Init(mpcRecords, BuiltIn("double", ADT_Float, 0, 8), uiValue);
+			psValue->Init(mpcRecords, BuiltIn("double", ADT_Float, 0, 8), CPP65DebugFloatBits(d, 8));
 		}
 		break;
 	case CPP65WT_Character:
@@ -935,7 +930,6 @@ bool CCPP65DebugWatch::Cast(uint32 uiType, SCPP65DebugValue* psValue)
 	SAsmDebugType*		psType;
 	int64				iValue;
 	double				d;
-	float				f;
 	bool				bFloat;
 	uint64				uiValue;
 	uint64				uiMask;
@@ -959,16 +953,7 @@ bool CCPP65DebugWatch::Cast(uint32 uiType, SCPP65DebugValue* psValue)
 	{
 	case ADT_Float:
 		d = bFloat ? d : (double)iValue;
-		uiValue = 0;
-		if (psType->uiBytes == sizeof(float))
-		{
-			f = (float)d;
-			memcpy(&uiValue, &f, sizeof(f));
-		}
-		else
-		{
-			memcpy(&uiValue, &d, sizeof(d));
-		}
+		uiValue = CPP65DebugFloatBits(d, psType->uiBytes);
 		break;
 	case ADT_Bool:
 		uiValue = (bFloat ? (d != 0) : (iValue != 0)) ? 1 : 0;

@@ -156,6 +156,29 @@ uint32 CPP65DebugIntBytes(CAsmDebugRecords* pcRecords)
 //
 //
 //////////////////////////////////////////////////////////////////////////
+uint64 CPP65DebugFloatBits(double d, uint32 uiBytes)
+{
+	float	f;
+	uint64	uiValue;
+
+	uiValue = 0;
+	if (uiBytes == sizeof(float))
+	{
+		f = (float)d;
+		memcpy(&uiValue, &f, sizeof(f));
+	}
+	else
+	{
+		memcpy(&uiValue, &d, sizeof(d));
+	}
+	return uiValue;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
 void CCPP65DebugValues::Init(CAsm65StackMemory* pcMemory)
 {
 	mpcMemory = pcMemory;
@@ -653,7 +676,6 @@ bool CCPP65DebugValues::Edit(SCPP65DebugValue* psValue, const char* szText, SCPP
 	uint64				uiValue;
 	uint64				uiOld;
 	uint64				uiMask;
-	float				f;
 	double				d;
 	char*				szEnd;
 	size				ui;
@@ -697,16 +719,7 @@ bool CCPP65DebugValues::Edit(SCPP65DebugValue* psValue, const char* szText, SCPP
 		{
 			return false;
 		}
-		uiValue = 0;
-		if (psType->uiBytes == sizeof(float))
-		{
-			f = (float)d;
-			memcpy(&uiValue, &f, sizeof(f));
-		}
-		else
-		{
-			memcpy(&uiValue, &d, sizeof(d));
-		}
+		uiValue = CPP65DebugFloatBits(d, psType->uiBytes);
 		break;
 	case ADT_Pointer:
 		if ((StringCompare(szText, "nullptr") == 0) || (StringCompare(szText, "NULL") == 0))

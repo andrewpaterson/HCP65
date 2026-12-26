@@ -1101,6 +1101,10 @@ void TestCPP65DebugValues(void)
 		AssertCPP65DebugWatch(&sDebug, 0, "1.5f + 1", "2.5 = double");
 		AssertCPP65DebugWatch(&sDebug, 0, "-c", "-99 = int");
 		AssertCPP65DebugWatch(&sDebug, 0, "(char)65", "65 'A' = char");
+		AssertCPP65DebugWatch(&sDebug, 0, "(float)7", "7 = float");
+		AssertCPP65DebugWatch(&sDebug, 0, "(double)7 / 2", "3.5 = double");
+		AssertCPP65DebugWatch(&sDebug, 0, "(float)0.1 == 0.1f", "true = bool");
+		AssertCPP65DebugWatch(&sDebug, 0, "(float)0.1 == 0.1", "false = bool");
 		AssertCPP65DebugWatch(&sDebug, 0, "sizeof(int) + sizeof(long)", TestCPP65DebugFor(&sDebug, "6 = unsigned int", "8 = unsigned int"));
 		AssertCPP65DebugWatch(&sDebug, 0, "psBits->iHigh + psBits->uiLow", "2 = int");
 		AssertCPP65DebugWatch(&sDebug, 0, "szName,s", "\"Ada\\n\" = const char*");
@@ -1127,6 +1131,7 @@ void TestCPP65DebugValues(void)
 		AssertFalse(TestCPP65DebugEdit(&sDebug, 1, "aiCounts", "1"));
 		AssertTrue(TestCPP65DebugEdit(&sDebug, 0, "eColour", "EC_Blue"));
 		AssertTrue(TestCPP65DebugEdit(&sDebug, 0, "f", "2.5"));
+		AssertTrue(TestCPP65DebugEdit(&sDebug, 0, "d", "2.75"));
 		AssertTrue(TestCPP65DebugEdit(&sDebug, 0, "b", "false"));
 		AssertTrue(TestCPP65DebugEdit(&sDebug, 0, "c", "'d'"));
 		AssertTrue(TestCPP65DebugValue(&sDebug, 1, "aiCounts", &sValue));
@@ -1139,6 +1144,7 @@ void TestCPP65DebugValues(void)
 		AssertCPP65DebugChild(&sDebug, &sValue, 0, "uiLow", "5 = unsigned int", &sChild);
 		AssertCPP65DebugVariableShown(&sDebug, 0, "eColour", "EC_Blue = EColour");
 		AssertCPP65DebugVariableShown(&sDebug, 0, "f", "2.5 = float");
+		AssertCPP65DebugVariableShown(&sDebug, 0, "d", "2.75 = double");
 		AssertCPP65DebugVariableShown(&sDebug, 0, "b", "false = bool");
 		AssertCPP65DebugVariableShown(&sDebug, 0, "c", "100 'd' = char");
 		AssertCPP65DebugWatch(&sDebug, 0, "psBits->iHigh", "-1 = int");
