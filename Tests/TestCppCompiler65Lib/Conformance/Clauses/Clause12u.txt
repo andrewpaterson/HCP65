@@ -392,3 +392,21 @@ struct M { M(int) { } };
 struct B { B(double) { } };
 struct D : B { using B::B; M m; };
 int main() { D d(1.0); return 0; }
+
+### SpecialInheritedByTypedefName | 31 | 3.4.3.1 [class.qual] p2, 7.3.3 [namespace.udecl] p1: a base's constructors are inherited by the last name before the :: again, a typedef's, an alias's or a template parameter's
+struct B { int v; B(int n) : v(n) { } B(int a, int b) : v(a * b) { } };
+template<class U> struct W { U v; W(U n) : v(n) { } };
+typedef B T;
+using A = W<int>;
+struct D : B { using T::T; };
+struct E : W<int> { using A::A; };
+template<class P> struct F : P { using P::P; };
+template<class U> struct G : W<U> { typedef W<U> Base; using Base::Base; };
+struct H : B { using T::B; };
+int main() { D d(4), e(2, 3); E f(5); F<B> g(6); G<int> h(7); H i(3); return d.v + e.v + f.v + g.v + h.v + i.v; }
+
+### SpecialInheritedIndirectBaseRefused | REFUSED | 7.3.3 [namespace.udecl] p3: only a direct base's are
+struct A { A(int) { } };
+struct B : A { B() : A(1) { } };
+struct D : B { using A::A; };
+int main() { return 0; }

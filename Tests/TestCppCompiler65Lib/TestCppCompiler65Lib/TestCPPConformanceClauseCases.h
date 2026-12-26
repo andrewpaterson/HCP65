@@ -24422,6 +24422,28 @@ static const SConformanceCase gasConformanceClause12[] =
 		"struct D : B { using B::B; M m; };\n"
 		"int main() { D d(1.0); return 0; }\n"
 	},
+	//3.4.3.1 [class.qual] p2, 7.3.3 [namespace.udecl] p1: a base's constructors are inherited by the last name before the :: again, a typedef's, an alias's or a template parameter's
+	{
+		"SpecialInheritedByTypedefName", 31,
+		"struct B { int v; B(int n) : v(n) { } B(int a, int b) : v(a * b) { } };\n"
+		"template<class U> struct W { U v; W(U n) : v(n) { } };\n"
+		"typedef B T;\n"
+		"using A = W<int>;\n"
+		"struct D : B { using T::T; };\n"
+		"struct E : W<int> { using A::A; };\n"
+		"template<class P> struct F : P { using P::P; };\n"
+		"template<class U> struct G : W<U> { typedef W<U> Base; using Base::Base; };\n"
+		"struct H : B { using T::B; };\n"
+		"int main() { D d(4), e(2, 3); E f(5); F<B> g(6); G<int> h(7); H i(3); return d.v + e.v + f.v + g.v + h.v + i.v; }\n"
+	},
+	//7.3.3 [namespace.udecl] p3: only a direct base's are
+	{
+		"SpecialInheritedIndirectBaseRefused", CONFORMANCE_REFUSED,
+		"struct A { A(int) { } };\n"
+		"struct B : A { B() : A(1) { } };\n"
+		"struct D : B { using A::A; };\n"
+		"int main() { return 0; }\n"
+	},
 };
 
 
