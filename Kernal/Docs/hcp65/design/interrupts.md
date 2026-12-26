@@ -92,7 +92,9 @@ ring of copies if it has a board that makes them.  The handler makes the copies 
   UART Board's: at 115,200 baud its FIFO, interrupting at 8 bytes of 16, can wait 0.69 ms.  The kernal's own calls
   keep interrupts off for up to 0.44 ms while a program only receives, so a job can't be much longer: at twice this it
   lost bytes (2026-12-17).  A program ending keeps them off for about 1 ms on any processor, so a UART that must lose
-  nothing then needs RTS/CTS.  SharedCopies' receiving run on MPU1, 4,096 bytes while its board copies, holds it.
+  nothing then needs RTS/CTS.  Those times were measured at 25MHz; at 20MHz a job's cycles are 0.21 ms, so the
+  waiting loop lets a pending IRQ in between the programs it looks at ([`kernal.md`](kernal.md)).  With that the
+  FIFO held 14 bytes at the most, over nine slightly different timings (2026-12-26).  SharedCopies' receiving run on MPU1, 4,096 bytes while its board copies, holds it.
 - The NMI that takes a process's turn away from user mode makes none, as it has changed the registers' places
   already: MPU0 signals again.
 

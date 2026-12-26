@@ -477,7 +477,8 @@ void KernalForwardMain(void)
 		guiKernalEndsFirst = 0;
 		for (uiFrom = 0; uiFrom < KERNAL_MAX_PROCESSORS; uiFrom++)
 		{
-			for (i = 0; i < 16; i++)
+			//Nearly always none has: looking at each bit regardless kept a satellite's UART waiting for 0.26ms.
+			for (i = 0; (i < 16) && (gauiKernalEndsPending[uiFrom] != 0); i++)
 			{
 				if (gauiKernalEndsPending[uiFrom] & (1 << i))
 				{
@@ -1895,9 +1896,13 @@ static void KernalSatellitePrograms(SKernalMessage* psMessage)
 		return;
 	}
 
-	//The kernal context's own children are MPU0's programs (orphans are forgotten as they end).
+	//The kernal context's own children are MPU0's programs (orphans are forgotten as they end).  A pending IRQ is let in
+	//before the first and before each: this runs with I set at every signal, and with a copy job of the board's before it
+	//was longer than a UART's FIFO waits.  No driver is in a call here.
+	KernalTakeInterrupts();
 	for (uiProcess = KernalNextProcess(0); uiProcess != 0; uiProcess = KernalNextProcess(uiProcess))
 	{
+		KernalTakeInterrupts();
 		if (KernalProcessParent(uiProcess) != KERNAL_KERNAL_CONTEXT)
 		{
 			continue;
