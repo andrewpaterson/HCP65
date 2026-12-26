@@ -1,5 +1,5 @@
-Status: in progress 2026-12-26 — the emulator, the kernal and the Processor Board's schematic have it (B24); the daughter board isn't drawn
-Next: the kernal's waiting loop (SharedCopies, under Found by the tests), then the circuit checked in LogiCim and the daughter board's own schematic
+Status: in progress 2026-12-26 — the emulator, the kernal and the Processor Board's schematic have it (B24); the daughter board's schematic is drawn, not its PCB
+Next: the kernal's waiting loop (SharedCopies, under Found by the tests), then the circuit checked in LogiCim, before the daughter board's PCB
 Waiting on the user: the Processor Board's PCB: update it from the schematic, place B24 and route
 
 Bad Access Detection
@@ -8,8 +8,8 @@ Bad Access Detection
 A simple way for the processor board to notice a user program writing to a bank it hasn't been given, and to
 tell the kernal so that it can end the program.  Written 2026-11-22 as a proposal; approved 2026-12-26, with the circuit
 split over two cycles.  The kernal and the emulator have it, and it is in the Processor Board's schematic (B24); the
-daughter board itself isn't drawn yet.  It looked at reads too until then: only writes are flagged now, as correct
-programs read such banks (Found by the tests, below).
+daughter board has its own schematic, HCP65 Bad Access, beside this folder.  The circuit looked at
+reads too at first: only writes are flagged now, as correct programs read such banks (Found by the tests, below).
 The net and part names are the Processor Board's and its daughter boards' as their schematics have them today.
 
 
@@ -80,49 +80,49 @@ the first of them does.  A register takes the result, and the rest have the whol
 
 1. The end of the access' cycle: the register takes what the access was.
 
-       U1  74LVC32 (quad 2-input OR):   KA16+KA17, KA18+KA19, KA20+KA21, KA22+KA23
-       U9  74LVC574 (8 D flip-flops):    CP = ~{PHI2} (its rising edge is the end of the cycle), ~OE = GND
-               D0-D3 = U1's four outputs, D4 = ~{WD}, D6 = ~{Kernal Mode} OUT, D5 and D7 = GND
+       IC1 74LVC32 (quad 2-input OR):   KA16+KA17, KA18+KA19, KA20+KA21, KA22+KA23
+       IC9 74LVC574 (8 D flip-flops):    CP = ~{PHI2} (its rising edge is the end of the cycle), ~OE = GND
+               D0-D3 = IC1's four outputs, D4 = ~{WD}, D6 = ~{Kernal Mode} OUT, D5 and D7 = GND
 
-2. In the next cycle: was it a user mode write to an unmapped bank?  All from U9's outputs.
+2. In the next cycle: was it a user mode write to an unmapped bank?  All from IC9's outputs.
 
-       U2  74LVC32 (quad 2-input OR):   gate A = Q0+Q1, gate B = Q2+Q3
-       U2  gate C:                       U2B + Q4                        Q4 is low for a write
-       U3  74LVC1G02 (2-input NOR):      Stray = NOR(U2A, U2C)           high for a write with all eight bits 0
-       U4  74LVC1G08 (2-input AND):      Bad = Stray . Q6                Q6 is high in user mode
+       IC2 74LVC32 (quad 2-input OR):   gate A = Q0+Q1, gate B = Q2+Q3
+       IC2 gate C:                       IC2B + Q4                        Q4 is low for a write
+       IC3 74LVC1G02 (2-input NOR):      Stray = NOR(IC2A, IC2C)           high for a write with all eight bits 0
+       IC4 74LVC1G08 (2-input AND):      Bad = Stray . Q6                Q6 is high in user mode
 
 3. The flag: set at the end of that next cycle, and kept until the kernal clears it.
 
-       U5  74LVC2G74 (D flip-flop, set and clear):
+       IC5 74LVC2G74 (D flip-flop, set and clear):
                CP   = ~{PHI2}
-               D    = Bad + Flag         (U2 gate D: the flag stays set once it is)
+               D    = Bad + Flag         (IC2 gate D: the flag stays set once it is)
                ~SD  = 3.3V
                ~CD  = Clear (below)
                Q    = Flag
                ~Q   = ~{Flag}
 
-   U9 has no clear, but by the time the kernal writes register 1 the board has been in kernel mode for many cycles, so
+   IC9 has no clear, but by the time the kernal writes register 1 the board has been in kernel mode for many cycles, so
    what it holds is never a bad access that would set the flag again.  At power up ~{Reset} holds the flag clear while the
    clock runs.
 
 4. Clearing: writing register 1, or reset.
 
-       U6  74LVC2G32 (dual 2-input OR):  gate A = ~{Register1} + ~{WD}  low only while register 1 is written
-       U7  74LVC2G08 (dual 2-input AND): gate A = Clear = U6A . ~{Reset} low on that write or on reset
+       IC6 74LVC2G32 (dual 2-input OR):  gate A = ~{Register1} + ~{WD}  low only while register 1 is written
+       IC7 74LVC2G08 (dual 2-input AND): gate A = Clear = IC6A . ~{Reset} low on that write or on reset
 
 5. Reading: register 1's D0 is ~{Flag}, 0 when a bad access has happened (as the Device Interrupt registers' bits are
    0 for a device interrupting).
 
-       U6  gate B:                       ~{Read Bad Access} = ~{Register1} + ~{RD}
-       U8  74LVC1G125 (3-state buffer):  A = ~{Flag}, ~OE = ~{Read Bad Access}, Y = D0
+       IC6 gate B:                       ~{Read Bad Access} = ~{Register1} + ~{RD}
+       IC8 74LVC1G125 (3-state buffer):  A = ~{Flag}, ~OE = ~{Read Bad Access}, Y = D0
 
    The other bits of register 1 aren't driven, as they aren't today.
 
 6. The interrupt: the flag pulls IRQ low as a device's interrupt does.
 
-       U7  gate B:                       ~{IRQ} = ~{INT} . ~{Flag}
+       IC7 gate B:                       ~{IRQ} = ~{INT} . ~{Flag}
 
-   ~{INT} (B12 pin 39) no longer goes straight to the processor's ~{IRQ}: it goes to U7B's other input, and U7B's
+   ~{INT} (B12 pin 39) no longer goes straight to the processor's ~{IRQ}: it goes to IC7B's other input, and IC7B's
    output is ~{IRQ}, which the W65C816 Debug board (B13 pin 45) and J2 pin 2 stay on.  This and S11 (7, below) are the
    only nets on the Processor Board that change; the rest is new connections to pins that were free (B6 pin 54, B5
    pin 13).
@@ -144,22 +144,22 @@ about 3ns after PHI2 rises (Processor Board Faults.txt, fault 14), so 18ns are l
 and 15ns.  It is five, about 12ns typically and 22ns at the parts' worst: not certain to work.
 
     What has to settle                                    Typical   Worst   There is
-    U1, and U9's set up                                    4ns       6ns     18ns
-    U9, U2B, U2C, U3, U4, U2D, and U5's set up            18ns      29ns     50ns
+    IC1, and IC9's set up                                    4ns       6ns     18ns
+    IC9, IC2B, IC2C, IC3, IC4, IC2D, and IC5's set up            18ns      29ns     50ns
 
 Nexperia's datasheets, at 3.0V to 3.6V and up to 85C, typical and worst: 74LVC32A 2.2 and 3.8ns, 74LVC1G02 2.1 and
 4.5ns.  74LVC1G08 is counted as 2.6 and 4.9ns, a 74LVC1G11's, which is
 slower.  The registers' delays and set up times are estimates.
 
 To check in LogiCim, with the rest of the machine, before the board is routed:
-  - U9's hold time.  IC7 on the Kernal Mode board lets the next cycle's bank byte through as ~{PHI2} rises, the edge U9
-    takes the last one on: IC7's delay and U1's have to be longer than U9 needs its inputs held.  ~{Kernal Mode} OUT
-    changes on that edge too, and doesn't have U1 in its way.  ~{WD} ends two gates after PHI2 falls and ~{PHI2} rises
+  - IC9's hold time.  IC7 on the Kernal Mode board lets the next cycle's bank byte through as ~{PHI2} rises, the edge IC9
+    takes the last one on: IC7's delay and IC1's have to be longer than IC9 needs its inputs held.  ~{Kernal Mode} OUT
+    changes on that edge too, and doesn't have IC1 in its way.  ~{WD} ends two gates after PHI2 falls and ~{PHI2} rises
     one after, so it is held for about one gate's delay.  If that isn't enough, R~{W} (B1 pin 24) lasts longer, on a spare
     pin.
-  - What U1's eight inputs add to KA16-KA23.  A main memory read has nothing to spare (fault 14), and the bank byte is the
-    start of it.  U1 goes next to the header, with short tracks.
-  - ~{IRQ}, which U7B makes 2 to 4ns later than it is now: at worst an interrupt is seen a cycle later.
+  - What IC1's eight inputs add to KA16-KA23.  A main memory read has nothing to spare (fault 14), and the bank byte is the
+    start of it.  IC1 goes next to the header, with short tracks.
+  - ~{IRQ}, which IC7B makes 2 to 4ns later than it is now: at worst an interrupt is seen a cycle later.
 
 
 The board
@@ -189,7 +189,7 @@ With the socket empty nothing drives ~{IRQ}, so no device's interrupt reaches th
 pins 26 and 27 (~{IRQ} and ~{INT}) stands in for the board.  On Mainboard Full each processor has
 its own Processor Board, so each has its own Bad Access board.
 
-An AP7365-33WG-7 makes its 3.3V, as on the other small boards.  The capacitors go on the back.
+IC10, an AP7365-33WG-7, makes its 3.3V, as on the other small boards.  The capacitors go on the back.
 
 
 What the kernal does
