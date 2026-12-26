@@ -33152,6 +33152,44 @@ static const SConformanceCase gasConformanceClause14[] =
 		"C<d> c;\n"
 		"int main() { return 0; }\n"
 	},
+	//14.5.6.2 [temp.func.order] p3, p4: a member template that takes its class, or the class's parameter, is more specialised than one that takes any instance, or any type: in a constructor, a function, a static function, an operator and a class in a class
+	{
+		"TempOrderMemberOwnClass", 19,
+		"template<class T, int N> struct W\n"
+		"{\n"
+		"	int k;\n"
+		"	W() : k(0) { }\n"
+		"	template<class D = int> W(W&, int) : k(1) { }\n"
+		"	template<class U, int M> W(W<U, M>&, int) : k(2) { }\n"
+		"	template<class D = int> int F(const W&) { return 1; }\n"
+		"	template<class U, int M> int F(const W<U, M>&) { return 2; }\n"
+		"	template<class U> int G(U, T*) { return 1; }\n"
+		"	template<class U, class V> int G(U, V*) { return 2; }\n"
+		"	template<class D = int> static int S(W, int) { return 1; }\n"
+		"	template<class U, int M> static int S(W<U, M>, int) { return 2; }\n"
+		"	template<class D = int> int operator+(const W&) { return 1; }\n"
+		"	template<class U, int M> int operator+(const W<U, M>&) { return 2; }\n"
+		"};\n"
+		"template<class T> struct O\n"
+		"{\n"
+		"	template<class U> struct I\n"
+		"	{\n"
+		"		template<class D = int> int F(const I&) { return 1; }\n"
+		"		template<class V> int F(const I<V>&) { return 2; }\n"
+		"	};\n"
+		"};\n"
+		"int main()\n"
+		"{\n"
+		"	W<int, 2> a;\n"
+		"	W<char, 2> c;\n"
+		"	W<int, 2> b(a, 0), d(c, 0);\n"
+		"	O<int>::I<char> i;\n"
+		"	O<int>::I<int> j;\n"
+		"	int n = 0;\n"
+		"	char m = 0;\n"
+		"	return b.k + d.k + a.F(a) + a.F(c) + a.G(0, &n) + a.G(0, &m) + a.S(a, 0) + a.S(c, 0) + (a + b) + (a + c) + i.F(i) * 2 + i.F(j);\n"
+		"}\n"
+	},
 	//14.5.2 [temp.mem] p2: a local class has no member templates
 	{
 		"TempLocalClassMemberTemplateRefused", CONFORMANCE_REFUSED,

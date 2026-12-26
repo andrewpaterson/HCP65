@@ -3269,3 +3269,39 @@ struct D : B { } d;
 template<B& R> struct C { };
 C<d> c;
 int main() { return 0; }
+
+### TempOrderMemberOwnClass | 19 | 14.5.6.2 [temp.func.order] p3, p4: a member template that takes its class, or the class's parameter, is more specialised than one that takes any instance, or any type: in a constructor, a function, a static function, an operator and a class in a class
+template<class T, int N> struct W
+{
+	int k;
+	W() : k(0) { }
+	template<class D = int> W(W&, int) : k(1) { }
+	template<class U, int M> W(W<U, M>&, int) : k(2) { }
+	template<class D = int> int F(const W&) { return 1; }
+	template<class U, int M> int F(const W<U, M>&) { return 2; }
+	template<class U> int G(U, T*) { return 1; }
+	template<class U, class V> int G(U, V*) { return 2; }
+	template<class D = int> static int S(W, int) { return 1; }
+	template<class U, int M> static int S(W<U, M>, int) { return 2; }
+	template<class D = int> int operator+(const W&) { return 1; }
+	template<class U, int M> int operator+(const W<U, M>&) { return 2; }
+};
+template<class T> struct O
+{
+	template<class U> struct I
+	{
+		template<class D = int> int F(const I&) { return 1; }
+		template<class V> int F(const I<V>&) { return 2; }
+	};
+};
+int main()
+{
+	W<int, 2> a;
+	W<char, 2> c;
+	W<int, 2> b(a, 0), d(c, 0);
+	O<int>::I<char> i;
+	O<int>::I<int> j;
+	int n = 0;
+	char m = 0;
+	return b.k + d.k + a.F(a) + a.F(c) + a.G(0, &n) + a.G(0, &m) + a.S(a, 0) + a.S(c, 0) + (a + b) + (a + c) + i.F(i) * 2 + i.F(j);
+}
