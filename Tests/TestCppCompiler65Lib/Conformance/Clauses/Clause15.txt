@@ -1,0 +1,41 @@
+### ThrowMemberPointersEnumsAndBool | 31 | 15.1 [except.throw] p3: pointers to members, enumerations and bool are thrown as any other type is
+struct S { int a; int b; int F() { return 5; } };
+enum E { E1 = 1, E2 };
+enum class C : char { C1 = 3, C2 };
+int main()
+{
+	int r = 0;
+	S s = { 3, 4 };
+	try { throw &S::b; } catch (int S::* p) { if (s.*p == 4) r += 1; }
+	try { throw &S::F; } catch (int (S::* p)()) { if ((s.*p)() == 5) r += 2; }
+	try { throw E2; } catch (int) { } catch (E e) { if (e == E2) r += 4; }
+	try { throw C::C2; } catch (char) { } catch (C c) { if (c == C::C2) r += 8; }
+	try { throw true; } catch (int) { } catch (bool b) { if (b) r += 16; }
+	return r;
+}
+### CatchReferenceToIncompleteRefused | REFUSED | 15.3 [except.handle] p1: a handler can't take a reference to an incomplete class
+struct S;
+int main() { try { throw 1; } catch (S&) { return 1; } catch (...) { } return 0; }
+### NoexceptDefaultedAndInheritedConstructors | 15 | 15.4 [except.spec] p14: a defaulted constructor and an inherited one allow what the functions they call allow
+struct May { May() { } May(int) { } May(const May&) { } };
+struct Not { Not() noexcept { } Not(int) noexcept { } Not(const Not&) noexcept { } };
+struct DMay { DMay() = default; May m; };
+struct DNot { DNot() = default; Not m; };
+struct IMay : May { using May::May; };
+struct INot : Not { using Not::Not; };
+int main() { return (noexcept(DMay()) ? 0 : 1) + (noexcept(DNot()) ? 2 : 0) + (noexcept(IMay(1)) ? 0 : 4) + (noexcept(INot(1)) ? 8 : 0); }
+### ConditionalThrowBesideValue | 15 | 5.16 [expr.cond] p2: beside a throw the other operand's value is the result; two throws are a void
+template<class T> struct IsVoid { enum { V = 0 }; };
+template<> struct IsVoid<void> { enum { V = 1 }; };
+int F(bool c) { return c ? throw 5 : 2; }
+void G(bool c) { c ? throw 1 : throw 2; }
+int main()
+{
+	int r = 0;
+	bool c = false;
+	if (F(false) == 2) r += 1;
+	try { F(true); } catch (int i) { if (i == 5) r += 2; }
+	try { G(false); } catch (int i) { if (i == 2) r += 4; }
+	if (IsVoid<decltype(c ? throw 1 : throw 2)>::V) r += 8;
+	return r;
+}

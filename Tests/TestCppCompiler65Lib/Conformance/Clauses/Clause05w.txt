@@ -430,3 +430,14 @@ struct A { int a; };
 struct B : virtual A { int b; };
 struct C : B { int c; };
 int main() { C c; B* b = &c; return dynamic_cast<C*>(b) == &c; }
+### ConstantAlignasFloatingRefused | REFUSED | 7.6.2 [dcl.align] p2, 5.19 [expr.const] p3: an alignment is an integral constant expression, which 2.0 isn't
+alignas(2.0) int gi;
+int main() { return gi; }
+### ConstantFloatToIntegerTooLargeRefused | REFUSED | 5.19 [expr.const] p2.5, 4.9 [conv.fpint] p1: a floating point value converted to an integer type that can't hold it is no constant
+constexpr long gl = (long)1e30;
+int main() { return 0; }
+### NoexceptOfNewDeleteAndCast | 7 | 5.3.7 [expr.unary.noexcept] p3: new int may throw; delete of a pointer and dynamic_cast to a pointer don't
+@NEW@
+struct A { virtual int F() { return 1; } };
+struct B : A { };
+int main() { int* p = 0; A* a = 0; return (noexcept(new int) ? 0 : 1) + (noexcept(delete p) ? 2 : 0) + (noexcept(dynamic_cast<B*>(a)) ? 4 : 0); }

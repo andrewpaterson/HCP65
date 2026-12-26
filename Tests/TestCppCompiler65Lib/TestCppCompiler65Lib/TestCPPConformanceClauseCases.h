@@ -11041,6 +11041,38 @@ static const SConformanceCase gasConformanceClause5[] =
 		"struct C : B { int c; };\n"
 		"int main() { C c; B* b = &c; return dynamic_cast<C*>(b) == &c; }\n"
 	},
+	//7.6.2 [dcl.align] p2, 5.19 [expr.const] p3: an alignment is an integral constant expression, which 2.0 isn't
+	{
+		"ConstantAlignasFloatingRefused", CONFORMANCE_REFUSED,
+		"alignas(2.0) int gi;\n"
+		"int main() { return gi; }\n"
+	},
+	//5.19 [expr.const] p2.5, 4.9 [conv.fpint] p1: a floating point value converted to an integer type that can't hold it is no constant
+	{
+		"ConstantFloatToIntegerTooLargeRefused", CONFORMANCE_REFUSED,
+		"constexpr long gl = (long)1e30;\n"
+		"int main() { return 0; }\n"
+	},
+	//5.3.7 [expr.unary.noexcept] p3: new int may throw; delete of a pointer and dynamic_cast to a pointer don't
+	{
+		"NoexceptOfNewDeleteAndCast", 7,
+		"typedef decltype(sizeof(0)) size_t;\n"
+		"char gacHeap[1024];\n"
+		"size_t guiHeap = 0;\n"
+		"size_t guiLastSize = 0;\n"
+		"int giNews = 0;\n"
+		"int giDeletes = 0;\n"
+		"void* Allocate(size_t n) { void* p = gacHeap + guiHeap; for (size_t i = 0; i < n; i++) gacHeap[guiHeap + i] = 0x55; guiHeap += (n + 7) & ~(size_t)7; guiLastSize = n; giNews++; return p; }\n"
+		"void* operator new(size_t n) { return Allocate(n); }\n"
+		"void* operator new[](size_t n) { return Allocate(n); }\n"
+		"void operator delete(void* p) noexcept { if (p) giDeletes++; }\n"
+		"void operator delete[](void* p) noexcept { if (p) giDeletes++; }\n"
+		"void operator delete(void* p, size_t) noexcept { if (p) giDeletes++; }\n"
+		"void operator delete[](void* p, size_t) noexcept { if (p) giDeletes++; }\n"
+		"struct A { virtual int F() { return 1; } };\n"
+		"struct B : A { };\n"
+		"int main() { int* p = 0; A* a = 0; return (noexcept(new int) ? 0 : 1) + (noexcept(delete p) ? 2 : 0) + (noexcept(dynamic_cast<B*>(a)) ? 4 : 0); }\n"
+	},
 };
 
 
@@ -14303,6 +14335,13 @@ static const SConformanceCase gasConformanceClause7[] =
 		"DeclFriendInClassRefused", CONFORMANCE_REFUSED,
 		"struct C { friend int F(int n) { return n; } static int G() { return F(3); } };\n"
 		"int main() { return C::G(); }\n"
+	},
+	//7.6.1 [dcl.attr.grammar] p5: attributes with a namespace, a gnu:: one and one of a namespace the compiler doesn't know, whose arguments are ignored too
+	{
+		"DclAttributeNamespaces", 5,
+		"[[gnu::noinline]] int F() { return 1; }\n"
+		"[[other::packed(1, 2)]] int gj = 4;\n"
+		"int main() { return F() + gj; }\n"
 	},
 };
 
@@ -24297,6 +24336,42 @@ static const SConformanceCase gasConformanceClause12[] =
 		"struct X { void f() = delete; };\n"
 		"int main() { void (X::*p)() = &X::f; return 0; }\n"
 	},
+	//12.3 [class.conv] p5: a derived class's conversion function hides a base's only when the two convert to the same type
+	{
+		"SpecialConversionHidesSameTypeOnly", 7,
+		"struct X { operator int() { return 1; } };\n"
+		"struct Y : X { operator long() { return 2; } };\n"
+		"struct Z : X { operator int() { return 3; } };\n"
+		"int main() { Y y; Z z; int a = y; long b = y; int c = z; return (a == 1 ? 1 : 0) + (b == 2 ? 2 : 0) + (c == 3 ? 4 : 0); }\n"
+	},
+	//12.8 [class.copy] p6: a constructor template is never used to copy
+	{
+		"SpecialConstructorTemplateNeverCopies", 1,
+		"int giTemplate = 0;\n"
+		"int giCopies = 0;\n"
+		"struct S\n"
+		"{\n"
+		"	S() { }\n"
+		"	S(const S&) { giCopies++; }\n"
+		"	template<class T> S(T) { giTemplate++; }\n"
+		"};\n"
+		"int main() { S g; const S c; S a(g); S b(c); return (giCopies == 2 && giTemplate == 0) ? 1 : 0; }\n"
+	},
+	//12.9 [class.inhctor] p3, 12.1 [class.ctor] p4: inheriting a base's constructors gives the class no default constructor when the base has none
+	{
+		"SpecialInheritingBaseNoDefaultRefused", CONFORMANCE_REFUSED,
+		"struct B { B(int) { } };\n"
+		"struct D : B { using B::B; };\n"
+		"int main() { D d; return 0; }\n"
+	},
+	//12.9 [class.inhctor] p8: an inherited constructor makes the class's own members by default, and is refused where one can't be
+	{
+		"SpecialInheritingMemberNoDefaultRefused", CONFORMANCE_REFUSED,
+		"struct M { M(int) { } };\n"
+		"struct B { B(double) { } };\n"
+		"struct D : B { using B::B; M m; };\n"
+		"int main() { D d(1.0); return 0; }\n"
+	},
 };
 
 
@@ -27151,6 +27226,54 @@ static const SConformanceCase gasConformanceClause13[] =
 		"struct B { static int g(int n) { return n + 1; } };\n"
 		"struct D : A, B { int F() { int (*p)(int) = g; return p(1); } };\n"
 		"int main() { D d; return d.F(); }\n"
+	},
+	//13.3.3 [over.match.best] p1: a function that isn't a template is chosen though two templates that take the arguments as well are ambiguous with each other
+	{
+		"OverTemplatesAmbiguousFunctionChosen", 3,
+		"template<class T> int F(T, int) { return 1; }\n"
+		"template<class T> int F(int, T) { return 2; }\n"
+		"int F(int, int) { return 3; }\n"
+		"int main() { return F(1, 1); }\n"
+	},
+	//13.3.3.2 [over.ics.rank] p3: a string literal is an array of const char, so const char* takes it and char* doesn't
+	{
+		"OverRankStringLiteralConst", 1,
+		"int F(const char*) { return 1; }\n"
+		"int F(char*) { return 2; }\n"
+		"int main() { return F(\"x\"); }\n"
+	},
+	//13.3.3.1 [over.best.ics] p6, 13.3.3.2 [over.ics.rank] p4: a reference to the argument's own class is an identity, better than the conversion that makes its base
+	{
+		"OverRankIdentityReferenceOverBase", 2,
+		"struct A { int a; };\n"
+		"struct B : A { int b; };\n"
+		"int F(A) { return 1; }\n"
+		"int F(const B&) { return 2; }\n"
+		"int main() { B b; return F(b); }\n"
+	},
+	//13.3.3.2 [over.ics.rank] p3: two constructors of different classes make conversions neither of which is better
+	{
+		"OverRankConstructorsOfTwoClassesRefused", CONFORMANCE_REFUSED,
+		"struct A { A(int) { } };\n"
+		"struct B { B(long) { } };\n"
+		"int F(A) { return 1; }\n"
+		"int F(B) { return 2; }\n"
+		"int main() { return F(1); }\n"
+	},
+	//13.4 [over.over] p4: of two templates with an instance of the type wanted, the more specialised's is taken
+	{
+		"OverAddressMoreSpecialisedTemplate", 2,
+		"template<class T> int K(T) { return 1; }\n"
+		"template<class T> int K(T*) { return 2; }\n"
+		"int main() { int (*p)(int*) = K; int i = 0; return p(&i); }\n"
+	},
+	//13.3.1 [over.match.funcs] p8: a move constructor that is defaulted and defined as deleted is no candidate, so an rvalue is copied
+	{
+		"OverDeletedMoveNotCandidate", 1,
+		"int giCopies = 0;\n"
+		"struct M { M() { } M(const M&) { giCopies++; } M(M&&) = delete; };\n"
+		"struct Y { M m; Y() = default; Y(const Y&) = default; Y(Y&&) = default; };\n"
+		"int main() { Y a; Y b = static_cast<Y&&>(a); return giCopies; }\n"
 	},
 };
 
@@ -33822,6 +33945,65 @@ static const SConformanceCase gasConformanceClause14[] =
 		"template<> struct A::P<int> { static const int v = 2; };\n"
 		"template<> int A::f(int t) { return 3; }\n"
 		"int main() { A a; return A::P<int>::v * 10 + a.f(1); }\n"
+	},
+};
+
+
+//Clause 15, exception handling [except].
+static const SConformanceCase gasConformanceClause15[] =
+{
+	//15.1 [except.throw] p3: pointers to members, enumerations and bool are thrown as any other type is
+	{
+		"ThrowMemberPointersEnumsAndBool", 31,
+		"struct S { int a; int b; int F() { return 5; } };\n"
+		"enum E { E1 = 1, E2 };\n"
+		"enum class C : char { C1 = 3, C2 };\n"
+		"int main()\n"
+		"{\n"
+		"	int r = 0;\n"
+		"	S s = { 3, 4 };\n"
+		"	try { throw &S::b; } catch (int S::* p) { if (s.*p == 4) r += 1; }\n"
+		"	try { throw &S::F; } catch (int (S::* p)()) { if ((s.*p)() == 5) r += 2; }\n"
+		"	try { throw E2; } catch (int) { } catch (E e) { if (e == E2) r += 4; }\n"
+		"	try { throw C::C2; } catch (char) { } catch (C c) { if (c == C::C2) r += 8; }\n"
+		"	try { throw true; } catch (int) { } catch (bool b) { if (b) r += 16; }\n"
+		"	return r;\n"
+		"}\n"
+	},
+	//15.3 [except.handle] p1: a handler can't take a reference to an incomplete class
+	{
+		"CatchReferenceToIncompleteRefused", CONFORMANCE_REFUSED,
+		"struct S;\n"
+		"int main() { try { throw 1; } catch (S&) { return 1; } catch (...) { } return 0; }\n"
+	},
+	//15.4 [except.spec] p14: a defaulted constructor and an inherited one allow what the functions they call allow
+	{
+		"NoexceptDefaultedAndInheritedConstructors", 15,
+		"struct May { May() { } May(int) { } May(const May&) { } };\n"
+		"struct Not { Not() noexcept { } Not(int) noexcept { } Not(const Not&) noexcept { } };\n"
+		"struct DMay { DMay() = default; May m; };\n"
+		"struct DNot { DNot() = default; Not m; };\n"
+		"struct IMay : May { using May::May; };\n"
+		"struct INot : Not { using Not::Not; };\n"
+		"int main() { return (noexcept(DMay()) ? 0 : 1) + (noexcept(DNot()) ? 2 : 0) + (noexcept(IMay(1)) ? 0 : 4) + (noexcept(INot(1)) ? 8 : 0); }\n"
+	},
+	//5.16 [expr.cond] p2: beside a throw the other operand's value is the result; two throws are a void
+	{
+		"ConditionalThrowBesideValue", 15,
+		"template<class T> struct IsVoid { enum { V = 0 }; };\n"
+		"template<> struct IsVoid<void> { enum { V = 1 }; };\n"
+		"int F(bool c) { return c ? throw 5 : 2; }\n"
+		"void G(bool c) { c ? throw 1 : throw 2; }\n"
+		"int main()\n"
+		"{\n"
+		"	int r = 0;\n"
+		"	bool c = false;\n"
+		"	if (F(false) == 2) r += 1;\n"
+		"	try { F(true); } catch (int i) { if (i == 5) r += 2; }\n"
+		"	try { G(false); } catch (int i) { if (i == 2) r += 4; }\n"
+		"	if (IsVoid<decltype(c ? throw 1 : throw 2)>::V) r += 8;\n"
+		"	return r;\n"
+		"}\n"
 	},
 };
 

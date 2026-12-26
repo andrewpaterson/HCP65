@@ -404,3 +404,33 @@ struct A { static int g(int n) { return n; } };
 struct B { static int g(int n) { return n + 1; } };
 struct D : A, B { int F() { int (*p)(int) = g; return p(1); } };
 int main() { D d; return d.F(); }
+### OverTemplatesAmbiguousFunctionChosen | 3 | 13.3.3 [over.match.best] p1: a function that isn't a template is chosen though two templates that take the arguments as well are ambiguous with each other
+template<class T> int F(T, int) { return 1; }
+template<class T> int F(int, T) { return 2; }
+int F(int, int) { return 3; }
+int main() { return F(1, 1); }
+### OverRankStringLiteralConst | 1 | 13.3.3.2 [over.ics.rank] p3: a string literal is an array of const char, so const char* takes it and char* doesn't
+int F(const char*) { return 1; }
+int F(char*) { return 2; }
+int main() { return F("x"); }
+### OverRankIdentityReferenceOverBase | 2 | 13.3.3.1 [over.best.ics] p6, 13.3.3.2 [over.ics.rank] p4: a reference to the argument's own class is an identity, better than the conversion that makes its base
+struct A { int a; };
+struct B : A { int b; };
+int F(A) { return 1; }
+int F(const B&) { return 2; }
+int main() { B b; return F(b); }
+### OverRankConstructorsOfTwoClassesRefused | REFUSED | 13.3.3.2 [over.ics.rank] p3: two constructors of different classes make conversions neither of which is better
+struct A { A(int) { } };
+struct B { B(long) { } };
+int F(A) { return 1; }
+int F(B) { return 2; }
+int main() { return F(1); }
+### OverAddressMoreSpecialisedTemplate | 2 | 13.4 [over.over] p4: of two templates with an instance of the type wanted, the more specialised's is taken
+template<class T> int K(T) { return 1; }
+template<class T> int K(T*) { return 2; }
+int main() { int (*p)(int*) = K; int i = 0; return p(&i); }
+### OverDeletedMoveNotCandidate | 1 | 13.3.1 [over.match.funcs] p8: a move constructor that is defaulted and defined as deleted is no candidate, so an rvalue is copied
+int giCopies = 0;
+struct M { M() { } M(const M&) { giCopies++; } M(M&&) = delete; };
+struct Y { M m; Y() = default; Y(const Y&) = default; Y(Y&&) = default; };
+int main() { Y a; Y b = static_cast<Y&&>(a); return giCopies; }

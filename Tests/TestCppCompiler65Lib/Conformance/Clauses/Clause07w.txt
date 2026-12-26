@@ -287,3 +287,7 @@ int main() { return p(1); }
 ### DeclFriendInClassRefused | REFUSED | 7.3.1.2 [namespace.memdef] p3: nor is it found in the class by a call with no argument of it
 struct C { friend int F(int n) { return n; } static int G() { return F(3); } };
 int main() { return C::G(); }
+### DclAttributeNamespaces | 5 | 7.6.1 [dcl.attr.grammar] p5: attributes with a namespace, a gnu:: one and one of a namespace the compiler doesn't know, whose arguments are ignored too
+[[gnu::noinline]] int F() { return 1; }
+[[other::packed(1, 2)]] int gj = 4;
+int main() { return F() + gj; }

@@ -797,6 +797,263 @@ void TestCPPLibraryAlignAndVaList(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// szSource compiles for pcTarget with no error.
+//
+//////////////////////////////////////////////////////////////////////////
+static void AssertCPPOverloadsTaken(const char* szSource, CCPPTarget* pcTarget)
+{
+	CChars	szErrors;
+
+	szErrors.Init();
+	AssertTrue(TestCPPOverloadsCompiles(szSource, pcTarget, false, &szErrors));
+	AssertString("", szErrors.Text());
+	szErrors.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A call through & of an overloaded name is refused, where C++14 resolves
+// it as a call of the name ([over.match.call] p2); one through parentheses
+// alone is taken.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPPOverloadsAddressOfCall(void)
+{
+	const char*	szSource1 =
+		"int f(int) { return 1; }\n"
+		"int f(long) { return 2; }\n"
+		"int main() { return (f)(1); }\n";
+
+	const char*	szSource2 =
+		"int f(int) { return 1; }\n"
+		"int f(long) { return 2; }\n"
+		"int main() { return (&f)(1L); }\n";
+
+	AssertCPPOverloadsTaken(szSource1, TestCPPTarget65C64());
+	AssertCPPOverloadsTaken(szSource1, TestCPPTargetW65C816());
+	AssertCPPOverloadsRefused("The address of an overloaded function needs the type of the function it is for", szSource2, false);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// const S& s{ 5, 6 } calls an explicit constructor, as a direct
+// initialisation, as Clang has it; g++ refuses it.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPPOverloadsExplicitListConstReference(void)
+{
+	const char*	szSource =
+		"struct S { int v; explicit S(int a, int b) : v(a + b) { } };\n"
+		"int main() { const S& s{ 5, 6 }; return s.v; }\n";
+
+	AssertInt(11, TestCPP65Main(szSource));
+	AssertInt(11, TestCPP816Run(szSource, false));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A reference to a function bound to what two conversion functions give,
+// an lvalue reference and an rvalue one, is refused as ambiguous; C++14
+// takes the one of the same kind ([over.match.best] p1).
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPPOverloadsFunctionReferenceKinds(void)
+{
+	const char*	szSource =
+		"typedef void F();\n"
+		"void g() { }\n"
+		"struct C { operator F&() { return g; } operator F&&() { return g; } };\n"
+		"int main() { C c; void (&r)() = c; r(); return 0; }\n";
+
+	AssertCPPOverloadsRefused("The conversion is ambiguous", szSource, false);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// f() of a function found by two declarations that each give its default
+// argument uses the default, where C++14 makes the call ill-formed
+// ([over.match.best] p3).
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPPOverloadsRepeatedDefault(void)
+{
+	const char*	szSource =
+		"namespace A { extern \"C\" int f(int = 5); }\n"
+		"namespace B { extern \"C\" int f(int = 5); }\n"
+		"using A::f;\n"
+		"using B::f;\n"
+		"extern \"C\" int f(int i) { return i; }\n"
+		"int main() { return f(); }\n";
+
+	AssertInt(5, TestCPP65Main(szSource));
+	AssertInt(5, TestCPP816Run(szSource, false));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// User-defined conversions by different functions are told apart by what
+// each result still needs, where C++14 finds the calls ambiguous
+// ([over.ics.rank] p3).
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPPOverloadsConversionFunctionRanks(void)
+{
+	const char*	szSource =
+		"struct S { operator int() { return 1; } operator char*() { return 0; } };\n"
+		"int f(const char*) { return 1; }\n"
+		"int f(long) { return 2; }\n"
+		"struct R { operator int() { return 1; } };\n"
+		"struct T { T(R) { } };\n"
+		"int g(T) { return 2; }\n"
+		"int g(double) { return 3; }\n"
+		"int main() { S s; R r; return f(s) * 10 + g(r); }\n";
+
+	AssertInt(12, TestCPP65Main(szSource));
+	AssertInt(12, TestCPP816Run(szSource, false));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Literal operators taken that C++14 refuses ([over.literal] p2, p3, p5,
+// p6): one with a default argument, a class's member, one with C linkage,
+// and templates with parameters or whose parameter isn't a pack of char.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPPOverloadsLiteralOperatorForms(void)
+{
+	const char*	szSource1 =
+		"int operator\"\" _a(unsigned long long u = 3) { return (int)u; }\n"
+		"int main() { return 1_a; }\n";
+
+	const char*	szSource2 =
+		"struct S { int operator\"\" _b(unsigned long long u) { return (int)u; } };\n"
+		"int main() { return 0; }\n";
+
+	const char*	szSource3 =
+		"extern \"C\" int operator\"\" _c(unsigned long long u) { return (int)u; }\n"
+		"int main() { return 1_c; }\n";
+
+	const char*	szSource4 =
+		"template<char... C> int operator\"\" _d(const char*) { return 1; }\n"
+		"int main() { return 0; }\n";
+
+	const char*	szSource5 =
+		"template<class T> int operator\"\" _e() { return 1; }\n"
+		"int main() { return 0; }\n";
+
+	AssertCPPOverloadsTaken(szSource1, TestCPPTarget65C64());
+	AssertCPPOverloadsTaken(szSource1, TestCPPTargetW65C816());
+	AssertCPPOverloadsTaken(szSource2, TestCPPTarget65C64());
+	AssertCPPOverloadsTaken(szSource2, TestCPPTargetW65C816());
+	AssertCPPOverloadsTaken(szSource3, TestCPPTarget65C64());
+	AssertCPPOverloadsTaken(szSource3, TestCPPTargetW65C816());
+	AssertCPPOverloadsTaken(szSource4, TestCPPTarget65C64());
+	AssertCPPOverloadsTaken(szSource4, TestCPPTargetW65C816());
+	AssertCPPOverloadsTaken(szSource5, TestCPPTarget65C64());
+	AssertCPPOverloadsTaken(szSource5, TestCPPTargetW65C816());
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// For a call with one argument f(T) is chosen over f(T, U...), where C++14
+// finds the two ambiguous ([temp.deduct.partial] p11).
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPPTemplatesPackOrderingTaken(void)
+{
+	const char*	szSource =
+		"template<class T> int f(T*) { return 1; }\n"
+		"template<class T, class... U> int f(T*, U...) { return 2; }\n"
+		"int main() { int i = 0; return f(&i); }\n";
+
+	AssertInt(1, TestCPP65Main(szSource));
+	AssertInt(1, TestCPP816Run(szSource, false));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A member type of a partial specialisation whose name the class template
+// declares as a value is taken as the value where it is named without
+// typename and a value could be.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPPTemplatesPartialMemberType(void)
+{
+	const char*	szSource1 =
+		"template<class T> struct C { static const int X = 1; };\n"
+		"template<class T> struct C<T*> { struct X { int v; }; };\n"
+		"int main() { C<int*>::X * p; return 0; }\n";
+
+	const char*	szSource2 =
+		"template<class T> struct C { static const int X = 1; };\n"
+		"template<class T> struct C<T*> { struct X { int v; }; };\n"
+		"int main() { return sizeof(C<int*>::X); }\n";
+
+	const char*	szSource3 =
+		"template<class T> struct C { static const int X = 1; };\n"
+		"template<class T> struct C<T*> { struct X { int v; }; };\n"
+		"int main() { typename C<int*>::X * p = 0; return p != 0; }\n";
+
+	AssertCPPOverloadsRefused("A member that isn't static is used without an object", szSource1, false);
+	AssertCPPOverloadsRefused("A member that isn't static is used without an object", szSource2, false);
+	AssertCPPOverloadsTaken(szSource3, TestCPPTarget65C64());
+	AssertCPPOverloadsTaken(szSource3, TestCPPTargetW65C816());
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// alignas(T...) of a pack of types is taken and changes nothing, and
+// alignas(N...) of values is refused; C++14 takes both ([temp.variadic]
+// p4).
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPPTemplatesAlignasPacks(void)
+{
+	const char*	szSource1 =
+		"template<class... T> struct alignas(T...) A { char c; };\n"
+		"static_assert(alignof(A<long, char>) == 1, \"types\");\n"
+		"int main() { return 0; }\n";
+
+	const char*	szSource2 =
+		"template<int... N> struct alignas(N...) A { char c; };\n"
+		"int main() { return sizeof(A<4, 8>); }\n";
+
+	AssertCPPOverloadsTaken(szSource1, TestCPPTarget65C64());
+	AssertCPPOverloadsTaken(szSource1, TestCPPTargetW65C816());
+	AssertCPPOverloadsRefused("Expected ')'", szSource2, false);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// aligned_storage takes every power of two as its alignment
+// ([meta.trans.other]).
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPPLibraryAlignedStorage(void)
+{
+	const char*	szSource =
+		"#include <type_traits>\n"
+		"static_assert(alignof(std::aligned_storage<4, 32>::type) == 32, \"32\");\n"
+		"static_assert(alignof(std::aligned_storage<4, 256>::type) == 256, \"256\");\n"
+		"int main() { return 0; }\n";
+
+	AssertCPPOverloadsTaken(szSource, TestCPPTarget65C64());
+	AssertCPPOverloadsTaken(szSource, TestCPPTargetW65C816());
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCPPOverloadsAndTemplates(void)
@@ -821,6 +1078,16 @@ void TestCPPOverloadsAndTemplates(void)
 	TestCPPSizedDeleteWhenNewThrows();
 	TestCPPLibraryMissingRefused();
 	TestCPPLibraryAlignAndVaList();
+	TestCPPOverloadsAddressOfCall();
+	TestCPPOverloadsExplicitListConstReference();
+	TestCPPOverloadsFunctionReferenceKinds();
+	TestCPPOverloadsRepeatedDefault();
+	TestCPPOverloadsConversionFunctionRanks();
+	TestCPPOverloadsLiteralOperatorForms();
+	TestCPPTemplatesPackOrderingTaken();
+	TestCPPTemplatesPartialMemberType();
+	TestCPPTemplatesAlignasPacks();
+	TestCPPLibraryAlignedStorage();
 
 	TestStatistics();
 }

@@ -57,7 +57,7 @@ static const SConformanceChecked gasConformanceChecked[] =
 	{ "Clause11",
 		"" },
 	{ "Clause12",
-		"" },
+		"SpecialInheritingBaseNoDefaultRefused(M) SpecialInheritingMemberNoDefaultRefused(M) " },
 	{ "Clause13",
 		"" },
 	{ "Clause14",

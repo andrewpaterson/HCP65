@@ -368,3 +368,27 @@ int main() { void (*p)() = &f; return 0; }
 ### SpecialDeletedMemberAddressRefused | REFUSED | 8.4.3 [dcl.fct.def.delete] p2: and a deleted member function's
 struct X { void f() = delete; };
 int main() { void (X::*p)() = &X::f; return 0; }
+### SpecialConversionHidesSameTypeOnly | 7 | 12.3 [class.conv] p5: a derived class's conversion function hides a base's only when the two convert to the same type
+struct X { operator int() { return 1; } };
+struct Y : X { operator long() { return 2; } };
+struct Z : X { operator int() { return 3; } };
+int main() { Y y; Z z; int a = y; long b = y; int c = z; return (a == 1 ? 1 : 0) + (b == 2 ? 2 : 0) + (c == 3 ? 4 : 0); }
+### SpecialConstructorTemplateNeverCopies | 1 | 12.8 [class.copy] p6: a constructor template is never used to copy
+int giTemplate = 0;
+int giCopies = 0;
+struct S
+{
+	S() { }
+	S(const S&) { giCopies++; }
+	template<class T> S(T) { giTemplate++; }
+};
+int main() { S g; const S c; S a(g); S b(c); return (giCopies == 2 && giTemplate == 0) ? 1 : 0; }
+### SpecialInheritingBaseNoDefaultRefused | REFUSED | 12.9 [class.inhctor] p3, 12.1 [class.ctor] p4: inheriting a base's constructors gives the class no default constructor when the base has none
+struct B { B(int) { } };
+struct D : B { using B::B; };
+int main() { D d; return 0; }
+### SpecialInheritingMemberNoDefaultRefused | REFUSED | 12.9 [class.inhctor] p8: an inherited constructor makes the class's own members by default, and is refused where one can't be
+struct M { M(int) { } };
+struct B { B(double) { } };
+struct D : B { using B::B; M m; };
+int main() { D d(1.0); return 0; }

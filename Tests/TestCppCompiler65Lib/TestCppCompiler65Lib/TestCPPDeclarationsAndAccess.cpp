@@ -447,6 +447,317 @@ static void TestCPPSpecialCopyElision(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// szSource compiles for pcTarget but uses a label with szClass in it that
+// nothing defines.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCPPDeclarationsAndAccessMissing(const char* szClass, const char* szSource, CCPPTarget* pcTarget)
+{
+	CCPP65Builder	cBuilder;
+	CChars			szMissing;
+
+	szMissing.Init();
+	TestCPPDeclarationsAndAccessBuild(&cBuilder, szSource, pcTarget);
+	AssertString("", cBuilder.GetErrors());
+	cBuilder.GetMissingNames(&szMissing);
+	AssertTrue(szMissing.Contains(szClass));
+	szMissing.Kill();
+	cBuilder.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A reference to an array bound to a list in braces is refused, where
+// C++14 binds it to a temporary array ([dcl.init.list] p3).
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCPPDclReferenceToListRefused(void)
+{
+	const char*	szSource =
+		"int main() { const int (&a)[2] = { 3, 4 }; return a[0]; }\n";
+
+	AssertFalse(TestCPPDeclarationsAndAccessBuilds(szSource, TestCPPTarget65C64(), "A number or a pointer is initialised by one value"));
+	AssertFalse(TestCPPDeclarationsAndAccessBuilds(szSource, TestCPPTargetW65C816(), "A number or a pointer is initialised by one value"));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A constructor's arguments in braces aren't checked for narrowing, which
+// C++14 refuses ([dcl.init.list] p3, p7).
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCPPDclNarrowingInArguments(void)
+{
+	const char*	szSource =
+		"struct C { int v; C(int a) : v(a) { } C(int a, int b) : v(a + b - 2) { } };\n"
+		"int Take(C c) { return c.v; }\n"
+		"int main() { C c{ 2.5 }; C d = { 1, 2.5 }; return c.v * 1000 + C{ 2.5 }.v * 100 + Take({ 2.5 }) * 10 + d.v; }\n";
+
+	AssertTrue(TestCPPDeclarationsAndAccessBuilds(szSource, TestCPPTarget65C64()));
+	AssertTrue(TestCPPDeclarationsAndAccessBuilds(szSource, TestCPPTargetW65C816()));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Declarators taken that C++14 refuses: a class defined in a parameter's
+// type ([dcl.fct] p9), a scoped enumerator as an array's bound, and a
+// pointer to an array of an abstract class ([dcl.array] p1).
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCPPDclTakenByTheCompiler(void)
+{
+	const char*	szSource1 =
+		"int f(struct T { int a; } t) { return t.a; }\n"
+		"int main() { return 0; }\n";
+
+	const char*	szSource2 =
+		"enum class E { A, B = 3 };\n"
+		"int a[E::B];\n"
+		"static_assert(sizeof(a) == 3 * sizeof(int), \"bound\");\n"
+		"int main() { return 0; }\n";
+
+	const char*	szSource3 =
+		"struct A { virtual void F() = 0; };\n"
+		"A (*q)[2];\n"
+		"int main() { return 0; }\n";
+
+	AssertTrue(TestCPPDeclarationsAndAccessBuilds(szSource1, TestCPPTarget65C64()));
+	AssertTrue(TestCPPDeclarationsAndAccessBuilds(szSource1, TestCPPTargetW65C816()));
+	AssertTrue(TestCPPDeclarationsAndAccessBuilds(szSource2, TestCPPTarget65C64()));
+	AssertTrue(TestCPPDeclarationsAndAccessBuilds(szSource2, TestCPPTargetW65C816()));
+	AssertTrue(TestCPPDeclarationsAndAccessBuilds(szSource3, TestCPPTarget65C64()));
+	AssertTrue(TestCPPDeclarationsAndAccessBuilds(szSource3, TestCPPTargetW65C816()));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A pointer or a reference to an array of unknown bound is refused, where
+// C++14 takes them ([dcl.array] p3).
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCPPDclUnknownBoundPointerRefused(void)
+{
+	const char*	szSource1 =
+		"extern int a[];\n"
+		"int (*p)[] = &a;\n"
+		"int a[3];\n"
+		"int main() { return 0; }\n";
+
+	const char*	szSource2 =
+		"extern int a[];\n"
+		"int (&r)[] = a;\n"
+		"int a[3];\n"
+		"int main() { return 0; }\n";
+
+	AssertFalse(TestCPPDeclarationsAndAccessBuilds(szSource1, TestCPPTarget65C64(), "An array needs a size or an initialiser"));
+	AssertFalse(TestCPPDeclarationsAndAccessBuilds(szSource1, TestCPPTargetW65C816(), "An array needs a size or an initialiser"));
+	AssertFalse(TestCPPDeclarationsAndAccessBuilds(szSource2, TestCPPTarget65C64(), "An array needs a size or an initialiser"));
+	AssertFalse(TestCPPDeclarationsAndAccessBuilds(szSource2, TestCPPTargetW65C816(), "An array needs a size or an initialiser"));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A class with a member whose destructor is deleted keeps its default
+// constructor, which C++14 deletes ([class.ctor] p4): new S is taken, and
+// S s; fails only at link, on the member's destructor's label.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCPPSpecialDeletedMemberDestructor(void)
+{
+	const char*	szSource1 =
+		"struct M { ~M() = delete; };\n"
+		"struct S { M m; };\n"
+		"void* operator new(decltype(sizeof(0)) n);\n"
+		"S* F() { return new S; }\n"
+		"int main() { return 0; }\n";
+
+	const char*	szSource2 =
+		"struct M { ~M() = delete; };\n"
+		"struct S { M m; };\n"
+		"int main() { S s; return 0; }\n";
+
+	AssertTrue(TestCPPDeclarationsAndAccessBuilds(szSource1, TestCPPTarget65C64()));
+	AssertTrue(TestCPPDeclarationsAndAccessBuilds(szSource1, TestCPPTargetW65C816()));
+	TestCPPDeclarationsAndAccessMissing("M", szSource2, TestCPPTarget65C64());
+	TestCPPDeclarationsAndAccessMissing("M", szSource2, TestCPPTargetW65C816());
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A member that is an array of scalars, and that a constructor doesn't
+// name, is zeroed; any other such member is left as the memory held it
+// ([class.base.init] p8 leaves both indeterminate).
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCPPSpecialArrayMemberZeroed(void)
+{
+	const char*	szSource =
+		"typedef decltype(sizeof(0)) size_t;\n"
+		"void* operator new(size_t, void* p) noexcept { return p; }\n"
+		"struct S { int a[3]; int x; S() { } };\n"
+		"int main()\n"
+		"{\n"
+		"	alignas(S) static int gai[sizeof(S) / sizeof(int)];\n"
+		"	for (size_t i = 0; i < sizeof(S) / sizeof(int); i++) gai[i] = 7;\n"
+		"	S* p = new (gai) S;\n"
+		"	return ((p->a[0] | p->a[1] | p->a[2]) == 0 ? 1 : 0) + (p->x == 7 ? 2 : 0);\n"
+		"}\n";
+
+	AssertInt(3, TestCPP65Main(szSource));
+	AssertInt(3, TestCPP816Run(szSource, false));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A call's arguments are worked out last first, so of Sum(T(1), T(2)) the
+// 2 is made first and destroyed last ([class.temporary] p5).
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCPPSpecialArgumentTemporaries(void)
+{
+	const char*	szSource =
+		"int giOrder = 0;\n"
+		"struct T { int i; T(int n) : i(n) { giOrder = giOrder * 10 + n; } ~T() { giOrder = giOrder * 10 + i; } };\n"
+		"int Sum(const T& a, const T& b) { return a.i + b.i; }\n"
+		"int main() { Sum(T(1), T(2)); return giOrder; }\n";
+
+	AssertInt(2112, TestCPP65Main(szSource));
+	AssertInt(2112, TestCPP816Run(szSource, false));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Conversion functions taken that C++14 refuses: one of two equally good,
+// which it calls ambiguous ([class.conv] p2), and a static one
+// ([class.conv.fct] p6).
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCPPSpecialConversionsTaken(void)
+{
+	const char*	szSource1 =
+		"struct X { operator int() { return 1; } };\n"
+		"struct Y : X { operator char() { return 1; } };\n"
+		"int main() { Y y; if (y) return 1; return 0; }\n";
+
+	const char*	szSource2 =
+		"struct S { static operator int() { return 3; } };\n"
+		"int main() { return 0; }\n";
+
+	AssertInt(1, TestCPP65Main(szSource1));
+	AssertInt(1, TestCPP816Run(szSource1, false));
+	AssertTrue(TestCPPDeclarationsAndAccessBuilds(szSource2, TestCPPTarget65C64()));
+	AssertTrue(TestCPPDeclarationsAndAccessBuilds(szSource2, TestCPPTargetW65C816()));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A virtual operator delete is taken, which C++14 refuses as it is static
+// ([class.free] p6).
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCPPSpecialVirtualDeleteTaken(void)
+{
+	const char*	szSource =
+		"struct S { virtual void operator delete(void*) { } };\n"
+		"int main() { return 0; }\n";
+
+	AssertTrue(TestCPPDeclarationsAndAccessBuilds(szSource, TestCPPTarget65C64()));
+	AssertTrue(TestCPPDeclarationsAndAccessBuilds(szSource, TestCPPTargetW65C816()));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A mem-initialiser's name that is both a direct base and a virtual base
+// of a base is taken, which C++14 refuses as ambiguous ([class.base.init]
+// p4).
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCPPSpecialBaseNamedTwoWays(void)
+{
+	const char*	szSource =
+		"struct A { A() { } A(int) { } };\n"
+		"struct B : virtual A { };\n"
+		"struct C : A, B { C() : A(1) { } };\n"
+		"int main() { return 0; }\n";
+
+	AssertTrue(TestCPPDeclarationsAndAccessBuilds(szSource, TestCPPTarget65C64()));
+	AssertTrue(TestCPPDeclarationsAndAccessBuilds(szSource, TestCPPTargetW65C816()));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A constructor whose only parameter is its own class is taken, which
+// C++14 refuses ([class.copy] p6).
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCPPSpecialCopyByValueTaken(void)
+{
+	const char*	szSource =
+		"struct S { S() { } S(S s) { } };\n"
+		"int main() { return 0; }\n";
+
+	AssertTrue(TestCPPDeclarationsAndAccessBuilds(szSource, TestCPPTarget65C64()));
+	AssertTrue(TestCPPDeclarationsAndAccessBuilds(szSource, TestCPPTargetW65C816()));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A volatile member leaves a class trivially copyable, where C++14 makes
+// its copy non-trivial ([class.copy] p12).
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCPPSpecialVolatileMemberTrivial(void)
+{
+	const char*	szSource =
+		"struct S { volatile int v; };\n"
+		"static_assert(__is_trivially_copyable(S), \"volatile\");\n"
+		"int main() { return 0; }\n";
+
+	AssertTrue(TestCPPDeclarationsAndAccessBuilds(szSource, TestCPPTarget65C64()));
+	AssertTrue(TestCPPDeclarationsAndAccessBuilds(szSource, TestCPPTargetW65C816()));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// An inherited constructor is public though it is private in the base, and
+// one deleted in the base fails at link, on its label; C++14 refuses both
+// ([class.inhctor] p4).
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCPPSpecialInheritingAccess(void)
+{
+	const char*	szSource1 =
+		"class B { B(int) { } public: B() { } };\n"
+		"struct D : B { using B::B; };\n"
+		"int main() { D d(3); return 0; }\n";
+
+	const char*	szSource2 =
+		"struct B { B() { } B(int) = delete; };\n"
+		"struct D : B { using B::B; };\n"
+		"int main() { D d(3); return 0; }\n";
+
+	AssertTrue(TestCPPDeclarationsAndAccessBuilds(szSource1, TestCPPTarget65C64()));
+	AssertTrue(TestCPPDeclarationsAndAccessBuilds(szSource1, TestCPPTargetW65C816()));
+	TestCPPDeclarationsAndAccessMissing("B", szSource2, TestCPPTarget65C64());
+	TestCPPDeclarationsAndAccessMissing("B", szSource2, TestCPPTargetW65C816());
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCPPDeclarationsAndAccess(void)
@@ -463,6 +774,19 @@ void TestCPPDeclarationsAndAccess(void)
 	TestCPPDclLargestArray();
 	TestCPPSpecialDelegatesToItself();
 	TestCPPSpecialCopyElision();
+	TestCPPDclReferenceToListRefused();
+	TestCPPDclNarrowingInArguments();
+	TestCPPDclTakenByTheCompiler();
+	TestCPPDclUnknownBoundPointerRefused();
+	TestCPPSpecialDeletedMemberDestructor();
+	TestCPPSpecialArrayMemberZeroed();
+	TestCPPSpecialArgumentTemporaries();
+	TestCPPSpecialConversionsTaken();
+	TestCPPSpecialVirtualDeleteTaken();
+	TestCPPSpecialBaseNamedTwoWays();
+	TestCPPSpecialCopyByValueTaken();
+	TestCPPSpecialVolatileMemberTrivial();
+	TestCPPSpecialInheritingAccess();
 
 	TestStatistics();
 }

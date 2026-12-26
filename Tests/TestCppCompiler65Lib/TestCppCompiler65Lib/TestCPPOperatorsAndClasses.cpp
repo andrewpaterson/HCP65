@@ -883,6 +883,337 @@ void TestCPPNewAlignment(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// szSource compiles for pcTarget with no error.
+//
+//////////////////////////////////////////////////////////////////////////
+static void AssertOperatorsAndClassesTaken(const char* szSource, CCPPTarget* pcTarget, bool bExceptions)
+{
+	CChars	szErrors;
+
+	szErrors.Init();
+	AssertTrue(OperatorsAndClassesCompiles(szSource, pcTarget, bExceptions, &szErrors));
+	AssertString("", szErrors.Text());
+	szErrors.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// An expression of ints or narrower is worked out in int's width ([expr]
+// p5, p10): 300 * 300, 32767 + 1, a product of unsigned shorts and a long
+// less an unsigned int differ on the W65C816, whose int is 16 bits.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPPOperatorsIntWidthByProcessor(void)
+{
+	const char*	szSource =
+		"int main()\n"
+		"{\n"
+		"	volatile int a = 300;\n"
+		"	volatile int b = 32767;\n"
+		"	volatile unsigned short u = 65535;\n"
+		"	volatile long l = 1;\n"
+		"	volatile unsigned int ui = 2;\n"
+		"	int r = 0;\n"
+		"	long lProduct = a * a;\n"
+		"	if (lProduct == 24464) r += 1;\n"
+		"	else if (lProduct != 90000) r += 100;\n"
+		"	if (b + 1 < 0) r += 2;\n"
+		"	if (u * u == 1u) r += 4;\n"
+		"	if (l - ui < 0) r += 8;\n"
+		"	return r;\n"
+		"}\n";
+
+	AssertInt(0, TestCPP65Main(szSource));
+	AssertInt(15, TestCPP816Run(szSource, false));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The noexcept operator asks only for the function's declaration, with
+// exceptions on or off: a call of a constexpr function not declared
+// noexcept is false, where C++14 makes one that is a constant expression
+// true ([expr.unary.noexcept] p3).
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPPNoexceptOfFunctions(void)
+{
+	const char*	szSource =
+		"int May();\n"
+		"constexpr int C() { return 1; }\n"
+		"static_assert(!noexcept(May()), \"May\");\n"
+		"static_assert(!noexcept(C()), \"C\");\n"
+		"int main() { return 0; }\n";
+
+	AssertOperatorsAndClassesTaken(szSource, TestCPPTarget65C64(), true);
+	AssertOperatorsAndClassesTaken(szSource, TestCPPTarget65C64(), false);
+	AssertOperatorsAndClassesTaken(szSource, TestCPPTargetW65C816(), true);
+	AssertOperatorsAndClassesTaken(szSource, TestCPPTargetW65C816(), false);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where .* isn't C++14's ([expr.mptr.oper] p6): of a prvalue it is a
+// prvalue, not an xvalue; the address of one of two functions overloaded
+// by their ref-qualifiers alone is refused; and a ref-qualifier isn't
+// checked against the object.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPPMemberPointerDifferences(void)
+{
+	const char*	szSource1 =
+		"template<class T, class U> struct Same { enum { V = 0 }; };\n"
+		"template<class T> struct Same<T, T> { enum { V = 1 }; };\n"
+		"struct S\n"
+		"{\n"
+		"	int m;\n"
+		"	int g() & { return 3; }\n"
+		"	int h() && { return 4; }\n"
+		"};\n"
+		"S Make() { S s = { 7 }; return s; }\n"
+		"int main()\n"
+		"{\n"
+		"	int S::* pm = &S::m;\n"
+		"	int (S::* pg)() & = &S::g;\n"
+		"	int (S::* ph)() && = &S::h;\n"
+		"	S s = { 5 };\n"
+		"	int r = 0;\n"
+		"	if (Same<decltype((Make().*pm)), int>::V) r += 1;\n"
+		"	if (Make().*pm == 7) r += 2;\n"
+		"	if ((Make().*pg)() == 3) r += 4;\n"
+		"	if ((s.*ph)() == 4) r += 8;\n"
+		"	return r;\n"
+		"}\n";
+
+	const char*	szSource2 =
+		"struct S { int f() & { return 1; } int f() && { return 2; } };\n"
+		"int (S::* pf)() && = &S::f;\n"
+		"int main() { return 0; }\n";
+
+	AssertInt(15, TestCPP65Main(szSource1));
+	AssertInt(15, TestCPP816Run(szSource1, false));
+	AssertOperatorsAndClassesRefused("The address of an overloaded function needs the type of the function it is for", szSource2, TestCPPTarget65C64());
+	AssertOperatorsAndClassesRefused("The address of an overloaded function needs the type of the function it is for", szSource2, TestCPPTargetW65C816());
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A mutable member of a constexpr object is read as a constant, and a
+// reference that isn't constexpr never is, though it is bound to an object
+// with static storage: C++14 has both the other way ([expr.const] p2.7,
+// p2.9).
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPPConstantMutableAndReference(void)
+{
+	const char*	szSource1 =
+		"struct S { int a; mutable int m; };\n"
+		"constexpr S s = { 1, 2 };\n"
+		"enum { E = s.m };\n"
+		"int main() { return E; }\n";
+
+	const char*	szSource2 =
+		"int gi;\n"
+		"int& r = gi;\n"
+		"constexpr int* p = &r;\n"
+		"int main() { return p == &gi; }\n";
+
+	AssertInt(2, TestCPP65Main(szSource1));
+	AssertInt(2, TestCPP816Run(szSource1, false));
+	AssertOperatorsAndClassesRefused("It reads what isn't a constant", szSource2, TestCPPTarget65C64());
+	AssertOperatorsAndClassesRefused("It reads what isn't a constant", szSource2, TestCPPTargetW65C816());
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// On the 65C64 a bit counting builtin is a constant in a constexpr
+// variable's initialiser, a static_assert and a constexpr function, but
+// not where it is written straight into an array's bound, a case or a
+// template argument.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPPConstantBuiltinPlaces(void)
+{
+	const char*	szSource1 =
+		"constexpr int a = __builtin_popcount(7u);\n"
+		"static_assert(__builtin_clz(1u) == 31, \"clz\");\n"
+		"static_assert(__builtin_ctz(8u) == 3, \"ctz\");\n"
+		"constexpr int Count(unsigned u) { return __builtin_popcount(u); }\n"
+		"char ga[Count(7u)];\n"
+		"static_assert(a == 3 && sizeof(ga) == 3, \"popcount\");\n"
+		"int main() { return 0; }\n";
+
+	const char*	szSource2 =
+		"char ga[__builtin_popcount(7u)];\n"
+		"int main() { return 0; }\n";
+
+	const char*	szSource3 =
+		"int main(int c, char**) { switch (c) { case __builtin_popcount(7u): return 1; } return 0; }\n";
+
+	const char*	szSource4 =
+		"template<int N> struct A { enum { V = N }; };\n"
+		"int main() { return A<__builtin_popcount(7u)>::V; }\n";
+
+	AssertOperatorsAndClassesTaken(szSource1, TestCPPTarget65C64(), false);
+	AssertOperatorsAndClassesRefused("An array size must be a positive constant", szSource2, TestCPPTarget65C64());
+	AssertOperatorsAndClassesRefused("constant", szSource3, TestCPPTarget65C64());
+	AssertOperatorsAndClassesRefused("constant", szSource4, TestCPPTarget65C64());
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A floating point value too large for its type is infinity in a constant,
+// as the soft float gives when the program runs; C++14 leaves it
+// undefined, so no constant ([expr] p4, [conv.double] p1).
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPPConstantFloatTooLarge(void)
+{
+	const char*	szSource =
+		"constexpr float f = 1e39;\n"
+		"constexpr double d = 1e308 * 10;\n"
+		"static_assert(f > 3e38f && f == f * 2, \"float\");\n"
+		"static_assert(d > 1e308 && d == d * 2, \"double\");\n"
+		"int main() { return 0; }\n";
+
+	AssertOperatorsAndClassesTaken(szSource, TestCPPTarget65C64(), false);
+	AssertOperatorsAndClassesTaken(szSource, TestCPPTargetW65C816(), false);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A union's member that isn't the active one is read in a constant if its
+// bytes were written: a short of a long, an unsigned long of a float.
+// C++14 refuses each ([expr.const] p2.8).
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPPConstantUnionOtherMember(void)
+{
+	const char*	szSource =
+		"union A { long l; short s; };\n"
+		"union B { float f; unsigned long u; };\n"
+		"constexpr A a = { 0x12345 };\n"
+		"constexpr B b = { 1.0f };\n"
+		"constexpr short s = a.s;\n"
+		"constexpr unsigned long u = b.u;\n"
+		"int main() { return (s == 0x2345 ? 1 : 0) + (u == 0x3F800000 ? 2 : 0); }\n";
+
+	AssertInt(3, TestCPP65Main(szSource));
+	AssertInt(3, TestCPP816Run(szSource, false));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A const local written through a const_cast in a constexpr function is
+// changed, where C++14 makes it undefined ([dcl.type.cv] p4), so no
+// constant.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPPConstantConstCastWrite(void)
+{
+	const char*	szSource =
+		"constexpr int F() { const int i = 2; const_cast<int&>(i) = 5; const int& r = i; return r; }\n"
+		"constexpr int x = F();\n"
+		"int main() { return x; }\n";
+
+	AssertInt(5, TestCPP65Main(szSource));
+	AssertInt(5, TestCPP816Run(szSource, false));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A static_cast from void* to a pointer to an object is taken in a
+// constant, which C++14 refuses ([expr.const] p2.11).
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPPConstantVoidPointerCast(void)
+{
+	const char*	szSource =
+		"int gi = 7;\n"
+		"constexpr int* p = static_cast<int*>((void*)&gi);\n"
+		"int main() { return *p; }\n";
+
+	AssertInt(7, TestCPP65Main(szSource));
+	AssertInt(7, TestCPP816Run(szSource, false));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A constant pointer more than one past an array's end is taken, as it
+// isn't read; C++14 refuses it ([expr.add] p5).
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPPConstantPointerBeyondEnd(void)
+{
+	const char*	szSource =
+		"int ga[4];\n"
+		"constexpr int* p = ga + 5;\n"
+		"int main() { return p - ga == 5; }\n";
+
+	AssertInt(1, TestCPP65Main(szSource));
+	AssertInt(1, TestCPP816Run(szSource, false));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// An enumeration none of whose enumerators is used isn't checked, so one
+// whose value is no constant is taken; C++14 refuses each ([dcl.enum] p5).
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPPConstantEnumeratorsUnused(void)
+{
+	const char*	szSource1 =
+		"int g;\n"
+		"enum { E = g };\n"
+		"int main() { return 0; }\n";
+
+	const char*	szSource2 =
+		"enum { E = 1 / 0 };\n"
+		"int main() { return 0; }\n";
+
+	const char*	szSource3 =
+		"enum { E = 1 << 40 };\n"
+		"int main() { return 0; }\n";
+
+	AssertOperatorsAndClassesTaken(szSource1, TestCPPTarget65C64(), false);
+	AssertOperatorsAndClassesTaken(szSource1, TestCPPTargetW65C816(), false);
+	AssertOperatorsAndClassesTaken(szSource2, TestCPPTarget65C64(), false);
+	AssertOperatorsAndClassesTaken(szSource2, TestCPPTargetW65C816(), false);
+	AssertOperatorsAndClassesTaken(szSource3, TestCPPTarget65C64(), false);
+	AssertOperatorsAndClassesTaken(szSource3, TestCPPTargetW65C816(), false);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// An exception specification in a class may call the class's own constexpr
+// function, as its functions' bodies may; g++ and Clang refuse it.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPPConstantMemberInSpecification(void)
+{
+	const char*	szSource =
+		"struct S { static constexpr bool Yes() { return true; } void f() noexcept(Yes()); };\n"
+		"void S::f() noexcept(Yes()) { }\n"
+		"int main() { S s; return noexcept(s.f()); }\n";
+
+	AssertInt(1, TestCPP65Main(szSource));
+	AssertInt(1, TestCPP816Run(szSource, false));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCPPOperatorsAndClasses(void)
@@ -907,6 +1238,18 @@ void TestCPPOperatorsAndClasses(void)
 	TestCPPNewNullWithoutExceptions();
 	TestCPPNewAlignment();
 	TestCPPOperatorBuiltinAmbiguity();
+	TestCPPOperatorsIntWidthByProcessor();
+	TestCPPNoexceptOfFunctions();
+	TestCPPMemberPointerDifferences();
+	TestCPPConstantMutableAndReference();
+	TestCPPConstantBuiltinPlaces();
+	TestCPPConstantFloatTooLarge();
+	TestCPPConstantUnionOtherMember();
+	TestCPPConstantConstCastWrite();
+	TestCPPConstantVoidPointerCast();
+	TestCPPConstantPointerBeyondEnd();
+	TestCPPConstantEnumeratorsUnused();
+	TestCPPConstantMemberInSpecification();
 
 	TestStatistics();
 }
