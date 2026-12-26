@@ -121084,7 +121084,7 @@
 			(pin output line
 				(at 35.56 -17.78 180)
 				(length 5.08)
-				(name "Y2"
+				(name "Y1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -121102,7 +121102,7 @@
 			(pin output line
 				(at 35.56 -20.32 180)
 				(length 5.08)
-				(name "Y1"
+				(name "Y2"
 					(effects
 						(font
 							(size 1.27 1.27)

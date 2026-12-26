@@ -22,6 +22,8 @@ Boards, Clock Hold Standard.
    Fix: B2 pin 2 to B14 pin 18.  A line is then 8 x Back Porch End pixel
    clocks.
 
+   Fixed in the schematic 2026-12-26: B2 pin 2 is on B14 pin 18.  The PCB is still to be updated and routed.
+
 
 2. The local data bus is bit reversed at the Device Buffer
 
@@ -37,6 +39,8 @@ Boards, Clock Hold Standard.
    reaches the Memory board reversed too, through J4.
 
    Fix: wire B16 pin "Dn" to /Dn.
+
+   Fixed in the schematic 2026-12-26: B16 pin "Dn" is on Dn.  The PCB is still to be updated and routed.
 
 
 3. Horizontal Sync and Vertical Blank are crossed at the delay selector
@@ -56,6 +60,10 @@ Boards, Clock Hold Standard.
    (or swap lanes 0 and 3 at the inputs); correct the symbol's Y1 and Y2 pin
    numbers.
 
+   Fixed in the schematic 2026-12-26: B40 pin 32 is on Vertical Blank _FINAL and pin 29 on Horizontal Sync _FINAL,
+   and the symbol has Y1 on pin 30 and Y2 on pin 31, here and in the HCP65 library.  The PCB is still to be updated
+   and routed.
+
 
 4. The Pixel Advance counter's count enable floats
 
@@ -66,6 +74,8 @@ Boards, Clock Hold Standard.
    pixel address advances at random.
 
    Fix: B1 pin 32 to 3.3V.
+
+   Fixed in the schematic 2026-12-26: B1 pin 32 is on 3.3V.  The PCB is still to be updated and routed.
 
 
 5. The video interrupt can't be cleared
@@ -85,6 +95,10 @@ Boards, Clock Hold Standard.
    the level: for instance clock B8 with First Pixel HC and take
    ~{Set_Interrupt_on_CLK} from B7 pin 31 ~{Front_Porch_Start} (low for one
    line, now unconnected), so that it is set once and stays cleared.
+
+   Fixed in the schematic 2026-12-26: B8 takes ~{Vertical Front Porch Start}, B7's comparator, as its set, clocked
+   by Last Pixel+1.  The interrupt comes once, as the last line's last pixel ends, and stays cleared until the next
+   frame.  The PCB is still to be updated and routed.
 
 
 6. The Flags & Interrupt's ~{Reset} (B8 pin 32) isn't connected
@@ -117,6 +131,10 @@ Boards, Clock Hold Standard.
      fixed, Back Porch End matches for one tick, as H is reloaded.  That is
      fine, but the note no longer holds for it.
 
+   Corrected on the sheet 2026-12-26: the pattern registers' sizes, the delays (2, 2½, 3 and 3½ clocks), $417 bit 7,
+   the comparators, and what each counter loads.  $405 bit 3 enables the clock now, as its note says (Video Clock
+   Faults.txt, fault 2).
+
 
 8. Each line shows the row table entry for the line before
 
@@ -138,6 +156,12 @@ Boards, Clock Hold Standard.
    1 (the Video Counter 12bit loads 1 by its wiring, IR0 high), and the
    vertical timing registers would then count lines from 0.  Check the
    vertical blank and sync with the new timing.
+
+   Fixed in the schematic 2026-12-26: the vertical counter, B5, counts on Last Pixel+1 and loads 0 (IR0 is on GND),
+   on ~{Vertical Back Porch End} straight from the comparator, and B7 and B8 take the comparators on that same edge.
+   The first line shown is line 0 and uses entry 0.  The PCB is still to be updated and routed.
+   For software, each of the four vertical timing registers is now its line less one: 640x480 writes 479, 489, 491
+   and 524.  The horizontal registers, the row table and Current Vertical are as they were.
 
 
 9. Timing at high pixel clocks (worst case, from the datasheets)
@@ -199,6 +223,12 @@ Boards, Clock Hold Standard.
    highest mode, needs 65MHz (Y3, selection 6): so these, and the Memory
    board's (its Faults file, fault 3), have to be fixed for it.
 
+   Fixed in part in the schematic 2026-12-26: B1 pin 4 is on ~{Pixel CLK}_0, so Advance Pixel has a whole clock, and
+   the vertical counter counts at the end of a line (fault 8), so the vertical comparators have the whole of
+   blanking.  The PCB is still to be updated and routed.
+   In LogiCim, with these and the Memory board's fixes, every pixel is right at 25.175MHz and at 40MHz.  At 65MHz
+   they aren't, so 1024x768 still doesn't work.  B20 and the horizontal comparators are as they were.
+
 
 10. Nothing is reset: the board comes up in any state
 
@@ -224,6 +254,11 @@ Boards, Clock Hold Standard.
 
    $417 bit 7 is meant as it is wired, the output enable: 0 puts sync and
    blank out to the DAC, 1 takes them off.  The notes should say so.
+
+   Fixed in the schematic 2026-12-26: the pixel clock is stopped by ~{Reset} (Video Clock Faults.txt, fault 3), and
+   RN1, a new 10K network, pulls the DAC's syncs and blanks to 3.3V, which is blanked, while $417 bit 7 has them
+   off.  The PCB is still to be updated and routed.
+   The other registers aren't reset, $417 among them.  The driver writes them all before it starts the clock.
 
 
 Questions (possibly intended)

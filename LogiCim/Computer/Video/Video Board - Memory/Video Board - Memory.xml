@@ -11,7 +11,7 @@
     <Include file="../Video Device RAM Select/Video Device RAM Select.xml"/>
     <Include file="../Video Memory 2MB/Video Memory 2MB.xml"/>
     <Include file="../Video Row Latch/Video Row Latch.xml"/>
-    <Schematic file="../../../../Kicad/Computer/Video/Video Board - Memory/Video Board - Memory.kicad_sch" madeWith="12" contents="2738450984589365571" converted="-6687289259175324380" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Video/Video Board - Memory/Video Board - Memory.kicad_sch" madeWith="12" contents="-3954068109213415018" converted="-8634204974053550413" pinsPlaced="false">
       <Connector reference="J1" pins="8">
         <ConnectorPin number="1" x="29.210000000000001" y="49.530000000000001"/>
         <ConnectorPin number="2" x="29.210000000000001" y="52.07"/>
@@ -159,10 +159,6 @@
         <ConnectorPin number="8" x="29.210000000000001" y="39.370000000000005" supply="GND"/>
       </Connector>
     </Schematic>
-    <FaultMark mark="Recorded" fault="Bits out of order" part="B4" symbol="d17e9261-2225-4f9a-a401-d06177135f98" pin="23" text="1"/>
-    <FaultMark mark="Recorded" fault="Bits out of order" part="B18" symbol="6bb127fd-b3f5-4c1d-8af5-780199a8656f" pin="23" text="1"/>
-    <FaultMark mark="Recorded" fault="Bits out of order" part="B31" symbol="5c1e4809-94f1-4dd7-9aca-ec79f9744a3c" pin="23" text="1"/>
-    <FaultMark mark="Recorded" fault="Bits out of order" part="B32" symbol="7d37352e-509a-4fcd-b30e-3b48a14a453f" pin="23" text="1"/>
     <Circuit type="Video Board - Memory">
       <Pin name="PL7" x="27" y="70" rotation="East" schematicSymbol="0385c8b9-130a-4ba0-b48b-f989116709d0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="1" inverting="false" clockNotch="false" connectorPins="J1 1"/>
       <Pin name="PL6" x="27" y="75" rotation="East" schematicSymbol="0385c8b9-130a-4ba0-b48b-f989116709d0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J1 2"/>
@@ -1201,10 +1197,10 @@
       <Tunnel name="D~{WD}+~{Device RAM 2}" x="93" y="137" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="11.50357142857143" bottom="0.82857142857142851"/>
       <Tunnel name="D~{RD}+~{Device RAM 2}" x="317" y="256" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="11.303571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="D~{RD}+~{Device RAM 2}" x="93" y="131" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="11.303571428571429" bottom="0.82857142857142851"/>
-      <Tunnel name="CLK2" x="317" y="262" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
-      <Tunnel name="CLK2" x="27" y="483" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
-      <Tunnel name="CLK2" x="317" y="332" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
-      <Tunnel name="CLK2" x="317" y="192" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="~{CLK}2" x="317" y="262" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.003571428571429" bottom="0.82857142857142851"/>
+      <Tunnel name="~{CLK}2" x="27" y="488" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.003571428571429" bottom="0.82857142857142851"/>
+      <Tunnel name="~{CLK}2" x="317" y="332" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.003571428571429" bottom="0.82857142857142851"/>
+      <Tunnel name="~{CLK}2" x="317" y="192" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.003571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{Memory A}" x="394" y="287" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="6.4035714285714285" bottom="0.82857142857142851"/>
       <Tunnel name="~{Memory A}" x="317" y="-24" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="6.4035714285714285" bottom="0.82857142857142851"/>
       <Tunnel name="~{Memory A}" x="43" y="376" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="6.4035714285714285" bottom="0.82857142857142851"/>
@@ -1385,10 +1381,10 @@
       <Tunnel name="VGD_{C2}[0..7]" x="233" y="363" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="6.8250000000000011" bottom="0.65000000000000002"/>
       <Splitter name="" x="217" y="276" rotation="West" bitWidth="8" fanOut="8" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="7 6 5 4 3 2 1 0"/>
       <Tunnel name="AM[0..20]" x="441" y="185" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="5.8250000000000011" bottom="0.65000000000000002"/>
-      <Splitter name="" x="303" y="-18" rotation="West" bitWidth="21" fanOut="21" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="20 19 18 17 16 15 14 13 12 11 10 9 8 7 6 5 4 3 2 1 0"/>
-      <Splitter name="" x="362" y="-18" rotation="West" bitWidth="21" fanOut="21" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="20 19 18 17 16 15 14 13 12 11 10 9 8 7 6 5 4 3 2 1 0"/>
-      <Splitter name="" x="422" y="-18" rotation="West" bitWidth="21" fanOut="21" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="20 19 18 17 16 15 14 13 12 11 10 9 8 7 6 5 4 3 2 1 0"/>
-      <Splitter name="" x="481" y="-18" rotation="West" bitWidth="21" fanOut="21" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="20 19 18 17 16 15 14 13 12 11 10 9 8 7 6 5 4 3 2 1 0"/>
+      <Splitter name="" x="303" y="-18" rotation="West" bitWidth="21" fanOut="21" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="20 19 18 16 17 15 14 13 12 11 10 9 8 7 6 5 4 3 2 1 0"/>
+      <Splitter name="" x="362" y="-18" rotation="West" bitWidth="21" fanOut="21" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="20 19 18 16 17 15 14 13 12 11 10 9 8 7 6 5 4 3 2 1 0"/>
+      <Splitter name="" x="422" y="-18" rotation="West" bitWidth="21" fanOut="21" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="20 19 18 16 17 15 14 13 12 11 10 9 8 7 6 5 4 3 2 1 0"/>
+      <Splitter name="" x="481" y="-18" rotation="West" bitWidth="21" fanOut="21" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="20 19 18 16 17 15 14 13 12 11 10 9 8 7 6 5 4 3 2 1 0"/>
       <Splitter name="" x="489" y="311" rotation="West" bitWidth="8" fanOut="8" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="7 6 5 4 3 2 1 0"/>
       <Splitter name="" x="406" y="42" rotation="East" bitWidth="8" fanOut="8" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="0 1 2 3 4 5 6 7"/>
       <Splitter name="" x="525" y="42" rotation="East" bitWidth="8" fanOut="8" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="0 1 2 3 4 5 6 7"/>

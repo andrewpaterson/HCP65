@@ -10,6 +10,279 @@
 		(rev "V0")
 	)
 	(lib_symbols
+		(symbol "Bourns:CAY16-103J4LF"
+			(pin_names
+				(offset 0.762)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "RN"
+				(at 10.16 5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "CAY16-103J4LF"
+				(at 10.16 3.175 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(bold yes)
+					)
+				)
+			)
+			(property "Footprint" "SamacSys_Parts:CAY16-J4"
+				(at 20.32 -23.495 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "https://www.bourns.com/pdfs/CATCAY.pdf"
+				(at 20.32 -26.035 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Description" "10KΩ 4-array resistor"
+				(at 10.16 -10.795 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Height" ""
+				(at 24.13 -5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Manufacturer_Name" "Bourns"
+				(at 20.32 -31.115 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Manufacturer_Part_Number" "CAY16-103J4LF\n"
+				(at 27.94 -32.385 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Mouser Part Number" "652-CAY16-103J4LF"
+				(at 20.32 -36.195 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Bourns/CAY16-472J4LF?qs=vjljXApjgZXDWSqaYW6%252BOA%3D%3D"
+				(at 20.32 -38.735 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Silkscreen" "10KΩ"
+				(at 10.795 -13.335 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "CAY16-103J4LF_0_0"
+				(pin passive line
+					(at 0 0 0)
+					(length 5.08)
+					(name "R1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -2.54 0)
+					(length 5.08)
+					(name "R2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -5.08 0)
+					(length 5.08)
+					(name "R3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -7.62 0)
+					(length 5.08)
+					(name "R4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 20.32 0 180)
+					(length 5.08)
+					(name "R1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 20.32 -2.54 180)
+					(length 5.08)
+					(name "R2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 20.32 -5.08 180)
+					(length 5.08)
+					(name "R3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 20.32 -7.62 180)
+					(length 5.08)
+					(name "R4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "CAY16-103J4LF_0_1"
+				(polyline
+					(pts
+						(xy 5.08 1.905) (xy 15.24 1.905) (xy 15.24 -9.525) (xy 5.08 -9.525) (xy 5.08 1.905)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Connector:Conn_01x08_Pin"
 			(pin_names
 				(offset 1.016)
@@ -11902,7 +12175,7 @@
 				(pin output line
 					(at 35.56 -17.78 180)
 					(length 5.08)
-					(name "Y2"
+					(name "Y1"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -11920,7 +12193,7 @@
 				(pin output line
 					(at 35.56 -20.32 180)
 					(length 5.08)
-					(name "Y1"
+					(name "Y2"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -20896,7 +21169,7 @@
 		)
 		(uuid "264e6d06-19ac-45db-87e1-8ea656bb2520")
 	)
-	(text "1: Delay 3 clocks"
+	(text "1: Delay 2½ clocks"
 		(exclude_from_sim no)
 		(at 68.58 414.02 0)
 		(effects
@@ -20976,7 +21249,7 @@
 		)
 		(uuid "2bd43d2a-2dcf-480c-8ca2-5b086c3c2ca8")
 	)
-	(text "0: Delay 2½ clocks"
+	(text "0: Delay 2 clocks"
 		(exclude_from_sim no)
 		(at 68.58 411.48 0)
 		(effects
@@ -20987,7 +21260,7 @@
 		)
 		(uuid "2c627892-94f1-4937-ace7-0145f8f1274b")
 	)
-	(text "3: Delay 4 clocks"
+	(text "3: Delay 3½ clocks"
 		(exclude_from_sim no)
 		(at 68.58 419.1 0)
 		(effects
@@ -21048,7 +21321,7 @@
 		)
 		(uuid "2ee79314-9427-4d21-9e3b-7250080994df")
 	)
-	(text "Video Horizontal\nand Vertical\nSingal Delay"
+	(text "Video Horizontal\nand Vertical\nSignal Delay"
 		(exclude_from_sim no)
 		(at 40.64 414.655 0)
 		(effects
@@ -21161,7 +21434,7 @@
 		)
 		(uuid "42b43100-bbfe-4f48-8008-94fb7ee2ae6d")
 	)
-	(text "2: Delay 3½ clocks"
+	(text "2: Delay 3 clocks"
 		(exclude_from_sim no)
 		(at 68.58 416.56 0)
 		(effects
@@ -21420,9 +21693,9 @@
 		)
 		(uuid "64f7a9f4-e458-41d5-b539-151a76a201a2")
 	)
-	(text "~{Load} on the 12bit Counter\nloads it with a value of 1.\nExplicitly IR0=1, IR1=0\nImpliciyly IR[2..11]=0"
+	(text "~{Load} loads the Horizontal Counter\nwith 1 (IR0=1, IR1=0) and the Vertical\nCounter with 0 (IR0=0, IR1=0).\nImplicitly IR[2..11]=0\n\nThe Vertical Counter counts as the\nlast pixel of a line ends, so line 0\nis the first shown and each vertical\nregister is its line less one."
 		(exclude_from_sim no)
-		(at 514.985 128.905 0)
+		(at 514.985 134.62 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -21589,7 +21862,7 @@
 		)
 		(uuid "88f51c3e-ab78-40c1-8b13-05a23916326c")
 	)
-	(text "Horizontal Shift Pattern High 4 bits"
+	(text "Horizontal Shift Pattern High 8 bits"
 		(exclude_from_sim no)
 		(at 40.64 480.06 0)
 		(effects
@@ -21949,7 +22222,7 @@
 		)
 		(uuid "b4012b4e-bc69-46c3-aab0-5506cbd764b1")
 	)
-	(text "All four comparators will trigger \nfor 8 pixel clock ticks.  This \nwill hold the connected blank and\nsync flip-flops in set or reset \nfor 8 ticks (which is fine)."
+	(text "All four comparators will trigger \nfor 8 pixel clock ticks.  This \nwill hold the connected blank and\nsync flip-flops in set or reset \nfor 8 ticks (which is fine).\nBack Porch End triggers for only 1, as it \nloads the counter (also fine)."
 		(exclude_from_sim no)
 		(at 515.62 364.49 0)
 		(effects
@@ -22131,6 +22404,17 @@
 			(justify left)
 		)
 		(uuid "d68936d4-8279-493b-91eb-84637bfafd38")
+	)
+	(text "Bit 7: 1 turns\nthe syncs and\nblanks off"
+		(exclude_from_sim no)
+		(at 91.44 413.98 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "67b74495-449f-4a21-90ca-f4e115ad181d")
 	)
 	(text "Bit [0..1]"
 		(exclude_from_sim no)
@@ -22324,7 +22608,7 @@
 		)
 		(uuid "f914ce3e-a584-4d5f-b3ca-98ce723bec7d")
 	)
-	(text "Horizontal Shift Pattern Low 8 bits"
+	(text "Horizontal Shift Pattern Low 4 bits"
 		(exclude_from_sim no)
 		(at 40.64 485.14 0)
 		(effects
@@ -22564,12 +22848,6 @@
 		(uuid "f2c57245-284a-4a28-8220-1b17ef8cd7a8")
 	)
 	(junction
-		(at 745.49 322.58)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "f42b950e-d8d2-4512-b932-158665a952a3")
-	)
-	(junction
 		(at 220.98 90.17)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -22676,10 +22954,6 @@
 	(no_connect
 		(at 59.69 289.56)
 		(uuid "5e11186b-070d-4b6f-a045-3de249495962")
-	)
-	(no_connect
-		(at 693.42 467.36)
-		(uuid "5e2c426a-5eb1-4c5d-8b4b-6c9b75e48c36")
 	)
 	(no_connect
 		(at 370.84 186.69)
@@ -22858,16 +23132,20 @@
 		(uuid "f081360a-8fa9-432a-b0d6-ae92ff7b66a1")
 	)
 	(no_connect
-		(at 732.79 337.82)
-		(uuid "f42d9ba8-0603-42b8-a268-2ce6ebec674f")
-	)
-	(no_connect
 		(at 36.83 215.9)
 		(uuid "f698700d-1b87-4f18-9705-31cfd1243947")
 	)
 	(no_connect
 		(at 553.72 314.96)
 		(uuid "fa8a4ad2-6d0b-4a75-80b0-a7690b8eba2e")
+	)
+	(no_connect
+		(at 730.25 171.45)
+		(uuid "320f1543-09ca-4c80-9f4b-84896b2ff443")
+	)
+	(no_connect
+		(at 196.85 421.64)
+		(uuid "53afed71-d2a9-417c-ab0c-7fcfc0044285")
 	)
 	(bus_entry
 		(at 132.08 99.06)
@@ -28341,16 +28619,6 @@
 		)
 		(uuid "126c393f-7780-490e-9f1d-991e1ac4c7e5")
 	)
-	(wire
-		(pts
-			(xy 510.54 44.45) (xy 502.92 44.45)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "12a1cbc5-83de-400b-a1da-46e82d97bc55")
-	)
 	(bus
 		(pts
 			(xy 666.75 510.54) (xy 664.21 510.54)
@@ -28966,16 +29234,6 @@
 		)
 		(uuid "1fe87206-0220-49b8-85d6-aecddc04c046")
 	)
-	(wire
-		(pts
-			(xy 756.92 171.45) (xy 730.25 171.45)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "1ffb26a2-694f-4319-91dc-b12cef0fb849")
-	)
 	(bus
 		(pts
 			(xy 317.5 461.01) (xy 317.5 463.55)
@@ -29115,16 +29373,6 @@
 			(color 36 156 255 1)
 		)
 		(uuid "227c3bc3-434d-4d21-9070-0be5f3e191f3")
-	)
-	(wire
-		(pts
-			(xy 269.24 336.55) (xy 351.79 336.55)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "2293ea93-19bb-4a89-9e55-0d8328217027")
 	)
 	(wire
 		(pts
@@ -33203,16 +33451,6 @@
 	)
 	(wire
 		(pts
-			(xy 565.15 88.9) (xy 565.15 104.14)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "7130721c-767c-47d2-89a9-b659ca2205fd")
-	)
-	(wire
-		(pts
 			(xy 568.96 110.49) (xy 568.96 97.79)
 		)
 		(stroke
@@ -33518,16 +33756,6 @@
 			(color 0 185 0 1)
 		)
 		(uuid "76874f5c-9535-4c15-8678-4df6e12b4447")
-	)
-	(wire
-		(pts
-			(xy 631.19 452.12) (xy 631.19 464.82)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "768c9046-f24d-4973-888f-5586339c8514")
 	)
 	(bus
 		(pts
@@ -36166,16 +36394,6 @@
 	)
 	(wire
 		(pts
-			(xy 481.33 57.15) (xy 485.14 57.15)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "b0288a74-e049-4cbe-8c8b-488e1d48ee7e")
-	)
-	(wire
-		(pts
 			(xy 308.61 40.64) (xy 330.2 40.64)
 		)
 		(stroke
@@ -36495,16 +36713,6 @@
 			(color 255 81 171 1)
 		)
 		(uuid "b7fc95a6-d5bf-4ea0-bbe9-9c2e5a105031")
-	)
-	(wire
-		(pts
-			(xy 502.92 44.45) (xy 502.92 104.14)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "b8006130-cbc5-4b70-bdc1-9facb34b91c0")
 	)
 	(bus
 		(pts
@@ -38150,16 +38358,6 @@
 		)
 		(uuid "d1f5fb30-da51-46f9-b284-6fcb1a38d026")
 	)
-	(wire
-		(pts
-			(xy 745.49 349.25) (xy 745.49 322.58)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "d2465266-e37f-4e8c-8990-6abde6e825a2")
-	)
 	(bus
 		(pts
 			(xy 621.03 86.36) (xy 618.49 86.36)
@@ -38258,16 +38456,6 @@
 			(color 36 156 255 1)
 		)
 		(uuid "d3c36c20-0baf-4660-827c-64b872638beb")
-	)
-	(wire
-		(pts
-			(xy 565.15 88.9) (xy 756.92 88.9)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "d3c8e926-089e-4eff-972a-e800feeec9ed")
 	)
 	(wire
 		(pts
@@ -39417,26 +39605,6 @@
 		)
 		(uuid "e83d0df1-46ce-4548-b48e-e2c7a695d15c")
 	)
-	(wire
-		(pts
-			(xy 652.78 452.12) (xy 631.19 452.12)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "e83d70d4-94e7-477f-a7ab-7d2ca386d253")
-	)
-	(wire
-		(pts
-			(xy 269.24 344.17) (xy 351.79 344.17)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "e88b7d5c-e5a8-4136-92cd-80c57a535ef8")
-	)
 	(bus
 		(pts
 			(xy 529.59 342.9) (xy 532.13 342.9)
@@ -39788,16 +39956,6 @@
 			(color 255 107 74 1)
 		)
 		(uuid "eedf0772-ab7c-4731-8436-161ef4fcb505")
-	)
-	(wire
-		(pts
-			(xy 756.92 88.9) (xy 756.92 171.45)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ef085861-3c7e-4deb-a56b-e1b9ab63f5c7")
 	)
 	(bus
 		(pts
@@ -40209,16 +40367,6 @@
 		)
 		(uuid "f8300500-9702-4439-8e7b-ac893d709f1b")
 	)
-	(wire
-		(pts
-			(xy 502.92 104.14) (xy 565.15 104.14)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "f8391251-77da-469f-90c1-325fbfc68420")
-	)
 	(bus
 		(pts
 			(xy 529.59 101.6) (xy 532.13 101.6)
@@ -40490,16 +40638,6 @@
 	)
 	(wire
 		(pts
-			(xy 631.19 464.82) (xy 599.44 464.82)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "fdbb6f30-496c-4b9b-a2cb-7e40bbae3d3c")
-	)
-	(wire
-		(pts
 			(xy 314.96 527.05) (xy 323.85 527.05)
 		)
 		(stroke
@@ -40594,6 +40732,26 @@
 		)
 		(uuid "ffad57c8-3ac9-429c-8f4e-a696a12bfc74")
 	)
+	(wire
+		(pts
+			(xy 732.79 337.82) (xy 745.49 337.82)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4b5557b3-5022-4a33-86f5-0d91404a8776")
+	)
+	(wire
+		(pts
+			(xy 745.49 337.82) (xy 745.49 349.25)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "01eae7cc-31f8-4cf3-a226-d4d2c9848256")
+	)
 	(label "~{Device Select}"
 		(at 243.84 247.65 180)
 		(effects
@@ -40674,7 +40832,7 @@
 		)
 		(uuid "01905fdc-1476-4cd1-82a4-7a60d8f7ab10")
 	)
-	(label "D6"
+	(label "D1"
 		(at 182.88 111.76 0)
 		(effects
 			(font
@@ -41424,7 +41582,7 @@
 		)
 		(uuid "1883622b-871d-419d-a3ae-5e21bd29c521")
 	)
-	(label "First Pixel"
+	(label "Last Pixel+1"
 		(at 481.33 54.61 180)
 		(effects
 			(font
@@ -41754,7 +41912,7 @@
 		)
 		(uuid "1f313ca4-aa82-4454-aedc-007ce530b69b")
 	)
-	(label "D4"
+	(label "D3"
 		(at 182.88 116.84 0)
 		(effects
 			(font
@@ -42164,7 +42322,7 @@
 		)
 		(uuid "2898158e-0052-480b-86eb-2072296991d8")
 	)
-	(label "D3"
+	(label "D4"
 		(at 182.88 119.38 0)
 		(effects
 			(font
@@ -42954,7 +43112,7 @@
 		)
 		(uuid "3c03f4d4-ce00-4ffb-8499-4f6cbef76b65")
 	)
-	(label "D7"
+	(label "D0"
 		(at 182.88 109.22 0)
 		(effects
 			(font
@@ -43003,16 +43161,6 @@
 			(justify left bottom)
 		)
 		(uuid "3d44faa8-7b3f-498c-adb3-4dcddde0ed9f")
-	)
-	(label "~{Vertical Back Porch End}"
-		(at 730.25 171.45 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "3de21e60-b993-4b31-b294-d14e611b7377")
 	)
 	(label "Write Vertical Front Porch Start Low"
 		(at 405.13 153.67 0)
@@ -43404,7 +43552,7 @@
 		)
 		(uuid "468d8fa8-72bf-4b18-b873-298e0f54a896")
 	)
-	(label "Vertical Blank _{FINAL}"
+	(label "Horizontal Sync _{FINAL}"
 		(at 269.24 336.55 0)
 		(effects
 			(font
@@ -43664,7 +43812,7 @@
 		)
 		(uuid "4e5c45e9-9ef7-4cc3-b789-6f7edc393669")
 	)
-	(label "Horizontal Sync _{FINAL}"
+	(label "Vertical Blank _{FINAL}"
 		(at 269.24 344.17 0)
 		(effects
 			(font
@@ -44704,7 +44852,7 @@
 		)
 		(uuid "6e4be2fe-be2c-4649-bbce-8f9382177f37")
 	)
-	(label "Pixel CLK_{0}"
+	(label "~{Pixel CLK}_{0}"
 		(at 652.78 452.12 180)
 		(effects
 			(font
@@ -44714,7 +44862,7 @@
 		)
 		(uuid "6f33eaa9-e0b4-4831-a782-735b5eb17b24")
 	)
-	(label "~{Vertical Back Porch End}"
+	(label "~{Vertical Back Porch End} _{CMP}"
 		(at 510.54 44.45 180)
 		(effects
 			(font
@@ -45184,16 +45332,6 @@
 		)
 		(uuid "7c6bf9dd-2258-4e3d-970c-b8bc520c98fd")
 	)
-	(label "First Pixel HC"
-		(at 481.33 57.15 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "7c875529-f2fd-4544-8ee6-8ac0faf2a8a4")
-	)
 	(label "5V"
 		(at 228.6 374.65 180)
 		(effects
@@ -45594,7 +45732,7 @@
 		)
 		(uuid "878c62e3-de6b-4fef-afea-10f7db1f8f44")
 	)
-	(label "3.3V"
+	(label "GND"
 		(at 510.54 62.23 180)
 		(effects
 			(font
@@ -46004,7 +46142,7 @@
 		)
 		(uuid "92e42f7b-5898-406f-b4e2-adf7ac882749")
 	)
-	(label "3.3V"
+	(label "Pixel CLK_{1}"
 		(at 510.54 57.15 180)
 		(effects
 			(font
@@ -46674,7 +46812,7 @@
 		)
 		(uuid "a91db0a6-a2ac-4176-904a-b4242355a4b4")
 	)
-	(label "D5"
+	(label "D2"
 		(at 182.88 114.3 0)
 		(effects
 			(font
@@ -46754,7 +46892,7 @@
 		)
 		(uuid "ab39ac4d-32f0-46ad-aded-f0979ab7af68")
 	)
-	(label "D1"
+	(label "D6"
 		(at 182.88 124.46 0)
 		(effects
 			(font
@@ -47024,7 +47162,7 @@
 		)
 		(uuid "b2b23aba-de77-4824-94b5-6410141fbf1c")
 	)
-	(label "First Pixel HC"
+	(label "Last Pixel+1"
 		(at 679.45 148.59 180)
 		(effects
 			(font
@@ -47754,7 +47892,7 @@
 		)
 		(uuid "c666d9db-e863-40c5-9d11-cad2ecb4233f")
 	)
-	(label "D0"
+	(label "D7"
 		(at 182.88 127 0)
 		(effects
 			(font
@@ -48174,7 +48312,7 @@
 		)
 		(uuid "d517d727-e08b-4245-9a68-a58768f7054d")
 	)
-	(label "D2"
+	(label "D5"
 		(at 182.88 121.92 0)
 		(effects
 			(font
@@ -48294,7 +48432,7 @@
 		)
 		(uuid "d86571d5-a60b-41f3-a07c-a22fa38fbd5d")
 	)
-	(label "~{Pixel CLK}_{1}"
+	(label "Last Pixel+1"
 		(at 121.92 143.51 180)
 		(effects
 			(font
@@ -48594,7 +48732,7 @@
 		)
 		(uuid "dfbce23f-eae9-40a7-ad73-3186057c7a8e")
 	)
-	(label "~{Vertical Blank}"
+	(label "~{Vertical Front Porch Start} _{CMP}"
 		(at 121.92 146.05 180)
 		(effects
 			(font
@@ -48744,7 +48882,7 @@
 		)
 		(uuid "e4fe1123-36cd-40b8-a45f-74799740c9ac")
 	)
-	(label "~{Horizontal Blank}"
+	(label "~{Horizontal Back Porch End}"
 		(at 513.08 284.48 180)
 		(effects
 			(font
@@ -49724,6 +49862,116 @@
 			(justify right bottom)
 		)
 		(uuid "50bd2e8b-8f46-4689-bc63-02064ef84cdc")
+	)
+	(label "Vertical Blank _{FINAL}"
+		(at 351.79 336.55 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "bd0d1c6a-c8ca-4869-a5a4-cf8431496bd0")
+	)
+	(label "Horizontal Sync _{FINAL}"
+		(at 351.79 344.17 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "e6314043-506f-4bb1-89b7-f9986ec06746")
+	)
+	(label "3.3V"
+		(at 693.42 467.36 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "bdb8d40a-aac0-4fc8-8c25-cecdf03bd267")
+	)
+	(label "Horizontal Sync _{FINAL}"
+		(at 297.18 365.76 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "0ec515ec-0cc6-479d-9bdf-ad94bfe00b96")
+	)
+	(label "Vertical Sync _{FINAL}"
+		(at 297.18 363.22 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "fa68aac6-19cc-4f2f-9c51-b65e326dae7f")
+	)
+	(label "Horizontal Blank _{FINAL}"
+		(at 297.18 360.68 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "39e3f34f-e513-4c08-8088-94bc6df487f6")
+	)
+	(label "Vertical Blank _{FINAL}"
+		(at 297.18 358.14 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "269dfba1-fe59-426b-ae65-943ac423ebc0")
+	)
+	(label "3.3V"
+		(at 317.5 358.14 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "4ebf8b1a-1c64-431e-aa8d-ca39d41663af")
+	)
+	(label "3.3V"
+		(at 317.5 360.68 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "e24b7dfb-8227-48b7-ab01-1daa35ca98c9")
+	)
+	(label "3.3V"
+		(at 317.5 363.22 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "91daf4da-fb3b-4481-b8dc-f66e1be5a60a")
+	)
+	(label "3.3V"
+		(at 317.5 365.76 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "b377bab7-abf3-4b8a-921a-ce1e8a7a0d3c")
 	)
 	(global_label "AM3"
 		(shape tri_state)
@@ -58168,6 +58416,153 @@
 			(project "Video Board - Signals"
 				(path "/8357857d-ab8c-4646-b786-aad4001c0a6b"
 					(reference "B37")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Bourns:CAY16-103J4LF")
+		(at 297.18 365.76 0)
+		(mirror x)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "cda6eba2-a024-4439-8783-faebc6ca9016")
+		(property "Reference" "RN1"
+			(at 307.34 370.84 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "CAY16-103J4LF"
+			(at 307.34 368.935 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+					(bold yes)
+				)
+			)
+		)
+		(property "Footprint" "SamacSys_Parts:CAY16-J4"
+			(at 317.5 342.265 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.bourns.com/pdfs/CATCAY.pdf"
+			(at 317.5 339.725 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Description" "10KΩ 4-array resistor"
+			(at 307.34 354.965 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Height" ""
+			(at 321.31 360.68 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer_Name" "Bourns"
+			(at 317.5 334.645 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer_Part_Number" "CAY16-103J4LF\n"
+			(at 325.12 333.375 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Mouser Part Number" "652-CAY16-103J4LF"
+			(at 317.5 329.565 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Bourns/CAY16-472J4LF?qs=vjljXApjgZXDWSqaYW6%252BOA%3D%3D"
+			(at 317.5 327.025 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Silkscreen" "10KΩ"
+			(at 307.975 352.425 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "5932dc5f-bd8d-4d56-9089-74857516b854")
+		)
+		(pin "2"
+			(uuid "091e170d-2de2-4e91-98d0-3076c767a376")
+		)
+		(pin "3"
+			(uuid "df516dbd-fed8-4134-b4c8-eb30840bb7a2")
+		)
+		(pin "4"
+			(uuid "ba46987f-62e6-43fb-a600-ed519d81101c")
+		)
+		(pin "5"
+			(uuid "27aa201f-b77f-4b2d-a5bf-f661db8664bb")
+		)
+		(pin "6"
+			(uuid "1d544f0f-50eb-4235-8f43-774ff9b57c9c")
+		)
+		(pin "7"
+			(uuid "de35a72f-30d2-433c-aeed-1e92548e3110")
+		)
+		(pin "8"
+			(uuid "e579fa1b-165c-48ba-bbc7-8f122fb6ce5e")
+		)
+		(instances
+			(project "Video Board - Signals"
+				(path "/8357857d-ab8c-4646-b786-aad4001c0a6b"
+					(reference "RN1")
 					(unit 1)
 				)
 			)

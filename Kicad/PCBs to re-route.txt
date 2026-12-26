@@ -63,6 +63,7 @@ Update and route
 [ ] Computer/UART/UART Board
 [ ] Computer/VIA/VIA Board
 [ ] Computer/VIA/VIA Control
+[ ] Computer/Video/Video Board - Memory
 [ ] Computer/Video/Video Board - Signals
 [ ] Computer/Video/Video Clock
 [ ] Computer/Video/Video Data Select

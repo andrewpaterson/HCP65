@@ -15269,10 +15269,6 @@
 		(uuid "1b1fbf9c-d14c-405e-a8df-2ea3d867f671")
 	)
 	(no_connect
-		(at 29.21 389.89)
-		(uuid "2b2e0177-c8ba-4e40-a8af-8a38ec2633de")
-	)
-	(no_connect
 		(at 256.54 119.38)
 		(uuid "3296d00b-aef5-4750-a8b9-4f71ab8f1a76")
 	)
@@ -15339,6 +15335,10 @@
 	(no_connect
 		(at 265.43 273.05)
 		(uuid "fe912f00-730b-46c7-bc61-29d65ee89f72")
+	)
+	(no_connect
+		(at 29.21 387.35)
+		(uuid "820374f0-56a5-4036-bad0-6bf4bbc3fc5c")
 	)
 	(bus_entry
 		(at 342.9 327.66)
@@ -39637,7 +39637,7 @@
 		)
 		(uuid "285003b6-dce0-437e-92eb-4f49470bdd7a")
 	)
-	(label "AM4"
+	(label "AM3"
 		(at 383.54 74.93 180)
 		(effects
 			(font
@@ -40377,7 +40377,7 @@
 		)
 		(uuid "3c8cf424-a48e-4f7d-92e1-fe44deb68049")
 	)
-	(label "AM4"
+	(label "AM3"
 		(at 447.04 74.93 180)
 		(effects
 			(font
@@ -40787,7 +40787,7 @@
 		)
 		(uuid "492cc610-1859-4ad4-8c75-cb213ae1fca8")
 	)
-	(label "CLK2"
+	(label "~{CLK}2"
 		(at 320.04 200.66 180)
 		(effects
 			(font
@@ -41277,7 +41277,7 @@
 		)
 		(uuid "549a0964-e58b-4546-8fcb-789f7fc73d62")
 	)
-	(label "CLK2"
+	(label "~{CLK}2"
 		(at 320.04 350.52 180)
 		(effects
 			(font
@@ -42097,7 +42097,7 @@
 		)
 		(uuid "6772be4f-550d-4769-be1f-78eb1b6f7e6a")
 	)
-	(label "AM3"
+	(label "AM4"
 		(at 320.04 77.47 180)
 		(effects
 			(font
@@ -42207,7 +42207,7 @@
 		)
 		(uuid "6a00b490-ba15-4b12-aedd-f952298908fe")
 	)
-	(label "CLK2"
+	(label "~{CLK}2"
 		(at 320.04 275.59 180)
 		(effects
 			(font
@@ -44817,7 +44817,7 @@
 		)
 		(uuid "adcc7ff9-09e3-4ca3-9bd0-b4a3f3fc6595")
 	)
-	(label "AM4"
+	(label "AM3"
 		(at 320.04 74.93 180)
 		(effects
 			(font
@@ -44897,7 +44897,7 @@
 		)
 		(uuid "b199a22a-d3ac-4bb4-b429-484f5b3b0e6e")
 	)
-	(label "AM3"
+	(label "AM4"
 		(at 447.04 77.47 180)
 		(effects
 			(font
@@ -45447,7 +45447,7 @@
 		)
 		(uuid "c05d7fc9-f652-4819-9315-8104146a154c")
 	)
-	(label "AM3"
+	(label "AM4"
 		(at 510.54 77.47 180)
 		(effects
 			(font
@@ -46137,7 +46137,7 @@
 		)
 		(uuid "d176b7d5-6b32-4efb-bc99-720a7734f200")
 	)
-	(label "AM4"
+	(label "AM3"
 		(at 510.54 74.93 180)
 		(effects
 			(font
@@ -47337,7 +47337,7 @@
 		)
 		(uuid "f0b256ec-0632-4c14-a462-6890a86e8c1d")
 	)
-	(label "AM3"
+	(label "AM4"
 		(at 383.54 77.47 180)
 		(effects
 			(font
