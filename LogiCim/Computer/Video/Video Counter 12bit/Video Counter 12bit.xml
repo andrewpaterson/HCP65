@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Video/Video Counter 12bit/Video Counter 12bit.kicad_sch" madeWith="12" contents="4470121391617085189" converted="2687154375334035267" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Video/Video Counter 12bit/Video Counter 12bit.kicad_sch" madeWith="12" contents="4345980526551111298" converted="-6118285009884337881" pinsPlaced="true">
       <Connector reference="J3" pins="40">
         <ConnectorPin number="1" x="48.260000000000005" y="97.790000000000006"/>
         <ConnectorPin number="2" x="48.260000000000005" y="100.33000000000001"/>
@@ -45,6 +45,7 @@
         <ConnectorPin number="21" x="68.579999999999998" y="146.05000000000001"/>
       </Connector>
     </Schematic>
+    <FaultMark mark="Not a fault" fault="Not reset" part="IC2" symbol="bdd742ca-54a2-4e1d-9903-76888293ae7e" pin="4" text="The first clock sets it, as no read is under way.  What it takes until then is only what a read would give"/>
     <Test name="Counts" circuit="Video Counter 12bit">
       <Column pins="~{Reset}"/>
       <Column pins="~{Load}"/>
@@ -989,7 +990,7 @@
       <Pin name="TC_{0..3}" x="61" y="157" rotation="East" schematicSymbol="b2b71bf7-95dd-478c-8f77-5e0fec5cd0c7" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="18" inverting="false" clockNotch="false" connectorPins="J3 24"/>
       <Pin name="TC_{4..7}" x="61" y="167" rotation="East" schematicSymbol="b2b71bf7-95dd-478c-8f77-5e0fec5cd0c7" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="17" inverting="false" clockNotch="false" connectorPins="J3 22"/>
       <Pin name="TC_{8..11}" x="61" y="172" rotation="East" schematicSymbol="b2b71bf7-95dd-478c-8f77-5e0fec5cd0c7" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="16" inverting="false" clockNotch="false" connectorPins="J3 21"/>
-      <Logic74Unit name="IC2" x="53" y="30" rotation="East" schematicSymbol="bdd742ca-54a2-4e1d-9903-76888293ae7e" schematicPins="Input 0=2,Input 1=1,Output=4" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G08" unit="A" pinSpacing="2"/>
+      <Logic74Package name="IC2" x="56" y="29" rotation="East" schematicSymbol="bdd742ca-54a2-4e1d-9903-76888293ae7e" schematicPins="CP=2,D=1,Q=4" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G79" pinSpacing="2" pinLayout="CP=L0,D=L2,Q=R2"/>
       <Logic74Package name="IC1" x="103" y="102" rotation="East" schematicSymbol="fd6e0b67-4f45-4477-908a-c1c7026316d3" schematicPins="Reset=1,Load=9,Clock=2,Data 0=3,Data 1=4,Data 2=5,Data 3=6,Enable=7,Enable Terminal=10,Count 0=14,Count 1=13,Count 2=12,Count 3=11,Terminal Count=15" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="161" pinSpacing="2" pinLayout="Reset=L0,Load=L2,Clock=L4,Data 0=L6,Data 1=L8,Data 2=L10,Data 3=L12,Enable=L14,Enable Terminal=L16,Count 0=R6,Count 1=R8,Count 2=R10,Count 3=R12,Terminal Count=R16"/>
       <Ground name="GND" x="64" y="89" rotation="West" rail="GND"/>
       <PositivePower name="5V" x="75" y="133" rotation="East" riseTime="1000000" rail="5V" voltage="5"/>
@@ -1086,7 +1087,7 @@
       <Tunnel name="IR1" x="38" y="172" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.625" bottom="0.65000000000000002"/>
       <Tunnel name="IR1" x="98" y="102" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.625" bottom="0.65000000000000002"/>
       <Tunnel name="~{CLK}" x="61" y="77" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="3.403571428571428" bottom="0.82857142857142851"/>
-      <Tunnel name="~{CLK}" x="52" y="29" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.403571428571428" bottom="0.82857142857142851"/>
+      <Tunnel name="~{CLK}" x="51" y="29" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.403571428571428" bottom="0.82857142857142851"/>
       <Splitter name="" x="93" y="41" rotation="East" bitWidth="8" fanOut="8" gridSpacing="2" appearance="left_handed" endOffset="6" splitIndices="7 6 5 4 3 2 1 0"/>
       <Tunnel name="R0" x="91" y="27" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="R1" x="91" y="29" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
@@ -1201,21 +1202,19 @@
       <Trace x0="114" y0="110" x1="113" y1="110"/>
       <Trace x0="119" y0="133" x1="96" y1="133"/>
       <Trace x0="45" y0="31" x1="45" y1="50"/>
-      <Trace x0="52" y0="31" x1="45" y1="31"/>
+      <Trace x0="51" y0="31" x1="45" y1="31"/>
       <Trace x0="62" y0="53" x1="97" y1="53"/>
-      <Trace x0="87" y0="30" x1="55" y1="30"/>
-      <Trace x0="87" y0="25" x1="87" y1="30"/>
+      <Trace x0="87" y0="31" x1="61" y1="31"/>
+      <Trace x0="87" y0="25" x1="87" y1="31"/>
       <Trace x0="98" y0="25" x1="87" y1="25"/>
-      <Trace x0="87" y0="51" x1="62" y1="51"/>
-      <Trace x0="87" y0="31" x1="87" y1="51"/>
-      <Trace x0="86" y0="31" x1="87" y1="31"/>
-      <Trace x0="86" y0="23" x1="86" y1="31"/>
+      <Trace x0="90" y0="55" x1="98" y1="55"/>
+      <Trace x0="90" y0="42" x1="90" y1="55"/>
+      <Trace x0="87" y0="42" x1="90" y1="42"/>
+      <Trace x0="87" y0="31" x1="87" y1="42"/>
+      <Trace x0="61" y0="31" x1="87" y1="31"/>
+      <Trace x0="86" y0="51" x1="62" y1="51"/>
+      <Trace x0="86" y0="23" x1="86" y1="51"/>
       <Trace x0="97" y0="23" x1="86" y1="23"/>
-      <Trace x0="89" y0="55" x1="98" y1="55"/>
-      <Trace x0="89" y0="42" x1="89" y1="55"/>
-      <Trace x0="85" y0="42" x1="89" y1="42"/>
-      <Trace x0="85" y0="30" x1="85" y1="42"/>
-      <Trace x0="55" y0="30" x1="85" y1="30"/>
     </Circuit>
   </Circuits>
 </Logicim>

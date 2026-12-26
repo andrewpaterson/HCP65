@@ -17,3 +17,8 @@ HCP65 Video Address Reader - schematic faults
    Fix: take the address once per read, for instance clock the latches from
    a flip-flop that synchronises Read Address Low to the pixel clock.  The
    Video Counter 12bit's read latches have the same fault.
+
+   Fixed in the schematic 2026-12-26: IC2 is a 74LVC1G79, a flip-flop that takes Read Address Low on the pixel
+   clock, so the address is taken once a read.  The PCB only needs updating: the pads and nets are the same.
+   The read has to last a pixel clock and about 10ns more.  In LogiCim a register is read for about 120ns, which is
+   enough for every clock from 12.588MHz (79ns) up.

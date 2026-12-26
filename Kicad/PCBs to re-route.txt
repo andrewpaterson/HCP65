@@ -78,6 +78,8 @@ Update only: a part has changed, on the same pads and nets
 [ ] Computer/Component Boards/Clock Hold Standard
 [ ] Computer/Main/Processor Reset Device
 [ ] Computer/Processor/HCP65 Device Interrupts    (only net names)
+[ ] Computer/Video/Video Address Reader
+[ ] Computer/Video/Video Counter 12bit
 [ ] Computer/Video/Video DAC
 
 

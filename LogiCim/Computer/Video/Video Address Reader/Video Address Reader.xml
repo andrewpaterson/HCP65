@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Video/Video Address Reader/Video Address Reader.kicad_sch" madeWith="12" contents="4734646347372280562" converted="6486509857263775038" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Video/Video Address Reader/Video Address Reader.kicad_sch" madeWith="12" contents="-27811124523764993" converted="-3473509170742714507" pinsPlaced="true">
       <Connector reference="J1" pins="40">
         <ConnectorPin number="1" x="38.099999999999994" y="80.010000000000005"/>
         <ConnectorPin number="2" x="38.099999999999994" y="82.550000000000011"/>
@@ -84,7 +84,7 @@
       <Logic74Package name="IC5" x="123" y="42" rotation="East" schematicSymbol="36f97588-f5bd-46f6-aa3f-6b17bf029525" schematicPins="OE=1,CP=11,D7=9,D6=8,D5=7,D4=6,D3=5,D2=4,D1=3,D0=2,Q6=13,Q5=14,Q4=15,Q3=16,Q2=17,Q1=18,Q0=19,Q7=12" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="574" pinSpacing="2" pinLayout="OE=L0,CP=L2,D7=L4,D6=L6,D5=L8,D4=L10,D3=L12,D2=L14,D1=L16,D0=L18,Q6=R6,Q5=R8,Q4=R10,Q3=R12,Q2=R14,Q1=R16,Q0=R18,Q7=R4"/>
       <Logic74Package name="IC1" x="39" y="20" rotation="East" schematicSymbol="53b02200-e8f5-4434-ad21-353c9ad46b28" schematicPins="1A=1,2A=3,3A=6,2Y=5,3Y=2,1Y=7" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="3G04" pinSpacing="2"/>
       <Logic74Package name="IC4" x="81" y="40" rotation="East" schematicSymbol="75ebeea9-20dd-4257-acc9-2cf281d3db75" schematicPins="CP=11,OE=1,D7=9,D6=8,D5=7,D4=6,D3=5,D2=4,D1=3,D0=2,Q6=13,Q5=14,Q4=15,Q3=16,Q2=17,Q1=18,Q0=19,Q7=12" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="574" pinSpacing="2" singlePins="false" pinLayout="D=L12,Q=R12,CP=L2,OE=L0"/>
-      <Logic74Unit name="IC2" x="120" y="20" rotation="East" schematicSymbol="a37c4c7f-4593-4071-a22c-11c4d7503379" schematicPins="Input 0=2,Input 1=1,Output=4" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G08" unit="A" pinSpacing="2"/>
+      <Logic74Package name="IC2" x="123" y="19" rotation="East" schematicSymbol="a37c4c7f-4593-4071-a22c-11c4d7503379" schematicPins="CP=2,D=1,Q=4" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G79" pinSpacing="2" pinLayout="CP=L0,D=L2,Q=R2"/>
       <Pin name="Read Address Bank" x="30" y="63" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="false" clockNotch="false" connectorPins="J1 1"/>
       <Pin name="Read Address High" x="30" y="68" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="1" inverting="false" clockNotch="false" connectorPins="J1 2"/>
       <Pin name="Read Address Low" x="30" y="78" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J1 4"/>
@@ -135,7 +135,7 @@
       <Tunnel name="PCLK·RAL" x="34" y="36" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="6.2250000000000005" bottom="0.65000000000000002"/>
       <Tunnel name="PCLK·RAL" x="118" y="36" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="6.2250000000000005" bottom="0.65000000000000002"/>
       <Tunnel name="PCLK·RAL" x="76" y="36" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="6.2250000000000005" bottom="0.65000000000000002"/>
-      <Tunnel name="PCLK·RAL" x="122" y="20" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="6.2250000000000005" bottom="0.65000000000000002"/>
+      <Tunnel name="PCLK·RAL" x="128" y="21" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="6.2250000000000005" bottom="0.65000000000000002"/>
       <Tunnel name="C7" x="51" y="113" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="C6" x="51" y="118" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="C5" x="51" y="123" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
@@ -175,7 +175,7 @@
       <Tunnel name="Read Address High" x="34" y="20" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="11.125" bottom="0.65000000000000002"/>
       <Tunnel name="Read Address High" x="30" y="68" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="11.125" bottom="0.65000000000000002"/>
       <Tunnel name="Read Address Low" x="34" y="22" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="10.925000000000001" bottom="0.65000000000000002"/>
-      <Tunnel name="Read Address Low" x="119" y="21" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="10.925000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="Read Address Low" x="118" y="21" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="10.925000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="Read Address Low" x="30" y="78" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="10.925000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="~{Read Address High}" x="45" y="20" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="11.303571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{Read Address High}" x="75" y="34" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="11.303571428571429" bottom="0.82857142857142851"/>
@@ -187,7 +187,7 @@
       <Tunnel name="C10" x="30" y="148" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="C9" x="30" y="153" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="C8" x="30" y="158" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
-      <Tunnel name="Pixel CLK" x="119" y="19" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="6.0250000000000004" bottom="0.65000000000000002"/>
+      <Tunnel name="Pixel CLK" x="118" y="19" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="6.0250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="Pixel CLK" x="30" y="88" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="6.0250000000000004" bottom="0.65000000000000002"/>
       <Splitter name="" x="18" y="52" rotation="East" bitWidth="8" fanOut="8" gridSpacing="2" appearance="left_handed" endOffset="6" splitIndices="7 6 5 4 3 2 1 0"/>
       <Tunnel name="C0" x="16" y="38" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>

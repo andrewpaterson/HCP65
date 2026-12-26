@@ -17,3 +17,8 @@ HCP65 Video Counter 12bit - schematic faults
 
    Fix: take the count once per read, for instance clock the latches from a
    flip-flop that synchronises the read strobe to ~{CLK}.
+
+   Fixed in the schematic 2026-12-26: IC2 is a 74LVC1G79, a flip-flop that takes the read strobe on ~{CLK}, so the
+   count is taken once a read.  The PCB only needs updating: the pads and nets are the same.
+   It needs a clock on ~{CLK} for that, so the Video Board - Signals gives the vertical counter one too.  The read
+   has to last a clock and about 10ns more, as it does (Video Address Reader Faults.txt, fault 1).
