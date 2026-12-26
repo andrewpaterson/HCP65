@@ -170,7 +170,7 @@ For the Bad Access board, 2026-12-26
 
 16. The Bad Access board needs a socket (B24), and three nets changed
 
-   Not a fault: a new daughter board, which tells the kernal of a user program's access to a bank it hasn't (Bad Access
+   Not a fault: a new daughter board, which tells the kernal of a user program's write to a bank it hasn't (Bad Access
    Detection.txt).
 
    In the schematic 2026-12-26:
