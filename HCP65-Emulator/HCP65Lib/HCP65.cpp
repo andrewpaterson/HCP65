@@ -648,8 +648,9 @@ void CHCP65::SetBreak(int iBreak)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// IRQ is low while any device's interrupt line is.  NMI is the processor
-// board's latched sources; the processor sees its falling edge.
+// IRQ is low while any device's interrupt line is, or the Bad Access
+// board's flag is set.  NMI is the processor board's latched sources; the
+// processor sees its falling edge.
 //
 //////////////////////////////////////////////////////////////////////////
 void CHCP65::UpdateInterrupts(void)
@@ -657,8 +658,8 @@ void CHCP65::UpdateInterrupts(void)
 	bool	bIrq;
 	int		i;
 
-	bIrq = false;
-	for (i = 1; i < HCP65_NUM_DEVICE_SLOTS; i++)
+	bIrq = mcRegisters.IsBadAccess();
+	for (i = 1; !bIrq && i < HCP65_NUM_DEVICE_SLOTS; i++)
 	{
 		if (mapcDevices[i] && mapcDevices[i]->IsInterrupting())
 		{
@@ -1050,6 +1051,24 @@ uint32 CHCP65::ProcessUserAddress(uint8 uiProcess, uint32 uiAddress)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// uiPhysical, where an access through the remap table goes.  Physical bank
+// 0 is a bank the process hasn't: the access goes there all the same, and
+// the Bad Access board, if it is fitted, latches it and pulls IRQ low.
+//
+//////////////////////////////////////////////////////////////////////////
+uint32 CHCP65::CheckAccess(uint32 uiPhysical)
+{
+	if ((uiPhysical < 0x10000) && mcRegisters.SetBadAccess())
+	{
+		mcMPU.SetIRQ(true);
+		EndChunk();
+	}
+	return uiPhysical;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The device at a kernel mode address from $100000 to $1FFFFF, or NULL.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -1142,7 +1161,7 @@ uint8 CHCP65::Read(uint32 uiAddress)
 	uiAddress &= 0xFFFFFF;
 	if (!mbKernel || IsProcessBank0(uiAddress, mcMPU.IsFetching()))
 	{
-		return ReadMain(UserAddress(uiAddress));
+		return ReadMain(CheckAccess(UserAddress(uiAddress)));
 	}
 
 	if (uiAddress >= 0x200000)
@@ -1201,7 +1220,7 @@ void CHCP65::Write(uint32 uiAddress, uint8 uiValue)
 		{
 			mcDebugPort.StackOverflow(muiProcessID, mcMPU.GetProgramAddress(), mcMPU.GetS());
 		}
-		WriteMain(UserAddress(uiAddress), uiValue);
+		WriteMain(CheckAccess(UserAddress(uiAddress)), uiValue);
 		return;
 	}
 

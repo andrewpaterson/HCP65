@@ -7,7 +7,7 @@ repeat every 16 bytes through to `$107FFF`.
 | Register | Address | Name | Access |
 |---|---|---|---|
 | 0 | `$100000` | [Device Interrupt 1–7](#0-and-2-device-interrupt) | Read |
-| 1 | `$100001` | Not connected | |
+| 1 | `$100001` | [Bad Access](#1-bad-access) | Read; writing clears |
 | 2 | `$100002` | [Device Interrupt 16–19](#0-and-2-device-interrupt) | Read |
 | 3 | `$100003` | [Device Reset/Enable 1–7](#3-and-5-device-resetenable) | Read and write |
 | 4 | `$100004` | [Bank 0 Claimed](#4-bank-0-claimed) | Read and write |
@@ -32,8 +32,20 @@ device is interrupting**.
 | 0 | Device 7 | Device 6 | Device 5 | Device 4 | Device 3 | Device 2 | Device 1 | |
 | 2 | | | | | Device 19 | Device 18 | Device 17 | Device 16 |
 
-The processor's IRQ input is low while any device's line is low.  The device clears its own
-interrupt; there is nothing to acknowledge here.
+The processor's IRQ input is low while any device's line is low, or after a [bad access](#1-bad-access).  The
+device clears its own interrupt; there is nothing to acknowledge here.
+
+## 1: Bad Access
+
+The Bad Access board, an optional sub-board.  It isn't made yet; the emulator has it.
+
+**D0 is 0 after a user program has read or written a bank it hasn't**: one whose entry in its page of the
+[bank remapping table](memory-map.md#bank-remapping) is 0.  The processor's IRQ input is low until the register is
+written, with any value, or the machine is reset.  The access itself isn't stopped: it goes to physical bank 0, which
+is no program's.  The kernel ends the program ([Mistakes](memory.md#mistakes)).
+
+Without the board nothing drives the register, so D0 means nothing: [Board State](#10-board-state)'s S11 says whether
+it is fitted.
 
 ## 3 and 5: Device Reset/Enable
 
@@ -146,8 +158,8 @@ the kernel switch processes or unwind nested interrupts.
 
 Says which optional sub-boards are fitted to the processor board.  The register has two bytes and
 each access moves to the other one: the first read returns presence bits S0–S5 on D2–D7, the next
-S6–S11 on D2–D7.  S0 is the timer and S4 is the kernel mode board; the other bits are not yet
-documented.
+S6–S11 on D2–D7.  D0 and D1 say which half it was: D0 set for S0–S5, D1 set for S6–S11.  S0 is the
+timer, S4 is the kernel mode board and S11 the Bad Access board; the other bits are not yet documented.
 
 ## 11 to 15: Instruction Counter
 

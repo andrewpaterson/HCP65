@@ -203,6 +203,7 @@ protected:
 	void				WatchPhysical(uint32 uiPhysical, bool bWrite);
 	void				FillMemoryChips(void);
 	uint32				UserAddress(uint32 uiAddress);
+	uint32				CheckAccess(uint32 uiPhysical);
 	bool				IsProcessBank0(uint32 uiAddress, bool bFetch) const;
 	CHCP65Device*		DecodeDevice(uint32 uiAddress, uint32* puiOffset);
 	void				CatchUpDevices(uint64 uiCycle);

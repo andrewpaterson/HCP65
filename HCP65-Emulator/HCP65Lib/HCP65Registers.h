@@ -6,6 +6,7 @@
 #define HCP65_NUM_PROCESSES						256	//The Process ID register's IDs, 0 to $FF.
 
 #define HCP65_REGISTER_DEVICE_INTERRUPT_LOW		0	//Read: D1-D7 = devices 1-7, 0 = interrupting.
+#define HCP65_REGISTER_BAD_ACCESS				1	//Read: D0 = 0 after a bad access.  Written (anything): cleared.
 #define HCP65_REGISTER_DEVICE_INTERRUPT_HIGH	2	//Read: D0-D3 = devices 16-19, 0 = interrupting.
 #define HCP65_REGISTER_DEVICE_ENABLE_LOW		3	//D1-D7 = devices 1-7, 0 = held in reset.
 #define HCP65_REGISTER_BANK_CLAIM				4	//D0: the kernel has claimed bank 0 (Kernal Mode Faults.txt 11).
@@ -32,16 +33,27 @@
 
 #define HCP65_BANK_0_CLAIMED	0x01
 
+#define HCP65_NO_BAD_ACCESS		0x01
+
+#define HCP65_BOARD_STATE_LOW	0x01	//Board State's D0 and D1: which half was read, S0-S5
+#define HCP65_BOARD_STATE_HIGH	0x02	//or S6-S11.
+#define HCP65_ALL_BOARDS		0xFFF
+#define HCP65_BOARD_BAD_ACCESS	0x800	//S11: the Bad Access board.
+
 
 //The processor board's 16 registers, device slot 0 (HCP65 MPU Address Decode, MPU NMI, MPU Timer, Device
-//Interrupts, Device Reset, Kernal Mode, Board Presence and Instruction Code sheets).  Only A0-A3 are
-//decoded so they repeat every 16 bytes.  Data bits no chip drives read as 0.
+//Interrupts, Device Reset, Kernal Mode, Board Presence and Instruction Code sheets, and Bad Access Detection.txt).
+//Only A0-A3 are decoded so they repeat every 16 bytes.  Data bits no chip drives read as 0.
 //
 //The NMI timer counts the 32.768kHz crystal once the processor has first been in native mode, and latches
 //its NMI source every 2^(21 - 2 * speed) crystal ticks.
 //
 //NMI State's mask is also set by every vector pull and cleared by every RTI (the Kernal Mode board's Enter
 //Interrupt and RTI, wired to the MPU NMI board's Set Disable NMI and Set Enable NMI): SetNMIEnabled.
+//
+//The Bad Access board, if it is fitted (S11), latches a user mode access to a bank its process hasn't (CHCP65::
+//CheckAccess) until register 1 is written or reset, and holds IRQ low meanwhile.  The board sets its flag the
+//cycle after the access; here it is set at once, so the interrupt can come an instruction sooner than on the board.
 class CHCP65Registers : public CHCP65Device
 {
 protected:
@@ -53,6 +65,7 @@ protected:
 	uint16		muiBoardPresence;	//S0-S11.
 	bool		mbBoardStateHigh;	//The next Board State access is S6-S11.
 	uint32		muiCountSnapshot;
+	bool		mbBadAccess;		//The Bad Access board's flag.
 
 public:
 	void	Init(void);
@@ -70,6 +83,9 @@ public:
 	bool	IsNMILow(void) const;
 	void	SetNMIEnabled(bool bEnabled);
 	void	SetMPUID(uint8 uiMPUID);
+	void	SetBoardPresence(uint16 uiBoards);
+	bool	SetBadAccess(void);
+	bool	IsBadAccess(void) const;
 
 protected:
 	uint64	TimerPeriod(void);

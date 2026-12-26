@@ -349,9 +349,13 @@ The board has none of these; they are the emulator's:
   default speed.
 - The MPU ROM is flash that can be reprogrammed in place ([Memory Map](../memory-map.md#kernel-mode)); the emulator
   ignores writes to it, so its command sequences aren't modelled.
+- The Bad Access board isn't made (`Bad Access Detection.txt`, beside the Processor Board's schematic).  The emulator has
+  it fitted ([`CHCP65Registers::SetBoardPresence`] takes it out), and sets its flag at once, where the board takes two
+  cycles.
 - The device clock's holds (VIA Control's, and the other boards' Clock Hold Standard) aren't emulated: a device
   access takes the processor's cycles and no more.
 - The Clock Device's alarm and periodic interrupts (its interrupt line never goes low), its watchdog, power fail and
   battery backup (the emulated machine never loses power), and DSE's daylight saving.
 - A coprocessor clocked while the main bus has its memory doesn't run (it would read an empty bus).
-- Board State's presence bits beyond S0 (the timer) and S4 (the kernel mode board) aren't documented.
+- Board State's presence bits beyond S0 (the timer), S4 (the kernel mode board) and S11 (the Bad Access board)
+  aren't documented.
