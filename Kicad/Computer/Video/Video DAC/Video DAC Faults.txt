@@ -16,6 +16,9 @@ HCP65 Video DAC - schematic faults
    (Or feed the board ~{Horizontal Blank} and ~{Vertical Blank} and keep the
    AND.)
 
+   Fixed in the schematic 2026-12-26: IC2 is a 74LVC1G02.  The PCB only needs updating: the pads and nets are the
+   same.
+
 
 2. The DAC is only rated to 50MHz
 
@@ -43,6 +46,9 @@ HCP65 Video DAC - schematic faults
    Fix: 75 ohm terminations (the datasheet's RS-343A arrangement), or RSET
    about 710 ohm.
 
+   Fixed in the schematic 2026-12-26: R1, R2 and R3 are 75 ohm.  The PCB only needs updating: the pads and nets are
+   the same.
+
 
 4. The half clock delays can't give half clock steps
 
@@ -60,3 +66,6 @@ HCP65 Video DAC - schematic faults
 
    Fix: select from taps on one phase (1H to 4H), or clock the DAC side on
    the other phase.
+
+   Decided 2026-12-26: left as it is.  Delays 0 and 2 come from taps on one phase and are clean, a whole clock
+   apart.  0 is the one that lines up with the pixels, and the one the driver sets.  1 and 3 shouldn't be used.
