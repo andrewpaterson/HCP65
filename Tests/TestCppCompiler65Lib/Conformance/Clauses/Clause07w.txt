@@ -227,3 +227,63 @@ int main() { x++; return x; }
 enum { A = 1 };
 template<class T> T Max(T a, T b) { return a > b ? a : b; }
 int main() { return Max(A, 2); }
+
+### DeclFriendFound | 40 | 7.3.1.2 [namespace.memdef] p3, 3.4.2 [basic.lookup.argdep] p2, p4: a friend function only its class declares is found by a call with an argument of the class, a class derived from it, a class or enum nested in it, a pointer to it or a template's instance of it, and from the class itself
+struct B { };
+template<class T> struct Box { T v; };
+struct C
+{
+	struct In { };
+	enum E { A };
+	int v;
+	friend int Make(const B&, const C&) { return 2; }
+	friend int Nested(const In&) { return 3; }
+	friend int Enum(E) { return 4; }
+	friend int Boxed(const Box<C>& b) { return b.v.v; }
+	friend int Pointed(const C* p) { return p->v; }
+	int Own() { return Pointed(this); }
+	friend int operator+(const C&, int n) { return n; }
+	friend int Choose(const B&, int) { return 1; }
+};
+struct D : C { };
+template<class T> int Add(const T& t) { return t + 6; }
+int Choose(const B&, char) { return 7; }
+class F;
+class G { friend int Two(const F&); };
+class F { int v = 5; friend int Two(const F& f) { return f.v; } };
+int main() { Box<C> b = { { 5 } }; D d; d.v = 4; return Make(B(), b.v) + Nested(C::In()) + Enum(C::A) + Boxed(b) + Pointed(&d) + d.Own() + Add(b.v) + Choose(B(), 5) + Two(F()); }
+
+### DeclFriendDeclaredAfter | 8 | 7.3.1.2 [namespace.memdef] p3: and by any call after the namespace declares it
+struct B { };
+class C { friend int Make(const B&) { return 1; } friend int Later(const B&); friend int Plain(int n) { return n; } };
+int Make(const B&);
+int Later(const B&) { return 2; }
+int Plain(int n);
+int main() { return Make(B()) + Later(B()) + Plain(5); }
+
+### DeclFriendNotFoundRefused | REFUSED | 7.3.1.2 [namespace.memdef] p3: a call with no argument of the class doesn't find it, though an object of the class is defined
+struct B { };
+class C { public: friend int Make(const B&) { return 1; } };
+C c;
+int main() { return Make(B()); }
+
+### DeclFriendDefinedAfterCallRefused | REFUSED | 7.3.1.2 [namespace.memdef] p3: nor before the namespace declares it
+struct B { };
+class C { public: friend int Make(const B&); };
+int main() { return Make(B()); }
+int Make(const B&) { return 1; }
+
+### DeclFriendOperatorNotFoundRefused | REFUSED | 13.3.1.2 [over.match.oper] p3: nor does an operator
+struct B { };
+struct C { friend int operator+(const B&, int) { return 1; } };
+C c;
+int main() { return B() + 1; }
+
+### DeclFriendAddressRefused | REFUSED | 7.3.1.2 [namespace.memdef] p3: nor is its name a function's address
+struct C { friend int F(int n) { return n; } };
+int (*p)(int) = F;
+int main() { return p(1); }
+
+### DeclFriendInClassRefused | REFUSED | 7.3.1.2 [namespace.memdef] p3: nor is it found in the class by a call with no argument of it
+struct C { friend int F(int n) { return n; } static int G() { return F(3); } };
+int main() { return C::G(); }

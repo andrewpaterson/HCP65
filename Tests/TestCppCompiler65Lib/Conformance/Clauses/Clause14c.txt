@@ -3045,3 +3045,114 @@ int main() { return F(1, 2, 3); }
 template<class... A> struct Tuple { };
 template<class T> int F(Tuple<T>) { return 1; }
 int main() { return F(Tuple<char, int>()); }
+
+### TempFriendDefined | 44 | 14.5.4 [temp.friend] p1, p5, 7.3.1.2 [namespace.memdef] p3: a friend function template defined in its class is found by a call with an argument of it, its base or its nested class, sees its members, and may be overloaded, variadic and recursive in the class
+class C
+{
+	int v;
+	static int Two() { return 2; }
+public:
+	C(int n) : v(n) { }
+	struct In { };
+	enum E { K = 3 };
+	template<class T> friend int Peek(const C& c, T t) { return c.v + t; }
+	template<class T> friend int Peek(const C& c, T* t) { return c.v + 10; }
+	template<class... A> friend int Count(const C&, A...) { return sizeof...(A) + Two(); }
+	template<class T> friend int Nested(const In&, T t) { return t; }
+	template<class T> friend int Enum(E e, T t) { return e + t; }
+	template<class F> friend void Each(C& c, F f) { for (int i = 0; i < 3; i++) f(c, i); }
+	template<class T> int Own(T t) { return Peek(*this, t); }
+	int Get() const { return v; }
+};
+struct D : C { D() : C(1) { } };
+namespace N { struct S { int v; template<class T> friend auto Add(const S& s, T t) -> decltype(s.v + t) { return s.v + t; } template<class T> friend auto Add(const S& s, T* t) -> decltype(t->v) { return t->v; } }; }
+int main()
+{
+	C c(4); int i; N::S s = { 5 };
+	Each(c, [](C& k, int i) { k = C(k.Get() + i); });
+	return Peek(c, 1) + Peek(D(), &i) + Count(c, 1, 'x') + Nested(C::In(), 4) + Enum(C::K, 2) + c.Own(0) - 2 + Add(s, 1) + (Add(s, &s) == 5);
+}
+
+### TempFriendDefinedInstance | 35 | 14.5.4 [temp.friend] p1, p5: each instance of a class template has its own, that sees the instance's arguments, called with a reference to it before anything else needs it
+template<class U> struct C
+{
+	U v;
+	template<class T> friend int Peek(const C& c, T t) { return c.v + t + sizeof(U) * 0; }
+	template<class T> friend C operator+(const C& c, T t) { C r = { (U)(c.v + t) }; return r; }
+	template<class T> friend C& operator<<(C& c, T t) { c.v += t; return c; }
+};
+template<class T, int N> struct Vec
+{
+	T a[N];
+	template<class U> friend Vec operator*(const Vec& v, U u) { Vec r; for (int i = 0; i < N; i++) r.a[i] = v.a[i] * u; return r; }
+};
+template<class T> struct Hold { T v; };
+class P { int v = 4; public: template<class T> friend int Held(const Hold<T>& h) { return h.v.v; } };
+int Run(C<int>& c) { return Peek(c, 1); }
+int main()
+{
+	C<int> c = { 4 }; C<char> d = { 5 }; Vec<int, 2> v = { { 1, 2 } }; Hold<P> h;
+	int n = Run(c) + Peek(d, 2) + (c + 3).v;
+	c << 1 << 'a' - 'a' + 1;
+	return n + c.v + (v * 2).a[1] + Held(h) + 2;
+}
+
+### TempFriendDefinedOperator | 21 | 14.5.4 [temp.friend] p1, 13.3.1.2 [over.match.oper] p3: and an operator's, called by the operator or by its name
+struct V
+{
+	int x;
+	template<class T> friend V operator+(const V& a, T b) { V v = { a.x + (int)b }; return v; }
+	template<class T> friend bool operator==(const V& a, T b) { return a.x == b; }
+};
+struct W { int x; template<class T> friend int operator+(const W& a, T b) { return 3; } };
+template<class T> T operator+(T a, const V& b) { return a + (T)b.x; }
+int Run(const V& a) { return (a + 2).x; }
+int main() { V v = { 4 }; W w = { 5 }; return Run(v) + (2 + v) + (w + 1) + (v == 4) + operator+(v, 1).x; }
+
+### TempFriendDefinedDeclared | 28 | 7.3.1.2 [namespace.memdef] p3, 14.5.6.1 [temp.over.link] p6: once its namespace declares it, before the class or after, it is found as any other, is given explicit arguments, specialised and has an address
+template<class T> int Before(T t);
+int Early() { return Before(3); }
+class C
+{
+	static int One() { return 1; }
+	template<class T> friend int Before(T t) { return t + One(); }
+	template<class T> friend T Make(T t) { return t; }
+	friend int Plain(int n) { return n; }
+};
+struct O { struct In { template<class T> friend int Get(T t) { return t; } }; };
+template<class T> T Make(T t);
+template<class T> T Make(T t);
+template<> long Make<long>(long t) { return t * 3; }
+template<class T> int Get(T t);
+int Plain(int n);
+int Use(int (*p)(int)) { return p(3); }
+int main() { return Early() + Make(4) + Make<int>(5) + (int)Make(2L) + Use(&Make) + Get(4) + Plain(2); }
+
+### TempFriendDefinedNotFoundRefused | REFUSED | 7.3.1.2 [namespace.memdef] p3: a call with no argument of the class doesn't find it
+class C { template<class T> friend T Make(T t) { return t; } };
+int main() { return Make(3); }
+
+### TempFriendDefinedExplicitRefused | REFUSED | 14.8.1 [temp.arg.explicit] p8: nor does one with explicit arguments, whose < is an operator
+class C { template<class T> friend int F(const C&, T a) { return a; } };
+int main() { C c; return F<int>(c, 3); }
+
+### TempFriendDefinedAgainRefused | REFUSED | 3.2 [basic.def.odr] p1: defined in the class and in the namespace
+class C { template<class T> friend int F(const C& c, T t) { return 1; } };
+template<class T> int F(const C& c, T t) { return 2; }
+int main() { C c; return F(c, 1); }
+
+### TempFriendDefinedByInstancesRefused | REFUSED | 3.2 [basic.def.odr] p1, 14.5.4 [temp.friend] p5: or by two instances of a class template
+template<class U> struct C { template<class T> friend int F(T t) { return t; } };
+C<int> a;
+C<char> b;
+int main() { return 0; }
+
+### TempFriendDefinedByClassesRefused | REFUSED | 3.2 [basic.def.odr] p1: or by two classes
+class A { template<class T> friend T Make(T t) { return t; } };
+class B { template<class T> friend T Make(T t) { return t; } };
+int main() { return 0; }
+
+### TempFriendDefinedOperatorAgainRefused | REFUSED | 3.2 [basic.def.odr] p1: an operator's too
+struct V { int x; template<class T> friend int operator+(const V& a, T b) { return 1; } };
+template<class T> int operator+(const V& a, T b) { return 2; }
+int main() { return 0; }
