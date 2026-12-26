@@ -11,7 +11,7 @@ void CHCP65Registers::Init(void)
 {
 	CHCP65Device::Init(HCP65_SMALL_SLOT_SIZE);
 	muiMPUID = 0;
-	muiBoardPresence = 0xFFF;
+	muiBoardPresence = HCP65_ALL_BOARDS;
 	Reset();
 	mbHeldInReset = false;
 }
@@ -40,6 +40,7 @@ void CHCP65Registers::Reset(void)
 	muiTimerTick = 0;
 	mbBoardStateHigh = false;
 	muiCountSnapshot = 0;
+	mbBadAccess = false;
 }
 
 
@@ -56,6 +57,13 @@ uint8 CHCP65Registers::Read(uint32 uiOffset)
 	{
 	case HCP65_REGISTER_DEVICE_INTERRUPT_LOW:
 		return ReadInterrupts(1, 7, 1);
+
+	case HCP65_REGISTER_BAD_ACCESS:
+		if (!(muiBoardPresence & HCP65_BOARD_BAD_ACCESS))
+		{
+			return 0xFF;
+		}
+		return mbBadAccess ? 0 : HCP65_NO_BAD_ACCESS;
 
 	case HCP65_REGISTER_DEVICE_INTERRUPT_HIGH:
 		return ReadInterrupts(16, 19, 0);
@@ -84,11 +92,11 @@ uint8 CHCP65Registers::Read(uint32 uiOffset)
 	case HCP65_REGISTER_BOARD_STATE:
 		if (mbBoardStateHigh)
 		{
-			uiValue = (uint8)(((muiBoardPresence >> 6) & 0x3F) << 2);
+			uiValue = (uint8)((((muiBoardPresence >> 6) & 0x3F) << 2) | HCP65_BOARD_STATE_HIGH);
 		}
 		else
 		{
-			uiValue = (uint8)((muiBoardPresence & 0x3F) << 2);
+			uiValue = (uint8)(((muiBoardPresence & 0x3F) << 2) | HCP65_BOARD_STATE_LOW);
 		}
 		mbBoardStateHigh = !mbBoardStateHigh;
 		return uiValue;
@@ -108,7 +116,7 @@ uint8 CHCP65Registers::Read(uint32 uiOffset)
 		return (uint8)(muiCountSnapshot >> 24);
 	}
 
-	//Registers 1, 4 and 11 drive nothing when read.
+	//Register 11 drives nothing when read, nor register 1 without its board.
 	return 0xFF;
 }
 
@@ -123,6 +131,10 @@ void CHCP65Registers::Write(uint32 uiOffset, uint8 uiValue)
 
 	switch (uiOffset & 0xF)
 	{
+	case HCP65_REGISTER_BAD_ACCESS:
+		mbBadAccess = false;
+		break;
+
 	case HCP65_REGISTER_DEVICE_ENABLE_LOW:
 		uiEnables = mpcHCP65->GetDeviceEnables();
 		uiEnables = (uiEnables & ~0xFEu) | (uiValue & 0xFE);
@@ -332,5 +344,48 @@ void CHCP65Registers::SetNMIEnabled(bool bEnabled)
 void CHCP65Registers::SetMPUID(uint8 uiMPUID)
 {
 	muiMPUID = (uint8)(uiMPUID & 3);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Which optional processor sub-boards are fitted, bit n for Sn.  Only the
+// Bad Access board's does anything here but show in Board State.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHCP65Registers::SetBoardPresence(uint16 uiBoards)
+{
+	muiBoardPresence = (uint16)(uiBoards & HCP65_ALL_BOARDS);
+	if (!(muiBoardPresence & HCP65_BOARD_BAD_ACCESS))
+	{
+		mbBadAccess = false;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A user mode access to a bank its process hasn't: latched, if the Bad
+// Access board is fitted.  Whether that set the flag.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65Registers::SetBadAccess(void)
+{
+	if (mbBadAccess || !(muiBoardPresence & HCP65_BOARD_BAD_ACCESS))
+	{
+		return false;
+	}
+	mbBadAccess = true;
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHCP65Registers::IsBadAccess(void) const
+{
+	return mbBadAccess;
 }
 

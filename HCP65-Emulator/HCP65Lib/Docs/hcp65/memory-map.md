@@ -75,6 +75,9 @@ page holds `$42` at offset 0, then process 5's bank 0 is physical bank `$42` of 
 The kernel uses only the pages of process IDs `$F0` to `$FF`, and keeps code in the rest of the
 bank ([OS2.SYS](boot.md#os2sys)).
 
+A 0 means the process hasn't that bank.  An access to it goes to physical bank 0, which is no process's, and
+the Bad Access board, where it is fitted, tells the kernel of it ([Bad Access](registers.md#1-bad-access)).
+
 The lookup happens in the first half of each bus cycle, while PHI2 is low.  No remapping is done in
 kernel mode; the kernel sees physical addresses.
 
