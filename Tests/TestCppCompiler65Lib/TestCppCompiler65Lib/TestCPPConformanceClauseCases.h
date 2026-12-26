@@ -33576,6 +33576,75 @@ static const SConformanceCase gasConformanceClause14[] =
 		"struct D : X<D> { };\n"
 		"int main() { return 0; }\n"
 	},
+	//14.5.6.1 [temp.over.link] p5, p6: function templates told apart only by the type of a parameter that is a value, a dependent one too, declared and defined in either order
+	{
+		"TempFunctionTemplatesToldApartByValueType", 1224,
+		"template<bool B> struct En { };\n"
+		"template<> struct En<true> { typedef int type; };\n"
+		"struct S { int m; int f() { return 1; } };\n"
+		"template<int* P> int Obj();\n"
+		"template<int& P> int Obj();\n"
+		"template<int (*F)(int)> int Call() { return F(1); }\n"
+		"template<long (*F)(long)> int Call() { return 2; }\n"
+		"template<int S::*M> int Mem() { return 1; }\n"
+		"template<int (S::*M)()> int Mem() { return 2; }\n"
+		"template<class T, T* P> int Dep() { return 1; }\n"
+		"template<class T, T& P> int Dep() { return 2; }\n"
+		"template<class T, typename En<sizeof(T) == 1>::type = 0> int Size(T);\n"
+		"template<class T, typename En<sizeof(T) != 1>::type = 0> int Size(T);\n"
+		"int g;\n"
+		"int A(int n) { return n; }\n"
+		"long B(long n) { return n; }\n"
+		"int main()\n"
+		"{\n"
+		"	char c = 0;\n"
+		"	return 200 * (Obj<&g>() + Obj<g>()) + 100 * (Call<A>() + Call<B>()) + 60 * (Mem<&S::m>() + Mem<&S::f>())\n"
+		"		+ 34 * (Dep<int, &g>() + Dep<int, g>()) + 6 * (Size(c) + Size(1)) + 12;\n"
+		"}\n"
+		"template<int& P> int Obj() { return 2; }\n"
+		"template<int* P> int Obj() { return 1; }\n"
+		"template<class U, typename En<sizeof(U) != 1>::type> int Size(U) { return 4; }\n"
+		"template<class U, typename En<sizeof(U) == 1>::type> int Size(U) { return 1; }\n"
+	},
+	//14.5.6.1 [temp.over.link] p5: declared and defined with the parameter's type written another way
+	{
+		"TempFunctionTemplateValueTypeTwoWays", 7,
+		"typedef int I;\n"
+		"template<I N> int F();\n"
+		"template<const int N> int F() { return N; }\n"
+		"int main() { return F<7>(); }\n"
+	},
+	//14.5.6.1 [temp.over.link] p5, 14.1 [temp.param] p8: and defined twice so, as a function is its pointer
+	{
+		"TempFunctionTemplateValueTypeTwiceRefused", CONFORMANCE_REFUSED,
+		"template<int (*F)(int)> int C() { return 1; }\n"
+		"template<int (F)(int)> int C() { return 2; }\n"
+		"int main() { return 0; }\n"
+	},
+	//14.5.4 [temp.friend] p1, 14.5.6.1 [temp.over.link] p6: a friend template is the one with its parameter's type
+	{
+		"TempFriendTemplateValueType", 3,
+		"template<int* P> int F();\n"
+		"template<int& P> int F();\n"
+		"class C { static int n; template<int& P> friend int F(); };\n"
+		"int C::n = 2;\n"
+		"template<int* P> int F() { return 1; }\n"
+		"template<int& P> int F() { return C::n; }\n"
+		"int g;\n"
+		"int main() { return F<&g>() + F<g>(); }\n"
+	},
+	//14.5.4 [temp.friend] p1, 11.3 [class.friend] p1: and the other isn't
+	{
+		"TempFriendTemplateOtherValueTypeRefused", CONFORMANCE_REFUSED,
+		"template<int* P> int F();\n"
+		"template<int& P> int F();\n"
+		"class C { static int n; template<int& P> friend int F(); };\n"
+		"int C::n = 2;\n"
+		"template<int* P> int F() { return C::n; }\n"
+		"template<int& P> int F() { return 1; }\n"
+		"int g;\n"
+		"int main() { return F<&g>() + F<g>(); }\n"
+	},
 	//14.5.2 [temp.mem] p2: a local class has no member templates
 	{
 		"TempLocalClassMemberTemplateRefused", CONFORMANCE_REFUSED,

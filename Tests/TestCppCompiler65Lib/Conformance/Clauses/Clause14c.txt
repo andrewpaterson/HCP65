@@ -3535,3 +3535,62 @@ int main() { return 0; }
 template<class T> struct X : T { };
 struct D : X<D> { };
 int main() { return 0; }
+
+### TempFunctionTemplatesToldApartByValueType | 1224 | 14.5.6.1 [temp.over.link] p5, p6: function templates told apart only by the type of a parameter that is a value, a dependent one too, declared and defined in either order
+template<bool B> struct En { };
+template<> struct En<true> { typedef int type; };
+struct S { int m; int f() { return 1; } };
+template<int* P> int Obj();
+template<int& P> int Obj();
+template<int (*F)(int)> int Call() { return F(1); }
+template<long (*F)(long)> int Call() { return 2; }
+template<int S::*M> int Mem() { return 1; }
+template<int (S::*M)()> int Mem() { return 2; }
+template<class T, T* P> int Dep() { return 1; }
+template<class T, T& P> int Dep() { return 2; }
+template<class T, typename En<sizeof(T) == 1>::type = 0> int Size(T);
+template<class T, typename En<sizeof(T) != 1>::type = 0> int Size(T);
+int g;
+int A(int n) { return n; }
+long B(long n) { return n; }
+int main()
+{
+	char c = 0;
+	return 200 * (Obj<&g>() + Obj<g>()) + 100 * (Call<A>() + Call<B>()) + 60 * (Mem<&S::m>() + Mem<&S::f>())
+		+ 34 * (Dep<int, &g>() + Dep<int, g>()) + 6 * (Size(c) + Size(1)) + 12;
+}
+template<int& P> int Obj() { return 2; }
+template<int* P> int Obj() { return 1; }
+template<class U, typename En<sizeof(U) != 1>::type> int Size(U) { return 4; }
+template<class U, typename En<sizeof(U) == 1>::type> int Size(U) { return 1; }
+
+### TempFunctionTemplateValueTypeTwoWays | 7 | 14.5.6.1 [temp.over.link] p5: declared and defined with the parameter's type written another way
+typedef int I;
+template<I N> int F();
+template<const int N> int F() { return N; }
+int main() { return F<7>(); }
+
+### TempFunctionTemplateValueTypeTwiceRefused | REFUSED | 14.5.6.1 [temp.over.link] p5, 14.1 [temp.param] p8: and defined twice so, as a function is its pointer
+template<int (*F)(int)> int C() { return 1; }
+template<int (F)(int)> int C() { return 2; }
+int main() { return 0; }
+
+### TempFriendTemplateValueType | 3 | 14.5.4 [temp.friend] p1, 14.5.6.1 [temp.over.link] p6: a friend template is the one with its parameter's type
+template<int* P> int F();
+template<int& P> int F();
+class C { static int n; template<int& P> friend int F(); };
+int C::n = 2;
+template<int* P> int F() { return 1; }
+template<int& P> int F() { return C::n; }
+int g;
+int main() { return F<&g>() + F<g>(); }
+
+### TempFriendTemplateOtherValueTypeRefused | REFUSED | 14.5.4 [temp.friend] p1, 11.3 [class.friend] p1: and the other isn't
+template<int* P> int F();
+template<int& P> int F();
+class C { static int n; template<int& P> friend int F(); };
+int C::n = 2;
+template<int* P> int F() { return C::n; }
+template<int& P> int F() { return 1; }
+int g;
+int main() { return F<&g>() + F<g>(); }
