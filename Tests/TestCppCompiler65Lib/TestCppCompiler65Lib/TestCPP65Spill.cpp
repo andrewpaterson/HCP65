@@ -5,6 +5,7 @@
 #include "CppCompilerLib/CPPPreprocessor.h"
 #include "CppCompilerLib/CppParser.h"
 #include "TestLib/Assert.h"
+#include "TestLib/FailingAllocator.h"
 #include "TestCPP65Context.h"
 
 
@@ -162,6 +163,100 @@ static void TestCPP65SpillUnits(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// An assembly whose piece's or line's memory is a test's allocator's.
+//
+//////////////////////////////////////////////////////////////////////////
+class CTestCPP65Assembly : public CCPP65Assembly
+{
+public:
+	void UsePieceMallocator(CMallocator* pcMalloc)
+	{
+		mszPiece.Kill();
+		mszPiece.Init(pcMalloc);
+	}
+
+	void UseLineMallocator(CMallocator* pcMalloc)
+	{
+		mszLine.Kill();
+		mszLine.Init(pcMalloc);
+	}
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Code there's no memory to read, or that the store doesn't give, is said
+// not to have been read: a unit's assembly without a function isn't whole.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCPP65SpillNotWhole(void)
+{
+	CMemorySpillStore			cStore;
+	CTestFailingAllocator		cAlloc;
+	CTestCPP65Assembly			cAssembly;
+	CArrayLargeTemplate<uint16>	auiPieces;
+	CChars						sz;
+	uint16						uiPieces;
+
+	cStore.Init();
+	cAlloc.Init();
+	uiPieces = 0;
+	AssertTrue(CCPP65Assembly::PutCode(&cStore, 0, 0, "\t\tnop\n", 6, &uiPieces));
+
+	sz.Init(&cAlloc);
+	sz.Append("Before");
+	cAlloc.mbFail = true;
+	AssertFalse(CCPP65Assembly::GetCode(&cStore, 0, 0, uiPieces, &sz));
+	AssertString("Before", sz.Text());
+	cAlloc.FailNever();
+	AssertFalse(CCPP65Assembly::GetCode(&cStore, 0, 0, 2, &sz));
+	AssertString("Before", sz.Text());
+	AssertTrue(CCPP65Assembly::GetCode(&cStore, 0, 0, uiPieces, &sz));
+	AssertString("Before\t\tnop\n", sz.Text());
+	sz.Kill();
+
+	cAssembly.Init(&cStore);
+	auiPieces.Init();
+	auiPieces.Add(&uiPieces);
+	cAssembly.SetPieces(&auiPieces);
+	auiPieces.Kill();
+	cAssembly.GetText()->Append("F:\n");
+	cAssembly.GetText()->Append(CPP65_ASSEMBLY_MARKER);
+	cAssembly.GetText()->Append("0");
+	cAssembly.GetText()->Append(CPP65_ASSEMBLY_MARKER);
+	cAssembly.GetText()->Append("\t\trtl\n");
+	sz.Init();
+	cAssembly.Text(&sz);
+	AssertString("F:\n\t\tnop\n\t\trtl\n", sz.Text());
+	AssertTrue(cAssembly.IsWhole());
+
+	cAssembly.UsePieceMallocator(&cAlloc);
+	cAlloc.mbFail = true;
+	sz.Clear();
+	cAssembly.Text(&sz);
+	AssertString("F:\n\t\trtl\n", sz.Text());
+	AssertFalse(cAssembly.IsWhole());
+	AssertFalse(cAssembly.Write("Output" _FS_ "CPP65SpillNotWhole.lst"));
+	cAlloc.FailNever();
+	cAssembly.Kill();
+
+	cAssembly.Init(&cStore);
+	cAssembly.GetText()->Append("A line that is longer than the room a string has before it is given more\n");
+	cAssembly.UseLineMallocator(&cAlloc);
+	cAlloc.mbFail = true;
+	AssertNotNull(cAssembly.NextLine());
+	AssertFalse(cAssembly.IsWhole());
+	cAlloc.FailNever();
+	cAssembly.Kill();
+
+	AssertInt(0, cAlloc.miAllocations);
+	sz.Kill();
+	cStore.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The memory store's blobs: replaced by a Put of the same key, gone after
 // a Remove (and a second Remove finds nothing), back with a Put again.
 //
@@ -262,6 +357,7 @@ void TestCPP65Spill(void)
 
 	TestCPP65SpillMemoryStore();
 	TestCPP65SpillUnits();
+	TestCPP65SpillNotWhole();
 	TestCPP65SpillRestart(false);
 	TestCPP65SpillRestart(true);
 	TestCPP65SpillSame(TestCPPTarget65C64());
