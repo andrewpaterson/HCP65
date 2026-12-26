@@ -3094,7 +3094,7 @@ void TestCPP816NewDelete(void)
 		"	return n;\n"
 		"}\n"));
 
-	//new T[n]'s bytes are a size_t, 16 bits here, though n is counted in 32.  When n elements (with a class's count in
+	//new T[n]'s bytes are a size_t, 16 bits here, though n is counted in 32.  When n elements (with their count in
 	//front of them) don't fit a size_t the allocation function isn't called, nothing is constructed and the pointer is
 	//null: never a block for a size that wrapped ([expr.new] 7; std::bad_array_new_length when there are exceptions).
 	//The program's own operator new[] says what it was asked for, and how often.
@@ -3112,15 +3112,16 @@ void TestCPP816NewDelete(void)
 		"int main()\n"
 		"{\n"
 		"	int r = 0;\n"
-		"	char* a = new char[guiCount]; if (a == gac && guiAsked == 5) r |= 1;\n"
-		"	long* b = new long[guiCount]; if (b && guiAsked == 20) r |= 2;\n"
-		"	char* c = new char[gulCount]; if (c && guiAsked == 40000) r |= 4;\n"
+		"	char* a = new char[guiCount]; if (a == gac + 4 && guiAsked == 5 + 4) r |= 1;\n"
+		"	long* b = new long[guiCount]; if (b && guiAsked == 20 + 4) r |= 2;\n"
+		"	char* c = new char[gulCount]; if (c && guiAsked == 40000 + 4) r |= 4;\n"
 		"	giCalls = 0;\n"
 		"	long* d = new long[gulCount]; if (d == 0 && giCalls == 0) r |= 8;\n"
 		"	gulCount = 0x10005;\n"
 		"	char* e = new char[gulCount]; if (e == 0 && giCalls == 0) r |= 16;\n"
-		"	gulCount = 16383;\n"
+		"	gulCount = 16382;\n"
 		"	long* f = new long[gulCount]; if (f && guiAsked == 65532 && giCalls == 1) r |= 32;\n"
+		"	gulCount = 16383;\n"
 		"	C* g = new C[gulCount]; if (g == 0 && giCalls == 1) r |= 64;\n"
 		"	C* h = new C[guiCount]; if (h && guiAsked == 24) r |= 128;\n"
 		"	gulCount = 16384;\n"

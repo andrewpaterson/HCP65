@@ -929,6 +929,57 @@ void TestCPPBasicTypedefNameAcrossUnits(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A unit that names a class it doesn't define, by typeid(D*), writes a type
+// info for it that has neither the class's size nor its bases.  The program
+// has the one of the unit that defines the class, whichever is linked first:
+// dynamic_cast finds D's bases, ::delete is given D's size, and the two
+// units' typeid(D*) are equal.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPPBasicTypeInfoOfUndefinedClass(void)
+{
+	CCPPTarget*	apcTargets[] = { TestCPPTarget65C64(), TestCPPTargetW65C816() };
+	size		i;
+
+	static const char* szUndefined =
+		"#include <typeinfo>\n"
+		"struct D;\n"
+		"const std::type_info* Pointer() { return &typeid(D*); }\n";
+	static const char* szDefined =
+		"#include <typeinfo>\n"
+		"typedef decltype(sizeof(0)) size_t;\n"
+		"char gacHeap[256];\n"
+		"size_t guiFreed = 0;\n"
+		"void* operator new(size_t n) { return gacHeap; }\n"
+		"void operator delete(void* p, size_t n) noexcept { guiFreed = (p == gacHeap) ? n : 0; }\n"
+		"struct A { int a; virtual ~A() { } };\n"
+		"struct B { int b; virtual ~B() { } };\n"
+		"struct D : A, B { long d[20]; };\n"
+		"const std::type_info* Pointer();\n"
+		"int main()\n"
+		"{\n"
+		"	int r = 0;\n"
+		"	D* d = new D;\n"
+		"	A* a = d;\n"
+		"	B* b = dynamic_cast<B*>(a);\n"
+		"	if (b == d) r += 1;\n"
+		"	if (dynamic_cast<D*>(b) == d) r += 2;\n"
+		"	if (*Pointer() == typeid(D*)) r += 4;\n"
+		"	::delete b;\n"
+		"	if (guiFreed == sizeof(D)) r += 8;\n"
+		"	return r;\n"
+		"}\n";
+
+	for (i = 0; i < 2; i++)
+	{
+		AssertInt(15, TestBasicRun(apcTargets[i], szUndefined, szDefined));
+		AssertInt(15, TestBasicRun(apcTargets[i], szDefined, szUndefined));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A string literal of an inline function is one object in the program
 // ([dcl.fct.spec] 4): of a template's instance, a member function defined
 // in its class and a constexpr function too, where each unit's call is
@@ -998,7 +1049,7 @@ void TestCPPBasicInvalidPointerValues(void)
 		"char gacHeap[64];\n"
 		"int giDeleted = 0;\n"
 		"void* operator new(size_t n) { return gacHeap + 8; }\n"
-		"void operator delete(void* p) noexcept { giDeleted++; }\n"
+		"void operator delete(void* p, size_t n) noexcept { giDeleted++; }\n"
 		"int main()\n"
 		"{\n"
 		"	int* p = new int(7);\n"
@@ -1745,6 +1796,7 @@ void TestCPPBasicAndConversions(void)
 	TestCPPBasicUnnamedNamespaceAcrossUnits();
 	TestCPPBasicTypedefNameAcrossUnits();
 	TestCPPBasicUnnamedEnumAcrossUnits();
+	TestCPPBasicTypeInfoOfUndefinedClass();
 	TestCPPBasicStringLiteralsAcrossUnits();
 	TestCPPBasicInvalidPointerValues();
 	TestCPPConvIntegralByProcessor();

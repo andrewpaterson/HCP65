@@ -836,7 +836,7 @@ void TestCPPObjectsTypeInfoWords(void)
 		"\tif (Kind(typeid(int[3])) == 5) r += 16;\n"
 		"\tif (Kind(typeid(int(int))) == 6) r += 32;\n"
 		"\tif (Kind(typeid(E)) == 7) r += 64;\n"
-		"\tif (Kind(typeid(S)) == 8) r += 128;\n"
+		"\tif (Kind(typeid(S)) == (8 | (long)sizeof(S) << 8) && Kind(typeid(D)) == (8 | (long)sizeof(D) << 8)) r += 128;\n"
 		"\tconst long* d = (const long*)&typeid(D);\n"
 		"\tD o;\n"
 		"\tint bc = (int)((char*)static_cast<C*>(&o) - (char*)&o);\n"
@@ -1068,10 +1068,10 @@ void TestCPPObjectsGuardReset(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// new T[n] of a class with a destructor asks for n * sizeof(T) + 4 bytes,
-// keeps n as a 4 byte word at the start and gives the address after it, on
-// both processors; without a destructor (and no sized delete[]) it keeps no
-// count.
+// new T[n] asks for n * sizeof(T) + 4 bytes, keeps n as a 4 byte word at
+// the start and gives the address after it, on both processors, whether or
+// not T has a destructor: a delete[] of any array may be asked its size.
+// new (address) T[n], of a class without one, keeps no count.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCPPObjectsArrayCount(void)
@@ -1092,14 +1092,16 @@ void TestCPPObjectsArrayCount(void)
 		"\tif (n == 5) r += 4;\n"
 		"\tdelete[] pd;\n"
 		"\tP* pp = new P[5];\n"
-		"\tif (guiAsked == 5 * 3) r += 8;\n"
-		"\tif ((char*)pp == gacHeap) r += 16;\n"
+		"\tif (guiAsked == 5 * 3 + 4) r += 8;\n"
+		"\tif ((char*)pp == gacHeap + 4) r += 16;\n"
 		"\tdelete[] pp;\n"
+		"\tint* pi = new (gacHeap + 8) int[2];\n"
+		"\tif ((char*)pi == gacHeap + 8) r += 32;\n"
 		"\treturn r;\n"
 		"}\n";
 
-	AssertInt(31, TestCPP65Main(szSource));
-	AssertInt(31, TestCPP816Run(szSource, false));
+	AssertInt(63, TestCPP65Main(szSource));
+	AssertInt(63, TestCPP816Run(szSource, false));
 }
 
 
@@ -2126,7 +2128,7 @@ void TestCPPOutputLabelBindings(void)
 		"\t\t.global _gRef__Bound\n",
 		"\t\t.global _gRef\n",
 		"\t\t.section data._sRef__Bound\n",
-		"\t\t.weak _opDelete\n",
+		"\t\t.weak _opDelete__FPvj",
 		NULL
 	};
 	static const char*	aszNeither[] =

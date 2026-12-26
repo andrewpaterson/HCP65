@@ -691,7 +691,7 @@ static const SConformanceCase gasConformanceClause3[] =
 	{
 		"BasicAllocationFunctions", 15,
 		"typedef decltype(sizeof(0)) size_t;\n"
-		"char gacHeap[32];\n"
+		"char gacHeap[48];\n"
 		"int giFreed = 0;\n"
 		"void* operator new(size_t n) { return gacHeap; }\n"
 		"void* operator new[](size_t n) { return gacHeap + 8; }\n"
@@ -702,7 +702,7 @@ static const SConformanceCase gasConformanceClause3[] =
 		"struct S\n"
 		"{\n"
 		"	int v;\n"
-		"	static void* operator new(size_t n) { return gacHeap + 16; }\n"
+		"	static void* operator new(size_t n) { return gacHeap + 40; }\n"
 		"	static void operator delete(void* p, size_t n) { giFreed += (int)n * 1000; }\n"
 		"};\n"
 		"int main()\n"
@@ -712,9 +712,9 @@ static const SConformanceCase gasConformanceClause3[] =
 		"	int* b = new int[2];\n"
 		"	int* c = new (4) int;\n"
 		"	S* s = new S;\n"
-		"	if ((char*)a == gacHeap && (char*)b == gacHeap + 8) r += 1;\n"
+		"	if ((char*)a == gacHeap && (char*)b >= gacHeap + 8) r += 1;\n"
 		"	if ((char*)c == gacHeap + 4) r += 2;\n"
-		"	if ((char*)s == gacHeap + 16) r += 4;\n"
+		"	if ((char*)s == gacHeap + 40) r += 4;\n"
 		"	delete a;\n"
 		"	delete[] b;\n"
 		"	delete s;\n"
@@ -6105,7 +6105,7 @@ static const SConformanceCase gasConformanceClause5[] =
 		"	int r = 0;\n"
 		"	int* a = new int[n];\n"
 		"	for (int i = 0; i < n; i++) a[i] = i * 2;\n"
-		"	if (a[3] == 6 && guiLastSize == 4 * sizeof(int)) r += 1;\n"
+		"	if (a[3] == 6 && guiLastSize >= 4 * sizeof(int) && guiLastSize <= 4 * sizeof(int) + 16) r += 1;\n"
 		"	int* z = new int[n]();\n"
 		"	int* e = new int[n]{};\n"
 		"	if (z[0] == 0 && z[3] == 0 && e[0] == 0 && e[3] == 0) r += 2;\n"
@@ -6115,7 +6115,7 @@ static const SConformanceCase gasConformanceClause5[] =
 		"	if (gConstructed == 3 && c[0].v == 1 && c[1].v == 2 && c[2].v == 3) r += 8;\n"
 		"	int (*m)[3] = new int[n][3];\n"
 		"	m[3][2] = 9;\n"
-		"	if (guiLastSize == 12 * sizeof(int) && m[3][2] == 9 && Same<decltype(new int[n][3]), int (*)[3]>::V && Same<decltype(new int[n]), int*>::V) r += 16;\n"
+		"	if (guiLastSize >= 12 * sizeof(int) && guiLastSize <= 12 * sizeof(int) + 16 && m[3][2] == 9 && Same<decltype(new int[n][3]), int (*)[3]>::V && Same<decltype(new int[n]), int*>::V) r += 16;\n"
 		"	int* none = new int[0];\n"
 		"	int* none2 = new int[n - 4];\n"
 		"	if (none != 0 && none2 != 0) r += 32;\n"
@@ -6129,7 +6129,7 @@ static const SConformanceCase gasConformanceClause5[] =
 		"	return r;\n"
 		"}\n"
 	},
-	//5.3.4 [expr.new] p6: the bound is converted to size_t
+	//5.3.4 [expr.new] p6, p11: the bound is converted to size_t; what an array asks for over its elements is the same for each here
 	{
 		"NewArrayBound", 15,
 		"typedef decltype(sizeof(0)) size_t;\n"
@@ -6155,15 +6155,17 @@ static const SConformanceCase gasConformanceClause5[] =
 		"	long l = 5;\n"
 		"	Count count;\n"
 		"	int r = 0;\n"
-		"	char* a = new char[uc];\n"
-		"	if (a != 0 && guiLastSize == 2) r += 1;\n"
+		"	char* a = new char[1];\n"
+		"	size_t over = guiLastSize - 1;\n"
+		"	a = new char[uc];\n"
+		"	if (a != 0 && guiLastSize == 2 + over) r += 1;\n"
 		"	a = new char[l];\n"
-		"	if (guiLastSize == 5) r += 2;\n"
+		"	if (guiLastSize == 5 + over) r += 2;\n"
 		"	a = new char[E3];\n"
 		"	char* b = new char[count];\n"
-		"	if (guiLastSize == 4 && a != b) r += 4;\n"
+		"	if (guiLastSize == 4 + over && a != b) r += 4;\n"
 		"	a = new char[Next()];\n"
-		"	if (guiLastSize == 2 && gCalls == 1) r += 8;\n"
+		"	if (guiLastSize == 2 + over && gCalls == 1) r += 8;\n"
 		"	return r;\n"
 		"}\n"
 	},
@@ -6190,7 +6192,7 @@ static const SConformanceCase gasConformanceClause5[] =
 		"	long* l = new (3, 'a') long(9);\n"
 		"	if ((char*)l == gacBuffer + 32 && *l == 9 && gTag == 100 && gSize == sizeof(long)) r += 4;\n"
 		"	char* a = new (at) char[10];\n"
-		"	if (a == gacBuffer && gSize == 10) r += 8;\n"
+		"	if (a >= gacBuffer && gSize >= 10) r += 8;\n"
 		"	int* q = new (Place{ gacBuffer + 8 }) int{ 6 };\n"
 		"	if ((char*)q == gacBuffer + 8 && *q == 6) r += 16;\n"
 		"	return r;\n"
@@ -9393,16 +9395,16 @@ static const SConformanceCase gasConformanceClause5[] =
 		"	int r = 0;\n"
 		"	int* a = new (int[3]);\n"
 		"	a[2] = 5;\n"
-		"	if (a[2] == 5 && guiLastSize == 3 * sizeof(int) && Same<decltype(new (int[3])), int*>::V) r += 1;\n"
+		"	if (a[2] == 5 && guiLastSize >= 3 * sizeof(int) && Same<decltype(new (int[3])), int*>::V) r += 1;\n"
 		"	int (**pf)() = new (int (*[2])());\n"
 		"	pf[1] = Three;\n"
 		"	int (*m)[2] = new (int[3][2]);\n"
 		"	m[2][1] = 7;\n"
-		"	if (pf[1]() == 3 && m[2][1] == 7 && guiLastSize == 6 * sizeof(int) && Same<decltype(new (int[3][2])), int (*)[2]>::V) r += 2;\n"
+		"	if (pf[1]() == 3 && m[2][1] == 7 && guiLastSize >= 6 * sizeof(int) && Same<decltype(new (int[3][2])), int (*)[2]>::V) r += 2;\n"
 		"	int* t = new A;\n"
 		"	t[3] = 9;\n"
 		"	int* z = new A();\n"
-		"	if (t[3] == 9 && z[0] == 0 && z[3] == 0 && guiLastSize == 4 * sizeof(int) && Same<decltype(new A), int*>::V) r += 4;\n"
+		"	if (t[3] == 9 && z[0] == 0 && z[3] == 0 && guiLastSize >= 4 * sizeof(int) && Same<decltype(new A), int*>::V) r += 4;\n"
 		"	C* c = new Pair;\n"
 		"	C* d = new (C[3]);\n"
 		"	if (gConstructed == 5 && c[1].v == 2 && d[2].v == 5) r += 8;\n"
@@ -11010,6 +11012,34 @@ static const SConformanceCase gasConformanceClause5[] =
 		"int g;\n"
 		"static_assert((long long)&g != 0, \"\");\n"
 		"int main() { return 0; }\n"
+	},
+	//5.2.8 [expr.typeid] p2, p3: typeid of an object of a class with a virtual base and no virtual function is its static type's, and the operand isn't worked out
+	{
+		"TypeidVirtualBaseOnly", 7,
+		"#include <typeinfo>\n"
+		"struct A { int a; };\n"
+		"struct B : virtual A { int b; };\n"
+		"struct C : B { int c; };\n"
+		"int gi = 0;\n"
+		"C gc;\n"
+		"B& Object() { gi++; return gc; }\n"
+		"int main()\n"
+		"{\n"
+		"	int r = 0;\n"
+		"	B& b = gc;\n"
+		"	if (typeid(b) == typeid(B)) r += 1;\n"
+		"	if (typeid(Object()) == typeid(B) && gi == 0) r += 2;\n"
+		"	if (noexcept(typeid(*(B*)0))) r += 4;\n"
+		"	return r;\n"
+		"}\n"
+	},
+	//5.2.7 [expr.dynamic.cast] p6: dynamic_cast to a derived class of a class with a virtual base and no virtual function, which isn't polymorphic
+	{
+		"DynamicCastVirtualBaseOnlyRefused", CONFORMANCE_REFUSED,
+		"struct A { int a; };\n"
+		"struct B : virtual A { int b; };\n"
+		"struct C : B { int c; };\n"
+		"int main() { C c; B* b = &c; return dynamic_cast<C*>(b) == &c; }\n"
 	},
 };
 
@@ -34939,6 +34969,27 @@ static const SConformanceCase gasConformanceClause20[] =
 		"struct B { int i; };\n"
 		"struct D;\n"
 		"int main() { return __is_base_of(B, D); }\n"
+	},
+	//20.10.4.3 [meta.unary.prop] Table 49, 10.3 [class.virtual] p1: a class is polymorphic when it declares or inherits a virtual function, which a virtual base alone doesn't make it
+	{
+		"MetaPolymorphicVirtualBase", 31,
+		"struct A { int a; };\n"
+		"struct B : virtual A { int b; };\n"
+		"struct C : B { int c; };\n"
+		"struct D : virtual A { virtual int F() { return 1; } };\n"
+		"struct E : virtual D { int e; };\n"
+		"struct G { virtual ~G() { } };\n"
+		"struct H : virtual G { };\n"
+		"int main()\n"
+		"{\n"
+		"	int r = 0;\n"
+		"	r += !__is_polymorphic(A);\n"
+		"	r += !__is_polymorphic(B) * 2;\n"
+		"	r += !__is_polymorphic(C) * 4;\n"
+		"	r += (__is_polymorphic(D) && __is_polymorphic(E)) * 8;\n"
+		"	r += (__is_polymorphic(G) && __is_polymorphic(H)) * 16;\n"
+		"	return r;\n"
+		"}\n"
 	},
 };
 

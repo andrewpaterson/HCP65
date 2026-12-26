@@ -351,8 +351,9 @@ void TestCPPPointerIntegerMapping(void)
 // [expr.delete] p7) and what it leaves undefined (delete of a void*): the
 // allocation function is called before the initialiser's arguments are
 // worked out, delete of a null pointer calls no deallocation function, and
-// delete of a void* gives the pointer to operator delete, the sized one
-// with 0 when the program declares it.
+// delete of a void* gives the pointer to the operator delete that takes no
+// size, void being no complete type ([expr.delete] p10).  delete[] of one is
+// refused: what is in front of the elements isn't known.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCPPNewOrderAndDelete(void)
@@ -384,7 +385,7 @@ void TestCPPNewOrderAndDelete(void)
 		"	gi = 0;\n"
 		"	void* v = gac;\n"
 		"	delete v;\n"
-		"	return (a == 123) + (b == 12) * 2 + (c == 0) * 4 + (gi == 5) * 8 + (gi == 6) * 16 + (int)gl * 100;\n"
+		"	return (a == 123) + (b == 12) * 2 + (c == 0) * 4 + (gi == 5) * 8 + (gi == 6) * 16 + (gl == -1) * 32;\n"
 		"}\n";
 	const char*	szUnsized =
 		"int gi = 0;\n"
@@ -397,10 +398,11 @@ void TestCPPNewOrderAndDelete(void)
 		"	return gi;\n"
 		"}\n";
 
-	AssertInt(1 + 2 + 4 + 16, TestCPP65Main(szSized));
-	AssertInt(1 + 2 + 4 + 16, TestCPP816Run(szSized, false));
+	AssertInt(1 + 2 + 4 + 8 + 32, TestCPP65Main(szSized));
+	AssertInt(1 + 2 + 4 + 8 + 32, TestCPP816Run(szSized, false));
 	AssertInt(5, TestCPP65Main(szUnsized));
 	AssertInt(5, TestCPP816Run(szUnsized, false));
+	AssertOperatorsAndClassesRefused("delete[] needs a pointer to an array's elements, not a void*", "int main() { void* v = new char[4]; delete[] v; return 0; }\n", TestCPPTarget65C64());
 }
 
 

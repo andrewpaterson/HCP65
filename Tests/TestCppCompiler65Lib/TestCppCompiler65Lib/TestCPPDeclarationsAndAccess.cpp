@@ -400,7 +400,7 @@ static void TestCPPSpecialCopyElision(void)
 		"typedef decltype(sizeof(0)) size_t;\n"
 		"char gacHeap[64];\n"
 		"void* operator new(size_t n) { return gacHeap; }\n"
-		"void operator delete(void* p) noexcept { }\n"
+		"void operator delete(void* p, size_t n) noexcept { }\n"
 		"int giCopies = 0;\n"
 		"struct T\n"
 		"{\n"

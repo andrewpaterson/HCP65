@@ -2807,7 +2807,8 @@ static const SConformanceCase gasConformanceStage10[] =
 		"struct S { int i; static int s; };\n"
 		"int main() { return (int)__builtin_offsetof(S, s); }\n"
 	},
-	//A new expression's size is a std::size_t ([expr.new] 10): a program's own operator new and new[] are given it.
+	//A new expression's size is a std::size_t ([expr.new] 10): a program's own operator new and new[] are given it, new[]
+	//with what the compiler keeps beside the elements (11).
 	{
 		"NewSizeIsSizeT", 7,
 		"typedef decltype(sizeof(0)) size_t;\n"
@@ -2818,7 +2819,7 @@ static const SConformanceCase gasConformanceStage10[] =
 		"void* operator new[](size_t n) { gn = n; return gac; }\n"
 		"void operator delete[](void* p) noexcept {}\n"
 		"struct S { char c[10]; };\n"
-		"int main() { S* p = new S; int r = (gn == 10); delete p; char* q = new char[20]; r += (gn == 20) * 2; delete[] q; return r + 4; }\n"
+		"int main() { S* p = new S; int r = (gn == 10); delete p; char* q = new char[20]; r += (gn >= 20) * 2; delete[] q; return r + 4; }\n"
 	},
 	//A function that isn't a template's is called rather than a template's instance that takes the arguments no better;
 	//the instance when it converts one better and none worse ([over.match.best] 1).  The first f is the function's though

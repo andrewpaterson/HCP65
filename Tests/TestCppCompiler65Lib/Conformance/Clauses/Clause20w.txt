@@ -36,3 +36,22 @@ int main() { return __is_polymorphic(S); }
 struct B { int i; };
 struct D;
 int main() { return __is_base_of(B, D); }
+
+### MetaPolymorphicVirtualBase | 31 | 20.10.4.3 [meta.unary.prop] Table 49, 10.3 [class.virtual] p1: a class is polymorphic when it declares or inherits a virtual function, which a virtual base alone doesn't make it
+struct A { int a; };
+struct B : virtual A { int b; };
+struct C : B { int c; };
+struct D : virtual A { virtual int F() { return 1; } };
+struct E : virtual D { int e; };
+struct G { virtual ~G() { } };
+struct H : virtual G { };
+int main()
+{
+	int r = 0;
+	r += !__is_polymorphic(A);
+	r += !__is_polymorphic(B) * 2;
+	r += !__is_polymorphic(C) * 4;
+	r += (__is_polymorphic(D) && __is_polymorphic(E)) * 8;
+	r += (__is_polymorphic(G) && __is_polymorphic(H)) * 16;
+	return r;
+}

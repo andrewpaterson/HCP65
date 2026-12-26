@@ -600,6 +600,157 @@ void TestCPPLibrarySizedDeleteReplaced(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The sized operator delete is declared in every file ([basic.stc.dynamic]
+// p2): one that doesn't include <new> calls it too, Libc65's, which calls
+// the program's unsized one: for an object, an array, an object deleted
+// through a base, and ::delete of one.  delete of null calls neither.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPPLibrarySizedDeleteUndeclared(void)
+{
+	static const char*	szSource =
+		"#include <stdlib.h>\n"
+		"int giCalls = 0;\n"
+		"struct B { int b; virtual ~B() { } };\n"
+		"struct D : B { long d[3]; };\n"
+		"void operator delete(void* p) noexcept { giCalls++; free(p); }\n"
+		"void operator delete[](void* p) noexcept { giCalls += 10; free(p); }\n"
+		"int main()\n"
+		"{\n"
+		"\tint* p = new int(1);\n"
+		"\tdelete p;\n"
+		"\tint* q = new int[5];\n"
+		"\tdelete[] q;\n"
+		"\tB* b = new D;\n"
+		"\tdelete b;\n"
+		"\tb = new D;\n"
+		"\t::delete b;\n"
+		"\tp = 0;\n"
+		"\tdelete p;\n"
+		"\tdelete[] p;\n"
+		"\treturn giCalls;\n"
+		"}\n";
+
+	AssertInt(13, TestCPPOverloadsRun(szSource, TestCPPTarget65C64(), false));
+	AssertInt(13, TestCPPOverloadsRun(szSource, TestCPPTargetW65C816(), false));
+	AssertInt(13, TestCPPOverloadsRun(szSource, TestCPPTarget65C64(), true));
+	AssertInt(13, TestCPPOverloadsRun(szSource, TestCPPTargetW65C816(), true));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The global operator delete that takes a size is the one called for every
+// complete type, and is given the size that was allocated ([expr.delete]
+// p10, p11): of an array of ints, of doubles, of a class without a
+// destructor, of arrays, and of a class with an operator delete[] of its
+// own that ::delete[] passes over; and of an object ::delete finds through
+// a base, whichever base it is, whose size its type info says.  g++ keeps
+// no count for the first arrays, and gives ::delete the pointer's class's
+// size, so this isn't a clause case.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPPSizedDeleteAlways(void)
+{
+	static const char*	szSource =
+		"typedef decltype(sizeof(0)) size_t;\n"
+		"char gacHeap[512];\n"
+		"size_t guiNew = 0;\n"
+		"void* gpFreed = 0;\n"
+		"size_t guiFreed = 0;\n"
+		"int giPlain = 0;\n"
+		"void* operator new(size_t n) { guiNew = n; return gacHeap; }\n"
+		"void* operator new[](size_t n) { guiNew = n; return gacHeap; }\n"
+		"void operator delete(void* p) noexcept { giPlain++; }\n"
+		"void operator delete[](void* p) noexcept { giPlain++; }\n"
+		"void operator delete(void* p, size_t n) noexcept { gpFreed = p; guiFreed = n; }\n"
+		"void operator delete[](void* p, size_t n) noexcept { gpFreed = p; guiFreed = n; }\n"
+		"struct P { char c[3]; };\n"
+		"struct O { int o; static void operator delete[](void* p) { giPlain += 100; } };\n"
+		"struct A { int a; virtual ~A() { } };\n"
+		"struct B { int b; virtual ~B() { } };\n"
+		"struct V { int v; virtual ~V() { } };\n"
+		"struct D : A, B, virtual V { long d[70]; };\n"
+		"bool Freed() { bool b = gpFreed == gacHeap && guiFreed == guiNew && giPlain == 0; gpFreed = 0; guiFreed = 0; return b; }\n"
+		"int main()\n"
+		"{\n"
+		"\tint r = 0;\n"
+		"\tvolatile int n = 5;\n"
+		"\tint* i = new int[n];\n"
+		"\tdelete[] i;\n"
+		"\tif (Freed()) r += 1;\n"
+		"\tdouble* d = new double[n];\n"
+		"\td[4] = 1.5;\n"
+		"\tdelete[] d;\n"
+		"\tif (Freed()) r += 2;\n"
+		"\tP* p = new P[n];\n"
+		"\tdelete[] p;\n"
+		"\tif (Freed()) r += 4;\n"
+		"\tint (*m)[3] = new int[n][3];\n"
+		"\tdelete[] m;\n"
+		"\tif (Freed()) r += 8;\n"
+		"\tO* o = ::new O[n];\n"
+		"\t::delete[] o;\n"
+		"\tif (Freed()) r += 16;\n"
+		"\tA* a = new D;\n"
+		"\t::delete a;\n"
+		"\tif (Freed()) r += 32;\n"
+		"\tB* b = new D;\n"
+		"\t::delete b;\n"
+		"\tif (Freed()) r += 64;\n"
+		"\tV* v = new D;\n"
+		"\t::delete v;\n"
+		"\tif (Freed() && guiNew == sizeof(D) && sizeof(D) > 256) r += 128;\n"
+		"\treturn r;\n"
+		"}\n";
+
+	AssertInt(255, TestCPP65Main(szSource));
+	AssertInt(255, TestCPP816Run(szSource, false));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A new whose object's constructor throws gives the memory back as delete
+// would ([expr.new] p20): to the global operator delete that takes a size,
+// with the size asked for, for an object and for an array; and to the
+// class's own operator delete though the memory was the global operator
+// new's.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPPSizedDeleteWhenNewThrows(void)
+{
+	static const char*	szSource =
+		"#include <stdlib.h>\n"
+		"size_t guiNew = 0;\n"
+		"size_t guiFreed = 0;\n"
+		"int giOwn = 0;\n"
+		"void* operator new(size_t n) { guiNew = n; return malloc(n); }\n"
+		"void* operator new[](size_t n) { guiNew = n; return malloc(n); }\n"
+		"void operator delete(void* p, size_t n) noexcept { guiFreed = n; free(p); }\n"
+		"void operator delete[](void* p, size_t n) noexcept { guiFreed = n; free(p); }\n"
+		"int giMade = 0;\n"
+		"struct S { long l; S() { if (++giMade == 3) throw 1; } };\n"
+		"struct O { int o; O() { throw 2; } static void operator delete(void* p) { giOwn++; free(p); } };\n"
+		"int main()\n"
+		"{\n"
+		"\tint r = 0;\n"
+		"\tgiMade = 2;\n"
+		"\ttry { new S; } catch (int i) { if (guiNew == sizeof(S) && guiFreed == guiNew) r += i; }\n"
+		"\tgiMade = 0;\n"
+		"\ttry { new S[5]; } catch (int i) { if (guiNew > 5 * sizeof(S) && guiFreed == guiNew) r += 2 * i; }\n"
+		"\tguiFreed = 0;\n"
+		"\ttry { new O; } catch (int i) { if (giOwn == 1 && guiFreed == 0) r += 2 * i; }\n"
+		"\treturn r;\n"
+		"}\n";
+
+	AssertInt(7, TestCPPOverloadsRun(szSource, TestCPPTarget65C64(), true));
+	AssertInt(7, TestCPPOverloadsRun(szSource, TestCPPTargetW65C816(), true));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What Libc65 lacks is refused: type_info's hash_code() ([type.info] p7),
 // a member its <typeinfo> doesn't declare; <memory> and <csetjmp>, files
 // that can't be found; and std::atomic of a 3 byte class, whose load is
@@ -665,6 +816,9 @@ void TestCPPOverloadsAndTemplates(void)
 	TestCPPLibraryNewHandler();
 	TestCPPLibraryWhatStrings();
 	TestCPPLibrarySizedDeleteReplaced();
+	TestCPPLibrarySizedDeleteUndeclared();
+	TestCPPSizedDeleteAlways();
+	TestCPPSizedDeleteWhenNewThrows();
 	TestCPPLibraryMissingRefused();
 	TestCPPLibraryAlignAndVaList();
 
