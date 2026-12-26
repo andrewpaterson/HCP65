@@ -13,9 +13,9 @@
 //////////////////////////////////////////////////////////////////////////
 //
 // iFitted coprocessors (0 to 4) clocked at uiClockRate.  The memory starts
-// as zeros, every coprocessor stopped and held in reset with its memory on
-// the main bus.  The ROM's registers are the schematic's (DeviceROM
-// --names, CoprocessorBoard.xml).
+// as zeros, every coprocessor held in reset with its memory its own.  The
+// ROM's registers are the schematic's (DeviceROM --names,
+// CoprocessorBoard.xml).
 //
 //////////////////////////////////////////////////////////////////////////
 void CHCP65CoprocessorBoard::Init(int iFitted, uint64 uiClockRate)
@@ -246,8 +246,8 @@ void CHCP65CoprocessorBoard::WriteRegister(uint32 uiRegister, uint8 uiValue)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// ~Reset: every coprocessor stopped and held in reset with its memory on
-// the main bus, INT0-3 and Enable cleared.
+// ~Reset: the Flags and the Register cleared, so every coprocessor is held
+// in reset with its memory its own, and INT0-3 and Enable cleared.
 //
 //////////////////////////////////////////////////////////////////////////
 void CHCP65CoprocessorBoard::Reset(void)
@@ -270,7 +270,7 @@ void CHCP65CoprocessorBoard::ResetControl(void)
 
 	muiFlags = 0;
 	mbEnable = false;
-	muiRegister = 0xFF;
+	muiRegister = 0;
 	for (i = 0; i < HCP65_COPROCESSOR_MAX; i++)
 	{
 		masCoprocessors[i].bInterrupt = false;

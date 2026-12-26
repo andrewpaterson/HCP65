@@ -29,7 +29,8 @@
 //
 // The board in socket X with its window at $400000 (window 1), and the
 // test's memory board in window 0.  The CPU runs puiCPU (a BRA to itself
-// if NULL), and the board is out of reset.
+// if NULL).  The board is out of reset, its coprocessors stopped and then
+// their memory taken, as the driver starts it.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCoprocessorMachine(CHCP65* pcHCP65, CHCP65MemoryBoard* pcMemory, CHCP65CoprocessorBoard* pcBoard, int iFitted, const uint8* puiCPU, size uiCPULength)
@@ -51,6 +52,8 @@ void TestCoprocessorMachine(CHCP65* pcHCP65, CHCP65MemoryBoard* pcMemory, CHCP65
 	pcHCP65->Reset();
 	pcHCP65->Write(0x108001, 1 << 2);
 	pcHCP65->SetDeviceEnables(1 << TEST_COPROCESSOR_SLOT);
+	pcHCP65->Write(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_REGISTER, 0xF0);
+	pcHCP65->Write(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_REGISTER, 0xFF);
 }
 
 
@@ -93,14 +96,22 @@ void TestHCP65CoprocessorRegisters(void)
 	AssertInt(0x1A, cHCP65.Read(TEST_COPROCESSOR_DEVICE));
 	AssertInt(DEVICE_MAIN_BUS_WINDOW_A | DEVICE_MAIN_BUS_WINDOW_B | DEVICE_MAIN_BUS_PRIVATE, cHCP65.Read(TEST_COPROCESSOR_DEVICE + DEVICE_ROM_MAIN_BUS_OFFSET));
 
-	AssertInt(0xFF, cHCP65.Read(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_REGISTER));
+	//The system reset: every coprocessor held in reset with its memory its own, so the window is an empty bus.
+	cHCP65.Reset();
+	cHCP65.Write(0x108001, 1 << 2);
+	cHCP65.SetDeviceEnables(1 << TEST_COPROCESSOR_SLOT);
+	AssertInt(0x00, cHCP65.Read(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_REGISTER));
+	AssertTrue(cHCP65.MainMemoryAt(0x400000) == NULL);
+	AssertTrue(cHCP65.MainMemoryAt(0x7FFFFF) == NULL);
+	AssertFalse(cBoard.IsRunning(0));
 	AssertInt(0x00, cHCP65.Read(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_FLAGS));
 	AssertInt(0x00, cHCP65.Read(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_STATE_LOW));
 	AssertInt(0x0F, cHCP65.Read(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_STATE_HIGH));
 	AssertInt(0xFF, cHCP65.Read(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_CLEAR_INTERRUPT));
 	AssertInt(0xFF, cHCP65.Read(TEST_COPROCESSOR_DEVICE + 0x800));
 
-	//Every coprocessor's memory is on the main bus.
+	//CAccess 1: every coprocessor's memory is on the main bus.
+	cHCP65.Write(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_REGISTER, 0xFF);
 	AssertTrue(cHCP65.MainMemoryAt(0x400000) == cBoard.GetMemory(0));
 	AssertTrue(cHCP65.MainMemoryAt(0x500000) == cBoard.GetMemory(1));
 	AssertTrue(cHCP65.MainMemoryAt(0x600000) == cBoard.GetMemory(2));
@@ -127,13 +138,15 @@ void TestHCP65CoprocessorRegisters(void)
 
 	//Held in reset (the device enable off), the registers go back to the reset's and can't be written.
 	cHCP65.SetDeviceEnables(0);
-	AssertInt(0xFF, cHCP65.Read(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_REGISTER));
-	AssertTrue(cHCP65.MainMemoryAt(0x512345) == cBoard.GetMemory(1) + 0x12345);
-	cHCP65.Write(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_REGISTER, 0x00);
+	AssertInt(0x00, cHCP65.Read(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_REGISTER));
+	AssertTrue(cHCP65.MainMemoryAt(0x400000) == NULL);
+	cHCP65.Write(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_REGISTER, 0xFF);
 	cHCP65.Write(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_FLAGS, 0x4F);
-	AssertInt(0xFF, cHCP65.Read(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_REGISTER));
+	AssertInt(0x00, cHCP65.Read(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_REGISTER));
 	AssertInt(0x00, cHCP65.Read(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_FLAGS));
+	AssertTrue(cHCP65.MainMemoryAt(0x400000) == NULL);
 	cHCP65.SetDeviceEnables(1 << TEST_COPROCESSOR_SLOT);
+	cHCP65.Write(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_REGISTER, 0xFF);
 
 	//Flags: F0-F5 kept, Enable read back.
 	cHCP65.Write(TEST_COPROCESSOR_REGISTERS + HCP65_COPROCESSOR_FLAGS, 0x4A);
@@ -239,11 +252,11 @@ void TestHCP65CoprocessorRun(void)
 	AssertTrue(cBoard.IsInterruptSet(0));
 	AssertInt(0x42, cBoard.GetMemory(0)[0x1000]);
 
-	//The system reset: stopped, in reset, its memory on the main bus, INT cleared; the memory is kept.
+	//The system reset: in reset, its memory its own, INT cleared; the memory is kept.
 	cHCP65.Reset();
 	AssertFalse(cBoard.IsInterruptSet(0));
 	AssertFalse(cBoard.IsRunning(0));
-	AssertTrue(cBoard.HasAccess(0));
+	AssertFalse(cBoard.HasAccess(0));
 	AssertInt(0x42, cBoard.GetMemory(0)[0x1000]);
 
 	cHCP65.Kill();

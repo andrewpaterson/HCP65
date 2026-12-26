@@ -296,9 +296,9 @@ bytes.
   [`CHCP65::DeviceTick`] converts them, before every access to the board and at the end of every run chunk.  While one
   runs and the board may interrupt, [`CHCP65CoprocessorBoard::NextEvent`] ends a chunk every
   [`HCP65_COPROCESSOR_QUANTUM`] cycles, so an INT is seen within that many.
-- **Reset.**  The system reset and the device held in reset stop every coprocessor and hold it in reset with CAccess
-  1 (Register `$FF`, Flags 0), as the fixed board's `~Reset` would.  The real board's latches come up random (its Faults
-  6), so its driver sets them all when it starts.
+- **Reset.**  The system reset and the device held in reset clear the Flags and the Register, as the board's `~Reset`
+  does.  Every coprocessor is then held in reset with its memory its own (CAccess 0) and its clock running (CRun 0).
+  The driver stops them all and takes their memory when it starts.
 - **Debugging.**  Each coprocessor's [`CFastW65C816`] has its own breakpoints and data watches.  One that reaches an
   enabled breakpoint, or reads or writes a watched address, is hit ([`CHCP65CoprocessorBoard::IsHit`]) and ends the
   CPU's run after its instruction, so the whole machine stops; while a running one has either,
