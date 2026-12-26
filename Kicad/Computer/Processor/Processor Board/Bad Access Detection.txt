@@ -216,8 +216,10 @@ TestHCP65Lib on 2026-12-26: 67,620 checks and none failed before the change, 67,
     have to change; not decided.
   - SharedCopies (8 checks): MPU1's UART loses bytes at 115,200 baud, with no bad access flagged.  Its 16 byte FIFO fills
     while MPU1's kernal is in its waiting loop (KernalWaitForProcess, KernalReceiveMessage, KernalNextProcess) with
-    interrupts off, just after a copy.  Without KernalCopCall's look at register 1 it passes.  The kernal before the change
-    got to 13 or 14 of the 16 bytes in the same place, so it may only be the timing that moved: not known yet.
+    interrupts off, just after a copy.  It isn't this change's fault, which only moved the timing: the kernal before it,
+    run with the bytes and the copies started at eight slightly different times, lost bytes in one and filled the FIFO in
+    another.  The waiting loop has to keep interrupts off for less.  interrupts.md's times for this were measured on
+    2026-12-17 at 25MHz, the day before the clock went to 20MHz, so they are a quarter longer now.
 
 
 Not covered
