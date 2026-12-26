@@ -33260,6 +33260,84 @@ static const SConformanceCase gasConformanceClause14[] =
 		"template<class T> int F(...) { return 1; }\n"
 		"int main() { return F<U>(0)(1) * F<S>(0); }\n"
 	},
+	//14.5.5 [temp.class.spec] p1, 14.6 [temp.res] p9: a specialisation written after the template that names its member declares it otherwise: public, a value for a function, a function for a value, an enumerator, and in a default argument, a base's and a class's inside it
+	{
+		"TempSpecialisationMemberLater", 60,
+		"template<class T> class A { static const int k = 1; };\n"
+		"template<class T> struct B { static int k() { return 1; } };\n"
+		"template<class T> struct C { static const int k = 1; };\n"
+		"template<class T> struct D { enum { k = 1 }; };\n"
+		"template<class T> struct E { struct I { static const int k = 1; }; };\n"
+		"template<int N> struct V { static const int v = N; };\n"
+		"template<class T> int GetA() { return A<T>::k; }\n"
+		"template<class T> int GetB() { return B<T>::k + V<B<T>::k>::v; }\n"
+		"template<class T> int GetC() { return C<T>::k(5); }\n"
+		"template<class T> int GetD() { return D<T>::k; }\n"
+		"template<class T> int GetE() { return E<T>::I::k; }\n"
+		"template<class T, int N = D<T>::k> int GetF(int n = C<T>::k(4)) { return N + n; }\n"
+		"template<class T> struct G { int a[D<T>::k]; static int F() { return D<T>::k; } };\n"
+		"template<class T> using H = char[D<T>::k];\n"
+		"template<class T> class A<T*> { public: static const int k = 9; };\n"
+		"template<class T> struct B<T*> { static const int k = 8; };\n"
+		"template<class T> struct C<T*> { static int k(int n) { return n; } };\n"
+		"template<class T> struct D<T*> { static const int k = 6; };\n"
+		"template<class T> struct E<T*> { struct I { enum { k = 7 }; }; };\n"
+		"int main()\n"
+		"{\n"
+		"	int n = GetA<int*>() + GetB<int*>() + GetC<int*>() + GetD<int*>() + GetE<int*>();\n"
+		"	return n + GetF<int*>() + (sizeof(G<int*>) == 6 * sizeof(int)) + G<int*>::F() + sizeof(H<int*>) - GetD<int>() - 5 * (C<int>::k == 1);\n"
+		"}\n"
+	},
+	//14.6 [temp.res] p2, p3: without typename a member of a dependent class is a value, though the template has a type of the name: alone, in brackets, multiplied, called, compared and as a template's argument
+	{
+		"TempSpecialisationMemberValueForType", 48,
+		"template<class T> struct B { typedef int k; typedef int f; };\n"
+		"template<int N> struct V { static const int v = N; };\n"
+		"template<class T> int Get(int p)\n"
+		"{\n"
+		"	int n = B<T>::k + (B<T>::k) + p;\n"
+		"	n += B<T>::k * p;\n"
+		"	n += B<T>::f(4);\n"
+		"	n += p == B<T>::k ? 1 : 2;\n"
+		"	return n + V<B<T>::k>::v + sizeof(char[B<T>::k]);\n"
+		"}\n"
+		"template<class T> struct B<T*> { static const int k = 6; static int f(int n) { return n; } };\n"
+		"template<class T> int After() { return (B<T>::k) + 1; }\n"
+		"int main() { return Get<int*>(2) - After<long*>() + 11; }\n"
+	},
+	//14.6 [temp.res] p3: and with typename a type, though the template has a value or another kind of type
+	{
+		"TempSpecialisationMemberTypeLater", 15,
+		"template<class T> struct A { static const int k = 1; };\n"
+		"template<class T> struct B { typedef char k; };\n"
+		"template<class T> struct C { enum k { a = 1 }; };\n"
+		"template<class T> int Get()\n"
+		"{\n"
+		"	typename A<T>::k n = 9;\n"
+		"	typename C<T>::k m = typename C<T>::k(4);\n"
+		"	return n + m + sizeof(typename B<T>::k);\n"
+		"}\n"
+		"template<class T> struct A<T*> { typedef int k; };\n"
+		"template<class T> struct B<T*> { struct k { char a[2]; }; };\n"
+		"template<class T> struct C<T*> { typedef int k; };\n"
+		"int main() { return Get<int*>(); }\n"
+	},
+	//14.6 [temp.res] p2: one that is a type in the instance and named without typename is refused there
+	{
+		"TempSpecialisationMemberTypeLaterRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct B { static const int k = 1; };\n"
+		"template<class T> int Get() { return B<T>::k; }\n"
+		"template<class T> struct B<T*> { typedef int k; };\n"
+		"int main() { return Get<int*>(); }\n"
+	},
+	//11 [class.access] p4: and one that is private in the specialisation, public in the template
+	{
+		"TempSpecialisationMemberPrivateLaterRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct B { static const int k = 1; };\n"
+		"template<class T> int Get() { return B<T>::k; }\n"
+		"template<class T> class B<T*> { static const int k = 9; };\n"
+		"int main() { return Get<int*>(); }\n"
+	},
 	//14.5.2 [temp.mem] p2: a local class has no member templates
 	{
 		"TempLocalClassMemberTemplateRefused", CONFORMANCE_REFUSED,
