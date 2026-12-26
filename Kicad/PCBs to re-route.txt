@@ -66,6 +66,7 @@ Update and route
 [ ] Computer/Video/Video Board - Signals
 [ ] Computer/Video/Video Clock
 [ ] Computer/Video/Video Data Select
+[ ] Computer/Video/Video Device RAM Select
 [ ] Computer/Video/Video Signal Dragger
 [ ] Programmers/EPM570 Programmer
 [ ] Speed/Speed

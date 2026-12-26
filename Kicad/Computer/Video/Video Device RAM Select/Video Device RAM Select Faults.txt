@@ -20,3 +20,6 @@ HCP65 Video Device RAM Select - schematic faults
 
    Fix: A0 = A15, A1 = A16 and A2 = GND, so that ~{DR0} to ~{DR3} are $00000,
    $08000, $10000 and $18000, each 32KB.
+
+   Fixed in the schematic 2026-12-26: A0 is on A15, A1 on A16 and A2 on GND.  J1.15, A14, isn't used.  The PCB is
+   still to be updated and routed.

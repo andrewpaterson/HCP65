@@ -4579,6 +4579,10 @@
 		(at 63.5 60.96)
 		(uuid "f32ff0a8-4098-43a6-b1f8-8e3edd2644ad")
 	)
+	(no_connect
+		(at 43.18 88.9)
+		(uuid "cfb562e7-6eb5-44d2-a47d-7dc2d191eb86")
+	)
 	(wire
 		(pts
 			(xy 41.91 58.42) (xy 43.18 58.42)
@@ -4839,7 +4843,7 @@
 		)
 		(uuid "04787b94-afd4-4f01-9281-de953fa3f525")
 	)
-	(label "A14"
+	(label "A15"
 		(at 114.3 40.64 180)
 		(effects
 			(font
@@ -4849,7 +4853,7 @@
 		)
 		(uuid "078dd2ac-41bc-4dcc-896d-425f9022781e")
 	)
-	(label "A15"
+	(label "A16"
 		(at 114.3 38.1 180)
 		(effects
 			(font
@@ -5279,7 +5283,7 @@
 		)
 		(uuid "897080e2-7f40-420d-ba2c-c6cfa938c503")
 	)
-	(label "A16"
+	(label "GND"
 		(at 114.3 35.56 180)
 		(effects
 			(font
