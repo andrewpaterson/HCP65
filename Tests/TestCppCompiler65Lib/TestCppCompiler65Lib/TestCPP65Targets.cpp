@@ -569,7 +569,8 @@ void TestCPP65TargetsPointerBytes(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // __STDCPP_DEFAULT_NEW_ALIGNMENT__ of each target is what its Libc65 heap
-// aligns to (CTrueMallocator, with 32 bit pointers): 8.  [cpp.predefined]
+// aligns to (CTrueMallocator, with 32 bit pointers): 8, an unsigned int as
+// size_t is on both.  [cpp.predefined]
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCPP65TargetsDefaultNewAlignment(void)
@@ -595,7 +596,7 @@ void TestCPP65TargetsDefaultNewAlignment(void)
 		cFile.Print(&szDest);
 		cPreprocessor.Kill();
 		cFile.Kill();
-		AssertString("size_t a = 8UL;\n", szDest.Text());
+		AssertString("size_t a = 8U;\n", szDest.Text());
 		szDest.Kill();
 		cConfig.Kill();
 	}
