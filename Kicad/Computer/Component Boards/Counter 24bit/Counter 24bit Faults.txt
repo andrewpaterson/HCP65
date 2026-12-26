@@ -46,3 +46,7 @@ The load is synchronous, so it needs a CLK edge inside the write strobe; the hos
    Fix: feed IC4's CET from TC_{0..3} in place of 3.3V (with fault 1's fix), so that TC_{20..23} is high only at
    $FFFFFF while counting.  The CET chain is then six stages, about 6 x 7.5ns worst case: check it against the
    fastest clock it is used with (the Video Board's pixel clock).
+
+   Left as it is, decided 2026-12-26: no board uses pin 28, and the fix would put Count Enable through the whole CET
+   chain, about 24ns more, which the SDRAM Board can't spare (its Faults file, fault 9).  So don't cascade a counter
+   from TC_{20..23}.
