@@ -249,7 +249,6 @@ void CIRW65C816Selector::FloatCompare(SIRInstruction* psInstruction)
 	bool				bNot;
 	int32				iTrue;
 	int32				iFalse;
-	int32				iEnd;
 	int					i;
 	CChars				sz;
 	CChars				szName;
@@ -290,7 +289,6 @@ void CIRW65C816Selector::FloatCompare(SIRInstruction* psInstruction)
 
 	iTrue = mpcBackend->NewLabel();
 	iFalse = mpcBackend->NewLabel();
-	iEnd = mpcBackend->NewLabel();
 	sz.Init(CIRW65C816Backend::GetScratch());
 	Frame(IR816M_Lda, IR816_SCRATCH_RESULT);
 	for (i = 0; i < iValues; i++)
@@ -299,13 +297,7 @@ void CIRW65C816Selector::FloatCompare(SIRInstruction* psInstruction)
 		mpcBackend->Branch(IR816M_Beq, bNot ? iFalse : iTrue);
 	}
 	mpcBackend->Branch(IR816M_Bra, bNot ? iTrue : iFalse);
-	mpcBackend->Label(iTrue);
-	mpcBackend->Line(IR816M_Lda, "1");
-	mpcBackend->Branch(IR816M_Bra, iEnd);
-	mpcBackend->Label(iFalse);
-	mpcBackend->Line(IR816M_Lda, "0");
-	mpcBackend->Label(iEnd);
-	Store(psInstruction->sResult, 0);
+	StoreTruth(psInstruction->sResult, iTrue, iFalse);
 	szName.Kill();
 	sz.Kill();
 }

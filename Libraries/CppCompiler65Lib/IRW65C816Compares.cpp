@@ -378,7 +378,6 @@ void CIRW65C816Selector::Compare(SIRInstruction* psInstruction)
 {
 	int32	iTrue;
 	int32	iFalse;
-	int32	iEnd;
 	uint16	uiOpcode;
 	uint16	uiBranch;
 
@@ -386,7 +385,6 @@ void CIRW65C816Selector::Compare(SIRInstruction* psInstruction)
 	CompareFlags(psInstruction->asArguments[0], psInstruction->asArguments[1], psInstruction->sType, IsIRSignedComparison(uiOpcode));
 	iTrue = mpcBackend->NewLabel();
 	iFalse = mpcBackend->NewLabel();
-	iEnd = mpcBackend->NewLabel();
 	switch (uiOpcode)
 	{
 	case IRO_Eq:
@@ -415,11 +413,25 @@ void CIRW65C816Selector::Compare(SIRInstruction* psInstruction)
 		break;
 	}
 	mpcBackend->Branch(uiBranch, iFalse);
+	StoreTruth(psInstruction->sResult, iTrue, iFalse);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A compare's result, made and kept: 1 from iTrue, 0 from iFalse, the labels its branches go to.
+//
+//////////////////////////////////////////////////////////////////////////
+void CIRW65C816Selector::StoreTruth(SIRReference sResult, int32 iTrue, int32 iFalse)
+{
+	int32	iEnd;
+
+	iEnd = mpcBackend->NewLabel();
 	mpcBackend->Label(iTrue);
 	mpcBackend->Line(IR816M_Lda, "1");
 	mpcBackend->Branch(IR816M_Bra, iEnd);
 	mpcBackend->Label(iFalse);
 	mpcBackend->Line(IR816M_Lda, "0");
 	mpcBackend->Label(iEnd);
-	Store(psInstruction->sResult, 0);
+	Store(sResult, 0);
 }

@@ -82,6 +82,7 @@ public:
 	SIRInstruction*	FindDefinition(SIRReference sValue);
 	bool			IsScratchCall(SIRInstruction* psInstruction);
 	void			Compare(SIRInstruction* psInstruction);
+	void			StoreTruth(SIRReference sResult, int32 iTrue, int32 iFalse);
 	bool			IsFusedCompare(CIRBlock* pcBlock, size uiIndex);
 	void			FusedBranch(SIRInstruction* psInstruction, bool bWhen, int32 iLabel, bool bFlagsKnown, bool bSubtract);
 	bool			EqualityFollows(CIRBlock* pcBlock);
