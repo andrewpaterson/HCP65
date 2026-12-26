@@ -288,3 +288,119 @@ int main() { int (*p)(long) = &g<int>; return p(2); }
 ### OverAddressOtherTypeStaticCastRefused | REFUSED | 13.4 [over.over] p1, 5.2.9 [expr.static.cast] p2: static_cast makes no function pointer of another type either
 int g(int n) { return n + 1; }
 int main() { int (*p)(long) = static_cast<int (*)(long)>(&g); return p(2); }
+
+### OverAddressNamespaces | 23 | 13.4 [over.over] p4, 7.3.4 [namespace.udir] p6: a function's address where using-directives find several: the one of the type wanted, one two namespaces name by a using-declaration, and the function rather than a template's instance
+namespace M { int g(int n) { return n; } int h(int n) { return n + 2; } int k(int n) { return n + 3; } }
+namespace N { int g(long n) { return n + 1; } using M::h; template<class T> int k(T n) { return n + 4; } }
+namespace I { inline namespace V { int g(int n) { return n + 5; } } }
+int l(int n) { return n + 6; }
+namespace M { int l(int n) { return n + 7; } }
+using namespace M;
+using namespace N;
+int main()
+{
+	int (*p)(int) = g;
+	int (*q)(long) = &g;
+	int (*r)(int) = h;
+	int (*s)(int) = k;
+	int (*t)(int) = &::l;
+	int (*u)(int) = I::g;
+	return p(1) + q(1) + r(1) + s(1) + t(1) + u(1);
+}
+
+### OverAddressCLinkage | 3 | 7.5 [dcl.link] p6, 13.4 [over.over] p4: a function with C linkage two namespaces declare is one function
+extern "C" int g(int n);
+namespace M { extern "C" int g(int n); }
+extern "C" int g(int n) { return n; }
+using namespace M;
+int main() { int (*p)(int) = g; auto q = &g; return p(1) + q(2); }
+
+### OverAddressNamespacesRefused | REFUSED | 13.4 [over.over] p4: one of the type wanted in each of two namespaces: neither is the one
+namespace M { int g(int n) { return n; } }
+namespace N { int g(int n) { return n + 1; } }
+using namespace M;
+using namespace N;
+int main() { int (*p)(int) = g; return p(1); }
+
+### OverAddressGlobalAndNamespaceRefused | REFUSED | 13.4 [over.over] p4: nor of the global one and a namespace's
+namespace M { int g(int n) { return n; } }
+int g(int n) { return n + 1; }
+using namespace M;
+int main() { int (*p)(int) = &g; return p(1); }
+
+### OverAddressNamespacesArgumentRefused | REFUSED | 13.4 [over.over] p1, p4: nor as an argument
+namespace M { int g(int n) { return n; } }
+namespace N { int g(int n) { return n + 1; } }
+using namespace M;
+using namespace N;
+int F(int (*p)(int)) { return p(1); }
+int main() { return F(g); }
+
+### OverAddressNamespacesCastRefused | REFUSED | 13.4 [over.over] p1, p4: nor in a cast
+namespace M { int g(int n) { return n; } }
+namespace N { int g(int n) { return n + 1; } }
+using namespace M;
+using namespace N;
+int main() { return ((int (*)(int))g)(1); }
+
+### OverAddressNamespacesReferenceRefused | REFUSED | 13.4 [over.over] p1, p4: nor for a reference
+namespace M { int g(int n) { return n; } }
+namespace N { int g(int n) { return n + 1; } }
+using namespace M;
+using namespace N;
+int main() { int (&r)(int) = g; return r(1); }
+
+### OverAddressNamespacesTemplateArgumentRefused | REFUSED | 13.4 [over.over] p1, p4: nor as a template's argument
+namespace M { int g(int n) { return n; } }
+namespace N { int g(int n) { return n + 1; } }
+using namespace M;
+using namespace N;
+template<int (*P)(int)> int F() { return P(1); }
+int main() { return F<g>(); }
+
+### OverAddressNamespacesQualifiedRefused | REFUSED | 13.4 [over.over] p4, 3.4.3.2 [namespace.qual] p2: nor named in a namespace whose directives find the two
+namespace M { int g(int n) { return n; } }
+namespace N { int g(int n) { return n + 1; } }
+namespace K { using namespace M; using namespace N; }
+int main() { int (*p)(int) = K::g; return p(1); }
+
+### OverAddressBases | 25 | 10.2 [class.member.lookup] p3, 7.3.3 [namespace.udecl] p14: a member function's address where it is a base's: the ones using-declarations name with the class's own, which hides the base's of its parameters, a template's among them; and a static one's by two paths
+struct A { static int g(int n) { return n; } int h(int n) { return n; } template<class T> static int k(T n) { return n; } };
+struct B { static int g(long n) { return n + 1; } int h(long n) { return n + 1; } };
+struct D : A, B { using A::g; using B::g; using A::h; using B::h; using A::k; static int g(char) { return 1; } static int k(char) { return 3; } };
+struct E : A { using A::g; static int g(int n) { return n + 2; } };
+struct L : A { };
+struct R : A { };
+struct LR : L, R { };
+int main()
+{
+	int (*p)(int) = &D::g;
+	int (*q)(long) = &D::g;
+	int (*r)(char) = &D::g;
+	int (D::*s)(int) = &D::h;
+	int (D::*t)(long) = &D::h;
+	int (*u)(int) = &D::k;
+	int (*v)(char) = &D::k;
+	int (*w)(int) = &E::g;
+	int (*x)(int) = &LR::g;
+	D d;
+	return p(1) + q(2) + r(0) + (d.*s)(1) + (d.*t)(4) + u(1) + v(0) + w(1) + x(7);
+}
+
+### OverAddressTwoBasesRefused | REFUSED | 10.2 [class.member.lookup] p6: a name two bases have is ambiguous, whatever type is wanted
+struct A { static int g(int n) { return n; } };
+struct B { static int g(long n) { return n + 1; } };
+struct D : A, B { };
+int main() { int (*p)(int) = &D::g; return p(1); }
+
+### OverAddressTwoBasesMemberRefused | REFUSED | 10.2 [class.member.lookup] p6: for a pointer to member too
+struct A { int g(int n) { return n; } };
+struct B { int g(int n) { return n + 1; } };
+struct D : A, B { };
+int main() { int (D::*p)(int) = &D::g; D d; return (d.*p)(1); }
+
+### OverAddressTwoBasesUnqualifiedRefused | REFUSED | 10.2 [class.member.lookup] p6: and in a member function
+struct A { static int g(int n) { return n; } };
+struct B { static int g(int n) { return n + 1; } };
+struct D : A, B { int F() { int (*p)(int) = g; return p(1); } };
+int main() { D d; return d.F(); }

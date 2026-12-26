@@ -1718,3 +1718,21 @@ int main() { return T2(N::X()); }
 struct S { int F() { return f(1); } };
 int f(int) { return 9; }
 int main() { S s; return s.F(); }
+
+### BasicQualifiedNamespaceDirective | 41 | 3.4.3.2 [namespace.qual] p2: ::g and N::g are the namespace's own, those of its inline and unnamed namespaces with them, and not those of a namespace directly in it that a using-directive names
+namespace M { int g(int n) { return n; } int h(int n) { return n + 1; } }
+int g(int n) { return n + 10; }
+using namespace M;
+namespace N
+{
+	namespace K { int g(int n) { return n; } struct S { int v; }; int operator+(S s, int n) { return s.v; } }
+	inline namespace V { int g(int n) { return n + 20; } }
+	using namespace K;
+	int operator+(K::S s, int n) { return s.v + n; }
+}
+int main() { N::K::S s = { 1 }; return ::g(1) + ::h(1) + N::g(1) + (N::operator+)(s, 6); }
+
+### BasicArgumentLookupDirective | 3 | 3.4.2 [basic.lookup.argdep] p2: a class's namespace isn't an inline one because the namespace it is in has a using-directive for it: that one's functions aren't found by the argument
+namespace K { namespace M { struct S { int v; }; } using namespace M; int F(M::S s) { return s.v; } }
+int F(K::M::S s) { return s.v + 2; }
+int main() { K::M::S s = { 1 }; return F(s); }
