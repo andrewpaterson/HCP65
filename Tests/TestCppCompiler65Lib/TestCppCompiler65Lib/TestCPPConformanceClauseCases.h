@@ -33462,6 +33462,120 @@ static const SConformanceCase gasConformanceClause14[] =
 		"template<class T> class B<T*> { static const int k = 9; };\n"
 		"int main() { return Get<int*>(); }\n"
 	},
+	//14.5.7 [temp.alias] p2: an alias template's instance as a base class is the class it is the same type as: its members, its constructor by the alias's name and by its own, a using-declaration and a member's type
+	{
+		"TempAliasBase", 34,
+		"template<class T> struct B\n"
+		"{\n"
+		"	T v; B() : v(1) { } B(T n) : v(n) { }\n"
+		"	int F() { return v; }\n"
+		"	typedef T X;\n"
+		"};\n"
+		"template<class T> using Al = B<T>;\n"
+		"struct D : Al<int> { X n; D() : Al<int>(5), n(2) { } };\n"
+		"struct E : private Al<int> { using Al<int>::F; using Al<int>::B; };\n"
+		"template<class T> struct G : Al<T> { using Al<T>::F; typename Al<T>::X x; G() : B<T>(7), x(3) { } int F(int n) { return this->Al<T>::F() + n; } };\n"
+		"struct H { virtual int f() { return 1; } };\n"
+		"template<class T> using Id = T;\n"
+		"struct K : Id<H> { int f() override { return 4; } };\n"
+		"int main()\n"
+		"{\n"
+		"	D d; E e(6); G<int> g; K k; H& h = k;\n"
+		"	return d.v + d.n + e.F() + g.F() + g.F(0) + g.x + h.f();\n"
+		"}\n"
+	},
+	//14.5.7 [temp.alias] p2: and in a class template, of a constant that depends, a parameter itself, a pack's elements, an alias a template template parameter is given, and a class's member alias
+	{
+		"TempAliasBaseDependent", 27,
+		"template<class T, T V> struct IC { static constexpr T value = V; };\n"
+		"template<bool V> using BC = IC<bool, V>;\n"
+		"template<class T> using Id = T;\n"
+		"template<class T> struct B { T v; B() : v(1) { } B(T n) : v(n) { } int F() { return v; } };\n"
+		"template<class T> using Al = B<T>;\n"
+		"template<class T> struct Not : BC<!T::value> { };\n"
+		"template<class T> struct D : Id<T> { };\n"
+		"template<class... T> struct P : Al<T>... { P() : Al<T>(5)... { } };\n"
+		"template<template<class> class C> struct Q : C<int> { Q() : C<int>(6) { } };\n"
+		"template<class T> struct S { template<class U> using M = B<T>; struct N : M<char> { N() : M<char>(7) { } }; };\n"
+		"template<class T> struct R : S<T>::template M<char> { };\n"
+		"int main()\n"
+		"{\n"
+		"	D<B<int>> d; P<int, char> p; Q<Al> q; S<int>::N n; R<int> r;\n"
+		"	return Not<BC<false>>::value + d.F() + static_cast<Al<char>&>(p).v + q.v + n.F() + sizeof(r) / sizeof(int) + r.F() + 5 * !Not<BC<true>>::value;\n"
+		"}\n"
+	},
+	//14.5.7 [temp.alias] p2, 3.4.3.1 [class.qual] p1: an alias template's instance names its class's members: a static, an enumerator, a function, a type, a member class and a member class template's
+	{
+		"TempAliasQualifier", 48,
+		"template<class T> struct B\n"
+		"{\n"
+		"	T v;\n"
+		"	static int s; static int G(int n) { return n + 1; }\n"
+		"	enum { e = 7 }; typedef T X;\n"
+		"	struct I { T q; }; template<class U> struct J { static const int k = 8; };\n"
+		"};\n"
+		"template<class T> int B<T>::s = 6;\n"
+		"template<class T> using Al = B<T>;\n"
+		"template<class T> int Get()\n"
+		"{\n"
+		"	typename Al<T>::X n = 3; typename Al<T>::I i = { 4 };\n"
+		"	return Al<T>::s + Al<T>::e + Al<T>::G(1) + n + i.q + Al<T>::template J<char>::k;\n"
+		"}\n"
+		"int main()\n"
+		"{\n"
+		"	B<int> b = { 5 }; int Al<int>::*p = &Al<int>::v; int (*f)(int) = &Al<int>::G;\n"
+		"	Al<int>::I i = { 1 };\n"
+		"	return Get<int>() + b.*p + f(0) + i.q + Al<int>::J<int>::k + b.Al<int>::v - 2;\n"
+		"}\n"
+	},
+	//14.5.2 [temp.mem] p1, 14.5.5.3 [temp.class.spec.mfunc] p1: a member alias template named through a specialisation is that specialisation's own, not the template's: explicit, partial, and where the template has a class template of the name
+	{
+		"TempAliasOfSpecialisation", 159,
+		"template<bool V> struct Select { template<class A, class B> using Apply = A; };\n"
+		"template<> struct Select<false> { template<class A, class B> using Apply = B; };\n"
+		"template<class T> struct Add { typedef T* type; };\n"
+		"template<class T> struct Same { typedef T type; };\n"
+		"template<class T> struct IsArray { static const bool v = false; };\n"
+		"template<class T, int N> struct IsArray<T[N]> { static const bool v = true; };\n"
+		"template<class T> struct Decay\n"
+		"{\n"
+		"	using X = typename Select<IsArray<T>::v>::template Apply<Add<T>, Same<T>>;\n"
+		"	using type = typename Select<IsArray<T>::v>::template Apply<Add<T>, Same<T>>::type;\n"
+		"	using both = typename X::type;\n"
+		"};\n"
+		"template<class T> struct S { template<class U> using Q = U; template<class U> struct W { typedef char type; }; };\n"
+		"template<class T> struct S<T*> { template<class U> using Q = T; template<class U> using W = Same<U>; };\n"
+		"template<class A, class B> struct Is { static const int v = 0; };\n"
+		"template<class A> struct Is<A, A> { static const int v = 1; };\n"
+		"template<class T> int Get() { return Is<typename S<T>::template Q<char>, int>::v + Is<typename S<T>::template W<long>::type, long>::v; }\n"
+		"int main()\n"
+		"{\n"
+		"	return 100 * Is<Decay<int>::type, int>::v + 20 * (Is<Decay<int>::both, int>::v + Is<Decay<int[2]>::type, int (*)[2]>::v)\n"
+		"		+ 5 * (Get<int*>() + 1) + 4 * Is<Select<false>::Apply<char, long>, long>::v;\n"
+		"}\n"
+	},
+	//10 [class.derived] p2: a base that an alias template makes no class of is refused
+	{
+		"TempAliasBaseNoClassRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct B { };\n"
+		"template<class T> using Pt = B<T>*;\n"
+		"struct D : Pt<int> { };\n"
+		"int main() { return 0; }\n"
+	},
+	//10 [class.derived] p2: and so is the class itself, which isn't defined yet
+	{
+		"TempAliasBaseSelfRefused", CONFORMANCE_REFUSED,
+		"template<class T> using Id = T;\n"
+		"struct D : Id<D> { };\n"
+		"int main() { return 0; }\n"
+	},
+	//10 [class.derived] p2: a class that is its own base by way of its base's argument is refused
+	{
+		"TempBaseOfItselfRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct X : T { };\n"
+		"struct D : X<D> { };\n"
+		"int main() { return 0; }\n"
+	},
 	//14.5.2 [temp.mem] p2: a local class has no member templates
 	{
 		"TempLocalClassMemberTemplateRefused", CONFORMANCE_REFUSED,
