@@ -163,13 +163,15 @@ namespace std
 
 //What the compiler calls.  An exception object is made in memory __AllocateException gives (the compiler constructs it
 //there) and thrown with its type's type info and its destructor (NULL for none); the function then returns the way
-//that says "thrown" and each caller on the way either passes it on or asks __Match whether a handler takes it.
+//that says "thrown" and each caller on the way either passes it on or asks __Match whether a handler takes it
+//(__MatchExact for a handler that takes only its own type).
 extern "C"
 {
 	void*	__AllocateException(size_t uiBytes) noexcept;
 	void	__FreeException(void* pvObject) noexcept;
 	void	__Throw(void* pvObject, const void* pvTypeInfo, void (*pfDestroy)(void*)) noexcept;
 	void*	__Match(const void* pvHandlerTypeInfo) noexcept;
+	void*	__MatchExact(const void* pvHandlerTypeInfo) noexcept;
 	void*	__BeginCatch(void) noexcept;
 	void	__EndCatch(void) noexcept;
 	void	__Rethrow(void) noexcept;
