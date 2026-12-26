@@ -11073,6 +11073,56 @@ static const SConformanceCase gasConformanceClause5[] =
 		"struct B : A { };\n"
 		"int main() { int* p = 0; A* a = 0; return (noexcept(new int) ? 0 : 1) + (noexcept(delete p) ? 2 : 0) + (noexcept(dynamic_cast<B*>(a)) ? 4 : 0); }\n"
 	},
+	//5 [expr] p6: a prvalue of a type that is no class or array has no const or volatile: what a function, a member function, a pointer and a lambda return and what a cast makes binds to int&&, and is deduced as int
+	{
+		"ExprConstResultIsPlain", 41,
+		"struct A { const int m() const { return 9; } };\n"
+		"enum E { a, b };\n"
+		"const int Num() { return 3; }\n"
+		"volatile int Vol() { return 1; }\n"
+		"const E En() { return b; }\n"
+		"int g;\n"
+		"int* const Ptr() { return &g; }\n"
+		"int F(int&&) { return 1; }\n"
+		"int F(const int&&) { return 100; }\n"
+		"int F(volatile int&&) { return 100; }\n"
+		"int P(int*&&) { return 2; }\n"
+		"int P(int* const&&) { return 100; }\n"
+		"template<class T> int G(T&&) { return 3; }\n"
+		"template<class T> int G(const T&&) { return 100; }\n"
+		"template<class T, class U> struct Same { static const int v = 0; };\n"
+		"template<class T> struct Same<T, T> { static const int v = 1; };\n"
+		"typedef const int CI;\n"
+		"int main()\n"
+		"{\n"
+		"	const int (*p)() = Num;\n"
+		"	const int (A::*q)() const = &A::m;\n"
+		"	auto l = []() -> const int { return 1; };\n"
+		"	A x;\n"
+		"	auto&& r = Num();\n"
+		"	r += 4;\n"
+		"	int n = F(Num()) + F(Vol()) + F(p()) + F((x.*q)()) + F(x.m()) + F(l()) + F(CI(3)) + F((const int)g) + F(static_cast<CI>(g));\n"
+		"	return n + P(Ptr()) + G(Num()) + G(En()) + r + Same<decltype(Num()), int>::v * Same<decltype((CI)g), int>::v * 17;\n"
+		"}\n"
+	},
+	//5 [expr] p6: a class's keeps it, and a name's type is as it was declared
+	{
+		"ExprConstClassResultIsConst", 12,
+		"struct A { int n; };\n"
+		"const A Make() { return A(); }\n"
+		"int F(A&&) { return 1; }\n"
+		"int F(const A&&) { return 2; }\n"
+		"template<class T> struct Q { static const int v = 1; };\n"
+		"template<class T> struct Q<const T> { static const int v = 3; };\n"
+		"const int c = 1;\n"
+		"int main() { return F(Make()) * Q<decltype(Make())>::v * Q<decltype(c)>::v - 6 * Q<decltype(+c)>::v; }\n"
+	},
+	//5.17 [expr.ass] p1: it is no lvalue for having lost its const
+	{
+		"ExprConstResultAssignedRefused", CONFORMANCE_REFUSED,
+		"const int Num() { return 3; }\n"
+		"int main() { Num() = 4; return 0; }\n"
+	},
 };
 
 

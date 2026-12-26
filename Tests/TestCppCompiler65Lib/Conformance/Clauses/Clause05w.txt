@@ -441,3 +441,47 @@ int main() { return 0; }
 struct A { virtual int F() { return 1; } };
 struct B : A { };
 int main() { int* p = 0; A* a = 0; return (noexcept(new int) ? 0 : 1) + (noexcept(delete p) ? 2 : 0) + (noexcept(dynamic_cast<B*>(a)) ? 4 : 0); }
+
+### ExprConstResultIsPlain | 41 | 5 [expr] p6: a prvalue of a type that is no class or array has no const or volatile: what a function, a member function, a pointer and a lambda return and what a cast makes binds to int&&, and is deduced as int
+struct A { const int m() const { return 9; } };
+enum E { a, b };
+const int Num() { return 3; }
+volatile int Vol() { return 1; }
+const E En() { return b; }
+int g;
+int* const Ptr() { return &g; }
+int F(int&&) { return 1; }
+int F(const int&&) { return 100; }
+int F(volatile int&&) { return 100; }
+int P(int*&&) { return 2; }
+int P(int* const&&) { return 100; }
+template<class T> int G(T&&) { return 3; }
+template<class T> int G(const T&&) { return 100; }
+template<class T, class U> struct Same { static const int v = 0; };
+template<class T> struct Same<T, T> { static const int v = 1; };
+typedef const int CI;
+int main()
+{
+	const int (*p)() = Num;
+	const int (A::*q)() const = &A::m;
+	auto l = []() -> const int { return 1; };
+	A x;
+	auto&& r = Num();
+	r += 4;
+	int n = F(Num()) + F(Vol()) + F(p()) + F((x.*q)()) + F(x.m()) + F(l()) + F(CI(3)) + F((const int)g) + F(static_cast<CI>(g));
+	return n + P(Ptr()) + G(Num()) + G(En()) + r + Same<decltype(Num()), int>::v * Same<decltype((CI)g), int>::v * 17;
+}
+
+### ExprConstClassResultIsConst | 12 | 5 [expr] p6: a class's keeps it, and a name's type is as it was declared
+struct A { int n; };
+const A Make() { return A(); }
+int F(A&&) { return 1; }
+int F(const A&&) { return 2; }
+template<class T> struct Q { static const int v = 1; };
+template<class T> struct Q<const T> { static const int v = 3; };
+const int c = 1;
+int main() { return F(Make()) * Q<decltype(Make())>::v * Q<decltype(c)>::v - 6 * Q<decltype(+c)>::v; }
+
+### ExprConstResultAssignedRefused | REFUSED | 5.17 [expr.ass] p1: it is no lvalue for having lost its const
+const int Num() { return 3; }
+int main() { Num() = 4; return 0; }
