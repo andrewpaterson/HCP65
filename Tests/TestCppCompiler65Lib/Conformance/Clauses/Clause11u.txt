@@ -675,3 +675,52 @@ class C;
 namespace N { int Peek(const C&); }
 class C { int v = 4; friend int N::Peek(const C&, int); };
 int main() { C c; return 4; }
+
+### AccessDefaultedAssignment | 24 | 11 [class.access] p4, 12.8 [class.copy] p23: an assignment declared = default has the access it is declared with: a member, a friend, a derived class's own and one it has through a part use it
+class X { public: int v; X(int n) : v(n) { } static void Set(X& a, const X& b) { a = b; } private: X& operator=(const X&) = default; friend void Give(X&, const X&); };
+void Give(X& a, const X& b) { X& (X::*p)(const X&) = &X::operator=; (a.*p)(b); }
+class P { public: int v; protected: P& operator=(const P&) = default; };
+struct Y : P { void Take(const P& p) { P::operator=(p); } };
+class Q { public: int v; Q& operator=(const Q&) = default; private: Q& operator=(Q&&) = default; friend struct R; };
+struct R { Q q; };
+int main()
+{
+	X a(1), b(4), c(0);
+	X::Set(a, b);
+	Give(c, a);
+	Y y, z, w;
+	P p;
+	p.v = 5;
+	y.Take(p);
+	z = y;
+	w = static_cast<Y&&>(z);
+	Q q, r;
+	q.v = 3;
+	r = q;
+	R s, t;
+	s.q = q;
+	t = static_cast<R&&>(s);
+	return a.v + c.v + z.v + w.v + r.v + t.q.v;
+}
+
+### AccessDefaultedAssignmentRefused | REFUSED | 11 [class.access] p4: a private one isn't used outside the class
+class X { public: int v; private: X& operator=(const X&) = default; };
+int main() { X a = { 1 }, b = { 2 }; a = b; return a.v; }
+
+### AccessDefaultedAssignmentAddressRefused | REFUSED | 11 [class.access] p4: nor is its address taken
+class X { X& operator=(const X&) = default; };
+int main() { X& (X::*p)(const X&) = &X::operator=; return p == nullptr; }
+
+### AccessDefaultedAssignmentPartRefused | REFUSED | 12.8 [class.copy] p23: a class with a member of it has its own assignment deleted
+class X { public: int v; private: X& operator=(const X&) = default; };
+struct S { X x; };
+int main() { S a, b; a.x.v = 1; b = a; return b.x.v; }
+
+### AccessDefaultedAssignmentOtherObjectRefused | REFUSED | 11.4 [class.protected] p1: a protected one is used by a derived class through its own objects only
+class X { public: int v; protected: X& operator=(const X&) = default; };
+struct Y : X { void F(X& a, const X& b) { a = b; } };
+int main() { X a, b; Y y; b.v = 1; y.F(a, b); return a.v; }
+
+### AccessDefaultedCopyRefused | REFUSED | 11 [class.access] p4: and a copy constructor declared = default likewise
+class X { public: int v; X() = default; private: X(const X&) = default; };
+int main() { X a; a.v = 1; X b(a); return b.v; }

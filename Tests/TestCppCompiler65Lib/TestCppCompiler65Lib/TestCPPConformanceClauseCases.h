@@ -22103,6 +22103,67 @@ static const SConformanceCase gasConformanceClause11[] =
 		"class C { int v = 4; friend int N::Peek(const C&, int); };\n"
 		"int main() { C c; return 4; }\n"
 	},
+	//11 [class.access] p4, 12.8 [class.copy] p23: an assignment declared = default has the access it is declared with: a member, a friend, a derived class's own and one it has through a part use it
+	{
+		"AccessDefaultedAssignment", 24,
+		"class X { public: int v; X(int n) : v(n) { } static void Set(X& a, const X& b) { a = b; } private: X& operator=(const X&) = default; friend void Give(X&, const X&); };\n"
+		"void Give(X& a, const X& b) { X& (X::*p)(const X&) = &X::operator=; (a.*p)(b); }\n"
+		"class P { public: int v; protected: P& operator=(const P&) = default; };\n"
+		"struct Y : P { void Take(const P& p) { P::operator=(p); } };\n"
+		"class Q { public: int v; Q& operator=(const Q&) = default; private: Q& operator=(Q&&) = default; friend struct R; };\n"
+		"struct R { Q q; };\n"
+		"int main()\n"
+		"{\n"
+		"	X a(1), b(4), c(0);\n"
+		"	X::Set(a, b);\n"
+		"	Give(c, a);\n"
+		"	Y y, z, w;\n"
+		"	P p;\n"
+		"	p.v = 5;\n"
+		"	y.Take(p);\n"
+		"	z = y;\n"
+		"	w = static_cast<Y&&>(z);\n"
+		"	Q q, r;\n"
+		"	q.v = 3;\n"
+		"	r = q;\n"
+		"	R s, t;\n"
+		"	s.q = q;\n"
+		"	t = static_cast<R&&>(s);\n"
+		"	return a.v + c.v + z.v + w.v + r.v + t.q.v;\n"
+		"}\n"
+	},
+	//11 [class.access] p4: a private one isn't used outside the class
+	{
+		"AccessDefaultedAssignmentRefused", CONFORMANCE_REFUSED,
+		"class X { public: int v; private: X& operator=(const X&) = default; };\n"
+		"int main() { X a = { 1 }, b = { 2 }; a = b; return a.v; }\n"
+	},
+	//11 [class.access] p4: nor is its address taken
+	{
+		"AccessDefaultedAssignmentAddressRefused", CONFORMANCE_REFUSED,
+		"class X { X& operator=(const X&) = default; };\n"
+		"int main() { X& (X::*p)(const X&) = &X::operator=; return p == nullptr; }\n"
+	},
+	//12.8 [class.copy] p23: a class with a member of it has its own assignment deleted
+	{
+		"AccessDefaultedAssignmentPartRefused", CONFORMANCE_REFUSED,
+		"class X { public: int v; private: X& operator=(const X&) = default; };\n"
+		"struct S { X x; };\n"
+		"int main() { S a, b; a.x.v = 1; b = a; return b.x.v; }\n"
+	},
+	//11.4 [class.protected] p1: a protected one is used by a derived class through its own objects only
+	{
+		"AccessDefaultedAssignmentOtherObjectRefused", CONFORMANCE_REFUSED,
+		"class X { public: int v; protected: X& operator=(const X&) = default; };\n"
+		"struct Y : X { void F(X& a, const X& b) { a = b; } };\n"
+		"int main() { X a, b; Y y; b.v = 1; y.F(a, b); return a.v; }\n"
+	},
+	//11 [class.access] p4: and a copy constructor declared = default likewise
+	{
+		"AccessDefaultedCopyRefused", CONFORMANCE_REFUSED,
+		"class X { public: int v; X() = default; private: X(const X&) = default; };\n"
+		"int main() { X a; a.v = 1; X b(a); return b.v; }\n"
+	},
 };
 
 
