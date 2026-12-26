@@ -56,9 +56,9 @@ passes and the 65C64's last peephole both use it.
 
 ## W65C816
 
-Eleven passes run in this order (`gasIR816Passes`).  The first rounds tidy straight-line code; the
-dead store passes then take out what the earlier ones left unread; the last pass works across
-labels.
+Eleven passes run in this order (`gasIR816Passes`).  The first six tidy straight-line code and
+branches; the dead store passes then take out what those left unread; the last follows registers
+across labels.
 
 | # | Pass | Removes or rewrites |
 |---|---|---|
@@ -96,14 +96,11 @@ forgets what it knows.  It removes:
 - an `ldy` of the constant Y already holds;
 - an `adc 0` after `clc` and an `lda` (the carry stays clear);
 - a `cmp 0` after an instruction that set N and Z from A, when only a branch on Z or N follows (not
-  one on the carry, which `cmp` sets); `cpx 0` and `cpy 0` after an instruction that set them from
-  X or Y.  The compare stays when the carry may be read on any way on from the branch before
-  something sets it: down both sides of each branch, past instructions that leave it (a signed
-  compare's top word, an `eor` and a `bpl` to a `bcc`, and `rep m`), and at a jump; a call or a
-  return doesn't read it (nothing called takes the carry, and it comes back with the callee's)
-  (`#!case TestIR816BackendPeephole`, `#!case Diff06CompareWithWideConstant`).  Following the carry
-  so far keeps 0.02% to 0.06% more of the W65C816's bytes in the 65 suites than looking only at the
-  branches after the compare did, which dropped a compare whose carry was read later.
+  one on the carry, which `cmp` sets); `cpx 0` and `cpy 0` after an instruction that set them from X
+  or Y.  The compare stays when the carry may still be read on any way on from the branch, down both
+  sides of each further branch, before something sets it.  A call or a return doesn't read the
+  carry, as nothing called takes it; a jump may (`#!case TestIR816BackendPeephole`,
+  `#!case Diff06CompareWithWideConstant`).
 
 ```text
 before:                     after:
@@ -123,11 +120,11 @@ A already holds `[D + 8]`, and the `and` set N and Z from A.  If nothing else re
 <!-- tests TestIR816BackendPeepholeMasks -->
 
 [`CIRW65C816Backend::PeepholeMasks`]: an `and 0xFF` is for nothing when only A's low byte is used
-before the next `and 0xFF` (or an `and` with a byte constant) masks it again, with only `clc`, `sec`,
-`adc`, `sbc`, `ora`, `eor`, `and` and `asl A` between.  Those instructions' low bytes don't depend
-on the high byte, so it doesn't matter what the high byte holds, provided nothing reads the carry
-they leave: a `bcs` after the second mask keeps the first, and so does returning, as an `rtl` may
-pass the carry back (`#!case TestIR816BackendPeepholeMasks`).
+before the next `and 0xFF` (or an `and` with a byte constant) masks it again, with only `clc`,
+`sec`, `adc`, `sbc`, `ora`, `eor`, `and` and `asl A` between.  Those instructions' low bytes don't
+depend on the high byte, so it doesn't matter what the high byte holds, provided nothing reads the
+carry they leave: a `bcs` after the second mask keeps the first, and so does returning, as an `rtl`
+may pass the carry back (`#!case TestIR816BackendPeepholeMasks`).
 
 ```text
 before:                     after:
@@ -158,17 +155,17 @@ and nothing reads the flags the `ldy` set (`#!case TestIR816BackendPeepholeStore
 
 <!-- tests TestIR816BackendPeepholeTransfers -->
 
-[`CIRW65C816Backend::PeepholeTransfers`]: `tax` ... `txy` is `tay` ..., when the instructions between
-don't use X or Y and stay in straight-line code, X is written again before it is read after the
-`txy`, and nothing reads the N and Z flags the `txy` set.  One transfer instead of two, and X is
+[`CIRW65C816Backend::PeepholeTransfers`]: `tax` ... `txy` is `tay` ..., when the instructions
+between don't use X or Y and stay in straight-line code, X is written again before it is read after
+the `txy`, and nothing reads the N and Z flags the `txy` set.  One transfer instead of two, and X is
 left alone.
 
 ### PeepholeBranches
 
 <!-- tests TestIR816BackendPeepholeBranches -->
 
-[`CIRW65C816Backend::PeepholeBranches`] runs the [shared branch passes](#branches) and the
-W65C816's own branch rules, round after round until none changes anything:
+[`CIRW65C816Backend::PeepholeBranches`] runs the [shared branch passes](#branches) and the W65C816's
+own branch rules, round after round until none changes anything, at most 8 rounds:
 
 - a label nothing names goes (it would keep the other rules apart); one a jump table's `.word`
   names stays;
@@ -185,14 +182,17 @@ W65C816's own branch rules, round after round until none changes anything:
 
 <!-- tests TestIR816BackendPeepholeRegisters -->
 
-Both take out an `lda`, `ldx` or `ldy` of what the register already holds, when nothing reads the
-N and Z flags the load sets.  What a register holds is followed through the code with the
-[shared pass](#what-registers-hold): up to two direct page words or constants for each of A, X and Y.
-A load or a transfer gives a register a value; a store gives it a second one (A holds both what it
-was loaded with and the word it was stored to); a write to a word, or to one that shares a byte
-with it, or a step of it (`inc`, `dec`), forgets it in every register that held it (a write through
-a pointer or an index forgets every frame word); calls, jumps out and width changes forget
-everything (`#!case TestIR816BackendPeepholeRegisters`).
+Both take out an `lda`, `ldx` or `ldy` of what the register already holds, when nothing reads the N
+and Z flags the load sets.  What a register holds is followed through the code with the
+[shared pass](#what-registers-hold): up to two direct page words or constants for each of A, X and Y
+(`#!case TestIR816BackendPeepholeRegisters`):
+
+- A load or a transfer gives a register a value.
+- A store gives it a second one: A holds both what it was loaded with and the word it was stored to.
+- A write to a word, or to one that shares a byte with it, or a step of it (`inc`, `dec`), forgets
+  it in every register that held it.
+- A write through a pointer or an index forgets every frame word.
+- Calls, jumps out and width changes forget everything.
 
 - [`CIRW65C816Backend::PeepholeRegisters`] (pass 6) forgets everything at each label: straight-line
   code only.
@@ -246,13 +246,15 @@ A store to a word a debugger reads (a variable's slot) is always kept.
 
 <!-- tests TestIR816BackendTidyExits -->
 
-After the passes, the function's exits are tidied.  This isn't one of the eleven passes, and isn't
-in the table: it runs once, after the last of them, as it works on the exits the passes have left.
-An exit keeps the result in Y while S moves back (`tay` before the frame is dropped, `tya` after
-it).  With nothing returned in A the `tay` and `tya` go.  A constant result is loaded once S is back
-instead, and a result that is a direct page word is loaded straight into Y before (it can't be read
-once S is back: an interrupt may push over it).  A result worked out in A, loaded through a pointer
-or reached through a label is left as it is (`#!case TestIR816BackendTidyExits`).
+After the passes, a call in tail position becomes a jump when
+[tail calls](optimiser.md#blocks-and-dead-code) are on for the W65C816 (they are off by default),
+and the function's exits are tidied.  This isn't one of the eleven passes, and isn't in the table:
+it runs once, after the last of them, as it works on the exits the passes have left.  An exit keeps
+the result in Y while S moves back (`tay` before the frame is dropped, `tya` after it).  With
+nothing returned in A the `tay` and `tya` go.  A constant result is loaded once S is back instead,
+and a result that is a direct page word is loaded straight into Y before S moves (it can't be read
+afterwards: an interrupt may push over it).  A result worked out in A, loaded through a pointer or
+reached through a label is left as it is (`#!case TestIR816BackendTidyExits`).
 
 ## 65C64
 
@@ -273,10 +275,10 @@ and after each one, and every compare written out.  Six passes then go over the 
 
 <!-- tests TestIR65BackendPeepholeWidths -->
 
-[`CIR65Backend::RunStoreLoads`]: a value stored to a pseudo register or the frame, then read straight
-back at 32 bits, is copied from the register it was stored from instead, or not read at all into
-the same register (the store set the same flags).  The registers are known to be 32 bits wide at
-the function's label and at a block's label, but not at a label inside the code of one IR
+[`CIR65Backend::RunStoreLoads`]: a value stored to a pseudo register or the frame, then read
+straight back at 32 bits, is copied from the register it was stored from instead, or not read at all
+into the same register (the store set the same flags).  The registers are known to be 32 bits wide
+at the function's label and at a block's label, but not at a label inside the code of one IR
 instruction, where the load stays (`#!case TestIR65BackendPeepholeWidths`).
 
 ```text

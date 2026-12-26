@@ -96,6 +96,8 @@ A section's name is its kind, a dot and the label of what it holds.  The kinds t
 | `bss` | W65C816 globals with no initialiser; static locals of a class type, guards, exit nodes |
 | `init` | One entry each: the address of a routine that makes a global before `main` (`init.R_Initialise1`) |
 | `fini` | The address of a routine that destroys a global after `main` (`fini.R_Finalise0`) |
+| `tdata` | On the W65C816: `thread_local` objects, their guards and exit nodes, as zeros |
+| `tinit` | On the W65C816: the address of a routine that makes a `thread_local` object in a new thread |
 
 Vtables here include VTTs and construction vtables, and type infos their names.  A `const` or
 `constexpr` global, static data member or static local goes in `rodata` when its value is a
@@ -110,7 +112,7 @@ The options after a section's name:
 | Option | Written for |
 |---|---|
 | `comdat` | What every unit that uses it writes ([What units share](#what-units-share)) |
-| `associated data.label` | A global's `init` and `fini` entries and exit node, kept only with it (or `bss.label`) |
+| `associated data.label` | A global's `init` and `fini` entries and exit node, kept only with it (or `bss.label` or `tdata.label`) |
 | `keep` | `__attribute__((used))` globals; `init` and `fini` with `KeepUnusedObjects`; `R_Exceptions`; start-ups |
 | `resident` | The runtime routines a unit writes except `R_RunExitLists`, and the 65C64's start-up |
 | `at address` | Only in the W65C816's own start-up: its reset vector and stub in bank 0 |
@@ -143,8 +145,9 @@ there starts as whatever the memory held when the program was loaded.
 
 A global's `.align` is its alignment ([Data Layout](data.md#alignment)): on the 65C64 4 for an
 object of 4 bytes or more and for a class, 2 for one of 2 bytes, or what `alignas` asks; on the
-W65C816 none, as alignment there is 1.  Every vtable, type info, `init` and `fini` entry and exit
-node is aligned to 4 on both, so on the W65C816 none crosses the end of a bank.
+W65C816 none, as alignment there is 1, unless `alignas` asks.  Every vtable, type info, `init` and
+`fini` entry and exit node is aligned to 4 on both, so on the W65C816 none crosses the end of a
+bank.
 
 ## Directives
 
@@ -157,11 +160,11 @@ The compiler writes these directives, and no others:
 | `.section name, options` | Before each function, global, table and string |
 | `.global label` | A label other objects may use ([Labels](#labels-public-and-local)) |
 | `.weak label` | A weak function's labels; a name the unit uses only if the program has it |
-| `.align n` | Data of more than one byte's alignment |
+| `.align n` | Data whose alignment is more than 1 |
 | `.byte`, `.word`, `.long`, `.quad` | Data of 1, 2, 4 and 8 bytes |
 | `.space n` | A bss item's bytes |
 | `.width (A, X), 16` | W65C816 only: after each function's plain label, where A, X and Y are 16 bits |
-| `.relax` | W65C816 only: after it, so a branch too far for its byte is made long |
+| `.relax` | W65C816 only: after the `.width`, so that a branch too far for its byte is made long |
 | `.line`, `.fingerprint`, `.dfunction` and the other `.d` records | With debug records ([Debug Records](debug.md)) |
 
 `.extern` is never written: a label a unit uses and doesn't define is an external one
@@ -239,10 +242,10 @@ program.  These are shared:
 - thunks, and the routines the compiler writes (`R_Pure`, `R_BadCast`, `R_RecursiveInit`,
   `R_RunExitLists`, the W65C816's tables) and `R_Exceptions`.
 
-A unit writes each of them once however often it uses it, and only if it uses it: an inline
-function or a template nothing in the unit calls isn't written, and a class's vtable is written
-by a unit that makes one of its objects.  A class that is the unit's own, one without a name or in an
-unnamed namespace say, has its functions and its tables local to the unit
+A unit writes each of them once however often it uses it, and only if it uses it: an inline function
+or a template nothing in the unit calls isn't written, and a class's vtable is written by a unit
+that makes one of its objects.  A class that is the unit's own, one without a name or in an unnamed
+namespace say, has its functions and its tables local to the unit
 ([Objects at Run Time](objects.md#labels-and-equality-across-units)).
 
 `#!case TestCPP65GeneratorProject` is a project of three units, two of which call
@@ -268,12 +271,13 @@ The labels each unit writes for these are `_Counter__Fv`, `_Counter__Fv__S0_s`, 
 `__Twice__Fv__L0____invoke` and `__Twice__Fv__L0__opConvert_PFiiE`, all global and COMDAT.
 
 The linker keeps the first copy without comparing it with the others.  Two units that define an
-inline function differently break [basic.def.odr] p6, which needs no diagnostic: the program has
-the first unit's.
+inline function differently break [basic.def.odr] p6, and the program's behaviour is then undefined:
+here it has the first unit's.
 
 An `extern template` declaration stops a unit writing the instance's functions, other than the
 inline ones: it uses another unit's, whose explicit instantiation writes them all
-(`#!case TestCPP65GeneratorExternTemplates`, [Templates](templates.md)).
+(`#!case TestCPP65GeneratorExternTemplates`,
+[Explicit instantiation](templates-instantiation.md#explicit-instantiation)).
 
 ## Globals
 
@@ -361,7 +365,7 @@ Str0:
 Bytes that differ only after a zero are another string: `"a\0b"` and `"a"` are two.  A literal is
 never made the tail of another.  Different units have their own strings, local to each and not
 COMDAT, so two units' `"merged"` are at two addresses (`#!case TestCPPOutputStringLiterals`):
-whether distinct literals are distinct objects is the implementation's to say ([lex.string] p12).
+whether distinct literals are distinct objects is the implementation's to say ([lex.string] p13).
 
 A string literal of an inline function, of a template's instance or of a member function defined in
 its class is one object in the program ([dcl.fct.spec] p4), so the units share it as they do the

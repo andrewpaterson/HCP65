@@ -3,11 +3,11 @@
 The code the compiler writes calls a routine where the processor can't do an operation in a few
 instructions: on the W65C816 multiplies, divides, shifts of 32 and 64 bits by a count known only
 when the program runs, and counting zeros; on both processors floating point and loops that fill,
-copy, compare or search memory; and the 65C64's signed divides.  This page lists each routine by
-the name a listing shows, the operation that calls it, where its arguments and its result are,
-what it may change, and the tables the code reads, so that a listing can be read and assembly can
-call a routine or stand in for one.  The registers and frames named here are those of
-[Calling Conventions](calling.md); floating point values are the formats of
+copy, compare or search memory; and the 65C64's signed divides.  Each routine is listed by the name
+a listing shows, with the operation that calls it, where its arguments and its result are, and what
+it may change.  With the tables the code reads, that is enough to read a listing, and to write
+assembly that calls a routine or stands in for one.  The registers and frames named here are those
+of [Calling Conventions](calling.md); floating point values are the formats of
 [Data Layout](data.md#floating-point).
 
 The routines that throw and catch exceptions, and those the compiler writes for objects
@@ -24,17 +24,18 @@ routines, how fast they are and where the maths tables are loaded is Libc65's:
 | Signed divides | `R_DivideSigned`, `R_DivideSigned64`, written by the unit | Libc65's `R816_` routines |
 | Shifts by a count not constant | instructions, in line | in line to 16 bits; `R816_` routines for 32 and 64 |
 | Counting zeros | a loop in line | Libc65's `R816_` routines and byte tables |
-| Tables the code reads | none | `R816_Bits<n>` and `R816_UTable<c>`, written by the unit; MathMult |
+| Tables the code reads | none | `R816_Bits16` to `R816_Bits64` and `R816_UTable<c>`, written by the unit; MathMult |
 | `float` and `double` | Libc65's `softfloat65C64.asm` | Libc65's `softfloatW65C816.asm`, or `softfloat.cpp` compiled |
 | Memory and strings | Libc65's `string65C64.asm` | Libc65's `stringW65C816.asm` and `stringW65C816_16.asm` |
 
-A routine or table the unit writes is in a COMDAT section of its own name, written by each unit
-that calls it, and the linker keeps one.  Libc65's are linked as libraries, each in a section of
-its own, so a program holds only those it calls ([`CCPP65Builder::AddRuntime`] adds the `R816_`
-files, [`CCPP65Builder::AddLibc65`] the rest).  A coprocessor program's
-([`CCPP65Builder::SetCoprocessor`]) leaves out [`CPP65_LIBC65_KERNAL_UNIT`], Libc65's kernal calls,
-and every unit is compiled with `__HCP65_COPROCESSOR__` ([`CPP65_COPROCESSOR_DEFINE`]): see
-[Libc65](../libc65.md#on-a-coprocessor).
+A routine or table the unit writes is in a COMDAT section of its own name, written by each unit that
+calls it, and the linker keeps one.  Libc65's are linked as libraries, each routine, or family of
+routines with one body, in a section of its own, so a program holds only those it calls
+([`CCPP65Builder::AddRuntime`] adds the `R816_` files, [`CCPP65Builder::AddLibc65`] the rest).  A
+coprocessor program's Libc65 ([`CCPP65Builder::SetCoprocessor`]) leaves out
+[`CPP65_LIBC65_KERNAL_UNIT`], Libc65's kernal calls, and every unit is compiled with
+`__HCP65_COPROCESSOR__` ([`CPP65_COPROCESSOR_DEFINE`]): see
+[Libc65](../libc65.md#coprocessor-programs).
 
 ## Which operation calls what
 
@@ -87,11 +88,11 @@ from D + 23, and a scratch routine works in them:
 Nothing is pushed, so there is nothing to remove after the call.  A 16 bit result is in A, a 32
 bit result in A (the low word) and X (the high word).
 
-**Pushed routines** (the 64 bit multiply and divides, the zero counts and BCD) are called as a C
-function with every argument pushed: the last first, each in 16 bit words, a 64 bit value as four
-words with its low word at the lowest address and a pointer as 4 bytes.  A 64 bit result is
-written through a pointer pushed after the arguments, so that it is the first, at S + 4 after the
-`jsl`.  The caller removes the arguments.  Besides what they write through a pointer, they
+**Pushed routines** (the 64 bit multiply and divides, the zero counts, BCD and `R816_CopyBytes`) are
+called as a C function with every argument pushed: the last first, each in 16 bit words, a 64 bit
+value as four words with its low word at the lowest address and a pointer as 4 bytes.  A 64 bit
+result is written through a pointer pushed after the arguments, so that it is the first, at S + 4
+after the `jsl`.  The caller removes the arguments.  Besides what they write through a pointer, they
 change nothing of the caller's frame but the remainder a 64 bit divide leaves at D + 5 to D + 12.
 
 **Frame routines** (the 64 bit shifts) shift a value where it is in the caller's frame.
@@ -139,15 +140,15 @@ back where it was.
 | `R816_UMulWide32` | scratch: a and b, 32 bits, unsigned | 64 bits, D + 5 to D + 12 | `*` of 64 bits, high halves 0 |
 | `R816_Mul64` | pushed: the result's pointer, a, b | written through the pointer | any other `*` of 64 bits |
 
-Each gives the low bits of the product: as many as the operands have, but
-`R816_UMulWide32`'s 64 and the three 16 bit ones' 32.  The compiler calls `R816_UMulWide32` when it can see that both 64 bit
-operands are under 2<sup>32</sup>: a constant that is, a 32 bit value converted, a value anded
-with one, or one shifted right by 32 or more, as in `(x & 0xFFFFFFFF) * (y >> 32)`
+Each gives the low bits of the product: as many as the operands have, but `R816_UMulWide32`'s 64 and
+the three 16 bit ones' 32.  The compiler calls `R816_UMulWide32` when it can see that both 64 bit
+operands are under 2<sup>32</sup>: a constant that is, a 32 bit value converted, a value anded with
+one, or one shifted right by 32 or more, as in `(x & 0xFFFFFFFF) * (y >> 32)`
 (`#!case TestCPP816WideMultiplies`, which calls both 64 bit routines).  It calls one of the 16 bit
-ones when both 32 bit operands are a `sext` or `zext` of 16 bits or fewer, or a constant that
-fits (under 2<sup>16</sup>, or from -32768), as in `(int32)x * y` of two [`int16`]s: four byte
-products, where `R816_Mul32` of two negative values is ten
-([W65C816](../w65c816.md#arithmetic), `#!case TestIR816BackendMultiplyWide16`).
+ones when both 32 bit operands are a `sext` or `zext` of 16 bits or fewer, or a constant that fits
+(under 2<sup>16</sup>, or from -32768), as in `(int32)x * y` of two [`int16`]s: four byte products,
+where `R816_Mul32` of two negative values is ten ([W65C816](../w65c816.md#arithmetic),
+`#!case TestIR816BackendMultiplyWide16`).
 
 With the maths tables (the default), an 8 bit multiply reads its product from MathMult in line,
 and a 16 bit multiply inside a loop is `R816_Mul16`'s code in line, saving the call; outside a
@@ -276,10 +277,10 @@ The 65C64 calls Libc65's [`memcpy`], which is reentrant there (`#!case TestCPP65
 | MathMult | 128KB: the products of two bytes | Libc65, or the kernal's | multiplies, the soft float's `*` and `/` |
 | MathInvertHigh | 128KB: the upper half of a table of reciprocals | Libc65, or the kernal's | the soft float's `/` |
 
-`1 << n`, n not a constant, reads entry n & 63 of `R816_Bits<n>` (`lda [R816_Bits32 + X]:24`, X
-being n times the entry's size) instead of shifting: it is a bitmap's mask, and `(1 << n) - 1` the
-soft float's rounding mask.  `#!case TestCPP816BitTable64` checks every n of 64 bits, and that no
-`R816_Shl64` is called.
+`1 << n`, n not a constant, reads entry n & 63 of `R816_Bits16`, `R816_Bits32` or `R816_Bits64`, by
+the value's width (`lda [R816_Bits32 + X]:24`, X being n times the entry's size) instead of
+shifting: it is a bitmap's mask, and `(1 << n) - 1` the soft float's rounding mask.
+`#!case TestCPP816BitTable64` checks every n of 64 bits, and that no `R816_Shl64` is called.
 
 `R816_UTable<c>` and `R816_STable<c>` (`R816_UTable10`) are read for an 8 bit divide or remainder
 by a constant c of 3 or more (and under 128 for a signed one) that a profile-guided build finds
@@ -297,7 +298,7 @@ of the other two, chosen by [`CCPP65Builder::SetMathTables`] (the `MathTables` o
 
 | File | Holds |
 |---|---|
-| `IRW65C816Runtime-Common.asm` | The divides, `R816_Mul64`, the shifts, BCD, `R816_CopyBytes`, the zero counts and their tables. |
+| `IRW65C816Runtime-Common.asm` | The divides, `R816_Mul64`, the shifts, BCD, `R816_CopyBytes`, the zero counts and their tables; and the routines of static local guards and the exit list (`R_GuardAcquire`, `R_GuardRelease`, `R_GuardAbort`, `R_PushExitNode`). |
 | `IRW65C816Runtime-MathTables.asm` | `R816_Mul16`, `R816_Mul32`, `R816_UMulWide32` and the three 16 bit wide multiplies, reading MathMult. |
 | `IRW65C816Runtime-MathSafe.asm` | The same, reading no table, and `R816_UMul16`, which they call. |
 
@@ -331,9 +332,9 @@ the remainder from B.  Assembly may call one as the compiled code does, in a uni
 
 Neither processor has floating point instructions: each operation on a `float` or `double` (or a
 `long double`, which is a `double`) is a call of Libc65's soft float, except a negation, which flips
-the sign bit in line.  The routines are C functions with C linkage, declared in Libc65's
-[`Libc65/softfloat.cpp`] (their label is the name with an underscore in front), taking and giving
-a float's bits as an integer: [`uint32_t`] for a `float`, [`uint64_t`] for a `double`.
+the sign bit in line.  The routines are C functions with C linkage, defined in Libc65's
+[`Libc65/softfloat.cpp`] (their label is the name with an underscore in front), taking and giving a
+float's bits as an integer: [`uint32_t`] for a `float`, [`uint64_t`] for a `double`.
 
 ### Names
 
@@ -513,9 +514,9 @@ object's copy doesn't call them ([Object copies](#object-copies)).
 Libc65's functions written in assembly have both entries, as compiled functions do: the register
 entry that C++ calls by name, and the plain label that a call through a pointer reaches with every
 argument pushed.  `#!case TestCPP816StringRegisters` calls the string functions both ways
-(`_strlen.ax`, `_strchr.axy`, `_memcpy32.ax`, `_memset32.axy`) and compares their results with
-the host's, and `#!case TestCPP816MathRegisters` does the same for `<math.h>`'s (`_fabs.ax`,
-`_sqrt.ax`, `_ldexp.axssssy`).  `#!case TestCPP816MathLargeAngles` compares `sin`, `cos` and `tan` with
+(`_strlen.ax`, `_strchr.axy`, `_memcpy32.ax`, `_memset32.axy`) and compares their results with the
+host's, and `#!case TestCPP816MathRegisters` does the same for `<math.h>`'s (`_fabs.ax`, `_sqrt.ax`,
+`_ldexp.axssssy`).  `#!case TestCPP816MathLargeAngles` compares [`sin`], [`cos`] and [`tan`] with
 reference values for angles of more quarter turns than the W65C816's 16 bit `int` holds.
 
 ## Routines on other pages
@@ -531,5 +532,5 @@ The exception routines are on [Exception Unwinding](unwinding.md#runtimes-routin
 | [`__EndCatch`], [`__Rethrow`], [`__Terminate`], [`__Unexpected`], [`__ThrowBadException`] | Exception Unwinding |
 | [`__ThrowBadCast`], [`__ThrowBadTypeid`], [`__ThrowBadArrayNewLength`], [`__CurrentException`] | Exception Unwinding |
 | [`__ExceptionPtrCopy`], [`__ExceptionPtrRelease`], `R_DestroyThrown<type>`, `R_Exceptions` | Exception Unwinding |
-| `R_DynamicCast`, `R_Pure`, `R_BadCast`, `R_RecursiveInit` | Objects at Run Time |
-| `R_Initialise<n>`, `R_Finalise<n>`, `R_RunExitLists`, `__RunAtExit` | Start-up and Exit |
+| `R_DynamicCast`, `R_Pure`, `R_BadCast`, `R_RecursiveInit`, `R_GuardAcquire`, `R_GuardRelease`, `R_GuardAbort` | Objects at Run Time |
+| `R_Initialise<n>`, `R_Finalise<n>`, `R_PushExitNode`, `R_RunExitLists`, `__RunAtExit` | Start-up and Exit |
