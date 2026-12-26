@@ -1,12 +1,14 @@
-Status: not started 2026-11-22 — a proposal: nothing of it is on the boards, in the kernal or in the emulator yet
-Next: the Bad Access daughter board (U1-U8) on the Processor Board, the kernal's register 1 checks and the emulator's model
-Waiting on the user: the go-ahead to build the proposal
+Status: in progress 2026-12-26 — the emulator, the kernal and the Processor Board's schematic have it (B24); the daughter board isn't drawn
+Next: the two failures under Found by the tests, then the circuit checked in LogiCim and the daughter board's own schematic
+Waiting on the user: the Processor Board's PCB: update it from the schematic, place B24 and route
 
 Bad Access Detection
 ====================
 
 A simple way for the processor board to notice a user program reading or writing a bank it hasn't been given, and to
-tell the kernal so that it can end the program.  Written 2026-11-22 as a proposal: nothing here is on the boards yet.
+tell the kernal so that it can end the program.  Written 2026-11-22 as a proposal; approved 2026-12-26, with the circuit
+split over two cycles.  The kernal and the emulator have it, and it is in the Processor Board's schematic (B24); the
+daughter board itself isn't drawn yet.
 The net and part names are the Processor Board's and its daughter boards' as their schematics have them today.
 
 
@@ -51,45 +53,55 @@ Where the signals are (Processor Board)
                    (the remap lookup in the first half of the cycle) and holds it through PHI2 high.  In kernel mode
                    they are the processor's own bank byte (IC8), so they are only looked at in user mode.
   ~{Kernal Mode} OUT
-                   High in user mode: the Kernal Mode board's IC13 ~Q, latched at the end of each cycle (B6 pin 54, not
-                   connected on the Processor Board today).  With the Kernal Mode board's fault 3 fixed (Kernal Mode
+                   High in user mode: the Kernal Mode board's IC13 ~Q, latched at the end of each cycle (B6 pin 54, the
+                   net ~{Kernal}).  With the Kernal Mode board's fault 3 fixed (Kernal Mode
                    Faults.txt), the bank byte and this signal change on the same edge.
   VDA, VPA         The W65C816's valid data address and valid program address (B1 pins 59 and 56).  Both low is a
                    cycle with no real access, whose address can be anything: such a cycle must not set the flag.
   ~{PHI2}          The inverted clock (B6 pin 5 and others).  Its rising edge is the end of a cycle.
   ~{Reset}         The board's reset.
-  ~{Register1}     Register 1 at $100001, "Not connected" today: the MPU Address Decode board's IC38 ~Y1 (through RN2)
-                   on B5 pin 13, which the Processor Board leaves unconnected.
+  ~{Register1}     Register 1 at $100001: the MPU Address Decode board's IC38 ~Y1 (through RN2) on B5 pin 13, the net
+                   ~{Bad Access Select}.
   ~{RD}, ~{WD}     The read and write strobes.
-  ~{IRQ}           The W65C816's IRQ (B1 pin 43), driven by the Device Interrupts board's ~{INT} (B12 pin 39).
+  ~{INT}           The Device Interrupts board's interrupt (B12 pin 39), which drove ~{IRQ} until now.
+  ~{IRQ}           The W65C816's IRQ (B1 pin 43).
   D0               The data bus' bit 0, for reading the flag.
 
 
 The circuit
 -----------
-All 3.3V 74LVC parts, like the boards around them.  Eight small packages; they would fit on a small daughter board of
-their own (a "Bad Access" board on the Processor Board, as the Hold Count and Board Presence boards are).
+All 3.3V 74LVC parts, like the boards around them.  Nine small packages and a 3.3V regulator, on a daughter board of
+their own (The board, below).
 
-1. Unmapped: the remapped bank byte is 0.
+The bank byte comes too late in the cycle for all of the gates to follow it before the cycle ends (Timing, below), so only
+the first of them does.  A register takes the result, and the rest have the whole of the next cycle.
+
+1. The end of the access' cycle: the register takes what the access was.
 
        U1  74LVC32 (quad 2-input OR):   KA16+KA17, KA18+KA19, KA20+KA21, KA22+KA23
-       U2  74LVC32 (quad 2-input OR):   gate A = (KA16+KA17)+(KA18+KA19), gate B = (KA20+KA21)+(KA22+KA23)
-       U3  74LVC1G02 (2-input NOR):      Unmapped = NOR(U2A, U2B)        high when all eight bits are 0
+       U9  74LVC574 (8 D flip-flops):    CP = ~{PHI2} (its rising edge is the end of the cycle), ~OE = GND
+               D0-D3 = U1's four outputs, D4 = VDA, D5 = VPA, D6 = ~{Kernal Mode} OUT, D7 = GND
 
-2. Bad: a real user mode access to an unmapped bank.
+2. In the next cycle: was it a real user mode access to an unmapped bank?  All from U9's outputs.
 
-       U2  gate C:                       Valid = VDA + VPA
-       U4  74LVC1G11 (3-input AND):      Bad = Unmapped . Valid . ~{Kernal Mode} OUT
+       U2  74LVC32 (quad 2-input OR):   gate A = Q0+Q1, gate B = Q2+Q3
+       U3  74LVC1G02 (2-input NOR):      Unmapped = NOR(U2A, U2B)        high when all eight bits were 0
+       U2  gate C:                       Valid = Q4 + Q5                 VDA or VPA
+       U4  74LVC1G11 (3-input AND):      Bad = Unmapped . Valid . Q6     Q6 is high in user mode
 
-3. The flag: set at the end of a bad cycle, and kept until the kernal clears it.
+3. The flag: set at the end of that next cycle, and kept until the kernal clears it.
 
-       U5  74LVC1G74 (D flip-flop, set and clear):
-               CP   = ~{PHI2}            (the end of the cycle, when KA, VDA and VPA are settled)
+       U5  74LVC2G74 (D flip-flop, set and clear):
+               CP   = ~{PHI2}
                D    = Bad + Flag         (U2 gate D: the flag stays set once it is)
                ~SD  = 3.3V
                ~CD  = Clear (below)
                Q    = Flag
                ~Q   = ~{Flag}
+
+   U9 has no clear, but by the time the kernal writes register 1 the board has been in kernel mode for many cycles, so
+   what it holds is never a bad access that would set the flag again.  At power up ~{Reset} holds the flag clear while the
+   clock runs.
 
 4. Clearing: writing register 1, or reset.
 
@@ -109,32 +121,103 @@ their own (a "Bad Access" board on the Processor Board, as the Hold Count and Bo
        U7  gate B:                       ~{IRQ} = ~{INT} . ~{Flag}
 
    ~{INT} (B12 pin 39) no longer goes straight to the processor's ~{IRQ}: it goes to U7B's other input, and U7B's
-   output is ~{IRQ}.  This is the only net on the Processor Board that changes; the rest is new connections to pins
-   that are free today (B6 pin 54, B5 pin 13).
+   output is ~{IRQ}, which the W65C816 Debug board (B13 pin 45) and J2 pin 2 stay on.  This and S11 (7, below) are the
+   only nets on the Processor Board that change; the rest is new connections to pins that were free (B6 pin 54, B5
+   pin 13).
 
-Timing: KA16-KA23 settle in the first half of the cycle (the remap lookup) and are held through PHI2 high; VDA, VPA and
-~{Kernal Mode} OUT are settled by then too.  U1, U2 and U3 are three levels of gates and U4 one more, about 15ns at
-3.3V, which has all of PHI2 high (20ns at 25MHz) to settle before U5 takes it at ~{PHI2}'s rising edge.  That is
-the margin to check on the real board; if it is short, U5 can take Unmapped instead of Bad and the qualifying can be done
-one cycle later, or the OR tree made shallower with 3-input ORs (74LVC1G332).
+7. Whether the board is fitted: a pin of its own, Present, is tied to its 3.3V.
 
-The whole of it could instead be one small programmable logic part (a 16V8 or 22V10 style GAL), at the cost of a part
-that has to be programmed and, for most of them, 5V.
+   It goes to the Board Presence board's S11 (B20 pin 28), its only spare line, which the Processor Board tied to GND.
+    Without the board S11 reads 0 (the Board Presence board pulls it down), and the kernal doesn't
+   believe register 1, whose D0 nothing drives then.  Reading it needs the Board Presence board's fault 1 fixed: as it is,
+   the board gives the same half of the bits at every read, and the kernal, which looks at the half's tag, takes the Bad
+   Access board as not fitted.  The Hold Count board's presence (Board Presence Faults.txt, note 3) then has no line.
+
+
+Timing
+------
+The clock is 20MHz since 2026-12-24, a 50ns cycle, and PHI2 is high for about 21ns of it.  The bank byte is on KA16-KA23
+about 3ns after PHI2 rises (Processor Board Faults.txt, fault 14), so 18ns are left for whatever has to settle by
+~{PHI2}'s rising edge.  Until 2026-12-26 this note had the whole circuit in those 18ns, and called it four levels of gates
+and 15ns.  It is five, about 12ns typically and 22ns at the parts' worst: not certain to work.
+
+    What has to settle                                    Typical   Worst   There is
+    U1, and U9's set up                                    4ns       6ns     18ns
+    U9, U2A, U3, U4, U2D, and U5's set up                 16ns      25ns     50ns
+
+Nexperia's datasheets, at 3.0V to 3.6V and up to 85C, typical and worst: 74LVC32A 2.2 and 3.8ns, 74LVC1G02 2.1 and
+4.5ns, 74LVC1G11 2.6 and 4.9ns.  The registers' delays and set up times are estimates.
+
+To check in LogiCim, with the rest of the machine, before the board is routed:
+  - U9's hold time.  IC7 on the Kernal Mode board lets the next cycle's bank byte through as ~{PHI2} rises, the edge U9
+    takes the last one on: IC7's delay and U1's have to be longer than U9 needs its inputs held.  ~{Kernal Mode} OUT
+    changes on that edge too, and doesn't have U1 in its way.
+  - What U1's eight inputs add to KA16-KA23.  A main memory read has nothing to spare (fault 14), and the bank byte is the
+    start of it.  U1 goes next to the header, with short tracks.
+  - ~{IRQ}, which U7B makes 2 to 4ns later than it is now: at worst an interrupt is seen a cycle later.
+
+
+The board
+---------
+32 pins (decided 2026-12-26: the length is for the room), two rows 15.24mm apart, as on the MPU Timer board.  The outline is
+18.8 x 40.55mm: 1.35mm past the first pins and 1.1mm past the last, where DIP-32_Board_W15.24mm has 2.6mm at each end.  The
+daughter board's PCB needs that shorter outline, which is the one its footprint, HCP65_Bad_Access, has.
+
+Its place on the Processor Board is the gap below Instruction Code (B17), between Board Presence (B20) and Device Interrupts
+(B12), above RN8 and RN9.  B17 has gone up 3.81mm for it, to (181.61, -135.89), and nothing else moves: with the longer
+outline RN8 and RN9 would have to.  The pins stay on the other boards' 1.27mm grid, which leaves one height: pin 1 at
+y = -49.53, and x from 181.61 to 189.23 in steps of 1.27mm.  B17's tracks were left where they were, so they and those
+in the gap (95 pieces) have to be routed again.
+
+     1  5V             9  KA20          17  5V                    25  spare
+     2  ~{Reset}      10  KA19          18  ~{Kernal Mode} OUT    26  ~{IRQ}
+     3  ~{RD}         11  KA18          19  ~{PHI2}               27  ~{INT}
+     4  ~{WD}         12  GND           20  ~{Register1}          28  GND
+     5  GND           13  KA17          21  GND                   29  spare
+     6  KA23          14  KA16          22  Present               30  spare
+     7  KA22          15  VDA           23  D0                    31  spare
+     8  KA21          16  VPA           24  spare                 32  spare
+
+The power, GND, ~{Reset}, ~{RD}, ~{WD} and Present are on the MPU Timer board's pins.
+
+With the socket empty nothing drives ~{IRQ}, so no device's interrupt reaches the processor: a jumper across the socket's
+pins 26 and 27 (~{IRQ} and ~{INT}) stands in for the board.  On Mainboard Full each processor has
+its own Processor Board, so each has its own Bad Access board.
+
+An AP7365-33WG-7 makes its 3.3V, as on the other small boards.  The capacitors go on the back.
 
 
 What the kernal does
 --------------------
-  - The IRQ handler reads register 1 first.  D0 = 0 is a bad access: it writes register 1 (any value) to clear the
-    flag and ends the process whose ID is in the Process ID register with a new result, KERNAL_PROCESS_BAD_ACCESS.
-    Device interrupts are handled as they are now.
-  - The kernal also reads register 1 at each COP (a kernal call) and before it switches the Process ID register to
-    another process.  A user program can run with interrupts off (SEI isn't privileged), which would hold the IRQ off;
-    this way it is still caught at its next kernal call, and a bad access is always put down to the process that made
-    it, not to the one the kernal switches to next.  It is one read of a register: a few cycles of a kernal call that
-    takes about 2900.
-  - The emulator (HCP65Lib/HCP65.cpp) models it: register 1's D0, the flag set by a user mode access through a remap
-    entry of 0 with VDA or VPA, cleared by a write to register 1 and by reset, and ANDed into IRQ.  It is tested in
-    TestHCP65Lib with a program that writes through an unmapped bank and is ended with KERNAL_PROCESS_BAD_ACCESS.
+  - As it starts (KernalInitInterrupts) it reads Board State's two halves for S11 (KernalHasBadAccessBoard).  There is no
+    setting: a machine without the board goes on as it did.
+  - KernalTakeBadAccess reads register 1.  D0 = 0 is a bad access: it writes register 1 (any value) to clear the flag,
+    and the running process is ended with KERNAL_PROCESS_BAD_ACCESS (KERNAL_RESULT_BAD_ACCESS, 23, to whoever ran it).
+    It clears the flag even if it didn't find the board, as the flag holds IRQ low for as long as it is set.
+  - Every way in from user mode asks it, before another process can run: KernalPreemptCheck, which an IRQ and the end of a
+    turn go through, and KernalCopCall, a kernal call.  So a bad access is always put down to the process that made it.
+    A user program can run with interrupts off (SEI isn't privileged): it is caught at its next call, or the end of its
+    turn.  Device interrupts are handled as they were: the dispatch finds no device interrupting for this one.
+  - The emulator (HCP65Lib: CHCP65::CheckAccess, CHCP65Registers) models it: register 1's D0, the flag set by an
+    access through a remap entry of 0, cleared by a write to register 1 and by reset, and IRQ low while it is set.  Its
+    flag is set at once and not two cycles later.  The board is fitted unless SetBoardPresence says not.
+  - TestHCP65Lib tests it: TestHCP65BadAccess on the bare machine, and MultitaskTest's programs on the kernal, which write
+    and read a bank they haven't with interrupts on and off, beside one that does nothing wrong, and on a machine without
+    the board.
+
+
+Found by the tests
+------------------
+TestHCP65Lib on 2026-12-26: 67,620 checks and none failed before the change, 67,561 and 10 failed with it.  Both open.
+
+  - Large (2 checks): a correct program is ended.  The compiler reads a byte with a 16 bit load and masks it, so reading
+    the last byte of a bank reads the next bank's first byte too.  LargeTest reads the last byte of a 1MB block whose next
+    bank it has just freed ($EB0000).  The real board would flag it as the emulator does.  Reads, the compiler or the heap
+    have to change; not decided.
+  - SharedCopies (8 checks): MPU1's UART loses bytes at 115,200 baud, with no bad access flagged.  Its 16 byte FIFO fills
+    while MPU1's kernal is in its waiting loop (KernalWaitForProcess, KernalReceiveMessage, KernalNextProcess) with
+    interrupts off, just after a copy.  Without KernalCopCall's look at register 1 it passes.  The kernal before the change
+    got to 13 or 14 of the 16 bytes in the same place, so it may only be the timing that moved: not known yet.
 
 
 Not covered
