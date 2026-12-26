@@ -2817,3 +2817,47 @@ namespace N { template<class T> int F(T*, int); class C { static int v; friend i
 template<class T> int F(T*, int) { return 1; }
 template<class T> int N::F(T*, int) { return N::C::v; }
 int main() { return N::F((int*)0, 1); }
+
+### TempArgumentDependentTypeFunction | 50 | 14.3.2 [temp.arg.nontype] p1, 14.1 [temp.param] p4: template<class T, T P> takes a function where T is a pointer or a reference to one: the only one of its name, the overload, a static member, a template's instance
+struct S { int v; };
+int g(S s, int n) { return s.v + n; }
+int f(int n) { return n; }
+int f(long n) { return n + 1; }
+struct X { static int s(int n) { return n + 3; } };
+template<class U> U t(U n) { return n + 4; }
+template<class R> struct A { typedef R (*P)(R); };
+template<class T, T P> struct C { static int Call(S s, int n) { return P(s, n); } };
+template<class T, T P> int Call(int n) { return P(n); }
+template<class T, typename A<T>::P P> T Named(T n) { return P(n); }
+template<class T> struct W { template<T P> static int Call(int n) { return P(n); } };
+constexpr int k(int n) { return n + 1; }
+template<class T, T P> struct K { static const int v = P(1); };
+typedef int (*F)(int);
+int main()
+{
+	S s = { 3 };
+	int a[K<F, k>::v];
+	return C<int (*)(S, int), &g>::Call(s, 4) + Call<F, f>(1) + Call<int (*)(long), &f>(1) + Call<int (&)(int), f>(1) + Call<F, &X::s>(4)
+		+ Call<F, &t<int>>(4) + Call<F, t>(4) + Named<int, f>(6) + W<F>::Call<f>(7) + sizeof(a) / sizeof(int) + (K<F, k>::v == 2);
+}
+
+### TempArgumentDependentTypeObject | 28 | 14.3.2 [temp.arg.nontype] p1: an object where T is a pointer or a reference to one, and a member where it is a pointer to member
+int n = 5;
+int m = 4;
+struct X { int v; int f(int n) { return n + v; } };
+template<class T, T P> int Get() { return *P; }
+template<class T, T R> int Read() { return R; }
+template<class T, T P> int Field(X& x) { return x.*P; }
+template<class T, T P> int Call(X& x, int n) { return (x.*P)(n); }
+template<class T, T* P> struct G { static int V() { return *P; } };
+int main() { X x = { 3 }; return Get<int*, &n>() + Read<int&, m>() + Field<int X::*, &X::v>(x) + Call<int (X::*)(int), &X::f>(x, 4) + G<int, &n>::V() + G<int, &m>::V(); }
+
+### TempArgumentDependentTypeOtherRefused | REFUSED | 14.3.2 [temp.arg.nontype] p5: a function of another type than T's isn't converted
+int g(int n) { return n; }
+template<class T, T P> int Call(int n) { return P(n); }
+int main() { return Call<int (*)(long), &g>(5); }
+
+### TempArgumentFunctionOtherTypeRefused | REFUSED | 14.3.2 [temp.arg.nontype] p5: nor where the parameter's type is written
+int g(int n) { return n; }
+template<int (*P)(long)> int Call(int n) { return P(n); }
+int main() { return Call<&g>(5); }

@@ -10893,6 +10893,95 @@ static const SConformanceCase gasConformanceClause5[] =
 		"int g(int n) { return n; }\n"
 		"int main() { return P{ &g } == P(0); }\n"
 	},
+	//5.19 [expr.const] p2: a call through a constant pointer to a constexpr function is a constant: p(3), (*p)(3), a reference's, an array's, a field's, one a function returns, a class's conversion to one, a local's, a double's
+	{
+		"ConstantCallThroughPointer", 33,
+		"constexpr int g(int n) { return n + 1; }\n"
+		"constexpr int h(int n) { return n * 2; }\n"
+		"constexpr double d(int n) { return n + 0.5; }\n"
+		"constexpr int (*Pick(bool b))(int) { return b ? g : h; }\n"
+		"struct F { typedef int (*P)(int); P p; constexpr F(P q) : p(q) { } constexpr operator P() const { return p; } };\n"
+		"constexpr int (*p)(int) = g;\n"
+		"constexpr int (&r)(int) = h;\n"
+		"constexpr int (*t[2])(int) = { g, h };\n"
+		"constexpr double (*q)(int) = &d;\n"
+		"constexpr F f(h);\n"
+		"template<int N> struct I { static const int v = N; };\n"
+		"int a[p(3)];\n"
+		"enum { E = (*p)(4), D = t[1](2) };\n"
+		"static_assert(r(3) == 6 && f.p(2) == 4 && Pick(false)(4) == 8 && q(1) > 1.25, \"\");\n"
+		"int main()\n"
+		"{\n"
+		"	constexpr int (*l)(int) = h;\n"
+		"	constexpr int k = l(5);\n"
+		"	int s = 0;\n"
+		"	switch (k) { case f(5): s = 1; break; case p(8): s = 100; }\n"
+		"	return sizeof(a) / sizeof(a[0]) + E + D + I<Pick(true)(2)>::v + k + (int)q(6) + s;\n"
+		"}\n"
+	},
+	//5.19 [expr.const] p2, 5.5 [expr.mptr.oper] p2: and through a constant pointer to a constexpr member function, a base's whose object is moved among them; a data member's is read
+	{
+		"ConstantCallThroughMemberPointer", 24,
+		"struct Z { int z; constexpr Z() : z(5) { } };\n"
+		"struct X { int v; constexpr X(int n) : v(n) { } constexpr int f(int n) const { return n + v; } };\n"
+		"struct Y : Z, X { constexpr Y(int n) : X(n) { } };\n"
+		"constexpr int (X::*p)(int) const = &X::f;\n"
+		"constexpr int (Y::*q)(int) const = &X::f;\n"
+		"constexpr int (Y::*z)(int) const = nullptr;\n"
+		"constexpr int Y::*m = &X::v;\n"
+		"constexpr X x(2);\n"
+		"constexpr Y y(3);\n"
+		"int a[(x.*p)(4)];\n"
+		"int b[y.*m];\n"
+		"static_assert(q != nullptr && z == nullptr && q == &X::f && m == &Y::v && m != &Y::z, \"\");\n"
+		"int main() { switch (8) { case ((&y)->*q)(5): return sizeof(a) / sizeof(int) + sizeof(b) / sizeof(int) + 15; } return 0; }\n"
+	},
+	//5.19 [expr.const] p2.2: the function it is to must be constexpr
+	{
+		"ConstantCallThroughPointerNotConstexprRefused", CONFORMANCE_REFUSED,
+		"int g(int n) { return n + 1; }\n"
+		"constexpr int (*p)(int) = g;\n"
+		"int a[p(3)];\n"
+		"int main() { return 0; }\n"
+	},
+	//5.19 [expr.const] p2.9: and the pointer a constant
+	{
+		"ConstantCallThroughPointerNotConstantRefused", CONFORMANCE_REFUSED,
+		"constexpr int g(int n) { return n + 1; }\n"
+		"int (*p)(int) = g;\n"
+		"int a[p(3)];\n"
+		"int main() { return 0; }\n"
+	},
+	//5.19 [expr.const] p2: nor is a null pointer called
+	{
+		"ConstantCallThroughNullPointerRefused", CONFORMANCE_REFUSED,
+		"constexpr int (*p)(int) = 0;\n"
+		"int a[p(3)];\n"
+		"int main() { return 0; }\n"
+	},
+	//5.19 [expr.const] p2.2: a member function must be constexpr as well
+	{
+		"ConstantCallThroughMemberPointerNotConstexprRefused", CONFORMANCE_REFUSED,
+		"struct X { int v; constexpr X(int n) : v(n) { } int f(int n) const { return n + v; } };\n"
+		"constexpr X x(3);\n"
+		"constexpr int (X::*p)(int) const = &X::f;\n"
+		"int a[(x.*p)(4)];\n"
+		"int main() { return 0; }\n"
+	},
+	//5.19 [expr.const] p2.13: a pointer cast to a number is no constant, however wide the number
+	{
+		"ConstantAddressAsPointerWideNumberRefused", CONFORMANCE_REFUSED,
+		"int g;\n"
+		"static_assert((unsigned long)&g != 0, \"\");\n"
+		"int main() { return 0; }\n"
+	},
+	//5.19 [expr.const] p2.13: nor one wider than the pointer
+	{
+		"ConstantAddressAsWideNumberRefused", CONFORMANCE_REFUSED,
+		"int g;\n"
+		"static_assert((long long)&g != 0, \"\");\n"
+		"int main() { return 0; }\n"
+	},
 };
 
 
@@ -32017,6 +32106,58 @@ static const SConformanceCase gasConformanceClause14[] =
 		"template<class T> int F(T*, int) { return 1; }\n"
 		"template<class T> int N::F(T*, int) { return N::C::v; }\n"
 		"int main() { return N::F((int*)0, 1); }\n"
+	},
+	//14.3.2 [temp.arg.nontype] p1, 14.1 [temp.param] p4: template<class T, T P> takes a function where T is a pointer or a reference to one: the only one of its name, the overload, a static member, a template's instance
+	{
+		"TempArgumentDependentTypeFunction", 50,
+		"struct S { int v; };\n"
+		"int g(S s, int n) { return s.v + n; }\n"
+		"int f(int n) { return n; }\n"
+		"int f(long n) { return n + 1; }\n"
+		"struct X { static int s(int n) { return n + 3; } };\n"
+		"template<class U> U t(U n) { return n + 4; }\n"
+		"template<class R> struct A { typedef R (*P)(R); };\n"
+		"template<class T, T P> struct C { static int Call(S s, int n) { return P(s, n); } };\n"
+		"template<class T, T P> int Call(int n) { return P(n); }\n"
+		"template<class T, typename A<T>::P P> T Named(T n) { return P(n); }\n"
+		"template<class T> struct W { template<T P> static int Call(int n) { return P(n); } };\n"
+		"constexpr int k(int n) { return n + 1; }\n"
+		"template<class T, T P> struct K { static const int v = P(1); };\n"
+		"typedef int (*F)(int);\n"
+		"int main()\n"
+		"{\n"
+		"	S s = { 3 };\n"
+		"	int a[K<F, k>::v];\n"
+		"	return C<int (*)(S, int), &g>::Call(s, 4) + Call<F, f>(1) + Call<int (*)(long), &f>(1) + Call<int (&)(int), f>(1) + Call<F, &X::s>(4)\n"
+		"		+ Call<F, &t<int>>(4) + Call<F, t>(4) + Named<int, f>(6) + W<F>::Call<f>(7) + sizeof(a) / sizeof(int) + (K<F, k>::v == 2);\n"
+		"}\n"
+	},
+	//14.3.2 [temp.arg.nontype] p1: an object where T is a pointer or a reference to one, and a member where it is a pointer to member
+	{
+		"TempArgumentDependentTypeObject", 28,
+		"int n = 5;\n"
+		"int m = 4;\n"
+		"struct X { int v; int f(int n) { return n + v; } };\n"
+		"template<class T, T P> int Get() { return *P; }\n"
+		"template<class T, T R> int Read() { return R; }\n"
+		"template<class T, T P> int Field(X& x) { return x.*P; }\n"
+		"template<class T, T P> int Call(X& x, int n) { return (x.*P)(n); }\n"
+		"template<class T, T* P> struct G { static int V() { return *P; } };\n"
+		"int main() { X x = { 3 }; return Get<int*, &n>() + Read<int&, m>() + Field<int X::*, &X::v>(x) + Call<int (X::*)(int), &X::f>(x, 4) + G<int, &n>::V() + G<int, &m>::V(); }\n"
+	},
+	//14.3.2 [temp.arg.nontype] p5: a function of another type than T's isn't converted
+	{
+		"TempArgumentDependentTypeOtherRefused", CONFORMANCE_REFUSED,
+		"int g(int n) { return n; }\n"
+		"template<class T, T P> int Call(int n) { return P(n); }\n"
+		"int main() { return Call<int (*)(long), &g>(5); }\n"
+	},
+	//14.3.2 [temp.arg.nontype] p5: nor where the parameter's type is written
+	{
+		"TempArgumentFunctionOtherTypeRefused", CONFORMANCE_REFUSED,
+		"int g(int n) { return n; }\n"
+		"template<int (*P)(long)> int Call(int n) { return P(n); }\n"
+		"int main() { return Call<&g>(5); }\n"
 	},
 	//14.5.2 [temp.mem] p2: a local class has no member templates
 	{

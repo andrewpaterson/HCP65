@@ -333,3 +333,76 @@ int main() { return P{ &l } != 0; }
 typedef int (*P)(long);
 int g(int n) { return n; }
 int main() { return P{ &g } == P(0); }
+
+### ConstantCallThroughPointer | 33 | 5.19 [expr.const] p2: a call through a constant pointer to a constexpr function is a constant: p(3), (*p)(3), a reference's, an array's, a field's, one a function returns, a class's conversion to one, a local's, a double's
+constexpr int g(int n) { return n + 1; }
+constexpr int h(int n) { return n * 2; }
+constexpr double d(int n) { return n + 0.5; }
+constexpr int (*Pick(bool b))(int) { return b ? g : h; }
+struct F { typedef int (*P)(int); P p; constexpr F(P q) : p(q) { } constexpr operator P() const { return p; } };
+constexpr int (*p)(int) = g;
+constexpr int (&r)(int) = h;
+constexpr int (*t[2])(int) = { g, h };
+constexpr double (*q)(int) = &d;
+constexpr F f(h);
+template<int N> struct I { static const int v = N; };
+int a[p(3)];
+enum { E = (*p)(4), D = t[1](2) };
+static_assert(r(3) == 6 && f.p(2) == 4 && Pick(false)(4) == 8 && q(1) > 1.25, "");
+int main()
+{
+	constexpr int (*l)(int) = h;
+	constexpr int k = l(5);
+	int s = 0;
+	switch (k) { case f(5): s = 1; break; case p(8): s = 100; }
+	return sizeof(a) / sizeof(a[0]) + E + D + I<Pick(true)(2)>::v + k + (int)q(6) + s;
+}
+
+### ConstantCallThroughMemberPointer | 24 | 5.19 [expr.const] p2, 5.5 [expr.mptr.oper] p2: and through a constant pointer to a constexpr member function, a base's whose object is moved among them; a data member's is read
+struct Z { int z; constexpr Z() : z(5) { } };
+struct X { int v; constexpr X(int n) : v(n) { } constexpr int f(int n) const { return n + v; } };
+struct Y : Z, X { constexpr Y(int n) : X(n) { } };
+constexpr int (X::*p)(int) const = &X::f;
+constexpr int (Y::*q)(int) const = &X::f;
+constexpr int (Y::*z)(int) const = nullptr;
+constexpr int Y::*m = &X::v;
+constexpr X x(2);
+constexpr Y y(3);
+int a[(x.*p)(4)];
+int b[y.*m];
+static_assert(q != nullptr && z == nullptr && q == &X::f && m == &Y::v && m != &Y::z, "");
+int main() { switch (8) { case ((&y)->*q)(5): return sizeof(a) / sizeof(int) + sizeof(b) / sizeof(int) + 15; } return 0; }
+
+### ConstantCallThroughPointerNotConstexprRefused | REFUSED | 5.19 [expr.const] p2.2: the function it is to must be constexpr
+int g(int n) { return n + 1; }
+constexpr int (*p)(int) = g;
+int a[p(3)];
+int main() { return 0; }
+
+### ConstantCallThroughPointerNotConstantRefused | REFUSED | 5.19 [expr.const] p2.9: and the pointer a constant
+constexpr int g(int n) { return n + 1; }
+int (*p)(int) = g;
+int a[p(3)];
+int main() { return 0; }
+
+### ConstantCallThroughNullPointerRefused | REFUSED | 5.19 [expr.const] p2: nor is a null pointer called
+constexpr int (*p)(int) = 0;
+int a[p(3)];
+int main() { return 0; }
+
+### ConstantCallThroughMemberPointerNotConstexprRefused | REFUSED | 5.19 [expr.const] p2.2: a member function must be constexpr as well
+struct X { int v; constexpr X(int n) : v(n) { } int f(int n) const { return n + v; } };
+constexpr X x(3);
+constexpr int (X::*p)(int) const = &X::f;
+int a[(x.*p)(4)];
+int main() { return 0; }
+
+### ConstantAddressAsPointerWideNumberRefused | REFUSED | 5.19 [expr.const] p2.13: a pointer cast to a number is no constant, however wide the number
+int g;
+static_assert((unsigned long)&g != 0, "");
+int main() { return 0; }
+
+### ConstantAddressAsWideNumberRefused | REFUSED | 5.19 [expr.const] p2.13: nor one wider than the pointer
+int g;
+static_assert((long long)&g != 0, "");
+int main() { return 0; }
