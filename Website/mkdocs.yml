@@ -107,6 +107,9 @@ nav:
       - Quick Start: compiler/quick-start.md
       - Building Programs: compiler/building.md
       - Supported C++: compiler/language.md
+      - Libc65: compiler/libc65.md
+      - W65C816 Assembler: compiler/assembler-w65c816.md
+      - Linker and Outputs: compiler/linker.md
       - Reference:
           - compiler/reference/index.md
           - Diagnostics: compiler/reference/diagnostics.md
@@ -138,6 +141,8 @@ nav:
           - Special Member Functions: compiler/reference/special.md
           - Overloading: compiler/reference/overloading.md
           - Templates: compiler/reference/templates.md
+          - Template Instantiation: compiler/reference/templates-instantiation.md
+          - Template Argument Deduction: compiler/reference/templates-deduction.md
           - Exception Handling: compiler/reference/exceptions.md
           - Language Support Library: compiler/reference/library.md
       - Inside the Compiler: compiler/inside.md
@@ -146,9 +151,6 @@ nav:
       - Peephole Passes: compiler/peephole.md
       - W65C816 Code: compiler/w65c816.md
       - 65C64 Code: compiler/65c64.md
-      - W65C816 Assembler: compiler/assembler-w65c816.md
-      - Linker and Outputs: compiler/linker.md
-      - Libc65: compiler/libc65.md
       - Listings, Profiling and Testing: compiler/testing.md
       - Design:
           - compiler/design/index.md
