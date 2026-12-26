@@ -163,3 +163,21 @@ Found from the UART Board's ~Device Enable, 2026-12-25
    RN9), and nothing reads them.  B12's pins and the Device Interrupts board's labels are renamed ~{Reset} to match,
    and that board's wiring doesn't change.  The Processor Board's test program reads both registers back.  The PCB is
    still to be updated and routed.
+
+
+For the Bad Access board, 2026-12-26
+------------------------------------
+
+16. The Bad Access board needs a socket (B24), and three nets changed
+
+   Not a fault: a new daughter board, which tells the kernal of a user program's access to a bank it hasn't (Bad Access
+   Detection.txt).
+
+   In the schematic 2026-12-26:
+     - ~{INT} is a net of its own, from Device Interrupts (B12 pin 39) to B24 pin 27.  B24 pin 26 drives ~{IRQ}, so with
+       the socket empty its pins 26 and 27 need a jumper, or no device's interrupt reaches the processor.
+     - Board Presence's S11 (B20 pin 28) is B24's presence and not GND.
+     - B6 pin 54 (~{Kernal}) and B5 pin 13 (~{Bad Access Select}, register 1) go to B24.
+
+   On the PCB Instruction Code (B17) has moved up 3.81mm to make the room, without its tracks.  B24 is still to be added
+   and placed, and all of it routed.
