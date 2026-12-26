@@ -3342,3 +3342,28 @@ template<class U> struct C { friend int F(int n) { return n; } };
 C<int> a;
 C<char> b;
 int main() { return 0; }
+
+### TempDependentStaticFunction | 47 | 14.6.2.2 [temp.dep.expr] p3, 4.3 [conv.func] p1: a dependent name that is a static member function, where no type is wanted: for auto, auto&, a deduced parameter, decltype and a comparison
+struct S { static int k(int n) { return n + 5; } };
+template<class T> struct W { static T k(T n) { return n + 6; } };
+template<class T, class U> struct Same { static const int v = 0; };
+template<class T> struct Same<T, T> { static const int v = 1; };
+template<class F> int Do(F f) { return f(0); }
+template<class F> int Ref(F& f) { return f(1); }
+template<class T> int Get()
+{
+	auto p = T::k;
+	auto& r = T::k;
+	decltype(T::k)* q = T::k;
+	return p(0) + r(1) + Do(T::k) + Ref(T::k) + (p == T::k) + q(2) * Same<decltype(T::k), int(int)>::v * Same<decltype((T::k)), int(&)(int)>::v;
+}
+template<class U> struct D : S { int F() { auto p = D::k; return p(1); } };
+template<class U> int Of() { auto p = W<U>::k; return p(2); }
+int main() { D<int> d; return Get<S>() + d.F() + Of<int>() + 3; }
+
+### TempDependentStaticFunctionOverloaded | 2 | 14.8.2 [temp.deduct] p8: one that is overloaded has no type, which is no error where a template's arguments are deduced
+struct S { static int k(int n) { return n; } static int k(char) { return 1; } };
+struct U { static int k(int) { return 2; } };
+template<class T> decltype(T::k)* F(int) { return T::k; }
+template<class T> int F(...) { return 1; }
+int main() { return F<U>(0)(1) * F<S>(0); }

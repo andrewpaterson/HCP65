@@ -33231,6 +33231,35 @@ static const SConformanceCase gasConformanceClause14[] =
 		"C<char> b;\n"
 		"int main() { return 0; }\n"
 	},
+	//14.6.2.2 [temp.dep.expr] p3, 4.3 [conv.func] p1: a dependent name that is a static member function, where no type is wanted: for auto, auto&, a deduced parameter, decltype and a comparison
+	{
+		"TempDependentStaticFunction", 47,
+		"struct S { static int k(int n) { return n + 5; } };\n"
+		"template<class T> struct W { static T k(T n) { return n + 6; } };\n"
+		"template<class T, class U> struct Same { static const int v = 0; };\n"
+		"template<class T> struct Same<T, T> { static const int v = 1; };\n"
+		"template<class F> int Do(F f) { return f(0); }\n"
+		"template<class F> int Ref(F& f) { return f(1); }\n"
+		"template<class T> int Get()\n"
+		"{\n"
+		"	auto p = T::k;\n"
+		"	auto& r = T::k;\n"
+		"	decltype(T::k)* q = T::k;\n"
+		"	return p(0) + r(1) + Do(T::k) + Ref(T::k) + (p == T::k) + q(2) * Same<decltype(T::k), int(int)>::v * Same<decltype((T::k)), int(&)(int)>::v;\n"
+		"}\n"
+		"template<class U> struct D : S { int F() { auto p = D::k; return p(1); } };\n"
+		"template<class U> int Of() { auto p = W<U>::k; return p(2); }\n"
+		"int main() { D<int> d; return Get<S>() + d.F() + Of<int>() + 3; }\n"
+	},
+	//14.8.2 [temp.deduct] p8: one that is overloaded has no type, which is no error where a template's arguments are deduced
+	{
+		"TempDependentStaticFunctionOverloaded", 2,
+		"struct S { static int k(int n) { return n; } static int k(char) { return 1; } };\n"
+		"struct U { static int k(int) { return 2; } };\n"
+		"template<class T> decltype(T::k)* F(int) { return T::k; }\n"
+		"template<class T> int F(...) { return 1; }\n"
+		"int main() { return F<U>(0)(1) * F<S>(0); }\n"
+	},
 	//14.5.2 [temp.mem] p2: a local class has no member templates
 	{
 		"TempLocalClassMemberTemplateRefused", CONFORMANCE_REFUSED,
