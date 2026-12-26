@@ -1410,6 +1410,7 @@ static bool ScanIsSpace(char c)
 
 static int ScanDigit(char c)
 {
+	//noinspection DuplicatedCode: BaseLib's IntelHexDigit, which the C library can't call.
 	if ((c >= '0') && (c <= '9'))
 	{
 		return c - '0';
