@@ -5764,7 +5764,7 @@
 			(justify right)
 		)
 	)
-	(gr_text "M0"
+	(gr_text "~{PHI2}"
 		(at 21.717 2.54 0)
 		(layer "F.SilkS")
 		(uuid "084ec402-e716-4a54-aa6d-014bf7fdc3d9")

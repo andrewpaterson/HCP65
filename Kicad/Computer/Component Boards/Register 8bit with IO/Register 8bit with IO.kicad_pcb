@@ -3581,7 +3581,7 @@
 			(justify left)
 		)
 	)
-	(gr_text "~{OE}"
+	(gr_text "~{RES}"
 		(at 14.224 0 0)
 		(layer "F.SilkS")
 		(uuid "dfebd0e1-084a-48d2-b136-5a11a8ad97a7")
