@@ -10,7 +10,7 @@
 		(rev "V0")
 	)
 	(lib_symbols
-		(symbol "Analog_Devices:ADV7125KSTZ50"
+		(symbol "Analog_Devices:ADV7125KSTZ140"
 			(pin_names
 				(offset 0.762)
 			)
@@ -25,7 +25,7 @@
 					)
 				)
 			)
-			(property "Value" "ADV7125KSTZ50"
+			(property "Value" "ADV7125KSTZ140"
 				(at 21.9075 3.2385 0)
 				(effects
 					(font
@@ -62,7 +62,7 @@
 					)
 				)
 			)
-			(property "Mouser Part Number" "584-ADV7125KSTZ50"
+			(property "Mouser Part Number" "584-ADV7125KSTZ140"
 				(at 35.56 -101.6 0)
 				(effects
 					(font
@@ -72,7 +72,7 @@
 					(hide yes)
 				)
 			)
-			(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Analog-Devices/ADV7125KSTZ50?qs=WIvQP4zGanjK%2FbawCg5VAQ%3D%3D"
+			(property "Mouser Price/Stock" ""
 				(at 35.56 -104.14 0)
 				(effects
 					(font
@@ -92,7 +92,7 @@
 					(hide yes)
 				)
 			)
-			(property "Manufacturer_Part_Number" "ADV7125KSTZ50"
+			(property "Manufacturer_Part_Number" "ADV7125KSTZ140"
 				(at 35.56 -109.22 0)
 				(effects
 					(font
@@ -111,7 +111,7 @@
 					(hide yes)
 				)
 			)
-			(property "Garbage" "ADV7125KSTZ50, Video DAC Triple, 8 bit- 50Msps +/-5%FSR Parallel, 48-Pin LQFP"
+			(property "Garbage" "ADV7125KSTZ140, Video DAC Triple, 8 bit- 140Msps +/-5%FSR Parallel, 48-Pin LQFP"
 				(at 0 0 0)
 				(effects
 					(font
@@ -120,7 +120,7 @@
 					(hide yes)
 				)
 			)
-			(symbol "ADV7125KSTZ50_0_0"
+			(symbol "ADV7125KSTZ140_0_0"
 				(pin passive line
 					(at 0 0 0)
 					(length 5.08)
@@ -878,7 +878,7 @@
 					)
 				)
 			)
-			(symbol "ADV7125KSTZ50_0_1"
+			(symbol "ADV7125KSTZ140_0_1"
 				(polyline
 					(pts
 						(xy 5.08 1.905) (xy 35.56 1.905) (xy 35.56 -90.805) (xy 5.08 -90.805) (xy 5.08 1.905)
@@ -892,7 +892,7 @@
 					)
 				)
 			)
-			(symbol "ADV7125KSTZ50_1_0"
+			(symbol "ADV7125KSTZ140_1_0"
 				(pin passive line
 					(at 0 -81.28 0)
 					(length 5.08)
@@ -9967,7 +9967,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Analog_Devices:ADV7125KSTZ50")
+		(lib_id "Analog_Devices:ADV7125KSTZ140")
 		(at 218.44 25.4 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -9983,7 +9983,7 @@
 				)
 			)
 		)
-		(property "Value" "ADV7125KSTZ50"
+		(property "Value" "ADV7125KSTZ140"
 			(at 240.3475 22.1615 0)
 			(effects
 				(font
@@ -10020,7 +10020,7 @@
 				)
 			)
 		)
-		(property "Mouser Part Number" "584-ADV7125KSTZ50"
+		(property "Mouser Part Number" "584-ADV7125KSTZ140"
 			(at 254 127 0)
 			(effects
 				(font
@@ -10030,7 +10030,7 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Analog-Devices/ADV7125KSTZ50?qs=WIvQP4zGanjK%2FbawCg5VAQ%3D%3D"
+		(property "Mouser Price/Stock" ""
 			(at 254 129.54 0)
 			(effects
 				(font
@@ -10050,7 +10050,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer_Part_Number" "ADV7125KSTZ50"
+		(property "Manufacturer_Part_Number" "ADV7125KSTZ140"
 			(at 254 134.62 0)
 			(effects
 				(font
@@ -10069,7 +10069,7 @@
 				(hide yes)
 			)
 		)
-		(property "Garbage" "ADV7125KSTZ50, Video DAC Triple, 8 bit- 50Msps +/-5%FSR Parallel, 48-Pin LQFP"
+		(property "Garbage" "ADV7125KSTZ140, Video DAC Triple, 8 bit- 140Msps +/-5%FSR Parallel, 48-Pin LQFP"
 			(at 218.44 25.4 0)
 			(effects
 				(font

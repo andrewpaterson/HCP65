@@ -28,6 +28,10 @@ HCP65 Video DAC - schematic faults
 
    Fix: the ADV7125KSTZ140, or drop the two fastest clocks.
 
+   Fixed in the schematic 2026-12-26: IC1 is the ADV7125KSTZ140, rated to 140MHz, in the same package with the same
+   pins, and I have one.  The PCB only needs updating.  1024x768 also needs Video Board - Signals fault 9 and Video
+   Board - Memory fault 3 fixed.
+
 
 3. The outputs are about a third too bright for VGA
 
