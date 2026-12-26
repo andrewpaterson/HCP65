@@ -314,3 +314,22 @@ int main() { return A::f(); }
 ### ConstantMemberFunctionNestedConstructorRefused | REFUSED | 5.19 [expr.const] p2: a function of the class being defined has no body yet in a static member's initialiser, a nested class's constructor
 struct A { struct P { int x; constexpr P(int a) : x(a) { } }; static constexpr P p = P(3); };
 int main() { return A::p.x; }
+
+### ExprBracedPointer | 3 | 5.2.3 [expr.type.conv] p3: T{v} initialises a pointer as T t{v}; does: from a pointer that converts, a null one, a function of the type
+typedef const int* P;
+typedef int (*F)(int);
+struct B { int v; };
+struct D : B { };
+typedef B* PB;
+int g(int n) { return n; }
+int main() { int i = 1; D d; d.v = 1; return *P{ &i } + (P{ 0 } == 0) * F{ g }(0) + F{ &g }(1) + PB{ &d }->v + (P{ } != 0); }
+
+### ExprBracedPointerOtherTypeRefused | REFUSED | 5.2.3 [expr.type.conv] p3, 8.5.4 [dcl.init.list] p3: it is no cast: a pointer to another type is refused
+typedef int* P;
+long l;
+int main() { return P{ &l } != 0; }
+
+### ExprBracedPointerOtherFunctionRefused | REFUSED | 5.2.3 [expr.type.conv] p3, 13.4 [over.over] p7: nor a function of another type
+typedef int (*P)(long);
+int g(int n) { return n; }
+int main() { return P{ &g } == P(0); }

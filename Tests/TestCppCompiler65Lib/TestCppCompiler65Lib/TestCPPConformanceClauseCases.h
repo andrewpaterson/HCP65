@@ -10846,6 +10846,31 @@ static const SConformanceCase gasConformanceClause5[] =
 		"struct A { struct P { int x; constexpr P(int a) : x(a) { } }; static constexpr P p = P(3); };\n"
 		"int main() { return A::p.x; }\n"
 	},
+	//5.2.3 [expr.type.conv] p3: T{v} initialises a pointer as T t{v}; does: from a pointer that converts, a null one, a function of the type
+	{
+		"ExprBracedPointer", 3,
+		"typedef const int* P;\n"
+		"typedef int (*F)(int);\n"
+		"struct B { int v; };\n"
+		"struct D : B { };\n"
+		"typedef B* PB;\n"
+		"int g(int n) { return n; }\n"
+		"int main() { int i = 1; D d; d.v = 1; return *P{ &i } + (P{ 0 } == 0) * F{ g }(0) + F{ &g }(1) + PB{ &d }->v + (P{ } != 0); }\n"
+	},
+	//5.2.3 [expr.type.conv] p3, 8.5.4 [dcl.init.list] p3: it is no cast: a pointer to another type is refused
+	{
+		"ExprBracedPointerOtherTypeRefused", CONFORMANCE_REFUSED,
+		"typedef int* P;\n"
+		"long l;\n"
+		"int main() { return P{ &l } != 0; }\n"
+	},
+	//5.2.3 [expr.type.conv] p3, 13.4 [over.over] p7: nor a function of another type
+	{
+		"ExprBracedPointerOtherFunctionRefused", CONFORMANCE_REFUSED,
+		"typedef int (*P)(long);\n"
+		"int g(int n) { return n; }\n"
+		"int main() { return P{ &g } == P(0); }\n"
+	},
 };
 
 
@@ -26419,6 +26444,114 @@ static const SConformanceCase gasConformanceClause13[] =
 		"	int a[N::operator\"\" _m(7)];\n"
 		"	return operator\"\" _k(5ull) + operator\"\" _k(\"abc\", 3) * 10 + p(1) + sizeof(a) / sizeof(int);\n"
 		"}\n"
+	},
+	//13.4 [over.over] p7, 8.3.5 [dcl.fct] p5: the only function of a name for a pointer to its type, written another way (a parameter's const, a typedef), and by a constructor; and for another type by a cast
+	{
+		"OverAddressSameType", 26,
+		"typedef int F(int);\n"
+		"struct S { int v; };\n"
+		"F Named;\n"
+		"int Named(int n) { return n; }\n"
+		"int Constant(const int n) { return n; }\n"
+		"int Object(S s) { return s.v; }\n"
+		"struct B { int (*p)(int); B(int (*q)(int)) : p(q) { } };\n"
+		"int main()\n"
+		"{\n"
+		"	F* p = Named;\n"
+		"	int (*q)(int);\n"
+		"	int (*r)(const S) = &Object;\n"
+		"	int (*o)(long) = (int (*)(long))Named;\n"
+		"	int (*t)(long) = reinterpret_cast<int (*)(long)>(&Named);\n"
+		"	S s = { 9 };\n"
+		"	B b = Named;\n"
+		"	B c(&Constant);\n"
+		"	q = &Constant;\n"
+		"	return p(1) + q(2) + r(s) + ((int (*)(int))o)(3) + reinterpret_cast<int (*)(int)>(t)(4) + b.p(5) + c.p(2);\n"
+		"}\n"
+	},
+	//13.4 [over.over] p7: there are no conversions between pointers to functions: a pointer isn't given a function with another parameter, though it is the only one of its name
+	{
+		"OverAddressOtherTypeRefused", CONFORMANCE_REFUSED,
+		"struct S { int v; };\n"
+		"int g(S s, int n) { return s.v + n; }\n"
+		"int main() { int (*p)(S, long) = &g; S s = { 1 }; return p(s, 2); }\n"
+	},
+	//13.4 [over.over] p7: nor one with another result
+	{
+		"OverAddressOtherResultRefused", CONFORMANCE_REFUSED,
+		"char g(int n) { return n; }\n"
+		"int main() { int (*p)(int) = g; return p(2); }\n"
+	},
+	//13.4 [over.over] p7: nor one that takes any arguments besides
+	{
+		"OverAddressOtherTypeEllipsisRefused", CONFORMANCE_REFUSED,
+		"int g(int n, ...) { return n; }\n"
+		"int main() { int (*p)(int) = g; return p(2); }\n"
+	},
+	//13.4 [over.over] p7: nor a global one
+	{
+		"OverAddressOtherTypeGlobalRefused", CONFORMANCE_REFUSED,
+		"int g(int n) { return n; }\n"
+		"int (*p)(long) = g;\n"
+		"int main() { return p(2); }\n"
+	},
+	//13.4 [over.over] p1, p7: nor by an assignment
+	{
+		"OverAddressOtherTypeAssignedRefused", CONFORMANCE_REFUSED,
+		"int g(int n) { return n; }\n"
+		"int main() { int (*p)(long); p = g; return p(2); }\n"
+	},
+	//13.4 [over.over] p1, p7: nor is one returned
+	{
+		"OverAddressOtherTypeReturnedRefused", CONFORMANCE_REFUSED,
+		"int g(int n) { return n; }\n"
+		"int (*F())(long) { return g; }\n"
+		"int main() { return F()(2); }\n"
+	},
+	//13.4 [over.over] p1, p7: nor given to a member in a constructor's list
+	{
+		"OverAddressOtherTypeMemberInitialiserRefused", CONFORMANCE_REFUSED,
+		"int g(int n) { return n; }\n"
+		"struct T { int (*p)(long); T() : p(g) { } };\n"
+		"int main() { T t; return t.p(2); }\n"
+	},
+	//13.4 [over.over] p1, p7: nor to an array's element
+	{
+		"OverAddressOtherTypeElementRefused", CONFORMANCE_REFUSED,
+		"int g(int n) { return n; }\n"
+		"int main() { int (*a[2])(long) = { g, g }; return a[0](2); }\n"
+	},
+	//13.4 [over.over] p1, p7: nor to a new aggregate's field
+	{
+		"OverAddressOtherTypeFieldRefused", CONFORMANCE_REFUSED,
+		"int g(int n) { return n; }\n"
+		"struct P { int (*p)(long); };\n"
+		"int main() { P* q = new P{ g }; return q->p(2); }\n"
+	},
+	//13.4 [over.over] p1, p7: nor as a default argument
+	{
+		"OverAddressOtherTypeDefaultArgumentRefused", CONFORMANCE_REFUSED,
+		"int g(int n) { return n; }\n"
+		"int f(int (*p)(long) = g) { return p(2); }\n"
+		"int main() { return f(); }\n"
+	},
+	//13.4 [over.over] p3, p7: a static member function is one of them
+	{
+		"OverAddressOtherTypeStaticMemberRefused", CONFORMANCE_REFUSED,
+		"struct X { static int f(int n) { return n; } };\n"
+		"int main() { int (*p)(long) = &X::f; return p(2); }\n"
+	},
+	//13.4 [over.over] p7: and so is a function template's instance
+	{
+		"OverAddressOtherTypeInstanceRefused", CONFORMANCE_REFUSED,
+		"template<class T> T g(T n) { return n; }\n"
+		"int main() { int (*p)(long) = &g<int>; return p(2); }\n"
+	},
+	//13.4 [over.over] p1, 5.2.9 [expr.static.cast] p2: static_cast makes no function pointer of another type either
+	{
+		"OverAddressOtherTypeStaticCastRefused", CONFORMANCE_REFUSED,
+		"int g(int n) { return n + 1; }\n"
+		"int main() { int (*p)(long) = static_cast<int (*)(long)>(&g); return p(2); }\n"
 	},
 };
 
