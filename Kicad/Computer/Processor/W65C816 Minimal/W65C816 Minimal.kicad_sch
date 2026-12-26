@@ -6523,12 +6523,6 @@
 		(uuid "3224ff0f-4dc7-425b-b96c-64ba16ad0467")
 	)
 	(junction
-		(at 191.77 45.72)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "4ec90e37-89a8-4e34-b2cc-28a8828ab37b")
-	)
-	(junction
 		(at 248.92 157.48)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -7540,16 +7534,6 @@
 	)
 	(wire
 		(pts
-			(xy 191.77 40.64) (xy 191.77 45.72)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "75cf19ea-a68c-4174-84e0-5bdc42dba69c")
-	)
-	(wire
-		(pts
 			(xy 165.1 109.22) (xy 165.1 118.11)
 		)
 		(stroke
@@ -8137,16 +8121,6 @@
 			(type default)
 		)
 		(uuid "cefec799-dfbb-4d50-b303-2ad928e4b793")
-	)
-	(wire
-		(pts
-			(xy 194.31 40.64) (xy 191.77 40.64)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "cfce61d9-f1d4-4f9e-b27e-2f193101953e")
 	)
 	(wire
 		(pts
@@ -8977,16 +8951,6 @@
 			(justify left bottom)
 		)
 		(uuid "67f5fb98-5ec3-47af-aaed-658aac584751")
-	)
-	(label "3.3V"
-		(at 199.39 40.64 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "6a3410ff-b513-4df4-8637-b8b07749aeb6")
 	)
 	(label "D3_{VHC}"
 		(at 289.56 157.48 0)
@@ -11942,86 +11906,6 @@
 			(project "W65C816 Minimal"
 				(path "/5ce90b85-49a2-4937-86c7-662b0d6f8431"
 					(reference "C2")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "HCP65:R_0805")
-		(at 199.39 40.64 0)
-		(mirror y)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "59c7975a-83ca-4276-a5e4-424953ccb895")
-		(property "Reference" "R4"
-			(at 196.85 38.862 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "6.8KΩ"
-			(at 196.85 42.545 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "SamacSys_Parts:R_0805"
-			(at 181.864 48.26 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 199.39 40.64 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 199.39 40.64 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "83fdc5ed-b145-47f9-b763-eccfb2b1dc51")
-		)
-		(pin "2"
-			(uuid "eb7c542c-ba96-434e-a2bf-dd0513ab9431")
-		)
-		(instances
-			(project "W65C816 Minimal"
-				(path "/5ce90b85-49a2-4937-86c7-662b0d6f8431"
-					(reference "R4")
 					(unit 1)
 				)
 			)

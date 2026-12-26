@@ -68,6 +68,8 @@ inside the read data hold time) apply here too, as this board's bank capture is 
 
    Fix: remove R4 (or take it to 5V).
 
+   Fixed in the schematic 2026-12-26: R4 is gone.  The PCB is still to be updated and routed.
+
 4. Minor: ~{RD} isn't qualified with VDA or VPA (IC3A)
 
    ~{RD} is PHI2 AND R/~W alone.  The W65C816 Breakout qualifies its strobes with VPA + VDA; here VDA and VPA are
