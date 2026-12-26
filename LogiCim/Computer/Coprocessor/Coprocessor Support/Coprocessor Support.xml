@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Coprocessor/Coprocessor Support/Coprocessor Support.kicad_sch" madeWith="12" contents="-6144566209605007246" converted="366164805211081829" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Coprocessor/Coprocessor Support/Coprocessor Support.kicad_sch" madeWith="12" contents="-644448732916818096" converted="2990061596256838030" pinsPlaced="true">
       <Connector reference="J7" pins="32">
         <ConnectorPin number="1" x="160.02000000000001" y="45.719999999999999" supply="5V"/>
         <ConnectorPin number="2" x="160.02000000000001" y="48.259999999999998"/>
@@ -40,57 +40,85 @@
     <Test name="Interrupts" circuit="Coprocessor Support">
       <Column pins="~{Reset}"/>
       <Column pins="CLR"/>
+      <Column pins="~{PHI2}"/>
       <Column pins="CA0..CA19"/>
       <Column pins="INT"/>
       <Column pins="~{INT}"/>
-      <Row cells="0 0 0 L H" note="Reset"/>
-      <Row cells="1 0 0 L H"/>
-      <Row cells="1 0 FFFFF H L" note="Touched"/>
-      <Row cells="1 0 0 H L" note="It stays"/>
-      <Row cells="1 1 0 L H" note="Cleared"/>
-      <Row cells="1 0 0 L H"/>
-      <Row cells="1 0 FFFFF H L" note="Again"/>
-      <Row cells="1 0 1234 H L"/>
-      <Row cells="0 0 1234 L H" note="Reset clears it too"/>
-      <Row cells="1 0 1234 L H"/>
+      <Row cells="0 0 1 0 L H" note="Reset"/>
+      <Row cells="1 0 1 0 L H"/>
+      <Row cells="1 0 0 FFFFF L H" note="Not until the cycle ends"/>
+      <Row cells="1 0 1 FFFFF H L" note="Touched"/>
+      <Row cells="1 0 1 0 H L"/>
+      <Row cells="1 0 0 0 H L" note="It stays"/>
+      <Row cells="1 0 1 0 H L"/>
+      <Row cells="1 1 1 0 L H" note="Cleared"/>
+      <Row cells="1 0 1 0 L H"/>
+      <Row cells="1 0 1 FFFFF L H" note="An address on its way to another"/>
+      <Row cells="1 0 1 1234 L H"/>
+      <Row cells="1 0 0 1234 L H"/>
+      <Row cells="1 0 1 1234 L H" note="is not a touch"/>
+      <Row cells="1 0 0 FFFFF L H"/>
+      <Row cells="1 0 1 FFFFF H L" note="Again"/>
+      <Row cells="0 0 1 1234 L H" note="Reset clears it too"/>
+      <Row cells="1 0 1 1234 L H"/>
     </Test>
     <Test name="No other address interrupts" circuit="Coprocessor Support">
       <Column pins="~{Reset}"/>
       <Column pins="CLR"/>
+      <Column pins="~{PHI2}"/>
       <Column pins="CA0..CA19"/>
       <Column pins="INT"/>
       <Column pins="~{INT}"/>
-      <Row cells="0 0 0 L H" note="Reset"/>
-      <Row cells="1 0 0 L H"/>
-      <Row cells="1 0 FFFFE L H" note="But for bit 0"/>
-      <Row cells="1 0 FFFFD L H" note="But for bit 1"/>
-      <Row cells="1 0 FFFFB L H" note="But for bit 2"/>
-      <Row cells="1 0 FFFF7 L H" note="But for bit 3"/>
-      <Row cells="1 0 FFFEF L H" note="But for bit 4"/>
-      <Row cells="1 0 FFFDF L H" note="But for bit 5"/>
-      <Row cells="1 0 FFFBF L H" note="But for bit 6"/>
-      <Row cells="1 0 FFF7F L H" note="But for bit 7"/>
-      <Row cells="1 0 FFEFF L H" note="But for bit 8"/>
-      <Row cells="1 0 FFDFF L H" note="But for bit 9"/>
-      <Row cells="1 0 FFBFF L H" note="But for bit 10"/>
-      <Row cells="1 0 FF7FF L H" note="But for bit 11"/>
-      <Row cells="1 0 FEFFF L H" note="But for bit 12"/>
-      <Row cells="1 0 FDFFF L H" note="But for bit 13"/>
-      <Row cells="1 0 FBFFF L H" note="But for bit 14"/>
-      <Row cells="1 0 F7FFF L H" note="But for bit 15"/>
-      <Row cells="1 0 EFFFF L H" note="But for bit 16"/>
-      <Row cells="1 0 DFFFF L H" note="But for bit 17"/>
-      <Row cells="1 0 BFFFF L H" note="But for bit 18"/>
-      <Row cells="1 0 7FFFF L H" note="But for bit 19"/>
+      <Row cells="0 0 1 0 L H" note="Reset"/>
+      <Row cells="1 0 1 0 L H"/>
+      <Row cells="1 0 0 FFFFE L H" note="But for bit 0"/>
+      <Row cells="1 0 1 FFFFE L H"/>
+      <Row cells="1 0 0 FFFFD L H" note="But for bit 1"/>
+      <Row cells="1 0 1 FFFFD L H"/>
+      <Row cells="1 0 0 FFFFB L H" note="But for bit 2"/>
+      <Row cells="1 0 1 FFFFB L H"/>
+      <Row cells="1 0 0 FFFF7 L H" note="But for bit 3"/>
+      <Row cells="1 0 1 FFFF7 L H"/>
+      <Row cells="1 0 0 FFFEF L H" note="But for bit 4"/>
+      <Row cells="1 0 1 FFFEF L H"/>
+      <Row cells="1 0 0 FFFDF L H" note="But for bit 5"/>
+      <Row cells="1 0 1 FFFDF L H"/>
+      <Row cells="1 0 0 FFFBF L H" note="But for bit 6"/>
+      <Row cells="1 0 1 FFFBF L H"/>
+      <Row cells="1 0 0 FFF7F L H" note="But for bit 7"/>
+      <Row cells="1 0 1 FFF7F L H"/>
+      <Row cells="1 0 0 FFEFF L H" note="But for bit 8"/>
+      <Row cells="1 0 1 FFEFF L H"/>
+      <Row cells="1 0 0 FFDFF L H" note="But for bit 9"/>
+      <Row cells="1 0 1 FFDFF L H"/>
+      <Row cells="1 0 0 FFBFF L H" note="But for bit 10"/>
+      <Row cells="1 0 1 FFBFF L H"/>
+      <Row cells="1 0 0 FF7FF L H" note="But for bit 11"/>
+      <Row cells="1 0 1 FF7FF L H"/>
+      <Row cells="1 0 0 FEFFF L H" note="But for bit 12"/>
+      <Row cells="1 0 1 FEFFF L H"/>
+      <Row cells="1 0 0 FDFFF L H" note="But for bit 13"/>
+      <Row cells="1 0 1 FDFFF L H"/>
+      <Row cells="1 0 0 FBFFF L H" note="But for bit 14"/>
+      <Row cells="1 0 1 FBFFF L H"/>
+      <Row cells="1 0 0 F7FFF L H" note="But for bit 15"/>
+      <Row cells="1 0 1 F7FFF L H"/>
+      <Row cells="1 0 0 EFFFF L H" note="But for bit 16"/>
+      <Row cells="1 0 1 EFFFF L H"/>
+      <Row cells="1 0 0 DFFFF L H" note="But for bit 17"/>
+      <Row cells="1 0 1 DFFFF L H"/>
+      <Row cells="1 0 0 BFFFF L H" note="But for bit 18"/>
+      <Row cells="1 0 1 BFFFF L H"/>
+      <Row cells="1 0 0 7FFFF L H" note="But for bit 19"/>
+      <Row cells="1 0 1 7FFFF L H"/>
     </Test>
-    <Test name="Chip selects" circuit="Coprocessor Support">
+    <Test name="Chip select" circuit="Coprocessor Support">
       <Column pins="CA0..CA19"/>
-      <Column pins="CAMemory0"/>
       <Column pins="CAMemory1"/>
-      <Row cells="0 L H"/>
-      <Row cells="7FFFF L H" note="The lower 512K"/>
-      <Row cells="80000 H L" note="The upper"/>
-      <Row cells="FFFFE H L"/>
+      <Row cells="0 H"/>
+      <Row cells="7FFFF H" note="The lower 512K"/>
+      <Row cells="80000 L" note="The upper"/>
+      <Row cells="FFFFE L"/>
     </Test>
     <Circuit type="Coprocessor Support" leftPositions="26" rightPositions="26">
       <Logic74Package name="IC4" x="62" y="19" rotation="East" schematicSymbol="0fc66759-8126-4788-a2d1-4efb6fdaf27d" schematicPins="A=3,Y0=6,Y1=4" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1GX04" pinSpacing="2" pinLayout="A=L1,Y0=R0,Y1=R2"/>
@@ -108,7 +136,7 @@
       <Pin name="CA8" x="126" y="106" rotation="West" schematicSymbol="3a9dff24-2ab0-4071-a485-b2c82e8677cf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="14" inverting="false" clockNotch="false" connectorPins="J7 15"/>
       <Pin name="CA7" x="126" y="111" rotation="West" schematicSymbol="3a9dff24-2ab0-4071-a485-b2c82e8677cf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="15" inverting="false" clockNotch="false" connectorPins="J7 16"/>
       <Pin name="~{Reset}" x="143" y="36" rotation="East" schematicSymbol="3a9dff24-2ab0-4071-a485-b2c82e8677cf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="true" clockNotch="false" connectorPins="J7 32"/>
-      <Pin name="CAMemory0" x="143" y="41" rotation="East" schematicSymbol="3a9dff24-2ab0-4071-a485-b2c82e8677cf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="5" inverting="true" clockNotch="false" connectorPins="J7 31"/>
+      <Pin name="~{PHI2}" x="143" y="41" rotation="East" schematicSymbol="3a9dff24-2ab0-4071-a485-b2c82e8677cf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="5" inverting="true" clockNotch="false" connectorPins="J7 31"/>
       <Pin name="CAMemory1" x="143" y="46" rotation="East" schematicSymbol="3a9dff24-2ab0-4071-a485-b2c82e8677cf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="6" inverting="true" clockNotch="false" connectorPins="J7 30"/>
       <Pin name="CLR" x="143" y="51" rotation="East" schematicSymbol="3a9dff24-2ab0-4071-a485-b2c82e8677cf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="1" inverting="false" clockNotch="false" connectorPins="J7 29"/>
       <Pin name="~{INT}" x="143" y="61" rotation="East" schematicSymbol="3a9dff24-2ab0-4071-a485-b2c82e8677cf" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="8" inverting="true" clockNotch="false" connectorPins="J7 27"/>
@@ -129,8 +157,6 @@
       <Ground name="GND" x="147" y="58" rotation="West" rail="GND"/>
       <PositivePower name="5V" x="14" y="94" rotation="East" riseTime="1000000" rail="5V" voltage="5"/>
       <Regulator name="IC36" x="31" y="94" rotation="East" schematicSymbol="9e90223d-43a4-4e87-9d92-f9ee8d2077e3" riseTime="200000" rail="3.3V" voltage="3.29999995" dropout="0.300000012" part="AP7365-33WG-7"/>
-      <Tunnel name="GND" x="21" y="76" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="GND" x="21" y="78" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="21" y="80" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="21" y="82" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="31" y="96" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
@@ -138,14 +164,14 @@
       <Tunnel name="GND" x="95" y="24" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="95" y="26" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="95" y="28" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="GND" x="95" y="41" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="GND" x="95" y="45" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="95" y="49" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="95" y="53" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="3.3V" x="58" y="94" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="3.3V" x="94" y="43" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="3.3V" x="94" y="51" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="3.3V" x="94" y="55" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="~{INT}" x="151" y="61" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="2.9035714285714285" bottom="0.82857142857142851"/>
+      <Tunnel name="~{INT}" x="21" y="78" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.9035714285714285" bottom="0.82857142857142851"/>
       <Tunnel name="~{INT}" x="106" y="45" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="2.9035714285714285" bottom="0.82857142857142851"/>
       <Tunnel name="5V" x="20" y="94" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="INT" x="146" y="66" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.7250000000000001" bottom="0.65000000000000002"/>
@@ -153,8 +179,6 @@
       <Tunnel name="CA19" x="57" y="20" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.7249999999999996" bottom="0.65000000000000002"/>
       <Tunnel name="CA19" x="126" y="41" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.7249999999999996" bottom="0.65000000000000002"/>
       <Tunnel name="CA19" x="21" y="74" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.7249999999999996" bottom="0.65000000000000002"/>
-      <Tunnel name="CAMemory0" x="67" y="19" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="7.3250000000000011" bottom="0.65000000000000002"/>
-      <Tunnel name="CAMemory0" x="143" y="41" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="7.3250000000000011" bottom="0.65000000000000002"/>
       <Tunnel name="CAMemory1" x="68" y="21" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="7.3250000000000011" bottom="0.65000000000000002"/>
       <Tunnel name="CAMemory1" x="143" y="46" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="7.3250000000000011" bottom="0.65000000000000002"/>
       <Tunnel name="CA18" x="126" y="46" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.7249999999999996" bottom="0.65000000000000002"/>
@@ -183,6 +207,8 @@
       <Tunnel name="CA7" x="20" y="17" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="~{Reset}" x="143" y="36" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}" x="95" y="18" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="~{PHI2}" x="143" y="41" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="3.5035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="~{PHI2}" x="95" y="41" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.5035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="CLR" x="143" y="51" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
       <Tunnel name="CLR" x="54" y="48" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
       <Tunnel name="CA0" x="143" y="71" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
@@ -199,10 +225,14 @@
       <Tunnel name="CA5" x="20" y="21" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="CA6" x="143" y="106" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="CA6" x="20" y="19" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="~{CATOP}" x="21" y="76" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="5.003571428571429" bottom="0.82857142857142851"/>
+      <Tunnel name="~{CATOP}" x="65" y="43" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="5.003571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{CAAC}" x="32" y="69" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.3035714285714288" bottom="0.82857142857142851"/>
       <Tunnel name="~{CAAC}" x="54" y="38" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.3035714285714288" bottom="0.82857142857142851"/>
       <Tunnel name="~{CAAD}" x="32" y="73" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.3035714285714288" bottom="0.82857142857142851"/>
       <Tunnel name="~{CAAD}" x="54" y="40" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.3035714285714288" bottom="0.82857142857142851"/>
+      <Tunnel name="Set INT" x="32" y="77" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="4.7250000000000005" bottom="0.65000000000000002"/>
+      <Tunnel name="Set INT" x="95" y="45" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.7250000000000005" bottom="0.65000000000000002"/>
       <Tunnel name="~{CAAA}" x="54" y="34" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.3035714285714288" bottom="0.82857142857142851"/>
       <Tunnel name="~{CAAA}" x="24" y="24" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.3035714285714288" bottom="0.82857142857142851"/>
       <Tunnel name="~{CAAB}" x="54" y="36" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.3035714285714288" bottom="0.82857142857142851"/>
@@ -226,7 +256,6 @@
       <Trace x0="21" y0="94" x1="21" y1="95"/>
       <Trace x0="27" y0="94" x1="21" y1="94"/>
       <Trace x0="58" y0="94" x1="35" y1="94"/>
-      <Trace x0="94" y0="43" x1="65" y1="43"/>
     </Circuit>
   </Circuits>
 </Logicim>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Coprocessor/Coprocessor Clock/Coprocessor Clock.kicad_sch" madeWith="12" contents="2744082797608970333" converted="-4314660181667634258" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Coprocessor/Coprocessor Clock/Coprocessor Clock.kicad_sch" madeWith="12" contents="-8882526870486165511" converted="-9223242252028256986" pinsPlaced="true">
       <Connector reference="J2" pins="24">
         <ConnectorPin number="1" x="29.209999999999997" y="38.100000000000001" supply="5V"/>
         <ConnectorPin number="2" x="29.209999999999997" y="40.640000000000001"/>
@@ -42,32 +42,35 @@
       <Row cells="0 1 0 =0"/>
       <Row cells="1 0 0 =3" note="Both run"/>
       <Row cells="1 1 0 =0"/>
-      <Row cells="1 1 1 =0" note="Stop 0: not yet"/>
-      <Row cells="1 0 1 =3"/>
-      <Row cells="1 1 1 =0" note="nor yet"/>
-      <Row cells="1 0 1 =3"/>
-      <Row cells="1 1 1 =1" note="now 0 stays high"/>
-      <Row cells="1 0 1 =3"/>
-      <Row cells="1 1 2 =1" note="Run 0 and stop 1"/>
-      <Row cells="1 0 2 =3"/>
-      <Row cells="1 1 2 =1"/>
-      <Row cells="1 0 2 =3"/>
-      <Row cells="1 1 2 =2"/>
-      <Row cells="1 0 0 =3"/>
-      <Row cells="1 1 0 =2"/>
-      <Row cells="1 0 0 =3"/>
-      <Row cells="1 1 0 =0" note="Both run"/>
+      <Row cells="1 0 1 =3" note="Stop 0: not yet"/>
+      <Row cells="1 1 1 =0"/>
+      <Row cells="1 0 1 =3" note="nor yet"/>
+      <Row cells="1 1 1 =0"/>
+      <Row cells="1 0 1 =2" note="now 0 stays low"/>
+      <Row cells="1 1 1 =0"/>
+      <Row cells="1 0 2 =2" note="Run 0 and stop 1"/>
+      <Row cells="1 1 2 =0"/>
+      <Row cells="1 0 2 =2"/>
+      <Row cells="1 1 2 =0"/>
+      <Row cells="1 0 2 =1"/>
+      <Row cells="1 1 2 =0"/>
+      <Row cells="1 0 0 =1"/>
+      <Row cells="1 1 0 =0"/>
+      <Row cells="1 0 0 =1"/>
+      <Row cells="1 1 0 =0"/>
+      <Row cells="1 0 0 =3" note="Both run"/>
+      <Row cells="1 1 0 =0"/>
       <Row cells="1 0 3 =3"/>
       <Row cells="1 1 3 =0"/>
       <Row cells="1 0 3 =3"/>
-      <Row cells="1 1 3 =3" note="Both stopped"/>
+      <Row cells="1 1 3 =0"/>
+      <Row cells="1 0 3 =0" note="Both stopped"/>
+      <Row cells="1 1 3 =0"/>
       <Row cells="0 0 3 =3" note="Reset"/>
       <Row cells="0 1 3 =0" note="runs both"/>
     </Test>
     <Circuit type="Coprocessor Clock">
-      <Logic74Package name="IC11" x="132" y="55" rotation="East" schematicSymbol="1d5cf8c6-ae0f-4340-a303-3f8534ddb055" schematicPins="1A=1,1B=2,2A=4,2B=5,3A=9,3B=10,4A=12,4B=13,1Y=3,2Y=6,3Y=8,4Y=11" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="32" pinSpacing="2"/>
       <Logic74Package name="IC10" x="96" y="54" rotation="East" schematicSymbol="4e3fe42d-176c-4dff-a744-d4de753c6a25" schematicPins="1CP=3,1SD=4,1D=2,1RD=1,2CP=11,2SD=10,2D=12,2RD=13,1Q=5,1QB=6,2Q=9,2QB=8" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="74" pinSpacing="2" pinLayout="1CP=L0,1SD=L2,1D=L4,1RD=L6,2CP=L8,2SD=L10,2D=L12,2RD=L14,1Q=R2,1QB=R4,2Q=R10,2QB=R12"/>
-      <Logic74Unit name="IC13" x="97" y="25" rotation="East" schematicSymbol="73abc183-76ab-49d7-a011-4b3c3a0b754a" schematicPins="Input=2,Output=4" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G04" unit="A" pinSpacing="2"/>
       <Pin name="J2-2" x="23" y="35" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="2" inverting="false" clockNotch="false" connectorPins="J2 2"/>
       <Pin name="~{Reset}" x="23" y="40" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="0" inverting="true" clockNotch="false" connectorPins="J2 3"/>
       <Pin name="40MHz" x="23" y="50" rotation="West" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="1" inverting="false" clockNotch="true" connectorPins="J2 5"/>
@@ -87,7 +90,9 @@
       <Pin name="J2-15" x="37" y="75" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="15" inverting="false" clockNotch="false" connectorPins="J2 15"/>
       <Pin name="J2-14" x="37" y="80" rotation="East" schematicSymbol="d19fe854-5b16-4099-96fa-01a894f43ac0" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="14" inverting="false" clockNotch="false" connectorPins="J2 14"/>
       <Logic74Package name="IC12" x="63" y="54" rotation="East" schematicSymbol="16994fe6-9b78-4bc8-8a83-85b8139d1ec8" schematicPins="1CP=3,1SD=4,1D=2,1RD=1,2CP=11,2SD=10,2D=12,2RD=13,1Q=5,1QB=6,2Q=9,2QB=8" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="74" pinSpacing="2" pinLayout="1CP=L0,1SD=L2,1D=L4,1RD=L6,2CP=L8,2SD=L10,2D=L12,2RD=L14,1Q=R2,1QB=R4,2Q=R10,2QB=R12"/>
-      <Tunnel name="40MHz_{0,1}" x="114" y="25" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.4250000000000007" bottom="0.65000000000000002"/>
+      <Logic74Package name="IC13" x="97" y="26" rotation="East" schematicSymbol="82c7f9ba-fc19-4ce5-a68e-34c03ae792d3" schematicPins="1A=1,2A=3,1Y=6,2Y=4" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="2G04" pinSpacing="2"/>
+      <Logic74Package name="IC11" x="132" y="55" rotation="East" schematicSymbol="20ecf4e7-95cd-4088-af51-051b5b46fd81" schematicPins="1A=1,1B=2,2A=4,2B=5,3A=9,3B=10,4A=12,4B=13,1Y=3,2Y=6,3Y=8,4Y=11" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="08" pinSpacing="2"/>
+      <Tunnel name="40MHz_{0,1}" x="117" y="26" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.4250000000000007" bottom="0.65000000000000002"/>
       <PositivePower name="5V" x="14" y="79" rotation="East" riseTime="1000000" rail="5V" voltage="5"/>
       <Ground name="GND" x="44" y="46" rotation="West" rail="GND"/>
       <Regulator name="IC5" x="44" y="79" rotation="East" schematicSymbol="b4ee3465-e6d3-4314-a2ec-3e4d6aa12bf0" riseTime="200000" rail="3.3V" voltage="3.29999995" dropout="0.300000012" part="AP7365-33WG-7"/>
@@ -97,21 +102,23 @@
       <Tunnel name="3.3V" x="57" y="50" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="3.3V" x="57" y="58" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="5V" x="20" y="79" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="44" y="81" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="127" y="52" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="127" y="54" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="127" y="60" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="127" y="62" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
-      <Tunnel name="GND" x="44" y="81" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="40MHz_{0,1}" x="92" y="28" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.4250000000000007" bottom="0.65000000000000002"/>
       <Tunnel name="40MHz_{0,1}" x="127" y="48" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.4250000000000007" bottom="0.65000000000000002"/>
       <Tunnel name="40MHz_{0,1}" x="127" y="56" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.4250000000000007" bottom="0.65000000000000002"/>
-      <Tunnel name="40MHz_{0,1}" x="91" y="48" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.4250000000000007" bottom="0.65000000000000002"/>
-      <Tunnel name="40MHz_{0,1}" x="91" y="56" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.4250000000000007" bottom="0.65000000000000002"/>
-      <Tunnel name="40MHz_{0,1}" x="58" y="48" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.4250000000000007" bottom="0.65000000000000002"/>
-      <Tunnel name="40MHz_{0,1}" x="58" y="56" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.4250000000000007" bottom="0.65000000000000002"/>
       <Tunnel name="CPHI2_{1}" x="40" y="65" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="4.5250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="CPHI2_{1}" x="138" y="57" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="4.5250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="CPHI2_{0}" x="40" y="50" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="4.5250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="CPHI2_{0}" x="138" y="49" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="4.5250000000000004" bottom="0.65000000000000002"/>
+      <Tunnel name="~{40MHz}_{0,1}" x="91" y="48" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="5.6035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="~{40MHz}_{0,1}" x="91" y="56" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="5.6035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="~{40MHz}_{0,1}" x="58" y="48" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="5.6035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="~{40MHz}_{0,1}" x="58" y="56" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="5.6035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="~{40MHz}_{0,1}" x="103" y="28" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="5.6035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="CRun0_{s}" x="91" y="52" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.9250000000000007" bottom="0.65000000000000002"/>
       <Tunnel name="CRun0_{s}" x="68" y="50" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="4.9250000000000007" bottom="0.65000000000000002"/>
       <Tunnel name="~{Reset}" x="90" y="54" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
@@ -121,22 +128,24 @@
       <Tunnel name="~{Reset}" x="57" y="62" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="CRun1_{s}" x="91" y="60" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.9250000000000007" bottom="0.65000000000000002"/>
       <Tunnel name="CRun1_{s}" x="68" y="58" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="4.9250000000000007" bottom="0.65000000000000002"/>
-      <Tunnel name="40MHz" x="96" y="25" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.4250000000000007" bottom="0.65000000000000002"/>
+      <Tunnel name="CGo0" x="102" y="52" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="CGo0" x="127" y="50" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="CGo1" x="102" y="60" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.9249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="CGo1" x="127" y="58" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.9249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="40MHz" x="23" y="50" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.4250000000000007" bottom="0.65000000000000002"/>
+      <Tunnel name="40MHz" x="92" y="26" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.4250000000000007" bottom="0.65000000000000002"/>
       <Tunnel name="CRun0" x="23" y="65" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.5250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="CRun0" x="58" y="52" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.5250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="CRun1" x="23" y="75" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.5250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="CRun1" x="58" y="60" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.5250000000000004" bottom="0.65000000000000002"/>
-      <Trace x0="101" y0="50" x1="127" y1="50"/>
-      <Trace x0="101" y0="58" x1="127" y1="58"/>
       <Trace x0="40" y0="65" x1="37" y1="65"/>
       <Trace x0="40" y0="50" x1="37" y1="50"/>
       <Trace x0="58" y0="79" x1="48" y1="79"/>
-      <Trace x0="104" y0="25" x1="99" y1="25"/>
-      <Trace x0="104" y0="24" x1="104" y1="25"/>
-      <Trace x0="115" y0="24" x1="104" y1="24"/>
-      <Trace x0="115" y0="25" x1="115" y1="24"/>
-      <Trace x0="114" y0="25" x1="115" y1="25"/>
+      <Trace x0="107" y0="26" x1="103" y1="26"/>
+      <Trace x0="107" y0="25" x1="107" y1="26"/>
+      <Trace x0="118" y0="25" x1="107" y1="25"/>
+      <Trace x0="118" y0="26" x1="118" y1="25"/>
+      <Trace x0="117" y0="26" x1="118" y1="26"/>
       <Trace x0="38" y0="79" x1="40" y1="79"/>
       <Trace x0="38" y0="78" x1="38" y1="79"/>
       <Trace x0="22" y0="78" x1="38" y1="78"/>

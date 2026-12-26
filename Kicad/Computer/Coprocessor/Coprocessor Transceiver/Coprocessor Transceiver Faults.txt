@@ -29,3 +29,6 @@ Checked and not faults:
 
    Fix: enable a switch only while its coprocessor's CAccess is 1: ~OE = M~{Memory0•1} OR NOT CAccess0 (a
    74LVC1G32 and a 74LVC1G04 per coprocessor), which needs CAccess0 and CAccess1 brought to the board.
+
+   Fixed 2026-12-26 on the Coprocessor Memory Select board instead: its M~{Memory0•1} to M~{Memory6•7} are only low
+   while that coprocessor's CAccess is 1.  This board doesn't change.

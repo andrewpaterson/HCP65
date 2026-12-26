@@ -9,7 +9,7 @@
     <Include file="../Coprocessor Clock/Coprocessor Clock.xml"/>
     <Include file="../Coprocessor Support/Coprocessor Support.xml"/>
     <Include file="../Coprocessor Transceiver/Coprocessor Transceiver.xml"/>
-    <Schematic file="../../../../Kicad/Computer/Coprocessor/Coprocessor Board - Additional/Coprocessor Board - Additional.kicad_sch" madeWith="12" contents="628344436229353243" converted="-4868219190666656804" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Coprocessor/Coprocessor Board - Additional/Coprocessor Board - Additional.kicad_sch" madeWith="12" contents="-6380240985451449176" converted="-7522557395892047611" pinsPlaced="false">
       <Connector reference="J10" pins="12">
         <ConnectorPin number="1" x="462.28000000000003" y="213.36000000000001" supply="12V"/>
         <ConnectorPin number="2" x="462.28000000000003" y="215.90000000000001" supply="GND"/>
@@ -219,7 +219,7 @@
           <Pin name="CA8" alignment="left" anchour="negative" weight="14"/>
           <Pin name="CA7" alignment="left" anchour="negative" weight="15"/>
           <Pin name="~{Reset}" alignment="left" anchour="negative" weight="0" inverting="true"/>
-          <Pin name="CAMemory0" alignment="right" anchour="negative" weight="5" inverting="true"/>
+          <Pin name="~{PHI2}" alignment="right" anchour="negative" weight="5" inverting="true"/>
           <Pin name="CAMemory1" alignment="right" anchour="negative" weight="6" inverting="true"/>
           <Pin name="CLR" alignment="left" anchour="negative" weight="1"/>
           <Pin name="~{INT}" alignment="right" anchour="negative" weight="8" inverting="true"/>
@@ -372,7 +372,7 @@
           <Pin name="CA8" alignment="left" anchour="negative" weight="14"/>
           <Pin name="CA7" alignment="left" anchour="negative" weight="15"/>
           <Pin name="~{Reset}" alignment="left" anchour="negative" weight="0" inverting="true"/>
-          <Pin name="CAMemory0" alignment="right" anchour="negative" weight="5" inverting="true"/>
+          <Pin name="~{PHI2}" alignment="right" anchour="negative" weight="5" inverting="true"/>
           <Pin name="CAMemory1" alignment="right" anchour="negative" weight="6" inverting="true"/>
           <Pin name="CLR" alignment="left" anchour="negative" weight="1"/>
           <Pin name="~{INT}" alignment="right" anchour="negative" weight="8" inverting="true"/>
@@ -634,6 +634,9 @@
       <Tunnel name="AM11" x="368" y="93" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="AM11" x="246" y="267" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="AM11" x="246" y="124" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="CA3M19" x="310" y="272" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.2250000000000005" bottom="0.65000000000000002"/>
+      <Tunnel name="CA3M19" x="216" y="178" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="5.2250000000000005" bottom="0.65000000000000002"/>
+      <Tunnel name="CA3M19" x="246" y="169" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.2250000000000005" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="127" y="301" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="246" y="215" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="246" y="72" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
@@ -641,6 +644,9 @@
       <Tunnel name="GND" x="246" y="143" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="134" y="270" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="12V" x="126" y="293" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.8249999999999997" bottom="0.65000000000000002"/>
+      <Tunnel name="CA2M19" x="216" y="35" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="5.2250000000000005" bottom="0.65000000000000002"/>
+      <Tunnel name="CA2M19" x="310" y="129" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.2250000000000005" bottom="0.65000000000000002"/>
+      <Tunnel name="CA2M19" x="246" y="26" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="5.2250000000000005" bottom="0.65000000000000002"/>
       <Tunnel name="3.3V" x="160" y="268" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="3.3V" x="246" y="4" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="3.3V" x="246" y="30" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
@@ -683,8 +689,10 @@
       <Tunnel name="~{Reset}" x="117" y="47" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}" x="302" y="217" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}" x="348" y="213" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
-      <Tunnel name="~{CA2MMemory0}" x="329" y="84" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="9.0035714285714299" bottom="0.82857142857142851"/>
-      <Tunnel name="~{CA2MMemory0}" x="246" y="26" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="9.0035714285714299" bottom="0.82857142857142851"/>
+      <Tunnel name="~{CPHI22}" x="329" y="84" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.9035714285714285" bottom="0.82857142857142851"/>
+      <Tunnel name="~{CPHI22}" x="177" y="100" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.9035714285714285" bottom="0.82857142857142851"/>
+      <Tunnel name="~{CPHI22}" x="193" y="134" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.9035714285714285" bottom="0.82857142857142851"/>
+      <Tunnel name="~{CPHI22}" x="204" y="132" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.9035714285714285" bottom="0.82857142857142851"/>
       <Tunnel name="~{CA2MMemory1}" x="329" y="86" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="9.0035714285714299" bottom="0.82857142857142851"/>
       <Tunnel name="~{CA2MMemory1}" x="246" y="24" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="9.0035714285714299" bottom="0.82857142857142851"/>
       <Tunnel name="W65C816V3" x="142" y="168" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="7.0250000000000004" bottom="0.65000000000000002"/>
@@ -709,6 +717,7 @@
       <Tunnel name="CPHI23" x="141" y="49" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="4.7250000000000005" bottom="0.65000000000000002"/>
       <Tunnel name="CPHI23" x="193" y="275" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.7250000000000005" bottom="0.65000000000000002"/>
       <Tunnel name="~{CPHI23}" x="177" y="243" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.9035714285714285" bottom="0.82857142857142851"/>
+      <Tunnel name="~{CPHI23}" x="329" y="227" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.9035714285714285" bottom="0.82857142857142851"/>
       <Tunnel name="~{CPHI23}" x="193" y="277" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.9035714285714285" bottom="0.82857142857142851"/>
       <Tunnel name="~{CPHI23}" x="204" y="275" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.9035714285714285" bottom="0.82857142857142851"/>
       <Tunnel name="~{Data Output3}" x="202" y="243" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="8.2035714285714274" bottom="0.82857142857142851"/>
@@ -721,8 +730,6 @@
       <Tunnel name="Q3S~{Memory0}" x="264" y="181" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="8.1035714285714278" bottom="0.82857142857142851"/>
       <Tunnel name="Q3S~{WD}" x="299" y="153" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="5.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="Q3S~{WD}" x="264" y="175" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="5.1035714285714286" bottom="0.82857142857142851"/>
-      <Tunnel name="~{CA3MMemory0}" x="329" y="227" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="9.0035714285714299" bottom="0.82857142857142851"/>
-      <Tunnel name="~{CA3MMemory0}" x="246" y="169" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="9.0035714285714299" bottom="0.82857142857142851"/>
       <Tunnel name="~{CA3MMemory1}" x="329" y="229" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="9.0035714285714299" bottom="0.82857142857142851"/>
       <Tunnel name="~{CA3MMemory1}" x="246" y="167" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="9.0035714285714299" bottom="0.82857142857142851"/>
       <Tunnel name="CA2~{WD}" x="246" y="20" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="5.1035714285714286" bottom="0.82857142857142851"/>
@@ -757,15 +764,12 @@
       <Tunnel name="~{DE2}" x="197" y="124" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="3.2035714285714287" bottom="0.82857142857142851"/>
       <Tunnel name="Bank Latch2" x="172" y="8" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="7.5250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="Bank Latch2" x="202" y="102" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="7.5250000000000004" bottom="0.65000000000000002"/>
-      <Tunnel name="~{CPHI22}" x="177" y="100" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.9035714285714285" bottom="0.82857142857142851"/>
-      <Tunnel name="~{CPHI22}" x="193" y="134" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.9035714285714285" bottom="0.82857142857142851"/>
-      <Tunnel name="~{CPHI22}" x="204" y="132" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.9035714285714285" bottom="0.82857142857142851"/>
       <Tunnel name="~{Data Output2}" x="202" y="100" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="8.2035714285714274" bottom="0.82857142857142851"/>
       <Tunnel name="~{Data Output2}" x="194" y="123" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="8.2035714285714274" bottom="0.82857142857142851"/>
       <Splitter name="" x="232" y="6" rotation="West" bitWidth="20" fanOut="8" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="7 7 7 7 7 7 7 7 7 7 7 7 0 1 2 3 4 5 6 7"/>
       <Splitter name="" x="235" y="76" rotation="West" bitWidth="20" fanOut="13" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="0 1 2 3 4 5 6 7 8 9 10 11 12 12 12 12 12 12 12 12"/>
       <Splitter name="" x="290" y="80" rotation="West" bitWidth="20" fanOut="20" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="19 18 17 16 15 14 13 12 11 10 9 8 7 6 5 4 3 2 1 0"/>
-      <Splitter name="" x="210" y="48" rotation="East" bitWidth="20" fanOut="20" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19"/>
+      <Splitter name="" x="211" y="48" rotation="East" bitWidth="20" fanOut="20" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19"/>
       <Splitter name="" x="232" y="32" rotation="West" bitWidth="19" fanOut="8" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="7 7 7 7 7 7 7 7 7 7 7 7 0 1 2 3 4 5 6"/>
       <Splitter name="" x="235" y="104" rotation="West" bitWidth="19" fanOut="12" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="0 1 2 3 4 5 6 7 8 9 10 11 11 11 11 11 11 11 11"/>
       <Splitter name="" x="228" y="110" rotation="West" bitWidth="19" fanOut="4" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="3 3 3 3 0 1 2 3 3 3 3 3 3 3 3 3 3 3 3"/>
@@ -811,7 +815,7 @@
       <Splitter name="" x="232" y="149" rotation="West" bitWidth="20" fanOut="8" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="7 7 7 7 7 7 7 7 7 7 7 7 0 1 2 3 4 5 6 7"/>
       <Splitter name="" x="235" y="217" rotation="West" bitWidth="20" fanOut="13" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="0 1 2 3 4 5 6 7 8 9 10 11 12 12 12 12 12 12 12 12"/>
       <Splitter name="" x="290" y="223" rotation="West" bitWidth="20" fanOut="20" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="19 18 17 16 15 14 13 12 11 10 9 8 7 6 5 4 3 2 1 0"/>
-      <Splitter name="" x="210" y="191" rotation="East" bitWidth="20" fanOut="20" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19"/>
+      <Splitter name="" x="211" y="191" rotation="East" bitWidth="20" fanOut="20" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19"/>
       <Splitter name="" x="147" y="130" rotation="East" bitWidth="8" fanOut="8" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="0 1 2 3 4 5 6 7"/>
       <Splitter name="" x="190" y="224" rotation="East" bitWidth="8" fanOut="8" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="7 6 5 4 3 2 1 0"/>
       <Splitter name="" x="332" y="212" rotation="East" bitWidth="8" fanOut="8" gridSpacing="2" appearance="left_handed" endOffset="0" splitIndices="7 6 5 4 3 2 1 0"/>
@@ -850,46 +854,6 @@
       <Trace x0="267" y0="249" x1="264" y1="249"/>
       <Trace x0="267" y0="251" x1="264" y1="251"/>
       <Trace x0="267" y0="253" x1="264" y1="253"/>
-      <Trace x0="208" y0="10" x1="200" y1="10"/>
-      <Trace x0="208" y0="12" x1="200" y1="12"/>
-      <Trace x0="208" y0="14" x1="200" y1="14"/>
-      <Trace x0="208" y0="16" x1="200" y1="16"/>
-      <Trace x0="208" y0="18" x1="200" y1="18"/>
-      <Trace x0="208" y0="20" x1="200" y1="20"/>
-      <Trace x0="208" y0="22" x1="200" y1="22"/>
-      <Trace x0="208" y0="24" x1="200" y1="24"/>
-      <Trace x0="208" y0="26" x1="200" y1="26"/>
-      <Trace x0="208" y0="28" x1="200" y1="28"/>
-      <Trace x0="208" y0="30" x1="200" y1="30"/>
-      <Trace x0="208" y0="32" x1="200" y1="32"/>
-      <Trace x0="208" y0="34" x1="200" y1="34"/>
-      <Trace x0="208" y0="36" x1="200" y1="36"/>
-      <Trace x0="208" y0="38" x1="200" y1="38"/>
-      <Trace x0="208" y0="40" x1="200" y1="40"/>
-      <Trace x0="208" y0="42" x1="200" y1="42"/>
-      <Trace x0="208" y0="44" x1="200" y1="44"/>
-      <Trace x0="208" y0="46" x1="200" y1="46"/>
-      <Trace x0="208" y0="48" x1="200" y1="48"/>
-      <Trace x0="208" y0="153" x1="200" y1="153"/>
-      <Trace x0="208" y0="155" x1="200" y1="155"/>
-      <Trace x0="208" y0="157" x1="200" y1="157"/>
-      <Trace x0="208" y0="159" x1="200" y1="159"/>
-      <Trace x0="208" y0="161" x1="200" y1="161"/>
-      <Trace x0="208" y0="163" x1="200" y1="163"/>
-      <Trace x0="208" y0="165" x1="200" y1="165"/>
-      <Trace x0="208" y0="167" x1="200" y1="167"/>
-      <Trace x0="208" y0="169" x1="200" y1="169"/>
-      <Trace x0="208" y0="171" x1="200" y1="171"/>
-      <Trace x0="208" y0="173" x1="200" y1="173"/>
-      <Trace x0="208" y0="175" x1="200" y1="175"/>
-      <Trace x0="208" y0="177" x1="200" y1="177"/>
-      <Trace x0="208" y0="179" x1="200" y1="179"/>
-      <Trace x0="208" y0="181" x1="200" y1="181"/>
-      <Trace x0="208" y0="183" x1="200" y1="183"/>
-      <Trace x0="208" y0="185" x1="200" y1="185"/>
-      <Trace x0="208" y0="187" x1="200" y1="187"/>
-      <Trace x0="208" y0="189" x1="200" y1="189"/>
-      <Trace x0="208" y0="191" x1="200" y1="191"/>
       <Trace x0="321" y0="56" x1="321" y1="55"/>
       <Trace x0="329" y0="56" x1="321" y1="56"/>
       <Trace x0="329" y0="55" x1="329" y1="56"/>
@@ -918,6 +882,46 @@
       <Trace x0="324" y0="63" x1="307" y1="63"/>
       <Trace x0="324" y0="69" x1="324" y1="63"/>
       <Trace x0="330" y0="69" x1="324" y1="69"/>
+      <Trace x0="209" y0="10" x1="200" y1="10"/>
+      <Trace x0="209" y0="12" x1="200" y1="12"/>
+      <Trace x0="209" y0="14" x1="200" y1="14"/>
+      <Trace x0="209" y0="16" x1="200" y1="16"/>
+      <Trace x0="209" y0="18" x1="200" y1="18"/>
+      <Trace x0="209" y0="20" x1="200" y1="20"/>
+      <Trace x0="209" y0="22" x1="200" y1="22"/>
+      <Trace x0="209" y0="24" x1="200" y1="24"/>
+      <Trace x0="209" y0="26" x1="200" y1="26"/>
+      <Trace x0="209" y0="28" x1="200" y1="28"/>
+      <Trace x0="209" y0="30" x1="200" y1="30"/>
+      <Trace x0="209" y0="32" x1="200" y1="32"/>
+      <Trace x0="209" y0="34" x1="200" y1="34"/>
+      <Trace x0="209" y0="36" x1="200" y1="36"/>
+      <Trace x0="209" y0="38" x1="200" y1="38"/>
+      <Trace x0="209" y0="40" x1="200" y1="40"/>
+      <Trace x0="209" y0="42" x1="200" y1="42"/>
+      <Trace x0="209" y0="44" x1="200" y1="44"/>
+      <Trace x0="209" y0="46" x1="200" y1="46"/>
+      <Trace x0="209" y0="48" x1="200" y1="48"/>
+      <Trace x0="209" y0="153" x1="200" y1="153"/>
+      <Trace x0="209" y0="155" x1="200" y1="155"/>
+      <Trace x0="209" y0="157" x1="200" y1="157"/>
+      <Trace x0="209" y0="159" x1="200" y1="159"/>
+      <Trace x0="209" y0="161" x1="200" y1="161"/>
+      <Trace x0="209" y0="163" x1="200" y1="163"/>
+      <Trace x0="209" y0="165" x1="200" y1="165"/>
+      <Trace x0="209" y0="167" x1="200" y1="167"/>
+      <Trace x0="209" y0="169" x1="200" y1="169"/>
+      <Trace x0="209" y0="171" x1="200" y1="171"/>
+      <Trace x0="209" y0="173" x1="200" y1="173"/>
+      <Trace x0="209" y0="175" x1="200" y1="175"/>
+      <Trace x0="209" y0="177" x1="200" y1="177"/>
+      <Trace x0="209" y0="179" x1="200" y1="179"/>
+      <Trace x0="209" y0="181" x1="200" y1="181"/>
+      <Trace x0="209" y0="183" x1="200" y1="183"/>
+      <Trace x0="209" y0="185" x1="200" y1="185"/>
+      <Trace x0="209" y0="187" x1="200" y1="187"/>
+      <Trace x0="209" y0="189" x1="200" y1="189"/>
+      <Trace x0="209" y0="191" x1="200" y1="191"/>
       <Trace x0="321" y0="199" x1="321" y1="198"/>
       <Trace x0="329" y0="199" x1="321" y1="199"/>
       <Trace x0="329" y0="198" x1="329" y1="199"/>
@@ -1538,6 +1542,14 @@
       <Trace x0="337" y0="146" x1="359" y1="146"/>
       <Trace x0="371" y0="93" x1="371" y1="126"/>
       <Trace x0="368" y0="93" x1="371" y1="93"/>
+      <Trace x0="208" y0="152" x1="208" y1="153"/>
+      <Trace x0="213" y0="152" x1="208" y1="152"/>
+      <Trace x0="213" y0="178" x1="213" y1="152"/>
+      <Trace x0="216" y0="178" x1="213" y1="178"/>
+      <Trace x0="208" y0="9" x1="208" y1="10"/>
+      <Trace x0="213" y0="9" x1="208" y1="9"/>
+      <Trace x0="213" y0="35" x1="213" y1="9"/>
+      <Trace x0="216" y0="35" x1="213" y1="35"/>
       <Trace x0="380" y0="151" x1="382" y1="151"/>
       <Trace x0="380" y0="169" x1="380" y1="151"/>
       <Trace x0="373" y0="169" x1="380" y1="169"/>
@@ -1545,9 +1557,12 @@
       <Trace x0="358" y0="175" x1="373" y1="175"/>
       <Trace x0="358" y0="176" x1="358" y1="175"/>
       <Trace x0="359" y0="176" x1="358" y1="176"/>
-      <Trace x0="223" y0="191" x1="211" y1="191"/>
+      <Trace x0="223" y0="191" x1="212" y1="191"/>
       <Trace x0="223" y0="217" x1="223" y1="191"/>
       <Trace x0="234" y0="217" x1="223" y1="217"/>
+      <Trace x0="223" y0="48" x1="212" y1="48"/>
+      <Trace x0="223" y0="76" x1="223" y1="48"/>
+      <Trace x0="234" y0="76" x1="223" y1="76"/>
       <Trace x0="355" y0="132" x1="343" y1="132"/>
       <Trace x0="355" y0="130" x1="355" y1="132"/>
       <Trace x0="370" y0="130" x1="355" y1="130"/>
@@ -1555,9 +1570,6 @@
       <Trace x0="381" y0="133" x1="370" y1="133"/>
       <Trace x0="381" y0="143" x1="381" y1="133"/>
       <Trace x0="382" y0="143" x1="381" y1="143"/>
-      <Trace x0="223" y0="48" x1="211" y1="48"/>
-      <Trace x0="223" y0="76" x1="223" y1="48"/>
-      <Trace x0="234" y0="76" x1="223" y1="76"/>
       <Trace x0="361" y0="145" x1="340" y1="145"/>
       <Trace x0="361" y0="151" x1="361" y1="145"/>
       <Trace x0="369" y0="151" x1="361" y1="151"/>
@@ -1568,24 +1580,32 @@
       <Trace x0="332" y0="138" x1="336" y1="138"/>
       <Trace x0="332" y0="152" x1="332" y1="138"/>
       <Trace x0="335" y0="152" x1="332" y1="152"/>
+      <Trace x0="300" y0="271" x1="300" y1="223"/>
+      <Trace x0="311" y0="271" x1="300" y1="271"/>
+      <Trace x0="311" y0="272" x1="311" y1="271"/>
+      <Trace x0="310" y0="272" x1="311" y1="272"/>
+      <Trace x0="300" y0="128" x1="300" y1="80"/>
+      <Trace x0="311" y0="128" x1="300" y1="128"/>
+      <Trace x0="311" y0="129" x1="311" y1="128"/>
+      <Trace x0="310" y0="129" x1="311" y1="129"/>
       <Trace x0="233" y0="75" x1="233" y1="76"/>
       <Trace x0="237" y0="75" x1="233" y1="75"/>
       <Trace x0="237" y0="69" x1="237" y1="75"/>
       <Trace x0="266" y0="69" x1="237" y1="69"/>
       <Trace x0="266" y0="80" x1="266" y1="69"/>
       <Trace x0="289" y0="80" x1="266" y1="80"/>
+      <Trace x0="222" y0="6" x1="231" y1="6"/>
+      <Trace x0="222" y0="48" x1="222" y1="6"/>
+      <Trace x0="212" y0="48" x1="222" y1="48"/>
+      <Trace x0="222" y0="149" x1="231" y1="149"/>
+      <Trace x0="222" y0="191" x1="222" y1="149"/>
+      <Trace x0="212" y0="191" x1="222" y1="191"/>
       <Trace x0="233" y0="216" x1="233" y1="217"/>
       <Trace x0="237" y0="216" x1="233" y1="216"/>
       <Trace x0="237" y0="212" x1="237" y1="216"/>
       <Trace x0="266" y0="212" x1="237" y1="212"/>
       <Trace x0="266" y0="223" x1="266" y1="212"/>
       <Trace x0="289" y0="223" x1="266" y1="223"/>
-      <Trace x0="221" y0="6" x1="231" y1="6"/>
-      <Trace x0="221" y0="48" x1="221" y1="6"/>
-      <Trace x0="211" y0="48" x1="221" y1="48"/>
-      <Trace x0="221" y0="149" x1="231" y1="149"/>
-      <Trace x0="221" y0="191" x1="221" y1="149"/>
-      <Trace x0="211" y0="191" x1="221" y1="191"/>
       <Trace x0="226" y0="117" x1="226" y1="110"/>
       <Trace x0="231" y0="117" x1="226" y1="117"/>
       <Trace x0="231" y0="147" x1="231" y1="117"/>

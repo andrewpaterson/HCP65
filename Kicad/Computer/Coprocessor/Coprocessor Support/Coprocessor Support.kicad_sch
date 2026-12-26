@@ -5589,10 +5589,6 @@
 		(uuid "44d7a06f-3473-429f-ba81-622d6f0040de")
 	)
 	(no_connect
-		(at 49.53 97.79)
-		(uuid "c47c4aef-1043-4b39-8a4c-ccec0847134d")
-	)
-	(no_connect
 		(at 139.7 34.29)
 		(uuid "c894b691-0110-43df-ac27-23321c303e90")
 	)
@@ -5607,6 +5603,10 @@
 	(no_connect
 		(at 139.7 31.75)
 		(uuid "f1f3c896-1fb4-4a58-b790-75c33c44f5dc")
+	)
+	(no_connect
+		(at 91.44 24.13)
+		(uuid "6f29347f-ff44-4e3f-b024-5abd5d1e0e08")
 	)
 	(wire
 		(pts
@@ -5647,16 +5647,6 @@
 			(type default)
 		)
 		(uuid "227ccda2-b8e0-4f9a-a60e-d289bffb581c")
-	)
-	(wire
-		(pts
-			(xy 91.44 54.61) (xy 114.3 54.61)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "280da202-431d-4281-aab2-2c6f9346d322")
 	)
 	(wire
 		(pts
@@ -5798,7 +5788,7 @@
 		)
 		(uuid "08bcd078-361a-4681-902f-70f0ec49d9e3")
 	)
-	(label "GND"
+	(label "~{INT}"
 		(at 24.13 99.06 180)
 		(effects
 			(font
@@ -5978,7 +5968,7 @@
 		)
 		(uuid "3e8204b6-2a0d-4963-a763-ed8dcb740ec8")
 	)
-	(label "GND"
+	(label "~{CATOP}"
 		(at 24.13 96.52 180)
 		(effects
 			(font
@@ -6268,16 +6258,6 @@
 		)
 		(uuid "80d47b59-377e-476b-8da0-34b688d59854")
 	)
-	(label "CAMemory0"
-		(at 91.44 24.13 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "80ebbdcb-3227-4aa2-b6a5-11012580522d")
-	)
 	(label "CAMemory1"
 		(at 91.44 26.67 0)
 		(effects
@@ -6448,7 +6428,7 @@
 		)
 		(uuid "bd3a39b1-2a93-493f-95c9-1ab27823e130")
 	)
-	(label "GND"
+	(label "Set INT"
 		(at 114.3 57.15 180)
 		(effects
 			(font
@@ -6668,7 +6648,7 @@
 		)
 		(uuid "fca8f4c7-2e50-4e56-8ec8-99067d9275e8")
 	)
-	(label "GND"
+	(label "~{PHI2}"
 		(at 114.3 52.07 180)
 		(effects
 			(font
@@ -6697,6 +6677,26 @@
 			(justify right bottom)
 		)
 		(uuid "ffc28319-6d74-4311-8777-1987b128a592")
+	)
+	(label "3.3V"
+		(at 114.3 54.61 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "217a77f6-a6ec-4071-a8e8-7dbedd9013c0")
+	)
+	(label "Set INT"
+		(at 49.53 97.79 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "fdecd7f0-f90d-41e3-a27c-09ef902ae97a")
 	)
 	(global_label "CA16"
 		(shape input)
@@ -6746,8 +6746,8 @@
 			)
 		)
 	)
-	(global_label "CAMemory0"
-		(shape output)
+	(global_label "~{PHI2}"
+		(shape input)
 		(at 180.34 48.26 0)
 		(fields_autoplaced yes)
 		(effects

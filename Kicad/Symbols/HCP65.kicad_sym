@@ -55021,11 +55021,10 @@
 					)
 				)
 			)
-			(pin no_connect line
+			(pin input line
 				(at -5.08 -38.1 0)
 				(length 5.08)
-				(hide yes)
-				(name "N.C."
+				(name "CAccess0"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -55076,11 +55075,10 @@
 					)
 				)
 			)
-			(pin no_connect line
+			(pin input line
 				(at -5.08 -40.64 0)
 				(length 5.08)
-				(hide yes)
-				(name "N.C."
+				(name "CAccess1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -55149,11 +55147,10 @@
 					)
 				)
 			)
-			(pin no_connect line
+			(pin input line
 				(at -5.08 -43.18 0)
 				(length 5.08)
-				(hide yes)
-				(name "N.C."
+				(name "CAccess2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -55312,11 +55309,10 @@
 					)
 				)
 			)
-			(pin no_connect line
+			(pin input line
 				(at -5.08 -45.72 0)
 				(length 5.08)
-				(hide yes)
-				(name "N.C."
+				(name "CAccess3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -56145,10 +56141,10 @@
 					)
 				)
 			)
-			(pin output inverted
-				(at 35.56 -12.7 180)
+			(pin input inverted
+				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "~{CAMemory0}"
+				(name "~{PHI2}"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -106133,7 +106129,7 @@
 			(pin input inverted
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "~{OE}"
+				(name "~{Reset}"
 					(effects
 						(font
 							(size 1.27 1.27)
