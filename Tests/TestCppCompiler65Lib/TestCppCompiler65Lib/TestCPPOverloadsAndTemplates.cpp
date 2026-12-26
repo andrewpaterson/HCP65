@@ -1011,9 +1011,9 @@ void TestCPPTemplatesPartialMemberType(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// alignas(T...) of a pack of types is taken and changes nothing, and
-// alignas(N...) of values is refused; C++14 takes both ([temp.variadic]
-// p4).
+// alignas(T...) of a pack of types and alignas(N...) of values are
+// refused; C++14 takes both ([temp.variadic] p4).  The first is missed, and
+// changes nothing, when the class is first used in a static_assert.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCPPTemplatesAlignasPacks(void)
@@ -1023,12 +1023,18 @@ void TestCPPTemplatesAlignasPacks(void)
 		"static_assert(alignof(A<long, char>) == 1, \"types\");\n"
 		"int main() { return 0; }\n";
 
+	const char*	szUsed =
+		"template<class... T> struct alignas(T...) A { char c; };\n"
+		"A<long, char> ga;\n"
+		"int main() { return 0; }\n";
+
 	const char*	szSource2 =
 		"template<int... N> struct alignas(N...) A { char c; };\n"
 		"int main() { return sizeof(A<4, 8>); }\n";
 
 	AssertCPPOverloadsTaken(szSource1, TestCPPTarget65C64());
 	AssertCPPOverloadsTaken(szSource1, TestCPPTargetW65C816());
+	AssertCPPOverloadsRefused("A template parameter used outside an instantiation", szUsed, false);
 	AssertCPPOverloadsRefused("Expected ')'", szSource2, false);
 }
 
