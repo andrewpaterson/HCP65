@@ -1,19 +1,13 @@
 # Assembler and Linker Design
 
-Assembler65Lib holds the assemblers of both processors, the one object format they write, the one linker that
-links them and the files a link is made into.  What their source looks like and what they do is described for
-users in [Assembler](../../65c64/assembler.md), [Objects and Linking](../../65c64/linking.md),
-[W65C816 Assembler](../assembler-w65c816.md) and [Linker and Outputs](../linker.md); this page is for a programmer
-who will change them: how they are built and why.
+Assembler65Lib holds the assemblers of both processors, the one object format they write, the one linker that links them
+and the files a link is made into.  What their source looks like and what they do is described for users in
+[Assembler](../../65c64/assembler.md), [Objects and Linking](../../65c64/linking.md),
+[W65C816 Assembler](../assembler-w65c816.md) and [Linker and Outputs](../linker.md).  How they are built and why is for
+a programmer who will change them.
 
-Three files beside the code hold the rules:
-
-- [`Assembler65C64Syntax.txt`]: the 65C64 assembler's syntax and every choice in it (memory in square
-  brackets, suffixes, round brackets, the program counter C, widths in bits), and the section "Objects and linking":
-  sections, relocations, COMDAT, removing unused sections, lazy loading and the files.
-- [`AssemblerW65C816Syntax.txt`]: the W65C816 assembler's.
-- [`W65C816Names.txt`]: the finished plan that named everything W65C816-specific W65C816, with the items it left
-  open (the compiler back end's names still spelt `816`, among them).
+Two files beside the code hold the rules of the syntax: [`Assembler65C64Syntax.txt`], the 65C64 assembler's, with the
+section "Objects and linking", and [`AssemblerW65C816Syntax.txt`], the W65C816 assembler's.
 
 ## Toolchain
 
@@ -52,19 +46,12 @@ How the two callers set the linker:
 | [`CCPPProgramLinker`] | Missing names stubbed and unused sections removed, on by default; the limit ([`CPP65_HEAP_ADDRESS`], `$80000`, unless [`CCPP65Builder::SetLimit`]); the text address; the target's bank size ([`CCPPTarget::GetBankSize`], `$10000` on the W65C816) and stub ([`CCPPTarget::GetStubOpcode`]); soft float and `math.cpp` forbidden in a build with no floats ([`CAsm65Linker::ForbidObject`]).  A runtime routine that is missing ([`CCPPTarget::GetRuntimePrefix`]) fails the link rather than being stubbed: the program would stop at its first multiply. |
 | [`CHCP65Build`] | A module's link relocatable and its entry kept ([`CAsm65Linker::KeepSymbol`]); an executable's entry kept.  Each stubbed name is an error in the Build tab ([`CHCP65Build::CheckMissing`]) unless the configuration asks for stubs, so every missing name is listed at once, not just the first. |
 
-The linker came from the C++ compiler's needs.  Before 2026-10-23 the 65C64 generator joined every unit's text
-itself, with a prefix per unit to keep their labels apart; shared text it had already emitted; and joined the start
-up on at the end.  A linker in Assembler65Lib replaced that, and the generator then wrote one object per unit; the
-W65C816's assemblers wrote the same objects from 2026-10-25.
-
 ## Assemblers
 
 ### One base, two processors
 
-The assembler (2026-10-23) has CppParserLib's structure (now CppCompilerLib): a tokeniser, then a parser that writes
-as it goes.  It was the 65C64's only, and a working assembler from the start, not a skeleton.  When the W65C816 back
-end needed one (2026-10-25), it was written in the same style, so what isn't an instruction moved into a base class
-both extend:
+An assembler is a tokeniser, then a parser that writes as it goes.  The two processors' assemblers are written in one
+style, and what isn't an instruction is in a base class both extend:
 
 | Class | Does |
 |---|---|
@@ -84,25 +71,24 @@ W65C816) and [`CAsm65BaseAssembler::DebugProcessor`], and may add [`CAsm65BaseAs
 [`CAsm65BaseAssembler::SectionStarted`] (the W65C816 forgets its widths and `.relax` there).
 
 Names follow a rule: what is one processor's has its name in it ([`CAsm65C64Assembler`], `Asm65C64Operands.cpp`,
-[`CAsmW65C816Assembler`], `AsmW65C816Instructions.cpp`) and what the family shares is plain `Asm65`.  The `65C64` and
-`W65C816` spellings followed on 2026-11-13; [`W65C816Names.txt`] is that rename.  The `CAsm65` prefix
-itself keeps the assembler's classes apart from MicroprocessorLib's ([`C65C64`] and the classes named after it).
+[`CAsmW65C816Assembler`], `AsmW65C816Instructions.cpp`) and what the family shares is plain `Asm65`.    The `CAsm65`
+prefix itself keeps the assembler's classes apart from MicroprocessorLib's ([`C65C64`] and the classes named after it).
 
 The 65C64's encoding tables are MicroprocessorLib's, shared with its decoder and simulator
 ([`MicroprocessorLib/65C64Decoded.h`]: the register lists, immediate sizes and branch offsets of each mode,
-[`Is65C64TwoRegisterMode`], [`Get65C64RegisterIndex`]; [`BitsToWidthCode65`] for widths), so an encoding is
-written in one place.  The W65C816's opcode table ([`AsmW65C816Opcodes.h`]) is the assembler's,
-checked against MicroprocessorLib's simulator by `TestAsmW65C816Opcodes`; its mnemonics' index is built once,
-before units are assembled on several threads ([`CAsmW65C816Assembler::IndexMnemonics`]).
+[`Is65C64TwoRegisterMode`], [`Get65C64RegisterIndex`]; [`BitsToWidthCode65`] for widths), so an encoding is written in
+one place.  The W65C816's opcode table ([`AsmW65C816Opcodes.h`]) is the assembler's, checked against the instruction
+table of MicroprocessorLib's simulator (`TestAsmW65C816Opcodes`); its mnemonics' index is built once, before units are
+assembled on several threads ([`CAsmW65C816Assembler::IndexMnemonics`]).
 
 ### A line at a time
 
-Every pass reads the source again from its start, a line at a time ([`CAsmSource`]), and only that line's tokens
-exist ([`CAsm65Tokeniser::TokeniseLine`]).  What must outlive its line is copied into a [`CAsm65KeptTokens`]: labels
-waiting for the next statement, the first use in a pass of a name not yet defined, and the sections an
-`associated` option names.  This was done on 2026-10-31 to make assembling use less memory: a unit's assembly is
-read straight out of the compiler's spill store, and no pass holds a unit's tokens.  The tokeniser's errors are
-found once, by a pass of their own before the first ([`CAsm65BaseAssembler::CheckTokens`]), not again by each pass.
+Every pass reads the source again from its start, a line at a time ([`CAsmSource`]), and only that line's tokens exist
+([`CAsm65Tokeniser::TokeniseLine`]).  What must outlive its line is copied into a [`CAsm65KeptTokens`]: labels waiting
+for the next statement, the first use in a pass of a name not yet defined, and the sections an `associated` option
+names.  So assembling uses little memory: a unit's assembly is read straight out of the compiler's spill store, and no
+pass holds a unit's tokens.  The tokeniser's errors are found once, by a pass of their own before the first
+([`CAsm65BaseAssembler::CheckTokens`]), not again by each pass.
 
 ### Passes
 
@@ -121,7 +107,7 @@ changes something, the assembly fails with "Labels did not settle".
   not know every value.  Warnings (a value's high bits dropped) are kept apart, [`CAsm65BaseAssembler::GetWarnings`].
 - **Labels bind at the next statement**: after an instruction has aligned the address, a `.org` moved it or an
   `.align` padded it, so a label is where the next thing is.  A label just before `.section` stays in the section
-  it was written in, at its end (2026-11-16): a vtable's label is written after its offsets and header with nothing
+  it was written in, at its end: a vtable's label is written after its offsets and header with nothing
   after it, and was bound to the next section, so its words were read from the wrong place.
 
 ### Values in an object
@@ -146,7 +132,7 @@ assembly time, which would make relocatable code confusing.
   subtracts the field's own address.
 - A name used in a pass and never defined becomes an external after it ([`CAsm65BaseAssembler::MarkExternals`]);
   `.extern` is optional.  That needs another pass, as an external is always assembled at 32 bits.
-- An address the linker places is 32 bits wide unless written `:16` (2026-10-23); the linker checks a narrower field
+- An address the linker places is 32 bits wide unless written `:16`; the linker checks a narrower field
   holds it.  A branch to another section or object is a 32 bit relative field; one in its own
   section is an ordinary offset.
 
@@ -160,8 +146,8 @@ a section, top to bottom, not along jumps.  The rules themselves are in [`Assemb
 A [`CAsm65Object`] is one assembled unit:
 
 - **Sections** ([`SAsm65Section`]): a name whose start is its kind ([`EAsm65SectionKind`]: text, rodata, init, fini,
-  data, bss; `text.Helper` is a text section of its own), bytes (none for bss), size, alignment, the COMDAT group,
-  and the options: `keep`, `associated` (a section of the same object), `resident`, `at`.
+  data, bss, tinit, tdata; `text.Helper` is a text section of its own), bytes (none for bss), size, alignment, the
+  COMDAT group, and the options: `keep`, `associated` (a section of the same object), `resident`, `at`.
 - **Symbols** ([`SAsm65ObjectSymbol`]): every label and constant, locals too (for the map), local, global or weak
   ([`EAsm65Binding`]), in a section, absolute or undefined.
 - **Relocations** ([`SAsm65Relocation`]): a field of 1 to 8 bytes, signed or not, relative or not, its form, and
@@ -181,7 +167,7 @@ Two things are for the HCP65 kernal, which reads executables and modules with th
 
 - [`CAsm65Object::SetSkipSectionBytes`] leaves the sections' bytes in the file (where they are and how many), so
   the loader reads them straight into the process's banks: an executable can be bigger than the kernal's heap.
-- Without [`ASM65_DEBUG_RECORDS`] (not defined when `__LIBC65__` is, 2026-11-23) an object has no debug records and
+- Without [`ASM65_DEBUG_RECORDS`] (not defined when `__LIBC65__` is) an object has no debug records and
   reads none of them: they would cost the kernal 14.7 KB.
 
 A [`CAsm65Library`] owns its objects.  The linker links a library's object only when it defines a name something
@@ -196,12 +182,12 @@ needs; objects added directly are always linked.
 | [`CAsm65Linker::Include`] | Each object added: its sections, its globals and the names it needs.  A COMDAT group's sections are kept from the first object that has the group; a later copy is dropped with its symbols.  A global defined twice is an error; a global replaces a weak; the first weak wins over a later one. |
 | [`CAsm65Linker::MarkUsed`], [`CAsm65Linker::PullLibraries`] | With unused sections removed: the used sections marked from the roots, then the library objects the used sections need included, and again until nothing more comes in.  Otherwise the library objects any included object needs. |
 | [`CAsm65Linker::FindMissing`], [`CAsm65Linker::AddStubs`] | The names needed (not only weakly) that nothing defines: errors, stubs or imports (below). |
-| [`CAsm65Linker::MarkEarly`] | With late code: what the roots reach without a late or seldom entry is early; the other used text is late. |
+| [`CAsm65Linker::MarkEarly`] | With [late code](#late-code): what the roots reach without a late or seldom entry is early; the other used text is late. |
 | [`CAsm65Linker::MarkSeldom`], [`CAsm65Linker::CheckForbidden`] | With seldom code: what the roots reach without a seldom entry; the used text and rodata not reached are seldom.  Then the walk from the roots forbidden seldom code. |
 | [`CAsm65Linker::PlanLazy`], [`CAsm65Linker::PlanSeldom`] | With lazy loading: the units and their trampolines.  With seldom code: its trampolines. |
 | [`CAsm65Linker::Layout`] | Sections with an address placed first ([`CAsm65Linker::LayoutAt`]), then each kind in order, each section where it flows to ([`CAsm65Linker::FlowAddress`]: aligned, not across a bank, round the placed ones).  Kinds that overlap or end past the limit are errors. |
-| [`CAsm65Linker::DefineLinkerSymbols`], [`CAsm65Linker::ResolveSymbols`] | `__<kind>_start`, `__<kind>_end` and `__end`, unless an object defines them; then every global's address. |
 | [`CAsm65Linker::LayoutSeldom`] | With seldom code: its sections from address 0, and the trampolines' operands. |
+| [`CAsm65Linker::DefineLinkerSymbols`], [`CAsm65Linker::ResolveSymbols`] | `__<kind>_start`, `__<kind>_end` and `__end`, unless an object defines them; then every global's address. |
 | [`CAsm65Linker::Relocate`], [`CAsm65Linker::RelocateSeldom`] | Each placed section's bytes copied, its fields written, the copies written to the output in address order (the seldom code's to its own output, with its own fixups).  The objects aren't changed, so they can be linked again ([`CCPP65Builder::LinkWith`] links the same compiled objects with one source after another). |
 | [`CAsm65Linker::WriteMap`], [`CAsm65Linker::BuildDebugInfo`] | The map and the debug info. |
 
@@ -220,12 +206,11 @@ table starts on its first entry.  A section's alignment is the largest `.align` 
 instruction.  bss and tdata (each thread's `thread_local` data, zeros as bss is) have no bytes in the output: a
 start up or a loader clears them from `__bss_start` to `__tdata_end`.
 
-With a bank size ([`CAsm65Linker::SetBankSize`], the W65C816's `$10000`) a section no bigger than a bank is moved to
-the next bank rather than cross the end of one, code bigger than a bank is an error (the program counter wraps in its
-bank), and only a section with an address may be in bank 0: bank 0 is the stack and the direct page, with the vectors
-and their `jml` stubs.  The gap a moved code section leaves at a bank's end is filled with the later code sections
-that fit in it, first fit in their order ([`CAsm65Linker::FillBank`]): without it the kernal lost about 1.9KB to bank
-ends (2026-12-11, `Kernal/ClockPlan.txt`).
+With a bank size ([`CAsm65Linker::SetBankSize`], the W65C816's `$10000`) a section no bigger than a bank is moved to the
+next bank rather than cross the end of one, code bigger than a bank is an error (the program counter wraps in its bank),
+and only a section with an address may be in bank 0: bank 0 is the stack and the direct page, with the vectors and their
+`jml` stubs.  The gap a moved code section leaves at a bank's end is filled with the later code sections that fit in it,
+first fit in their order ([`CAsm65Linker::FillBank`]): without it the kernal lost about 1.9KB to bank ends (2026-12-11).
 
 ### Removing unused sections
 
@@ -240,23 +225,21 @@ Without the associations a lot of global data would look used when it isn't.  Tw
 pulling libraries: a library object is linked only for a name a *used* section needs, and a name only removed
 sections need isn't missing.
 
-[`CAsm65Linker::ForbidObject`] makes any used section that uses what a named object defines an error naming the
-section and the symbol (2026-11-06): a kernal is built with no floats, and a float that creeps in is found at its
-use, not at run time.
+[`CAsm65Linker::ForbidObject`] makes any used section that uses what a named object defines an error naming the section
+and the symbol: a kernal is built with no floats, and a float that creeps in is found at its use, not at run time.
 
 ### Missing names
 
-By default a name nothing defines is an error naming the object that used it.  [`CAsm65Linker::SetStubMissing`]
-makes each the address of one shared stub instead, a stop instruction in a text section of the linker's own:
-the 65C64's `stp`, assembled by a [`CAsm65C64Assembler`], or the byte [`CAsm65Linker::SetStubOpcode`] gives (the
-W65C816's `stp` is `$DB`; the 65C64's bytes would run as something else on it).  The compiler links this way so a
-test can run a program that uses something it doesn't provide; `(linker stubs)` in the map is where such a
-program stops.  [`CAsm65Linker::DescribeMissing`] says why an entry has no address: not defined, or removed as
-unused (2026-11-13).
+By default a name nothing defines is an error naming the object that used it.  [`CAsm65Linker::SetStubMissing`] makes
+each the address of one shared stub instead, a stop instruction in a text section of the linker's own: the 65C64's
+`stp`, assembled by a [`CAsm65C64Assembler`], or the byte [`CAsm65Linker::SetStubOpcode`] gives (the W65C816's `stp` is
+`$DB`; the 65C64's bytes would run as something else on it).  The compiler links this way so a test can run a program
+that uses something it doesn't provide; `(linker stubs)` in the map is where such a program stops.
+[`CAsm65Linker::DescribeMissing`] says why an entry has no address: not defined, or removed as unused.
 
 ### Relocatable links and modules
 
-[`CAsm65Linker::SetRelocatable`] (2026-11-06) links for a loader that may put the link anywhere: a missing name is
+[`CAsm65Linker::SetRelocatable`] links for a loader that may put the link anywhere: a missing name is
 an *import*, never an error or a stub, and each field that changes when the link moves is kept as a fixup
 ([`SAsm65Fixup`]): an absolute field whose target is in the link, or any field whose target is an import (written as
 zeros, for the loader).  A relative field to a place in the link needs none.  [`CAsm65Module`] makes the link into
@@ -264,13 +247,20 @@ a kernal driver.
 
 ### Lazy loading
 
-For a target with less memory than code, [`CAsm65Linker::SetLazy`] (2026-10-23) makes each placed text section a
+For a target with less memory than code, [`CAsm65Linker::SetLazy`] makes each placed text section a
 *unit* on a drive, loaded the first time it is called and never unloaded: once loaded, its code stays loaded.
 Everything outside a unit refers to it through a resident trampoline, `jmp [slot]`, whose slot first points at
 `R_LazyLoad`, a loader the linker writes in 65C64 assembly and assembles itself
 ([`Asm65LinkerLazy.cpp`]).  A field loaded with a unit must be a plain 32 bit value.  The drive is the
 simulator's, [`CAsm65Memory::SetDrive`]'s registers at `00FF:0000`, to start with (the one the FAT32 tests use).
 [`CCPP65Builder::SetLazy`] builds a C++ program this way.
+
+### Late code
+
+[`CAsm65Linker::SetLate`] gives a range of addresses for code that needn't be in memory at the start, and
+[`CAsm65Linker::AddLateEntry`] names the functions it is got to through.  Used text the roots reach only through a late
+entry is late: it is placed from the range's start, and a section that doesn't fit is placed with the rest of the text.
+[Late code](../../65c64/linking.md#late-code) says how a program uses it.
 
 ### Seldom code
 
@@ -285,7 +275,7 @@ hand as seldom entries.  It is built on the lazy and relocatable links ([`Asm65L
   still is.  Its fixups are those of a relocatable link with no imports: everything outside the module is at a fixed
   address when it is loaded.
 - A trampoline is `jml long`, its operand the place's offset in the module, which the loader adds the module's
-  address to.  The plan's `jml [slot]` would read its slot from bank 0 (the W65C816's `jml [abs]`), where only
+  address to.  A `jml [slot]` would read its slot from bank 0 (the W65C816's `jml [abs]`), where only
   sections with an address go.
 - A function's address is its trampoline inside the module too, so a pointer to it compares equal wherever it was
   taken.  The symbols don't say what a function is, so it is a place in text reached through a global name or a
@@ -303,20 +293,20 @@ makes.  A build makes one of four files from it:
 
 | Class | Is |
 |---|---|
-| [`CAsm65Image`] (2026-11-05) | A file of a fixed size, each segment at its region's offset, the rest the fill: a ROM, or the kernal the boot loader reads. |
-| [`CAsm65Executable`] (2026-11-05) | A program a loader places at its linked addresses: an object with one section a segment, nothing relocated, an empty bss section, and absolute symbols (the entry and the configuration's, such as `UserHeapSize`). |
-| [`CAsm65Module`] (2026-11-06) | A relocatable link a loader puts anywhere in one bank: an object with one section, its fixups as relocations to that section or to imports, its entry and init table bounds as offsets. |
-| [`CAsm65Coprocessor`] (2026-12-09) | A program for a processor with an address space of its own (a Coprocessor Board's W65C816): written as an executable is ([`CAsm65Executable::MakeAbsolute`]), its entry the only symbol, and nothing past its limit, the address space's size. |
+| [`CAsm65Image`] | A file of a fixed size, each segment at its region's offset, the rest the fill: a ROM, or the kernal the boot loader reads. |
+| [`CAsm65Executable`] | A program a loader places at its linked addresses: an object with one section a segment, nothing relocated, an empty bss section, and absolute symbols (the entry and the configuration's, such as `UserHeapSize`). |
+| [`CAsm65Module`] | A relocatable link a loader puts anywhere in one bank: an object with one section, its fixups as relocations to that section or to imports, its entry and init table bounds as offsets. |
+| [`CAsm65Coprocessor`] | A program for a processor with an address space of its own (a Coprocessor Board's W65C816): written as an executable is ([`CAsm65Executable::MakeAbsolute`]), its entry the only symbol, and nothing past its limit, the address space's size. |
 
 An executable, a module and a coprocessor program are [`CAsm65Object`] files so the kernal needs one reader for them
 all, and the format, its validation and its writing are the linker's already.  Each is described in a project's
 `HCP65Link` settings, which the build reads (HCP65-IDE's BuildLib), with numbers written in hexadecimal and read in
-either ([`Asm65Attributes.h`]); `Limit` on each is the highest address the linker may place anything at.
+either ([`Asm65Attributes.h`]); on each, nothing is placed at or above `Limit`.
 
 ## Debug info
 
 [`CAsm65Linker::BuildDebugInfo`] makes a program's [`CAsmDebugInfo`]: its [`CAsmLineTable`] and its
-[`CAsmDebugRecords`], written beside the program as `<program>.debug` (2026-11-23, in place of `.lines`).
+[`CAsmDebugRecords`], written beside the program as `<program>.debug`.
 
 - Each placed section's source lines at their addresses, and a line of 0 (no line) at the end of each section that
   has any, so code after it isn't taken for its last line.  An assembly file's lines that write bytes are source
@@ -326,10 +316,8 @@ either ([`Asm65Attributes.h`]); `Limit` on each is the highest address the linke
 - Each object's records at its placed sections' addresses; the records of anything not placed are left out, and a
   type is kept once however many units describe it, by its key.
 
-A module's debug info is moved to where its loader put it ([`CAsmDebugInfo::Move`]).  The directives and what a
-debugger reads from them are in [Debug Records](../reference/debug.md#directives) and
-[Debugging](../../ide/debugging.md); the records are still being extended by the debugger's plans in HCP65-IDE
-([`HCP65IDE/DebuggerPlan.txt`] and those beside it).
+A module's debug info is moved to where its loader put it ([`CAsmDebugInfo::Move`]).  The directives and what a debugger
+reads from them are in [Debug Records](../reference/debug.md#directives) and [Debugging](../../ide/debugging.md).
 
 ## Rest of the library
 
@@ -338,7 +326,7 @@ debugger:
 
 | Class | Is |
 |---|---|
-| [`CAsm65Memory`] | Flat memory for a 65C64 program, with devices in the page `00FF:0000`: the drive, a console, host files ([`CAsm65HostFiles`]) and the memory size. |
+| [`CAsm65Memory`] | Flat memory for a 65C64 or W65C816 program, with devices in the page `00FF:0000`: the drive, a console, host files ([`CAsm65HostFiles`]) and the memory size. |
 | [`CAsm65C64Lockstep`], [`CAsmW65C816Lockstep`] | A program on the fast emulator and the simulator side by side, to the first difference. |
 | [`CAsm65FrameCheck`], [`CAsm65C64FrameCheck`], [`CAsmW65C816FrameCheck`] | The calls a program makes, followed a step at a time: the truth a stack walk is checked against; on the W65C816, stores into a caller's frame. |
 | [`CAsm65DebugProcessor`] | Each processor as its debug records name it ([`Asm65DebugProcessor`], [`Asm65DebugProcessorNamed`]): its registers ([`EAsmW65C816DebugRegister`], [`EAsm65C64DebugRegister`]), their names and sizes, and how a function is got to ([`EAsm65DebugEntry`]). |
@@ -356,14 +344,12 @@ every `asm` block on the site's 65C64 pages.
 
 ## Not done
 
-- The 65C64 assembler's mnemonic table is its own, not shared with MicroprocessorLib's [`C65C64InstructionFactory`]
-  (noted 2026-10-23).
+- The 65C64 assembler's mnemonic table is its own, not shared with MicroprocessorLib's [`C65C64InstructionFactory`].
 - Lazy loading is the 65C64's only (its loader is 65C64 code) and has only the simulator's drive: the storage, RAM
   sizes and operating system it would run under were never decided.
 - Objects and libraries aren't kept between builds: every build compiles and assembles every unit again.
 - Not confirmed yet: `bra` and `brsr` following the branch rule (a label, or a raw offset), and a round bracket group
   of one operand being an error.
-- The items [`W65C816Names.txt`] left open.
 - Not confirmed yet: implicit externals, a section's kind from its name, the `comdat` syntax, bss writing no bytes
   (so a start up clears it), and one shared stub for every missing name.
 - Not confirmed yet for seldom code (chosen by hand, by its entries): its rodata moving with it, its trampolines and

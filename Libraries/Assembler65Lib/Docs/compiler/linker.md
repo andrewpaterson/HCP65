@@ -13,14 +13,16 @@ linker can leave out whatever nothing uses.  The compiler turns on removing unus
 every program.
 
 - Functions and globals with external linkage are `.global`; static ones are local to the object.
-- Inline and template functions, vtables, thunks and runtime routines are written by every unit
-  that uses them, each in a COMDAT section, and the linker keeps one copy.
+- Inline and template functions, vtables, thunks and the routines the compiler writes into a unit
+  (`R_Pure`, the 65C64's `R_DivideSigned`) are written by every unit that uses them, each in a
+  COMDAT section, and the linker keeps one copy.
 - A global that needs a constructor has an entry in an `init` section, and one that needs a
   destructor an entry in a `fini` section.  Those sections are associated with the global's data,
   so a global nothing uses is not made at all, even if its constructor does something else.
   `__attribute__((used))` keeps it.
 
-Libc65 and the runtime are linked as libraries: only the units a program needs are linked.
+Libc65 and the W65C816's runtime routines (`R816_...`) are linked as libraries: only the units a
+program needs are linked.
 
 ## Linker's symbols
 
@@ -30,7 +32,7 @@ The start up uses them to clear the bss and walk the init and fini tables.  `tin
 routines that make a thread's `thread_local` objects, and `tdata` the `thread_local` data, which is
 zeros as bss is.
 
-## W65C816
+## Banks
 
 With a bank size ([`CAsm65Linker::SetBankSize`], `$10000` for the W65C816):
 
@@ -38,10 +40,19 @@ With a bank size ([`CAsm65Linker::SetBankSize`], `$10000` for the W65C816):
 - Only sections placed at an address (`.section name, at address`) may be in bank 0, which is for
   the stack, the direct page, the vectors and their stubs.
 - 16 bit addresses are relocated *in bank*: the linker writes a label's low 16 bits, and it is an
-  error unless the label is in the bank of the instruction using it.
+  error unless the label is in the bank of the instruction using it (the assembler takes the data
+  bank to be the program bank).
 - `Label >> 16` and `Label & $FFFF` are relocations of their own, for a label's bank and offset.
 
-A program that calls a runtime routine (`R816_...`) Libc65 doesn't define fails to link, rather
+## Missing names
+
+By default a name nothing defines is an error that says which object used it.  With
+[`CAsm65Linker::SetStubMissing`] it becomes the address of a stub that stops the processor (`stp` on
+the W65C816): the compiler's tests link this way so they can run a program that uses something they
+don't provide.  When a W65C816 program stops unexpectedly, look for `(linker stubs)` in the linker's
+map first; the map is `<program>.map`, written beside the program.
+
+A program that calls a runtime routine (`R816_...`) that Libc65 doesn't define fails to link, rather
 than the call being turned into a stop.
 
 ## Outputs
@@ -52,12 +63,12 @@ own projects.
 
 ### Executable
 
-A program a loader places: the HCP65 kernal loads its start up program and the programs it runs.  It is an
-object file holding one section for each linked segment at its address, nothing relocated, an
+A program a loader places: the HCP65 kernal loads its start up program and the programs it runs.  It
+is an object file holding one section for each linked segment at its address, nothing relocated, an
 empty bss section (`__bss_start` to `__tdata_end`: the tdata after bss is zeros too) for the loader
-to clear, and absolute symbols: the entry point, and the symbols the configuration gives
-(`Symbols`, `Name=Value` separated by semicolons), which the loader or the program reads.  This is
-the MOD player's:
+to clear, and absolute symbols: the entry point, and the symbols the configuration gives (`Symbols`,
+`Name=Value` separated by semicolons), which the loader or the program reads.  This is the MOD
+player's:
 
 ```xml
 <HCP65Link>
@@ -71,10 +82,10 @@ the MOD player's:
 ### Image
 
 A file of a fixed size, loaded whole: a ROM, or the kernal the boot loader reads into MPU RAM.  Each
-segment goes where its region says (`Regions`, `Start-End@Offset` separated by semicolons), and bytes
-nothing goes in are the fill (erased flash is `$FF`).  A segment not wholly inside one region is an
-error, and so is a region that reaches past the image's `Size`.  This is the HCP65's boot loader ROM,
-which runs from MPU RAM bank 4:
+segment goes where its region says (`Regions`, `Start-End@Offset` separated by semicolons), and
+bytes nothing goes in are the fill (erased flash is `$FF`).  A segment not wholly inside one region
+is an error, and so is a region that reaches past the image's `Size`.  This is the HCP65's boot
+loader ROM, which runs from MPU RAM bank 4:
 
 ```xml
 <HCP65Link>
@@ -129,22 +140,15 @@ This is Raster65Lib's pixel program:
 </HCP65Link>
 ```
 
-`Limit`, on all four, is the highest address the linker may place anything at.
+`Limit`, on all four, is where everything the linker places must end: nothing is placed at or above
+it.
 
 ## Debug info
 
 A program built by `hcp65build` has its debug info beside it (`hello.exe.debug`): its line table,
 which gives the source line of each address and a fingerprint of each function; and its debug
-records, which give each function's frame and variables, and the globals and their types.  The compiler
-writes them into each unit's assembly as directives, and the linker puts each object's at the
-addresses it placed them, leaving out the records of anything it doesn't place and keeping one of
-each type.  The HCP65 IDE's debugger and the emulators' profilers read it.  The directives, how
+records, which give each function's frame and variables, and the globals and their types.  The
+compiler writes them into each unit's assembly as directives, and the linker puts each object's at
+the addresses it placed them, leaving out the records of anything it doesn't place and keeping one
+of each type.  The HCP65 IDE's debugger and the emulators' profilers read it.  The directives, how
 the linker gathers them and the file's format are on [Debug Records](reference/debug.md).
-
-## Missing names
-
-By default a name nothing defines is an error that says which object used it.  With
-[`CAsm65Linker::SetStubMissing`] it becomes the address of a stub that stops the processor (`stp` on the
-W65C816): the compiler's tests link this way so they can run a program that uses something they
-don't provide.  When a W65C816 program stops unexpectedly, look for `(linker stubs)` in the map
-first.

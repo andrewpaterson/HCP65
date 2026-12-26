@@ -8,10 +8,11 @@ bool	bResult;
 -->
 
 The W65C816 assembler ([`CAsmW65C816Assembler`] in Assembler65Lib) uses the W65C816's own mnemonics
-(`lda`, `sta`, `adc`, `jsl`, `rep` ...) in the style of the [65C64 assembler](../65c64/assembler.md):
-upper case registers, lower case flags, memory in square brackets, a bare value as a constant, and
-`:` suffixes for widths.  Lines, labels, numbers, expressions, directives, sections and objects are
-the 65C64 assembler's, and it writes the same objects, so [one linker](linker.md) links both.
+(`lda`, `sta`, `adc`, `jsl`, `rep` ...) in the style of the
+[65C64 assembler](../65c64/assembler.md): upper case registers, lower case flags, memory in square
+brackets, a bare value as a constant, and `:` suffixes for widths.  Lines, labels, numbers,
+expressions, directives, sections and objects are the 65C64 assembler's, and it writes the same
+objects, so [one linker](linker.md) links both.
 
 Only what is different is below.  For the rest, see [Assembler](../65c64/assembler.md) and
 [Objects and Linking](../65c64/linking.md).
@@ -72,8 +73,9 @@ direct page, with a value from 0 to 255.
 
 Without `:24`, `[value]` is absolute when the value fits 16 bits and long when it doesn't; a label
 that isn't defined yet is absolute unless `:24` is given.  In an object such a field is relocated
-*in bank*: the linker writes the label's low 16 bits, and it is an error unless the label is in
-the instruction's bank.
+*in bank*: the linker writes the label's low 16 bits, and it is an error unless the label is in the
+instruction's bank.  The assembler takes the data bank to be the program bank: write `:24` when it
+isn't.
 
 ## Jumps, calls and branches
 
@@ -137,8 +139,8 @@ The rest of the instruction set is the W65C816's mnemonics with these operands: 
 `tax`, `phb`, `xba`, `xce`, `wai`, `stp` ...), `A`, a value, or an address.  `brk`, `cop` and `wdm`
 take a signature byte (`brk 0`).
 
-The assembler's opcode table is checked against MicroprocessorLib's W65C816 simulator by
-`TestAsmW65C816Opcodes`.
+The assembler's opcode table is checked against the instruction table of MicroprocessorLib's W65C816
+simulator (`TestAsmW65C816Opcodes`).
 
 ## Using the assembler from C++
 
