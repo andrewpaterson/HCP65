@@ -15,10 +15,7 @@ and shifts, and the memory and string functions), and where their arguments and 
 
 ## Headers
 
-<!-- tests TestLibc65CtypeAll TestLibc65StdlibStrtol TestLibc65StdlibStrtoul TestLibc65StdlibRand
-TestLibc65StdlibQsort TestLibc65StdlibSignal TestLibc65StringFunctions TestLibc65String32
-TestCPP816AssemblyLargeCounts TestLibc65StdioLargeReadWrite TestLibc65StdlibSignalNumbers
-TestLibc65StdlibQsortInsertion TestLibc65StdlibStrtolRange TestLibc65StdlibGetenv -->
+<!-- tests TestLibc65StdioLargeReadWrite -->
 
 | Header | Has |
 |---|---|
@@ -31,14 +28,21 @@ TestLibc65StdlibQsortInsertion TestLibc65StdlibStrtolRange TestLibc65StdlibGeten
 | `stdlib.h`, `malloc.h` | [`malloc`] and [`free`], conversions ([`strtol`], [`strtod`] ...), [`rand`], [`qsort`], [`atexit`], [`exit`].  On the W65C816 [`malloc32`], [`calloc32`] and [`realloc32`] take 32 bit sizes. |
 | `stdio.h` | The [`printf`] family, [`stdin`] ([`getchar`], [`fgets`], [`fgetc`] and [`fread`] read the [console's input](../65c64/emulator.md#memory-and-devices); [`EOF`] when it ends), [`stdout`] and [`stderr`], and files.  [`fread`] and [`fwrite`] read and write size times count bytes though that is more than a [`size_t`] holds; on the W65C816 [`fread32`] and [`fwrite32`] take a size or a count of more than 65535 (into or from a [`malloc32`] block; `#!case TestLibc65StdioLargeReadWrite`). |
 | `math.h` | The maths library (below). |
-| `ctype.h`, `time.h`, `signal.h`, `errno.h`, `assert.h` | |
+| `ctype.h` | The classifications, [`tolower`] and [`toupper`]. |
+| `time.h` | [`time`], the calendar and [`clock`] ([Time](#time)). |
+| `signal.h`, `errno.h`, `assert.h` | [`signal`] and [`raise`]; [`errno`] and its codes; [`assert`]. |
 | `new` | `operator new` and `delete`, and placement `new`. |
+| `libc65lock.h` | The locks Libc65 holds in a program with [threads](#threads). |
 | `host.h` | Files by handle and path: the host computer's file system from a program running on an emulator, or the SD card's under the HCP65 kernal. |
 
 Its C++ headers are the language support library's, from `<cstddef>`, `<limits>` and `<new>` to
 `<exception>`, `<typeinfo>`, `<type_traits>` and `<atomic>`, and `<utility>`'s `std::move`,
 `std::forward`, `std::declval` and `std::swap`: [Language Support Library](reference/library.md)
 says what each has.  There is no other C++ standard library.
+
+## Strings and characters
+
+<!-- tests TestLibc65StringFunctions TestLibc65String32 TestCPP816AssemblyLargeCounts TestLibc65CtypeAll -->
 
 The string functions are C's (`#!case TestLibc65StringFunctions`):
 
@@ -60,6 +64,11 @@ a `long long`) calls the 32 suffixed function, and one no wider calls the plain 
 `unsigned char`: a byte above `$7F` is in none of the classes and isn't changed
 (`#!case TestLibc65CtypeAll`).
 
+## Conversions, sorting and random numbers
+
+<!-- tests TestLibc65StdlibStrtol TestLibc65StdlibStrtoul TestLibc65StdlibStrtolRange TestLibc65StdlibGetenv
+TestLibc65StdlibRand TestLibc65StdlibQsort TestLibc65StdlibQsortInsertion -->
+
 [`strtol`] and [`strtoul`] skip white space, take a sign, and take `0x` or `0X` in base 16; in base
 0 the prefix chooses (`0` octal, `0x` hexadecimal).  The end is after the last digit used (after the
 `0` of a `0x` with no digit after it), or the string's start when there is none.  A value out of
@@ -80,6 +89,10 @@ needs no memory but the array, and is stable (elements that compare equal keep t
 its time grows as the square of the count.  A reversed array of 10 is 45 comparisons, a sorted one
 9 (`#!case TestLibc65StdlibQsortInsertion`).
 
+## Signals
+
+<!-- tests TestLibc65StdlibSignal TestLibc65StdlibSignalNumbers -->
+
 [`signal`] sets a signal's handler (signals 1 to 15) and returns the one before.  [`raise`] calls
 the handler once, setting it back to [`SIG_DFL`] first; it does nothing for [`SIG_IGN`], and a signal
 left at [`SIG_DFL`] stops the program with [`EXIT_FAILURE`], as [`abort`] does.  A signal number out of
@@ -95,7 +108,7 @@ TestLibc65StringRandomCases -->
 
 | Unit | Written in |
 |---|---|
-| `string.cpp` | C++.  On the W65C816, `stringW65C816_16.asm` ([`memcpy`], [`memmove`], [`memset`], [`memcmp`], [`strlen`], with 16 bit counts) and `stringW65C816.asm` (the 32 suffixed ones and the other string functions; [`memchr`], [`strncpy`], [`strncat`] and [`strncmp`] are 16 bit entries into their 32 bit bodies) replace the block and vector functions, using `mvn` and `mvp`.  On the 65C64, `string65C64.asm`. |
+| `string.cpp` | C++.  On the W65C816, `stringW65C816_16.asm` ([`memcpy`], [`memmove`], [`memset`], [`memcmp`], [`strlen`], with 16 bit counts) and `stringW65C816.asm` (the 32 suffixed ones and the other string functions; [`memchr`], [`strncpy`], [`strncat`] and [`strncmp`] are 16 bit entries into their 32 bit bodies) replace all but [`strstr`]; the moves use `mvn` and `mvp`.  On the 65C64, `string65C64.asm` replaces the same functions, using its block and vector instructions. |
 | `softfloat.cpp` | C++, the bit exact reference.  `softfloatW65C816.asm` and `softfloat65C64.asm` replace it on each processor, so the C++ compiles to nothing there. |
 | `stdlib.cpp`, `stdio.cpp`, `math.cpp`, `ctype.cpp`, `time.cpp`, `new.cpp`, `signal.cpp`, `host.cpp` | C++. |
 | `IRW65C816Runtime-*.asm` | The W65C816's multiply, divide, shift and BCD routines (see [W65C816 Runtime](../hcp65/runtime/w65c816.md)). |
@@ -132,20 +145,17 @@ bytes above `$7F` (`#!case TestLibc65StringRandomCases`).
 <!-- tests TestLibc65StdlibAllocation TestLibc65StdlibAllocationOverflow
 TestLibc65StdlibFragmentation TestLibc65StdlibBanks TestLibc65StdlibAllocationAligned -->
 
-[`malloc`] and [`free`] are BaseLib's [`CTrueMallocator`], a two level segregated fit allocator: they take
-the same time however many blocks there are, and a freed block is joined to the free blocks either
-side.  On the emulators the heap is `0008:0000` to `000F:FFFF`, or above the program from
-`0020:0000` when there is more than 2MB of memory.
+[`malloc`] and [`free`] are BaseLib's [`CTrueMallocator`], a two level segregated fit allocator: they take the same time
+however many blocks there are, and a freed block is joined to the free blocks either side.  On the emulators the heap is
+`0008:0000` to `000F:FFFF`, or above the program from `0020:0000` when there is more than 2MB of memory, or from
+`0100:0000`, past the devices' page, when there is more than 16MB.
 
-A block from [`malloc`] is aligned to 4 bytes, whatever its size
-(`#!case TestLibc65StdlibAllocationAligned`).  [`calloc`] clears its block, [`realloc`] keeps what
-fits, `realloc(NULL, n)` is `malloc(n)` and `free(NULL)` does nothing
-(`#!case TestLibc65StdlibAllocation`).  A size that doesn't fit a [`size_t`] once it is rounded up
-and given its header, or a count times a size that doesn't, gets NULL rather than a small block; on
-the W65C816 [`calloc`]'s count times size must fit 16 bits
-(`#!case TestLibc65StdlibAllocationOverflow`).  A block freed and allocated again a little bigger
-each time, or the same size 2000 times, never runs the 512KB heap out
-(`#!case TestLibc65StdlibFragmentation`).
+A block from [`malloc`] is aligned to 8 bytes, whatever its size (`#!case TestLibc65StdlibAllocationAligned`).
+[`calloc`] clears its block, [`realloc`] keeps what fits, `realloc(NULL, n)` is `malloc(n)` and `free(NULL)` does
+nothing (`#!case TestLibc65StdlibAllocation`).  A size that doesn't fit a [`size_t`] once it is rounded up and given its
+header, or a count times a size that doesn't, gets NULL rather than a small block; on the W65C816 [`calloc`]'s count
+times size must fit 16 bits (`#!case TestLibc65StdlibAllocationOverflow`).  A block freed and allocated again a little
+bigger each time, or the same size 2000 times, never runs the 512KB heap out (`#!case TestLibc65StdlibFragmentation`).
 
 On the W65C816 the heap is by banks (BaseLib's [`CBankMallocator`]): each 64KB bank is a region of
 its own, so no block crosses a bank.
@@ -172,29 +182,9 @@ A program for an HCP65 Coprocessor Board's W65C816 (a [coprocessor program](link
 has no kernal: its heap is all of its memory from the end of the program to `000E:FFFF`, there from the
 start (HCP65/Coprocessor's start up gives it to [`malloc`]), and `000F:0000` up is left out of it.
 
-### On a coprocessor
-
-A coprocessor program may use the compiler's runtime; [`string.h`](#headers); [`math.h`](#maths-library); and
-[`malloc`], [`free`] and the rest of the heap.
-
-Its multiplies and its `float` and `double` read the maths tables as a program's do.  A program that uses them is
-built with them and lists HCP65/Coprocessor's `CoprocMathTables.asm`, which gives them the same addresses.  The Coprocessor
-Board's driver copies the tables into the coprocessor's memory when it loads the program (a coprocessor's 1MB
-repeats, so `$FB0000` is its `$0B:0000`).  Its code, data and heap then end below them.
-
-It can't use [`stdio.h`](#input-and-output), `host.h` or anything else that calls the kernal.  It is built with
-`__HCP65_COPROCESSOR__` defined in every unit and without Libc65's kernal calls, so a program that calls
-[`printf`] doesn't link, and the link names the unit that wanted the kernal (`stdio.cpp: Undefined symbol
-'___StdioDeviceCall.ax'`, and its file calls' `___HostFileCall.ax`).
-
-There, a failed [`assert`] aborts (unless `NDEBUG` is defined), which fails the job the host gave it; elsewhere
-[`assert`] does nothing yet.
-
 ## Input and output
 
-<!-- tests TestLibc65StdioConsoleInput TestLibc65StdioSetvbuf TestLibc65TimeGmtime
-TestLibc65TimeMktimeNormalise TestLibc65TimeOutOfRange TestLibc65StdioSscanf TestLibc65TimeClockRegisters
-TestLibc65TimeStrftime TestLibc65TimeStrftimeEdges -->
+<!-- tests TestLibc65StdioConsoleInput TestLibc65StdioSetvbuf TestLibc65StdioSscanf -->
 
 [`stdout`] and [`stderr`] go to the console device.  Under the HCP65 kernal (the W65C816; Libc65 knows
 it by the kernal's heap block) they go to the kernal's console instead, its standard output, a line at
@@ -214,11 +204,12 @@ and [`fgets`] NULL, as the first read does when there is no input
 [`sscanf`] and [`vsscanf`] read a string: the conversions `d`, `i`, `u`, `o`, `x`, `c`, `s`, `[`, `n` and `%`, and
 `e`, `f` and `g` through [`strtod`], each with `*`, a width and the lengths `hh`, `h`, `l`, `ll`, `j`, `z`, `t` and
 `L`.  There is no `p` and no wide character, and no `scanf` or `fscanf`: a program reads a line with [`fgets`] and
-scans it.  A `0x` with no digit after it is taken, `x` and all, as 0, and a number's `e` and sign with no digit after
-them are taken and the number is what came before, as glibc's are ([`strtol`] and [`strtod`] leave the `x` and the
-`e`).  A `c`
-with a width takes what there is when the string ends first, as glibc does.  The result is the count of values
-stored, or [`EOF`] when the string ends before the first conversion (`#!case TestLibc65StdioSscanf`).
+scans it.  
+
+A `0x` with no digit after it is read as 0, and the `x` is used up, as glibc's [`sscanf`] does; [`strtol`] leaves the
+`x`.  An `e` with no digit after it, and its sign, are used up too, and the number is what came before them; [`strtod`]
+leaves the `e`.  A `c` with a width takes what there is when the string ends first, as glibc does.  The result is the
+count of values stored, or [`EOF`] when the string ends before the first conversion (`#!case TestLibc65StdioSscanf`).
 
 `host.h`'s files (BaseLib's on the 65s) are the host's, through the host file device: a program running
 on an emulator reads and writes files on the computer running it.  Under the HCP65 kernal they are the
@@ -241,10 +232,10 @@ which a relative path starts from; `.` and `..` are resolved before the kernal s
 - [`HostDelete`] of a file that isn't there succeeds, and so does [`HostRemoveDir`] of a directory
   that isn't, as BaseLib's [`CFileUtil::Delete`] and [`CFileUtil::RemoveDir`] do on the host.
 
-Under the HCP65 kernal a file [`fopen`] opened is written 512 bytes at a time.  What [`fwrite`],
-[`fputc`] and [`fprintf`] give it waits in a buffer, which is written to the file when it is full,
-before the file is read, sought, told, flushed or closed, and when the program ends.  A byte written
-with [`fputc`] was a kernal call of its own.
+Under the HCP65 kernal a file [`fopen`] opened is written 512 bytes at a time.  What [`fwrite`], [`fputc`] and
+[`fprintf`] give it waits in a buffer, which is written to the file when it is full, before the file is read, sought,
+told, flushed or closed, and when the program ends.  Without the buffer each [`fputc`] would be a kernal call of its
+own.
 
 [`setvbuf`], before the file is written to, sets another size, a buffer of the caller's, line
 buffering (written at each newline too) or none ([`_IONBF`]); [`setbuf`] is [`setvbuf`] with
@@ -255,26 +246,34 @@ isn't one of the three.  `host.h`'s calls aren't buffered, nor is a file on an e
 [`printf`] is not correctly rounded past about 15 significant digits for floating point, and
 [`strtod`] is within an ulp or so.
 
-[`exit`] runs what returning from `main` runs, then [`_Exit`], which stops with the status in A.
-Returning from `main` runs the `thread_local` objects' destructors, then the [`atexit`] functions (at
-most 32) and the destructors of globals and static locals, on one list, so they run in the reverse of
-the order they were registered or made, then the destructors of globals made in the data.  [`abort`]
-is `_Exit(EXIT_FAILURE)`.
+## Ending a program
 
-In a program under the HCP65 kernel [`time`] is the mainboard's real time clock's, UTC, and [`localtime`] adds the
-kernel's zone and [`mktime`] takes it away ([kernel calls](../hcp65/kernel-calls.md#time)).  Elsewhere (a bare
+[`exit`] runs what returning from `main` runs, then [`_Exit`], which stops with the status in A.  That is the
+`thread_local` objects' destructors, the [`atexit`] functions (at most 32) and the other objects' destructors, in the
+reverse of the order they were registered or made.  [`abort`] is `_Exit(EXIT_FAILURE)`.  [Start-up and
+Exit](reference/startup.md#ending-the-program) has the whole of it.
+
+## Time
+
+<!-- tests TestLibc65TimeGmtime TestLibc65TimeMktimeNormalise TestLibc65TimeOutOfRange TestLibc65TimeClockRegisters
+TestLibc65TimeStrftime TestLibc65TimeStrftimeEdges -->
+
+In a program under the HCP65 kernal [`time`] is the mainboard's real time clock's, UTC, and [`localtime`] adds the
+kernal's zone and [`mktime`] takes it away ([Kernel Calls](../hcp65/kernel-calls.md#time)).  Elsewhere (a bare
 machine, the simulator, a coprocessor) [`time`] is 0 and the zone is 0.
 
-The kernel moves only the clock's BCD registers.  The sums, and whether the registers are a date (1980-01-01 if they
-aren't, or there is no clock), are here, in the program, where there is room (`time.cpp`'s [`__TimeKernalGet`] and
-[`__TimeKernalSet`], which HCP65/User's [`KernalGetTime`] and [`KernalSetTime`] are).  The registers are a date from
-2000-01-01 to 2199-12-31 23:59:59 in BCD, the day one the month has (the 29th of February 2100 isn't), and setting
-the clock outside those is refused before the kernel is asked (`#!case TestLibc65TimeClockRegisters`).  [`time`] and
-[`localtime`] are weak: the kernel has its own, which don't ask it.
+The kernal moves only the clock's BCD registers.  `time.cpp` converts them and checks that they are a date, in the
+program, where there is room (in [`__TimeKernalGet`] and [`__TimeKernalSet`], which HCP65/User's [`KernalGetTime`] and
+[`KernalSetTime`] are).  If they aren't a date, or there is no clock, the time is 1980-01-01.
 
-[`clock`] is the kernel's timer's ticks (256 a second, [`KernalGetTicks`]) in milliseconds, and -1 where there is no
-kernel.  BaseLib's [`GetDebugTickCount`] and [`GetDebugMicroseconds`] are made from the same ticks
-([`__TimeKernalTicks`]), and are 0 with no kernel.
+The registers hold a date from 2000-01-01 to 2199-12-31 23:59:59, with a day the month has (2100 has no 29th of
+February).  Setting the clock to anything else is refused before the kernal is asked
+(`#!case TestLibc65TimeClockRegisters`).  [`time`] and [`localtime`] are weak: the kernal has its own, which don't ask
+it.
+
+[`clock`] is the kernal's timer's ticks (256 a second, [`KernalGetTicks`]) in milliseconds, and -1 where there is no
+kernal.  BaseLib's [`GetDebugTickCount`] and [`GetDebugMicroseconds`] are made from the same ticks
+([`__TimeKernalTicks`]), and are 0 with no kernal.
 
 [`gmtime`], [`localtime`] and [`mktime`] work in integers only:
 
@@ -288,7 +287,7 @@ kernel.  BaseLib's [`GetDebugTickCount`] and [`GetDebugMicroseconds`] are made f
   (`#!case TestLibc65TimeMktimeNormalise`).
 
 [`strftime`] has every conversion of C's, in the "C" locale: `%c` is `Thu Jan  1 00:00:00 1970`, `%x` `01/01/70`, and
-`%E` and `%O` change nothing (`#!case TestLibc65TimeStrftime`).  `%z` is the kernel's zone, `+0200`, and `%Z` is
+`%E` and `%O` change nothing (`#!case TestLibc65TimeStrftime`).  `%z` is the kernal's zone, `+0200`, and `%Z` is
 nothing, as the zone has no name.  A text that doesn't fit gives 0 (`#!case TestLibc65TimeStrftimeEdges`).
 [`difftime`] is the seconds between two times, a `double`.
 
@@ -330,18 +329,22 @@ infinities, quiet and signalling NaNs, subnormals, the limits and values round t
 and 3000 random operands a routine (`#!case TestLibc65SoftFloatArithmetic`,
 `#!case TestLibc65SoftFloatConversions`, `#!case TestLibc65SoftFloatDouble`).
 
-On the 65C64 the assembly takes 25 to 220 cycles a call for normal operands, 20 to 96 times
-faster than the compiled C++.  On the W65C816 the compiler calls `softfloatW65C816.asm`'s *frame
-operand* entries: the operands stay in the caller's frame and their places are passed in X and Y, so
-nothing is pushed or removed.
+How fast each processor's assembly is, is in [Libc65's design](design/libc65.md#soft-float-on-the-65c64).  On the
+W65C816 the compiler calls `softfloatW65C816.asm`'s *frame operand* entries: the operands stay in the caller's frame and
+their places are passed in X and Y, so nothing is pushed or removed.
 
 ## Maths library
 
 <!-- tests TestLibc65SoftFloatMath TestLibc65SoftFloatMathFloatForms TestLibc65SoftFloatMathMinMax TestLibc65SoftFloatMathClassify -->
 
 `math.h` has [`fabs`], [`sqrt`], [`trunc`], [`floor`], [`ceil`], [`round`], [`fmod`], [`ldexp`], [`frexp`] and [`modf`]
-(exact), and [`exp`], [`log`], [`log10`], [`pow`], [`sin`], [`cos`], [`tan`], [`atan`], [`asin`], [`acos`] and [`atan2`],
-with their `f` and `l` forms.  The methods are fdlibm's, improved: tables and double-double
+(exact), and [`exp`], [`log`], [`log10`], [`pow`], [`sin`], [`cos`], [`tan`], [`atan`], [`asin`], [`acos`] and
+[`atan2`], each with its `f` form but [`log10`].  The `l` forms are those of [`fabs`], [`sqrt`], [`floor`], [`ceil`],
+[`trunc`], [`round`], [`fmod`], [`pow`], [`log`], [`log10`], [`exp`], [`fmin`] and [`fmax`].  It also has [`hypot`],
+[`lround`] and [`llround`] with their `f` forms, and the macros [`HUGE_VAL`], [`HUGE_VALF`], [`INFINITY`], [`NAN`] and
+[`M_PI`].
+
+The methods are fdlibm's, improved: tables and double-double
 arithmetic to 106 bits, and Payne-Hanek reduction for large trigonometric arguments.
 
 Checked against glibc's `long double` functions on a million arguments each, every function is
@@ -349,14 +352,11 @@ within 1 ulp, and correctly rounded for all but 0.02% to 3.5% of arguments ([`si
 [`tan`] are the 3% to 3.5%).  The constants were worked out exactly with Python integers and
 fractions, not copied.
 
-On the W65C816 the exact functions and [`sqrt`], with their `f` and `l` forms, are
-`softfloatW65C816.asm`'s.  On both processors they give `math.cpp`'s results bit for bit, and a
-`float` one ([`floorf`], [`fmodf`] ...) is its `double` function's result rounded to `float`
-(`#!case TestLibc65SoftFloatMath`).
-[`ldexpf`], [`frexpf`] and [`modff`] are C++ on both processors, over the `double` functions: each
-is exact in `double`, so the one rounding is to `float`, as the host's are, bit for bit
-(`#!case TestLibc65SoftFloatMathFloatForms`).  [`ldexp`], [`frexp`] and [`modf`] have no `l`
-forms.
+On the W65C816 the exact functions, with their `f` and `l` forms, are `softfloatW65C816.asm`'s.  On both processors they
+give `math.cpp`'s results bit for bit, and a `float` one ([`floorf`], [`fmodf`] ...) is its `double` function's result
+rounded to `float` (`#!case TestLibc65SoftFloatMath`).  [`ldexpf`], [`frexpf`] and [`modff`] are C++ on both processors,
+over the `double` functions: each is exact in `double`, so the one rounding is to `float`, as the host's are, bit for
+bit (`#!case TestLibc65SoftFloatMathFloatForms`).  [`ldexp`], [`frexp`] and [`modf`] have no `l` forms.
 
 [`fmin`] and [`fmax`], with their `f` and `l` forms, give the lesser and the greater of two numbers: the other
 argument when one is a NaN, and of the two zeros the negative one is the lesser
@@ -364,6 +364,24 @@ argument when one is a NaN, and of the two zeros the negative one is the lesser
 
 [`isnan`], [`isinf`] and [`isfinite`] take a `float` or a `double` on both processors
 (`#!case TestLibc65SoftFloatMathClassify`).
+
+## Coprocessor programs
+
+A coprocessor program may use the compiler's runtime; [`string.h`](#headers); [`math.h`](#maths-library); and
+[`malloc`], [`free`] and the rest of the heap.
+
+Its multiplies and its `float` and `double` read the maths tables as a program's do.  A program that uses them is built
+with them and lists HCP65/Coprocessor's `CoprocMathTables.asm`, which gives them the same addresses.  The Coprocessor
+Board's driver copies the tables into the coprocessor's memory when it loads the program (a coprocessor's 1MB repeats,
+so `$FB0000` is its `$0B:0000`).  Its code, data and heap then end below them.
+
+It can't use [`stdio.h`](#input-and-output), `host.h` or anything else that calls the kernal.  It is built with
+`__HCP65_COPROCESSOR__` defined in every unit and without Libc65's kernal calls, so a program that calls
+[`printf`] doesn't link, and the link names the unit that wanted the kernal (`stdio.cpp: Undefined symbol
+'___StdioDeviceCall.ax'`, and its file calls' `___HostFileCall.ax`).
+
+There, a failed [`assert`] aborts (unless `NDEBUG` is defined), which fails the job the host gave it; elsewhere
+[`assert`] does nothing yet.
 
 ## Reentrancy
 

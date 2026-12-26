@@ -61,7 +61,7 @@ are:
 - BaseLib's FAT write path, compiled C++ again, through its ways in ([`FAT_WRITE_ENTRY`]: [`CFatFile::Write`],
   [`CFatFile::Truncate`], [`CFatFile::Flush`], [`CFatVolume::CreateFATEntry`] and
   [`CFatVolume::FreeDirectoryEntry`]).  The FAT assembly keeps the reading, which booting needs: mounting, opening,
-  seeking, reading and closing ([Libc65 Design](../../compiler/design/libc65.md#fat16-and-fat32-in-w65c816-assembly)).
+  seeking, reading and closing ([FAT File System](../../libraries/baselib/fat.md#w65c816s-assembly)).
 - [`KernalCardVolume`] (a card's volume, mounted the first time a path reaches it).
 - [`KernalDebugSlotTable`] (telling the debug port where the slot table is).
 - [`CKernalSDCard::WriteSectors`] (sectors written to an SD card), which only the FAT write path and formatting use, with
@@ -192,10 +192,9 @@ What else keeps it small:
   24KB.
 - Executables and drivers are chunk files read without hashes ([`CChunkFile::Init`]; [`CChunkFile::InitHashed`] is
   the writer's), so the kernal links no MD5.
-- BaseLib's FAT reading is W65C816 assembly ([Libc65
-  Design](../../compiler/design/libc65.md#fat16-and-fat32-in-w65c816-assembly)): the kernal had grown to 194.8KB of
-  its 192KB on 2026-10-31, and `FatVolume.cpp` alone compiled to 63.9KB.  Since 2026-12-11 the write path is the
-  compiled C++ again, in the seldom code.
+- BaseLib's FAT reading is W65C816 assembly ([FAT File System](../../libraries/baselib/fat.md#w65c816s-assembly)): the
+  kernal had grown to 194.8KB of its 192KB on 2026-10-31, and `FatVolume.cpp` alone compiled to 63.9KB.  Since
+  2026-12-11 the write path is the compiled C++ again, in the seldom code.
 
 ### Telling the emulator
 
@@ -1032,7 +1031,7 @@ of TestHCP65Lib on the emulator):
 | modplay parsing the song ([`LoadMOD`]) | 2.28 |
 
 The DMA itself was about 1k cycles a sector against about 28k for the bit-banged command around it.  What was done
-the same week is in [Libc65 Design](../../compiler/design/libc65.md#fat16-and-fat32-in-w65c816-assembly) (the CRC7
+the same week is in [FAT File System](../../libraries/baselib/fat.md#w65c816s-assembly) (the CRC7
 table, the bit banging in assembly, the forward seek, 4KB clusters, CMD18, DMA straight to the destination: 349M to
 85M cycles to sound on).  On the kernal's side, files are read straight into the process's banks with no 4KB
 staging buffer, the song's patterns are read a pattern at a time ([`MODReadPatterns`]), and the banks a process is

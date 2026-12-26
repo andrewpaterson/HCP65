@@ -44,7 +44,7 @@ A coprocessor program's project lists, in this order:
 It is linked as a coprocessor program (the `Coprocessor` link output, or `hcp65build -coprocessor`:
 [Building](../compiler/building.md)) into a `.cop` file, which goes on the card beside its host.  It
 has no kernal under it: it may use the compiler's runtime, `string.h`, `math.h` and the heap, but
-nothing that calls the kernal, so no `stdio.h` or files ([Libc65](../compiler/libc65.md#on-a-coprocessor));
+nothing that calls the kernal, so no `stdio.h` or files ([Libc65](../compiler/libc65.md#coprocessor-programs));
 a call to one doesn't link, and the link names the unit that made it.
 
 | Its memory | What is there |

@@ -372,7 +372,7 @@ A coprocessor program is built as one (hcp65build's `-coprocessor`, the `Coproce
 [Building](../compiler/building.md)) with HCP65/Coprocessor's units (`HCP65/Coprocessor`) first:
 `CoprocStart.asm`, its start up, and `CoprocVectors.asm`, its vectors and a header at `$00:FFC0`
 ([`SCoprocessorHeader`]).  It may use the compiler's runtime, `string.h`, `math.h` and [`malloc`],
-but nothing that calls the kernal ([Libc65](../compiler/libc65.md#on-a-coprocessor)).  Its code and
+but nothing that calls the kernal ([Libc65](../compiler/libc65.md#coprocessor-programs)).  Its code and
 data are from `$01:0000`; bank 0 holds its stack and the vectors, and [`malloc`] has the memory from its
 end to `$0E:FFFF`, or to `$0A:FFFF` when the maths tables are in banks `$0B` to `$0E`.
 
