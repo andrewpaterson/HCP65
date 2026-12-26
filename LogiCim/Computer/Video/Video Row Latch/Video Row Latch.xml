@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Video/Video Row Latch/Video Row Latch.kicad_sch" madeWith="12" contents="2960544997279812292" converted="6896971271724947112" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Video/Video Row Latch/Video Row Latch.kicad_sch" madeWith="12" contents="-6267430196091367951" converted="-5664129229065342833" pinsPlaced="true">
       <Connector reference="J1" pins="24">
         <ConnectorPin number="1" x="29.209999999999997" y="19.050000000000001" supply="5V"/>
         <ConnectorPin number="2" x="29.209999999999997" y="21.59"/>
@@ -134,11 +134,11 @@
       <Tunnel name="MR" x="36" y="53" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.625" bottom="0.65000000000000002"/>
       <Tunnel name="MR" x="2" y="50" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.625" bottom="0.65000000000000002"/>
       <Tunnel name="~{Load Address Low}" x="36" y="59" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="11.10357142857143" bottom="0.82857142857142851"/>
-      <Tunnel name="~{Load Address Low}" x="130" y="59" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="11.10357142857143" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Load Address Low}" x="130" y="57" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="11.10357142857143" bottom="0.82857142857142851"/>
       <Tunnel name="~{Load Address High}" x="36" y="61" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="11.303571428571429" bottom="0.82857142857142851"/>
-      <Tunnel name="~{Load Address High}" x="130" y="61" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="11.303571428571429" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Load Address High}" x="130" y="59" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="11.303571428571429" bottom="0.82857142857142851"/>
       <Tunnel name="~{Load Address Bank}" x="36" y="63" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="11.50357142857143" bottom="0.82857142857142851"/>
-      <Tunnel name="~{Load Address Bank}" x="130" y="63" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="11.50357142857143" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Load Address Bank}" x="130" y="61" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="11.50357142857143" bottom="0.82857142857142851"/>
       <Tunnel name="~{MR}" x="47" y="53" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="2.8035714285714284" bottom="0.82857142857142851"/>
       <Tunnel name="~{MR}" x="79" y="59" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.8035714285714284" bottom="0.82857142857142851"/>
       <Tunnel name="CLK" x="2" y="35" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
@@ -149,7 +149,7 @@
       <Tunnel name="~{MR}2" x="118" y="21" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.403571428571428" bottom="0.82857142857142851"/>
       <Tunnel name="~{MR}2" x="89" y="65" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="3.403571428571428" bottom="0.82857142857142851"/>
       <Tunnel name="CEP" x="119" y="35" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="CEP" x="130" y="65" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="CEP" x="130" y="63" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="~{MR}1" x="79" y="67" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.403571428571428" bottom="0.82857142857142851"/>
       <Tunnel name="~{MR}1" x="89" y="57" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="3.403571428571428" bottom="0.82857142857142851"/>
       <Trace x0="18" y0="79" x1="25" y1="79"/>

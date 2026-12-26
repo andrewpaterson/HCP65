@@ -3645,10 +3645,6 @@
 		(uuid "92dd5337-315a-4a7b-8bbc-6a7ccf08ddb6")
 	)
 	(no_connect
-		(at 170.18 72.39)
-		(uuid "9307b08b-7b8a-46d5-ab06-73fb425e756a")
-	)
-	(no_connect
 		(at 170.18 41.91)
 		(uuid "9b2b45fc-105c-48cf-ad35-440e216cd8c3")
 	)
@@ -3663,6 +3659,10 @@
 	(no_connect
 		(at 64.77 68.58)
 		(uuid "eed5c4de-3513-4f97-80e8-4b6450e99ebb")
+	)
+	(no_connect
+		(at 170.18 82.55)
+		(uuid "845cbbf9-64fb-4198-9750-924d5a135e09")
 	)
 	(wire
 		(pts
@@ -4004,16 +4004,6 @@
 		)
 		(uuid "359155df-1d66-4212-89c6-48ef74f9c840")
 	)
-	(label "~{Load Address Low}"
-		(at 170.18 74.93 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "3aef547a-9e7b-4d33-a924-c079ff4c2dec")
-	)
 	(label "LA2"
 		(at 170.18 39.37 0)
 		(effects
@@ -4344,16 +4334,6 @@
 		)
 		(uuid "ba796dca-5b21-4066-afc6-06c537017d36")
 	)
-	(label "~{Load Address High}"
-		(at 170.18 77.47 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "bdeb2ad0-8fce-4584-9207-f96daf9df28a")
-	)
 	(label "LA1"
 		(at 144.78 82.55 180)
 		(effects
@@ -4424,26 +4404,6 @@
 		)
 		(uuid "d3808986-aad6-4ce8-a417-171e9eebf4ac")
 	)
-	(label "CEP"
-		(at 170.18 82.55 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "d71fd208-473f-43e3-9afa-609762eb8d73")
-	)
-	(label "~{Load Address Bank}"
-		(at 170.18 80.01 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "dc3b2640-8e14-4954-9299-87335c8167d1")
-	)
 	(label "LA2"
 		(at 144.78 80.01 180)
 		(effects
@@ -4483,6 +4443,46 @@
 			(justify right bottom)
 		)
 		(uuid "f465ff5c-c6b5-4d29-81e9-58621e135ec2")
+	)
+	(label "~{Load Address Low}"
+		(at 170.18 72.39 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "7237efed-9c9e-42c0-afd6-2957679a4d69")
+	)
+	(label "~{Load Address High}"
+		(at 170.18 74.93 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "db1307fd-b6aa-48f2-ae4f-4afc5e340fc9")
+	)
+	(label "~{Load Address Bank}"
+		(at 170.18 77.47 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "fcab42ac-c8de-4ef4-b7cc-a7e244a613e1")
+	)
+	(label "CEP"
+		(at 170.18 80.01 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "134e9dfb-cbb2-4e26-b06f-3b1a181cad95")
 	)
 	(global_label "LA1"
 		(shape output)

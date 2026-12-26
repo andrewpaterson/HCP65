@@ -19,3 +19,6 @@ HCP65 Video Row Latch - schematic faults
    unused.
 
    Fix: decode the loads from ~{Y0}, ~{Y1} and ~{Y2}, with CEP on ~{Y3}.
+
+   Fixed in the schematic 2026-12-26: the loads are from ~{Y0}, ~{Y1} and ~{Y2}, and CEP is on ~{Y3}.  The PCB is
+   still to be updated and routed.
