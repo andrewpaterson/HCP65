@@ -32383,6 +32383,171 @@ static const SConformanceCase gasConformanceClause14[] =
 		"template<class T> int Get() { return B<T>::k; }\n"
 		"int main() { return Get<int*>(); }\n"
 	},
+	//14.8.2.1 [temp.deduct.call] p1, 14.8.2.5 [temp.deduct.type] p10: a parameter pack of any pattern deduces its pack from each argument: A*, A**, const A&, Box<A>, A (&)[3], R (*)(A), A X::*, a class's members
+	{
+		"TempPackPatternDeduced", 48,
+		"template<class T> struct Box { T v; };\n"
+		"template<class T> struct Derived : Box<T> { };\n"
+		"struct X { int a; char b; int f() { return 0; } };\n"
+		"struct Y { int a; int f() { return 0; } };\n"
+		"template<class... A> int Pointers(A*... p) { int a[] = { (int)*p... }; int s = 0; for (int i : a) s += i; return s; }\n"
+		"template<class... A> int Twice(A**... p) { return sizeof...(A); }\n"
+		"template<class... A> int Boxes(const Box<A>&... b) { int a[] = { 0, (int)b.v... }; int s = 0; for (int i : a) s += i; return s; }\n"
+		"template<class... A> int Arrays(A (&... a)[3]) { return sizeof...(A); }\n"
+		"template<class... R> int Functions(R (*... p)(int)) { int s = 0; int a[] = { (s += (int)p(2))... }; return s + (a[0] == 3); }\n"
+		"template<class... A> int Members(A X::*... p) { return sizeof...(A); }\n"
+		"template<class T, class... C> int Classes(T C::*... p) { return sizeof...(C); }\n"
+		"template<class... C> int Calls(int (C::*... p)()) { return sizeof...(C); }\n"
+		"template<class T, class... A> int After(T t, A* const&... p) { return t + sizeof...(A); }\n"
+		"long Add(int n) { return n + 1; }\n"
+		"char Three(int n) { return n * 3; }\n"
+		"int main()\n"
+		"{\n"
+		"	char c = 3; int i = 4; int* q = &i; const char* s = \"x\";\n"
+		"	int x[3]; char y[3];\n"
+		"	Derived<int> d; d.v = 5;\n"
+		"	Box<char> b = { 6 };\n"
+		"	return Pointers(&c, &i) + Pointers<char>(&c) + Twice(&q, &s) + Boxes(d, b) + Boxes() + Arrays(x, y) + Functions(Add, &Three) + Members(&X::a, &X::b) + Classes(&X::a, &Y::a) + Calls(&X::f, &Y::f) + After(4, q, s) + 1;\n"
+		"}\n"
+	},
+	//14.5.3 [temp.variadic] p4, p5, 14.8.2.5 [temp.deduct.type] p10: a pattern deduces several packs together, and packs of values: Pair<A, B>, Arr<T, N>, T (&)[N], and a class's list matched to H, T... and T*...
+	{
+		"TempPackPatternSeveral", 45,
+		"template<class A, class B> struct Pair { };\n"
+		"template<class T, int N> struct Arr { T v[N]; };\n"
+		"template<int... N> struct Seq { };\n"
+		"template<class... A> struct Tuple { };\n"
+		"template<class... A, class... B> int Pairs(Pair<A, B>...) { return sizeof...(A) + sizeof...(B); }\n"
+		"template<class... T, int... N> int Arrs(Arr<T, N>&... a) { int s[] = { N... }; return s[0] - s[1] + sizeof...(T); }\n"
+		"template<int... N, class... T> int Sizes(T (&... a)[N]) { int s[] = { N... }; return s[0] + s[1] + sizeof...(T); }\n"
+		"template<class... A, int... N> int Values(Seq<N...>, A*... p) { int s[] = { N... }; return sizeof...(A) + s[0] + s[1]; }\n"
+		"template<class H, class... T> int Head(Tuple<H, T...>) { return sizeof...(T) * 2 + sizeof(H); }\n"
+		"template<int H, int... N> int First(Seq<H, N...>) { return H + sizeof...(N); }\n"
+		"template<class... T> int Stars(Tuple<T*...>) { return sizeof...(T); }\n"
+		"template<class... A> int Whole(Pair<A...>) { return sizeof...(A); }\n"
+		"template<class R, class... A> int Call(R (*f)(A...), A... a) { return f(a...); }\n"
+		"int Add(int a, char b) { return a + b; }\n"
+		"int main()\n"
+		"{\n"
+		"	int a[3]; char b[2]; Arr<int, 5> c; Arr<char, 3> d; int i;\n"
+		"	return Pairs(Pair<int, char>(), Pair<char, int>()) + Pairs() + Arrs(c, d) + Sizes(a, b) + Values(Seq<1, 3>(), &i, &i) + Head(Tuple<char, int, int>()) + First(Seq<3, 4, 5>()) + Stars(Tuple<char*, int*, long*>()) + Whole(Pair<char, int>()) + Call(Add, 4, '\\5');\n"
+		"}\n"
+	},
+	//14.8.1 [temp.arg.explicit] p9, 14.5.3 [temp.variadic] p4: arguments written for a pack are its first, and the rest are deduced; a class's pack is expanded in a member's parameters, a pack before the last parameter, and in a constructor
+	{
+		"TempPackPatternExplicit", 24,
+		"template<class... A> int Sum(A*... p) { int s = 0; int a[] = { 0, (s += (int)*p)... }; return s; }\n"
+		"template<class... A> struct S\n"
+		"{\n"
+		"	template<class... B> static int F(A... a, B*... b) { int x[] = { a..., (int)*b... }; return x[0] + x[1] + x[2]; }\n"
+		"	int G(A... a, int n) { int x[] = { a..., n }; return x[2]; }\n"
+		"};\n"
+		"template<class... A> int Last(A... a, int n) { return n; }\n"
+		"struct P { template<class... A> P(A*... p) { n = sizeof...(A); } int n; };\n"
+		"int main()\n"
+		"{\n"
+		"	char c = 1; int i = 2; S<int, int> s; P p(&i, &c, \"x\");\n"
+		"	return Sum<char>(&c, &i) + Sum<char, char>(&c, &c) + S<int, int>::F(1, 2, &i) + s.G(5, 6, 3) + Last(4) + Last<int, int>(1, 2, 4) + p.n - 0 * i;\n"
+		"}\n"
+	},
+	//14.5.6.2 [temp.func.order] p3-p5, 14.8.2.4 [temp.deduct.partial] p8, p11: of two templates that take the call, the one the other's pattern takes is chosen: A*... before A..., T before a pack, T and a pack before a pack alone, const A* before A* for a const
+	{
+		"TempPackOrdering", 1,
+		"template<class... A> int F1(A*...) { return 1; }\n"
+		"template<class... A> int F1(A...) { return 2; }\n"
+		"template<class... A> int F2(const A&...) { return 2; }\n"
+		"template<class T, class... A> int F2(const T&, const A&...) { return 1; }\n"
+		"template<class T> int F3(T) { return 1; }\n"
+		"template<class T, class... A> int F3(T, A...) { return 2; }\n"
+		"template<class... A> int F4(A...) { return 2; }\n"
+		"template<class T, class U> int F4(T, U) { return 1; }\n"
+		"template<class... A> struct Box { };\n"
+		"template<class T> int F5(Box<T>) { return 1; }\n"
+		"template<class... A> int F5(Box<A...>) { return 2; }\n"
+		"template<class... A> int F6(A&&...) { return 2; }\n"
+		"template<class T> int F6(T&&) { return 1; }\n"
+		"template<class... A> int F7(A*...) { return 2; }\n"
+		"template<class... A> int F7(const A*...) { return 1; }\n"
+		"template<class T> int F8(T) { return 1; }\n"
+		"template<class T> int F8(T*) { return 2; }\n"
+		"template<class... A> int F8(A*...) { return 3; }\n"
+		"template<class... A> int F8(A...) { return 4; }\n"
+		"int main()\n"
+		"{\n"
+		"	int i; long n = 0;\n"
+		"	n = n * 10 + F1(&i, &i);\n"
+		"	n = n * 10 + F2(1, 2);\n"
+		"	n = n * 10 + F3(1);\n"
+		"	n = n * 10 + F4(1, 2);\n"
+		"	n = n * 10 + F5(Box<int>());\n"
+		"	n = n * 10 + F6(i);\n"
+		"	n = n * 10 + F7(\"a\", \"b\");\n"
+		"	n = n * 10 + F8(&i, &i);\n"
+		"	return n == 11111113 && F1(&i, 1) == 2 && F2() == 2 && F3(1, 2) == 2 && F5(Box<int, int>()) == 2 && F8(&i) == 2 && F8(i, i) == 4;\n"
+		"}\n"
+	},
+	//14.8.2.1 [temp.deduct.call] p1, p3, 8.3.2 [dcl.ref] p6: a pack of forwarding references passes a const, a literal, an array and a function on as each is
+	{
+		"TempPackForwarded", 5,
+		"template<class... A> int F(A&&... a) { return sizeof...(a); }\n"
+		"template<class... A> int G(A&&... a) { return F(static_cast<A&&>(a)...); }\n"
+		"int N() { return 0; }\n"
+		"int main() { int i = 1; const int j = 2; return G(i, j, 3, \"x\", N); }\n"
+	},
+	//14.5.5.1 [temp.class.spec.match] p2, 14.8.2.5 [temp.deduct.type] p9: a class template's partial specialisation of a pack's pattern is matched: X<T*...>, X<Box<T>...>, X<H, T...>
+	{
+		"TempPackSpecialisation", 20,
+		"template<class T> struct Box { };\n"
+		"template<class... T> struct X { static const int v = 1; };\n"
+		"template<class... T> struct X<T*...> { static const int v = 2 + sizeof...(T); };\n"
+		"template<class... T> struct X<Box<T>...> { static const int v = 5 + sizeof...(T); };\n"
+		"template<class... T> struct Y { static const int v = 0; };\n"
+		"template<class H, class... T> struct Y<H, T...> { static const int v = 1 + Y<T...>::v; };\n"
+		"template<int... N> struct Z { static const int v = 0; };\n"
+		"template<int H, int... N> struct Z<H, N...> { static const int v = H + Z<N...>::v; };\n"
+		"int main() { return X<int, char>::v + X<int*, char*>::v + X<Box<int>, Box<char>>::v + X<int*, char>::v + Y<int, char, long>::v + Z<1, 0, 0>::v * 4; }\n"
+	},
+	//14.8.2.1 [temp.deduct.call] p4: an argument that isn't of the pattern
+	{
+		"TempPackPatternMismatchRefused", CONFORMANCE_REFUSED,
+		"template<class... A> int F(A*...) { return sizeof...(A); }\n"
+		"int main() { int i; return F(&i, 3); }\n"
+	},
+	//14.8.2.1 [temp.deduct.call] p4: nor is one of a const class of a pattern without it
+	{
+		"TempPackPatternConstRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct Box { T v; };\n"
+		"template<class... A> int F(Box<A>*...) { return 1; }\n"
+		"int main() { Box<int> b; const Box<int> c = { 1 }; return F(&b, &c); }\n"
+	},
+	//14.8.2.5 [temp.deduct.type] p2: a parameter beside the pack is deduced the same from each
+	{
+		"TempPackPatternConflictRefused", CONFORMANCE_REFUSED,
+		"template<class T, class... A> int F(T A::*... p) { return sizeof...(A) * 2; }\n"
+		"struct X { int a; };\n"
+		"struct Y { char b; };\n"
+		"int main() { return F(&X::a, &Y::b); }\n"
+	},
+	//14.8.2.5 [temp.deduct.type] p2: and a pack the same from both of its places
+	{
+		"TempPackPatternTwiceRefused", CONFORMANCE_REFUSED,
+		"template<class R, class... A> int F(R (*f)(A...), A... a) { return f(a...); }\n"
+		"int Add(int a, char b) { return a + b; }\n"
+		"int main() { return F(Add, 4, 5); }\n"
+	},
+	//14.8.2.1 [temp.deduct.call] p1: a pack that isn't the last parameter isn't deduced
+	{
+		"TempPackNotLastRefused", CONFORMANCE_REFUSED,
+		"template<class... A> int F(A... a, int n) { return n; }\n"
+		"int main() { return F(1, 2, 3); }\n"
+	},
+	//14.8.2.5 [temp.deduct.type] p9: Box<T> isn't a list of two
+	{
+		"TempPackOneOfListRefused", CONFORMANCE_REFUSED,
+		"template<class... A> struct Tuple { };\n"
+		"template<class T> int F(Tuple<T>) { return 1; }\n"
+		"int main() { return F(Tuple<char, int>()); }\n"
+	},
 	//14.5.2 [temp.mem] p2: a local class has no member templates
 	{
 		"TempLocalClassMemberTemplateRefused", CONFORMANCE_REFUSED,
