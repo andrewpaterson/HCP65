@@ -81,12 +81,26 @@ What the board does:
    Fixed in the schematic 2026-12-25: the Breakout's Opcode Valid is gated by PHI2, so it can't rise until VPA and VDA
    have settled, and the counter and IC16 are clocked as it ends.  The PCB is still to be updated and routed.
 
-6. Possible: read access time, and J4
+6. A one-clock read of Count Access 0 gives the count from the read before it, and J4
 
    Reading Count Access 0 starts the CPR snapshot and enables IC9 at the same time.  The data is valid after OR +
-   ABT + HC590 CPR-to-Q + LVC245, tens of ns at 5V; check it against the PHI2 high time at the intended clock speed.
-   With J4 fitted, ~{PHI2} OR Read Access0 can dip low between ~{PHI2} falling and the select asserting, which gives
-   a second snapshot in the middle of the read.
+   AHCT + HC590 CPR-to-Q + LVC245, tens of ns at 5V.
+
+   Simulated in LogiCim on Mainboard Small at 20MHz, 2026-12-26, with typical delays, in ns from PHI2 rising:
+      16   D0-D7 have the snapshot from the read before
+      20   PHI2 falls, if the access is one CLK
+      44   D0-D7 have the new snapshot
+
+   Effect: the first read after a reset gives 0, and each one after it the count at the read before it.  The Kernal
+   Mode machine test fails its step 10 for this, with the Process ID $8A.
+
+   Fix: nothing on this board.  A register's hold is 1, which leaves PHI2 high for about 70ns, but the access ends
+   after one CLK all the same: see Hold Count Faults.txt, fault 3.  With the Hold Count board of 2026-12-24, which gave
+   every access but RAM's at least two CLKs, the Kernal Mode test passes every step.  Still open until a register gets
+   its hold of 1; the test is then to be run again.
+
+   Possible: with J4 fitted, ~{PHI2} OR Read Access0 can dip low between ~{PHI2} falling and the select asserting,
+   which gives a second snapshot in the middle of the read.
 
 7. Possible: a snapshot can catch the ripple
 
