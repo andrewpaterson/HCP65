@@ -76,6 +76,7 @@ public:
 	int32				FindUnits(int32 iFirstHome, int32 iUnits, int32 iLeader);
 	SIR65Place*			PlaceOf(SIRReference sValue);
 	bool				IsHome(SIR65Place* psPlace);
+	bool				IsGivenHome(SIR65Place* psPlace);
 	bool				IsMemoryHome(SIR65Place* psPlace);
 	bool				SamePlace(SIRReference sValue1, SIRReference sValue2);
 	bool				Overlaps(SIR65Place* psPlace1, SIR65Place* psPlace2);

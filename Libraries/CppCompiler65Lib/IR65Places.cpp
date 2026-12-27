@@ -1584,7 +1584,19 @@ SIR65Place* CIR65Places::PlaceOf(SIRReference sValue)
 //////////////////////////////////////////////////////////////////////////
 bool CIR65Places::IsHome(SIR65Place* psPlace)
 {
-	return (psPlace->uiKind == IR65P_Register) || (psPlace->uiKind == IR65P_Pseudo) || (psPlace->uiKind == IR65P_Frame) || (psPlace->uiKind == IR65P_Argument);
+	return IsGivenHome(psPlace) || (psPlace->uiKind == IR65P_Argument);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// True if the place is a home the function gives a value, which is stored
+// there: a register, a pseudo register or the frame.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CIR65Places::IsGivenHome(SIR65Place* psPlace)
+{
+	return (psPlace->uiKind == IR65P_Register) || (psPlace->uiKind == IR65P_Pseudo) || (psPlace->uiKind == IR65P_Frame);
 }
 
 

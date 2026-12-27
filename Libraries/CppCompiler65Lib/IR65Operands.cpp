@@ -556,7 +556,7 @@ void CIR65Selector::StoreResult(SIRReference sResult, const char* szRegister, bo
 		//Not used.
 		return;
 	}
-	if ((psPlace->uiKind != IR65P_Register) && (psPlace->uiKind != IR65P_Pseudo) && (psPlace->uiKind != IR65P_Frame))
+	if (!mpcBackend->mcPlaces.IsGivenHome(psPlace))
 	{
 		mpcBackend->Error("Result has no home.");
 		return;

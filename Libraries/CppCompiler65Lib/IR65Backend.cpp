@@ -998,7 +998,7 @@ void CIR65Backend::Prologue(const char* szLabel)
 		{
 			continue;
 		}
-		if ((psPlace->uiKind == IR65P_Register) || (psPlace->uiKind == IR65P_Pseudo) || (psPlace->uiKind == IR65P_Frame))
+		if (mcPlaces.IsGivenHome(psPlace))
 		{
 			mcPlaces.ArrivalPlace(ui, &sArrival);
 			if (psPlace->uiKind == IR65P_Register)
