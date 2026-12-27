@@ -14080,6 +14080,31 @@ static const SConformanceCase gasConformanceClause7[] =
 		"template<class T> struct I : T { using T::F; };\n"
 		"int main() { D d; E e; G<char> g; H<int> h; I<A> i; return d.F() + d.F(1) + e.F() + g.F() + h.F() + i.F(); }\n"
 	},
+	//7.1.6.2 [dcl.type.simple] p4, 5.1.1 [expr.prim.general] p3, 3.3.7 [basic.scope.class] p1: decltype of the address of a static member function, in a trailing return type, a member, a typedef, a parameter and a nested class
+	{
+		"DclDecltypeOfMemberAddress", 3,
+		"struct S { static int k() { return 3; } auto F() -> decltype(&k) { return &k; } typedef decltype(&k) P; using Q = decltype(&S::k); P p; Q q; decltype(&k) a[2]; static P r;\n"
+		"  static auto G(decltype(&k) p) -> decltype(p()) { return p(); } struct I { decltype(&k) p; }; I i; };\n"
+		"S::P S::r = &S::k;\n"
+		"int main() { S s; s.p = s.F(); s.q = s.p; s.a[1] = s.q; s.i.p = s.a[1]; int n = s.i.p(); return (n == S::G(&S::k)) && (S::r() == n) ? n : 0; }\n"
+	},
+	//7.1.6.2 [dcl.type.simple] p4, 5.3.1 [expr.unary.op] p3: and of a function that is not static and of a field, a pointer to member, of a base and of a template's class too
+	{
+		"DclDecltypeOfMemberAddressObject", 15,
+		"struct B { static int b() { return 4; } }; struct S : B { int v; int k(int n) { return n; } auto F() -> decltype(&S::k) { return &S::k; } decltype(&S::k) p; auto G() -> decltype(&S::v) { return &S::v; } decltype(&b) q; };\n"
+		"template<class T> struct C { static T k() { return 6; } auto F() -> decltype(&k) { return &k; } decltype(&C::k) p; };\n"
+		"int main() { S s; s.v = 3; s.p = s.F(); s.q = &B::b; C<int> c; c.p = c.F(); return (s.*s.p)(2) + s.*s.G() + s.q() + c.p(); }\n"
+	},
+	//3.3.7 [basic.scope.class] p1: one declared later is not found
+	{
+		"DclDecltypeOfLaterMemberAddressRefused", CONFORMANCE_REFUSED,
+		"struct S { decltype(&S::k) p; static int k() { return 3; } }; int main() { S s; s.p = &S::k; return s.p(); }\n"
+	},
+	//13.4 [over.over] p1: nor is one of two said by its name alone
+	{
+		"DclDecltypeOfOverloadedMemberAddressRefused", CONFORMANCE_REFUSED,
+		"struct S { static int k() { return 3; } static int k(int) { return 4; } auto F() -> decltype(&k) { return &k; } }; int main() { S s; return s.F()(); }\n"
+	},
 	//7.3.1.1 [namespace.unnamed] p1, 17.6.4.3.2 [global.names] p1: an unnamed namespace and a namespace named Unnamed0 are two namespaces in one unit, their x and F two of each
 	{
 		"DclUnnamedNamespaceBesideUnnamed0", 7,
