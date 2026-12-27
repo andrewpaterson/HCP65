@@ -28038,6 +28038,24 @@ static const SConformanceCase gasConformanceClause13[] =
 		"template<class T> int F(T, int) { return 1; } int F(long, long) { return 2; } template<class T> auto G(T t) -> decltype(F(t, 2L)) { return 3; } int G(...) { return 7; }\n"
 		"int main() { return G(1) * 10 + F(1L, 2L); }\n"
 	},
+	//13.4 [over.over] p3, 14.8.1 [temp.arg.explicit] p3: a static member template's instance has a type and an address by its arguments alone: in decltype, auto, a call's argument, a base's, a class template's, a nested class's, and a template of a value's
+	{
+		"OverAddressStaticMemberTemplate", 127,
+		"template<class A, class B> struct Is { static const int v = 0; }; template<class A> struct Is<A, A> { static const int v = 1; }; template<class F> int Call(F f) { return f(7); }\n"
+		"struct B { template<class T> static int k(T t) { return t; } template<int N> static int n() { return N; } }; struct S : B { template<class T> static T m(T t) { return t; } int a() { auto p = &m<int>; auto q = m<char>; return p(3) + q(4); } int b() { return Call(&k<int>) + Call(k<int>); } int c() { auto p = &n<9>; return p() + (&m<int>)(1); }\n"
+		"	struct In { int d() { auto p = &m<int>; return p(5); } }; }; template<class C> struct T { template<class U> static U k(U u) { return u; } int e() { decltype(&k<C>) p = &k<C>; return p(6); } };\n"
+		"int main() { S s; S::In i; T<int> t; return Is<decltype(&S::k<int>), int (*)(int)>::v + (s.a() == 7) * 2 + (s.b() == 14) * 4 + (s.c() == 10) * 8 + (i.d() == 5) * 16 + (t.e() == 6) * 32 + Is<decltype(&S::m<char>), char (*)(char)>::v * 64; }\n"
+	},
+	//13.4 [over.over] p4: not where two templates have an instance with the arguments
+	{
+		"OverAddressStaticMemberTemplatesAmbiguousRefused", CONFORMANCE_REFUSED,
+		"struct S { template<class T> static int k(T) { return 1; } template<class T> static int k(T*) { return 2; } int g() { auto p = &k<int>; return p(0); } }; int main() { S s; return s.g(); }\n"
+	},
+	//11 [class.access] p4: nor of a private one
+	{
+		"OverAddressStaticMemberTemplatePrivateRefused", CONFORMANCE_REFUSED,
+		"class S { template<class T> static int k(T) { return 1; } }; int main() { auto p = &S::k<int>; return p(0); }\n"
+	},
 	//13.3.3.2 [over.ics.rank] p3: two reference bindings to a function lvalue: binding an lvalue reference is better than binding an rvalue reference
 	{
 		"OverRankFunctionLvalueReference", 1,
