@@ -24609,6 +24609,53 @@ static const SConformanceCase gasConformanceClause12[] =
 		"		!__is_trivially_assignable(T&, T&) && __is_trivially_assignable(T&, const T&) && !__is_assignable(D&, D) && __is_assignable(D&, int);\n"
 		"}\n"
 	},
+	//12.8 [class.copy] p8, p11: a volatile number in a class is copied and assigned, a volatile object is made from one that isn't and read, and a class that declares constructors and an operator= for a volatile object is copied by them, as a member too
+	{
+		"SpecialCopyVolatileMember", 28,
+		"struct W { volatile int s; }; struct S { int v; };\n"
+		"struct V { int v; V() : v(3) { } V(const V& s) : v(s.v) { } V(const volatile V& s) : v(s.v + 1) { } V& operator=(const V& s) { v = s.v; return *this; } int operator=(int n) volatile { v = n; return n; } }; struct X { int v; X() : v(3) { } X(const volatile X& s) : v(s.v + 1) { } }; struct M { volatile X s; };\n"
+		"int main() { W a; a.s = 5; W b(a); W c; c = b; S d; d.v = 4; volatile S e = d; const volatile S f = d; d.v = e.v; volatile V g; V h(g); M m; M n(m); g = 2; return c.s + d.v + f.v + h.v + n.s.v + g.v + 5; }\n"
+	},
+	//12.8 [class.copy] p8, p11, p18: so it isn't constructible or assignable from one, nor assignable where it is one, and a class with a volatile member that is an object isn't copied
+	{
+		"SpecialCopyVolatileTraits", 1,
+		"struct S { int v; }; struct W { volatile S s; }; int main() { return __is_constructible(S, const S&) && !__is_constructible(S, volatile S&) && !__is_constructible(W, const W&) && !__is_assignable(S&, volatile S&) && !__is_assignable(volatile S&, const S&); }\n"
+	},
+	//12.8 [class.copy] p8: the copy constructor the compiler writes takes a const S&, which a volatile object doesn't bind to
+	{
+		"SpecialCopyVolatileRefused", CONFORMANCE_REFUSED,
+		"struct S { int v; }; int main() { volatile S a; S b(a); return b.v; }\n"
+	},
+	//12.8 [class.copy] p18: and so does its operator=
+	{
+		"SpecialAssignVolatileRefused", CONFORMANCE_REFUSED,
+		"struct S { int v; }; int main() { volatile S a; S b; b = a; return b.v; }\n"
+	},
+	//12.8 [class.copy] p18, 9.3.2 [class.this] p4: which is no volatile object's
+	{
+		"SpecialAssignToVolatileRefused", CONFORMANCE_REFUSED,
+		"struct S { int v; }; int main() { volatile S a; S b; a = b; return 0; }\n"
+	},
+	//12.8 [class.copy] p8: nor is one passed by value
+	{
+		"SpecialCopyVolatileArgumentRefused", CONFORMANCE_REFUSED,
+		"struct S { int v; }; void F(S) { } int main() { volatile S a; F(a); return 0; }\n"
+	},
+	//12.8 [class.copy] p8: nor returned
+	{
+		"SpecialCopyVolatileReturnedRefused", CONFORMANCE_REFUSED,
+		"struct S { int v; }; volatile S g; S F() { return g; } int main() { return F().v; }\n"
+	},
+	//12.8 [class.copy] p8, 12.6.2 [class.base.init] p7: nor does a derived class's constructor copy its base from one
+	{
+		"SpecialCopyVolatilePartRefused", CONFORMANCE_REFUSED,
+		"struct S { int v; }; struct D : S { D(volatile S& a) : S(a) { } }; int main() { volatile S a; D d(a); return d.v; }\n"
+	},
+	//12.8 [class.copy] p11: a class with a volatile member that is an object has a deleted copy constructor
+	{
+		"SpecialCopyVolatileMemberRefused", CONFORMANCE_REFUSED,
+		"struct S { int v; }; struct W { volatile S s; }; int main() { W a; W b(a); return 0; }\n"
+	},
 	//14.5.2 [temp.mem] p5, p8, 12.3.2 [class.conv.fct] p1: a conversion function template converts to each type asked for, deduced from it
 	{
 		"SpecialConversionFunctionTemplate", 15,
