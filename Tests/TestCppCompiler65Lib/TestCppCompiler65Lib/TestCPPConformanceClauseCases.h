@@ -29308,6 +29308,22 @@ static const SConformanceCase gasConformanceClause14[] =
 		"TempTemplateArgumentAliasValueTypeRefused", CONFORMANCE_REFUSED,
 		"template<template<int> class T> struct X { }; template<long V> using B = int; int main() { X<B> x; return 0; }\n"
 	},
+	//14.5.5.3 [temp.class.spec.mfunc] p1: a member of a partial specialisation defined outside it names its types through it, where the class template has a type of the name too: a parameter's, a result's, a constructor's, a member template's, a static member's, and with the parameters named otherwise
+	{
+		"TempSpecialisationMemberTypesDefinedOutside", 35,
+		"template<class T> struct C { struct In { int v; }; typedef char type; enum E { P }; };\n"
+		"template<class U> struct C<U*> { struct In { int v; }; typedef U type; enum E { Q, R, S = 6 }; int k; C(const In& i); int F(In i); In G(int i); type H(type i); E I(E e); template<class W> int J(In i, W w); static type s; };\n"
+		"template<class U> C<U*>::C(const typename C<U*>::In& i) : k(i.v) { } template<class U> int C<U*>::F(C<U*>::In i) { typename C<U*>::In j = i; return j.v; }\n"
+		"template<class U> typename C<U*>::In C<U*>::G(int i) { In k = { i }; return k; } template<class W> typename C<W*>::type C<W*>::H(typename C<W*>::type i) { return i; }\n"
+		"template<class U> typename C<U*>::E C<U*>::I(typename C<U*>::E e) { return e; } template<class U> template<class W> int C<U*>::J(typename C<U*>::In i, W w) { return i.v + w; } template<class U> typename C<U*>::type C<U*>::s = 7;\n"
+		"int main() { C<int*>::In i = { 2 }; C<int*> c(i); i.v = 3; return c.k + c.F(i) + c.G(4).v + c.H(5) + c.I(C<int*>::S) + c.J(i, 5) + C<int*>::s; }\n"
+	},
+	//14.5.5.3 [temp.class.spec.mfunc] p1: another instance's type of the name isn't the one declared
+	{
+		"TempSpecialisationMemberOtherInstanceTypeRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct C { struct In { int v; }; }; template<class U> struct C<U*> { struct In { int v; }; int F(In i); };\n"
+		"template<class U> int C<U*>::F(typename C<U>::In i) { return i.v; } int main() { C<int*> c; C<int*>::In i = { 5 }; return c.F(i); }\n"
+	},
 	//14 [temp] p2: a template is declared at namespace or class scope only
 	{
 		"TempDeclarationInBlockRefused", CONFORMANCE_REFUSED,
