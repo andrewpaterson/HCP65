@@ -111,6 +111,7 @@ static const SConformanceGroup gasConformanceGroups[] =
 
 
 #define NUM_CONFORMANCE_GROUPS	(sizeof(gasConformanceGroups) / sizeof(SConformanceGroup))
+#define CONFORMANCE_SLICES		4	//The calls a group's cases on one target are run in.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -577,22 +578,55 @@ static bool ConformanceWithExceptions(const SConformanceGroup* psGroup, const SC
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A group's cases on a target: those not done are the group's list.  With
-// TEST_CPP_CONFORMANCE_LISTS in the environment the lists are written to
-// stderr and not checked, to see where the compiler is.
+// What a group's list, szNotDone, says of a case, "Name(C) " as
+// TestCPPConformanceGroup writes it, added to pszDest: nothing if it is done.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestCPPConformanceGroup(const SConformanceGroup* psGroup, CCPPTarget* pcTarget)
+static void ConformanceAppendListed(CChars* pszDest, const char* szNotDone, const char* szCase)
+{
+	const char*	szFound;
+	const char*	szEnd;
+	size		uiLength;
+
+	uiLength = strlen(szCase);
+	for (szFound = strstr(szNotDone, szCase); szFound; szFound = strstr(szFound + 1, szCase))
+	{
+		szEnd = strchr(szFound, ' ');
+		if (((szFound == szNotDone) || (szFound[-1] == ' ')) && (szFound[uiLength] == '(') && szEnd)
+		{
+			pszDest->Append(szFound, (size)(szEnd + 1 - szFound));
+			return;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A group's cases on a target, every CONFORMANCE_SLICES'th from uiSlice, so
+// that a long group is run as several calls side by side (RunParallel.py):
+// those not done are the group's list.  With TEST_CPP_CONFORMANCE_LISTS in
+// the environment the lists are written to stderr and not checked, to see
+// where the compiler is.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCPPConformanceGroup(const SConformanceGroup* psGroup, CCPPTarget* pcTarget, size uiSlice)
 {
 	CChars			szNotDone;
+	CChars			szExpected;
 	const char*		szCaseNotDone;
 	size			i;
+	size			uiCases;
 	size			uiNotDone;
 
 	szNotDone.Init();
+	szExpected.Init();
+	uiCases = 0;
 	uiNotDone = 0;
-	for (i = 0; i < psGroup->uiNumCases; i++)
+	for (i = uiSlice; i < psGroup->uiNumCases; i += CONFORMANCE_SLICES)
 	{
+		uiCases++;
+		ConformanceAppendListed(&szExpected, psGroup->aszNotDone[(pcTarget == TestCPPTargetW65C816()) ? 1 : 0], psGroup->pasCases[i].szName);
 		szCaseNotDone = ConformanceCase(&psGroup->pasCases[i], pcTarget, ConformanceWithExceptions(psGroup, &psGroup->pasCases[i]));
 		if (szCaseNotDone)
 		{
@@ -605,12 +639,13 @@ static void TestCPPConformanceGroup(const SConformanceGroup* psGroup, CCPPTarget
 
 	if (getenv("TEST_CPP_CONFORMANCE_LISTS"))
 	{
-		fprintf(stderr, "%s %s %d of %d: \"%s\"\n", psGroup->szName, (pcTarget == TestCPPTargetW65C816()) ? "W65C816" : "65C64", (int)(psGroup->uiNumCases - uiNotDone), (int)psGroup->uiNumCases, szNotDone.Text());
+		fprintf(stderr, "%s %s part %d %d of %d: \"%s\"\n", psGroup->szName, (pcTarget == TestCPPTargetW65C816()) ? "W65C816" : "65C64", (int)uiSlice, (int)(uiCases - uiNotDone), (int)uiCases, szNotDone.Text());
 	}
 	else
 	{
-		AssertString(psGroup->aszNotDone[(pcTarget == TestCPPTargetW65C816()) ? 1 : 0], szNotDone.Text());
+		AssertString(szExpected.Text(), szNotDone.Text());
 	}
+	szExpected.Kill();
 	szNotDone.Kill();
 }
 
@@ -1137,6 +1172,7 @@ static void TestCPPConformanceDifferential(const char* szFileName)
 void TestCPPConformance(void)
 {
 	size	i;
+	size	j;
 
 	BeginTests();
 	TEST_PART_BEGIN("TestCPPConformance");
@@ -1165,8 +1201,11 @@ void TestCPPConformance(void)
 	for (i = 0; i < NUM_CONFORMANCE_GROUPS; i++)
 	{
 		gszConformanceGroup = gasConformanceGroups[i].szName;
-		TEST_PART(TestCPPConformanceGroup(&gasConformanceGroups[i], TestCPPTarget65C64()));
-		TEST_PART(TestCPPConformanceGroup(&gasConformanceGroups[i], TestCPPTargetW65C816()));
+		for (j = 0; j < CONFORMANCE_SLICES; j++)
+		{
+			TEST_PART(TestCPPConformanceGroup(&gasConformanceGroups[i], TestCPPTarget65C64(), j));
+			TEST_PART(TestCPPConformanceGroup(&gasConformanceGroups[i], TestCPPTargetW65C816(), j));
+		}
 		TEST_PART(TestCPPConformanceChecked(&gasConformanceGroups[i]));
 	}
 	if (gpConformanceDiagnostics)

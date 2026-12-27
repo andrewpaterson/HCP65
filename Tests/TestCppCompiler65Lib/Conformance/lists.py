@@ -48,9 +48,10 @@ for line in lines:
         total["Checked"] = total.get("Checked", 0) + int(m.group(3))
         print(line)
         continue
-    m = re.match(r'(\w+) (65C64|W65C816) (\d+) of (\d+): "(.*)"$', line)
+    # A group's cases are run in parts, each with its own line: the list is all of theirs.
+    m = re.match(r'(\w+) (65C64|W65C816) part \d+ (\d+) of (\d+): "(.*)"$', line)
     if m:
-        lists[(m.group(1), m.group(2))] = m.group(5)
+        lists[(m.group(1), m.group(2))] = lists.get((m.group(1), m.group(2)), "") + m.group(5)
         done[m.group(2)] = done.get(m.group(2), 0) + int(m.group(3))
         total[m.group(2)] = total.get(m.group(2), 0) + int(m.group(4))
         print(line)
