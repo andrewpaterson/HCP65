@@ -21900,6 +21900,24 @@ static const SConformanceCase gasConformanceClause11[] =
 		"AccessProtectedDestructorCallRefused", CONFORMANCE_REFUSED,
 		"class X { protected: X() { } ~X() { } public: int v; }; struct Y : X { void F(X* p) { p->~X(); } }; int main() { return 0; }\n"
 	},
+	//11 [class.access] p6, 9.4.2 [class.static.data] p2: a static member is made and destroyed by its class's private and protected constructors and destructor, with arguments, a list and a copy, in a class template, by a friend, in a nested class, and in a class derived from its own
+	{
+		"AccessStaticMemberPrivateConstructor", 52,
+		"class X { X() : v(1) { } X(int n) : v(n) { } X(int a, int b) : v(a + b) { } X(const X& o) : v(o.v + 1) { } ~X() { } static X s, t, u, w; public: int v; static int g() { return s.v + t.v + u.v + w.v; } struct In { static X s; }; friend struct Y; }; X X::s; X X::t(2), X::u = { 1, 2 }; X X::w = X::s; X X::In::s;\n"
+		"struct Y { static X s; }; X Y::s(5); template<class T> class Z { Z() : v(6) { } static Z s; public: T v; static T g() { return s.v; } }; template<class T> Z<T> Z<T>::s;\n"
+		"class P { protected: P(int n) : v(n) { } ~P() { } static P s; public: int v; static int g() { return s.v; } }; P P::s(7); class Q : public P { Q() : P(8) { } static Q s; public: static int h() { return s.v; } }; Q Q::s;\n"
+		"class R { R(int n) : v(n) { } static R* p; static const R& r; public: int v; static int g() { return p->v + r.v; } }; R* R::p = new R(9); const R& R::r = R(8); int main() { return X::g() + X::In::s.v + Y::s.v + Z<int>::g() + P::g() + Q::h() + R::g() - 0; }\n"
+	},
+	//11 [class.access] p6: not another class's static member
+	{
+		"AccessStaticMemberOfOtherClassRefused", CONFORMANCE_REFUSED,
+		"class X { X() { } }; class Y { static X s; }; X Y::s; int main() { return 0; }\n"
+	},
+	//11.4 [class.protected] p1: nor an object of a base by the base's protected constructor
+	{
+		"AccessStaticMemberProtectedBaseObjectRefused", CONFORMANCE_REFUSED,
+		"class B { protected: B() { } }; class X : public B { static B s; }; B X::s; int main() { return 0; }\n"
+	},
 	//11 [class.access] p4: access is checked on the function overload resolution chooses, so a public overload is called beside a private one
 	{
 		"AccessOverloadChosen", 3,
