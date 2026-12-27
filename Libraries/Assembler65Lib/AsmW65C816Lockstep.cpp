@@ -18,7 +18,6 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
-#include <string.h>
 #include "BaseLib/ConstructorCall.h"
 #include "BaseLib/PointerFunctions.h"
 #include "MicroprocessorLib/SimulatorDifference.h"
@@ -40,8 +39,7 @@ void CAsmW65C816Lockstep::Init(CAsm65Memory* pcFastMemory, CFastW65C816* pcFast)
 	mszDifferences.Init();
 
 	mpcSimMemory = NewMalloc<CAsm65Memory>();
-	mpcSimMemory->Init(mpcFastMemory->GetLowSize());
-	mpcSimMemory->CopyFrom(mpcFastMemory);
+	mpcSimMemory->InitCopy(mpcFastMemory);
 	mcMeta.Init(CAsm65Memory::TickHighW65C816, CAsm65Memory::TickLowW65C816, mpcSimMemory);
 	mcMeta.GetRESB()->Set(false);
 	mcMeta.TickInstruction();
@@ -154,8 +152,7 @@ bool CAsmW65C816Lockstep::CompareMemory(void)
 {
 	bool	bSame;
 
-	bSame = (memcmp(mpcSimMemory->Byte(0), mpcFastMemory->Byte(0), mpcFastMemory->GetLowSize()) == 0);
-	bSame &= mpcSimMemory->NumBadAccesses() == mpcFastMemory->NumBadAccesses();
+	bSame = mpcSimMemory->IsSame(mpcFastMemory);
 	if (!bSame)
 	{
 		mszDifferences.Append("After step ");

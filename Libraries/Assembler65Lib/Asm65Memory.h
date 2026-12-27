@@ -114,7 +114,8 @@ protected:
 public:
 	void			Init(uint32 uiLowSize = ASM65_MEMORY_LOW_SIZE);
 	void			Kill(void);
-	void			CopyFrom(CAsm65Memory* pcSource);
+	void			InitCopy(CAsm65Memory* pcSource);
+	bool			IsSame(CAsm65Memory* pcOther) const;
 	uint32			GetLowSize(void) const;
 
 	uint8*			Byte(uint32 uiAddress);

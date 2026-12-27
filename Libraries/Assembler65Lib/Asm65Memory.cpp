@@ -72,18 +72,35 @@ void CAsm65Memory::Kill(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Copies pcSource's memory, its counts and its drive's registers.  The low memories must be the same size.
+// The size of pcSource, with a copy of its memory, its counts and its drive's and console input's registers.  It has no
+// devices of its own.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAsm65Memory::CopyFrom(CAsm65Memory* pcSource)
+void CAsm65Memory::InitCopy(CAsm65Memory* pcSource)
 {
-	memcpy(mpuiLow, pcSource->mpuiLow, (muiLowSize < pcSource->muiLowSize) ? muiLowSize : pcSource->muiLowSize);
+	Init(pcSource->muiLowSize);
+	memcpy(mpuiLow, pcSource->mpuiLow, muiLowSize);  //Its size is 0 if it could not be allocated.
 	memcpy(mauiHigh, pcSource->mauiHigh, sizeof(mauiHigh));
 	memcpy(mauiDrive, pcSource->mauiDrive, sizeof(mauiDrive));
 	memcpy(mauiConsoleInput, pcSource->mauiConsoleInput, sizeof(mauiConsoleInput));
 	muiBadAccesses = pcSource->muiBadAccesses;
 	muiCycles = pcSource->muiCycles;
 	muiDriveReads = pcSource->muiDriveReads;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether the two have the same in memory and have counted as many bad accesses.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CAsm65Memory::IsSame(CAsm65Memory* pcOther) const
+{
+	if ((muiLowSize != pcOther->muiLowSize) || (muiBadAccesses != pcOther->muiBadAccesses))
+	{
+		return false;
+	}
+	return (memcmp(mpuiLow, pcOther->mpuiLow, muiLowSize) == 0) && (memcmp(mauiHigh, pcOther->mauiHigh, sizeof(mauiHigh)) == 0);
 }
 
 
