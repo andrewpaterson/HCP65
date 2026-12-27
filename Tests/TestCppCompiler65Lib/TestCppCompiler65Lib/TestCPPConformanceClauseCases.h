@@ -20917,6 +20917,25 @@ static const SConformanceCase gasConformanceClause10[] =
 		"template<class T> struct E : A<T>, B<T*> { using B<T*>::j; T F() { return j + this->j; } };\n"
 		"int main() { D<int> d; d.A<int>::k = 1; d.B<int>::k = 7; E<int> e; e.j = 5; return d.k + d.F() + d.G() + e.F(); }\n"
 	},
+	//7.3.3 [namespace.udecl] p15, 10.2 [class.member.lookup] p4: a member template a using-declaration names is the one called, not the function of the name in a base written first: by a name alone, through an object, in a class derived from it, a static one, and one the base has from a base of its own
+	{
+		"DerivedUsingMemberTemplate", 5555,
+		"struct A { int f(int) { return 1; } static int s(int) { return 1; } }; struct D0 { template<class U> int f(U u) { return 5; } }; struct D : D0 { template<class U> static int s(U u) { return 5; } };\n"
+		"struct C : A, D { using D::f; using D::s; int g() { return f(2); } }; struct E : C { int h() { return f(2); } };\n"
+		"int main() { C c; E e; return c.g() + c.f(2) * 10 + e.h() * 100 + C::s(2) * 1000; }\n"
+	},
+	//7.3.3 [namespace.udecl] p15, 14.6.2 [temp.dep] p3: the same where the base depends on a template's parameter
+	{
+		"DerivedUsingMemberTemplateInTemplate", 55,
+		"template<class T> struct A { int f(int) { return 1; } }; template<class T> struct D { template<class U> int f(U u) { return 5; } };\n"
+		"template<class T> struct C : A<int>, D<T> { using D<T>::f; int g() { return f(2); } }; int main() { C<int> c; return c.g() + c.f(2) * 10; }\n"
+	},
+	//13.4 [over.over] p1: its address, and two bases' templates named
+	{
+		"DerivedUsingMemberTemplateAddress", 565,
+		"struct A { int f(int) { return 1; } }; struct D { template<class U> int f(U u) { return 5; } }; struct G { template<class U> int f(U* u) { return 6; } };\n"
+		"struct C : A, D, G { using D::f; using G::f; }; int main() { C c; int i = 0; int (C::*p)(int) = &C::f; return (c.*p)(2) + c.f(&i) * 10 + c.f(i) * 100; }\n"
+	},
 	//10 [class.derived] p4: a base-specifier followed by an ellipsis is a pack expansion, a base for each of the pack's classes
 	{
 		"DerivedPackExpansionBases", 7,
