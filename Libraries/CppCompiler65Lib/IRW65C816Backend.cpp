@@ -565,7 +565,7 @@ bool CIRW65C816Backend::GenerateFunction(CIRFunction* pcFunction, const char* sz
 
 		szBytes.Init(CIRW65C816Backend::GetScratch());
 		szBytes.Append(msFrame.iFrameBytes);
-		Error("The frame is too big for the W65C816's stack (bytes)", szBytes.Text());
+		PastLimit("The frame is too big for the W65C816's stack (bytes)", szBytes.Text());
 		szBytes.Kill();
 		cCode.Kill();
 		mpcCode = NULL;

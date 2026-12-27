@@ -293,7 +293,8 @@ static void TestCPPDclNarrowingByProcessor(void)
 // works on both, reached by a long index, but its sizeof is cut modulo
 // 65536 on the W65C816 (main returns 7 there, 9 on the 65C64).  A local
 // array is limited by the W65C816's frame: 50000 bytes are refused, 40000
-// work; the 65C64 takes 100000.
+// work; the 65C64 takes 100000.  The refusal is the limit alone, at the
+// function: not that its C++ isn't supported.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestCPPDclLargestArray(void)
@@ -339,7 +340,8 @@ static void TestCPPDclLargestArray(void)
 		"	return a[39000L] + (sizeof(a) == 40000L);\n"
 		"}\n"
 		"int main() { return Fill(6); }\n";
-	const char*	szFrame = "The frame is too big for the W65C816's stack";
+	const char*		szFrame = "(1, 1): The frame is too big for the W65C816's stack (bytes) [";
+	CCPP65Builder	cBuilder;
 
 	AssertInt(9, TestCPP65Main(szGlobal));
 	AssertInt(7, TestCPP816Run(szGlobal, false));
@@ -347,6 +349,9 @@ static void TestCPPDclLargestArray(void)
 	AssertFalse(TestCPPDeclarationsAndAccessBuilds(szLocal100000, TestCPPTargetW65C816(), szFrame));
 	AssertInt(7, TestCPP65Main(szLocal50000));
 	AssertFalse(TestCPPDeclarationsAndAccessBuilds(szLocal50000, TestCPPTargetW65C816(), szFrame));
+	AssertFalse(TestCPPDeclarationsAndAccessBuild(&cBuilder, szLocal50000, TestCPPTargetW65C816()));
+	AssertNull(strstr(cBuilder.GetErrors(), "support yet"));
+	cBuilder.Kill();
 	AssertInt(7, TestCPP65Main(szLocal40000));
 	AssertInt(7, TestCPP816Run(szLocal40000, false));
 }
