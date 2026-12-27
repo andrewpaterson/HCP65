@@ -24964,6 +24964,35 @@ static const SConformanceCase gasConformanceClause12[] =
 		"SpecialNewPlacementDeletePrivateRefused", CONFORMANCE_REFUSED,
 		"struct S { static void* operator new(decltype(sizeof(0)), int); S() { } private: static void operator delete(void*, int); }; int main() { S* s = new (1) S; return 0; }\n"
 	},
+	//12.8 [class.copy] p15: a volatile member that is an object, an array of them and a base's are copied by their class's constructor for a volatile object, beside one for a const object, and moved by the one that takes a volatile V&&
+	{
+		"SpecialCopyPartVolatile", 34,
+		"struct V { int v; V() : v(0) { } V(const V&) : v(1) { } V(const volatile V&) : v(2) { } V(volatile V&&) : v(4) { } V(V&&) : v(3) { } };\n"
+		"struct M { volatile V s; }; struct N { volatile V s[2]; }; struct O : M { };\n"
+		"int F(volatile V& r) { return const_cast<V&>(r).v; }\n"
+		"int main() { M m; M n(m); M o(static_cast<M&&>(m)); N p; N q(p); O r; O t(r); return F(n.s) + F(o.s) * 4 + F(q.s[0]) * 2 + F(q.s[1]) * 3 + F(t.s) * 3; }\n"
+	},
+	//12.8 [class.copy] p28: a volatile member is assigned by its class's operator= of a volatile object
+	{
+		"SpecialAssignPartVolatile", 6,
+		"struct V { int v; V() : v(0) { } V& operator=(const V&) { v = 1; return *this; } void operator=(const volatile V&) volatile { v = 2; } };\n"
+		"struct M { volatile V s; volatile V t[2]; };\n"
+		"int main() { M m, n; n = m; return const_cast<V&>(n.s).v + const_cast<V&>(n.t[0]).v + const_cast<V&>(n.t[1]).v; }\n"
+	},
+	//12.8 [class.copy] p8, p15: a member is copied as part of a const object, by V(const V&) wherever V(V&) is declared, but a mutable one, and one of a class whose copy constructor takes S&, by V(V&), and what a conversion function refers to as it is
+	{
+		"SpecialCopyPartConst", 113,
+		"struct V { int v; V() : v(0) { } V(V&) : v(3) { } V(const V&) : v(1) { } }; struct W { W() { } W(W&) { } };\n"
+		"struct M { V s; }; struct N { mutable V s; }; struct O { W w; V s; }; struct C { V k; operator const V&() { return k; } };\n"
+		"int main() { M m; M n(m); N o; N p(o); O q; O r(q); C c; V v = c; return n.s.v + p.s.v * 4 + r.s.v * 10 + v.v * 70; }\n"
+	},
+	//15.4 [except.spec] p14: what the copy may throw is what the constructors chosen for its parts may
+	{
+		"SpecialCopyPartNoexcept", 7,
+		"struct V { V() { } V(const V&) { } V(const volatile V&) noexcept { } }; struct W { W() { } W(W&) { } W(const W&) noexcept { } };\n"
+		"struct M { volatile V s; }; struct N { V s; }; struct O { W s; };\n"
+		"int main() { M m; N n; O o; return (noexcept(M(m)) ? 1 : 0) + (noexcept(N(n)) ? 0 : 2) + (noexcept(O(o)) ? 4 : 0); }\n"
+	},
 	//14.5.2 [temp.mem] p5, p8, 12.3.2 [class.conv.fct] p1: a conversion function template converts to each type asked for, deduced from it
 	{
 		"SpecialConversionFunctionTemplate", 15,
