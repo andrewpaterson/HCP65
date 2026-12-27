@@ -3680,3 +3680,44 @@ int main() { int n; V<int> v; S s; return F<V>(n) + F<V>(&n) + F<V>(v) + G<W, 3,
 
 ### TempOrderingBesideTemplateAmbiguousRefused | REFUSED | 14.5.6.2 [temp.func.order] p5: two that are as specialised as each other are still ambiguous
 template<class T> struct V { }; template<template<class> class X, class T> int F(T) { return 1; } template<template<class> class X, class T, class U = int> int F(T) { return 2; } int main() { int n; return F<V>(&n); }
+
+### TempAliasOfAliasDeduced | 34 | 14.5.7 [temp.alias] p2, 14.8.2.5 [temp.deduct.type] p8: a parameter is deduced through an alias of an alias, of a class, a pointer, a pointer to a function, with its arguments in another order, a value and a pack
+template<class T> struct B { }; template<class T, class U> struct P { }; template<int N> struct Z { }; template<class... T> struct Q { };
+template<class T> using Al = B<T>; template<class T> using A2 = Al<T>; template<class T> int F(const A2<T>&) { return sizeof(T); }
+template<class T> using Pt = T*; template<class T> using Pp = Pt<Pt<T> >; template<class T> int G(Pp<T> p) { return **p; }
+template<class R, class A> using Fn = R(*)(A); template<class A> using Fi = Fn<int, A>; template<class A> int H(Fi<A> f) { return f(A(8)); } int g(int n) { return n + 1; }
+template<class T, class U> using Sw = P<U, T>; template<class T> using S1 = Sw<T, char>; template<class T> int I(S1<T>) { return sizeof(T); }
+template<int N> using Zl = Z<N>; template<int N> using Z2 = Zl<N>; template<int N> int J(Z2<N>) { return N; }
+template<class... T> using Ql = Q<T...>; template<class T, class... U> using Q2 = Ql<T, U...>; template<class T, class... U> int K(Q2<T, U...>) { return sizeof...(U) + sizeof(T); }
+int main() { B<char[2]> b; int n = 4; int* p = &n; return F(b) + G(&p) + H(g) + I(P<char, char[6]>()) + J(Z<8>()) + K(Q<char, int, long, char, int>()); }
+
+### TempAliasOfAliasNotShown | 1 | 14.5.7 [temp.alias] p2: a parameter the alias's type doesn't show is deduced by another of the function's
+template<class T> struct B { }; template<class T, class U> using Sec = B<U>; template<class T, class U> using A2 = Sec<T, U>; template<class T, class U> int F(A2<T, U>, T) { return sizeof(T) == sizeof(long) && sizeof(U) == 1; } int main() { return F(B<char>(), 1L); }
+
+### TempAliasOfAliasOtherRefused | REFUSED | 14.8.2 [temp.deduct] p5: an argument that no arguments of the alias make its type deduces nothing
+template<class T, class U> struct P { }; template<class T, class U> using Sw = P<U, T>; template<class T> using S1 = Sw<T, char>; template<class T> int F(S1<T>) { return sizeof(T); } int main() { return F(P<int, char[6]>()); }
+
+### TempAliasReferenceDeduced | 20 | 14.5.7 [temp.alias] p2, 14.8.2.1 [temp.deduct.call] p2 to p4: a parameter is deduced through an alias that is a reference, const, of an object the call may write and of an rvalue, given a class derived from it, a const number and an array
+template<class T> struct B { T v; }; struct D : B<int> { }; template<class T> using Rf = const B<T>&; template<class T> int F(Rf<T> b) { return b.v; }
+template<class T> using Wr = B<T>&; template<class T> void G(Wr<T> b) { b.v = 5; }
+template<class T> using Rr = B<T>&&; template<class T> int H(Rr<T>) { return sizeof(T); }
+template<class T> using Cr = const T&; template<class T> int I(Cr<T> a) { T t = a; t = 1; return t; } template<class T> int J(Cr<T>) { return sizeof(T); }
+template<class T> using Ar = T(&)[3]; template<class T> int K(Ar<T> a) { return a[2]; }
+int main() { D d; d.v = 4; B<int> b; G(b); const int n = 5; char a[3] = { 1, 2, 3 }; return F(d) + b.v + H(B<char[2]>()) + I(n) + J(a) + K(a) + F(B<int>()) + 2; }
+
+### TempAliasReferenceConstRefused | REFUSED | 14.8.2.1 [temp.deduct.call] p4: a const object isn't what a reference that isn't const deduces from
+template<class T> struct B { T v; }; template<class T> using Rf = B<T>&; template<class T> void F(Rf<T> b) { } int main() { const B<int> b = { 1 }; F(b); return b.v; }
+
+### TempAliasForwardingReference | 18 | 14.5.7 [temp.alias] p2, 14.8.2.1 [temp.deduct.call] p3: an alias that is T&& is a forwarding reference, and Id<T>&& is, Id<T> being T
+template<class T, class U> struct Same { static const int v = 0; }; template<class T> struct Same<T, T> { static const int v = 1; };
+template<class T> using R = T&&; template<class T> using Id = T; template<class T> using I2 = Id<T>;
+template<class T> void F(R<T> t) { t = 2; } template<class T> void G(Id<T>&& t) { t = 3; } template<class T> int H(R<T>) { return Same<T, const int&>::v; } template<class T> int I(R<T> t) { return t; }
+template<class T> int J(I2<T> t) { T u = t; u = 3; return u; } template<class T> int K(const I2<T>&) { return sizeof(T); }
+int main() { int n = 1; int m = 1; const int c = 1; char a[2]; F(n); G(m); return n + m + H(c) + I(7) + J(c) + K(a); }
+
+### TempAliasSpecialisation | 3 | 14.5.5.1 [temp.class.spec.match] p2: a specialisation written with an alias, or an alias of one, is the one of the type it is
+template<class T> struct B { }; template<class T> using Al = B<T*>; template<class T> using A2 = Al<T>; template<class T> struct X { static const int v = 0; }; template<class T> struct X<A2<T> > { static const int v = sizeof(T); };
+int main() { return X<B<char*> >::v + X<B<char(*)[2]> >::v + X<B<char> >::v; }
+
+### TempAliasSpecialisationVoid | 1 | 14.5.5.1 [temp.class.spec.match] p2: what an alias whose type doesn't show it is written with must still be a type
+template<class T> using Void = void; template<class T> using V2 = Void<T>; template<class T, class U = void> struct X { static const int v = 0; }; template<class T> struct X<T, V2<typename T::type> > { static const int v = 1; }; struct H { typedef int type; }; int main() { return X<H>::v + X<int>::v; }
