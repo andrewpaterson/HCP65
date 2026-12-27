@@ -41,6 +41,8 @@ Found in the socket review of 2026-11-23
    Fix: move the inputs down one pin (A14/C14 on pins 11/24, A13/C13 on 12/25, A12/C12 on 13/26, GND on 14/27), or take
    M12-M14 from Q0-Q2.
 
+   Fixed in the schematic 2026-12-27: the inputs are moved down one pin.  The PCB is still to be updated and routed.
+
 3. The Audio Address Decode gets CLK where it needs ~CLK (B12 pin 10)
 
    B12 pin 10 is ~{CLK} on the Audio Address Decode board (and in this board's own symbol), but it is wired to /CLK.
@@ -54,6 +56,11 @@ Found in the socket review of 2026-11-23
 
    Fix: wire B12 pin 10 to /~{CLK}.  After that, the latch closes about two gate delays after the RAM's ~OE rises and
    the address changes; that relies on the RAM's output hold or bus capacitance, so it is worth checking.
+
+   Fixed in the schematic 2026-12-27: B12 pin 10 is on ~{CLK}.  The PCB is still to be updated and routed.
+
+   In LogiCim each sample was one late before this, held on the floating bus.  What the latch holds while CLK is high
+   doesn't matter, as the DAC is only written while CLK is low, from about 50ns after it falls.
 
 
 Found in the 32KB SRAM check of 2026-12-12
@@ -97,6 +104,11 @@ Found by simulating the machine in LogiCim, 2026-12-24
    Fix: T~{DIR} high only for a read, from CPU A ~{OE} and CPU B ~{OE} (B12 pins 20 and 17) through an inverter each.
    It then doesn't change at all during a write.  This hasn't been simulated.
 
+   Fixed in the schematic 2026-12-27, without the inverters: T~{DIR} is the RAM's own ~{WE} (A ~{WE} from B5 pin 38 for
+   B4, and B ~{WE} from B5 pin 34 for B6).  It is one gate after the Audio Address Decode's strobe, as T~{OE} is, so in
+   LogiCim the two and the RAM's ~{WE} change within about 1ns of each other at both ends of a write.  The PCB is still
+   to be updated and routed.
+
    The RAM and IC2 don't fight as a write begins: M~{OE} goes high about 19ns before T~{OE} goes low, and the RAM lets go
    in 6ns, with the sound playing or not.
 
@@ -113,3 +125,11 @@ Found by simulating the machine in LogiCim, 2026-12-24
    is enabled.  That is a flip-flop with D high, clocked by CLK and cleared by Enable, and its Q and ~{End}_CMP through an
    AND gate to B1 pin 5.  No sample is written before that edge, as B13 only writes one after CLK falls.  This hasn't been
    simulated.
+
+   Fixed in the schematic 2026-12-27 with IC3, a 74LVC74, and no AND gate (C4 is its capacitor):
+   - The first flip-flop has D high, CLK as its clock and Enable as its reset.  Its output, Playing, goes high on the
+     first rising edge of CLK after the board is enabled.
+   - The second takes ~{End} _{CMP} on each rising edge of ~{CLK} and is reset by Playing.  Its output is
+     ~{Load Count Start}, which is so low for that first edge, and after it for the one that follows the end address.
+   In LogiCim playing begins at Start with CLK high or low when the board is enabled.  Until the first edge, up to
+   122us at the slowest rate, the counter reads 0.  The PCB is still to be updated and routed.
