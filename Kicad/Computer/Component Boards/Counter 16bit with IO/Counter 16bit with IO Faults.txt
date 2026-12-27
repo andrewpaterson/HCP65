@@ -22,6 +22,9 @@ during their read.  Used on the Audio Board (B1), Blitter Board (B5) and Graphic
 
    Fix: put Count Enable on IC7's CET (pin 10) too.
 
+   Fixed in the schematic 2026-12-27.  The Blitter and Graphics Boards' clock runs while they are idle since then, so
+   they need it.  The PCB is still to be updated and routed.
+
 2. TC_{12..15} ignores the low nibble (IC8 pin 10)
 
    IC8's CET (pin 10) is tied to 3.3V, so TC_{12..15} (IC10 pin 15, socket pin 40) is high whenever C4-C15 is $FFF,
@@ -31,6 +34,8 @@ during their read.  Used on the Audio Board (B1), Blitter Board (B5) and Graphic
 
    Fix: feed IC8's CET from TC_{0..3} in place of 3.3V (with fault 1's fix), so that TC_{12..15} is high only at
    $FFFF while counting.
+
+   Fixed in the schematic 2026-12-27.  The PCB is still to be updated and routed.
 
 3. Possible: the read-back snapshot races the counter (IC3, IC11, IC12)
 
