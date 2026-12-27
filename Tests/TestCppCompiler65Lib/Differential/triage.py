@@ -16,6 +16,9 @@
 #      only the W65C816 hangs and the program built so doesn't finish in 10 s either (question 21).  For a refusal
 #      on the W65C816: avr-gcc refuses it too.  (Signed narrowing isn't one: the compiler keeps the low bits as g++ does,
 #      Docs/compiler/reference/conversions.md, so a difference there is the compiler's.)
+#      A program the sanitizers stop is asked about the width of int too: where the AVR runs it and prints something
+#      other than the W65C816, it stays in this pile but is marked LOOK (findings.py lists it first, and the night's
+#      report names it), as the undefined behaviour needn't be why it differs.
 #   b. g++'s or clang's, or behaviour the sanitizers can't see (the order of a call's arguments): gcc at -O0 and -O2
 #      and clang at -O0 and -O2 don't all print one checksum, and the sanitizers are clean.  Either way not the
 #      compiler's, and dropped.
@@ -193,31 +196,24 @@ class CTriage:
 					d['known'] = szWhere
 			return self.Bisect(d, szTarget, szReference)
 
+		szWidth = self.Width(d, szTarget) if szNow == 'differs' and szTarget == 'W65C816' and self.Other(szTarget) == 'agrees' and self.bWidth else None
 		if dRefs['sanitizers'] != szReference:
-			return self.Pile(d, 'a', 'UBSan or ASan: ' + str(dRefs['sanitizers']))
+			#Undefined behaviour the generator let through, which needn't be why the W65C816 differs (a misaligned load
+			#changes nothing on it): the width of int is asked too, and an AVR that prints something else is told, as
+			#the difference may then be the compiler's.
+			szWhy = 'UBSan or ASan: ' + str(dRefs['sanitizers'])
+			if szWidth:
+				return self.Pile(d, 'a', szWidth + '; and ' + szWhy)
+			dAvr = d.get('avr', {})
+			if dAvr.get('checksum') and dAvr['fits']:
+				d['look'] = 'the AVR (a 16 bit int) prints %s, not the W65C816\'s %s' % (dAvr['checksum'], d.get('checksum'))
+				return self.Pile(d, 'a', 'LOOK, ' + d['look'] + '; ' + szWhy)
+			return self.Pile(d, 'a', szWhy)
 		if dRefs['no elision'] != szReference:
 			#C++14 allows a copy to be elided but doesn't require it: a checksum that depends on it is the program's.
 			return self.Pile(d, 'a', 'built without copy elision it prints %s' % dRefs['no elision'])
-		if szNow == 'differs' and szTarget == 'W65C816' and self.Other(szTarget) == 'agrees' and self.bWidth:
-			#The width of int: the AVR printing what the W65C816 prints now, for the program as it is (a reduced one
-			#through avr_stdout.h), else what it printed for the program as it was found, often too big for the AVR.
-			d['avr'] = Avr(self.szProgram, self.szLang, self.szRuntime, self.szWork, False)
-			if d['avr'].get('checksum') and d['avr']['checksum'] == d.get('checksum'):
-				return self.Pile(d, 'a', 'the AVR (a 16 bit int) prints the W65C816\'s checksum, %s' % d['checksum'])
-			if self.szOriginal and self.szProgram != self.szOriginal:
-				d['avr_found'] = Avr(self.szOriginal, self.szLang, self.szRuntime, self.szWork, False)
-				szFound = self.dOutcome.get('ours', {}).get('targets', {}).get(szTarget, {}).get('checksum')
-				if d['avr_found'].get('checksum') and d['avr_found']['checksum'] == szFound:
-					return self.Pile(d, 'a', 'the AVR (a 16 bit int) prints the checksum the W65C816 printed for the program as found, %s' % szFound)
-		if szNow == 'differs' and szTarget == 'W65C816' and self.Other(szTarget) == 'agrees' and self.bWidth:
-			#The width of int as Csmith's safe_math.h sees it, which the AVR can't show for a program too big for it: the
-			#program as it is, built natively with a 16 bit int's limits (int16_limits.h), printing what the W65C816
-			#prints now.  C's own promotions (a uint16_t becomes an unsigned int) still differ natively.
-			szInt16, szWhy = Native(self.aszCompiler, self.szProgram, os.path.join(self.szWork, 'native16'),
-									['-O0', '-w', '-I' + self.szRuntime, '-include', os.path.join(HERE, 'int16_limits.h')])
-			d['int16_limits'] = szInt16 or szWhy
-			if szInt16 and szInt16 == d.get('checksum'):
-				return self.Pile(d, 'a', 'built natively with a 16 bit INT_MAX (int16_limits.h), it prints the W65C816\'s checksum, %s' % szInt16)
+		if szWidth:
+			return self.Pile(d, 'a', szWidth)
 		if szNow == 'unfinished' and szTarget == 'W65C816' and self.Other(szTarget) == 'agrees' and self.bWidth:
 			#A hang for the width (question 21): built natively with a 16 bit int's limits, it doesn't finish either,
 			#where the program as built natively ended in 0.1 s at most (difftest.py's filter).
@@ -235,6 +231,28 @@ class CTriage:
 			if szLonger == 'agrees':
 				return self.Pile(d, 'c', 'ends as g++ does in %d steps, more than the %d million allowed' % (dLonger['targets'][szTarget]['steps'], self.a.steps))
 		return self.Bisect(d, szTarget, szReference)
+
+	def Width(self, d, szTarget):
+		#Why the width of int explains a W65C816 that alone differs, or None; what was asked is left in d.
+		#The AVR printing what the W65C816 prints now, for the program as it is (a reduced one through avr_stdout.h),
+		#else what it printed for the program as it was found, often too big for the AVR.
+		d['avr'] = Avr(self.szProgram, self.szLang, self.szRuntime, self.szWork, False)
+		if d['avr'].get('checksum') and d['avr']['checksum'] == d.get('checksum'):
+			return 'the AVR (a 16 bit int) prints the W65C816\'s checksum, %s' % d['checksum']
+		if self.szOriginal and self.szProgram != self.szOriginal:
+			d['avr_found'] = Avr(self.szOriginal, self.szLang, self.szRuntime, self.szWork, False)
+			szFound = self.dOutcome.get('ours', {}).get('targets', {}).get(szTarget, {}).get('checksum')
+			if d['avr_found'].get('checksum') and d['avr_found']['checksum'] == szFound:
+				return 'the AVR (a 16 bit int) prints the checksum the W65C816 printed for the program as found, %s' % szFound
+		#The width of int as Csmith's safe_math.h sees it, which the AVR can't show for a program too big for it: the
+		#program as it is, built natively with a 16 bit int's limits (int16_limits.h), printing what the W65C816
+		#prints now.  C's own promotions (a uint16_t becomes an unsigned int) still differ natively.
+		szInt16, szWhy = Native(self.aszCompiler, self.szProgram, os.path.join(self.szWork, 'native16'),
+								['-O0', '-w', '-I' + self.szRuntime, '-include', os.path.join(HERE, 'int16_limits.h')])
+		d['int16_limits'] = szInt16 or szWhy
+		if szInt16 and szInt16 == d.get('checksum'):
+			return 'built natively with a 16 bit INT_MAX (int16_limits.h), it prints the W65C816\'s checksum, %s' % szInt16
+		return None
 
 	def Other(self, szTarget):
 		return next(o for t, o in self.dOutcome['targets'].items() if t != szTarget)

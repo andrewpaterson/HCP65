@@ -329,6 +329,9 @@ class CNight:
 			L.append('')
 		aRows, dMarked = findings.Rows([self.szFailures])
 		L.append('Kept failures by pile, per failing target: ' + (', '.join('%s %d' % (p, sum(1 for r in aRows if r['d'].get('pile') == p)) for p in ('a', 'b', 'c', 'd')) if aRows else 'none'))
+		for r in aRows:
+			if r['d'].get('look'):
+				L.append('  Look at %s (pile a, but perhaps the compiler\'s): %s' % (r['failure'].split('/')[-1], r['d']['look']))
 		iGone = sum(1 for r in aRows if r['d'].get('pile') is None)
 		if iGone:
 			L.append('  %d no longer fail with the build they were triaged with.' % iGone)

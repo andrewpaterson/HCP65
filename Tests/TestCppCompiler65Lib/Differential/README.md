@@ -229,6 +229,11 @@ The rest go in the first pile that fits:
 | c | Doesn't fit the target. | Refused as too big ("Code is bigger than a bank", "Sections end past the limit", "The frame is too big"; asked before a, as avr-gcc's own limits would make it a), or `unfinished` and ending as g++ does with ten times the steps. |
 | d | The compiler's. | The rest, and a slow compile (`slow` or `timeout compiling`) still over 60 s with this build, run 90 s and a million steps a try; a target the process didn't reach (`not run`) is asked that first, and judged as any other only if it compiles in time.  Each of the runner's four switches below is tried alone and then all together, and those that cure it (for a slow compile, make it 60 s or less) are named: the pass at fault.  A refusal whose first error `known.txt` lists is marked known, with the item it names. |
 
+A program the sanitizers stop is still asked about the width of `int`, as the undefined behaviour needn't be why it
+differs (a misaligned load changes nothing on the W65C816).  Where the AVR has the room to run it and prints something
+other than the W65C816, it stays in pile a but is marked `LOOK`: `findings.py list` puts it first in the pile, and the
+night's report names it.
+
 A difference that comes from converting to a signed type that can't hold the value isn't pile a: the compiler keeps
 the low bits as g++ does (`Docs/compiler/reference/conversions.md`), so it is the compiler's.  Options: `-steps`
 (20 million), `-root`, `-runtime` and `-commit`, as `reduce.py`'s.  It leaves `triage.json` in the failure's folder

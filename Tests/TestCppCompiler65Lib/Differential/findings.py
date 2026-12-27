@@ -247,7 +247,7 @@ def List(a):
 		aR = [r for r in aRows if r['d'].get('pile') == szPile]
 		if aR:
 			aszOut.append('  %s, %s: %d' % (szPile, PILES[szPile], len(aR)))
-			for r in aR:
+			for r in sorted(aR, key=lambda r: 'look' not in r['d']):		#Those to look at first (triage.py's pile a).
 				aszOut.append('      %s %s %s: %s' % (r['failure'], r['target'], r['d']['kind'], r['d'].get('why', '')[:110]))
 	aR = [r for r in aRows if r['d'].get('pile') is None]
 	aszOut.append('No longer failing with the build triage used: %d' % len(aR))
