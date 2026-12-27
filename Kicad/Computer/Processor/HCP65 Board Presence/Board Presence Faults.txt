@@ -36,3 +36,5 @@ drivers only drive during the read.
 
    2026-12-26: S11 is to be the Bad Access board's (the Processor Board's Bad Access Detection.txt), so that the kernal can
    tell whether it is fitted.  That needs fault 1 fixed, and leaves no line for the Hold Count board.
+
+   Not needed (2026-12-27): see Processor Board Faults.txt, fault 7.

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 Hold Count/HCP65 Hold Count.kicad_sch" madeWith="12" contents="4275984356233004906" converted="6057045357685419066" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 Hold Count/HCP65 Hold Count.kicad_sch" madeWith="12" contents="-3993423482216280646" converted="-300363408221241477" pinsPlaced="true">
       <Connector reference="J1" pins="24">
         <ConnectorPin number="1" x="30.48" y="31.75" supply="5V"/>
         <ConnectorPin number="2" x="30.48" y="34.289999999999999"/>
@@ -172,7 +172,7 @@
       <Pin name="~{CLK High Pulse}" x="24" y="75" rotation="West" schematicSymbol="6ec2fe1b-0ebb-4c1b-b4de-37a0ab9c0b6c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="1" inverting="true" clockNotch="true" connectorPins="J1 11"/>
       <Pin name="J1-24" x="44" y="25" rotation="East" schematicSymbol="6ec2fe1b-0ebb-4c1b-b4de-37a0ab9c0b6c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="24" inverting="false" clockNotch="false" connectorPins="J1 24"/>
       <Pin name="~{Main}" x="44" y="30" rotation="East" schematicSymbol="6ec2fe1b-0ebb-4c1b-b4de-37a0ab9c0b6c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="23" inverting="false" clockNotch="false" connectorPins="J1 23"/>
-      <Pin name="~{RAM}" x="44" y="35" rotation="East" schematicSymbol="6ec2fe1b-0ebb-4c1b-b4de-37a0ab9c0b6c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="22" inverting="false" clockNotch="false" connectorPins="J1 22"/>
+      <Pin name="~{RAM}" x="44" y="35" rotation="East" schematicSymbol="6ec2fe1b-0ebb-4c1b-b4de-37a0ab9c0b6c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="left" anchour="negative" weight="6" inverting="true" clockNotch="false" connectorPins="J1 22"/>
       <Pin name="Count3" x="44" y="45" rotation="East" schematicSymbol="6ec2fe1b-0ebb-4c1b-b4de-37a0ab9c0b6c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="6" inverting="false" clockNotch="false" connectorPins="J1 20"/>
       <Pin name="L=C" x="44" y="50" rotation="East" schematicSymbol="6ec2fe1b-0ebb-4c1b-b4de-37a0ab9c0b6c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="4" inverting="false" clockNotch="false" connectorPins="J1 19"/>
       <Pin name="~{L=C}" x="44" y="55" rotation="East" schematicSymbol="6ec2fe1b-0ebb-4c1b-b4de-37a0ab9c0b6c" family="LVC" explicitPowerPorts="false" bitWidth="1" radix="binary" left="-2" top="-1" right="0" bottom="1" alignment="right" anchour="negative" weight="5" inverting="true" clockNotch="false" connectorPins="J1 18"/>
@@ -185,9 +185,6 @@
       <Logic74Unit name="IC26" x="91" y="128" rotation="East" schematicSymbol="15763b47-11f3-4344-a345-6c0bca765ca1" schematicPins="Input 0=12,Input 1=13,Output=11" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="32" unit="D" pinSpacing="2"/>
       <Logic74Unit name="IC29" x="181" y="69" rotation="East" schematicSymbol="34183a28-56a4-45b5-b256-55347fdb302d" schematicPins="Input 0=1,Input 1=3,Input 2=6,Output=4" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G10" unit="A" pinSpacing="2"/>
       <Logic74Unit name="IC28" x="183" y="84" rotation="East" schematicSymbol="0fb1d6d2-bdb8-4bb9-8e29-27091fb0e892" schematicPins="Input 0=2,Input 1=1,Output=4" family="LVC" explicitPowerPorts="false" impliedVCC="3.29999995" vccRail="3.3V" gndRail="GND" partType="1G02" unit="A" pinSpacing="2"/>
-      <Pull name="R1" x="178" y="29" rotation="East" schematicSymbol="53247dd5-b924-4fcf-9bd9-b24ff1a9ce93" resistance="10000" direction="Down" rail="GND" capacitance="18"/>
-      <Pull name="R2" x="178" y="35" rotation="East" schematicSymbol="8b80a46b-ff50-475c-8db2-3612da6e0e92" resistance="10000" direction="Down" rail="GND" capacitance="18"/>
-      <Pull name="R3" x="178" y="41" rotation="East" schematicSymbol="212947f7-cedc-493c-99d6-ab8b98d4666a" resistance="10000" direction="Down" rail="GND" capacitance="18"/>
       <PositivePower name="5V" x="18" y="25" rotation="East" riseTime="1000000" rail="5V" voltage="5"/>
       <Ground name="GND" x="45" y="40" rotation="West" rail="GND"/>
       <Regulator name="IC2" x="46" y="125" rotation="East" schematicSymbol="c18a0e31-909c-47a8-ad6f-5bc047dcdec6" riseTime="200000" rail="3.3V" voltage="3.29999995" dropout="0.300000012" part="AP7365-33WG-7"/>
@@ -200,7 +197,6 @@
       <Tunnel name="Latch0" x="18" y="71" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.5250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="Latch0" x="52" y="80" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.5250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="Latch0" x="24" y="45" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.5250000000000004" bottom="0.65000000000000002"/>
-      <Tunnel name="Latch0" x="180" y="29" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="4.5250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="Latch3" x="52" y="68" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.5250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="Latch3" x="18" y="67" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.5250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="Latch3" x="24" y="60" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.5250000000000004" bottom="0.65000000000000002"/>
@@ -211,7 +207,6 @@
       <Tunnel name="Latch1" x="11" y="72" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.5250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="Latch1" x="52" y="76" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.5250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="Latch1" x="24" y="50" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.5250000000000004" bottom="0.65000000000000002"/>
-      <Tunnel name="Latch1" x="180" y="35" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="4.5250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="Count2" x="52" y="74" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.8250000000000002" bottom="0.65000000000000002"/>
       <Tunnel name="Count2" x="18" y="92" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.8250000000000002" bottom="0.65000000000000002"/>
       <Tunnel name="Count2" x="131" y="39" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="4.8250000000000002" bottom="0.65000000000000002"/>
@@ -237,7 +232,6 @@
       <Tunnel name="Latch2" x="52" y="72" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.5250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="Latch2" x="17" y="63" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.5250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="Latch2" x="24" y="55" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="4.5250000000000004" bottom="0.65000000000000002"/>
-      <Tunnel name="Latch2" x="180" y="41" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="4.5250000000000004" bottom="0.65000000000000002"/>
       <Tunnel name="L=C" x="47" y="50" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.0249999999999999" bottom="0.65000000000000002"/>
       <Tunnel name="L=C" x="163" y="83" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.0249999999999999" bottom="0.65000000000000002"/>
       <Tunnel name="L=C" x="206" y="69" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.0249999999999999" bottom="0.65000000000000002"/>

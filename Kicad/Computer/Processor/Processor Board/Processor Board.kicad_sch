@@ -24498,10 +24498,6 @@
 		(uuid "a62fdbcd-c5e4-4c97-bdf9-cc1607b248fd")
 	)
 	(no_connect
-		(at 285.75 474.98)
-		(uuid "b4f8703d-bf9e-43fa-b3c0-a003339766ec")
-	)
-	(no_connect
 		(at 386.08 293.37)
 		(uuid "bb4308bd-859e-4cfb-b2b1-eb6c482a22de")
 	)
@@ -24542,10 +24538,6 @@
 		(uuid "d39db2a0-1a5f-4209-9068-819743576348")
 	)
 	(no_connect
-		(at 457.2 339.09)
-		(uuid "d49dfda0-cc7e-4d3f-849f-c256b3edcd9d")
-	)
-	(no_connect
 		(at 386.08 285.75)
 		(uuid "db83bfe5-af00-4e05-8521-48703dc497ec")
 	)
@@ -24558,16 +24550,8 @@
 		(uuid "f6740dff-3aec-477c-bf0e-19783794f0cd")
 	)
 	(no_connect
-		(at 457.2 336.55)
-		(uuid "fa49555e-93a6-420b-9203-73597c7dca86")
-	)
-	(no_connect
 		(at 104.14 334.01)
 		(uuid "fefb85cb-bea6-4366-a815-19af6eef2d39")
-	)
-	(no_connect
-		(at 219.71 46.99)
-		(uuid "0810dd9a-c354-4446-9624-9bf1de9c513f")
 	)
 	(bus_entry
 		(at 109.22 377.19)
@@ -51027,7 +51011,7 @@
 		)
 		(uuid "d3f82b66-2dfc-4f5f-8f0e-1f0877854e83")
 	)
-	(label "BE"
+	(label "3.3V"
 		(at 39.37 243.84 180)
 		(effects
 			(font
@@ -52597,7 +52581,7 @@
 		)
 		(uuid "fce8538e-1a68-4e63-95b0-1aa8c4e6443a")
 	)
-	(label "BE"
+	(label "3.3V"
 		(at 176.53 344.17 180)
 		(effects
 			(font
@@ -64216,6 +64200,66 @@
 		)
 		(uuid "90f16b67-81ea-4032-abe1-f16fd6d6ce71")
 	)
+	(label "RDY"
+		(at 219.71 46.99 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "b883790a-2160-49b7-8366-63d2adefe128")
+	)
+	(label "HD0"
+		(at 457.2 336.55 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "6f730289-9fbc-4bc0-aea3-0fc5dc79fb55")
+	)
+	(label "HD1"
+		(at 457.2 339.09 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "b1dfd576-7d94-47de-97bf-b94fb4663005")
+	)
+	(label "HD2"
+		(at 534.67 191.77 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "750e171a-5708-446f-894e-2f74f5373a9b")
+	)
+	(label "3.3V"
+		(at 529.59 191.77 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "e5190562-8f6c-441f-aa39-0779ee070740")
+	)
+	(label "GND"
+		(at 285.75 474.98 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "f0c84be3-1760-4d09-acc7-41acfbcf13be")
+	)
 	(symbol
 		(lib_id "HCP65:Bad_Access")
 		(at 388.62 447.04 0)
@@ -64391,6 +64435,86 @@
 			(project "Processor Board"
 				(path "/8357857d-ab8c-4646-b786-aad4001c0a6b"
 					(reference "B24")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "HCP65:R_0805")
+		(at 534.67 191.77 0)
+		(mirror y)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "f9a571ac-ed0c-4d7c-aea4-acc00bb76481")
+		(property "Reference" "R2"
+			(at 532.13 189.992 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "6.8KΩ"
+			(at 532.13 193.675 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "SamacSys_Parts:R_0805"
+			(at 517.144 199.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 534.67 191.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 534.67 191.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "2e53f4bc-e191-4d9f-9454-9555f97028ec")
+		)
+		(pin "2"
+			(uuid "d17b2b4c-b4e7-4814-8f13-2d579afcd4f3")
+		)
+		(instances
+			(project "Processor Board"
+				(path "/8357857d-ab8c-4646-b786-aad4001c0a6b"
+					(reference "R2")
 					(unit 1)
 				)
 			)

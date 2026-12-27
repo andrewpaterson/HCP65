@@ -50,3 +50,5 @@ reads it back on ~{NMI Rate Select} and ~{RD}, and only drives the bus during th
 
    J2 pin 24 is GND on this board, but the Processor Board's B10 pin 24 has no connection.  The other three ground
    pins are connected, so this only loses one return path.
+
+   Fixed in the Processor Board's schematic 2026-12-27 (its fault 6).  This board doesn't change.

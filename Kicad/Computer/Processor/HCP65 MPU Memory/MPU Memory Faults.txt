@@ -31,7 +31,7 @@ sequences and images work.
 
    Fixed in the schematic 2026-12-27: IC5's first half is off for good, with its ~1OE (pin 1) on 3.3V and not on
    S~{RAM}.  The RAM needs no hold code any more: the Hold Count board ends a RAM access at its first pulse, from the
-   address decode's ~{RAM}, and its pull-downs make H0-H2 0 when nothing drives them (Hold Count Faults.txt, fault 5).
+   address decode's ~{RAM}, and doesn't read H0-H2 for it (Hold Count Faults.txt, fault 5).
    So nothing drives H0-H2 during the lookup, by the wiring; the lines weren't traced.  No pin of J8 changes.
 
    The ROM's hold code is 1 since then too: IC5 pin 15 (2A1) is on GND and pin 17 (2A0) stays on 3.3V.  With the Hold

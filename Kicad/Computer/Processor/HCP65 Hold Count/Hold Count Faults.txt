@@ -101,11 +101,13 @@ Before that IC26 and IC28 reduced the XORs to L=C (high when equal) and ~{L=C}, 
 
    The Processor Board leaves B23 pin 12 unconnected.  See Board Presence Faults.txt, note 3.
 
+   Not needed (2026-12-27): see Processor Board Faults.txt, fault 7.
+
 
 The hold circuit, 2026-12-27
 ----------------------------
 
-5. An access's first pulse can't wait for H0-H2 (IC23, IC28, IC29, R1-R3, J1 pins 22 and 23)
+5. An access's first pulse can't wait for H0-H2 (IC23, IC28, IC29, J1 pins 22 and 23)
 
    H0-H2 can't be ready for the first CLK High Pulse of an access (fault 3), and a hold of 0 has to be one clock for
    RAM and main memory (fault 1).
@@ -124,8 +126,10 @@ The hold circuit, 2026-12-27
      8 says that the next access hasn't had its first pulse: no hold code equals it, as Latch3 is GND, and it makes
      the first pulse that is held back load 0.  After that the counter counts each held pulse until it equals H0-H2.
    - IC29 is new, a 74LVC1G10 (SN74LVC1G10DBVR): L=C = NAND(~{RAM}, ~{Main}, ~{L=C}).  C58 is its capacitor.
-   - R1-R3 are new, 10K from Latch0-2 to GND, so a hold code that nothing drives is 0.  The MPU Memory doesn't drive
-     one for the RAM any more (MPU Memory Faults.txt, fault 1).
+   - A hold code that nothing drives is 7, as the Data and Signal Buffer's RN3 pulls H0-H2 up to 3.3V.  The MPU Memory
+     doesn't drive one for the RAM any more (MPU Memory Faults.txt, fault 1), and the RAM's isn't read.  This board
+     had R1-R3 for some hours on 2026-12-27, 10K from Latch0-2 to GND.  Against RN3 they left the lines at about
+     1.65V, neither high nor low, so they were taken off again.
    - IC26's fourth gate, which made ~{Reset Counter}, is spare, with its inputs on GND.  J1 pin 10 (CLK High Pulse)
      isn't used on this board any more; pin 11 (~{CLK High Pulse}) is.
    The comparison (IC24 and IC26's other three gates) is as it was.  The Clock Hold board isn't changed.
@@ -147,4 +151,7 @@ The hold circuit, 2026-12-27
    Main memory at one clock is what the Processor Board's fault 14 asks for, and its byte doesn't make it yet: that
    fault's second half is still open.
 
-   The PCB is still to be updated and routed: IC29, R1-R3 and C58 are new, and IC28 is another part on the same pads.
+   Simulated again without R1-R3: the board's five tests pass, L=C never changed during any of 640 pulses and was
+   settled 11ns or more before each, and every machine test gives what it gave with them.
+
+   The PCB is still to be updated and routed: IC29 and C58 are new, and IC28 is another part on the same pads.

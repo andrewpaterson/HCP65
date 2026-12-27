@@ -62,8 +62,6 @@
         <ConnectorPin number="24" x="60.959999999999994" y="73.659999999999997"/>
       </Connector>
     </Schematic>
-    <FaultMark mark="Recorded" fault="Not driven" part="IC10" symbol="86f9dc24-09e8-4f5e-85de-ba7fc5f9ccfe" pin="13" text="1"/>
-    <FaultMark mark="Recorded" fault="Not driven" part="IC11" symbol="6573ad0c-81f8-4939-9fe6-d772ba655ee7" pin="13" text="1"/>
     <Test name="The address is shown in hex" circuit="W65C816 Debug Display">
       <Column pins="S2"/>
       <Column pins="Addr0..Addr23" volts="5"/>

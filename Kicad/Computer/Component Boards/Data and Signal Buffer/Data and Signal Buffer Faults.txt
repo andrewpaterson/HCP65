@@ -37,6 +37,9 @@ What the board does there:
 
    Fix: 10k pull-ups to 3.3V on HD0-HD2 (giving the safe count 7), here on the A side or on the mainboard.
 
+   Fixed in the Processor Board's schematic 2026-12-27, with 6.8K pull-ups there (its fault 5).  This board
+   doesn't change.
+
 3. HD0-HD2 land on Hold Count's Latch bits in reverse order
 
    HD0 (J5.A31) goes through S6 to the Processor Board's /H2, which is Hold Count's Latch2, and HD2 reaches Latch0.

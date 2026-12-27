@@ -25,6 +25,8 @@ The Processor Board footprint (B13, 49 pads) lines up with this board's headers:
    Fix: on the Processor Board, put B13 pins 36 and 43 on the same nets as B1 pins 20 and 21.  If RDY stops being
    tied to 3.3V (W65C816 Breakout Faults.txt, fault 1), connect B13 pin 43 to the processor's RDY instead.
 
+   Fixed in the Processor Board's schematic 2026-12-27 (its fault 3).  This board doesn't change.
+
 2. The "Always Show Data" switch works the wrong way round (S2-2)
 
    ~{Data LED Enable} = ~{LED Enable} OR (Always Show Data AND ~{PHI2}), where Always Show Data means S2-2 closed.
