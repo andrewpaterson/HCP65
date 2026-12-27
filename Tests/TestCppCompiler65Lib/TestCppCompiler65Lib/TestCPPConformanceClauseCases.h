@@ -25068,6 +25068,17 @@ static const SConformanceCase gasConformanceClause12[] =
 		"struct A { A& operator=(const A&) { return *this; } A& operator=(A&&) = default; }; struct B { B& operator=(const B&) = default; template<class U> B& operator=(U&&) { return *this; } };\n"
 		"int main() { return (__is_trivially_assignable(A&, A) ? 1 : 0) + (__is_trivially_assignable(A&, A&) ? 0 : 2) + (__is_trivially_assignable(B&, B&) ? 0 : 4); }\n"
 	},
+	//3.4.3.1 [class.qual] p2, 12.9 [class.inhctor] p1: typename before the base's own name names its constructors all the same, by a typedef of the base too, and a type of another name is a type
+	{
+		"SpecialInheritedWithTypename", 857,
+		"template<class T> struct B { int v; B(int n) : v(n) { } B(T* p, int n) : v(n + 1) { } typedef T type; }; template<class T> struct D : B<T> { using typename B<T>::B; int w = 1; }; template<class T> struct E : B<T> { typedef B<T> Q; using typename Q::B; B<T>* p; };\n"
+		"template<class T> struct G : B<T> { using typename B<T>::type; using typename B<T>::B; type g() { return this->v; } }; int main() { D<int> d(0, 5); E<int> e(5); G<int> g(8); return d.v + d.w + e.v * 10 + g.g() * 100; }\n"
+	},
+	//7.3.3 [namespace.udecl] p3: of a direct base only
+	{
+		"SpecialInheritedWithTypenameIndirectRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { int v; A(int n) : v(n) { } }; template<class T> struct B : A<T> { B(int n) : A<T>(n) { } }; template<class T> struct C : B<T> { using typename A<T>::A; }; int main() { C<int> c(3); return c.v; }\n"
+	},
 	//14.5.2 [temp.mem] p5, p8, 12.3.2 [class.conv.fct] p1: a conversion function template converts to each type asked for, deduced from it
 	{
 		"SpecialConversionFunctionTemplate", 15,
