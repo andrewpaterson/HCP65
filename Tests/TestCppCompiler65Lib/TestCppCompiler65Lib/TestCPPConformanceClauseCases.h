@@ -28208,6 +28208,44 @@ static const SConformanceCase gasConformanceClause14[] =
 		"	return A(W) + A(C) + A(*pf) + B(W) + E(V, 1) + G(W) + H(W) + I(C) + J(C) - 6;\n"
 		"}\n"
 	},
+	//14.3.3 [temp.arg.template] p3: a template is given for a parameter whose own values are of its types
+	{
+		"TempTemplateArgumentValueType", 3,
+		"template<template<int*> class T> int F() { return 1; }\n"
+		"template<template<int&> class T> int F() { return 2; }\n"
+		"template<int*> struct A { };\n"
+		"template<int&> struct B { };\n"
+		"int main() { return F<A>() + F<B>(); }\n"
+	},
+	//14.3.3 [temp.arg.template] p3: and for no other
+	{
+		"TempTemplateArgumentValueTypeRefused", CONFORMANCE_REFUSED,
+		"template<template<int> class T> struct X { }; template<long> struct B { }; int main() { X<B> x; return 0; }\n"
+	},
+	//14.3.3 [temp.arg.template] p3, 14.1 [temp.param] p5: written another way, or of a type the template's arguments give, it is the same
+	{
+		"TempTemplateArgumentValueTypeSame", 3,
+		"typedef int I;\n"
+		"template<template<I> class T> int F() { return 1; }\n"
+		"template<class T, template<T> class X> int G() { return 2; }\n"
+		"template<const int> struct A { };\n"
+		"int main() { return F<A>() + G<int, A>(); }\n"
+	},
+	//14.3.3 [temp.arg.template] p3: of a type the arguments give that isn't the template's
+	{
+		"TempTemplateArgumentDependentValueTypeRefused", CONFORMANCE_REFUSED,
+		"template<class T, template<T> class X> int G() { return 2; } template<int> struct A { }; int main() { return G<long, A>(); }\n"
+	},
+	//14.3.3 [temp.arg.template] p3: a pack of types is given no values
+	{
+		"TempTemplateArgumentPackKindRefused", CONFORMANCE_REFUSED,
+		"template<template<class...> class T> struct X { }; template<class, int> struct B { }; int main() { X<B> x; return 0; }\n"
+	},
+	//14.3.3 [temp.arg.template] p1, p3: nor an alias template
+	{
+		"TempTemplateArgumentAliasValueTypeRefused", CONFORMANCE_REFUSED,
+		"template<template<int> class T> struct X { }; template<long V> using B = int; int main() { X<B> x; return 0; }\n"
+	},
 	//14 [temp] p2: a template is declared at namespace or class scope only
 	{
 		"TempDeclarationInBlockRefused", CONFORMANCE_REFUSED,
