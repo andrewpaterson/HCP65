@@ -19,7 +19,7 @@
     <Include file="../Graphics Main Data/Graphics Main Data.xml"/>
     <Include file="../Graphics Signals/Graphics Signals.xml"/>
     <Include file="../Graphics Transparency/Graphics Transparency.xml"/>
-    <Schematic file="../../../../Kicad/Computer/Graphics/Graphics Board/Graphics Board.kicad_sch" madeWith="12" contents="142867504453140207" converted="1531533481737144299" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Graphics/Graphics Board/Graphics Board.kicad_sch" madeWith="12" contents="-4971070767612826801" converted="3823909617439090701" pinsPlaced="false">
       <Connector reference="J5" pins="98">
         <ConnectorPin number="B1" x="33.020000000000003" y="92.709999999999994" supply="12V"/>
         <ConnectorPin number="B2" x="33.020000000000003" y="95.25" supply="GND"/>
@@ -121,11 +121,6 @@
         <ConnectorPin number="C18" x="55.880000000000003" y="214.63"/>
       </Connector>
     </Schematic>
-    <FaultMark mark="Recorded" fault="Bits out of order" part="B4" symbol="4aba3f96-4d23-4d48-8a47-8d11a3fa1d7e" pin="2" text="5"/>
-    <FaultMark mark="Recorded" fault="Signal on another pin" part="B13" symbol="adfde348-465f-441e-93d5-869f42f132e2" pin="26" text="4"/>
-    <FaultMark mark="Recorded" fault="Bits out of order" part="B16" symbol="a9d2fb70-6622-46fe-a310-037bbf00b3e1" pin="43" text="3"/>
-    <FaultMark mark="Recorded" fault="Bits out of order" part="B16" symbol="a9d2fb70-6622-46fe-a310-037bbf00b3e1" pin="48" text="12"/>
-    <FaultMark mark="Recorded" fault="Signal on another pin" part="B19" symbol="962d1dfb-a746-45cc-99b5-9b87f489e063" pin="9" text="2"/>
     <Circuit type="Graphics Board">
       <Subcircuit name="B7" x="83" y="237" rotation="East" schematicSymbol="153cd750-4106-451a-b625-313e5ca2dc49" type="Graphics Main Data" file="../Graphics Main Data/Graphics Main Data.xml" comment="Graphics Main Data" left="-13" top="-14" right="10" bottom="14" typeY="-1.2999999999999998" commentY="0.20000000000000018" nameY="1.5000000000000002" pinSpacing="2">
         <Pins>
@@ -1096,15 +1091,15 @@
       <Tunnel name="D3" x="296" y="255" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="D3" x="298" y="60" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="SourceA+O21" x="414" y="230" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="8.125" bottom="0.65000000000000002"/>
-      <Tunnel name="SourceA+O21" x="442" y="251" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="8.125" bottom="0.65000000000000002"/>
+      <Tunnel name="SourceA+O21" x="442" y="245" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="8.125" bottom="0.65000000000000002"/>
       <Tunnel name="SourceA+O23" x="414" y="214" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="8.125" bottom="0.65000000000000002"/>
-      <Tunnel name="SourceA+O23" x="442" y="255" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="8.125" bottom="0.65000000000000002"/>
+      <Tunnel name="SourceA+O23" x="442" y="241" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="8.125" bottom="0.65000000000000002"/>
       <Tunnel name="~{Main Read}" x="69" y="225" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="6.6035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Main Read}" x="10" y="242" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="6.6035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Main Read}" x="442" y="233" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="6.6035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Main Read}" x="131" y="230" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="6.6035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="SourceA+O19" x="414" y="234" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="8.125" bottom="0.65000000000000002"/>
-      <Tunnel name="SourceA+O19" x="442" y="247" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="8.125" bottom="0.65000000000000002"/>
+      <Tunnel name="SourceA+O19" x="442" y="249" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="8.125" bottom="0.65000000000000002"/>
       <Tunnel name="D7" x="301" y="173" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="D7" x="115" y="140" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="D7" x="397" y="106" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
@@ -1186,9 +1181,9 @@
       <Tunnel name="D5" x="292" y="255" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="D5" x="290" y="60" rotation="South" doubleSided="false" left="0" top="-0.65000000000000002" right="2.3249999999999997" bottom="0.65000000000000002"/>
       <Tunnel name="SourceA+O20" x="414" y="226" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="8.125" bottom="0.65000000000000002"/>
-      <Tunnel name="SourceA+O20" x="442" y="249" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="8.125" bottom="0.65000000000000002"/>
+      <Tunnel name="SourceA+O20" x="442" y="247" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="8.125" bottom="0.65000000000000002"/>
       <Tunnel name="SourceA+O17" x="414" y="238" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="8.125" bottom="0.65000000000000002"/>
-      <Tunnel name="SourceA+O17" x="442" y="243" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="8.125" bottom="0.65000000000000002"/>
+      <Tunnel name="SourceA+O17" x="442" y="253" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="8.125" bottom="0.65000000000000002"/>
       <Tunnel name="~{Device Enable}" x="23" y="184" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="8.5035714285714299" bottom="0.82857142857142851"/>
       <Tunnel name="~{Device Enable}" x="160" y="13" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="8.5035714285714299" bottom="0.82857142857142851"/>
       <Tunnel name="5V" x="63" y="340" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="2.2250000000000001" bottom="0.65000000000000002"/>
@@ -1198,11 +1193,11 @@
       <Tunnel name="~{Main Write}" x="69" y="227" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="6.6035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Main Write}" x="445" y="5" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="6.6035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="SourceA+O22" x="414" y="210" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="8.125" bottom="0.65000000000000002"/>
-      <Tunnel name="SourceA+O22" x="442" y="253" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="8.125" bottom="0.65000000000000002"/>
+      <Tunnel name="SourceA+O22" x="442" y="243" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="8.125" bottom="0.65000000000000002"/>
       <Tunnel name="SourceA+O18" x="414" y="242" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="8.125" bottom="0.65000000000000002"/>
-      <Tunnel name="SourceA+O18" x="442" y="245" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="8.125" bottom="0.65000000000000002"/>
+      <Tunnel name="SourceA+O18" x="442" y="251" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="8.125" bottom="0.65000000000000002"/>
       <Tunnel name="SourceA+O16" x="414" y="246" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="8.125" bottom="0.65000000000000002"/>
-      <Tunnel name="SourceA+O16" x="442" y="241" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="8.125" bottom="0.65000000000000002"/>
+      <Tunnel name="SourceA+O16" x="442" y="255" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="8.125" bottom="0.65000000000000002"/>
       <Tunnel name="~{Main}" x="23" y="119" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.6035714285714282" bottom="0.82857142857142851"/>
       <Tunnel name="~{Main}" x="10" y="240" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="3.6035714285714282" bottom="0.82857142857142851"/>
       <Tunnel name="DM0" x="94" y="225" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
@@ -1368,25 +1363,25 @@
       <Tunnel name="AD14" x="49" y="164" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.7249999999999996" bottom="0.65000000000000002"/>
       <Tunnel name="AD14" x="68" y="70" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.7249999999999996" bottom="0.65000000000000002"/>
       <Tunnel name="AD15" x="49" y="169" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.7249999999999996" bottom="0.65000000000000002"/>
-      <Tunnel name="AD15" x="68" y="66" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.7249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="AD15" x="68" y="68" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.7249999999999996" bottom="0.65000000000000002"/>
       <Tunnel name="AD16" x="49" y="174" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.7249999999999996" bottom="0.65000000000000002"/>
-      <Tunnel name="AD16" x="68" y="68" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.7249999999999996" bottom="0.65000000000000002"/>
+      <Tunnel name="AD16" x="68" y="66" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.7249999999999996" bottom="0.65000000000000002"/>
       <Tunnel name="DD7" x="49" y="179" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="DD7" x="68" y="116" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="DD7" x="68" y="102" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="DD6" x="49" y="184" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="DD6" x="68" y="114" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="DD6" x="68" y="104" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="DD5" x="49" y="189" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="DD5" x="68" y="112" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="DD5" x="68" y="106" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="DD4" x="49" y="194" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="DD4" x="68" y="110" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="DD4" x="68" y="108" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="DD3" x="49" y="199" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="DD3" x="68" y="108" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="DD3" x="68" y="110" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="DD2" x="49" y="204" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="DD2" x="68" y="106" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="DD2" x="68" y="112" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="DD1" x="49" y="209" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="DD1" x="68" y="104" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="DD1" x="68" y="114" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="DD0" x="49" y="214" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="DD0" x="68" y="102" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
+      <Tunnel name="DD0" x="68" y="116" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="HD2" x="49" y="219" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="HD2" x="95" y="155" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="HD1" x="49" y="224" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
@@ -1399,7 +1394,7 @@
       <Tunnel name="MCLK" x="10" y="220" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="4.125" bottom="0.65000000000000002"/>
       <Tunnel name="~{Done}" x="125" y="15" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.903571428571428" bottom="0.82857142857142851"/>
       <Tunnel name="~{Done}" x="380" y="129" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="3.903571428571428" bottom="0.82857142857142851"/>
-      <Tunnel name="~{Done}" x="-22" y="224" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.903571428571428" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Done}" x="-22" y="232" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.903571428571428" bottom="0.82857142857142851"/>
       <Tunnel name="Read Flags" x="125" y="17" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="6.8250000000000011" bottom="0.65000000000000002"/>
       <Tunnel name="Read Flags" x="225" y="54" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="6.8250000000000011" bottom="0.65000000000000002"/>
       <Tunnel name="Write Flags" x="125" y="19" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="6.8250000000000011" bottom="0.65000000000000002"/>
@@ -1434,21 +1429,21 @@
       <Tunnel name="~{WD}" x="65" y="165" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.9035714285714285" bottom="0.82857142857142851"/>
       <Tunnel name="~{WD}" x="197" y="191" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="2.9035714285714285" bottom="0.82857142857142851"/>
       <Tunnel name="Read Source Address Low" x="225" y="116" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="14.925000000000001" bottom="0.65000000000000002"/>
-      <Tunnel name="Read Source Address Low" x="273" y="29" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="14.925000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="Read Source Address Low" x="273" y="39" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="14.925000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="Read Source Address High" x="225" y="118" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="15.125" bottom="0.65000000000000002"/>
-      <Tunnel name="Read Source Address High" x="273" y="25" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="15.125" bottom="0.65000000000000002"/>
+      <Tunnel name="Read Source Address High" x="273" y="29" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="15.125" bottom="0.65000000000000002"/>
       <Tunnel name="Read Source Address Bank" x="225" y="120" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="15.325000000000001" bottom="0.65000000000000002"/>
-      <Tunnel name="Read Source Address Bank" x="273" y="21" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="15.325000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="Read Source Address Bank" x="273" y="25" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="15.325000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="Read Count Offset Low" x="225" y="124" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="13.425000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="Read Count Offset Low" x="274" y="118" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="13.425000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="Read Count Offset High" x="225" y="126" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="13.625" bottom="0.65000000000000002"/>
       <Tunnel name="Read Count Offset High" x="274" y="116" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="13.625" bottom="0.65000000000000002"/>
       <Tunnel name="Write Source Address Low" x="225" y="132" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="14.925000000000001" bottom="0.65000000000000002"/>
-      <Tunnel name="Write Source Address Low" x="273" y="15" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="14.925000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="Write Source Address Low" x="273" y="21" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="14.925000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="Write Source Address High" x="225" y="134" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="15.125" bottom="0.65000000000000002"/>
-      <Tunnel name="Write Source Address High" x="273" y="11" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="15.125" bottom="0.65000000000000002"/>
+      <Tunnel name="Write Source Address High" x="273" y="15" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="15.125" bottom="0.65000000000000002"/>
       <Tunnel name="Write Source Address Bank" x="225" y="136" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="15.325000000000001" bottom="0.65000000000000002"/>
-      <Tunnel name="Write Source Address Bank" x="273" y="9" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="15.325000000000001" bottom="0.65000000000000002"/>
+      <Tunnel name="Write Source Address Bank" x="273" y="11" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="15.325000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="Write Count Offset Start Low" x="225" y="140" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="16.225000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="Write Count Offset Start Low" x="274" y="112" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="16.225000000000001" bottom="0.65000000000000002"/>
       <Tunnel name="Write Count Offset Start High" x="225" y="142" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="16.424999999999997" bottom="0.65000000000000002"/>

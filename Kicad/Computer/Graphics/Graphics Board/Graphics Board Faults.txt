@@ -31,6 +31,9 @@ HCP65 Graphics Board - schematic faults
    Fix: ~{Done} on pin 9 of the symbol (or on pin 4 of the Graphics Signals
    board).
 
+   Fixed in the schematic 2026-12-27: B19's symbol has ~{Done} on pin 9 and pin 4 as N.C.  The PCB is
+   still to be updated and routed.
+
 3. The data bus is the wrong way round at the Device Buffer
 
    The slot's DD0 (J5 A28) is on B16 pin 31 (D0_IN/OUT), whose other side is
@@ -44,6 +47,8 @@ HCP65 Graphics Board - schematic faults
 
    Fix: the DD labels on B16's IN/OUT pins in the other order (DD0 on pin 24
    to DD7 on pin 31), as on the SD Card Board.
+
+   Fixed in the schematic 2026-12-27: DD0 to DD7 are on B16 pins 24 to 31.  The PCB is still to be updated and routed.
 
 4. The Register 24bit with IO's strobes are each one pin out
 
@@ -69,6 +74,8 @@ HCP65 Graphics Board - schematic faults
    Fix: the symbol's pins 21 to 27 as the board has them (N.C., Latch Bank,
    Latch High, Latch Low, Read Bank, Read High, Read Low).
 
+   Fixed in the schematic 2026-12-27: B13's symbol has the board's pins.  The PCB is still to be updated and routed.
+
 5. The source address's bank goes into its flip-flop backwards
 
    The Adder 8bit's sums S0 to S7 (B21, SourceA+O16 to SourceA+O23) are on
@@ -80,6 +87,9 @@ HCP65 Graphics Board - schematic faults
    order (bank $01 reads from bank $80).
 
    Fix: SourceA+O16 to SourceA+O23 on B4's IN16 to IN23.
+
+   Fixed in the schematic 2026-12-27: SourceA+O16 is on B4 pin 11 (IN16) and so on to SourceA+O23 on pin 2 (IN23).
+   The PCB is still to be updated and routed.
 
 6. The destination address and count can't be loaded while the board is idle
 
@@ -164,6 +174,9 @@ HCP65 Graphics Board - schematic faults
    where the Video Board has its first two palettes, and the emulated board
    has them there.
 
+   Fixed 2026-12-26 on the Video Device RAM Select board itself (its fault 1), which decodes A15 and A16 now.  Nothing
+   changes here: the fix above was for the board as it was, and must not be made as well.
+
 11. The count steps as a write begins, so the last write is cut short
 
    The count (B5) is clocked by CLK1, whose rising edge is where the write
@@ -197,6 +210,8 @@ HCP65 Graphics Board - schematic faults
    and the registers, which need both low, are where they should be.
 
    Fix: AD15 on B16 pin 18 and AD16 on pin 19.
+
+   Fixed in the schematic 2026-12-27.  The PCB is still to be updated and routed.
 
 13. AD15 and AD16 float in a 32KB socket
 
