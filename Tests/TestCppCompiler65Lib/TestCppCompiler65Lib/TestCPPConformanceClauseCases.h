@@ -19975,6 +19975,30 @@ static const SConformanceCase gasConformanceClause9[] =
 		"int f(int n) { struct L { int Get() { auto g = [&] { return n; }; return g(); } }; return L().Get(); }\n"
 		"int main() { return f(1); }\n"
 	},
+	//3.4.3.1 [class.qual] p1, 14.6.2.1 [temp.dep.type] p1: a member whose type is a class, an enumeration, a typedef or an alias template of its own class template, named through the class with its arguments and without, one inherited, and in a partial specialisation and a member class
+	{
+		"ClassTemplateMemberOfOwnType", 79,
+		"template<class T> struct D { typedef T base; struct In { T v; }; };\n"
+		"template<class T> struct C : D<T> { typedef T type; enum E { P, Q = 7 }; template<class U> using A = U; struct Jn { int v; }; C::Jn a; C<T>::Jn b[2]; C::E c; typename C<T>::type d : 6; typename C::base e; typename C::In f; typename C::template A<int> g; C::Jn* h; struct Kn { C::Jn k; C<T>::Jn l; } i; static C::type s; };\n"
+		"template<class T> typename C<T>::type C<T>::s = 9; template<class T> struct C<T*> { struct Jn { int v; }; C::Jn a; C<T*>::Jn b; };\n"
+		"int main() { C<int> c; C<int*> p; c.a.v = 1; c.b[1].v = 2; c.c = C<int>::Q; c.d = 3; c.e = 4; c.f.v = 5; c.g = 6; c.h = &c.a; c.i.k.v = 8; c.i.l.v = 10; p.a.v = 11; p.b.v = 12;\n"
+		"	return c.h->v + c.b[1].v + c.c + c.d + c.e + c.f.v + c.g + c.i.k.v + c.i.l.v + C<int>::s + p.a.v + p.b.v + 1; }\n"
+	},
+	//3.3.7 [basic.scope.class] p1: not of a type the class declares after it
+	{
+		"ClassTemplateMemberOfLaterTypeRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct C { typename C<T>::type k; typedef int type; }; int main() { C<int> c; return 0; }\n"
+	},
+	//3.3.7 [basic.scope.class] p1: nor does an instance that is a member of another class find a type that class declares after it
+	{
+		"ClassTemplateMemberOfTypeOfClassBeingMadeRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct D { typename T::type k; }; struct C { D<C> d; typedef int type; }; int main() { C c; return 0; }\n"
+	},
+	//3.3.7 [basic.scope.class] p1: nor one that is a base a type of the class derived from it
+	{
+		"ClassTemplateBaseOfTypeOfDerivedRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct D { typename T::type k; }; template<class T> struct C : D<C<T> > { typedef int type; }; int main() { C<int> c; return 0; }\n"
+	},
 };
 
 
