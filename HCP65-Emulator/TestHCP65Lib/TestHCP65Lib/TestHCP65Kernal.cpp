@@ -5177,9 +5177,11 @@ static void TestKernalSuitePart(STestKernal* psKernal, const STestKernalSuite* p
 // (Tests/TestStandardLibHCP65's TESTSTD.EXE): StandardLib's object system
 // locks and TestObjectsThreads runs on the kernal's threads.  All of it
 // takes about 30 minutes, so it runs in TEST_HCP65_STANDARD_PARTS groups.
+// The first of them took the longest, so it is halved: StandardLib0 and
+// StandardLib4 each run every eighth call.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestKernalStandardLibPart(STestKernal* psKernal, int iPart)
+static void TestKernalStandardLibPart(STestKernal* psKernal, int iPart, int iParts = TEST_HCP65_STANDARD_PARTS)
 {
 	static const char*	aszLibraries[] = { "StandardLib", "TestLib", NULL };
 	static const char*	aszFolders[] = { "Input", NULL };
@@ -5196,16 +5198,17 @@ static void TestKernalStandardLibPart(STestKernal* psKernal, int iPart)
 	sSuite.szSource = TEST_HCP65_STANDARD_SOURCE;
 	sSuite.aszFolders = aszFolders;
 	sSuite.aszFiles = aszFiles;
-	sSuite.iParts = TEST_HCP65_STANDARD_PARTS;
+	sSuite.iParts = iParts;
 	sSuite.bPrintAll = getenv("TEST_HCP65_STANDARD_ALL") != NULL;
 	TestKernalSuitePart(psKernal, &sSuite, iPart);
 }
 
 
-static void TestHCP65KernalStandardLib0(STestKernal* psKernal)	{ TestKernalStandardLibPart(psKernal, 0); }
+static void TestHCP65KernalStandardLib0(STestKernal* psKernal)	{ TestKernalStandardLibPart(psKernal, 0, TEST_HCP65_STANDARD_PARTS * 2); }
 static void TestHCP65KernalStandardLib1(STestKernal* psKernal)	{ TestKernalStandardLibPart(psKernal, 1); }
 static void TestHCP65KernalStandardLib2(STestKernal* psKernal)	{ TestKernalStandardLibPart(psKernal, 2); }
 static void TestHCP65KernalStandardLib3(STestKernal* psKernal)	{ TestKernalStandardLibPart(psKernal, 3); }
+static void TestHCP65KernalStandardLib4(STestKernal* psKernal)	{ TestKernalStandardLibPart(psKernal, TEST_HCP65_STANDARD_PARTS, TEST_HCP65_STANDARD_PARTS * 2); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -6516,6 +6519,7 @@ static const STestKernalGroup gasTestKernalGroups[] =
 	{ "StandardLib1", TestHCP65KernalStandardLib1 },
 	{ "StandardLib2", TestHCP65KernalStandardLib2 },
 	{ "StandardLib3", TestHCP65KernalStandardLib3 },
+	{ "StandardLib4", TestHCP65KernalStandardLib4 },
 	{ "BaseLib0", TestHCP65KernalBaseLib0 },
 	{ "BaseLib1", TestHCP65KernalBaseLib1 },
 	{ "Full", TestHCP65KernalFull },

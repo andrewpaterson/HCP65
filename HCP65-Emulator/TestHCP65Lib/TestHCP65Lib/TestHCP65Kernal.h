@@ -185,7 +185,7 @@ const char* TestKernalOutput(const char* szName);
 #define TEST_HCP65_STANDARD_FOLDER	"\\TESTSTD"
 #define TEST_HCP65_STANDARD_SOURCE	TEST_HCP65_COMMON _FS_ ".." _FS_ "Tests" _FS_ "TestStandardLib" _FS_ "TestStandardLib"	//Its Input folder goes on the card.
 #define TEST_HCP65_STANDARD_MAX_RUNS	2000000		//Of TEST_UART_RUN_CYCLES: 500 billion cycles, far more than it takes.
-#define TEST_HCP65_STANDARD_PARTS	4			//TESTSTD runs in four groups, StandardLib0 to 3 (-part p/4).
+#define TEST_HCP65_STANDARD_PARTS	4			//TESTSTD runs in quarters, StandardLib1 to 3 (-part p/4), the first halved: StandardLib0 and 4 (-part 0/8 and 4/8).
 #define TEST_HCP65_BASE_CARD_IMAGE	TestKernalOutput("TestBaseCard.img")
 #define TEST_HCP65_BASE_PROGRAM		".." _FS_ ".." _FS_ ".." _FS_ "Tests" _FS_ "TestBaseLibHCP65" _FS_ "TestBaseLibHCP65" _FS_ "TestBaseLibHCP65.vcxproj"
 #define TEST_HCP65_BASE_PATH		"\\TESTBASE\\TESTBASE.EXE"

@@ -264,8 +264,9 @@ The kernal tests are in groups, run in the order below; `TEST_HCP65_KERNAL_ONLY=
   `TEST_HCP65_COPIES` names a file for its counts), SharedCopies (the copies shared by the processors of Mainboard
   Full), LCD and Video.
 - NoMainMemory, Exceptions, Walk, Large, Print, Program, Multitask and Threads (a program's threads).
-- StandardLib0 to StandardLib3: CommonLibraries' TestStandardLib as one program on the kernal, a quarter of its calls
-  each.
+- StandardLib0 to StandardLib4: CommonLibraries' TestStandardLib as one program on the kernal.  StandardLib1 to
+  StandardLib3 run a quarter of its calls each.  StandardLib0 and StandardLib4 run half each of the other quarter, which
+  takes longest.
 - BaseLib0 and BaseLib1: CommonLibraries' TestBaseLib likewise, half of its calls each.  Its thread tests run on a
   W65C816 only here.
 - Full, FullDebug and Files.
