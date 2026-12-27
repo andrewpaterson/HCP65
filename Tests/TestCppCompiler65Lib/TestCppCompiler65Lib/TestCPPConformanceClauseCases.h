@@ -22790,6 +22790,48 @@ static const SConformanceCase gasConformanceClause12[] =
 		"struct N { L l; };\n"
 		"int main() { return __is_trivial(R) + 2 * __is_trivial(K) + 4 * __is_trivial(L) + 8 * __is_trivial(M) + 16 * __is_trivial(N) + 32 * __is_pod(L) + 64 * __has_trivial_constructor(N); }\n"
 	},
+	//12.6.2 [class.base.init] p2, 9.5 [class.union] p5: a constructor initialises a member of an anonymous union by its name, before what comes after it, and leaves the union's other initialisers out
+	{
+		"SpecialInitAnonymousUnionMember", 38,
+		"struct A { int x; union { int i; char c; }; int y; A() : x(1), i(6), y(i + 1) { } };\n"
+		"struct B { union { int i = 3; char c; }; B() { } B(int n) : i(n) { } B(char, char n) : c(n) { } };\n"
+		"struct C { union { int i; char c; }; union { int j; char d; }; C() : i(6), d(5) { } };\n"
+		"template<class T> struct D { union { T i; char c; }; D(T n) : i(n) { } };\n"
+		"int main() { A a; B b, c(1), d('x', 4); C e; D<int> f(5); return a.x + a.i + a.y + b.i + c.i + d.c + e.i + e.d + f.i; }\n"
+	},
+	//12.6.2 [class.base.init] p2, 9.5 [class.union] p2: a member with a constructor of its own, made by the class's
+	{
+		"SpecialInitAnonymousUnionObject", 6,
+		"template<class T> struct Opt\n"
+		"{\n"
+		"	union { char d; T v; };\n"
+		"	bool h;\n"
+		"	Opt() : d(), h(false) { }\n"
+		"	Opt(const T& t) : v(t), h(true) { }\n"
+		"	~Opt() { if (h) v.~T(); }\n"
+		"};\n"
+		"struct N { int k; N(int n) : k(n) { } ~N() { k = 0; } };\n"
+		"int main() { Opt<N> o(N(6)), p; return p.h ? 0 : o.v.k; }\n"
+	},
+	//12.6.2 [class.base.init] p7: from a list in braces, and in a constant expression
+	{
+		"SpecialInitAnonymousUnionListed", 12,
+		"struct A { union { int a[2]; char c; }; A() : a{2, 4} { } };\n"
+		"struct B { union { int i; char c; }; constexpr B(int n) : i(n) { } };\n"
+		"constexpr B b(6);\n"
+		"static_assert(b.i == 6, \"\");\n"
+		"int main() { A x; return x.a[0] + x.a[1] + b.i; }\n"
+	},
+	//12.6.2 [class.base.init] p8: two members of one union aren't both initialised
+	{
+		"SpecialInitAnonymousUnionTwoRefused", CONFORMANCE_REFUSED,
+		"struct A { union { int i; char c; }; A() : i(6), c(5) { } }; int main() { A a; return a.i; }\n"
+	},
+	//12.6.2 [class.base.init] p2: a member of a base's union isn't the class's to initialise
+	{
+		"SpecialInitBaseAnonymousUnionRefused", CONFORMANCE_REFUSED,
+		"struct B { union { int i; char c; }; }; struct A : B { A() : i(6) { } }; int main() { A a; return a.i; }\n"
+	},
 	//12.6 [class.init] p3, 8.5.1 [dcl.init.aggr] p7: an array's objects made in order, by the constructors their initialisers choose and the default one for the rest
 	{
 		"SpecialArrayOfObjects", 7,
