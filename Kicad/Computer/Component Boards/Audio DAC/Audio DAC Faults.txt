@@ -14,6 +14,9 @@ From the symbol library review of 2026-11-23.  The rest of this board hasn't bee
    Fix: rename the symbol's pins 2 = L, 3 = R, 4 = LN, 5 = RN (see Symbols/Symbol Faults.txt, item 4), update the
    symbol here and re-route, or swap the two channels where they reach the jack.
 
+   Fixed in the schematic 2026-12-27: J2 has the library's corrected symbol, so Line Out Left is on pin 2 and Line Out
+   Right on pin 3.  The PCB is still to be updated and routed.
+
 Found in the review of 2026-11-23
 ---------------------------------
 
@@ -31,6 +34,8 @@ buffered by IC7 (AS358A) running from 5V and the -5V that IC1 (TC7660) makes, th
    wrongly or latch up, losing the -5V rail for IC7.
 
    Fix: leave pin 6 unconnected.
+
+   Fixed in the schematic 2026-12-27.  The PCB is still to be updated and routed.
 
 Checked and not a fault: IC6 pin 3 (SHDN) is active high ("Connect SHDN to GND for normal operation"; a high
 shuts the DACs down, from the local MAX5102 datasheet), so driving it from ~{Enable} is right.

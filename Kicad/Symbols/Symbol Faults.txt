@@ -58,7 +58,7 @@ Serious: wrong pin numbers on a symbol that is used
 
    Fix: rename 2 = L, 3 = R, 4 = LN, 5 = RN.
 
-   Fixed in the library 2026-12-25.  The Audio DAC is still to be changed (its fault 1).
+   Fixed in the library 2026-12-25.  The Audio DAC has it since 2026-12-27.
 
 
 Serious, but the symbol isn't used yet

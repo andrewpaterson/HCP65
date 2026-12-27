@@ -223,7 +223,7 @@
 							)
 						)
 					)
-					(number "2"
+					(number "3"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -241,7 +241,7 @@
 							)
 						)
 					)
-					(number "3"
+					(number "2"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -259,7 +259,7 @@
 							)
 						)
 					)
-					(number "4"
+					(number "5"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -277,7 +277,7 @@
 							)
 						)
 					)
-					(number "5"
+					(number "4"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -3531,6 +3531,10 @@
 		(at 54.61 86.36)
 		(uuid "f298496f-5ce1-46ab-b75d-c71e015906be")
 	)
+	(no_connect
+		(at 115.57 87.63)
+		(uuid "9347b5a7-4253-48ec-9e51-107002ee0b0d")
+	)
 	(wire
 		(pts
 			(xy 33.02 31.75) (xy 35.56 31.75)
@@ -4580,16 +4584,6 @@
 			(justify right bottom)
 		)
 		(uuid "fe1ef8ef-2697-437d-a7d0-2a1308ddc3f0")
-	)
-	(label "GND"
-		(at 115.57 87.63 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "feb7e00f-7327-48d2-951a-1c3106ff6427")
 	)
 	(global_label "D2"
 		(shape tri_state)

@@ -12,6 +12,7 @@ Update and route
 
 [ ] Computer/Audio/Audio Board
 [ ] Computer/Blitter/Blitter Board
+[ ] Computer/Component Boards/Audio DAC
 [ ] Computer/Component Boards/Counter 16bit
 [ ] Computer/Component Boards/Counter 16bit with IO
 [ ] Computer/Component Boards/Counter 24bit
