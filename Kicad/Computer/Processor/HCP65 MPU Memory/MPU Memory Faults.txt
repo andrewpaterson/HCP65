@@ -7,8 +7,8 @@ What the board does: IC25 (AS7C34096A SRAM) and IC46 (SST39LF040 flash) share SA
 and ~WE = S~{WD}; IC25's ~CE is S~{RAM} and IC46's is S~{ROM}.  The two Selector 12bit boards (B14, B16) switch the
 SA, strobe and chip-select lines between the processor (PHI2 high) and the remap table lookup at $070000 + Process
 ID x $100 + bank (PHI2 low).  IC1 and IC5 (74LVC244) drive a hold count onto H0-H2, with H0 the least significant
-bit: 0 for ~{Main}, 1 for ~{Register}, 0 for S~{RAM} and 3 for S~{ROM}.  The memory pinouts are right, and the
-flash's address order is straight, so command sequences and images work.
+bit: 0 for ~{Main}, 1 for ~{Register} and 1 for S~{ROM}.  Until 2026-12-27 the ROM's was 3 and S~{RAM} drove a 0 (fault
+1).  The memory pinouts are right, and the flash's address order is straight, so command sequences and images work.
 
 1. H0-H2 have two drivers during the lookup half of the cycle (IC5, IC1)
 
@@ -27,6 +27,17 @@ flash's address order is straight, so command sequences and images work.
 
    The same switching makes the ROM's hold of 3 too late (Hold Count Faults.txt, fault 3).  Enabling both halves of IC5
    from the unswitched ~{RAM} and ~{ROM} (B5 pins 32 and 33) should mend both; not simulated.
+
+   Fixed in the schematic 2026-12-27: IC5's first half is off for good, with its ~1OE (pin 1) on 3.3V and not on
+   S~{RAM}.  The RAM needs no hold code any more: the Hold Count board ends a RAM access at its first pulse, from the
+   address decode's ~{RAM}, and its pull-downs make H0-H2 0 when nothing drives them (Hold Count Faults.txt, fault 5).
+   So nothing drives H0-H2 during the lookup, by the wiring; the lines weren't traced.  No pin of J8 changes.
+
+   The ROM's hold code is 1 since then too: IC5 pin 15 (2A1) is on GND and pin 17 (2A0) stays on 3.3V.  With the Hold
+   Count's new circuit that is three clocks, 150ns at 20MHz.  Simulated in LogiCim with the flash at its slowest, 55ns:
+   the byte is steady 60ns before PHI2 falls.  A code of 0, 100ns, leaves 10ns.  The board's three tests pass.
+
+   The PCB is still to be updated and routed.
 
 2. H0-H2 land on the Processor Board in reverse bit order
 

@@ -23,7 +23,7 @@
     <Include file="../W65C816 Latch/W65C816 Latch.xml"/>
     <Include file="../W65C816 Opcode Display/W65C816 Opcode Display.xml"/>
     <Include file="../W65C816 Power/W65C816 Power.xml"/>
-    <Schematic file="../../../../Kicad/Computer/Processor/Processor Board/Processor Board.kicad_sch" madeWith="12" contents="4455555967823259078" converted="-5595651135796810946" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Processor/Processor Board/Processor Board.kicad_sch" madeWith="12" contents="-3317673214122750591" converted="-6821590100750743805" pinsPlaced="false">
       <Connector reference="J2" pins="8">
         <ConnectorPin number="1" x="167.64000000000001" y="397.50999999999999" supply="GND"/>
         <ConnectorPin number="2" x="167.64000000000001" y="400.05000000000001"/>
@@ -714,8 +714,8 @@
           <Pin name="CLK High Pulse" alignment="left" anchour="negative" weight="0" clockNotch="true"/>
           <Pin name="~{CLK High Pulse}" alignment="left" anchour="negative" weight="1" inverting="true" clockNotch="true"/>
           <Pin name="J1-24" alignment="right" anchour="negative" weight="24"/>
-          <Pin name="J1-23" alignment="right" anchour="negative" weight="23"/>
-          <Pin name="J1-22" alignment="right" anchour="negative" weight="22"/>
+          <Pin name="~{Main}" alignment="right" anchour="negative" weight="23"/>
+          <Pin name="~{RAM}" alignment="right" anchour="negative" weight="22"/>
           <Pin name="Count3" alignment="right" anchour="negative" weight="6"/>
           <Pin name="L=C" alignment="right" anchour="negative" weight="4"/>
           <Pin name="~{L=C}" alignment="right" anchour="negative" weight="5" inverting="true"/>
@@ -1691,6 +1691,8 @@
       <Tunnel name="MA4" x="3" y="239" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.2249999999999996" bottom="0.65000000000000002"/>
       <Tunnel name="~{RAM}" x="312" y="-27" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="3.6035714285714282" bottom="0.82857142857142851"/>
       <Tunnel name="~{RAM}" x="437" y="95" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.6035714285714282" bottom="0.82857142857142851"/>
+      <Tunnel name="~{RAM}" x="136" y="112" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="3.6035714285714282" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Main}" x="136" y="114" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="3.6035714285714282" bottom="0.82857142857142851"/>
       <Tunnel name="~{Count Access}_{0}" x="306" y="29" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="8.9035714285714285" bottom="0.82857142857142851"/>
       <Tunnel name="~{Count Access}_{0}" x="36" y="196" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="8.9035714285714285" bottom="0.82857142857142851"/>
       <Tunnel name="MA16" x="535" y="245" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.8249999999999997" bottom="0.65000000000000002"/>

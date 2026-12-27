@@ -8354,11 +8354,10 @@
 						)
 					)
 				)
-				(pin no_connect line
+				(pin input inverted
 					(at -5.08 -22.86 0)
 					(length 5.08)
-					(hide yes)
-					(name "N.C."
+					(name "~{RAM}"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -8373,11 +8372,10 @@
 						)
 					)
 				)
-				(pin no_connect line
+				(pin input inverted
 					(at -5.08 -25.4 0)
 					(length 5.08)
-					(hide yes)
-					(name "N.C."
+					(name "~{Main}"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -56125,6 +56123,30 @@
 			)
 		)
 	)
+	(global_label "~{Main}"
+		(shape input)
+		(at 147.32 162.56 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify right)
+		)
+		(uuid "25dd89f8-2427-4736-9de3-14e95b6d183e")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 139.9806 162.56 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
 	(symbol
 		(lib_id "HCP65:W65C816_Latch_Time")
 		(at 157.48 52.07 0)
@@ -64154,6 +64176,26 @@
 		)
 		(uuid "7d294086-57e0-43da-9b7c-5343db00fb3c")
 	)
+	(wire
+		(pts
+			(xy 147.32 160.02) (xy 152.4 160.02)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2d28e9f5-503e-476e-bf44-0b8b543153f6")
+	)
+	(wire
+		(pts
+			(xy 147.32 162.56) (xy 152.4 162.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e07598ea-c80f-4588-9d92-8b829515b6a5")
+	)
 	(label "Bad Access Present"
 		(at 39.37 457.2 180)
 		(effects
@@ -64163,6 +64205,16 @@
 			(justify right bottom)
 		)
 		(uuid "2e3c23e5-a579-473a-937d-0b595a180ed8")
+	)
+	(label "~{RAM}"
+		(at 152.4 160.02 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "90f16b67-81ea-4032-abe1-f16fd6d6ce71")
 	)
 	(symbol
 		(lib_id "HCP65:Bad_Access")

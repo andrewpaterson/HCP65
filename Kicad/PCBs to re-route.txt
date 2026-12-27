@@ -45,8 +45,10 @@ Update and route
 [ ] Computer/Main/Triple MPU Clock Generator
 [ ] Computer/Processor/Clock Hold V1 to V2
 [ ] Computer/Processor/HCP65 Device Reset
+[ ] Computer/Processor/HCP65 Hold Count
 [ ] Computer/Processor/HCP65 Instruction Code
 [ ] Computer/Processor/HCP65 Kernal Mode
+[ ] Computer/Processor/HCP65 MPU Memory
 [ ] Computer/Processor/HCP65 MPU NMI
 [ ] Computer/Processor/HCP65 MPU Timer
 [ ] Computer/Processor/Processor Board

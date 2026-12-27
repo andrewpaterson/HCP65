@@ -34,6 +34,12 @@ can't glitch directly.
    So it works with typical parts and isn't certain with slow or fast ones.  Still open: the change of 2026-12-24 to the
    Hold Count board, which might have mended it, was undone.
 
+   Simulated again 2026-12-27, with the Hold Count board's new circuit (Hold Count Faults.txt, fault 5) and this board
+   as it is.  The counter there steps as a pulse ends, so a count can't change L=C during a pulse.  L=C changes for an
+   access's first pulse 24 to 28ns after PHI2 falls, from ~{RAM} and ~{Main}, and the pulse rises at 40.  In 640
+   pulses of four programs L=C never changed during a pulse and was settled 11ns or more before each.  That is with
+   typical delays: a slower address decode takes from the 11ns.
+
 2. Possible: the pulse can be shorter than the counter's minimum clock width
 
    The CLK High Pulse can be about 3ns at the fast corner, while the 74LVC163 needs at least 4.0ns (and so does the

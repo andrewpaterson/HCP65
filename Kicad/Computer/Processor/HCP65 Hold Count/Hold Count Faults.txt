@@ -3,12 +3,19 @@ HCP65 Hold Count - schematic faults
 
 From the review of the Processor Board's daughter boards, 2026-11-23.
 
-What the board does: IC23 (74LVC161) counts each CLK High Pulse from the Clock Hold board.  IC24 XORs each Count bit
-with Latch0-3 (Latch0-2 are H0-H2 on the Processor Board; Latch3 is tied to GND), and IC26 and IC28 reduce that to
-L=C (high when equal) and ~{L=C}.  ~{Reset Counter} = ~{L=C} OR ~{CLK High Pulse} goes to IC23's ~MR.  L=C is the
-Clock Hold board's ~{Hold High}.
+What the board does, since 2026-12-27 (fault 5): IC23 (74LVC161) counts the Clock Hold board's CLK High Pulses that
+are held back, as each ends.  IC24 XORs each Count bit with Latch0-3 (Latch0-2 are H0-H2 on the Processor Board;
+Latch3 is tied to GND), and IC26 reduces that to ~{L=C}.  IC29 makes L=C = NAND(~{RAM}, ~{Main}, ~{L=C}), and IC28
+makes ~{Load} = NOR(L=C, Count3), which loads the counter.  L=C is the Clock Hold board's ~{Hold High}: high lets the
+next pulse end the access.  RAM and main memory take one clock, and every other access two and its hold code.
+
+Before that IC26 and IC28 reduced the XORs to L=C (high when equal) and ~{L=C}, and ~{Reset Counter} = ~{L=C} OR
+~{CLK High Pulse} went to IC23's ~MR.  Faults 1 and 3 are about that circuit.
 
 1. The counter is never reset (IC23 ~MR, IC26 gate 4)
+
+   Fixed in the schematic 2026-12-27: the counter is loaded and ~MR isn't used any more.  See fault 5.  What follows is
+   how it got there.
 
    Fixed in the schematic 2026-12-25: IC23 is a 74LVC161, as the built board looks to have, whose ~MR needs no clock.
    Nothing is rewired, so the PCB only needs the part's new name.  Longer holds still fail, for fault 3.  What follows is
@@ -88,6 +95,55 @@ Clock Hold board's ~{Hold High}.
    Taking the holds from B5's own ~{RAM} and ~{ROM} would have L=C low at about 37, 3ns before the pulse (worked out from
    these times, not simulated).  It would also mend MPU Memory Faults.txt, fault 1.
 
+   Fixed in the schematic 2026-12-27: H0-H2 aren't read for an access's first pulse any more.  See fault 5.
+
 4. Note: this board's presence pin (J1 pin 12) isn't read
 
    The Processor Board leaves B23 pin 12 unconnected.  See Board Presence Faults.txt, note 3.
+
+
+The hold circuit, 2026-12-27
+----------------------------
+
+5. An access's first pulse can't wait for H0-H2 (IC23, IC28, IC29, R1-R3, J1 pins 22 and 23)
+
+   H0-H2 can't be ready for the first CLK High Pulse of an access (fault 3), and a hold of 0 has to be one clock for
+   RAM and main memory (fault 1).
+
+   Fixed in the schematic 2026-12-27.  The first pulse is decided without H0-H2:
+   - RAM and main memory take one clock, 50ns at 20MHz.  ~{RAM} and ~{Main}, the address decode's (B5 pins 32 and 38
+     on the Processor Board), come in on J1 pins 22 and 23, which were spare.  Either one low makes L=C high, and the
+     first pulse ends the access.
+   - Every other access has its first pulse held back, and H0-H2 are read from the second pulse on.  A hold code of
+     N is N + 2 clocks: 0 is 100ns at 20MHz, 1 is 150ns, 3 is 250ns and 7 is 450ns.
+
+   What changed:
+   - IC23's CP (pin 2) is ~{CLK High Pulse}, so it steps as a pulse ends and L=C can't change during one.  ~MR (pin 1)
+     is 3.3V.  ~PE (pin 9) is ~{Load}, D0-D2 are GND and D3 is L=C.
+   - IC28 is a 74LVC1G02 on the pads it had: ~{Load} = NOR(L=C, Count3).  A pulse that passes (L=C high) loads 8.  The
+     8 says that the next access hasn't had its first pulse: no hold code equals it, as Latch3 is GND, and it makes
+     the first pulse that is held back load 0.  After that the counter counts each held pulse until it equals H0-H2.
+   - IC29 is new, a 74LVC1G10 (SN74LVC1G10DBVR): L=C = NAND(~{RAM}, ~{Main}, ~{L=C}).  C58 is its capacitor.
+   - R1-R3 are new, 10K from Latch0-2 to GND, so a hold code that nothing drives is 0.  The MPU Memory doesn't drive
+     one for the RAM any more (MPU Memory Faults.txt, fault 1).
+   - IC26's fourth gate, which made ~{Reset Counter}, is spare, with its inputs on GND.  J1 pin 10 (CLK High Pulse)
+     isn't used on this board any more; pin 11 (~{CLK High Pulse}) is.
+   The comparison (IC24 and IC26's other three gates) is as it was.  The Clock Hold board isn't changed.
+
+   Simulated in LogiCim on Mainboard Small at 20MHz, with typical delays.  In ns from PHI2 falling, for RAM:
+      24   ~{RAM} is low at the address decode (~{Main} is at 24 to 25)
+      27   L=C is high
+      40   CLK High Pulse rises, 13ns later
+      50   PHI2 falls
+   In 640 pulses of four programs L=C never changed during a pulse, and was settled 11ns or more before each (W65C816
+   Clock Hold Faults.txt, fault 1).  A ROM or a register access (hold code 1) is 150ns.
+   The board's five tests pass.  On Mainboard Small the Processor Board's, Memory Board's and Clock Device's programs
+   pass, and so do PS2, Audio, Graphics, Blitter (2), UART, VIA, SDRAM (2), SD Card (3), Coprocessor Board and Video
+   Board Picture.  LCD Board and Coprocessor Board Run fail as they did with the change of 2026-12-24, for faults of
+   their own.  Video Board and Kernal Mode fail on main memory at one clock; so did Bad Access on the trial of this
+   circuit, and all three passed there with ~{Main} left off IC29, which makes main memory two clocks.
+
+   Main memory at one clock is what the Processor Board's fault 14 asks for, and its byte doesn't make it yet: that
+   fault's second half is still open.
+
+   The PCB is still to be updated and routed: IC29, R1-R3 and C58 are new, and IC28 is another part on the same pads.

@@ -106,6 +106,8 @@ Changed for the Hold Count board, 2026-12-24
 
    Undone 2026-12-25 with that board's change: B23 pin 22 is spare again.
 
+   Drawn again 2026-12-27, with ~{Main} on pin 23: fault 17.
+
 
 Changed for the Kernal Mode board, 2026-12-25
 ---------------------------------------------
@@ -142,6 +144,18 @@ Found from the hold counts, 2026-12-25
      the address, 4ns the strobe's way to the memory, and 3ns the byte's way back through Main Memory Data.
 
    Not looked at yet: a write in one clock, and whether ~{Main} is early enough to end the hold as ~{RAM} was.
+
+   The first of the two is fixed in the schematics 2026-12-27: the Hold Count board ends a main memory access at its
+   first pulse, from ~{Main} (fault 17, and Hold Count Faults.txt, fault 5).  Simulated in LogiCim on Mainboard Small,
+   ~{Main} is early enough: it is low 24 to 25ns after PHI2 falls and L=C is high at 27 to 28, 13ns before the pulse.
+   A write in one clock, at the W65C816 Breakout: the byte is on D0-D7 20ns after PHI2 rises, 1 to 2ns before it
+   falls, and leaves 4ns after; ~{WD} rises 7ns after.
+
+   The second, the byte's path, is still open.  With main memory at one clock the Memory Board's program passes, with a
+   read's byte on D0-D7 1 to 2ns before PHI2 falls.  The Video Board's test fails at its main memory window (read 20),
+   where the byte was on D0-D7 9ns after PHI2 fell on the trial of this circuit.  Kernal Mode stops in its user
+   process, where the byte was 1 to 2ns after PHI2 fell, and Bad Access stopped there too on the trial.  All three
+   passed on the trial with main memory at two clocks.
 
    On Mainboard Full a slot is only 16.7ns: see Triple MPU Clock Generator Faults.txt, fault 1.
 
@@ -183,3 +197,15 @@ For the Bad Access board, 2026-12-26
 
    On the PCB Instruction Code (B17) has moved up 3.81mm to make the room, without its tracks.  B24 is still to be added
    and placed, and all of it routed.
+
+
+For the Hold Count board, 2026-12-27
+------------------------------------
+
+17. The Hold Count board needs ~{RAM} and ~{Main} (B23 pins 22 and 23)
+
+   Changed in the schematic 2026-12-27, on pins of B23 that were spare, so that a RAM or a main memory access is one
+   clock whatever H0-H2 say (Hold Count Faults.txt, fault 5):
+   - pin 22 is on /~{RAM}, the address decode's (B5 pin 32);
+   - pin 23 is on ~{Main}, the address decode's (B5 pin 38).
+   The Hold Count symbol has the two pin names, here and in the library.  The PCB is still to be updated and routed.

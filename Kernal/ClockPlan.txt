@@ -251,5 +251,6 @@ Hardware notes (mine to settle; no OS work waits on them)
   Processor Board's B23 pins 5 and 7 are swapped the clock gets 1 hold, and fault 1 makes every hold run up to 16
   clocks whatever is asked.  With 4 real holds at 25MHz the access is about 200ns against the BQ4802LY's 150ns
   (the 3.3V part's tAA): enough, but check on the built board.  B3's range checks catch a bad read; if they do, read
-  twice and compare.
+  twice and compare.  Since 2026-12-27 both faults are fixed in the schematics, and a hold code of N is N + 2 clocks
+  (Hold Count Faults.txt, fault 5): the clock's 4 is six clocks, 240ns at 25MHz and 300ns at 20MHz.
 - The 5V device bus into the 3.3V RTC (Mainboard Small Faults.txt): marginal, already recorded there.
