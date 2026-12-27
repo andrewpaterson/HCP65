@@ -1691,3 +1691,56 @@ int F(int) = delete; int F(int) { return 1; } int main() { return 0; }
 
 ### DclDeletedMemberDefinedRefused | REFUSED | 8.4.3 [dcl.fct.def.delete] p4: nor a member outside its class
 struct A { static int F() = delete; }; int A::F() { return 1; } int main() { return 0; }
+
+### DclFormsTaken | 42 | 8.3 [dcl.meaning]: the types that are near those that can't be: pointers to and arrays of pointers to functions, references to arrays and functions, functions that return them, references a typedef or a template's parameter collapses, and void where it may be
+struct S; typedef int F(int); typedef F* A[2]; typedef F& R; typedef int (&B)[2]; typedef int& (*G)(int&); typedef void (*V)(void*); typedef const void* const* W; typedef int& L; typedef L& M; typedef L&& N; typedef S Q[3]; extern S b[2]; S H(S); void I(void); typedef void O; void P(O);
+void J(int (&a)[2]); int (*K())[3]; int (&T(int))[2]; auto U() -> int (&)[2]; int* const& X(); struct S { typedef S Z[2]; void Y(Z& z, int (S::*p)(int)); operator int&(); static S s; S* n; int v; };
+template<class T> struct C { T* p; typedef T& D; void E(T& t) { t = 40; } }; int main() { C<void>* c = 0; C<int&>* d = 0; C<int> e; int n = 0; e.E(n); return n + (c == 0) + (d == 0); }
+
+### DclFormTypedefPointerToReferenceRefused | REFUSED | 8.3.1 [dcl.ptr] p4: a pointer to a reference, in a typedef nothing uses
+typedef int&* R; int main() { return 0; }
+
+### DclFormTypedefOfTypedefRefused | REFUSED | 8.3.1 [dcl.ptr] p4: the reference a typedef's
+typedef int& R; typedef R* P; int main() { return 0; }
+
+### DclFormAliasReferenceToVoidRefused | REFUSED | 8.3.2 [dcl.ref] p1: a reference to void, in an alias
+using R = void&; int main() { return 0; }
+
+### DclFormTypedefArrayRefused | REFUSED | 8.3.4 [dcl.array] p1: an array of void
+typedef void A[3]; int main() { return 0; }
+
+### DclFormTypedefArrayOfReferencesRefused | REFUSED | 8.3.4 [dcl.array] p1: an array of references, in a namespace
+namespace N { typedef int& A[2]; } int main() { return 0; }
+
+### DclFormTypedefMemberPointerRefused | REFUSED | 8.3.3 [dcl.mptr] p3: a pointer to a member that is a reference
+struct S { int v; }; typedef int& S::* P; int main() { return 0; }
+
+### DclFormParameterRefused | REFUSED | 8.3.1 [dcl.ptr] p4: a parameter's type, of a function nothing calls
+void F(int&* r); int main() { return 0; }
+
+### DclFormParameterOfParameterRefused | REFUSED | 8.3.1 [dcl.ptr] p4: a parameter's of a pointer to a function a parameter is
+void F(int (*p)(int&*)); int main() { return 0; }
+
+### DclFormParameterVoidRefused | REFUSED | 8.3.5 [dcl.fct] p4: a parameter that is void beside another
+void F(int, void); int main() { return 0; }
+
+### DclFormReturnsArrayRefused | REFUSED | 8.3.5 [dcl.fct] p8: a function that returns an array
+int F()[3]; int main() { return 0; }
+
+### DclFormTrailingReturnRefused | REFUSED | 8.3.1 [dcl.ptr] p4: what a function returns, after its parameters
+auto F() -> int&*; int main() { return 0; }
+
+### DclFormExternRefused | REFUSED | 8.3.1 [dcl.ptr] p4: a variable declared extern
+extern int&* p; int main() { return 0; }
+
+### DclFormMemberFunctionRefused | REFUSED | 8.3.2 [dcl.ref] p1: a member function's parameter, defined in a class nothing uses
+struct S { struct T { void F(void& r) { } }; }; int main() { return 0; }
+
+### DclFormMemberTypedefRefused | REFUSED | 8.3.4 [dcl.array] p1: a class's typedef
+struct S { typedef void A[3]; }; int main() { return 0; }
+
+### DclFormInstanceRefused | REFUSED | 14.7.1 [temp.inst] p1: the declarations of a class template's members are its instance's, used or not
+template<class T> struct C { void F(T& r); }; int main() { C<void> c; return 0; }
+
+### DclFormLocalRefused | REFUSED | 8.3.1 [dcl.ptr] p4: a typedef in a block
+int main() { typedef int&* R; return 0; }

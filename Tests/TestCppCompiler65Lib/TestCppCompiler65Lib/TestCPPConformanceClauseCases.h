@@ -16853,6 +16853,93 @@ static const SConformanceCase gasConformanceClause8[] =
 		"DclDeletedMemberDefinedRefused", CONFORMANCE_REFUSED,
 		"struct A { static int F() = delete; }; int A::F() { return 1; } int main() { return 0; }\n"
 	},
+	//8.3 [dcl.meaning]: the types that are near those that can't be: pointers to and arrays of pointers to functions, references to arrays and functions, functions that return them, references a typedef or a template's parameter collapses, and void where it may be
+	{
+		"DclFormsTaken", 42,
+		"struct S; typedef int F(int); typedef F* A[2]; typedef F& R; typedef int (&B)[2]; typedef int& (*G)(int&); typedef void (*V)(void*); typedef const void* const* W; typedef int& L; typedef L& M; typedef L&& N; typedef S Q[3]; extern S b[2]; S H(S); void I(void); typedef void O; void P(O);\n"
+		"void J(int (&a)[2]); int (*K())[3]; int (&T(int))[2]; auto U() -> int (&)[2]; int* const& X(); struct S { typedef S Z[2]; void Y(Z& z, int (S::*p)(int)); operator int&(); static S s; S* n; int v; };\n"
+		"template<class T> struct C { T* p; typedef T& D; void E(T& t) { t = 40; } }; int main() { C<void>* c = 0; C<int&>* d = 0; C<int> e; int n = 0; e.E(n); return n + (c == 0) + (d == 0); }\n"
+	},
+	//8.3.1 [dcl.ptr] p4: a pointer to a reference, in a typedef nothing uses
+	{
+		"DclFormTypedefPointerToReferenceRefused", CONFORMANCE_REFUSED,
+		"typedef int&* R; int main() { return 0; }\n"
+	},
+	//8.3.1 [dcl.ptr] p4: the reference a typedef's
+	{
+		"DclFormTypedefOfTypedefRefused", CONFORMANCE_REFUSED,
+		"typedef int& R; typedef R* P; int main() { return 0; }\n"
+	},
+	//8.3.2 [dcl.ref] p1: a reference to void, in an alias
+	{
+		"DclFormAliasReferenceToVoidRefused", CONFORMANCE_REFUSED,
+		"using R = void&; int main() { return 0; }\n"
+	},
+	//8.3.4 [dcl.array] p1: an array of void
+	{
+		"DclFormTypedefArrayRefused", CONFORMANCE_REFUSED,
+		"typedef void A[3]; int main() { return 0; }\n"
+	},
+	//8.3.4 [dcl.array] p1: an array of references, in a namespace
+	{
+		"DclFormTypedefArrayOfReferencesRefused", CONFORMANCE_REFUSED,
+		"namespace N { typedef int& A[2]; } int main() { return 0; }\n"
+	},
+	//8.3.3 [dcl.mptr] p3: a pointer to a member that is a reference
+	{
+		"DclFormTypedefMemberPointerRefused", CONFORMANCE_REFUSED,
+		"struct S { int v; }; typedef int& S::* P; int main() { return 0; }\n"
+	},
+	//8.3.1 [dcl.ptr] p4: a parameter's type, of a function nothing calls
+	{
+		"DclFormParameterRefused", CONFORMANCE_REFUSED,
+		"void F(int&* r); int main() { return 0; }\n"
+	},
+	//8.3.1 [dcl.ptr] p4: a parameter's of a pointer to a function a parameter is
+	{
+		"DclFormParameterOfParameterRefused", CONFORMANCE_REFUSED,
+		"void F(int (*p)(int&*)); int main() { return 0; }\n"
+	},
+	//8.3.5 [dcl.fct] p4: a parameter that is void beside another
+	{
+		"DclFormParameterVoidRefused", CONFORMANCE_REFUSED,
+		"void F(int, void); int main() { return 0; }\n"
+	},
+	//8.3.5 [dcl.fct] p8: a function that returns an array
+	{
+		"DclFormReturnsArrayRefused", CONFORMANCE_REFUSED,
+		"int F()[3]; int main() { return 0; }\n"
+	},
+	//8.3.1 [dcl.ptr] p4: what a function returns, after its parameters
+	{
+		"DclFormTrailingReturnRefused", CONFORMANCE_REFUSED,
+		"auto F() -> int&*; int main() { return 0; }\n"
+	},
+	//8.3.1 [dcl.ptr] p4: a variable declared extern
+	{
+		"DclFormExternRefused", CONFORMANCE_REFUSED,
+		"extern int&* p; int main() { return 0; }\n"
+	},
+	//8.3.2 [dcl.ref] p1: a member function's parameter, defined in a class nothing uses
+	{
+		"DclFormMemberFunctionRefused", CONFORMANCE_REFUSED,
+		"struct S { struct T { void F(void& r) { } }; }; int main() { return 0; }\n"
+	},
+	//8.3.4 [dcl.array] p1: a class's typedef
+	{
+		"DclFormMemberTypedefRefused", CONFORMANCE_REFUSED,
+		"struct S { typedef void A[3]; }; int main() { return 0; }\n"
+	},
+	//14.7.1 [temp.inst] p1: the declarations of a class template's members are its instance's, used or not
+	{
+		"DclFormInstanceRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct C { void F(T& r); }; int main() { C<void> c; return 0; }\n"
+	},
+	//8.3.1 [dcl.ptr] p4: a typedef in a block
+	{
+		"DclFormLocalRefused", CONFORMANCE_REFUSED,
+		"int main() { typedef int&* R; return 0; }\n"
+	},
 	//8.3.4 [dcl.array] p1: a member array's bound is greater than zero too
 	{
 		"DclMemberArrayZeroBoundRefused", CONFORMANCE_REFUSED,
