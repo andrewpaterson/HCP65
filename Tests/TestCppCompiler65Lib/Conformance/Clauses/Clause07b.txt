@@ -881,3 +881,29 @@ int main() { return 0; }
 namespace N { template<class T> int f(T); }
 int N::f = 3;
 int main() { return 0; }
+
+### DeclUsingMemberOfNoBaseRefused | REFUSED | 7.3.3 [namespace.udecl] p3: a using-declaration in a class names a member of a base of it
+struct A { int F() { return 1; } }; struct C { int F() { return 2; } }; struct D : A { using C::F; }; int main() { return 0; }
+
+### DeclUsingMemberOfOtherInstanceRefused | REFUSED | 7.3.3 [namespace.udecl] p3: another instance of the base's template is none
+template<class T> struct B { int F() { return 1; } }; struct D : B<int> { using B<char>::F; }; int main() { D d; return 0; }
+
+### DeclUsingMemberOfNoBaseInstanceRefused | REFUSED | 7.3.3 [namespace.udecl] p3: nor is what an instance's argument names
+template<class T, class U> struct D : T { using U::F; }; struct A { int F() { return 1; } }; struct C { int F() { return 1; } }; int main() { D<A, C> d; return 0; }
+
+### DeclUsingTypeOfNoBaseRefused | REFUSED | 7.3.3 [namespace.udecl] p3: a type
+struct A { typedef int T; }; struct D { using A::T; }; int main() { return 0; }
+
+### DeclUsingOwnMemberRefused | REFUSED | 7.3.3 [namespace.udecl] p3: the class itself
+struct A { int F() { return 1; } }; struct D : A { using D::F; }; int main() { return 0; }
+
+### DeclUsingMemberOfBaseOfBase | 6 | 7.3.3 [namespace.udecl] p3: a base of a base is one, a virtual one, and what an instance's argument or a typedef names
+template<class T> struct B { int F() { return 1; } };
+struct A { int F() { return 1; } };
+struct C : A { };
+struct D : C { using A::F; int F(int) { return 1; } };
+struct E : virtual A { using A::F; };
+template<class T> struct G : B<T> { using B<char>::F; };
+template<class T> struct H : B<T> { typedef B<T> Base; using Base::F; };
+template<class T> struct I : T { using T::F; };
+int main() { D d; E e; G<char> g; H<int> h; I<A> i; return d.F() + d.F(1) + e.F() + g.F() + h.F() + i.F(); }

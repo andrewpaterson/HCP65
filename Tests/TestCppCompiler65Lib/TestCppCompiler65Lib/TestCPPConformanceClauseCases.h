@@ -14042,6 +14042,44 @@ static const SConformanceCase gasConformanceClause7[] =
 		"int N::f = 3;\n"
 		"int main() { return 0; }\n"
 	},
+	//7.3.3 [namespace.udecl] p3: a using-declaration in a class names a member of a base of it
+	{
+		"DeclUsingMemberOfNoBaseRefused", CONFORMANCE_REFUSED,
+		"struct A { int F() { return 1; } }; struct C { int F() { return 2; } }; struct D : A { using C::F; }; int main() { return 0; }\n"
+	},
+	//7.3.3 [namespace.udecl] p3: another instance of the base's template is none
+	{
+		"DeclUsingMemberOfOtherInstanceRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct B { int F() { return 1; } }; struct D : B<int> { using B<char>::F; }; int main() { D d; return 0; }\n"
+	},
+	//7.3.3 [namespace.udecl] p3: nor is what an instance's argument names
+	{
+		"DeclUsingMemberOfNoBaseInstanceRefused", CONFORMANCE_REFUSED,
+		"template<class T, class U> struct D : T { using U::F; }; struct A { int F() { return 1; } }; struct C { int F() { return 1; } }; int main() { D<A, C> d; return 0; }\n"
+	},
+	//7.3.3 [namespace.udecl] p3: a type
+	{
+		"DeclUsingTypeOfNoBaseRefused", CONFORMANCE_REFUSED,
+		"struct A { typedef int T; }; struct D { using A::T; }; int main() { return 0; }\n"
+	},
+	//7.3.3 [namespace.udecl] p3: the class itself
+	{
+		"DeclUsingOwnMemberRefused", CONFORMANCE_REFUSED,
+		"struct A { int F() { return 1; } }; struct D : A { using D::F; }; int main() { return 0; }\n"
+	},
+	//7.3.3 [namespace.udecl] p3: a base of a base is one, a virtual one, and what an instance's argument or a typedef names
+	{
+		"DeclUsingMemberOfBaseOfBase", 6,
+		"template<class T> struct B { int F() { return 1; } };\n"
+		"struct A { int F() { return 1; } };\n"
+		"struct C : A { };\n"
+		"struct D : C { using A::F; int F(int) { return 1; } };\n"
+		"struct E : virtual A { using A::F; };\n"
+		"template<class T> struct G : B<T> { using B<char>::F; };\n"
+		"template<class T> struct H : B<T> { typedef B<T> Base; using Base::F; };\n"
+		"template<class T> struct I : T { using T::F; };\n"
+		"int main() { D d; E e; G<char> g; H<int> h; I<A> i; return d.F() + d.F(1) + e.F() + g.F() + h.F() + i.F(); }\n"
+	},
 	//7.3.1.1 [namespace.unnamed] p1, 17.6.4.3.2 [global.names] p1: an unnamed namespace and a namespace named Unnamed0 are two namespaces in one unit, their x and F two of each
 	{
 		"DclUnnamedNamespaceBesideUnnamed0", 7,
