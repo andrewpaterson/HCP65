@@ -8748,7 +8748,7 @@
 							)
 						)
 					)
-					(number "18"
+					(number "19"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -8767,7 +8767,7 @@
 							)
 						)
 					)
-					(number "19"
+					(number "18"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -13619,6 +13619,10 @@
 		(at 119.38 228.6)
 		(uuid "fb612819-6e9c-41cd-9691-a7a9cc39b9ec")
 	)
+	(no_connect
+		(at 279.4 49.53)
+		(uuid "d8c3213c-8c2e-4488-b82b-db04300ef5cb")
+	)
 	(wire
 		(pts
 			(xy 302.26 39.37) (xy 318.77 39.37)
@@ -13778,16 +13782,6 @@
 			(type default)
 		)
 		(uuid "1da06240-c94f-40f1-b1e8-2b748b76fadd")
-	)
-	(wire
-		(pts
-			(xy 256.54 36.83) (xy 252.73 36.83)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "1e3a220f-f54b-463b-9ff5-5790008bbc68")
 	)
 	(wire
 		(pts
@@ -14241,16 +14235,6 @@
 	)
 	(wire
 		(pts
-			(xy 264.16 36.83) (xy 264.16 44.45)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "6771968f-424d-43f7-b99f-1cc95d1fa81a")
-	)
-	(wire
-		(pts
 			(xy 31.75 351.79) (xy 35.56 351.79)
 		)
 		(stroke
@@ -14671,16 +14655,6 @@
 	)
 	(wire
 		(pts
-			(xy 261.62 36.83) (xy 264.16 36.83)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "9f36702c-e67a-4614-b9be-505064d1d9ea")
-	)
-	(wire
-		(pts
 			(xy 31.75 354.33) (xy 35.56 354.33)
 		)
 		(stroke
@@ -14961,16 +14935,6 @@
 	)
 	(wire
 		(pts
-			(xy 256.54 49.53) (xy 252.73 49.53)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ca6d1a6b-c952-4ebb-9de7-ab1646b963dc")
-	)
-	(wire
-		(pts
 			(xy 302.26 41.91) (xy 327.66 41.91)
 		)
 		(stroke
@@ -15191,16 +15155,6 @@
 	)
 	(wire
 		(pts
-			(xy 261.62 49.53) (xy 279.4 49.53)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "dc1e9054-2e7a-481f-a94f-8afdca3c5718")
-	)
-	(wire
-		(pts
 			(xy 332.74 358.14) (xy 332.74 364.49)
 		)
 		(stroke
@@ -15268,16 +15222,6 @@
 			(type default)
 		)
 		(uuid "e696555e-e6a4-4f20-932b-771c3a557d03")
-	)
-	(wire
-		(pts
-			(xy 264.16 44.45) (xy 279.4 44.45)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "e8202d46-b0c1-42ad-b33a-7eb00b950d56")
 	)
 	(wire
 		(pts
@@ -17989,16 +17933,6 @@
 		)
 		(uuid "3f0778a8-5050-4627-932e-06fb08cebef8")
 	)
-	(label "~{ABORT}"
-		(at 279.4 49.53 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "3f32c877-539b-40fe-b0eb-4f97c9326c94")
-	)
 	(label "AD14"
 		(at 83.82 228.6 0)
 		(effects
@@ -20308,16 +20242,6 @@
 			(justify left bottom)
 		)
 		(uuid "787f62a7-3676-4866-ad59-b2e85a65ec16")
-	)
-	(label "5V"
-		(at 252.73 49.53 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "78c007be-9a56-46b3-b7d0-f5de7e0a4303")
 	)
 	(label "DCLK"
 		(at 60.96 220.98 180)
@@ -24568,16 +24492,6 @@
 			(justify left bottom)
 		)
 		(uuid "f63c238a-c0a7-485e-a62a-5fc937899dc5")
-	)
-	(label "5V"
-		(at 252.73 36.83 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "f6447366-d7e4-407b-be76-6e099985845a")
 	)
 	(label "DD1"
 		(at 532.13 297.18 270)
@@ -29479,91 +29393,6 @@
 	)
 	(symbol
 		(lib_id "HCP65:R_0805")
-		(at 256.54 36.83 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "797b0c20-4739-4e51-8f64-519dfec719be")
-		(property "Reference" "R1"
-			(at 259.08 35.052 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "3.3KΩ"
-			(at 259.08 38.735 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "SamacSys_Parts:R_0805"
-			(at 274.066 44.45 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 256.54 36.83 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 256.54 36.83 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "0d0faf39-8920-4ae4-9f76-4aec322400f5")
-		)
-		(pin "2"
-			(uuid "37e6f391-3e50-4a13-96d0-c82b38ebac66")
-		)
-		(instances
-			(project "Pico Sound"
-				(path "/36ae9fab-3bd5-422b-bccc-b7d474dd236c"
-					(reference "R3")
-					(unit 1)
-				)
-			)
-			(project "Mainboard Small"
-				(path "/8357857d-ab8c-4646-b786-aad4001c0a6b"
-					(reference "R1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "HCP65:R_0805")
 		(at 256.54 55.88 0)
 		(unit 1)
 		(body_style 1)
@@ -31059,91 +30888,6 @@
 			(project "Mainboard Small"
 				(path "/8357857d-ab8c-4646-b786-aad4001c0a6b"
 					(reference "H11")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "HCP65:R_0805")
-		(at 256.54 49.53 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "acf6d02c-2beb-4794-82be-c3cd12f2c759")
-		(property "Reference" "R4"
-			(at 259.08 47.752 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "3.3KΩ"
-			(at 259.08 51.435 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "SamacSys_Parts:R_0805"
-			(at 274.066 57.15 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 256.54 49.53 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 256.54 49.53 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "9550efc1-82a1-4811-a021-8e3e72862b1b")
-		)
-		(pin "2"
-			(uuid "6f76f313-0428-42e8-9bd2-3702557fb521")
-		)
-		(instances
-			(project "Pico Sound"
-				(path "/36ae9fab-3bd5-422b-bccc-b7d474dd236c"
-					(reference "R3")
-					(unit 1)
-				)
-			)
-			(project "Mainboard Small"
-				(path "/8357857d-ab8c-4646-b786-aad4001c0a6b"
-					(reference "R4")
 					(unit 1)
 				)
 			)
