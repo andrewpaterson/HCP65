@@ -35106,6 +35106,49 @@ static const SConformanceCase gasConformanceClause14[] =
 		"template<> int A::f(int t) { return 3; }\n"
 		"int main() { A a; return A::P<int>::v * 10 + a.f(1); }\n"
 	},
+	//14.8.2.1 [temp.deduct.call] p4, 14.5.7 [temp.alias] p2: a parameter written through an alias is deduced from an object of a class derived from what the alias names
+	{
+		"TempDeduceAliasFromDerived", 30,
+		"template<class T> struct B { T v; };\n"
+		"template<class T> using Al = B<T>;\n"
+		"struct D : B<int> { };\n"
+		"struct E : D { };\n"
+		"template<class T> using Pt = B<T>*;\n"
+		"template<class T> using Pc = const B<T>*;\n"
+		"template<class T> using W = B<B<T>>;\n"
+		"struct N : B<B<int>> { };\n"
+		"template<class T> int F(const Al<T>& b) { return b.v; }\n"
+		"template<class T> int G(Al<T> b) { return b.v; }\n"
+		"template<class T> int H(const Al<T>* b) { return b->v; }\n"
+		"template<class T> int I(Pt<T> b) { return b->v; }\n"
+		"template<class T> int J(Pc<T> b) { return b->v; }\n"
+		"template<class T> int K(const W<T>& b) { return b.v.v; }\n"
+		"int main() { E d; N n; const E* p = &d; const E& r = d; d.v = 5; n.v.v = 5; return F(r) + G(d) + H(&d) + I(&d) + J(p) + K(n); }\n"
+	},
+	//14.8.2.1 [temp.deduct.call] p4: of several bases, the one that is an instance of it
+	{
+		"TempDeduceAliasFromOneBase", 5,
+		"template<class T> struct B { T v; };\n"
+		"template<class T> using Al = B<T>;\n"
+		"template<class T> struct H { T w; };\n"
+		"struct M : H<char>, B<int> { };\n"
+		"template<class T> int F(const Al<T>& b) { return b.v; }\n"
+		"int main() { M m; m.v = 5; return F(m); }\n"
+	},
+	//14.8.2.1 [temp.deduct.call] p5: two that are
+	{
+		"TempDeduceAliasTwoBasesRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct B { T v; };\n"
+		"template<class T> using Al = B<T>;\n"
+		"struct G : B<int>, B<long> { }; template<class T> int F(const Al<T>& b) { return b.v; } int main() { G g; return F(g); }\n"
+	},
+	//14.8.2.1 [temp.deduct.call] p4: a pointer to a pointer to one isn't deduced so
+	{
+		"TempDeduceAliasPointerToPointer", 2,
+		"template<class T> struct B { T v; };\n"
+		"template<class T> using Al = B<T>;\n"
+		"struct D : B<int> { }; template<class T> int F(Al<T>** b) { return 1; } int F(...) { return 2; } int main() { D* d = 0; return F(&d); }\n"
+	},
 };
 
 
