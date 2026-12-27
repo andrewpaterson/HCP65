@@ -1048,3 +1048,57 @@ typedef int I;
 template<> int h<int>(I p) { return p; }
 template<> int h<int>(int p) { return p; }
 int main() { return h(7); }
+
+### TempInstanceBaseType | 35 | 14.6 [temp.res] p2, 14.6.2 [temp.dep] p3: a type an instance has from a base that depends on its parameters, named without typename outside the template
+template<class T> struct S { typedef T type; struct In { T n; }; enum E { e = 3 }; template<class U> struct M { typedef U u; }; };
+template<class T> struct D : S<T> { };
+typedef D<int> Z;
+D<int>::type G(D<int>::type n) { return n; }
+struct X { D<int>::type n; };
+using J = D<long>::type;
+int main()
+{
+	D<int>::type a = 1;
+	Z::type b = 2;
+	D<int>::In c = { 3 };
+	D<int>::E d = D<int>::e;
+	D<int>::M<int>::u f = 5;
+	D<int>::type* g = new D<int>::type(6);
+	X x = { 4 };
+	J j = 1;
+	return a + b + c.n + d + f + *g + x.n + j + G(1) + static_cast<D<int>::type>(4L) + D<int>::type(5);
+}
+
+### TempInstanceBaseTypeDeeper | 26 | 14.6 [temp.res] p2: through another base, a base that is a parameter, one of a pack or of a template parameter, and in a template it doesn't depend on
+template<class T> struct S { typedef T type; struct In { T n; }; enum E { e = 3 }; template<class U> struct M { typedef U u; }; };
+template<class T> struct D : S<T> { };
+template<class T> struct E : D<T*> { };
+template<class T> struct Q : T { };
+template<class... T> struct P : T... { };
+template<template<class> class C, class T> struct R : C<T> { };
+template<class T> int G() { D<int>::type n = 7; return n; }
+int main()
+{
+	int k = 5;
+	E<int>::type a = &k;
+	Q<D<int>>::type b = 6;
+	P<S<int>>::type c = 1;
+	R<S, int>::type d = 7;
+	return *a + b + c + d + G<char>();
+}
+
+### TempInstanceBaseTypeOrValue | 25 | 14.6 [temp.res] p2, 14.5.5 [temp.class.spec] p1: where a specialisation of the base has a value of the name, the declaration says which
+template<class T> struct S { typedef T type; };
+template<class T> struct S<T*> { static const int type = 5; };
+template<class T> struct D : S<T> { };
+int main() { int p = 4; D<int>::type n = 5; return D<int*>::type * p + n; }
+
+### TempInstanceBaseTypeNoneRefused | REFUSED | 14.6 [temp.res] p2: a name no base has
+template<class T> struct S { typedef T type; struct In { T n; }; enum E { e = 3 }; template<class U> struct M { typedef U u; }; };
+template<class T> struct D : S<T> { };
+int main() { D<int>::nothing n = 5; return n; }
+
+### TempDependentBaseTypeNoTypenameRefused | REFUSED | 14.6 [temp.res] p2, p5: in a template it depends on typename is written
+template<class T> struct S { typedef T type; struct In { T n; }; enum E { e = 3 }; template<class U> struct M { typedef U u; }; };
+template<class T> struct D : S<T> { };
+template<class T> int G() { D<T>::type n = 5; return n; } int main() { return G<int>(); }

@@ -29702,6 +29702,70 @@ static const SConformanceCase gasConformanceClause14[] =
 		"template<> int h<int>(int p) { return p; }\n"
 		"int main() { return h(7); }\n"
 	},
+	//14.6 [temp.res] p2, 14.6.2 [temp.dep] p3: a type an instance has from a base that depends on its parameters, named without typename outside the template
+	{
+		"TempInstanceBaseType", 35,
+		"template<class T> struct S { typedef T type; struct In { T n; }; enum E { e = 3 }; template<class U> struct M { typedef U u; }; };\n"
+		"template<class T> struct D : S<T> { };\n"
+		"typedef D<int> Z;\n"
+		"D<int>::type G(D<int>::type n) { return n; }\n"
+		"struct X { D<int>::type n; };\n"
+		"using J = D<long>::type;\n"
+		"int main()\n"
+		"{\n"
+		"	D<int>::type a = 1;\n"
+		"	Z::type b = 2;\n"
+		"	D<int>::In c = { 3 };\n"
+		"	D<int>::E d = D<int>::e;\n"
+		"	D<int>::M<int>::u f = 5;\n"
+		"	D<int>::type* g = new D<int>::type(6);\n"
+		"	X x = { 4 };\n"
+		"	J j = 1;\n"
+		"	return a + b + c.n + d + f + *g + x.n + j + G(1) + static_cast<D<int>::type>(4L) + D<int>::type(5);\n"
+		"}\n"
+	},
+	//14.6 [temp.res] p2: through another base, a base that is a parameter, one of a pack or of a template parameter, and in a template it doesn't depend on
+	{
+		"TempInstanceBaseTypeDeeper", 26,
+		"template<class T> struct S { typedef T type; struct In { T n; }; enum E { e = 3 }; template<class U> struct M { typedef U u; }; };\n"
+		"template<class T> struct D : S<T> { };\n"
+		"template<class T> struct E : D<T*> { };\n"
+		"template<class T> struct Q : T { };\n"
+		"template<class... T> struct P : T... { };\n"
+		"template<template<class> class C, class T> struct R : C<T> { };\n"
+		"template<class T> int G() { D<int>::type n = 7; return n; }\n"
+		"int main()\n"
+		"{\n"
+		"	int k = 5;\n"
+		"	E<int>::type a = &k;\n"
+		"	Q<D<int>>::type b = 6;\n"
+		"	P<S<int>>::type c = 1;\n"
+		"	R<S, int>::type d = 7;\n"
+		"	return *a + b + c + d + G<char>();\n"
+		"}\n"
+	},
+	//14.6 [temp.res] p2, 14.5.5 [temp.class.spec] p1: where a specialisation of the base has a value of the name, the declaration says which
+	{
+		"TempInstanceBaseTypeOrValue", 25,
+		"template<class T> struct S { typedef T type; };\n"
+		"template<class T> struct S<T*> { static const int type = 5; };\n"
+		"template<class T> struct D : S<T> { };\n"
+		"int main() { int p = 4; D<int>::type n = 5; return D<int*>::type * p + n; }\n"
+	},
+	//14.6 [temp.res] p2: a name no base has
+	{
+		"TempInstanceBaseTypeNoneRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct S { typedef T type; struct In { T n; }; enum E { e = 3 }; template<class U> struct M { typedef U u; }; };\n"
+		"template<class T> struct D : S<T> { };\n"
+		"int main() { D<int>::nothing n = 5; return n; }\n"
+	},
+	//14.6 [temp.res] p2, p5: in a template it depends on typename is written
+	{
+		"TempDependentBaseTypeNoTypenameRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct S { typedef T type; struct In { T n; }; enum E { e = 3 }; template<class U> struct M { typedef U u; }; };\n"
+		"template<class T> struct D : S<T> { };\n"
+		"template<class T> int G() { D<T>::type n = 5; return n; } int main() { return G<int>(); }\n"
+	},
 	//14.6 [temp.res] p2, p3: a dependent qualified name is a type only when typename says so
 	{
 		"TempResTypenameRequiredRefused", CONFORMANCE_REFUSED,
