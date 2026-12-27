@@ -21358,6 +21358,57 @@ static const SConformanceCase gasConformanceClause11[] =
 		"	return 0;\n"
 		"}\n"
 	},
+	//11.4 [class.protected] p1: a protected member function is called through no object but the class's own
+	{
+		"AccessProtectedFunctionThroughBaseRefused", CONFORMANCE_REFUSED,
+		"class X { protected: int G() { return 1; } }; struct Y : X { int F(X& a) { return a.G(); } }; int main() { return 0; }\n"
+	},
+	//11.4 [class.protected] p1, 13.5.2 [over.binary] p1: an operator
+	{
+		"AccessProtectedOperatorThroughBaseRefused", CONFORMANCE_REFUSED,
+		"class X { protected: int operator+(int n) { return n; } }; struct Y : X { int F(X& a) { return a + 1; } }; int main() { return 0; }\n"
+	},
+	//11.4 [class.protected] p1, 13.5.3 [over.ass] p1: an assignment
+	{
+		"AccessProtectedAssignmentThroughBaseRefused", CONFORMANCE_REFUSED,
+		"class X { protected: X& operator=(const X&) { return *this; } }; struct Y : X { void F(X& a, X& b) { a = b; } }; int main() { return 0; }\n"
+	},
+	//11.4 [class.protected] p1, 6.5.4 [stmt.ranged] p1: the begin() and end() of a range
+	{
+		"AccessProtectedRangeThroughBaseRefused", CONFORMANCE_REFUSED,
+		"class X { protected: int* begin() { return 0; } int* end() { return 0; } }; struct Y : X { int F(X& a) { int n = 0; for (int i : a) n += i; return n; } }; int main() { return 0; }\n"
+	},
+	//11.4 [class.protected] p1, 6.6.3 [stmt.return] p2: the conversion of an object returned
+	{
+		"AccessProtectedConversionThroughBaseRefused", CONFORMANCE_REFUSED,
+		"class X { protected: operator int() { return 1; } }; struct Y : X { int F(X& a) { return a; } }; int main() { return 0; }\n"
+	},
+	//11 [class.access] p4, 6.6.3 [stmt.return] p2: and a private one
+	{
+		"AccessPrivateConversionReturnedRefused", CONFORMANCE_REFUSED,
+		"class X { operator int() { return 1; } }; int F(X& a) { return a; } int main() { return 0; }\n"
+	},
+	//11.4 [class.protected] p1: through an object of the class, or of one derived from it, this, a friend's and a static one's they are
+	{
+		"AccessProtectedThroughOwnObject", 36,
+		"class X { protected: int G() { return 1; } static int H() { return 3; } int operator+(int n) { return n; } int operator[](int n) { return n; } operator int() { return 5; } };\n"
+		"struct Y : X\n"
+		"{\n"
+		"	int F(X& a) { return a.H() + X::G() + (*this + 4); }\n"
+		"	int F(Y& a) { return a.G() + (a + 2) + a[6]; }\n"
+		"	int C(Y& a) { return a; }\n"
+		"	friend int K(Y& a) { return a + 4; }\n"
+		"};\n"
+		"struct Z : Y { };\n"
+		"int main() { Y y; X x; Z z; return y.F(x) + y.F(z) + y.C(y) + K(y) + 10; }\n"
+	},
+	//7.3.3 [namespace.udecl] p18: a using-declaration gives an operator the access it is written with
+	{
+		"AccessProtectedOperatorByUsing", 12,
+		"class X { protected: int operator[](int n) { return n; } int operator-() { return 1; } int operator-(int) { return 6; } };\n"
+		"struct Y : X { using X::operator[]; using X::operator-; };\n"
+		"int main() { Y y; return y[5] + -y + (y - 1); }\n"
+	},
 	//11 [class.access] p4: access is checked on the function overload resolution chooses, so a public overload is called beside a private one
 	{
 		"AccessOverloadChosen", 3,
