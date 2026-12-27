@@ -1,4 +1,4 @@
-; Shows a picture on the Video Board, in device socket 16 (Device.inc): 8 pixels by 4 lines, in a frame of 40 pixel clocks
+; Shows a picture on the Video Board, in device socket 16 (Device.inc): 8 pixels by 4 lines, in a frame of 64 pixel clocks
 ; by 40 lines, so a frame is 64us of VGA's 25.175MHz.  The test puts the picture in the board's memories (Programs.py's
 ; Video Picture files) and the program only sets the board up.
 ;
@@ -42,7 +42,7 @@ CLOCK_25MHZ			= 0x0A			; 25.175MHz, enabled.
 		.word H_FRONT_PORCH, WRITE, 1, 0
 		.word H_SYNC, WRITE, 2, 0
 		.word H_BACK_PORCH, WRITE, 3, 0
-		.word H_END, WRITE, 5, 0
+		.word H_END, WRITE, 8, 0
 		.word V_FRONT_PORCH, WRITE, 3, 0
 		.word V_FRONT_PORCH + 1, WRITE, 0, 0
 		.word V_SYNC, WRITE, 4, 0
@@ -53,7 +53,7 @@ CLOCK_25MHZ			= 0x0A			; 25.175MHz, enabled.
 		.word V_END + 1, WRITE, 0, 0
 		.word PATTERN_LOW, WRITE, 0x0F, 0			; Every pixel once.
 		.word PATTERN_HIGH, WRITE, 0xFF, 0
-		.word SIGNAL_DELAY, WRITE, 0, 0
+		.word SIGNAL_DELAY, WRITE, 2, 0
 		.word CLOCK_SELECT, WRITE, CLOCK_25MHZ, 0
 		.word FLAGS, WRITE, SYNC_NEGATIVE | ENABLE | INTERRUPT, 0
 

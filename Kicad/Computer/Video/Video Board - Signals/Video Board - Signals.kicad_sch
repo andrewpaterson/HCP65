@@ -10,6 +10,366 @@
 		(rev "V0")
 	)
 	(lib_symbols
+		(symbol "Texas_Instruments:SN74LVC1G10DBVR"
+			(pin_names
+				(offset 0.762)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "IC"
+				(at 13.335 5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "SN74LVC1G10DBVR"
+				(at 12.7 3.175 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(bold yes)
+					)
+				)
+			)
+			(property "Footprint" "SamacSys_Parts:SOT95P280X145-6N"
+				(at 22.225 -13.335 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "http://www.ti.com/lit/gpn/sn74lvc1g10"
+				(at 22.225 -15.875 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Description" "3-input NAND gate"
+				(at 12.7 -10.795 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Height" "1.45"
+				(at 22.225 -20.955 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Manufacturer_Name" "Texas Instruments"
+				(at 22.225 -23.495 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Manufacturer_Part_Number" "SN74LVC1G10DBVR"
+				(at 22.225 -26.035 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Mouser Part Number" "595-SN74LVC1G10DBVR"
+				(at 22.225 -28.575 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Texas-Instruments/SN74LVC1G10DBVR?qs=nqigI8dpoHKQvDIrcr4f6g%3D%3D"
+				(at 22.225 -31.115 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Silkscreen" "'1G10"
+				(at 12.7 -12.7 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "SN74LVC1G10DBVR_0_0"
+				(pin input line
+					(at 0 0 0)
+					(length 5.08)
+					(name "A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at 0 -2.54 0)
+					(length 5.08)
+					(name "B"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at 0 -5.08 0)
+					(length 5.08)
+					(name "C"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -7.62 0)
+					(length 5.08)
+					(hide yes)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 25.4 0 180)
+					(length 5.08)
+					(hide yes)
+					(name "3V"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "SN74LVC1G10DBVR_0_1"
+				(polyline
+					(pts
+						(xy 5.08 1.905) (xy 20.32 1.905) (xy 20.32 -9.525) (xy 5.08 -9.525) (xy 5.08 1.905)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy 8.89 0) (xy 10.1599 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 8.89 -2.54) (xy 10.1599 -2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 8.89 -5.08) (xy 10.1599 -5.08)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 10.16 0.635) (xy 10.16 -5.715)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(arc
+					(start 14.605 -2.54)
+					(mid 13.8812 -4.5645)
+					(end 12.065 -5.715)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 12.065 0.635)
+					(mid 13.8823 -0.5147)
+					(end 14.605 -2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 12.065 0.635) (xy 10.248 0.635)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy 12.065 -5.715) (xy 10.248 -5.715)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(circle
+					(center 15.328 -2.54)
+					(radius 0.508)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 15.963 -2.54) (xy 17.145 -2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "SN74LVC1G10DBVR_1_0"
+				(pin output inverted
+					(at 25.4 -2.54 180)
+					(length 5.08)
+					(name "Y"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Bourns:CAY16-103J4LF"
 			(pin_names
 				(offset 0.762)
@@ -14100,7 +14460,7 @@
 				(pin input line
 					(at -5.08 -22.86 0)
 					(length 5.08)
-					(name "IR1"
+					(name "IR2"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -21169,7 +21529,7 @@
 		)
 		(uuid "264e6d06-19ac-45db-87e1-8ea656bb2520")
 	)
-	(text "1: Delay 2½ clocks"
+	(text "1: Delay 4 clocks"
 		(exclude_from_sim no)
 		(at 68.58 414.02 0)
 		(effects
@@ -21249,7 +21609,7 @@
 		)
 		(uuid "2bd43d2a-2dcf-480c-8ca2-5b086c3c2ca8")
 	)
-	(text "0: Delay 2 clocks"
+	(text "0: Delay 3 clocks"
 		(exclude_from_sim no)
 		(at 68.58 411.48 0)
 		(effects
@@ -21260,7 +21620,7 @@
 		)
 		(uuid "2c627892-94f1-4937-ace7-0145f8f1274b")
 	)
-	(text "3: Delay 3½ clocks"
+	(text "3: Delay 6 clocks"
 		(exclude_from_sim no)
 		(at 68.58 419.1 0)
 		(effects
@@ -21434,7 +21794,7 @@
 		)
 		(uuid "42b43100-bbfe-4f48-8008-94fb7ee2ae6d")
 	)
-	(text "2: Delay 3 clocks"
+	(text "2: Delay 5 clocks"
 		(exclude_from_sim no)
 		(at 68.58 416.56 0)
 		(effects
@@ -21693,7 +22053,7 @@
 		)
 		(uuid "64f7a9f4-e458-41d5-b539-151a76a201a2")
 	)
-	(text "~{Load} loads the Horizontal Counter\nwith 1 (IR0=1, IR1=0) and the Vertical\nCounter with 0 (IR0=0, IR1=0).\nImplicitly IR[2..11]=0\n\nThe Vertical Counter counts as the\nlast pixel of a line ends, so line 0\nis the first shown and each vertical\nregister is its line less one."
+	(text "~{Load} loads the Horizontal Counter\nwith 4 (IR0=0, IR2=1) and the Vertical\nCounter with 0 (IR0=0, IR2=0).\nImplicitly IR1=0 and IR[3..11]=0\n\nThe Vertical Counter counts as the\nlast pixel of a line ends, so line 0\nis the first shown and each vertical\nregister is its line less one."
 		(exclude_from_sim no)
 		(at 514.985 134.62 0)
 		(effects
@@ -22222,7 +22582,7 @@
 		)
 		(uuid "b4012b4e-bc69-46c3-aab0-5506cbd764b1")
 	)
-	(text "All four comparators will trigger \nfor 8 pixel clock ticks.  This \nwill hold the connected blank and\nsync flip-flops in set or reset \nfor 8 ticks (which is fine).\nBack Porch End triggers for only 1, as it \nloads the counter (also fine)."
+	(text "The first three comparators will trigger \nfor 8 pixel clock ticks.  Back Porch End \ntriggers for 4, then loads the counter \nwith 4, so a line is still 8 times it.\nThe flip-flops take them as H1 rises, \n2 ticks after the count changed, and \nVideo Signals Output as H2 rises, 2 later."
 		(exclude_from_sim no)
 		(at 515.62 364.49 0)
 		(effects
@@ -22776,12 +23136,6 @@
 		(uuid "8a515173-29ed-40e0-92e2-b2b79031a5fb")
 	)
 	(junction
-		(at 133.35 383.54)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "8bf1c8a8-2e0b-4472-9f0a-cc82d1c62036")
-	)
-	(junction
 		(at 567.69 342.9)
 		(diameter 0)
 		(color 36 156 255 1)
@@ -22926,10 +23280,6 @@
 	(no_connect
 		(at 36.83 223.52)
 		(uuid "4600e03c-b6db-462c-b652-e68d7f61203b")
-	)
-	(no_connect
-		(at 553.72 317.5)
-		(uuid "480872c0-1db5-4b3d-bf74-c14537517ded")
 	)
 	(no_connect
 		(at 196.85 426.72)
@@ -23104,10 +23454,6 @@
 		(uuid "d08e9f1d-9f5b-49ff-806c-9a83c7f76918")
 	)
 	(no_connect
-		(at 553.72 320.04)
-		(uuid "d1929fca-855e-49c5-8fd4-94381ff3a2b9")
-	)
-	(no_connect
 		(at 196.85 429.26)
 		(uuid "d1e4c68a-fb92-48c3-969c-f48f4e6e0d5e")
 	)
@@ -23136,16 +23482,12 @@
 		(uuid "f698700d-1b87-4f18-9705-31cfd1243947")
 	)
 	(no_connect
-		(at 553.72 314.96)
-		(uuid "fa8a4ad2-6d0b-4a75-80b0-a7690b8eba2e")
-	)
-	(no_connect
 		(at 730.25 171.45)
 		(uuid "320f1543-09ca-4c80-9f4b-84896b2ff443")
 	)
 	(no_connect
-		(at 196.85 421.64)
-		(uuid "53afed71-d2a9-417c-ab0c-7fcfc0044285")
+		(at 732.79 337.82)
+		(uuid "73c23556-9e68-4d7f-a070-0ed347a35740")
 	)
 	(bus_entry
 		(at 132.08 99.06)
@@ -27969,16 +28311,6 @@
 	)
 	(wire
 		(pts
-			(xy 290.83 295.91) (xy 290.83 331.47)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "062c7620-9eba-40d1-a14f-835dfd24f940")
-	)
-	(wire
-		(pts
 			(xy 793.75 287.02) (xy 802.64 287.02)
 		)
 		(stroke
@@ -29355,16 +29687,6 @@
 	)
 	(wire
 		(pts
-			(xy 133.35 391.16) (xy 133.35 383.54)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "22650707-bea3-4aca-b214-a2bf651b844d")
-	)
-	(wire
-		(pts
 			(xy 242.57 388.62) (xy 242.57 382.27)
 		)
 		(stroke
@@ -30654,16 +30976,6 @@
 		)
 		(uuid "3bd45db8-6d04-413f-83bc-8421321f4026")
 	)
-	(wire
-		(pts
-			(xy 496.57 284.48) (xy 496.57 349.25)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "3bdd3af9-645b-443a-9a34-9f9071b115e4")
-	)
 	(bus
 		(pts
 			(xy 360.68 527.05) (xy 360.68 529.59)
@@ -30827,16 +31139,6 @@
 			(color 255 81 171 1)
 		)
 		(uuid "3f6006fe-6dca-48b6-8052-f2286f5fc231")
-	)
-	(wire
-		(pts
-			(xy 156.21 391.16) (xy 133.35 391.16)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "3f9e0935-0a18-4c1b-a25d-a21c20e74c31")
 	)
 	(wire
 		(pts
@@ -31783,16 +32085,6 @@
 		)
 		(uuid "513f5fda-a76c-494b-947e-4cbdadbdba5e")
 	)
-	(wire
-		(pts
-			(xy 121.92 295.91) (xy 290.83 295.91)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "519b4169-0a3b-4aae-81d8-44d45646a830")
-	)
 	(bus
 		(pts
 			(xy 132.08 88.9) (xy 132.08 91.44)
@@ -32030,16 +32322,6 @@
 			(color 185 0 0 1)
 		)
 		(uuid "568f61a3-330f-422d-9860-1aa08ec3ed78")
-	)
-	(wire
-		(pts
-			(xy 481.33 299.72) (xy 499.11 299.72)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "57214680-dd31-402d-bc83-414e8152960c")
 	)
 	(bus
 		(pts
@@ -33479,16 +33761,6 @@
 		)
 		(uuid "71e10227-bea5-4e00-9fa0-d9ac0c5cecce")
 	)
-	(wire
-		(pts
-			(xy 290.83 331.47) (xy 351.79 331.47)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "7219ba79-d5cc-412e-adcc-df5c8fc1ee4c")
-	)
 	(bus
 		(pts
 			(xy 317.5 435.61) (xy 317.5 438.15)
@@ -33971,16 +34243,6 @@
 			(color 21 170 48 1)
 		)
 		(uuid "7b03349b-9e9f-41f6-8ff9-130c98325ff6")
-	)
-	(wire
-		(pts
-			(xy 496.57 349.25) (xy 745.49 349.25)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "7b11df9a-5c1f-4878-8939-0b154aa87dff")
 	)
 	(bus
 		(pts
@@ -35052,16 +35314,6 @@
 			(type default)
 		)
 		(uuid "90e02f14-1c87-4df8-97ae-fe2d32ebafdc")
-	)
-	(wire
-		(pts
-			(xy 675.64 346.71) (xy 499.11 346.71)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "913e8808-1976-40f3-ab86-a020f1aff0a9")
 	)
 	(wire
 		(pts
@@ -36650,16 +36902,6 @@
 			(color 29 125 205 1)
 		)
 		(uuid "b5c17b38-b4d6-4707-aab1-a413c8303286")
-	)
-	(wire
-		(pts
-			(xy 513.08 284.48) (xy 496.57 284.48)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "b5ece294-5df9-45a8-9de3-cc077bfe02b6")
 	)
 	(wire
 		(pts
@@ -39211,16 +39453,6 @@
 	)
 	(wire
 		(pts
-			(xy 499.11 346.71) (xy 499.11 299.72)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "e2ed49d1-073c-4594-8bad-6cc458a9701e")
-	)
-	(wire
-		(pts
 			(xy 574.04 370.84) (xy 612.14 370.84)
 		)
 		(stroke
@@ -39380,16 +39612,6 @@
 			(color 24 199 56 1)
 		)
 		(uuid "e49fd797-82c6-4e26-9826-92a38c89257c")
-	)
-	(wire
-		(pts
-			(xy 675.64 314.96) (xy 692.15 314.96)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "e5082c03-6ac1-46c8-a7b4-5eed1fbbead5")
 	)
 	(bus
 		(pts
@@ -40283,16 +40505,6 @@
 	)
 	(wire
 		(pts
-			(xy 675.64 314.96) (xy 675.64 346.71)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "f65c7d07-f035-4f40-a990-d3cdd2c2bd35")
-	)
-	(wire
-		(pts
 			(xy 349.25 516.89) (xy 358.14 516.89)
 		)
 		(stroke
@@ -40732,26 +40944,6 @@
 		)
 		(uuid "ffad57c8-3ac9-429c-8f4e-a696a12bfc74")
 	)
-	(wire
-		(pts
-			(xy 732.79 337.82) (xy 745.49 337.82)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "4b5557b3-5022-4a33-86f5-0d91404a8776")
-	)
-	(wire
-		(pts
-			(xy 745.49 337.82) (xy 745.49 349.25)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "01eae7cc-31f8-4cf3-a226-d4d2c9848256")
-	)
 	(label "~{Device Select}"
 		(at 243.84 247.65 180)
 		(effects
@@ -40932,7 +41124,7 @@
 		)
 		(uuid "05680381-df09-4cfc-8364-24787fe9438c")
 	)
-	(label "~{Horizontal Blank}"
+	(label "~{Horizontal Blank} HC"
 		(at 481.33 444.5 180)
 		(effects
 			(font
@@ -40991,16 +41183,6 @@
 			(justify right bottom)
 		)
 		(uuid "07011720-644e-488a-9581-0ca9a59deef5")
-	)
-	(label "~{Pixel CLK}_{0}"
-		(at 675.64 314.96 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "07058a62-399c-44bd-a7cd-5894b0464e2e")
 	)
 	(label "GND"
 		(at 243.84 123.19 180)
@@ -41762,7 +41944,7 @@
 		)
 		(uuid "1b6fa102-e596-4f85-a6c5-efbfec11a17e")
 	)
-	(label "First Pixel"
+	(label "~{Horizontal Blank}"
 		(at 121.92 421.64 180)
 		(effects
 			(font
@@ -42532,7 +42714,7 @@
 		)
 		(uuid "2e167541-5652-4a79-add6-744574d07eca")
 	)
-	(label "~{Pixel CLK}_{1}"
+	(label "Pixel CLK_{1}"
 		(at 121.92 306.07 180)
 		(effects
 			(font
@@ -44682,7 +44864,7 @@
 		)
 		(uuid "67ac48ff-440c-4297-bd7c-327fe3961233")
 	)
-	(label "~{Pixel CLK}_{2}"
+	(label "H0"
 		(at 802.64 462.28 180)
 		(effects
 			(font
@@ -44782,7 +44964,7 @@
 		)
 		(uuid "6b85b38a-c586-407d-91e0-434ab614046a")
 	)
-	(label "3.3V"
+	(label "GND"
 		(at 513.08 302.26 180)
 		(effects
 			(font
@@ -44852,7 +45034,7 @@
 		)
 		(uuid "6e4be2fe-be2c-4649-bbce-8f9382177f37")
 	)
-	(label "~{Pixel CLK}_{0}"
+	(label "Pixel CLK_{0}"
 		(at 652.78 452.12 180)
 		(effects
 			(font
@@ -45372,7 +45554,7 @@
 		)
 		(uuid "7dc8555a-0d55-4e4e-915c-239fc3c3fba7")
 	)
-	(label "First Pixel HC"
+	(label "~{Horizontal Blank} HC"
 		(at 196.85 421.64 0)
 		(effects
 			(font
@@ -45461,16 +45643,6 @@
 			(justify left bottom)
 		)
 		(uuid "7f2a8be7-bc02-4c63-970a-a9261feb33a9")
-	)
-	(label "~{Pixel CLK}_{0}"
-		(at 481.33 299.72 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "7f592a10-69f4-418a-8d26-ab36c7523820")
 	)
 	(label "AD[0..16]"
 		(at 121.92 60.96 180)
@@ -46232,7 +46404,7 @@
 		)
 		(uuid "961a817f-ed6b-48e5-9b95-cb7e63369fc6")
 	)
-	(label "First Pixel HC"
+	(label "~{Horizontal Blank} HC"
 		(at 405.13 293.37 0)
 		(effects
 			(font
@@ -46352,7 +46524,7 @@
 		)
 		(uuid "9a8a027f-1e99-4565-8d87-c9fc306dd76a")
 	)
-	(label "Pixel CLK_{0}"
+	(label "H2"
 		(at 156.21 391.16 180)
 		(effects
 			(font
@@ -48422,16 +48594,6 @@
 		)
 		(uuid "d82c1934-2ff4-44fd-a6ee-790e164014e3")
 	)
-	(label "~{Pixel CLK}_{0}"
-		(at 121.92 295.91 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "d86571d5-a60b-41f3-a07c-a22fa38fbd5d")
-	)
 	(label "Last Pixel+1"
 		(at 121.92 143.51 180)
 		(effects
@@ -48882,7 +49044,7 @@
 		)
 		(uuid "e4fe1123-36cd-40b8-a45f-74799740c9ac")
 	)
-	(label "~{Horizontal Back Porch End}"
+	(label "~{Horizontal Load}"
 		(at 513.08 284.48 180)
 		(effects
 			(font
@@ -49312,7 +49474,7 @@
 		)
 		(uuid "ecfce22f-6a57-4bcf-952c-221028d35627")
 	)
-	(label "GND"
+	(label "3.3V"
 		(at 513.08 304.8 180)
 		(effects
 			(font
@@ -49833,7 +49995,7 @@
 		)
 		(uuid "ff2694db-e00f-444e-8570-b372ffe6d387")
 	)
-	(label "~{Pixel CLK}_{0}"
+	(label "Pixel CLK_{0}"
 		(at 351.79 331.47 180)
 		(effects
 			(font
@@ -49972,6 +50134,126 @@
 			(justify left bottom)
 		)
 		(uuid "b377bab7-abf3-4b8a-921a-ce1e8a7a0d3c")
+	)
+	(label "H0"
+		(at 553.72 320.04 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "11e65952-f199-4b8b-8bbb-36d1d19ba0b9")
+	)
+	(label "H1"
+		(at 553.72 317.5 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "73713604-65fe-4d29-9193-7f3316958482")
+	)
+	(label "H2"
+		(at 553.72 314.96 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "b4f76980-7b8f-406d-935f-547281b43ea1")
+	)
+	(label "H1"
+		(at 692.15 314.96 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "f8c07ae8-4cac-4a7d-b89a-05fceb1a0ae4")
+	)
+	(label "First Pixel"
+		(at 508 388.62 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "5ec79e86-9c89-4a0f-b207-7f4d8c890205")
+	)
+	(label "H1"
+		(at 508 391.16 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "989d683c-3bcd-43f3-bccb-2189e2908506")
+	)
+	(label "H0"
+		(at 508 393.7 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "4dc284c8-eeb2-4e3d-b99b-00c20650f488")
+	)
+	(label "GND"
+		(at 508 396.24 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "3097064b-bc0f-4331-abcd-eefd657e81a9")
+	)
+	(label "3.3V"
+		(at 533.4 388.62 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "e355994b-1617-4ef1-81a2-a68f0bf4e99e")
+	)
+	(label "~{Horizontal Load}"
+		(at 533.4 391.16 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "26f22153-2359-4f5d-821a-964df5bf6a19")
+	)
+	(label "3.3V"
+		(at 515.62 406.4 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "0a426aa6-c076-446c-95ca-d4bda90c77aa")
+	)
+	(label "GND"
+		(at 520.7 406.4 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "e30cdbff-341f-4198-94f5-086b796287c2")
 	)
 	(global_label "AM3"
 		(shape tri_state)
@@ -58563,6 +58845,213 @@
 			(project "Video Board - Signals"
 				(path "/8357857d-ab8c-4646-b786-aad4001c0a6b"
 					(reference "RN1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Texas_Instruments:SN74LVC1G10DBVR")
+		(at 508 388.62 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "639d83c9-7999-42c2-9baa-c5da43750203")
+		(property "Reference" "IC4"
+			(at 521.335 383.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "SN74LVC1G10DBVR"
+			(at 520.7 385.445 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+					(bold yes)
+				)
+			)
+		)
+		(property "Footprint" "SamacSys_Parts:SOT95P280X145-6N"
+			(at 530.225 401.955 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74lvc1g10"
+			(at 530.225 404.495 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Description" "3-input NAND gate"
+			(at 520.7 399.415 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Height" "1.45"
+			(at 530.225 409.575 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Mouser Part Number" "595-SN74LVC1G10DBVR"
+			(at 530.225 417.195 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Texas-Instruments/SN74LVC1G10DBVR?qs=nqigI8dpoHKQvDIrcr4f6g%3D%3D"
+			(at 530.225 419.735 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer_Name" "Texas Instruments"
+			(at 530.225 412.115 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer_Part_Number" "SN74LVC1G10DBVR"
+			(at 530.225 414.655 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Silkscreen" "'1G10"
+			(at 520.7 401.32 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "b852d760-451d-4890-82b4-6f89c4ff6ce9")
+		)
+		(pin "3"
+			(uuid "0a607934-420a-4edc-a883-c8cdb0956f10")
+		)
+		(pin "6"
+			(uuid "ba791805-2f62-41ca-9b25-a8f3b6ffce9c")
+		)
+		(pin "2"
+			(uuid "746a0e47-6fd2-4bb7-bbfb-0dc13df21da4")
+		)
+		(pin "5"
+			(uuid "70166021-37dd-44d2-8b01-04a29ea04b3a")
+		)
+		(pin "4"
+			(uuid "42014199-b5cb-4a9d-aa49-c3e8dd8c2f20")
+		)
+		(instances
+			(project "Video Board - Signals"
+				(path "/8357857d-ab8c-4646-b786-aad4001c0a6b"
+					(reference "IC4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "HCP65:C_0805")
+		(at 515.62 406.4 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "98fa1a98-fcb6-4f11-af29-02862c3648b0")
+		(property "Reference" "C4"
+			(at 517.906 403.86 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1μF"
+			(at 518.16 408.94 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "SamacSys_Parts:C_0805"
+			(at 532.384 414.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 517.8425 406.0825 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 515.62 406.4 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "2"
+			(uuid "cc0dfaa7-81ef-4b86-9ff7-ce3b226e3d02")
+		)
+		(pin "1"
+			(uuid "b15da496-a6d9-4a0a-9d14-eb52cc9b3471")
+		)
+		(instances
+			(project "Video Board - Signals"
+				(path "/8357857d-ab8c-4646-b786-aad4001c0a6b"
+					(reference "C4")
 					(unit 1)
 				)
 			)

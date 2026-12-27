@@ -36,3 +36,10 @@ HCP65 Video Pixel Advance - schematic faults
    3.5ns), so at steps 7 to 8 and 15 to 4 both are on for a moment and short
    two of the pattern latch's outputs together.  Harmless if it settles
    before Advance Pixel is sampled.
+
+   Fixed in the schematic 2026-12-27: IC3 is a 74LVC74 in place of the 74LVC2G08.  One half takes the muxes' output on
+   CLK and gives Selected Pattern, so the overlap has settled before it is used, and the pattern comes a clock later
+   than it did.  The other half takes ~{TC} for the counter's load, so ~{PE} also has a whole clock.
+   Enable Pattern resets both halves and the counter (IC6 pin 1), and the counter loads 5 in place of 4, as the load
+   comes a clock later: blanking leaves it at 0, which selects the same bit of the pattern as 4.
+   The PCB is still to be updated and routed.

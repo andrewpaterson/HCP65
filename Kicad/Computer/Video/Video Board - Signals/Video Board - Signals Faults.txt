@@ -134,6 +134,8 @@ Boards, Clock Hold Standard.
    Corrected on the sheet 2026-12-26: the pattern registers' sizes, the delays (2, 2½, 3 and 3½ clocks), $417 bit 7,
    the comparators, and what each counter loads.  $405 bit 3 enables the clock now, as its note says (Video Clock
    Faults.txt, fault 2).
+   Since 2026-12-27 (fault 9) the delays are 3, 4, 5 and 6 whole clocks after the HC signals, the horizontal counter
+   loads 4 and Back Porch End matches for 4 clocks.  The sheet's notes say so.
 
 
 8. Each line shows the row table entry for the line before
@@ -228,6 +230,22 @@ Boards, Clock Hold Standard.
    blanking.  The PCB is still to be updated and routed.
    In LogiCim, with these and the Memory board's fixes, every pixel is right at 25.175MHz and at 40MHz.  At 65MHz
    they aren't, so 1024x768 still doesn't work.  B20 and the horizontal comparators are as they were.
+
+   Fixed in the schematic 2026-12-27: nothing has only half a clock any more, at any pixel clock.
+   - Everything is clocked by the rising edge of Pixel CLK: B1 pin 4, B36 pin 8 and B39 pin 15 were on the falling
+     edge.  B1's own part of it is in Video Pixel Advance Faults.txt, fault 3.
+   - The horizontal events are only ever wanted every 8 clocks, so B14 takes the comparators as H1 rises, 2 clocks
+     after the count changes, and B20 sends them on as H2 rises, 2 clocks later.
+   - The horizontal counter loads 4 in place of 1, for one clock only: IC4, a new 74LVC1G10, makes ~{Horizontal Load}
+     from First Pixel, H0 and H1.  A line is still 8 clocks times Back Porch End.
+   - B1's Enable Pattern is ~{Horizontal Blank} HC, through B20's First Pixel buffer, which nothing used.
+   - J4 pin 38 takes H0 to the Memory board, for its Video Row Latch, in place of ~{Pixel CLK}_2.
+   The PCB is still to be updated and routed.
+   For software, $417 has to be 2 in every mode, as the picture comes 2 clocks later than it did, and a line needs at
+   least 40 clocks of blanking for the next row's address to load.  Every mode has 160 or more.
+   In LogiCim every pixel is right at 25.175, 40 and 65MHz.
+   By the datasheets' slowest times 65MHz isn't met everywhere: the picture's memories are the tightest, in the
+   Memory board's fault 3.  74.25MHz isn't meant to work.
 
 
 10. Nothing is reset: the board comes up in any state

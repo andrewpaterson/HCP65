@@ -10,6 +10,399 @@
 		(rev "V0")
 	)
 	(lib_symbols
+		(symbol "Nexperia:74LVC74APW,118"
+			(pin_names
+				(offset 0.762)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "IC"
+				(at 12.065 5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "74LVC74APW,118"
+				(at 12.7 3.175 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(bold yes)
+					)
+				)
+			)
+			(property "Footprint" "SamacSys_Parts:SOP65P640X110-14N"
+				(at 24.765 -25.4 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC74A.pdf"
+				(at 24.765 -27.94 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Description" "D-type flip-flop"
+				(at 12.7 -23.495 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Height" "1.1"
+				(at 24.765 -33.02 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Mouser Part Number" "771-74LVC74APW-T"
+				(at 24.765 -35.56 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Nexperia/74LVC74APW118?qs=me8TqzrmIYVtXwVfet0lzw%3D%3D"
+				(at 24.765 -38.1 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Manufacturer_Name" "Nexperia"
+				(at 24.765 -40.64 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Manufacturer_Part_Number" "74LVC74APW,118"
+				(at 24.765 -43.18 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Silkscreen" "74LVC74"
+				(at 12.7 -26.035 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Garbage" "74LVC74A - Dual D-type flip-flop with set and reset; positive-edge trigger@en-us"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "74LVC74APW,118_0_0"
+				(pin input clock
+					(at 0 0 0)
+					(length 5.08)
+					(name "1CP"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input inverted
+					(at 0 -2.54 0)
+					(length 5.08)
+					(name "~{1SD}"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at 0 -5.08 0)
+					(length 5.08)
+					(name "1D"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input inverted
+					(at 0 -7.62 0)
+					(length 5.08)
+					(name "~{1RD}"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input clock
+					(at 0 -10.16 0)
+					(length 5.08)
+					(name "2CP"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "11"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input inverted
+					(at 0 -12.7 0)
+					(length 5.08)
+					(name "~{2SD}"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "10"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at 0 -15.24 0)
+					(length 5.08)
+					(name "2D"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "12"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input inverted
+					(at 0 -17.78 0)
+					(length 5.08)
+					(name "~{2RD}"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "13"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -20.32 0)
+					(length 5.08)
+					(hide yes)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 25.4 0 180)
+					(length 5.08)
+					(hide yes)
+					(name "3V"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "14"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output line
+					(at 25.4 -2.54 180)
+					(length 5.08)
+					(name "1Q"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output inverted
+					(at 25.4 -5.08 180)
+					(length 5.08)
+					(name "~{1Q}"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output line
+					(at 25.4 -12.7 180)
+					(length 5.08)
+					(name "2Q"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output inverted
+					(at 25.4 -15.24 180)
+					(length 5.08)
+					(name "~{2Q}"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "74LVC74APW,118_0_1"
+				(polyline
+					(pts
+						(xy 5.08 1.905) (xy 20.32 1.905) (xy 20.32 -22.225) (xy 5.08 -22.225) (xy 5.08 1.905)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Diodes_Inc:AP7365-33WG-7"
 			(pin_names
 				(offset 0.762)
@@ -4135,392 +4528,6 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Nexperia:74LVC2G08DP-Q100H_Multi"
-			(pin_names
-				(offset 0.762)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(property "Reference" "IC"
-				(at 11.43 6.35 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Value" "74LVC2G08DP-Q100H"
-				(at 12.7 4.445 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-						(bold yes)
-					)
-				)
-			)
-			(property "Footprint" "SamacSys_Parts:SOP65P400X110-8N"
-				(at 22.225 -24.13 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-					(hide yes)
-				)
-			)
-			(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC2G08_Q100.pdf"
-				(at 22.225 -26.67 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-					(hide yes)
-				)
-			)
-			(property "Description" "2-input AND gate"
-				(at 3.81 -8.255 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Height" "1.1"
-				(at 22.225 -31.75 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-					(hide yes)
-				)
-			)
-			(property "Manufacturer_Name" "Nexperia"
-				(at 22.225 -34.29 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-					(hide yes)
-				)
-			)
-			(property "Manufacturer_Part_Number" "74LVC2G08DP-Q100H"
-				(at 22.225 -36.83 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-					(hide yes)
-				)
-			)
-			(property "Mouser Part Number" "771-74LVC2G08DPQ100H"
-				(at 22.225 -39.37 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-					(hide yes)
-				)
-			)
-			(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Nexperia/74LVC2G08DP-Q100H?qs=fi7yB2oewZnJ07IC2YGuEQ%3D%3D"
-				(at 22.225 -41.91 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-					(hide yes)
-				)
-			)
-			(property "Silkscreen" "'2G08"
-				(at 12.7 -10.795 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Garbage" "74LVC2G08-Q100 - Dual 2-input AND gate@en-us"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(symbol "74LVC2G08DP-Q100H_Multi_0_0"
-				(pin passive line
-					(at 0 -5.08 0)
-					(length 5.08)
-					(hide yes)
-					(name "GND"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 25.4 1.27 180)
-					(length 5.08)
-					(hide yes)
-					(name "3V"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "8"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(symbol "74LVC2G08DP-Q100H_Multi_0_1"
-				(polyline
-					(pts
-						(xy 5.08 3.175) (xy 20.32 3.175) (xy 20.32 -6.985) (xy 5.08 -6.985) (xy 5.08 3.175)
-					)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(polyline
-					(pts
-						(xy 8.89 0) (xy 10.1599 0)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 8.89 -2.54) (xy 10.1599 -2.54)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 10.248 0.635) (xy 10.248 -3.175)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(polyline
-					(pts
-						(xy 12.065 0.635) (xy 10.248 0.635)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(polyline
-					(pts
-						(xy 12.065 -3.175) (xy 10.248 -3.175)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(arc
-					(start 14.605 -1.27)
-					(mid 13.6635 -2.6605)
-					(end 12.065 -3.175)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(arc
-					(start 12.065 0.635)
-					(mid 13.6649 0.1222)
-					(end 14.605 -1.27)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 14.605 -1.27) (xy 17.145 -1.27)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "74LVC2G08DP-Q100H_Multi_1_0"
-				(pin input line
-					(at 0 0 0)
-					(length 5.08)
-					(name "1A"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input line
-					(at 0 -2.54 0)
-					(length 5.08)
-					(name "1B"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin output line
-					(at 25.4 -1.27 180)
-					(length 5.08)
-					(name "1Y"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "7"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(symbol "74LVC2G08DP-Q100H_Multi_2_0"
-				(pin input line
-					(at 0 0 0)
-					(length 5.08)
-					(name "2A"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input line
-					(at 0 -2.54 0)
-					(length 5.08)
-					(name "2B"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "6"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin output line
-					(at 25.4 -1.27 180)
-					(length 5.08)
-					(name "2Y"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 	)
 	(text "C15\nC14\nC13\nC12\nC11\nC10\nC9\nC8\nC7\nC6\nC5\nC4"
 		(exclude_from_sim no)
@@ -4560,12 +4567,6 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "413af9fc-5730-4581-bcd6-4066802553e7")
-	)
-	(junction
-		(at 222.25 59.69)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "42555286-8975-4435-8de8-01aea91d6bc7")
 	)
 	(junction
 		(at 63.5 171.45)
@@ -4636,6 +4637,14 @@
 	(no_connect
 		(at 39.37 116.84)
 		(uuid "7d8821f7-1435-455c-a576-a97eec4b8281")
+	)
+	(no_connect
+		(at 134.62 127)
+		(uuid "4447ad3d-e690-4f4f-8ef7-aca42ef083ef")
+	)
+	(no_connect
+		(at 134.62 137.16)
+		(uuid "1b1fbf9e-4848-4c25-b981-473c19449b75")
 	)
 	(wire
 		(pts
@@ -4739,16 +4748,6 @@
 	)
 	(wire
 		(pts
-			(xy 222.25 41.91) (xy 222.25 59.69)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "90fa6b73-d384-485f-8a0a-ef1fd585329a")
-	)
-	(wire
-		(pts
 			(xy 60.96 142.24) (xy 59.69 142.24)
 		)
 		(stroke
@@ -4766,26 +4765,6 @@
 			(type default)
 		)
 		(uuid "a70da8ac-e087-4b2c-bb48-900e71135de0")
-	)
-	(wire
-		(pts
-			(xy 222.25 59.69) (xy 222.25 85.09)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "bf735beb-943d-42b2-8f0a-f73622fc635e")
-	)
-	(wire
-		(pts
-			(xy 148.59 127) (xy 161.29 127)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c483ea30-d417-4fd7-b789-904c7d358825")
 	)
 	(wire
 		(pts
@@ -4816,16 +4795,6 @@
 			(type default)
 		)
 		(uuid "cfe33822-d544-41b7-92b0-cb695cf3549e")
-	)
-	(wire
-		(pts
-			(xy 222.25 59.69) (xy 238.76 59.69)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "e1956538-4eae-4a0a-8773-1c8138d6a2dc")
 	)
 	(wire
 		(pts
@@ -4866,6 +4835,16 @@
 			(type default)
 		)
 		(uuid "f5a44683-1946-4e2a-9349-8f328e411edc")
+	)
+	(wire
+		(pts
+			(xy 222.25 41.91) (xy 222.25 85.09)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c307b1e5-c982-46d9-85e6-3ab6f279d169")
 	)
 	(label "RPS10"
 		(at 190.5 54.61 180)
@@ -5087,16 +5066,6 @@
 		)
 		(uuid "3030388f-1761-46cb-b97e-da513d175ba9")
 	)
-	(label "Enable Pattern"
-		(at 123.19 128.27 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "33a45cf3-fccf-4b96-ab7b-e7c3da10e4db")
-	)
 	(label "RPS8"
 		(at 106.68 43.18 0)
 		(effects
@@ -5116,16 +5085,6 @@
 			(justify right bottom)
 		)
 		(uuid "375a8be4-e00e-4224-a241-c4ebf97729e1")
-	)
-	(label "~{TC}"
-		(at 123.19 125.73 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "39aff6e6-2675-4a1b-aa45-fdbb60d41a29")
 	)
 	(label "CLK"
 		(at 161.29 129.54 180)
@@ -5186,16 +5145,6 @@
 			(justify right bottom)
 		)
 		(uuid "47d2502c-5742-4892-a601-e4d8b2225d2f")
-	)
-	(label "3.3V"
-		(at 148.59 124.46 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "4c079da6-ba42-435f-821c-6be37e5e49e4")
 	)
 	(label "RPS9"
 		(at 106.68 45.72 0)
@@ -5398,16 +5347,6 @@
 		(uuid "7510d689-4ca9-4988-8e87-6619ff1ba539")
 	)
 	(label "GND"
-		(at 238.76 62.23 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "78f2fadc-6dd2-44e5-8508-cc71b45ecdf7")
-	)
-	(label "GND"
 		(at 152.4 74.93 180)
 		(effects
 			(font
@@ -5547,16 +5486,6 @@
 		)
 		(uuid "966c6012-90db-4290-bacd-875b30555f33")
 	)
-	(label "~{PE}"
-		(at 148.59 127 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "967673cf-99a8-4a9a-8625-5bc15e2436e8")
-	)
 	(label "GND"
 		(at 161.29 139.7 180)
 		(effects
@@ -5596,16 +5525,6 @@
 			(justify left bottom)
 		)
 		(uuid "9dbfe203-7f28-470d-a65c-54a4057d25f1")
-	)
-	(label "3.3V"
-		(at 264.16 55.88 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "9e10ee04-abc5-4a11-8662-d9da0ef434a4")
 	)
 	(label "Q2"
 		(at 190.5 74.93 180)
@@ -5807,7 +5726,7 @@
 		)
 		(uuid "b3afccd8-7d4b-450b-bc87-41a9cc9d85ea")
 	)
-	(label "GND"
+	(label "3.3V"
 		(at 161.29 132.08 180)
 		(effects
 			(font
@@ -5867,7 +5786,7 @@
 		)
 		(uuid "c728fcd5-a01f-464f-8788-aaa050354830")
 	)
-	(label "3.3V"
+	(label "Enable Pattern"
 		(at 161.29 124.46 180)
 		(effects
 			(font
@@ -5906,16 +5825,6 @@
 			(justify right bottom)
 		)
 		(uuid "cab6bb08-b3a7-4b64-b0a4-d345034da2b3")
-	)
-	(label "Selected Pattern"
-		(at 264.16 58.42 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "d0141284-9bd0-40df-9ab4-e39b126c0183")
 	)
 	(label "RPS2"
 		(at 106.68 66.04 0)
@@ -5998,26 +5907,6 @@
 		(uuid "ea0e74d6-1eed-4289-820c-11c2e3f80ee1")
 	)
 	(label "GND"
-		(at 123.19 130.81 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "edccb127-9599-4229-995f-975b91c55ecd")
-	)
-	(label "Enable Pattern"
-		(at 238.76 57.15 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "ee31a7ba-fa04-4f2d-8c7f-e666d5a24f48")
-	)
-	(label "GND"
 		(at 166.37 175.26 0)
 		(effects
 			(font
@@ -6086,6 +5975,136 @@
 			(justify left bottom)
 		)
 		(uuid "fccdc5ea-e538-47f2-8906-d8b2bea7e37a")
+	)
+	(label "CLK"
+		(at 109.22 121.92 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "d8fae264-01b4-4682-8990-98a4d8328d63")
+	)
+	(label "3.3V"
+		(at 109.22 124.46 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "e7095847-3cb8-4380-8627-f7113401f1e6")
+	)
+	(label "~{TC}"
+		(at 109.22 127 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "0728d57d-a930-4adf-92bc-e4185f0eaa35")
+	)
+	(label "Enable Pattern"
+		(at 109.22 129.54 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "119dc0c8-fb0d-46f2-812d-0f55694a3501")
+	)
+	(label "CLK"
+		(at 109.22 132.08 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "46de5938-5fe2-469b-8f73-08bac9483c15")
+	)
+	(label "3.3V"
+		(at 109.22 134.62 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "f2bac987-0bf5-47f8-a3d6-bec032870ea5")
+	)
+	(label "Y"
+		(at 109.22 137.16 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "f34a8d8c-f5f2-437f-adb0-c10707ffd0b4")
+	)
+	(label "Enable Pattern"
+		(at 109.22 139.7 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "c818c8eb-0804-4955-b721-5eda8aa2cbcf")
+	)
+	(label "GND"
+		(at 109.22 142.24 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "3a92cc97-cdad-463c-a139-9c93a4bfaf23")
+	)
+	(label "3.3V"
+		(at 134.62 121.92 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "8f18627a-213f-4b6e-bd24-3324bb29adf5")
+	)
+	(label "~{PE}"
+		(at 134.62 124.46 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "1af639b9-d9d8-429a-8fbb-02aaa4351713")
+	)
+	(label "Selected Pattern"
+		(at 134.62 134.62 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "690b269a-3c7e-4a0e-9e58-144a148d0850")
+	)
+	(label "~{PE}"
+		(at 161.29 127 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "d2579829-3c45-4aa5-8202-ac2420bf7f8c")
 	)
 	(global_label "GND"
 		(shape passive)
@@ -7507,169 +7526,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Nexperia:74LVC2G08DP-Q100H_Multi")
-		(at 238.76 57.15 0)
-		(unit 2)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "9dcd2c01-3844-411b-bdbc-cd4d0651c7c3")
-		(property "Reference" "IC3"
-			(at 250.19 50.8 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "74LVC2G08DP-Q100H"
-			(at 251.46 52.705 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-					(bold yes)
-				)
-			)
-		)
-		(property "Footprint" "SamacSys_Parts:SOP65P400X110-8N"
-			(at 260.985 81.28 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC2G08_Q100.pdf"
-			(at 260.985 83.82 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "Description" "2-input AND gate"
-			(at 242.57 65.405 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Height" "1.1"
-			(at 260.985 88.9 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer_Name" "Nexperia"
-			(at 260.985 91.44 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer_Part_Number" "74LVC2G08DP-Q100H"
-			(at 260.985 93.98 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "Mouser Part Number" "771-74LVC2G08DPQ100H"
-			(at 260.985 96.52 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Nexperia/74LVC2G08DP-Q100H?qs=fi7yB2oewZnJ07IC2YGuEQ%3D%3D"
-			(at 260.985 99.06 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "Silkscreen" "'2G08"
-			(at 251.46 67.945 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Garbage" "74LVC2G08-Q100 - Dual 2-input AND gate@en-us"
-			(at 238.76 57.15 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "4"
-			(uuid "abf351c7-b241-4aa7-9f12-7abf616887cb")
-		)
-		(pin "8"
-			(uuid "b28b055d-2ece-471e-bba2-72c86c6c874d")
-		)
-		(pin "1"
-			(uuid "fe3f210f-00bf-4874-9094-e9767be45010")
-		)
-		(pin "2"
-			(uuid "04818e6f-064d-4af0-b61c-e9a7ab934788")
-		)
-		(pin "7"
-			(uuid "727a45ac-7806-4f52-8bc2-ece0ac6f68f1")
-		)
-		(pin "3"
-			(uuid "3b0b3d05-8a83-42f9-8fc6-f16f3cfa2783")
-		)
-		(pin "5"
-			(uuid "762822eb-8215-4889-adb0-b7d82dfc8b84")
-		)
-		(pin "6"
-			(uuid "e54f9df5-f848-486e-a47c-a339aaa48481")
-		)
-		(instances
-			(project "Pixel Doubler"
-				(path "/337b5f72-8be1-4121-9dc6-479b565482b2"
-					(reference "IC3")
-					(unit 2)
-				)
-			)
-			(project "Video Timer"
-				(path "/5ce90b85-49a2-4937-86c7-662b0d6f8431/662feba9-2017-4e89-b774-f7d895f327d7"
-					(reference "IC54")
-					(unit 2)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Diodes_Inc:PI3B3251QE")
 		(at 190.5 72.39 0)
 		(unit 1)
@@ -8035,169 +7891,6 @@
 				(path "/8357857d-ab8c-4646-b786-aad4001c0a6b"
 					(reference "IC8")
 					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Nexperia:74LVC2G08DP-Q100H_Multi")
-		(at 123.19 125.73 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "aed4bb41-059a-4384-b117-f7d373b08b03")
-		(property "Reference" "IC3"
-			(at 134.62 119.38 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "74LVC2G08DP-Q100H"
-			(at 135.89 121.285 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-					(bold yes)
-				)
-			)
-		)
-		(property "Footprint" "SamacSys_Parts:SOP65P400X110-8N"
-			(at 145.415 149.86 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC2G08_Q100.pdf"
-			(at 145.415 152.4 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "Description" "2-input AND gate"
-			(at 127 133.985 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Height" "1.1"
-			(at 145.415 157.48 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer_Name" "Nexperia"
-			(at 145.415 160.02 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer_Part_Number" "74LVC2G08DP-Q100H"
-			(at 145.415 162.56 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "Mouser Part Number" "771-74LVC2G08DPQ100H"
-			(at 145.415 165.1 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Nexperia/74LVC2G08DP-Q100H?qs=fi7yB2oewZnJ07IC2YGuEQ%3D%3D"
-			(at 145.415 167.64 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "Silkscreen" "'2G08"
-			(at 135.89 136.525 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Garbage" "74LVC2G08-Q100 - Dual 2-input AND gate@en-us"
-			(at 123.19 125.73 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "4"
-			(uuid "1b1efa96-bf21-4bac-b872-ad13b523a3b2")
-		)
-		(pin "8"
-			(uuid "75e30023-5713-420a-9a2b-8adcc37e6692")
-		)
-		(pin "1"
-			(uuid "fe3f210f-00bf-4874-9094-e9767be45011")
-		)
-		(pin "2"
-			(uuid "04818e6f-064d-4af0-b61c-e9a7ab934789")
-		)
-		(pin "7"
-			(uuid "727a45ac-7806-4f52-8bc2-ece0ac6f68f2")
-		)
-		(pin "3"
-			(uuid "769cbd5e-38ea-412b-bcd5-77c2d453f7e2")
-		)
-		(pin "5"
-			(uuid "63e06406-927c-4521-8887-38238343e0df")
-		)
-		(pin "6"
-			(uuid "5c642fe7-957b-4731-8767-71be242fd96e")
-		)
-		(instances
-			(project "Pixel Doubler"
-				(path "/337b5f72-8be1-4121-9dc6-479b565482b2"
-					(reference "IC3")
-					(unit 1)
-				)
-			)
-			(project "Video Timer"
-				(path "/5ce90b85-49a2-4937-86c7-662b0d6f8431/662feba9-2017-4e89-b774-f7d895f327d7"
-					(reference "IC54")
-					(unit 2)
 				)
 			)
 		)
@@ -9246,6 +8939,179 @@
 			(project "Sound Board"
 				(path "/8357857d-ab8c-4646-b786-aad4001c0a6b"
 					(reference "C8")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Nexperia:74LVC74APW,118")
+		(at 109.22 121.92 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "ca3eb8e6-fbfd-4b6d-a48f-d1d4ae323831")
+		(property "Reference" "IC3"
+			(at 121.285 116.84 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "74LVC74APW,118"
+			(at 121.92 118.745 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+					(bold yes)
+				)
+			)
+		)
+		(property "Footprint" "SamacSys_Parts:SOP65P640X110-14N"
+			(at 133.985 147.32 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC74A.pdf"
+			(at 133.985 149.86 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Description" "D-type flip-flop"
+			(at 121.92 145.415 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Height" "1.1"
+			(at 133.985 154.94 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Mouser Part Number" "771-74LVC74APW-T"
+			(at 133.985 157.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Nexperia/74LVC74APW118?qs=me8TqzrmIYVtXwVfet0lzw%3D%3D"
+			(at 133.985 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer_Name" "Nexperia"
+			(at 133.985 162.56 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer_Part_Number" "74LVC74APW,118"
+			(at 133.985 165.1 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Silkscreen" "74LVC74"
+			(at 121.92 147.955 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Garbage" "74LVC74A - Dual D-type flip-flop with set and reset; positive-edge trigger@en-us"
+			(at 109.22 121.92 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "3"
+			(uuid "4207b01a-85a1-4b7a-b9dc-f5d8961e071d")
+		)
+		(pin "4"
+			(uuid "d085f991-e18f-474e-b019-a36fa21b679d")
+		)
+		(pin "2"
+			(uuid "d3c2220b-cc05-4178-863d-5ab7d63308a5")
+		)
+		(pin "1"
+			(uuid "7fb52bd6-7e8d-4ce0-a3aa-a4540a39d3d8")
+		)
+		(pin "11"
+			(uuid "39d48892-b968-42a1-88a9-25bfdd8ada58")
+		)
+		(pin "10"
+			(uuid "906bd838-9b58-4e45-a5d3-374e4071b697")
+		)
+		(pin "12"
+			(uuid "3d181ac8-8cd5-41db-9047-dca67e36e1ae")
+		)
+		(pin "13"
+			(uuid "e02b943d-ab7e-4e62-9b3c-3d165a9cd06b")
+		)
+		(pin "7"
+			(uuid "4b2d61ea-57c4-4521-bfdc-0402bd54cc21")
+		)
+		(pin "14"
+			(uuid "ceddd3e2-2547-4b0e-ba27-1694f6b36dbc")
+		)
+		(pin "5"
+			(uuid "4ff4a1d8-5cf7-4198-87ea-0fa9604ccb5b")
+		)
+		(pin "6"
+			(uuid "d0ed61e4-0917-4765-8d2d-d4b415088d54")
+		)
+		(pin "9"
+			(uuid "5945f763-cac8-4caa-90f5-91ea0205377d")
+		)
+		(pin "8"
+			(uuid "5399d42d-5180-4bf4-a734-b303ca7b3d7d")
+		)
+		(instances
+			(project "Sound Board"
+				(path "/8357857d-ab8c-4646-b786-aad4001c0a6b"
+					(reference "IC3")
 					(unit 1)
 				)
 			)

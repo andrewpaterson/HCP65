@@ -7155,7 +7155,7 @@
 		)
 		(uuid "03938e6e-450c-436c-8556-988d86c85941")
 	)
-	(label "3.3V"
+	(label "5V"
 		(at 31.75 171.45 180)
 		(effects
 			(font
@@ -7215,7 +7215,7 @@
 		)
 		(uuid "0b08bb64-e793-4e7e-934e-7f378eb194e3")
 	)
-	(label "3.3V"
+	(label "5V"
 		(at 31.75 189.23 180)
 		(effects
 			(font
@@ -7255,7 +7255,7 @@
 		)
 		(uuid "0d848a86-bedd-4b03-bcf7-3f3c5158990c")
 	)
-	(label "D~{OE}"
+	(label "GND"
 		(at 138.43 120.65 180)
 		(effects
 			(font
@@ -7365,7 +7365,7 @@
 		)
 		(uuid "1dfa2b10-e698-4833-b81d-646c8260c590")
 	)
-	(label "3.3V"
+	(label "5V"
 		(at 163.83 120.65 0)
 		(effects
 			(font
@@ -7645,7 +7645,7 @@
 		)
 		(uuid "3c291ee3-215d-41d5-ae59-2a201c836477")
 	)
-	(label "3.3V"
+	(label "5V"
 		(at 163.83 83.82 0)
 		(effects
 			(font
@@ -7995,7 +7995,7 @@
 		)
 		(uuid "59e67a8d-7644-483a-a54b-1cd15544471d")
 	)
-	(label "D~{OE}"
+	(label "GND"
 		(at 93.98 157.48 180)
 		(effects
 			(font
@@ -8055,7 +8055,7 @@
 		)
 		(uuid "62759297-63bd-447c-a751-1ff8ba2ea42d")
 	)
-	(label "3.3V"
+	(label "5V"
 		(at 163.83 157.48 0)
 		(effects
 			(font
@@ -8165,7 +8165,7 @@
 		)
 		(uuid "6ef8dcae-bd08-45cb-89ff-b2ee8fa53317")
 	)
-	(label "3.3V"
+	(label "5V"
 		(at 31.75 162.56 180)
 		(effects
 			(font
@@ -8425,7 +8425,7 @@
 		)
 		(uuid "871c0fcf-5d77-4aa7-b45f-776f848ee1fc")
 	)
-	(label "3.3V"
+	(label "5V"
 		(at 119.38 120.65 0)
 		(effects
 			(font
@@ -8445,7 +8445,7 @@
 		)
 		(uuid "89463be5-c769-4667-a39c-07b91ff6f6a6")
 	)
-	(label "3.3V"
+	(label "5V"
 		(at 119.38 157.48 0)
 		(effects
 			(font
@@ -8735,7 +8735,7 @@
 		)
 		(uuid "ade7016e-017b-451b-ae1d-c762b2e9dba3")
 	)
-	(label "D~{OE}"
+	(label "GND"
 		(at 138.43 83.82 180)
 		(effects
 			(font
@@ -8815,7 +8815,7 @@
 		)
 		(uuid "bcc8c7a7-77eb-4784-b14a-9f7f4fc512b6")
 	)
-	(label "D~{OE}"
+	(label "GND"
 		(at 93.98 120.65 180)
 		(effects
 			(font
@@ -9035,7 +9035,7 @@
 		)
 		(uuid "d73db71a-0b03-4099-b2e6-66af760f573a")
 	)
-	(label "D~{OE}"
+	(label "GND"
 		(at 138.43 157.48 180)
 		(effects
 			(font
@@ -9085,7 +9085,7 @@
 		)
 		(uuid "ddf9424b-504b-4a6f-85a8-8a13e06ef66e")
 	)
-	(label "3.3V"
+	(label "5V"
 		(at 31.75 180.34 180)
 		(effects
 			(font
@@ -9095,7 +9095,7 @@
 		)
 		(uuid "df08cb18-72c0-46ca-a04c-72457b24a8b3")
 	)
-	(label "3.3V"
+	(label "5V"
 		(at 46.99 162.56 180)
 		(effects
 			(font
@@ -11775,7 +11775,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Nexperia:74LVC157APW,118")
+		(lib_id "Texas_Instruments:SN74CBT3257CPWR")
 		(at 93.98 120.65 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -11791,7 +11791,7 @@
 				)
 			)
 		)
-		(property "Value" "74LVC157APW,118"
+		(property "Value" "SN74CBT3257CPWR"
 			(at 106.68 117.475 0)
 			(effects
 				(font
@@ -11800,7 +11800,7 @@
 				)
 			)
 		)
-		(property "Footprint" "SamacSys_Parts:SOP65P640X110-16N"
+		(property "Footprint" "SamacSys_Parts:SOP65P640X120-16N"
 			(at 118.11 154.305 0)
 			(effects
 				(font
@@ -11810,7 +11810,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC157A.pdf"
+		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74cbt3257c"
 			(at 118.11 156.845 0)
 			(effects
 				(font
@@ -11828,7 +11828,7 @@
 				)
 			)
 		)
-		(property "Height" "1.1"
+		(property "Height" "1.2"
 			(at 118.11 161.925 0)
 			(effects
 				(font
@@ -11838,7 +11838,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer_Name" "Nexperia"
+		(property "Manufacturer_Name" "Texas Instruments"
 			(at 118.11 169.545 0)
 			(effects
 				(font
@@ -11848,7 +11848,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer_Part_Number" "74LVC157APW,118"
+		(property "Manufacturer_Part_Number" "SN74CBT3257CPWR"
 			(at 118.11 172.085 0)
 			(effects
 				(font
@@ -11858,7 +11858,7 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Part Number" "771-74LVC157APW-T"
+		(property "Mouser Part Number" "595-SN74CBT3257CPWR"
 			(at 118.11 164.465 0)
 			(effects
 				(font
@@ -11868,7 +11868,7 @@
 				(hide yes)
 			)
 		)
-		(property "Silkscreen" "74LVC157"
+		(property "Silkscreen" "74CBT3257"
 			(at 118.11 159.385 0)
 			(effects
 				(font
@@ -11878,7 +11878,7 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Nexperia/74LVC157APW118?qs=me8TqzrmIYWzCqHfrjyLrQ%3D%3D"
+		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Texas-Instruments/SN74CBT3257CPWR?qs=mE33ZKBHyE5D4NimaCu2TA%3D%3D"
 			(at 118.11 167.005 0)
 			(effects
 				(font
@@ -12025,7 +12025,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Nexperia:74LVC157APW,118")
+		(lib_id "Texas_Instruments:SN74CBT3257CPWR")
 		(at 138.43 120.65 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -12041,7 +12041,7 @@
 				)
 			)
 		)
-		(property "Value" "74LVC157APW,118"
+		(property "Value" "SN74CBT3257CPWR"
 			(at 151.13 117.475 0)
 			(effects
 				(font
@@ -12050,7 +12050,7 @@
 				)
 			)
 		)
-		(property "Footprint" "SamacSys_Parts:SOP65P640X110-16N"
+		(property "Footprint" "SamacSys_Parts:SOP65P640X120-16N"
 			(at 162.56 154.305 0)
 			(effects
 				(font
@@ -12060,7 +12060,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC157A.pdf"
+		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74cbt3257c"
 			(at 162.56 156.845 0)
 			(effects
 				(font
@@ -12078,7 +12078,7 @@
 				)
 			)
 		)
-		(property "Height" "1.1"
+		(property "Height" "1.2"
 			(at 162.56 161.925 0)
 			(effects
 				(font
@@ -12088,7 +12088,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer_Name" "Nexperia"
+		(property "Manufacturer_Name" "Texas Instruments"
 			(at 162.56 169.545 0)
 			(effects
 				(font
@@ -12098,7 +12098,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer_Part_Number" "74LVC157APW,118"
+		(property "Manufacturer_Part_Number" "SN74CBT3257CPWR"
 			(at 162.56 172.085 0)
 			(effects
 				(font
@@ -12108,7 +12108,7 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Part Number" "771-74LVC157APW-T"
+		(property "Mouser Part Number" "595-SN74CBT3257CPWR"
 			(at 162.56 164.465 0)
 			(effects
 				(font
@@ -12118,7 +12118,7 @@
 				(hide yes)
 			)
 		)
-		(property "Silkscreen" "74LVC157"
+		(property "Silkscreen" "74CBT3257"
 			(at 162.56 159.385 0)
 			(effects
 				(font
@@ -12128,7 +12128,7 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Nexperia/74LVC157APW118?qs=me8TqzrmIYWzCqHfrjyLrQ%3D%3D"
+		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Texas-Instruments/SN74CBT3257CPWR?qs=mE33ZKBHyE5D4NimaCu2TA%3D%3D"
 			(at 162.56 167.005 0)
 			(effects
 				(font
@@ -12275,7 +12275,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Nexperia:74LVC157APW,118")
+		(lib_id "Texas_Instruments:SN74CBT3257CPWR")
 		(at 138.43 83.82 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -12291,7 +12291,7 @@
 				)
 			)
 		)
-		(property "Value" "74LVC157APW,118"
+		(property "Value" "SN74CBT3257CPWR"
 			(at 151.13 80.645 0)
 			(effects
 				(font
@@ -12300,7 +12300,7 @@
 				)
 			)
 		)
-		(property "Footprint" "SamacSys_Parts:SOP65P640X110-16N"
+		(property "Footprint" "SamacSys_Parts:SOP65P640X120-16N"
 			(at 162.56 117.475 0)
 			(effects
 				(font
@@ -12310,7 +12310,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC157A.pdf"
+		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74cbt3257c"
 			(at 162.56 120.015 0)
 			(effects
 				(font
@@ -12328,7 +12328,7 @@
 				)
 			)
 		)
-		(property "Height" "1.1"
+		(property "Height" "1.2"
 			(at 162.56 125.095 0)
 			(effects
 				(font
@@ -12338,7 +12338,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer_Name" "Nexperia"
+		(property "Manufacturer_Name" "Texas Instruments"
 			(at 162.56 132.715 0)
 			(effects
 				(font
@@ -12348,7 +12348,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer_Part_Number" "74LVC157APW,118"
+		(property "Manufacturer_Part_Number" "SN74CBT3257CPWR"
 			(at 162.56 135.255 0)
 			(effects
 				(font
@@ -12358,7 +12358,7 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Part Number" "771-74LVC157APW-T"
+		(property "Mouser Part Number" "595-SN74CBT3257CPWR"
 			(at 162.56 127.635 0)
 			(effects
 				(font
@@ -12368,7 +12368,7 @@
 				(hide yes)
 			)
 		)
-		(property "Silkscreen" "74LVC157"
+		(property "Silkscreen" "74CBT3257"
 			(at 162.56 122.555 0)
 			(effects
 				(font
@@ -12378,7 +12378,7 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Nexperia/74LVC157APW118?qs=me8TqzrmIYWzCqHfrjyLrQ%3D%3D"
+		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Texas-Instruments/SN74CBT3257CPWR?qs=mE33ZKBHyE5D4NimaCu2TA%3D%3D"
 			(at 162.56 130.175 0)
 			(effects
 				(font
@@ -12525,7 +12525,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Nexperia:74LVC157APW,118")
+		(lib_id "Texas_Instruments:SN74CBT3257CPWR")
 		(at 138.43 157.48 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -12541,7 +12541,7 @@
 				)
 			)
 		)
-		(property "Value" "74LVC157APW,118"
+		(property "Value" "SN74CBT3257CPWR"
 			(at 151.13 154.305 0)
 			(effects
 				(font
@@ -12550,7 +12550,7 @@
 				)
 			)
 		)
-		(property "Footprint" "SamacSys_Parts:SOP65P640X110-16N"
+		(property "Footprint" "SamacSys_Parts:SOP65P640X120-16N"
 			(at 162.56 191.135 0)
 			(effects
 				(font
@@ -12560,7 +12560,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC157A.pdf"
+		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74cbt3257c"
 			(at 162.56 193.675 0)
 			(effects
 				(font
@@ -12578,7 +12578,7 @@
 				)
 			)
 		)
-		(property "Height" "1.1"
+		(property "Height" "1.2"
 			(at 162.56 198.755 0)
 			(effects
 				(font
@@ -12588,7 +12588,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer_Name" "Nexperia"
+		(property "Manufacturer_Name" "Texas Instruments"
 			(at 162.56 206.375 0)
 			(effects
 				(font
@@ -12598,7 +12598,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer_Part_Number" "74LVC157APW,118"
+		(property "Manufacturer_Part_Number" "SN74CBT3257CPWR"
 			(at 162.56 208.915 0)
 			(effects
 				(font
@@ -12608,7 +12608,7 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Part Number" "771-74LVC157APW-T"
+		(property "Mouser Part Number" "595-SN74CBT3257CPWR"
 			(at 162.56 201.295 0)
 			(effects
 				(font
@@ -12618,7 +12618,7 @@
 				(hide yes)
 			)
 		)
-		(property "Silkscreen" "74LVC157"
+		(property "Silkscreen" "74CBT3257"
 			(at 162.56 196.215 0)
 			(effects
 				(font
@@ -12628,7 +12628,7 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Nexperia/74LVC157APW118?qs=me8TqzrmIYWzCqHfrjyLrQ%3D%3D"
+		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Texas-Instruments/SN74CBT3257CPWR?qs=mE33ZKBHyE5D4NimaCu2TA%3D%3D"
 			(at 162.56 203.835 0)
 			(effects
 				(font
@@ -13715,7 +13715,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Nexperia:74LVC157APW,118")
+		(lib_id "Texas_Instruments:SN74CBT3257CPWR")
 		(at 93.98 157.48 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -13731,7 +13731,7 @@
 				)
 			)
 		)
-		(property "Value" "74LVC157APW,118"
+		(property "Value" "SN74CBT3257CPWR"
 			(at 106.68 154.305 0)
 			(effects
 				(font
@@ -13740,7 +13740,7 @@
 				)
 			)
 		)
-		(property "Footprint" "SamacSys_Parts:SOP65P640X110-16N"
+		(property "Footprint" "SamacSys_Parts:SOP65P640X120-16N"
 			(at 118.11 191.135 0)
 			(effects
 				(font
@@ -13750,7 +13750,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC157A.pdf"
+		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74cbt3257c"
 			(at 118.11 193.675 0)
 			(effects
 				(font
@@ -13768,7 +13768,7 @@
 				)
 			)
 		)
-		(property "Height" "1.1"
+		(property "Height" "1.2"
 			(at 118.11 198.755 0)
 			(effects
 				(font
@@ -13778,7 +13778,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer_Name" "Nexperia"
+		(property "Manufacturer_Name" "Texas Instruments"
 			(at 118.11 206.375 0)
 			(effects
 				(font
@@ -13788,7 +13788,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer_Part_Number" "74LVC157APW,118"
+		(property "Manufacturer_Part_Number" "SN74CBT3257CPWR"
 			(at 118.11 208.915 0)
 			(effects
 				(font
@@ -13798,7 +13798,7 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Part Number" "771-74LVC157APW-T"
+		(property "Mouser Part Number" "595-SN74CBT3257CPWR"
 			(at 118.11 201.295 0)
 			(effects
 				(font
@@ -13808,7 +13808,7 @@
 				(hide yes)
 			)
 		)
-		(property "Silkscreen" "74LVC157"
+		(property "Silkscreen" "74CBT3257"
 			(at 118.11 196.215 0)
 			(effects
 				(font
@@ -13818,7 +13818,7 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Nexperia/74LVC157APW118?qs=me8TqzrmIYWzCqHfrjyLrQ%3D%3D"
+		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Texas-Instruments/SN74CBT3257CPWR?qs=mE33ZKBHyE5D4NimaCu2TA%3D%3D"
 			(at 118.11 203.835 0)
 			(effects
 				(font

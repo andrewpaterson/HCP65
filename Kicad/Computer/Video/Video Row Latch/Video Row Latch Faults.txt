@@ -22,3 +22,21 @@ HCP65 Video Row Latch - schematic faults
 
    Fixed in the schematic 2026-12-26: the loads are from ~{Y0}, ~{Y1} and ~{Y2}, and CEP is on ~{Y3}.  The PCB is
    still to be updated and routed.
+
+
+2. The loads are too short for the faster pixel clocks
+
+   Each byte had one pixel clock: the row RAM's read (IC1's count, the Video Board - Memory's B35, 12ns of memory and
+   the Counter 24bit's set-up, about 33ns), and a load pulse one clock long that came 19 to 25ns after the edge it was
+   made on.  The Counter 24bit's 74LVC161s load on a clock edge, so at some clocks no edge fell inside the pulse.
+
+   Effect: wrong start addresses, or none, from about 32.5MHz.
+
+   Fixed in the schematic 2026-12-27: each byte has eight pixel clocks.
+   CLK is H0, half the pixel clock, and IC1 counts four states a byte: LA0 and LA1 are its Q2 and Q3.  IC2 is enabled
+   for the third of the four, when the address has been steady for four pixel clocks, so each load is two pixel clocks
+   long and always has an edge in it.
+   IC3 is a 74LVC00 in place of the 74LVC04.  One of its gates stops the count after the last byte, and the others
+   invert the loads as before.
+   IC6 takes MR on CLK.  ~{CLK} (J1 pin 6) and LA2 (J1 pin 10) aren't used.
+   The PCB is still to be updated and routed.

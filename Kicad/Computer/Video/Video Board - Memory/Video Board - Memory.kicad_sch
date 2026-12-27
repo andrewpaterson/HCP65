@@ -10,6 +10,829 @@
 		(rev "V0")
 	)
 	(lib_symbols
+		(symbol "HCP65:Memory_32KB_with_Register"
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "B"
+				(at 15.875 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Memory 32KB with Register"
+				(at 15.24 3.175 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(bold yes)
+					)
+				)
+			)
+			(property "Footprint" "HCP65_Parts:HCP65_Memory_32KB_With_Register"
+				(at 14.605 -71.755 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Memory 32KB with Register"
+				(at 15.24 -25.4 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Silkscreen" "Memory 32KB with Register"
+				(at 15.24 -27.94 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Schematic" "${_658_COMPUTER_}/Kicad/Computer/Component Boards/Memory 32KB with Register/Memory 32KB with Register.kicad_sch"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Memory_32KB_with_Register_0_0"
+				(pin tri_state line
+					(at 25.4 -60.96 90)
+					(length 5.08)
+					(name "D0"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "32"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin tri_state line
+					(at 22.86 -60.96 90)
+					(length 5.08)
+					(name "D1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "33"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin tri_state line
+					(at 20.32 -60.96 90)
+					(length 5.08)
+					(name "D2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "34"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin tri_state line
+					(at 17.78 -60.96 90)
+					(length 5.08)
+					(name "D3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "35"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin tri_state line
+					(at 15.24 -60.96 90)
+					(length 5.08)
+					(name "D4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "36"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin tri_state line
+					(at 12.7 -60.96 90)
+					(length 5.08)
+					(name "D5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "37"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin tri_state line
+					(at 10.16 -60.96 90)
+					(length 5.08)
+					(name "D6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "38"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "Memory_32KB_with_Register_0_1"
+				(polyline
+					(pts
+						(xy 0 1.905) (xy 30.48 1.905) (xy 30.48 -55.88) (xy 0 -55.88) (xy 0 1.905)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "Memory_32KB_with_Register_1_0"
+				(pin tri_state line
+					(at 7.62 -60.96 90)
+					(length 5.08)
+					(name "D7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "39"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "Memory_32KB_with_Register_1_1"
+				(pin input inverted
+					(at -5.08 0 0)
+					(length 5.08)
+					(name "T~{OE}"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input inverted
+					(at -5.08 -2.54 0)
+					(length 5.08)
+					(name "T~{DIR}"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input inverted
+					(at -5.08 -5.08 0)
+					(length 5.08)
+					(name "M~{OE}"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input inverted
+					(at -5.08 -7.62 0)
+					(length 5.08)
+					(name "M~{WE}"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -5.08 -15.24 0)
+					(length 5.08)
+					(name "M14"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -5.08 -17.78 0)
+					(length 5.08)
+					(name "M13"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -5.08 -20.32 0)
+					(length 5.08)
+					(name "M12"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -5.08 -22.86 0)
+					(length 5.08)
+					(name "M11"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -5.08 -25.4 0)
+					(length 5.08)
+					(name "M10"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -5.08 -27.94 0)
+					(length 5.08)
+					(name "M9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "10"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -5.08 -30.48 0)
+					(length 5.08)
+					(name "M8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "11"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -5.08 -33.02 0)
+					(length 5.08)
+					(name "M7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "12"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -5.08 -35.56 0)
+					(length 5.08)
+					(name "M6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "13"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -5.08 -38.1 0)
+					(length 5.08)
+					(name "M5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "14"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -5.08 -40.64 0)
+					(length 5.08)
+					(name "M4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "15"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -5.08 -43.18 0)
+					(length 5.08)
+					(name "M3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "16"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -5.08 -45.72 0)
+					(length 5.08)
+					(name "M2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "17"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -5.08 -48.26 0)
+					(length 5.08)
+					(name "M1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "18"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -5.08 -50.8 0)
+					(length 5.08)
+					(name "M0"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "19"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -53.34 0)
+					(length 5.08)
+					(name "5V"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "20"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 35.56 -2.54 180)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "21"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input clock
+					(at -5.08 -12.7 0)
+					(length 5.08)
+					(name "LCLK"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "22"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input inverted
+					(at -5.08 -10.16 0)
+					(length 5.08)
+					(name "L~{OE}"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "23"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin tri_state line
+					(at 35.56 -33.02 180)
+					(length 5.08)
+					(name "LQ0"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "24"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin tri_state line
+					(at 35.56 -30.48 180)
+					(length 5.08)
+					(name "LQ1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "25"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin tri_state line
+					(at 35.56 -27.94 180)
+					(length 5.08)
+					(name "LQ2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "26"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin tri_state line
+					(at 35.56 -25.4 180)
+					(length 5.08)
+					(name "LQ3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "27"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin tri_state line
+					(at 35.56 -22.86 180)
+					(length 5.08)
+					(name "LQ4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "28"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin tri_state line
+					(at 35.56 -20.32 180)
+					(length 5.08)
+					(name "LQ5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "29"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin tri_state line
+					(at 35.56 -17.78 180)
+					(length 5.08)
+					(name "LQ6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "30"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin tri_state line
+					(at 35.56 -15.24 180)
+					(length 5.08)
+					(name "LQ7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "31"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 35.56 0 180)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "40"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Connector:Conn_01x08_Pin"
 			(pin_names
 				(offset 1.016)
@@ -11893,7 +12716,7 @@
 				(pin input inverted
 					(at -5.08 -5.08 0)
 					(length 5.08)
-					(name "~{CLK}"
+					(name "N.C."
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -12225,7 +13048,7 @@
 				(pin output line
 					(at 35.56 -20.32 180)
 					(length 5.08)
-					(name "LA2"
+					(name "N.C."
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -15337,8 +16160,12 @@
 		(uuid "fe912f00-730b-46c7-bc61-29d65ee89f72")
 	)
 	(no_connect
-		(at 29.21 387.35)
-		(uuid "820374f0-56a5-4036-bad0-6bf4bbc3fc5c")
+		(at 60.96 24.13)
+		(uuid "361b95d7-cc41-40ba-a728-35c81642c766")
+	)
+	(no_connect
+		(at 29.21 394.97)
+		(uuid "0c28a8dc-a508-4ac9-8d32-0b52f9feda13")
 	)
 	(bus_entry
 		(at 342.9 327.66)
@@ -39157,7 +39984,7 @@
 		)
 		(uuid "1af33c7e-b887-4604-a5ab-9b5d2383209f")
 	)
-	(label "~{CLK}3"
+	(label "CLK3"
 		(at 142.24 21.59 180)
 		(effects
 			(font
@@ -40017,16 +40844,6 @@
 		)
 		(uuid "3246d7f6-e5a2-4c77-a5bb-3901cf46371c")
 	)
-	(label "CLK3"
-		(at 60.96 24.13 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "32741cfd-4c55-42fa-ad57-19dab0126014")
-	)
 	(label "DM2"
 		(at 471.17 161.29 270)
 		(effects
@@ -40787,7 +41604,7 @@
 		)
 		(uuid "492cc610-1859-4ad4-8c75-cb213ae1fca8")
 	)
-	(label "~{CLK}2"
+	(label "CLK2"
 		(at 320.04 200.66 180)
 		(effects
 			(font
@@ -41277,7 +42094,7 @@
 		)
 		(uuid "549a0964-e58b-4546-8fcb-789f7fc73d62")
 	)
-	(label "~{CLK}2"
+	(label "CLK2"
 		(at 320.04 350.52 180)
 		(effects
 			(font
@@ -42207,7 +43024,7 @@
 		)
 		(uuid "6a00b490-ba15-4b12-aedd-f952298908fe")
 	)
-	(label "~{CLK}2"
+	(label "CLK2"
 		(at 320.04 275.59 180)
 		(effects
 			(font
@@ -42667,7 +43484,7 @@
 		)
 		(uuid "749ec266-9818-49ff-b9f1-3ccff7bd64b5")
 	)
-	(label "~{CLK}2"
+	(label "H0"
 		(at 29.21 389.89 0)
 		(effects
 			(font
@@ -43296,16 +44113,6 @@
 			(justify right bottom)
 		)
 		(uuid "8303c637-09a4-418b-998f-4a69ce83cb8c")
-	)
-	(label "~{CLK}3"
-		(at 29.21 394.97 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "83afb4b5-2cd4-42a5-ac70-b12a66f2f3e4")
 	)
 	(label "DD7"
 		(at 332.74 323.85 270)
@@ -47577,7 +48384,7 @@
 		)
 		(uuid "f6ac2e75-53c5-40d0-947b-3de26061517d")
 	)
-	(label "~{CLK}3"
+	(label "H0"
 		(at 60.96 21.59 180)
 		(effects
 			(font
@@ -48264,7 +49071,7 @@
 		)
 	)
 	(symbol
-		(lib_id "HCP65:Memory_32KB")
+		(lib_id "HCP65:Memory_32KB_with_Register")
 		(at 325.12 262.89 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -48280,7 +49087,7 @@
 				)
 			)
 		)
-		(property "Value" "Memory 32KB"
+		(property "Value" "Memory 32KB with Register"
 			(at 340.36 259.715 0)
 			(effects
 				(font
@@ -48289,7 +49096,7 @@
 				)
 			)
 		)
-		(property "Footprint" "HCP65_Parts:HCP65_Memory_32KB_With_Latch"
+		(property "Footprint" "HCP65_Parts:HCP65_Memory_32KB_With_Register"
 			(at 339.725 334.645 0)
 			(effects
 				(font
@@ -48307,7 +49114,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Memory 32KB"
+		(property "Description" "Memory 32KB with Register"
 			(at 340.36 288.29 0)
 			(effects
 				(font
@@ -48315,7 +49122,7 @@
 				)
 			)
 		)
-		(property "Silkscreen" "Memory 32KB"
+		(property "Silkscreen" "Memory 32KB with Register"
 			(at 340.36 290.83 0)
 			(effects
 				(font
@@ -50863,7 +51670,7 @@
 		)
 	)
 	(symbol
-		(lib_id "HCP65:Memory_32KB")
+		(lib_id "HCP65:Memory_32KB_with_Register")
 		(at 325.12 337.82 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -50879,7 +51686,7 @@
 				)
 			)
 		)
-		(property "Value" "Memory 32KB"
+		(property "Value" "Memory 32KB with Register"
 			(at 340.36 334.645 0)
 			(effects
 				(font
@@ -50888,7 +51695,7 @@
 				)
 			)
 		)
-		(property "Footprint" "HCP65_Parts:HCP65_Memory_32KB_With_Latch"
+		(property "Footprint" "HCP65_Parts:HCP65_Memory_32KB_With_Register"
 			(at 339.725 409.575 0)
 			(effects
 				(font
@@ -50906,7 +51713,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Memory 32KB"
+		(property "Description" "Memory 32KB with Register"
 			(at 340.36 363.22 0)
 			(effects
 				(font
@@ -50914,7 +51721,7 @@
 				)
 			)
 		)
-		(property "Silkscreen" "Memory 32KB"
+		(property "Silkscreen" "Memory 32KB with Register"
 			(at 340.36 365.76 0)
 			(effects
 				(font
@@ -52904,7 +53711,7 @@
 		)
 	)
 	(symbol
-		(lib_id "HCP65:Memory_32KB")
+		(lib_id "HCP65:Memory_32KB_with_Register")
 		(at 325.12 187.96 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -52920,7 +53727,7 @@
 				)
 			)
 		)
-		(property "Value" "Memory 32KB"
+		(property "Value" "Memory 32KB with Register"
 			(at 340.36 184.785 0)
 			(effects
 				(font
@@ -52929,7 +53736,7 @@
 				)
 			)
 		)
-		(property "Footprint" "HCP65_Parts:HCP65_Memory_32KB_With_Latch"
+		(property "Footprint" "HCP65_Parts:HCP65_Memory_32KB_With_Register"
 			(at 339.725 259.715 0)
 			(effects
 				(font
@@ -52947,7 +53754,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Memory 32KB"
+		(property "Description" "Memory 32KB with Register"
 			(at 340.36 213.36 0)
 			(effects
 				(font
@@ -52955,7 +53762,7 @@
 				)
 			)
 		)
-		(property "Silkscreen" "Memory 32KB"
+		(property "Silkscreen" "Memory 32KB with Register"
 			(at 340.36 215.9 0)
 			(effects
 				(font

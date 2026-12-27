@@ -85,6 +85,24 @@ Faults file, fault 2).
    In LogiCim every pixel is right at 40MHz, though the worst case above is 1ns more than its clock.  At 65MHz the
    picture is still wrong: only the first line shows, two pixels late.
 
+   Fixed in the schematic 2026-12-27, for every clock up to 65MHz:
+   - The palettes, B33, B30 and B27, are Memory 32KB with Register, a new board: Memory 32KB with Output with a
+     74LVC574 for its 74LVC573 and the 10ns IS61C256AL-10TL, on the same PCB.  Their LCLK (pin 22) is on CLK2, so a
+     palette's read has a whole clock whatever the clock is.
+   - The address selectors, in Video Memory 2MB and in B29 and B35 (Selector 18bit), are SN74CBT3257s, which add
+     about 0.25ns where the 74LVC157s added 2.5 to 5ns.
+   - B22 counts on CLK3, with everything else, and J4 pin 40 isn't joined.
+   - B1, the Video Row Latch, is clocked by H0, half the pixel clock, from J4 pin 38 (its Faults file, fault 2).
+   The PCB is still to be updated and routed, but the new board's isn't.
+   In LogiCim every pixel is right at 25.175, 40 and 65MHz.
+
+   At 65MHz there is nothing to spare.  A clock is 15.4ns.  Reading the picture's memories takes a 74LVC574's clock to
+   output (about 3ns as measured), the switch (0.25ns), the IS61WV20488FBLL-10's 10ns and the next 574's set-up: about
+   15.5ns.  A palette's read is about 15.3ns.  The 2MB memory's 10ns is its slowest, over its whole temperature and
+   voltage range, so a cool board at 3.3V should do better.
+   If 1024x768 shows wrong pixels, look here first.  An 8ns memory in Video Memory 2MB gives 2ns more, and so does
+   1024x768 with reduced blanking, which needs a 56MHz oscillator in place of the 65MHz one.
+
 
 4. IC2, the 12V to 5V linear regulator, has the whole board
 

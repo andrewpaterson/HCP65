@@ -17,3 +17,11 @@ HCP65 Video Memory 2MB - schematic faults
    Fix: pull-ups on ~CE, ~OE and ~WE in place of the 74LVC126 (the 257
    tri-stated leaves them high), or enable the two from separate, non
    overlapping signals.
+
+
+Changed for the Video Board - Memory's fault 3
+
+   2026-12-27: the address selectors, IC4 to IC8, are SN74CBT3257s in place of 74LVC157s, as IC9 and IC10 are for the
+   data.  Each runs from 5V, with its capacitor (C1, C9, C8, C7 and C6), and its ~{OE} (pin 15) is on GND.  With 5V on
+   pin 16 the switch passes a 3.3V address whole.
+   The PCB is still to be updated and routed.

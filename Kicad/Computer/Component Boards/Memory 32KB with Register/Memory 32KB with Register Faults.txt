@@ -1,0 +1,16 @@
+HCP65 Memory 32KB with Register - schematic faults
+==================================================
+
+What the board is: Memory 32KB with Output with two parts changed, for the video palettes (Video Board - Memory, B33,
+B30 and B27).  IC3 is a 74LVC574, which takes the byte on LCLK's rising edge, in place of the 74LVC573, which follows
+it while LLE is high.  IC1 is the 10ns IS61C256AL-10TL.  The Video Board - Memory's fault 3 is why.
+
+The PCB is Memory 32KB with Output's: both parts go on the same pads.  Only the text differs, so boards already made as
+Memory 32KB with Output can be used.
+
+The IS61C256AL-10TL is a commercial part: 0 to 70 C, and a 5V supply within 5%.  The 12ns part allows 10%.
+
+
+1. ISSI marks pin 1 of the TSOP away from the footprint's pin 1 (IC1)
+
+   As on Memory 32KB with Output: its Faults file, fault 1, says how the part goes on.

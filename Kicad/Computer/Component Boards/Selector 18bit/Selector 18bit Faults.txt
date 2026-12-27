@@ -1,0 +1,14 @@
+HCP65 Selector 18bit - schematic faults
+=======================================
+
+None known.
+
+
+Changed for the Video Board - Memory's fault 3
+
+   2026-12-27: IC1 to IC4 are SN74CBT3257s in place of 74LVC157s, so the board adds about 0.25ns to an address in
+   place of 2.5 to 5ns.  Each runs from 5V, with its capacitor (C1, C4, C2 and C3).  With 5V on pin 16 the switch
+   passes a 3.3V signal whole.  IC5, the 74LVC157 for the top two bits, is as it was, on 3.3V.
+   A switch has no drive of its own: what drives the input chosen drives the output's load too, a 32KB memory's address
+   pins in every place it is used (Video Board - Memory, B29 and B35, and Graphics Board, B1).
+   The PCB is still to be updated and routed.

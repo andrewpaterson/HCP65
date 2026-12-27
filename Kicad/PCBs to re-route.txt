@@ -21,6 +21,7 @@ Update and route
 [ ] Computer/Component Boards/Flags Enable Interrupt
 [ ] Computer/Component Boards/GPIO 4bit
 [ ] Computer/Component Boards/Register 8bit with IO
+[ ] Computer/Component Boards/Selector 18bit
 [ ] Computer/Component Boards/State Reader 8bit
 [ ] Computer/Coprocessor/Coprocessor Board - Additional
 [ ] Computer/Coprocessor/Coprocessor Board - Main
@@ -66,8 +67,10 @@ Update and route
 [ ] Computer/Video/Video Board - Memory
 [ ] Computer/Video/Video Board - Signals
 [ ] Computer/Video/Video Clock
+[ ] Computer/Video/Video Counter 12bit
 [ ] Computer/Video/Video Data Select
 [ ] Computer/Video/Video Device RAM Select
+[ ] Computer/Video/Video Memory 2MB
 [ ] Computer/Video/Video Pixel Advance
 [ ] Computer/Video/Video Row Latch
 [ ] Computer/Video/Video Signal Dragger
@@ -84,7 +87,6 @@ Update only: a part has changed, on the same pads and nets
 [ ] Computer/Main/Processor Reset Device
 [ ] Computer/Processor/HCP65 Device Interrupts    (only net names)
 [ ] Computer/Video/Video Address Reader
-[ ] Computer/Video/Video Counter 12bit
 [ ] Computer/Video/Video DAC
 
 
