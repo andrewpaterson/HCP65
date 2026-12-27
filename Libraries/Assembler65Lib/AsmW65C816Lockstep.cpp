@@ -105,6 +105,7 @@ size CAsmW65C816Lockstep::Run(size uiMaxSteps, size uiMemoryInterval)
 // One step on both.  Returns false if either stopped or they differ.
 //
 //////////////////////////////////////////////////////////////////////////
+//noinspection DuplicatedCode: CAsm65C64Lockstep's, over a processor of another class.
 bool CAsmW65C816Lockstep::Step(void)
 {
 	CW65C816*	pcSim;
@@ -148,6 +149,7 @@ bool CAsmW65C816Lockstep::Step(void)
 // Returns false (and notes it) if the memories or their bad access counts differ.
 //
 //////////////////////////////////////////////////////////////////////////
+//noinspection DuplicatedCode: CAsm65C64Lockstep's, over a processor of another class.
 bool CAsmW65C816Lockstep::CompareMemory(void)
 {
 	bool	bSame;
