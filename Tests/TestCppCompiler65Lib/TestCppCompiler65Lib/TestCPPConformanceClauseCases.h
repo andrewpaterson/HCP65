@@ -21660,6 +21660,74 @@ static const SConformanceCase gasConformanceClause11[] =
 		"template<class T> struct D { friend int F(D*) { return sizeof(T); } };\n"
 		"int main() { D<char> c; D<char> d; return F(A()) + F(B()) + G(1) + N::G(1) + F(&c) + F(&d); }\n"
 	},
+	//11.4 [class.protected] p1, 12.6.2 [class.base.init] p1: a derived class's constructors make its base with a protected constructor, named, by a typedef, in braces, by a pack, by a copy and where nothing names it, and its destructor destroys it; X's own members and friends make an X
+	{
+		"AccessProtectedConstructorBase", 31,
+		"class X { protected: X(int n = 1) : v(n) { } X(const X& x) : v(x.v + 1) { } ~X() { } static int Own() { X x(7); X* p = new X(1); int r = x.v + p->v; delete p; return r; } friend int F(); public: int v; };\n"
+		"int F() { X x(2); return x.v; } struct A : X { A() : X(3) { } A(const A& a) : X(a) { } }; struct B : X { typedef X Base; B() : Base(4) { } ~B() { } }; struct C : X { C() : X{5} { } }; struct D : X { };\n"
+		"template<class... T> struct E : T... { E() : T()... { } }; struct G : X { static int H() { return Own(); } void K(G* p) { p->X::~X(); } };\n"
+		"int main() { A a; A b(a); B c; C d; D e; D f(e); E<X> g; return a.v + b.v + c.v + d.v + e.v + f.v + g.v + F() + G::H() + 1; }\n"
+	},
+	//11.4 [class.protected] p1: and no X of its own
+	{
+		"AccessProtectedConstructorObjectRefused", CONFORMANCE_REFUSED,
+		"class X { protected: X() { } ~X() { } public: int v; }; struct Y : X { void F() { X x; } }; int main() { return 0; }\n"
+	},
+	//11.4 [class.protected] p1: nor by new
+	{
+		"AccessProtectedConstructorNewRefused", CONFORMANCE_REFUSED,
+		"class X { protected: X() { } }; struct Y : X { X* F() { return new X; } }; int main() { return 0; }\n"
+	},
+	//11.4 [class.protected] p1: nor a temporary, in a base's initialiser too
+	{
+		"AccessProtectedConstructorTemporaryRefused", CONFORMANCE_REFUSED,
+		"class X { protected: X(int) { } }; struct Y : X { Y() : X(X(1)) { } }; int main() { return 0; }\n"
+	},
+	//11.4 [class.protected] p1: nor from a list in braces
+	{
+		"AccessProtectedConstructorListRefused", CONFORMANCE_REFUSED,
+		"class X { protected: X(int) { } }; struct Y : X { Y() : X{1} { } void F() { X x{1}; } }; int main() { return 0; }\n"
+	},
+	//11.4 [class.protected] p1: nor a copy
+	{
+		"AccessProtectedConstructorCopyRefused", CONFORMANCE_REFUSED,
+		"class X { protected: X() { } X(const X&) { } }; struct Y : X { void F() { X x(*this); } }; int main() { return 0; }\n"
+	},
+	//11.4 [class.protected] p1: by the compiler's own copy constructor too
+	{
+		"AccessProtectedConstructorDefaultedCopyRefused", CONFORMANCE_REFUSED,
+		"class X { protected: X() = default; X(const X&) = default; }; struct Y : X { void F() { X x(*this); } }; int main() { return 0; }\n"
+	},
+	//11.4 [class.protected] p1: nor a member
+	{
+		"AccessProtectedConstructorMemberRefused", CONFORMANCE_REFUSED,
+		"class X { protected: X() { } }; struct Y : X { X x; Y() : x() { } }; int main() { return 0; }\n"
+	},
+	//12.1 [class.ctor] p4: so a class with such a member has a deleted default constructor
+	{
+		"AccessProtectedConstructorImplicitMemberRefused", CONFORMANCE_REFUSED,
+		"class X { protected: X() { } }; struct Y : X { X x; }; int main() { Y y; return 0; }\n"
+	},
+	//11.4 [class.protected] p1: nor in a friend of the derived class
+	{
+		"AccessProtectedConstructorFriendRefused", CONFORMANCE_REFUSED,
+		"class X { protected: X() { } }; struct Y : X { friend void G() { X x; } }; int main() { return 0; }\n"
+	},
+	//11.4 [class.protected] p1: nor in a class template's instance
+	{
+		"AccessProtectedConstructorInstanceRefused", CONFORMANCE_REFUSED,
+		"template<class T> class X { protected: X() { } }; template<class T> struct Y : X<T> { void F() { X<T> x; } }; int main() { Y<int> y; y.F(); return 0; }\n"
+	},
+	//11.4 [class.protected] p1: nor is an X deleted
+	{
+		"AccessProtectedDestructorDeleteRefused", CONFORMANCE_REFUSED,
+		"class X { protected: X() { } ~X() { } public: int v; }; struct Y : X { void F(X* p) { delete p; } }; int main() { return 0; }\n"
+	},
+	//11.4 [class.protected] p1: nor its destructor called
+	{
+		"AccessProtectedDestructorCallRefused", CONFORMANCE_REFUSED,
+		"class X { protected: X() { } ~X() { } public: int v; }; struct Y : X { void F(X* p) { p->~X(); } }; int main() { return 0; }\n"
+	},
 	//11 [class.access] p4: access is checked on the function overload resolution chooses, so a public overload is called beside a private one
 	{
 		"AccessOverloadChosen", 3,
