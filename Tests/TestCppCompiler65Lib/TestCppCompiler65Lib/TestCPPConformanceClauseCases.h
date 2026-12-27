@@ -24656,6 +24656,69 @@ static const SConformanceCase gasConformanceClause12[] =
 		"SpecialCopyVolatileMemberRefused", CONFORMANCE_REFUSED,
 		"struct S { int v; }; struct W { volatile S s; }; int main() { W a; W b(a); return 0; }\n"
 	},
+	//12.4 [class.dtor] p5, p8, 11.4 [class.protected] p1: a base's protected destructor and one that befriends the class are reached, a static member and an anonymous union's members aren't destroyed with the object, a delegating constructor asks nothing more, and a class that is never made or destroyed may have any member
+	{
+		"SpecialPartsDestroyedReached", 24,
+		"class P { protected: ~P() { } }; struct D : P { int a; D() : a(3) { } }; class R { ~R() { } friend struct E; }; struct E { R r; int a; E() : a(4) { } E(int n) : E() { a += n; } ~E() { } };\n"
+		"struct G { G() { } G(const G&) { } ~G() = delete; }; struct S { static G g; int a; }; struct U { union { G g; int i; }; U() : i(5) { } ~U() { } }; struct N { G g; static int f() { return 6; } };\n"
+		"int main() { D d; E e(1); S s; s.a = 1; U u; N* p = 0; return d.a + e.a + s.a + u.i + N::f() + (p ? 0 : 4); }\n"
+	},
+	//12.4 [class.dtor] p5, 12.1 [class.ctor] p4: a class with a part that can't be destroyed isn't constructible, nor is one with a part that can't be made, its constructor declared = default or not
+	{
+		"SpecialPartsDestroyedTraits", 1,
+		"class X { ~X() { } }; struct G { ~G() = delete; }; struct Y { X x; }; struct Z : X { }; struct W { G g; W() = default; }; struct I { I(int) { } }; struct J { I i; J() = default; }; struct K { I i = 1; K() = default; };\n"
+		"int main() { return !__is_constructible(Y) && !__is_constructible(Z) && !__is_constructible(W) && !__is_constructible(Y, const Y&) && !__is_constructible(J) && __is_constructible(K); }\n"
+	},
+	//12.4 [class.dtor] p5, p11: a class with a member whose destructor is private has a deleted destructor, so no variable of it is made
+	{
+		"SpecialPartPrivateDestructorRefused", CONFORMANCE_REFUSED,
+		"class X { ~X() { } }; struct Y { X x; }; int main() { Y y; return 0; }\n"
+	},
+	//12.4 [class.dtor] p5, p11: nor of one with such a base
+	{
+		"SpecialPartBasePrivateDestructorRefused", CONFORMANCE_REFUSED,
+		"class X { ~X() { } }; struct Y : X { }; int main() { Y y; return 0; }\n"
+	},
+	//12.1 [class.ctor] p4: its default constructor is deleted too, so new makes none
+	{
+		"SpecialPartDeletedDestructorNewRefused", CONFORMANCE_REFUSED,
+		"struct X { ~X() = delete; }; struct Y { X x; }; int main() { Y* y = new Y; return 0; }\n"
+	},
+	//12.4 [class.dtor] p5: a class with a member of such a class, or an array of them, is as it is
+	{
+		"SpecialPartInnerDestructorRefused", CONFORMANCE_REFUSED,
+		"class X { ~X() { } }; struct Y { X x[2]; }; struct Z { Y y; }; int main() { Z z; return 0; }\n"
+	},
+	//12.4 [class.dtor] p11: nor is one deleted
+	{
+		"SpecialPartDestructorDeleteRefused", CONFORMANCE_REFUSED,
+		"class X { ~X() { } }; struct Y { X x; }; void F(Y* p) { delete p; } int main() { return 0; }\n"
+	},
+	//12.6.2 [class.base.init] p10: a constructor the program writes destroys the members where a later one throws
+	{
+		"SpecialPartDestructorConstructorRefused", CONFORMANCE_REFUSED,
+		"class X { ~X() { } }; struct Y { X x; Y(int n) { } }; int main() { return 0; }\n"
+	},
+	//12.4 [class.dtor] p8: and a destructor it writes destroys them always
+	{
+		"SpecialPartDestructorDestructorRefused", CONFORMANCE_REFUSED,
+		"class X { ~X() { } }; struct Y : X { ~Y() { } }; int main() { return 0; }\n"
+	},
+	//12.1 [class.ctor] p4, 8.4.2 [dcl.fct.def.default] p1: one declared = default is deleted as one that isn't declared is
+	{
+		"SpecialPartDestructorDefaultedRefused", CONFORMANCE_REFUSED,
+		"class X { ~X() { } }; struct Y { X x; Y() = default; }; int main() { Y* y = new Y; return 0; }\n"
+	},
+	//8.4.2 [dcl.fct.def.default] p5: and one that would be deleted isn't defined = default after the class
+	{
+		"SpecialPartDestructorDefaultedAfterRefused", CONFORMANCE_REFUSED,
+		"class X { ~X() { } }; struct Y { X x; ~Y(); }; Y::~Y() = default; int main() { return 0; }\n"
+	},
+	//12.4 [class.dtor] p5, 14.7.1 [temp.inst] p2: a class template's instance is as any class
+	{
+		"SpecialPartDestructorInstanceRefused", CONFORMANCE_REFUSED,
+		"class X { ~X() { } }; template<class T> struct Y { T x; Y() { } }; int main() { new Y<X>; return 0; }\n"
+	},
 	//14.5.2 [temp.mem] p5, p8, 12.3.2 [class.conv.fct] p1: a conversion function template converts to each type asked for, deduced from it
 	{
 		"SpecialConversionFunctionTemplate", 15,

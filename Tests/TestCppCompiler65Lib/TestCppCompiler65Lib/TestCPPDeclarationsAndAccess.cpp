@@ -562,34 +562,6 @@ static void TestCPPDclUnknownBoundPointerRefused(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A class with a member whose destructor is deleted keeps its default
-// constructor, which C++14 deletes ([class.ctor] p4): new S is taken, and
-// S s; fails only at link, on the member's destructor's label.
-//
-//////////////////////////////////////////////////////////////////////////
-static void TestCPPSpecialDeletedMemberDestructor(void)
-{
-	const char*	szSource1 =
-		"struct M { ~M() = delete; };\n"
-		"struct S { M m; };\n"
-		"void* operator new(decltype(sizeof(0)) n);\n"
-		"S* F() { return new S; }\n"
-		"int main() { return 0; }\n";
-
-	const char*	szSource2 =
-		"struct M { ~M() = delete; };\n"
-		"struct S { M m; };\n"
-		"int main() { S s; return 0; }\n";
-
-	AssertTrue(TestCPPDeclarationsAndAccessBuilds(szSource1, TestCPPTarget65C64()));
-	AssertTrue(TestCPPDeclarationsAndAccessBuilds(szSource1, TestCPPTargetW65C816()));
-	TestCPPDeclarationsAndAccessMissing("M", szSource2, TestCPPTarget65C64());
-	TestCPPDeclarationsAndAccessMissing("M", szSource2, TestCPPTargetW65C816());
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // A member that is an array of scalars, and that a constructor doesn't
 // name, is zeroed; any other such member is left as the memory held it
 // ([class.base.init] p8 leaves both indeterminate).
@@ -778,7 +750,6 @@ void TestCPPDeclarationsAndAccess(void)
 	TestCPPDclNarrowingInArguments();
 	TestCPPDclTakenByTheCompiler();
 	TestCPPDclUnknownBoundPointerRefused();
-	TestCPPSpecialDeletedMemberDestructor();
 	TestCPPSpecialArrayMemberZeroed();
 	TestCPPSpecialArgumentTemporaries();
 	TestCPPSpecialConversionsTaken();
