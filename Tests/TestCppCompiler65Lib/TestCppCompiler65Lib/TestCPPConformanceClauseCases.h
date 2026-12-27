@@ -34596,6 +34596,29 @@ static const SConformanceCase gasConformanceClause14[] =
 		"TempAliasSpecialisationVoid", 1,
 		"template<class T> using Void = void; template<class T> using V2 = Void<T>; template<class T, class U = void> struct X { static const int v = 0; }; template<class T> struct X<T, V2<typename T::type> > { static const int v = 1; }; struct H { typedef int type; }; int main() { return X<H>::v + X<int>::v; }\n"
 	},
+	//14.8.2.1 [temp.deduct.call] p5: two bases that are instances of the template deduce nothing
+	{
+		"TempDeduceTwoBasesRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct B { }; struct D : B<int>, B<long> { }; template<class T> int F(const B<T>&) { return 1; } int main() { D d; return F(d); }\n"
+	},
+	//14.8.2.1 [temp.deduct.call] p5: nor does a pointer to such a class, a base of its base among them
+	{
+		"TempDeduceTwoBasesPointerRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct B { }; struct E : B<long> { }; struct D : B<int>, E { }; template<class T> int F(B<T>*) { return 1; } int main() { D d; return F(&d); }\n"
+	},
+	//14.8.2.1 [temp.deduct.call] p5: the template is no candidate, so another function is called, and written arguments or a cast say which
+	{
+		"TempDeduceTwoBasesOther", 7,
+		"template<class T> struct B { }; struct D : B<int>, B<long> { }; template<class T> int F(const B<T>&) { return 1; } template<class T> int G(const B<T>*) { return 1; } int G(...) { return 3; }\n"
+		"int main() { D d; return G(&d) + F<int>(d) + F<long>(d) + F(B<char>()) + F(static_cast<B<int>&>(d)); }\n"
+	},
+	//14.8.2.1 [temp.deduct.call] p4: one virtual base reached twice is one, and an instance's own bases aren't looked at
+	{
+		"TempDeduceOneBaseTwice", 8,
+		"template<class T> struct B { char c; }; struct X : virtual B<char[2]> { }; struct Y : virtual B<char[2]> { }; struct D : X, Y { }; template<class T> int F(const B<T>&) { return sizeof(T); }\n"
+		"template<class... T> struct Q; template<> struct Q<> { }; template<class T, class... U> struct Q<T, U...> : Q<U...> { }; struct E : Q<int, char, long> { }; template<class... T> int G(const Q<T...>&) { return sizeof...(T) * 2; }\n"
+		"int main() { D d; E e; return F(d) + G(e); }\n"
+	},
 	//14.5.2 [temp.mem] p2: a local class has no member templates
 	{
 		"TempLocalClassMemberTemplateRefused", CONFORMANCE_REFUSED,

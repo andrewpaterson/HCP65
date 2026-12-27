@@ -3721,3 +3721,18 @@ int main() { return X<B<char*> >::v + X<B<char(*)[2]> >::v + X<B<char> >::v; }
 
 ### TempAliasSpecialisationVoid | 1 | 14.5.5.1 [temp.class.spec.match] p2: what an alias whose type doesn't show it is written with must still be a type
 template<class T> using Void = void; template<class T> using V2 = Void<T>; template<class T, class U = void> struct X { static const int v = 0; }; template<class T> struct X<T, V2<typename T::type> > { static const int v = 1; }; struct H { typedef int type; }; int main() { return X<H>::v + X<int>::v; }
+
+### TempDeduceTwoBasesRefused | REFUSED | 14.8.2.1 [temp.deduct.call] p5: two bases that are instances of the template deduce nothing
+template<class T> struct B { }; struct D : B<int>, B<long> { }; template<class T> int F(const B<T>&) { return 1; } int main() { D d; return F(d); }
+
+### TempDeduceTwoBasesPointerRefused | REFUSED | 14.8.2.1 [temp.deduct.call] p5: nor does a pointer to such a class, a base of its base among them
+template<class T> struct B { }; struct E : B<long> { }; struct D : B<int>, E { }; template<class T> int F(B<T>*) { return 1; } int main() { D d; return F(&d); }
+
+### TempDeduceTwoBasesOther | 7 | 14.8.2.1 [temp.deduct.call] p5: the template is no candidate, so another function is called, and written arguments or a cast say which
+template<class T> struct B { }; struct D : B<int>, B<long> { }; template<class T> int F(const B<T>&) { return 1; } template<class T> int G(const B<T>*) { return 1; } int G(...) { return 3; }
+int main() { D d; return G(&d) + F<int>(d) + F<long>(d) + F(B<char>()) + F(static_cast<B<int>&>(d)); }
+
+### TempDeduceOneBaseTwice | 8 | 14.8.2.1 [temp.deduct.call] p4: one virtual base reached twice is one, and an instance's own bases aren't looked at
+template<class T> struct B { char c; }; struct X : virtual B<char[2]> { }; struct Y : virtual B<char[2]> { }; struct D : X, Y { }; template<class T> int F(const B<T>&) { return sizeof(T); }
+template<class... T> struct Q; template<> struct Q<> { }; template<class T, class... U> struct Q<T, U...> : Q<U...> { }; struct E : Q<int, char, long> { }; template<class... T> int G(const Q<T...>&) { return sizeof...(T) * 2; }
+int main() { D d; E e; return F(d) + G(e); }
