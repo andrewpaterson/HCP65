@@ -1,6 +1,11 @@
 Clock Hold V1 to V2 - schematic faults
 ======================================
 
+Retired 2026-12-27.  The Processor Board's next PCB has sockets of its own for the W65C816 Clock Hold (B22) and Hold
+Count (B23) boards, so this adapter isn't needed and its PCB won't be routed again.  The project is kept as a record.
+Fault 1 stays as it is.  The Hold Count board of 2026-12-27 also has an input on B23 pin 23 (~{Main}), which this
+adapter leaves open: don't use the two together.
+
 From the socket review of 2026-11-23.  This adapter maps an old (V1) Clock Hold socket onto the current W65C816 Clock
 Hold (B22) and Hold Count (B23) boards.  Every input the two new boards needed then is mapped: CLK IN, ~Reset,
 ~Hold High (from B23's L=C), H0-H3, CHP and ~CHP, and power.  The old socket's pinout couldn't be checked: there is
