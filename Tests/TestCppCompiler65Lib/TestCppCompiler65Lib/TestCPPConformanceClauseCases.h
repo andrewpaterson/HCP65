@@ -27793,6 +27793,60 @@ static const SConformanceCase gasConformanceClause13[] =
 		"struct A { template<class T> int f(const T*) { return 7; } }; struct D : A { using A::f; int f(int) { return 1; } };\n"
 		"int main() { D d; int i = 0; return d.f(&i) + d.f(2); }\n"
 	},
+	//13.3.3 [over.match.best] p1: a template's instance is compared with the functions argument by argument: better in one and as good in the rest it is called, as good in all the function is, and it is called where the functions are ambiguous and it is better than each
+	{
+		"OverTemplateBesideFunctions", 12143,
+		"template<class T> int F(T, long) { return 1; } int F(long, long) { return 2; } int F(long, int) { return 3; } int F(int, int) { return 4; }\n"
+		"template<class T> int G(T, T) { return 3; } int G(int, long) { return 1; } int G(long, int) { return 2; } int H(long, long) { return 2; } template<class T> int H(T, long) { return 1; }\n"
+		"int main() { return H(1, 2L) * 10000 + H(1L, 2L) * 1000 + F(1, 2L) * 100 + F(1, 2) * 10 + G(1, 1); }\n"
+	},
+	//3.4.2 [basic.lookup.argdep] p3: the templates of a name only the arguments' namespaces declare are candidates beside its functions
+	{
+		"OverTemplateBesideFunctionsOfNamespace", 1212,
+		"namespace N { struct A { }; template<class T> int F(A, T, long) { return 1; } int F(A, long, long) { return 2; } template<class T> int G(A, T*) { return 1; } int G(A, int) { return 2; } }\n"
+		"int main() { N::A a; int n = 1; return F(a, 1, 2L) * 1000 + F(a, 1L, 2L) * 100 + G(a, &n) * 10 + G(a, n); }\n"
+	},
+	//13.3.3 [over.match.best] p2: a template better for the first argument and a function better for the second
+	{
+		"OverTemplateCrossesFunctionRefused", CONFORMANCE_REFUSED,
+		"template<class T> int F(T, int) { return 1; } int F(long, long) { return 2; } int main() { return F(1, 2L); }\n"
+	},
+	//13.3.3 [over.match.best] p2: the function declared first
+	{
+		"OverTemplateCrossesFunctionBeforeRefused", CONFORMANCE_REFUSED,
+		"int F(long, long) { return 2; } template<class T> int F(T, int) { return 1; } int main() { return F(1, 2L); }\n"
+	},
+	//13.3.3.2 [over.ics.rank] p3: the template's parameter a reference, an exact match too
+	{
+		"OverTemplateCrossesFunctionReferenceRefused", CONFORMANCE_REFUSED,
+		"template<class T> int F(const T&, int) { return 1; } int F(long, long) { return 2; } int main() { return F(1, 2L); }\n"
+	},
+	//13.3.3 [over.match.best] p2: a call in a template's instance
+	{
+		"OverTemplateCrossesFunctionInInstanceRefused", CONFORMANCE_REFUSED,
+		"template<class T> int F(T, int) { return 1; } int F(long, long) { return 2; } template<class U> int H(U u) { return F(u, 2L); } int main() { return H(1); }\n"
+	},
+	//13.3.3 [over.match.best] p2: both found in the arguments' namespace
+	{
+		"OverTemplateCrossesFunctionOfNamespaceRefused", CONFORMANCE_REFUSED,
+		"namespace N { struct A { }; template<class T> int F(A, T, int) { return 1; } int F(A, long, long) { return 2; } } int main() { N::A a; return F(a, 1, 2L); }\n"
+	},
+	//13.3.3 [over.match.best] p2: functions ambiguous between themselves, and a template no better than them
+	{
+		"OverTemplateBesideAmbiguousFunctionsRefused", CONFORMANCE_REFUSED,
+		"int F(int, long, int) { return 1; } int F(long, int, int) { return 2; } template<class T> int F(T, T, long) { return 3; } int main() { return F(1, 1, 1); }\n"
+	},
+	//8.4.3 [dcl.fct.def.delete] p2: a deleted function as good as the template is the one chosen
+	{
+		"OverTemplateBesideDeletedFunctionRefused", CONFORMANCE_REFUSED,
+		"int F(long) = delete; template<class T> int F(T, int = 0) { return 3; } int main() { return F(1L); }\n"
+	},
+	//14.8.2 [temp.deduct] p8: an ambiguous call in a function template's type takes it out of the call
+	{
+		"OverTemplateCrossesFunctionSfinae", 72,
+		"template<class T> int F(T, int) { return 1; } int F(long, long) { return 2; } template<class T> auto G(T t) -> decltype(F(t, 2L)) { return 3; } int G(...) { return 7; }\n"
+		"int main() { return G(1) * 10 + F(1L, 2L); }\n"
+	},
 	//13.3.3.2 [over.ics.rank] p3: two reference bindings to a function lvalue: binding an lvalue reference is better than binding an rvalue reference
 	{
 		"OverRankFunctionLvalueReference", 1,
