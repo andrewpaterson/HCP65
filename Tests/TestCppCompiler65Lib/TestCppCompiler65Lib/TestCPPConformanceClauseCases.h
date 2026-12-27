@@ -36017,6 +36017,80 @@ static const SConformanceCase gasConformanceClause14[] =
 		"template<class T> using Al = B<T>;\n"
 		"struct D : B<int> { }; template<class T> int F(Al<T>** b) { return 1; } int F(...) { return 2; } int main() { D* d = 0; return F(&d); }\n"
 	},
+	//14.6 [temp.res] p3: with typename each is taken; a base, and a class after its key, are types without it
+	{
+		"TempTypenameWritten", 15,
+		"template<class T> struct D { typedef int type; }; struct Q { struct type { int v; }; struct X { int Get(int n) { return n; } }; }; template<class T> struct C : T::type { typename D<T>::type n; typename D<T>::type F(typename D<T>::type m) { return m; } typedef typename T::X X; friend struct T::X; };\n"
+		"template<class T> typename D<T>::type G(T t) { return 4; } int main() { C<Q> c; C<Q>::X x; c.v = 1; c.n = 2; return c.v + c.n + c.F(3) + G(1) + x.Get(5); }\n"
+	},
+	//14.6 [temp.res] p3: a data member's type
+	{
+		"TempTypenameMemberRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct D { typedef int type; }; template<class T> struct C { D<T>::type n; }; int main() { return 0; }\n"
+	},
+	//14.6 [temp.res] p3: a member of a type parameter itself, const
+	{
+		"TempTypenameParameterMemberRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct C { const T::type* n; }; int main() { return 0; }\n"
+	},
+	//14.6 [temp.res] p3: a member function's result
+	{
+		"TempTypenameResultRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct D { typedef int type; }; template<class T> struct C { D<T>::type F(); }; int main() { return 0; }\n"
+	},
+	//14.6 [temp.res] p3: a member function's parameter
+	{
+		"TempTypenameArgumentRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct D { typedef int type; }; template<class T> struct C { void F(D<T>::type n); }; int main() { return 0; }\n"
+	},
+	//14.6 [temp.res] p3: a function template's result
+	{
+		"TempTypenameFunctionResultRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct D { typedef int type; }; template<class T> D<T>::type F(T t) { return 1; } int main() { return 0; }\n"
+	},
+	//14.6 [temp.res] p3: a typedef's type
+	{
+		"TempTypenameTypedefRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct D { typedef int type; }; template<class T> struct C { typedef D<T>::type X; }; int main() { return 0; }\n"
+	},
+	//14.6 [temp.res] p3: a static member's
+	{
+		"TempTypenameStaticMemberRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct D { typedef int type; }; template<class T> struct C { static D<T>::type n; }; int main() { return 0; }\n"
+	},
+	//14.6 [temp.res] p3: a template parameter's
+	{
+		"TempTypenameTemplateParameterRefused", CONFORMANCE_REFUSED,
+		"template<class T, T::type N> struct C { }; int main() { return 0; }\n"
+	},
+	//14.6.2.1 [temp.dep.type] p9: a typedef of a dependent type is one
+	{
+		"TempTypenameOfTypedefRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct D { typedef int type; }; template<class T> struct C { typedef D<T> B; B::type n; }; int main() { return 0; }\n"
+	},
+	//14.6.2.1 [temp.dep.type] p4, p9: a class of the class template isn't the one being defined
+	{
+		"TempTypenameOfMemberClassRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct C { struct In { typedef int X; }; In::X n; }; int main() { return 0; }\n"
+	},
+	//14.6.2.1 [temp.dep.type] p1: nor is another instance of it
+	{
+		"TempTypenameOtherInstanceRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { struct In { }; A<T*>::In n; }; int main() { return 0; }\n"
+	},
+	//14.6 [temp.res] p3: the result of a member defined outside its class, before the name says whose it is
+	{
+		"TempTypenameOutsideResultRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { struct In { int v; }; In F(); }; template<class T> A<T>::In A<T>::F() { In i = { 1 }; return i; } int main() { return 0; }\n"
+	},
+	//14.6.2.1 [temp.dep.type] p1: the members of the class template being defined need no typename, in its members' definitions outside it whatever they call its parameters, of a partial specialisation and of a member template; nor do an instance's whose arguments name no parameter, nor a base's that depends on none
+	{
+		"TempTypenameNotNeeded", 96,
+		"template<class T> struct D { typedef int type; }; struct S { struct In { int v; In(int n) : v(n) { } }; }; template<class T> struct C : D<char> { struct In { typedef int X; X a; In::X b; }; int F(C::In i); int G(C<T>::In i); int H() { D<int>::type n = 6; C::type m = S::In(3).v; return n + m; } };\n"
+		"template<class U> int C<U>::F(C<U>::In i) { return i.a; } template<class U> int C<U>::G(In i) { return i.b; } template<class T> struct B; template<class T> struct B<T*> { struct In { int v; }; int F(In i); }; template<class U> int B<U*>::F(B<U*>::In i) { return i.v; }\n"
+		"template<class T> struct A { template<class U> struct E { struct In { int v; }; int F(In i); }; }; template<class X> template<class Y> int A<X>::E<Y>::F(A<X>::E<Y>::In i) { return i.v; }\n"
+		"int main() { C<int> c; C<int>::In i; i.a = 50; i.b = 7; B<int*> p; B<int*>::In q; q.v = 20; A<int>::E<char> e; A<int>::E<char>::In r; r.v = 10; return c.F(i) + c.G(i) + c.H() + p.F(q) + e.F(r); }\n"
+	},
 };
 
 
