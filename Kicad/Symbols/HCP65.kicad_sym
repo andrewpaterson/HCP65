@@ -75612,11 +75612,11 @@
 					)
 				)
 			)
-			(pin no_connect line
-				(at -5.08 -30.48 0)
+			(pin input line
+				(at -5.08 -12.7 0)
 				(length 5.08)
 				(hide yes)
-				(name "N.C."
+				(name "~{Reset}"
 					(effects
 						(font
 							(size 1.27 1.27)

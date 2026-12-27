@@ -106,6 +106,9 @@ HCP65 Graphics Board - schematic faults
    stopped, or the write strobes made into the counters' clock while idle),
    or counters that load without a clock.
 
+   Fixed 2026-12-27 on the Graphics Signals board: while the board is idle its CLK1 is Main CLK (IC3, a 74LVC1G157),
+   so the counters are clocked twice in a register's write.  Nothing changes on this board.
+
 7. ~{Load Count Start} never goes low
 
    On the Graphics Signals board IC3 (74LVC74) is clocked by Write Start with
@@ -122,6 +125,9 @@ HCP65 Graphics Board - schematic faults
    held until the count's clock has had an edge; see the fault before this
    one, as the load needs that edge too.
 
+   Fixed 2026-12-27 on the Graphics Signals board: ~{Load Count Start} is low for the whole of the write to Start,
+   with CLK1 running, and the copy starts as the write ends.  Nothing changes on this board.
+
 8. Transparency Enable is the wrong way up
 
    On the Graphics Transparency board IC6 (74LVC1G32) ORs Transparency Enable
@@ -132,6 +138,9 @@ HCP65 Graphics Board - schematic faults
    transparent colour is left out.
 
    Fix: F0 through an inverter, or the flag documented as "opaque".
+
+   Fixed 2026-12-27 on the Graphics Transparency board: a spare inverter turns the flag over (IC2, pins 9 and 8), so
+   bit 0 set leaves the transparent colour out, as the emulated board has it.
 
 9. Which way round the four clocks run depends on when Start is written
 
@@ -153,6 +162,9 @@ HCP65 Graphics Board - schematic faults
 
    Fix: Running taken through a flip-flop on one edge of Main CLK before it
    releases the clocks.
+
+   Fixed 2026-12-27 on the Graphics Signals board: its clocks always run, and CLK3 follows CLK0, so the order is
+   always CLK0, CLK1, CLK2, CLK3.  A copy starts on the CLK3 after Start's write ends.
 
 10. The processor can reach only half of each offset table, and not the same half
 
@@ -198,6 +210,10 @@ HCP65 Graphics Board - schematic faults
    on, keeping the entry before.  LLE has to move to another clock with it;
    its timing hasn't been worked through.
 
+   Fixed 2026-12-27 on the Graphics Signals board in place of the fix above: ~{Done} stops the copy at the next CLK3
+   edge, which is the end of the write under way.  N bytes need a stop count of start + N, and the last is written in
+   full. B5 and LLE stay on CLK1.
+
 12. AD15 and AD16 are swapped at the Device Buffer
 
    The slot's AD15 (J5 A19) is on B16 pin 19 (A16_{IN}) and AD16 (J5 A20) on
@@ -234,11 +250,8 @@ Also, not wiring faults but what the board does as drawn:
   - ~{Done} is a level: it stays low while the count is the stop count.
     Until one of them changes, Running can't be set again and the interrupt
     comes back on the next Main CLK after it is cleared.
-  - Nothing resets Running: after power on it can be set, and the board
-    copying.
-  - A transparent pixel leaves the internal data bus undriven through the
-    write half (the holding latch's outputs are enabled by ~{Write}), while
-    the comparator that decides transparency is reading it.
+  - Nothing reset Running, so that after power on the board could be copying.  Since 2026-12-27 the Graphics Signals
+    board has ~{Reset} on its pin 7 (B19), which stops a copy.
   - The count is 15 bits: C15 isn't connected and the comparator's C15 is
     grounded, so a stop count with bit 15 set is never reached.  The emulated
     board ignores bit 15 of the start and stop counts.
@@ -262,8 +275,8 @@ with them (see each one's Faults file in Component Boards):
   - Counter 24bit: its upper 20 bits count whether or not Count Enable is
     high, whenever the low nibble is $F.
   - Counter 16bit with IO: the same as the Counter 24bit, on its upper 12
-    bits.  The count's clock only runs while it is counting here, so it does
-    no harm.
+    bits.  Fixed on that board 2026-12-27, as the count's clock runs while the
+    board is idle now.
 
 
 Found in the socket review of 2026-11-23
@@ -280,6 +293,8 @@ possible ones:
    ~Write, so in a write it passes the floating MD bus back onto itself, and the byte written survives only on bus
    charge and the three-gate delay on Graphics Main Data's ~OEA.  A holding latch needs LE high during the read and
    falling at its end, which is Main Read with active-high polarity.
+
+   Fixed 2026-12-27 on the Graphics Transparency board (its fault 1).
 
 15. Possible: B4 and B14 drive AM together for a few ns at each write-to-read change
 

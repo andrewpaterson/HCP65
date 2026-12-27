@@ -10723,7 +10723,7 @@
 							)
 						)
 					)
-					(number "4"
+					(number "9"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -10767,11 +10767,11 @@
 						)
 					)
 				)
-				(pin no_connect line
-					(at -5.08 -30.48 0)
+				(pin input line
+					(at -5.08 -12.7 0)
 					(length 5.08)
 					(hide yes)
-					(name "N.C."
+					(name "~{Reset}"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -10797,7 +10797,7 @@
 							)
 						)
 					)
-					(number "9"
+					(number "4"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -23252,7 +23252,7 @@
 		)
 		(uuid "0943b4eb-b0f0-4ba8-8620-9ab037d00582")
 	)
-	(label "DD1"
+	(label "DD6"
 		(at 59.69 176.53 180)
 		(effects
 			(font
@@ -23342,7 +23342,7 @@
 		)
 		(uuid "0d0724bb-a7cb-4c58-a8e3-1d70959b0b82")
 	)
-	(label "DD7"
+	(label "DD0"
 		(at 59.69 191.77 180)
 		(effects
 			(font
@@ -23812,7 +23812,7 @@
 		)
 		(uuid "1fcdfb5f-e888-4b5c-9c9a-4bf7a43c0d48")
 	)
-	(label "DD2"
+	(label "DD5"
 		(at 59.69 179.07 180)
 		(effects
 			(font
@@ -24052,7 +24052,7 @@
 		)
 		(uuid "2ce565dc-902b-4ac8-a96d-59f44a7ad41e")
 	)
-	(label "DD5"
+	(label "DD2"
 		(at 59.69 186.69 180)
 		(effects
 			(font
@@ -24872,7 +24872,7 @@
 		)
 		(uuid "5431dcbc-ef39-4b6e-bd5a-0602da82f293")
 	)
-	(label "DD0"
+	(label "DD7"
 		(at 59.69 173.99 180)
 		(effects
 			(font
@@ -27462,7 +27462,7 @@
 		)
 		(uuid "cb9ce710-30d3-496f-9acd-ec4aaef3fed7")
 	)
-	(label "DD4"
+	(label "DD3"
 		(at 59.69 184.15 180)
 		(effects
 			(font
@@ -27952,7 +27952,7 @@
 		)
 		(uuid "e1fd2bb8-9f0d-40ae-a651-7970b137567c")
 	)
-	(label "DD6"
+	(label "DD1"
 		(at 59.69 189.23 180)
 		(effects
 			(font
@@ -28022,7 +28022,7 @@
 		)
 		(uuid "e75d6bac-8401-4918-a9dd-eaaf7794f45e")
 	)
-	(label "DD3"
+	(label "DD4"
 		(at 59.69 181.61 180)
 		(effects
 			(font
@@ -28632,6 +28632,16 @@
 			(justify right bottom)
 		)
 		(uuid "f5d367ec-6d0b-4a8c-99ba-28c2496d370a")
+	)
+	(label "~{Reset}"
+		(at 151.13 267.97 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "510c2371-efe3-4721-9bf8-836cce030865")
 	)
 	(global_label "AM22"
 		(shape tri_state)

@@ -13,6 +13,7 @@ Update and route
 [ ] Computer/Audio/Audio Board
 [ ] Computer/Blitter/Blitter Board
 [ ] Computer/Component Boards/Counter 16bit
+[ ] Computer/Component Boards/Counter 16bit with IO
 [ ] Computer/Component Boards/Counter 24bit
 [ ] Computer/Component Boards/Data and Signal Buffer
 [ ] Computer/Component Boards/Device Buffer
@@ -29,6 +30,8 @@ Update and route
 [ ] Computer/Coprocessor/Coprocessor Memory Select
 [ ] Computer/Coprocessor/Coprocessor Support
 [ ] Computer/Graphics/Graphics Board
+[ ] Computer/Graphics/Graphics Signals
+[ ] Computer/Graphics/Graphics Transparency
 [ ] Computer/LCD/LCD Board
 [ ] Computer/LCD/LCD Display
 [ ] Computer/Main/Clock Device

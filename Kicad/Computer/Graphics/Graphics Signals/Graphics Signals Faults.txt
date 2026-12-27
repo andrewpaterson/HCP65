@@ -1,7 +1,7 @@
 Graphics Signals - schematic faults
 ===================================
 
-From the socket review of 2026-11-23.  The board's own circuit hasn't been reviewed.
+From the socket review of 2026-11-23.  The board's own circuit was gone through 2026-12-27.
 
 1. ~Done is on a pin the socket symbol doesn't connect (pin 9)
 
@@ -13,8 +13,38 @@ From the socket review of 2026-11-23.  The board's own circuit hasn't been revie
 
    Fix: put ~Done on pin 9 in the symbol and update both host boards.
 
-   Fixed in the library 2026-12-25 and on the Graphics Board 2026-12-27.  The Blitter Board is still to be changed (its
-   fault 2).
+   Fixed in the library 2026-12-25 and on the Graphics and Blitter Boards 2026-12-27.
+
+2. The board drives ~{Main RD} and ~{Main WD} when it isn't copying (IC6)
+
+   IC6's two buffers were enabled by ~{Main Access} alone.  That is low whenever this board's processor may use main
+   memory, and on Mainboard Small it is always low.  The other boards on the main bus drive it only while they also
+   want it (~{Main}).
+
+   Effect: an idle Graphics or Blitter Board holds both strobes high against the processor's, so the processor can't
+   write main memory or read it.
+
+   Fixed in the schematic 2026-12-27: IC11's fourth gate ORs ~{Counting} with ~{Main Access} for IC6 pins 1 and 4.
+   The PCB is still to be updated and routed.
+
+
+Changed for the Graphics and Blitter Boards' faults
+---------------------------------------------------
+
+   2026-12-27, for the Blitter Board's faults 4, 5, 7 and 8 and the Graphics Board's 6, 7, 9 and 11:
+
+   - IC10, the clock divider, always runs, and its second half follows the first, so the order is always CLK0, CLK1,
+     CLK2, CLK3.
+   - IC3 is a 74LVC1G157 in place of a 74LVC74.  CLK1 (J7 pin 22) is Main CLK while the board is idle, for the
+     counters' loads, and the divider's while it copies.  It changes over with both low.
+   - ~{Load Count Start} is ~{Write Start} (NT3).
+   - IC2's first half is set as the write to Start ends and cleared by ~{Done} or ~{Reset}; its second, Counting,
+     follows it at each CLK3, so the last write isn't cut short.
+   - IC5 is a 74LVC2G08 in place of a 74LVC1G08, for ~{Done} and ~{Reset}.  J7 pin 7 is ~{Reset}.
+
+   In LogiCim, with Main CLK at 20MHz, a write to a register lasts 114ns and has two Main CLK edges in it, and what is
+   read from main memory is steady for 19ns before it is taken.  A write shorter than two Main CLKs could miss its
+   load. The PCB is still to be updated and routed.
 
 Checked and not a fault: pin 31 (~MCLK) is driven on this board (IC9's ~Y through R2) and only used here, so the hosts
 leaving it open is harmless.

@@ -14,3 +14,10 @@ From the socket review of 2026-11-23.  The board's own circuit hasn't been revie
 
    Fix: LE needs to be high during the read and fall at its end, which is Main Read with active-high polarity: invert
    it here or on the hosts.  See Graphics Board Faults.txt, fault 14.
+
+   Fixed in the schematic 2026-12-27: a spare inverter (IC2 pins 5 and 6) makes Main Read, which is IC4's LE and also
+   its ~{OE}.  The latch takes the byte as the read ends and drives MD until the next read, so MD doesn't float while
+   the comparator reads it, in a transparent byte's write either.  ~{Write} (J7 pin 3) isn't used now.
+
+   Another (pins 9 and 8) makes ~{Transparency Enable} for IC6, so that the flag set leaves the transparent colour out
+   (Graphics Board's fault 8 and Blitter Board's 6).  The PCB is still to be updated and routed.

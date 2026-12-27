@@ -4499,10 +4499,6 @@
 		(uuid "0b5696e2-2d7c-4f80-8dd1-144d88ec3988")
 	)
 	(no_connect
-		(at 128.27 36.83)
-		(uuid "1de34971-7295-447e-9d95-f6e4573bc6a7")
-	)
-	(no_connect
 		(at 128.27 39.37)
 		(uuid "4b98f99d-dd16-4497-b25e-597cb2f54399")
 	)
@@ -4517,10 +4513,6 @@
 	(no_connect
 		(at 69.85 148.59)
 		(uuid "e267738f-7060-483f-8078-5fe03bc06caa")
-	)
-	(no_connect
-		(at 128.27 34.29)
-		(uuid "e6940d3a-7a59-46bb-b9dd-e4449f39bee3")
 	)
 	(no_connect
 		(at 69.85 151.13)
@@ -4946,7 +4938,7 @@
 		)
 		(uuid "388ccd46-9157-41e4-a489-30860a72c1dd")
 	)
-	(label "Transparency Enable"
+	(label "~{Transparency Enable}"
 		(at 240.03 90.17 180)
 		(effects
 			(font
@@ -5056,7 +5048,7 @@
 		)
 		(uuid "533cb7ab-ce30-4123-87d9-4300d415a25f")
 	)
-	(label "GND"
+	(label "Transparency Enable"
 		(at 102.87 36.83 180)
 		(effects
 			(font
@@ -5646,7 +5638,7 @@
 		)
 		(uuid "d5fbc400-8354-4407-a9eb-7100bc8351ec")
 	)
-	(label "~{Write}"
+	(label "Main Read"
 		(at 152.4 62.23 180)
 		(effects
 			(font
@@ -5696,7 +5688,7 @@
 		)
 		(uuid "e52f0e4f-8e24-415b-ad17-dcb1d12fecad")
 	)
-	(label "GND"
+	(label "~{Main Read}"
 		(at 102.87 34.29 180)
 		(effects
 			(font
@@ -5716,7 +5708,7 @@
 		)
 		(uuid "efa7b2a6-bf3d-4598-8978-1cab4f432eaa")
 	)
-	(label "~{Main Read}"
+	(label "Main Read"
 		(at 152.4 64.77 180)
 		(effects
 			(font
@@ -5775,6 +5767,26 @@
 			(justify right bottom)
 		)
 		(uuid "fe7927d9-32b7-4629-bf41-ced93d24d666")
+	)
+	(label "Main Read"
+		(at 128.27 34.29 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "a4e10554-8339-4e72-a52e-74f912123311")
+	)
+	(label "~{Transparency Enable}"
+		(at 128.27 36.83 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "bfa2e291-bbc0-4cc6-9c62-7e70bde82f70")
 	)
 	(global_label "D6"
 		(shape tri_state)

@@ -1,4 +1,4 @@
-; Tests the Graphics Board's registers, offset tables and a copy, in device socket 19 (Device.inc).
+; Tests the Graphics Board's registers, offset tables and two copies, in device socket 19 (Device.inc).
 
 
 SLOT				= 0x0000
@@ -66,4 +66,22 @@ STOP				= SLOT + 0x40E
 		.word 0x0121, READ_MAIN, 0xFF, 0x34			; 22
 		.word 0x0122, READ_MAIN, 0xFF, 0x56			; 23
 		.word 0x0123, READ_MAIN, 0xFF, 0x78			; 24
+
+		; The same bytes to $400130, but for those that are the transparent colour; the byte after them stays.
+		.word 0x0130, WRITE_MAIN, 0xEE, 0
+		.word 0x0131, WRITE_MAIN, 0xEE, 0
+		.word 0x0132, WRITE_MAIN, 0xEE, 0
+		.word 0x0133, WRITE_MAIN, 0xEE, 0
+		.word 0x0134, WRITE_MAIN, 0xEE, 0
+		.word COLOUR, WRITE, 0x34, 0
+		.word FLAGS, WRITE, 0x41, 0
+		.word SOURCE, WRITE, 0x10, 0
+		.word DEST, WRITE, 0x30, 0
+		.word START, WRITE, 1, 0
+		.word COUNT, READ, 0xFF, 0x04				; 25
+		.word 0x0130, READ_MAIN, 0xFF, 0x12			; 26
+		.word 0x0131, READ_MAIN, 0xFF, 0xEE			; 27: transparent.
+		.word 0x0132, READ_MAIN, 0xFF, 0x56			; 28
+		.word 0x0133, READ_MAIN, 0xFF, 0x78			; 29
+		.word 0x0134, READ_MAIN, 0xFF, 0xEE			; 30: past the end.
 		.word 0, LAST, 0, 0

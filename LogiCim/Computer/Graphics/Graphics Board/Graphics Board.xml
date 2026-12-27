@@ -19,7 +19,7 @@
     <Include file="../Graphics Main Data/Graphics Main Data.xml"/>
     <Include file="../Graphics Signals/Graphics Signals.xml"/>
     <Include file="../Graphics Transparency/Graphics Transparency.xml"/>
-    <Schematic file="../../../../Kicad/Computer/Graphics/Graphics Board/Graphics Board.kicad_sch" madeWith="12" contents="-4971070767612826801" converted="3823909617439090701" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Graphics/Graphics Board/Graphics Board.kicad_sch" madeWith="12" contents="5443439674675959106" converted="7260108513827730320" pinsPlaced="false">
       <Connector reference="J5" pins="98">
         <ConnectorPin number="B1" x="33.020000000000003" y="92.709999999999994" supply="12V"/>
         <ConnectorPin number="B2" x="33.020000000000003" y="95.25" supply="GND"/>
@@ -682,7 +682,7 @@
           <Pin name="Write Start" alignment="left" anchour="negative" weight="1"/>
           <Pin name="J7-4" alignment="left" anchour="negative" weight="2" inverting="true"/>
           <Pin name="~{Main Access}" alignment="left" anchour="negative" weight="3" inverting="true"/>
-          <Pin name="J7-7" alignment="left" anchour="negative" weight="7"/>
+          <Pin name="~{Reset}" alignment="left" anchour="negative" weight="7"/>
           <Pin name="Transparent" alignment="left" anchour="negative" weight="4"/>
           <Pin name="~{Done}" alignment="left" anchour="negative" weight="9"/>
           <Pin name="~{Read}" alignment="right" anchour="negative" weight="12" inverting="true"/>
@@ -1221,6 +1221,7 @@
       <Tunnel name="~{Reset}" x="231" y="26" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}" x="160" y="35" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}" x="349" y="9" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
+      <Tunnel name="~{Reset}" x="-22" y="230" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Reset}" x="274" y="122" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="4.1035714285714286" bottom="0.82857142857142851"/>
       <Tunnel name="~{Device Select}" x="197" y="16" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="8.1035714285714278" bottom="0.82857142857142851"/>
       <Tunnel name="~{Device Select}" x="93" y="56" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="8.1035714285714278" bottom="0.82857142857142851"/>

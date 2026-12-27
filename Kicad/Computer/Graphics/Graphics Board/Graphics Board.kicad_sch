@@ -13203,11 +13203,11 @@
 						)
 					)
 				)
-				(pin no_connect line
-					(at -5.08 -30.48 0)
+				(pin input line
+					(at -5.08 -12.7 0)
 					(length 5.08)
 					(hide yes)
-					(name "N.C."
+					(name "~{Reset}"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -40729,6 +40729,16 @@
 			(justify right bottom)
 		)
 		(uuid "11a3fdb8-d558-4d8c-a814-5ba25848a440")
+	)
+	(label "~{Reset}"
+		(at 26.67 262.89 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "d2f75d10-8cab-4ee3-98ac-b4bbf124f24c")
 	)
 	(global_label "AM8"
 		(shape tri_state)
