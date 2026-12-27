@@ -38097,4 +38097,24 @@ static const SConformanceCase gasConformanceDifferential[] =
 		"	return i;\n"
 		"}\n"
 	},
+	//DifferentialFindings.txt 45, [expr.xor], [expr.add]: (x ^ 0x80) - 0x80 and (x ^ 0x8000) - 0x8000 with x wider than the 8 or 16 bits keep its high bits: they sign extend only a value that fits them, as the last two do
+	{
+		"Diff45SignFlipOfWholeValue", 31,
+		"int main()\n"
+		"{\n"
+		"	int i = 0;\n"
+		"	volatile unsigned long v = 0x12345678UL;\n"
+		"	volatile unsigned short w = 0x1278;\n"
+		"	volatile unsigned long n = 0xF8UL;\n"
+		"	volatile signed char c = -8;\n"
+		"	unsigned long x = v;\n"
+		"	unsigned short s = w;\n"
+		"	if (((x ^ 0x80UL) - 0x80UL) == 0x12345678UL) i += 1;\n"
+		"	if (((x ^ 0x8000UL) - 0x8000UL) == 0x12345678UL) i += 2;\n"
+		"	if ((unsigned short)((s ^ 0x80u) - 0x80u) == 0x1278u) i += 4;\n"
+		"	if (((((n & 0xFFUL) ^ 0x80UL) - 0x80UL) & 0xFFFFFFFFUL) == 0xFFFFFFF8UL) i += 8;\n"
+		"	if ((long)c == -8L) i += 16;\n"
+		"	return i;\n"
+		"}\n"
+	},
 };

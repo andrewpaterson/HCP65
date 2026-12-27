@@ -311,7 +311,8 @@ before:                     after:
   widths once, before the loop;
 - an extension whose extended bits are never read is only a width change;
 - `cpy R1, R2` / `and R1, 255` is a copy from R2 at 8 bits, and a sign extension written as
-  `xor` and `sub` is a `wthx`;
+  `xor` and `sub` is a `wthx` (the program's own `(x ^ 0x80) - 0x80`, whose `x` may be wider, is written with an
+  `add` of -128, so it isn't taken for one: [`CIR65Selector::Operate`]);
 - an add, subtract, logic operation, copy, negate or shift left reads its registers only as high
   as its result is read ([`CIR65Widths::ReadsWanted`]), so an `and R, 255` or `and R, 65535` whose
   cleared bits nothing reads goes ([`CIR65Widths::RemoveMasks`]);

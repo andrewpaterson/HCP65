@@ -416,7 +416,8 @@ bool CIR65Widths::UseTests(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // The back end extends an i8 or i16 kept in a 32 bit register with "and R,
-// 255" (zero) or "xor R, 128 / sub R, 128" (sign).  After "cpy R1, R2" the
+// 255" (zero) or "xor R, 128 / sub R, 128" (sign), and writes that pair for
+// nothing else (CIR65Selector::Operate).  After "cpy R1, R2" the
 // copy can do it, with R2 that narrow: "cpy R1, R2:s" (the sign extend
 // sets n and z alike, but not c and v, so only when nothing reads those).
 // A sign extend on its own is a wthx when nothing reads the flags it sets.

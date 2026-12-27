@@ -337,6 +337,14 @@ void TestIR65BackendNarrow(void)
 		"\t%a = add i8 100, 200\n"
 		"\t%s = zext i8 %a to i32\n"
 		"\tret i32 %s\n}\n"));
+	//(x ^ 128) - 128 and (x ^ 32768) - 32768 sign extend only an x that narrow: a whole i32 keeps its high bits
+	//(CIR65Selector::Operate; CIR65Widths took them for the back end's own sign extensions).
+	AssertInt(0x12345678, TestIR65Main(
+		"function i32 @_E__Fi(i32 %x), local\n{\nb:\n\t%f = xor i32 %x, 128\n\t%r = sub i32 %f, 128\n\tret i32 %r\n}\n\n"
+		"function i32 @_main()\n{\nb:\n\t%r = call i32 @_E__Fi(i32 305419896)\n\tret i32 %r\n}\n"));
+	AssertInt(0x12345678, TestIR65Main(
+		"function i32 @_E__Fi(i32 %x), local\n{\nb:\n\t%f = xor i32 %x, 32768\n\t%r = sub i32 %f, 32768\n\tret i32 %r\n}\n\n"
+		"function i32 @_main()\n{\nb:\n\t%r = call i32 @_E__Fi(i32 305419896)\n\tret i32 %r\n}\n"));
 	//Signed i8 and i16 comparisons at their own width, of parameters (so not folded): -1 < 1, 1 > -1, -2 <= -2,
 	//-32768 < 32767, 100 > -1 (an immediate), 127 >= -128.
 	AssertInt(111111, TestIR65Main(

@@ -1463,3 +1463,21 @@ int main()
 	if ((k & 0xFFFFFFFFUL) == 651026653UL) i += 2;
 	return i;
 }
+
+### Diff45SignFlipOfWholeValue | 31 | DifferentialFindings.txt 45, [expr.xor], [expr.add]: (x ^ 0x80) - 0x80 and (x ^ 0x8000) - 0x8000 with x wider than the 8 or 16 bits keep its high bits: they sign extend only a value that fits them, as the last two do
+int main()
+{
+	int i = 0;
+	volatile unsigned long v = 0x12345678UL;
+	volatile unsigned short w = 0x1278;
+	volatile unsigned long n = 0xF8UL;
+	volatile signed char c = -8;
+	unsigned long x = v;
+	unsigned short s = w;
+	if (((x ^ 0x80UL) - 0x80UL) == 0x12345678UL) i += 1;
+	if (((x ^ 0x8000UL) - 0x8000UL) == 0x12345678UL) i += 2;
+	if ((unsigned short)((s ^ 0x80u) - 0x80u) == 0x1278u) i += 4;
+	if (((((n & 0xFFUL) ^ 0x80UL) - 0x80UL) & 0xFFFFFFFFUL) == 0xFFFFFFF8UL) i += 8;
+	if ((long)c == -8L) i += 16;
+	return i;
+}

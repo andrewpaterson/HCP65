@@ -66,6 +66,7 @@ public:
 	bool				Commutes(uint16 uiOpcode);
 	bool				ReadModifyWrite(SIRInstruction* psInstruction, SIRInstruction* psStore);
 	bool				Integer(SIRInstruction* psInstruction);
+	void				Operate(uint8 uiMnemonic, const char* szRegister, CChars* pszOperand);
 	bool				IntegerWide(SIRInstruction* psInstruction);
 	bool				MultiplyInstruction(SIRInstruction* psInstruction);
 	bool				ShiftSigned(SIRInstruction* psInstruction);

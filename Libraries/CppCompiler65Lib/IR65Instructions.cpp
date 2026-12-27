@@ -377,6 +377,26 @@ bool CIR65Selector::ReadModifyWrite(SIRInstruction* psInstruction, SIRInstructio
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The program's own operation on a register kept 32 bits wide.  Its sub of
+// 128 or 32768 is written as an add of -128 or -32768: "xor R, 128 / sub
+// R, 128" is only ever a sign extension (Extend), of a value held zero
+// extended, which CIR65Widths::NarrowExtensions makes a wthx or a copy.
+// (x ^ 0x80) - 0x80 with x a whole 32 bits isn't one.
+//
+//////////////////////////////////////////////////////////////////////////
+void CIR65Selector::Operate(uint8 uiMnemonic, const char* szRegister, CChars* pszOperand)
+{
+	if ((uiMnemonic == IR65M_Sub) && (pszOperand->Equals("128") || pszOperand->Equals("32768")))
+	{
+		mpcBackend->Line(IR65M_Add)->Append(szRegister)->Append(", -")->Append(*pszOperand);
+		return;
+	}
+	mpcBackend->Line(uiMnemonic)->Append(szRegister)->Append(", ")->Append(*pszOperand);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // add, sub, and, or, xor, shl and lshr (and neg, not and copy), 32 bits or
 // narrower.  The result is worked out where it is kept when its first
 // operand is kept there too (add X, 1; add [8 + W], A), in its register
@@ -447,7 +467,7 @@ bool CIR65Selector::Integer(SIRInstruction* psInstruction)
 					szOperand.Clear();
 					szOperand.Append('B');
 				}
-				mpcBackend->Line(uiOperation)->Append(mpcBackend->mcPlaces.RegisterName(psResult))->Append(", ")->Append(szOperand);
+				Operate(uiOperation, mpcBackend->mcPlaces.RegisterName(psResult), &szOperand);
 				szOperand.Kill();
 				return true;
 			}
@@ -542,7 +562,7 @@ bool CIR65Selector::Integer(SIRInstruction* psInstruction)
 	}
 	else if (uiOperation != IR65M_Unknown)
 	{
-		mpcBackend->Line(uiOperation)->Append(szWork)->Append(", ")->Append(szOperand);
+		Operate(uiOperation, szWork, &szOperand);
 	}
 	szOperand.Kill();
 	if (StringCompare(szWork, "A") == 0)
