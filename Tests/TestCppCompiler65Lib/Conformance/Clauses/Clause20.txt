@@ -73,3 +73,7 @@ int main() { return S<X>::v; }
 class X { X(int); };
 class Y { public: Y(int); };
 int main() { return std::is_convertible<int, X>::value + std::is_convertible<int, Y>::value * 10; }
+
+### MetaAddReferenceToVoid | 2 | 20.10.7.2 [meta.trans.ref], Table 52: void has no reference to it to add
+#include <type_traits>
+int main() { return std::is_same<std::add_lvalue_reference<void>::type, void>::value + std::is_same<std::add_rvalue_reference<const void>::type, const void>::value; }

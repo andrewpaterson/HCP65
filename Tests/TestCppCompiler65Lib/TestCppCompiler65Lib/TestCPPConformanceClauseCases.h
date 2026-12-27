@@ -16668,6 +16668,23 @@ static const SConformanceCase gasConformanceClause8[] =
 		"InitConstInBlockRefused", CONFORMANCE_REFUSED,
 		"int main() { const int d; return 0; }\n"
 	},
+	//8.3.2 [dcl.ref] p1, 14.8.2 [temp.deduct] p8: there is no reference to void, so one that a template's argument would make takes the template away
+	{
+		"DclReferenceToVoidSubstituted", 7,
+		"template<class T> int F(T&(*)()) { return 9; }\n"
+		"template<class T> int F(T&&(*)()) { return 9; }\n"
+		"template<class T> int F(...) { return 1; }\n"
+		"template<class T> struct V { typedef void type; };\n"
+		"template<class T, class = void> struct R { static const int v = 2; };\n"
+		"template<class T> struct R<T, typename V<T&>::type> { static const int v = 3; };\n"
+		"template<class T> struct A { T* p; template<class U = T> U& G() { return *p; } };\n"
+		"int main() { A<void> a; a.p = 0; return F<void>(0) + F<const void>(0) + R<void>::v + R<int>::v + (a.p != 0); }\n"
+	},
+	//8.3.2 [dcl.ref] p1: a parameter that is one
+	{
+		"DclReferenceToVoidParameterRefused", CONFORMANCE_REFUSED,
+		"void F(void& r); int main() { int i = 0; F(i); return 0; }\n"
+	},
 	//8.3.4 [dcl.array] p1: a member array's bound is greater than zero too
 	{
 		"DclMemberArrayZeroBoundRefused", CONFORMANCE_REFUSED,
@@ -36193,6 +36210,12 @@ static const SConformanceCase gasConformanceClause20[] =
 		"class X { X(int); };\n"
 		"class Y { public: Y(int); };\n"
 		"int main() { return std::is_convertible<int, X>::value + std::is_convertible<int, Y>::value * 10; }\n"
+	},
+	//20.10.7.2 [meta.trans.ref], Table 52: void has no reference to it to add
+	{
+		"MetaAddReferenceToVoid", 2,
+		"#include <type_traits>\n"
+		"int main() { return std::is_same<std::add_lvalue_reference<void>::type, void>::value + std::is_same<std::add_rvalue_reference<const void>::type, const void>::value; }\n"
 	},
 	//20.10.4.1 [meta.unary.cat] Table 47: __is_class, __is_union and __is_enum of a class only declared, of a class inside its own definition, and of a class template's instance that is never made
 	{

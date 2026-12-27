@@ -1652,3 +1652,16 @@ extern const P p = { 4 };
 
 ### InitConstInBlockRefused | REFUSED | 8.5 [dcl.init] p7: and one that is no extern declaration in the block
 int main() { const int d; return 0; }
+
+### DclReferenceToVoidSubstituted | 7 | 8.3.2 [dcl.ref] p1, 14.8.2 [temp.deduct] p8: there is no reference to void, so one that a template's argument would make takes the template away
+template<class T> int F(T&(*)()) { return 9; }
+template<class T> int F(T&&(*)()) { return 9; }
+template<class T> int F(...) { return 1; }
+template<class T> struct V { typedef void type; };
+template<class T, class = void> struct R { static const int v = 2; };
+template<class T> struct R<T, typename V<T&>::type> { static const int v = 3; };
+template<class T> struct A { T* p; template<class U = T> U& G() { return *p; } };
+int main() { A<void> a; a.p = 0; return F<void>(0) + F<const void>(0) + R<void>::v + R<int>::v + (a.p != 0); }
+
+### DclReferenceToVoidParameterRefused | REFUSED | 8.3.2 [dcl.ref] p1: a parameter that is one
+void F(void& r); int main() { int i = 0; F(i); return 0; }
