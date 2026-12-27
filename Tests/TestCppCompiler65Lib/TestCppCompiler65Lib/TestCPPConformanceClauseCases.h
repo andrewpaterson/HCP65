@@ -27582,6 +27582,69 @@ static const SConformanceCase gasConformanceClause13[] =
 		"struct Y { M m; Y() = default; Y(const Y&) = default; Y(Y&&) = default; };\n"
 		"int main() { Y a; Y b = static_cast<Y&&>(a); return giCopies; }\n"
 	},
+	//13.3.3 [over.match.best] p2: two member templates, each better in one argument
+	{
+		"OverMemberTemplatesAmbiguousRefused", CONFORMANCE_REFUSED,
+		"struct W { template<class T> int F(T, int) { return 1; } template<class T> int F(int, T) { return 2; } }; int main() { W a; return a.F(1, 2); }\n"
+	},
+	//13.3.3 [over.match.best] p2: two that differ by a parameter the call leaves to its default
+	{
+		"OverMemberTemplatesDefaultAmbiguousRefused", CONFORMANCE_REFUSED,
+		"struct W { template<class D = int> int F(W&) { return 1; } template<class D = int> int F(W&, int = 0) { return 2; } }; int main() { W a, b; return a.F(b); }\n"
+	},
+	//13.3.3 [over.match.best] p2: two constructor templates
+	{
+		"OverConstructorTemplatesAmbiguousRefused", CONFORMANCE_REFUSED,
+		"struct W { template<class T> W(T, int) { } template<class T> W(int, T) { } }; int main() { W a(1, 2); return 0; }\n"
+	},
+	//13.3.3 [over.match.best] p2, 13.5.4 [over.call] p1: two templates of operator()
+	{
+		"OverCallOperatorTemplatesAmbiguousRefused", CONFORMANCE_REFUSED,
+		"struct A { template<class T> int operator()(T, int) { return 1; } template<class T> int operator()(int, T) { return 2; } }; int main() { A a; return a(1, 2); }\n"
+	},
+	//13.3.1 [over.match.funcs] p4, 13.3.3 [over.match.best] p1: a member template is chosen by its object too: const, & or &&
+	{
+		"OverMemberTemplatesChosenByObject", 1212,
+		"struct S\n"
+		"{\n"
+		"	template<class T> int F(T) const { return 1; }\n"
+		"	template<class T> int F(T) { return 2; }\n"
+		"	template<class T> int G(T) & { return 1; }\n"
+		"	template<class T> int G(T) && { return 2; }\n"
+		"	int H() { return F(1); }\n"
+		"	int H() const { return F(1); }\n"
+		"};\n"
+		"int main() { S s; const S c = S(); return c.F(1) * 1000 + s.F(1) * 100 + s.G(1) * 10 + S().G(1) + (s.H() - 2) + (c.H() - 1); }\n"
+	},
+	//13.3.3 [over.match.best] p1, 7.3.3 [namespace.udecl] p15: by its arguments, by the more specialised, and before a base's that using brings with the same parameters
+	{
+		"OverMemberTemplateChosenByArguments", 12,
+		"struct B { template<class T> int F(T) { return 7; } template<class T> int G(T*) { return 2; } };\n"
+		"struct S : B\n"
+		"{\n"
+		"	using B::F;\n"
+		"	using B::G;\n"
+		"	template<class T> int F(T) { return 1; }\n"
+		"	template<class T> int G(T) { return 1; }\n"
+		"	template<class T> int K(T, int) { return 1; }\n"
+		"	template<class T> int K(int, T) { return 2; }\n"
+		"	int K(int, int) { return 5; }\n"
+		"};\n"
+		"int main() { S s; int n = 0; return s.F(1) + s.G(1) + s.G(&n) + s.K(1L, 2) + s.K(1, 2L) + s.K(1, 2); }\n"
+	},
+	//9.3.1 [class.mfct.non-static] p3, 13.3.1 [over.match.funcs] p5: a template of && functions is called on no lvalue
+	{
+		"OverMemberTemplateObjectRefused", CONFORMANCE_REFUSED,
+		"struct S { template<class T> int F(T) && { return 2; } }; int main() { S s; return s.F(1); }\n"
+	},
+	//14.8.2 [temp.deduct] p8: an ambiguous call in a declaration is no error but takes its function away
+	{
+		"OverMemberTemplateAmbiguousDeduction", 4,
+		"struct W { template<class T> int F(T, int) { return 1; } template<class T> int F(int, T) { return 2; } };\n"
+		"template<class T> auto G(T* t) -> decltype(t->F(1, 2)) { return 3; }\n"
+		"int G(...) { return 4; }\n"
+		"int main() { W a; return G(&a); }\n"
+	},
 };
 
 
