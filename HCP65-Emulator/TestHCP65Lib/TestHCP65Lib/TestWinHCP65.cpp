@@ -1016,7 +1016,7 @@ static Ptr<CFont> TestWinHCP65ReadFont(const char* szRoot, const char* szFontFil
 	if (TestWinHCP65ChangeFolder(szRoot) == 0)
 	{
 		pFont = FontReader((char*)szFontFile);
-		TestWinHCP65ChangeFolder(szBack.Text());
+		AssertInt(0, TestWinHCP65ChangeFolder(szBack.Text()));
 	}
 	szBack.Kill();
 	return pFont;
