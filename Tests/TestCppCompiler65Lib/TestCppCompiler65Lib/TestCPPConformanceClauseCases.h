@@ -20618,6 +20618,88 @@ static const SConformanceCase gasConformanceClause10[] =
 		"	return r;\n"
 		"}\n"
 	},
+	//10.2 [class.member.lookup] p4: a static member hides the base's field of its name, through an object, a pointer, this and a class further derived
+	{
+		"DerivedStaticHidesField", 49,
+		"struct B { int k; };\n"
+		"struct D : B { static int k; int F() { return this->k; } int G() { return k; } static int H() { return k; } };\n"
+		"int D::k = 7;\n"
+		"struct E : D { int I() { return E::k; } };\n"
+		"int main()\n"
+		"{\n"
+		"	E e; E* p = &e; e.B::k = 3;\n"
+		"	return e.k + p->k + e.F() + e.G() + E::H() + e.I() + (*p).k;\n"
+		"}\n"
+	},
+	//10.2 [class.member.lookup] p4, 5.3.1 [expr.unary.op] p3: its address is an int*, and the base's field is named through the base
+	{
+		"DerivedStaticHidesFieldAddress", 15,
+		"struct B { int k; }; struct D : B { static int k; }; int D::k = 7;\n"
+		"int main() { D d; d.B::k = 1; int* p = &D::k; int B::* q = &D::B::k; d.k = 4; return d.*q + *p + D::k + sizeof(d.k) / sizeof(int) + d.B::k * 5; }\n"
+	},
+	//10.2 [class.member.lookup] p4: the static member's own type: an array, a pointer to a function, a constant, a longer integer
+	{
+		"DerivedStaticHidesFieldOfAnotherType", 14,
+		"struct B { int a, f, c; char s; };\n"
+		"int Three() { return 3; }\n"
+		"struct D : B { static int a[2]; static int (*f)(); static const int c = 4; static long s; };\n"
+		"int D::a[2] = { 1, 5 }; int (*D::f)() = Three; long D::s;\n"
+		"int main() { D d; D* p = &d; return p->a[0] + d.a[1] + d.f() + d.c + (sizeof(d.s) == sizeof(long)); }\n"
+	},
+	//10.2 [class.member.lookup] p4, 14.6.2 [temp.dep] p3: in a class template, whose base depends, and a member of an anonymous union there
+	{
+		"DerivedStaticHidesFieldInTemplate", 28,
+		"template<class T> struct B { union { T k; char c; }; };\n"
+		"template<class T> struct D : B<T> { static T k; T F() { return this->k; } T G() { return k; } };\n"
+		"template<class T> T D<T>::k = 7;\n"
+		"int main() { D<int> d; d.B<int>::k = 3; D<int>* p = &d; return d.k + p->k + d.F() + d.G(); }\n"
+	},
+	//10.2 [class.member.lookup] p4: a member function, a member function template and an enumerator hide the base's field, a pointer to a function among them
+	{
+		"DerivedFunctionHidesField", 15,
+		"struct B { int (*k)(); int t; int e; };\n"
+		"int One() { return 1; }\n"
+		"struct D : B { int k() { return 3; } template<class T> static int t() { return 5; } enum { e = 7 }; };\n"
+		"int main() { D d; d.B::k = One; d.B::t = 1; d.B::e = 1; return d.k() + d.t<int>() + d.e; }\n"
+	},
+	//10.2 [class.member.lookup] p4: the field is not found behind the function
+	{
+		"DerivedFunctionHidesFieldRefused", CONFORMANCE_REFUSED,
+		"struct B { int k; }; struct D : B { void k() { } }; int main() { D d; return d.k + 1; }\n"
+	},
+	//10.2 [class.member.lookup] p4, 5.2.5 [expr.ref] p4: nor behind a type
+	{
+		"DerivedTypeHidesFieldRefused", CONFORMANCE_REFUSED,
+		"struct B { int k; }; struct D : B { struct k { }; }; int main() { D d; return d.k; }\n"
+	},
+	//10.2 [class.member.lookup] p4: nor a base's static member
+	{
+		"DerivedFunctionHidesStaticRefused", CONFORMANCE_REFUSED,
+		"struct B { static int k; }; int B::k = 3; struct D : B { void k() { } }; int main() { D d; return d.k + 1; }\n"
+	},
+	//10.2 [class.member.lookup] p3, 7.3.3 [namespace.udecl] p15: a using-declaration chooses the base: the second's field or static member, one a nearer base hides, and one in a virtual base
+	{
+		"DerivedUsingChoosesBase", 44,
+		"struct A { int k; int s; }; struct B { int k; static int s; }; int B::s = 6;\n"
+		"struct D : A, B { using B::k; using B::s; int F() { return k; } };\n"
+		"struct M : B { int k; }; struct N : M { using B::k; };\n"
+		"struct V { int k; }; struct W : virtual V { }; struct X : A, W { using W::k; int F() { return k; } };\n"
+		"int main()\n"
+		"{\n"
+		"	D d; d.A::k = 1; d.A::s = 1; d.B::k = 5; int B::* q = &D::k;\n"
+		"	N n; n.M::k = 1; n.B::k = 7;\n"
+		"	X x; x.A::k = 1; x.V::k = 8;\n"
+		"	return d.k + d.F() + d.s + d.*q + n.k + x.k + x.F();\n"
+		"}\n"
+	},
+	//10.2 [class.member.lookup] p3, 14.6.2 [temp.dep] p3: and in a class template, where the name alone is the class's own
+	{
+		"DerivedUsingChoosesBaseInTemplate", 31,
+		"template<class T> struct A { T k; }; template<class T> struct B { T k; }; template<class T> struct B<T*> { T j; T k; };\n"
+		"template<class T> struct D : A<T>, B<T> { using B<T>::k; T F() { return k; } T G() { return this->k; } };\n"
+		"template<class T> struct E : A<T>, B<T*> { using B<T*>::j; T F() { return j + this->j; } };\n"
+		"int main() { D<int> d; d.A<int>::k = 1; d.B<int>::k = 7; E<int> e; e.j = 5; return d.k + d.F() + d.G() + e.F(); }\n"
+	},
 	//10 [class.derived] p4: a base-specifier followed by an ellipsis is a pack expansion, a base for each of the pack's classes
 	{
 		"DerivedPackExpansionBases", 7,

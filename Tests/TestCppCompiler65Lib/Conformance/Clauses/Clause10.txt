@@ -687,3 +687,65 @@ int main()
 	if (d.f() + m.f() == 6) r += 4;
 	return r;
 }
+
+### DerivedStaticHidesField | 49 | 10.2 [class.member.lookup] p4: a static member hides the base's field of its name, through an object, a pointer, this and a class further derived
+struct B { int k; };
+struct D : B { static int k; int F() { return this->k; } int G() { return k; } static int H() { return k; } };
+int D::k = 7;
+struct E : D { int I() { return E::k; } };
+int main()
+{
+	E e; E* p = &e; e.B::k = 3;
+	return e.k + p->k + e.F() + e.G() + E::H() + e.I() + (*p).k;
+}
+
+### DerivedStaticHidesFieldAddress | 15 | 10.2 [class.member.lookup] p4, 5.3.1 [expr.unary.op] p3: its address is an int*, and the base's field is named through the base
+struct B { int k; }; struct D : B { static int k; }; int D::k = 7;
+int main() { D d; d.B::k = 1; int* p = &D::k; int B::* q = &D::B::k; d.k = 4; return d.*q + *p + D::k + sizeof(d.k) / sizeof(int) + d.B::k * 5; }
+
+### DerivedStaticHidesFieldOfAnotherType | 14 | 10.2 [class.member.lookup] p4: the static member's own type: an array, a pointer to a function, a constant, a longer integer
+struct B { int a, f, c; char s; };
+int Three() { return 3; }
+struct D : B { static int a[2]; static int (*f)(); static const int c = 4; static long s; };
+int D::a[2] = { 1, 5 }; int (*D::f)() = Three; long D::s;
+int main() { D d; D* p = &d; return p->a[0] + d.a[1] + d.f() + d.c + (sizeof(d.s) == sizeof(long)); }
+
+### DerivedStaticHidesFieldInTemplate | 28 | 10.2 [class.member.lookup] p4, 14.6.2 [temp.dep] p3: in a class template, whose base depends, and a member of an anonymous union there
+template<class T> struct B { union { T k; char c; }; };
+template<class T> struct D : B<T> { static T k; T F() { return this->k; } T G() { return k; } };
+template<class T> T D<T>::k = 7;
+int main() { D<int> d; d.B<int>::k = 3; D<int>* p = &d; return d.k + p->k + d.F() + d.G(); }
+
+### DerivedFunctionHidesField | 15 | 10.2 [class.member.lookup] p4: a member function, a member function template and an enumerator hide the base's field, a pointer to a function among them
+struct B { int (*k)(); int t; int e; };
+int One() { return 1; }
+struct D : B { int k() { return 3; } template<class T> static int t() { return 5; } enum { e = 7 }; };
+int main() { D d; d.B::k = One; d.B::t = 1; d.B::e = 1; return d.k() + d.t<int>() + d.e; }
+
+### DerivedFunctionHidesFieldRefused | REFUSED | 10.2 [class.member.lookup] p4: the field is not found behind the function
+struct B { int k; }; struct D : B { void k() { } }; int main() { D d; return d.k + 1; }
+
+### DerivedTypeHidesFieldRefused | REFUSED | 10.2 [class.member.lookup] p4, 5.2.5 [expr.ref] p4: nor behind a type
+struct B { int k; }; struct D : B { struct k { }; }; int main() { D d; return d.k; }
+
+### DerivedFunctionHidesStaticRefused | REFUSED | 10.2 [class.member.lookup] p4: nor a base's static member
+struct B { static int k; }; int B::k = 3; struct D : B { void k() { } }; int main() { D d; return d.k + 1; }
+
+### DerivedUsingChoosesBase | 44 | 10.2 [class.member.lookup] p3, 7.3.3 [namespace.udecl] p15: a using-declaration chooses the base: the second's field or static member, one a nearer base hides, and one in a virtual base
+struct A { int k; int s; }; struct B { int k; static int s; }; int B::s = 6;
+struct D : A, B { using B::k; using B::s; int F() { return k; } };
+struct M : B { int k; }; struct N : M { using B::k; };
+struct V { int k; }; struct W : virtual V { }; struct X : A, W { using W::k; int F() { return k; } };
+int main()
+{
+	D d; d.A::k = 1; d.A::s = 1; d.B::k = 5; int B::* q = &D::k;
+	N n; n.M::k = 1; n.B::k = 7;
+	X x; x.A::k = 1; x.V::k = 8;
+	return d.k + d.F() + d.s + d.*q + n.k + x.k + x.F();
+}
+
+### DerivedUsingChoosesBaseInTemplate | 31 | 10.2 [class.member.lookup] p3, 14.6.2 [temp.dep] p3: and in a class template, where the name alone is the class's own
+template<class T> struct A { T k; }; template<class T> struct B { T k; }; template<class T> struct B<T*> { T j; T k; };
+template<class T> struct D : A<T>, B<T> { using B<T>::k; T F() { return k; } T G() { return this->k; } };
+template<class T> struct E : A<T>, B<T*> { using B<T*>::j; T F() { return j + this->j; } };
+int main() { D<int> d; d.A<int>::k = 1; d.B<int>::k = 7; E<int> e; e.j = 5; return d.k + d.F() + d.G() + e.F(); }
