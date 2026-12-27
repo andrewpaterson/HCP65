@@ -29445,6 +29445,36 @@ static const SConformanceCase gasConformanceClause14[] =
 		"TempDefaultTemplateValueRefused", CONFORMANCE_REFUSED,
 		"template<class T, template<class> class X = 3> struct S { }; int main() { return 0; }\n"
 	},
+	//14.8.2.5 [temp.deduct.type] p8: from the arguments of a template argument: a type, two of them, a value, an address, a template with its argument, packs, through an alias template, in a member template and beside what nothing is deduced from
+	{
+		"TempDeductionNestedArguments", 13642,
+		"template<class T> struct B { }; template<int N> struct C { }; template<int* P> struct D { }; template<int... N> struct I { }; template<class... T> struct K { }; template<class T> struct Q { template<class U> int f(Q<Q<U> >) { return sizeof(U) == 1; } }; template<class T, class U> struct P { }; template<class T> struct Id { typedef T type; }; template<class T> using W = Q<B<T> >; int g = 2;\n"
+		"template<class T> int F(Q<B<T> >) { return sizeof(T) == 1; } template<class T, class U> int F(const P<B<T>, B<U*> >&) { return (sizeof(U) == 1) + (sizeof(T) == sizeof(int)); } template<int N> int F(Q<C<N> >) { return N; } template<int* X> int F(Q<D<X> >) { return *X; } template<template<class> class X, class T> int G(Q<X<T> >) { return sizeof(T); }\n"
+		"template<int... N> int F(Q<I<N...> >) { return sizeof...(N); } template<class... T> int F(Q<K<T...> >) { return sizeof...(T); } template<class T> int H(W<T>) { return sizeof(T); } template<class T, class U> int F(Q<P<T, typename Id<U>::type> >, U) { return sizeof(T); } template<int N> int J(P<C<N>, I<N> >) { return N; }\n"
+		"int main() { Q<int> q; return F(Q<B<char> >()) + F(P<B<int>, B<char*> >()) + (F(Q<C<3> >()) + F(Q<D<&g> >()) - 1) * 10 + G(Q<B<char> >()) - 1 + (F(Q<I<4, 5, 6> >()) + F(Q<K<int, char> >()) + H(Q<B<char> >())) * 100 + (F(Q<P<char, int> >(), 3) + q.f(Q<Q<char> >()) + J(P<C<11>, I<11> >())) * 1000 - 1; }\n"
+	},
+	//14.8.2.5 [temp.deduct.type] p8: from one that is const or volatile, which the parameter is without, and the more specialised is called
+	{
+		"TempDeductionConstArgument", 1121,
+		"template<class T> struct Q { T* p; }; template<class A, class B> struct Is { static const int v = 0; }; template<class A> struct Is<A, A> { static const int v = 1; }; template<class T> struct B { }; template<class T> int F(Q<const T>) { return Is<T, int>::v; } template<class T> int G(Q<volatile T>) { return Is<T, const int>::v; }\n"
+		"template<class T> int H(Q<T>) { return 1; } template<class T> int H(Q<const T>) { return 2; } template<class T> int I(Q<T>) { return 5; } template<class T> int I(Q<B<T> >) { return 1; } template<class T> int J(const Q<const B<T> >&) { return Is<T, int>::v; }\n"
+		"int main() { return F(Q<const int>()) + H(Q<const int>()) * 10 + G(Q<const volatile int>()) * 100 + H(Q<int>()) * J(Q<const B<int> >()) * I(Q<B<char> >()) * 1000; }\n"
+	},
+	//14.8.2.5 [temp.deduct.type] p9: none from one that isn't const
+	{
+		"TempDeductionConstArgumentRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct Q { }; template<class T> int F(Q<const T>) { return 1; } int main() { Q<int> q; return F(q); }\n"
+	},
+	//14.8.2.1 [temp.deduct.call] p4: nor from a class derived from the argument's argument
+	{
+		"TempDeductionNestedDerivedRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct B { }; template<class T> struct Q { }; template<class T> int F(Q<B<T> >) { return 4; } struct D : B<int> { }; int main() { return F(Q<D>()); }\n"
+	},
+	//14.8.2.5 [temp.deduct.type] p2: two that differ are none
+	{
+		"TempDeductionNestedTwoRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct B { }; template<class T, class U> struct Q { }; template<class T> int F(Q<B<T>, B<T> >) { return 4; } int main() { return F(Q<B<int>, B<char> >()); }\n"
+	},
 	//14 [temp] p2: a template is declared at namespace or class scope only
 	{
 		"TempDeclarationInBlockRefused", CONFORMANCE_REFUSED,
