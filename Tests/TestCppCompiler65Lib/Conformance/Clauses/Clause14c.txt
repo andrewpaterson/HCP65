@@ -3670,3 +3670,13 @@ template<class T> struct O { typedef T A; }; template<template<class> class X> s
 
 ### TempArgMemberTemplateParametersRefused | REFUSED | 14.3.3 [temp.arg.template] p3: and its parameters are the parameter's
 template<class T> struct O { template<class U, class V> struct A { }; }; template<template<class> class X> struct In { }; int main() { In<O<int>::A> i; return 0; }
+
+### TempOrderingBesideTemplate | 23 | 14.8.2.4 [temp.deduct.partial] p11: a template the call writes and no parameter's type names isn't needed to order two templates, a class's too, nor beside a value and a type
+template<class T> struct V { }; template<class T, int N> struct W { };
+template<template<class> class X, class T> int F(T) { return 1; } template<template<class> class X, class T> int F(T*) { return 2; } template<template<class> class X, class T> int F(X<T>) { return 3; }
+template<template<class, int> class X, int N, class R, class T> int G(T) { return 1; } template<template<class, int> class X, int N, class R, class T> int G(T*) { return 4; }
+struct S { template<template<class> class X, class T> int H(T) { return 5; } template<template<class> class X, class T> int H(T*) { return 10; } };
+int main() { int n; V<int> v; S s; return F<V>(n) + F<V>(&n) + F<V>(v) + G<W, 3, long>(&n) + s.H<V>(&n) + (G<W, 3, long>(n) == 1) + 2; }
+
+### TempOrderingBesideTemplateAmbiguousRefused | REFUSED | 14.5.6.2 [temp.func.order] p5: two that are as specialised as each other are still ambiguous
+template<class T> struct V { }; template<template<class> class X, class T> int F(T) { return 1; } template<template<class> class X, class T, class U = int> int F(T) { return 2; } int main() { int n; return F<V>(&n); }
