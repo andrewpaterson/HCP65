@@ -14105,6 +14105,41 @@ static const SConformanceCase gasConformanceClause7[] =
 		"DclDecltypeOfOverloadedMemberAddressRefused", CONFORMANCE_REFUSED,
 		"struct S { static int k() { return 3; } static int k(int) { return 4; } auto F() -> decltype(&k) { return &k; } }; int main() { S s; return s.F()(); }\n"
 	},
+	//7.3.3 [namespace.udecl] p15, p20: a type a using-declaration names in a base that the instance knows hides another base's, outside the class, in it, in a derived class and in a template, whichever base is first
+	{
+		"DclUsingTypenameHides", 29,
+		"template<class T> struct A { typedef char type; }; template<class T> struct S { typedef T* type; }; template<class T> struct D : S<T> { };\n"
+		"template<class T> struct C : A<int>, D<T> { using typename D<T>::type; type m; type f(type p); template<class U> int h(U u) { return sizeof(type) == sizeof(T*) ? u : 0; } };\n"
+		"template<class T> struct B : D<T>, A<int> { using typename D<T>::type; };\n"
+		"template<class T> typename C<T>::type C<T>::f(type p) { m = p; return m; }\n"
+		"struct E : C<int> { type e; };\n"
+		"template<class T> int F(typename C<T>::type p) { typename B<T>::type q = p; return *q; }\n"
+		"int main() { int n = 4; C<int> c; E e; B<int>::type b = &n; e.e = &n; C<int>::type d = &n; return *c.f(&n) + *e.e + *b + *d + F<int>(&n) + c.h(9); }\n"
+	},
+	//7.3.3 [namespace.udecl] p15: and so do a class, which is a base and qualifies names in the class, and an enum
+	{
+		"DclUsingTypenameHidesClass", 14,
+		"template<class T> struct A { typedef char type; enum E { X = 1 }; }; template<class T> struct S { enum E { X = 6 }; struct type { enum { K = 2 }; T v; type(T n) : v(n) { } static int F() { return 3; } }; }; template<class T> struct D : S<T> { };\n"
+		"template<class T> struct C : A<int>, D<T> { using typename D<T>::type; using typename D<T>::E; struct I : type { I() : type(1) { } }; E e() { return S<T>::X; } int g() { I i; return type::K + type::F() + type(4).v - i.v; } };\n"
+		"int main() { C<int> c; C<int>::E e = S<int>::X; return c.g() + (e == c.e() ? e : 0); }\n"
+	},
+	//14.7.3 [temp.expl.spec] p4: it is the type of the specialisation the arguments choose
+	{
+		"DclUsingTypenameSpecialised", 3,
+		"template<class T> struct A { typedef char type; }; template<class T> struct S { typedef int type; }; template<> struct S<int> { typedef int* type; }; template<class T> struct D : S<T> { };\n"
+		"template<class T> struct C : A<int>, D<T> { using typename D<T>::type; type p; };\n"
+		"int main() { C<int> c; int n = 2; c.p = &n; C<long>::type m = 2; return *c.p + (sizeof(m) == sizeof(int)); }\n"
+	},
+	//7.3.3 [namespace.udecl] p18: the name has the access of the place the declaration is written
+	{
+		"DclUsingTypenameProtectedRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { typedef char type; }; template<class T> struct S { typedef int type; }; template<class T> struct C : A<int>, S<T> { protected: using typename S<T>::type; }; int main() { C<int>::type v; return 0; }\n"
+	},
+	//7.3.3 [namespace.udecl] p17: a base's private type can't be named
+	{
+		"DclUsingTypenamePrivateRefused", CONFORMANCE_REFUSED,
+		"template<class T> class S { typedef int type; }; template<class T> struct C : S<T> { using typename S<T>::type; }; int main() { C<int> c; return 0; }\n"
+	},
 	//7.3.1.1 [namespace.unnamed] p1, 17.6.4.3.2 [global.names] p1: an unnamed namespace and a namespace named Unnamed0 are two namespaces in one unit, their x and F two of each
 	{
 		"DclUnnamedNamespaceBesideUnnamed0", 7,

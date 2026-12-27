@@ -924,3 +924,28 @@ struct S { decltype(&S::k) p; static int k() { return 3; } }; int main() { S s; 
 
 ### DclDecltypeOfOverloadedMemberAddressRefused | REFUSED | 13.4 [over.over] p1: nor is one of two said by its name alone
 struct S { static int k() { return 3; } static int k(int) { return 4; } auto F() -> decltype(&k) { return &k; } }; int main() { S s; return s.F()(); }
+
+### DclUsingTypenameHides | 29 | 7.3.3 [namespace.udecl] p15, p20: a type a using-declaration names in a base that the instance knows hides another base's, outside the class, in it, in a derived class and in a template, whichever base is first
+template<class T> struct A { typedef char type; }; template<class T> struct S { typedef T* type; }; template<class T> struct D : S<T> { };
+template<class T> struct C : A<int>, D<T> { using typename D<T>::type; type m; type f(type p); template<class U> int h(U u) { return sizeof(type) == sizeof(T*) ? u : 0; } };
+template<class T> struct B : D<T>, A<int> { using typename D<T>::type; };
+template<class T> typename C<T>::type C<T>::f(type p) { m = p; return m; }
+struct E : C<int> { type e; };
+template<class T> int F(typename C<T>::type p) { typename B<T>::type q = p; return *q; }
+int main() { int n = 4; C<int> c; E e; B<int>::type b = &n; e.e = &n; C<int>::type d = &n; return *c.f(&n) + *e.e + *b + *d + F<int>(&n) + c.h(9); }
+
+### DclUsingTypenameHidesClass | 14 | 7.3.3 [namespace.udecl] p15: and so do a class, which is a base and qualifies names in the class, and an enum
+template<class T> struct A { typedef char type; enum E { X = 1 }; }; template<class T> struct S { enum E { X = 6 }; struct type { enum { K = 2 }; T v; type(T n) : v(n) { } static int F() { return 3; } }; }; template<class T> struct D : S<T> { };
+template<class T> struct C : A<int>, D<T> { using typename D<T>::type; using typename D<T>::E; struct I : type { I() : type(1) { } }; E e() { return S<T>::X; } int g() { I i; return type::K + type::F() + type(4).v - i.v; } };
+int main() { C<int> c; C<int>::E e = S<int>::X; return c.g() + (e == c.e() ? e : 0); }
+
+### DclUsingTypenameSpecialised | 3 | 14.7.3 [temp.expl.spec] p4: it is the type of the specialisation the arguments choose
+template<class T> struct A { typedef char type; }; template<class T> struct S { typedef int type; }; template<> struct S<int> { typedef int* type; }; template<class T> struct D : S<T> { };
+template<class T> struct C : A<int>, D<T> { using typename D<T>::type; type p; };
+int main() { C<int> c; int n = 2; c.p = &n; C<long>::type m = 2; return *c.p + (sizeof(m) == sizeof(int)); }
+
+### DclUsingTypenameProtectedRefused | REFUSED | 7.3.3 [namespace.udecl] p18: the name has the access of the place the declaration is written
+template<class T> struct A { typedef char type; }; template<class T> struct S { typedef int type; }; template<class T> struct C : A<int>, S<T> { protected: using typename S<T>::type; }; int main() { C<int>::type v; return 0; }
+
+### DclUsingTypenamePrivateRefused | REFUSED | 7.3.3 [namespace.udecl] p17: a base's private type can't be named
+template<class T> class S { typedef int type; }; template<class T> struct C : S<T> { using typename S<T>::type; }; int main() { C<int> c; return 0; }
