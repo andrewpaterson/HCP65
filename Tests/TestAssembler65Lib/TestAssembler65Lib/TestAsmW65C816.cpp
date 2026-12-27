@@ -1283,6 +1283,60 @@ void TestAsmW65C816EntryForms(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What CAsmW65C816Lockstep says when the two differ: lda #5, stp.
+// uiAddress in the fast emulator's memory is made uiValue, or just read
+// if uiValue is negative, once the simulator has its copy.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestAsmW65C816LockstepDifference(const char* szExpected, uint32 uiAddress, int iValue, size uiMemoryInterval)
+{
+	CAsm65Memory			cMemory;
+	CFastW65C816			cFast;
+	CAsmW65C816Lockstep		cLockstep;
+
+	cMemory.Init(TEST_ASM_W65C816_RUN_MEMORY);
+	cMemory.SetByte(0xFFFD, 0x10);  //Reset is to $1000.
+	cMemory.SetByte(0x1000, 0xA9);
+	cMemory.SetByte(0x1001, 5);
+	cMemory.SetByte(0x1002, 0xDB);
+	cMemory.InitFast65816(&cFast);
+	cFast.Reset();
+
+	cLockstep.Init(&cMemory, &cFast);
+	if (iValue >= 0)
+	{
+		cMemory.SetByte(uiAddress, (uint8)iValue);
+	}
+	else
+	{
+		cMemory.GetByte(uiAddress);
+	}
+	cLockstep.Run(1000, uiMemoryInterval);
+	AssertString(szExpected, cLockstep.GetDifferences());
+	cLockstep.Kill();
+
+	cFast.Kill();
+	cMemory.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A register, the memory and the bad accesses.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestAsmW65C816LockstepDifferences(void)
+{
+	TestAsmW65C816LockstepDifference("", 0x1000, -1, 1);
+	TestAsmW65C816LockstepDifference("Step 1 at 0x001000: C simulator 0x0000000000000005 fast 0x0000000000000006", 0x1001, 6, 0);
+	TestAsmW65C816LockstepDifference("After step 2: the memories or their bad accesses differ.", 0x8000, 1, 0);
+	TestAsmW65C816LockstepDifference("After step 1: the memories or their bad accesses differ.", 0x8000, 1, 1);
+	TestAsmW65C816LockstepDifference("After step 1: the memories or their bad accesses differ.", 0x00F00000, -1, 1);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestAsmW65C816(void)
@@ -1300,6 +1354,7 @@ void TestAsmW65C816(void)
 	TestAsmW65C816SeldomErrors();
 	TestAsmW65C816SeldomEmpty();
 	TestAsmW65C816EntryForms();
+	TestAsmW65C816LockstepDifferences();
 
 	CW65C816InstructionFactory::GetInstance()->Kill();
 	TestStatistics();

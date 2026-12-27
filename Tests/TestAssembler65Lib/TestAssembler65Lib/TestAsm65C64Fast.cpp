@@ -85,6 +85,61 @@ void TestAsm65FastPrograms(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What's said when the two differ.  uiAddress in the fast emulator's
+// memory is made uiValue, or just read if uiValue is negative, once the
+// simulator has its copy.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestAsm65FastDifference(const char* szExpected, uint32 uiAddress, int iValue, size uiMemoryInterval)
+{
+	CAsm65C64Assembler	cAssembler;
+	CAsm65Memory		cMemory;
+	CFast65C64			cFast;
+	CAsm65C64Lockstep	cLockstep;
+
+	AssertTrue(TestAsm65Assemble(&cAssembler, "		.org $1000\n		cpy A, 5\n		stp\n"));
+	cMemory.Init();
+	cMemory.LoadProgram(cAssembler.GetOutput(), 0x1000);
+	cMemory.InitFast65C64(&cFast);
+	cFast.Reset();
+
+	cLockstep.Init(&cMemory, &cFast);
+	if (iValue >= 0)
+	{
+		cMemory.SetByte(uiAddress, (uint8)iValue);
+	}
+	else
+	{
+		cMemory.GetByte(uiAddress);
+	}
+	cLockstep.Run(1000, uiMemoryInterval);
+	AssertString(szExpected, cLockstep.GetDifferences());
+	cLockstep.Kill();
+
+	cFast.Kill();
+	cMemory.Kill();
+	cAssembler.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A register, the low memory, the high memory and the bad accesses.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestAsm65FastDifferences(void)
+{
+	TestAsm65FastDifference("", 0x1000, -1, 1);
+	TestAsm65FastDifference("Step 1 at 0x00001000: A simulator 0x0000000000000005 fast 0x0000000000000009", 0x1001, 0x28, 0);
+	TestAsm65FastDifference("After step 2: the memories or their bad accesses differ.", 0x8000, 1, 0);
+	TestAsm65FastDifference("After step 1: the memories or their bad accesses differ.", 0x8000, 1, 1);
+	TestAsm65FastDifference("After step 1: the memories or their bad accesses differ.", ASM65_MEMORY_HIGH_BASE, 1, 1);
+	TestAsm65FastDifference("After step 1: the memories or their bad accesses differ.", 0x00F00000, -1, 1);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestAsm65C64Fast(void)
@@ -92,6 +147,7 @@ void TestAsm65C64Fast(void)
 	BeginTests();
 
 	TestAsm65FastPrograms();
+	TestAsm65FastDifferences();
 
 	TestStatistics();
 }
