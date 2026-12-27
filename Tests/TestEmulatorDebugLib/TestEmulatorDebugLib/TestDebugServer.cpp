@@ -1707,6 +1707,7 @@ static void TestDebugServerProcessors(void)
 	pcClient = &psLink->cClient;
 	AssertTrue(pcClient->Hello());
 	TestDebugWaitForStop(psLink, DS_Start, 0x1000);
+	AssertFalse(pcClient->IsStopBeforeRun());
 	AssertTrue(pcClient->HasProcessors());
 	AssertSize(2, pcClient->NumProcessors());
 	AssertString("Main", pcClient->GetProcessorTitle(0));
@@ -1777,6 +1778,7 @@ static void TestDebugServerProcessors(void)
 	cTarget.SetProgram("\\other.cop");
 	TestDebugWaitForStop(psLink, DS_Program, cTarget.macProcessors[0].GetProgramAddress());
 	AssertInt(0, pcClient->GetStopProcessor());
+	AssertTrue(pcClient->IsStopBeforeRun());
 	AssertString("\\other.cop", pcClient->GetProgram(1));
 	AssertSize(uiChanges + 1, pcClient->NumProgramChanges(1));
 	AssertSize(0, pcClient->NumProgramChanges(0));

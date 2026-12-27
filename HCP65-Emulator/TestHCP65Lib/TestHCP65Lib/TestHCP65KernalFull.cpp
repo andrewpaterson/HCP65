@@ -516,7 +516,7 @@ static bool TestKernalFullDebugWait(STestFull* psFull, CDebugServer* pcServer, C
 		pcClient->Poll(1);
 		if (pcClient->NumStops() >= uiStops)
 		{
-			if ((pcClient->GetStopReason() != DS_Process) && (pcClient->GetStopReason() != DS_Module) && (pcClient->GetStopReason() != DS_Program))
+			if (!pcClient->IsStopBeforeRun())
 			{
 				return true;
 			}
