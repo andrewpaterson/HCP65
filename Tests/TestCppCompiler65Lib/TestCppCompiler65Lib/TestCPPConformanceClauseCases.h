@@ -14140,6 +14140,34 @@ static const SConformanceCase gasConformanceClause7[] =
 		"DclUsingTypenamePrivateRefused", CONFORMANCE_REFUSED,
 		"template<class T> class S { typedef int type; }; template<class T> struct C : S<T> { using typename S<T>::type; }; int main() { C<int> c; return 0; }\n"
 	},
+	//7.1.5 [dcl.constexpr] p4: a union's constexpr constructor gives one member a value, in its list, by the member's own initialiser, of an anonymous union in it, or through another constructor; a union with no members needs none
+	{
+		"DclConstexprUnionConstructor", 30,
+		"union U { int i; char c; constexpr U(int n) : i(n) { } constexpr U() : U(6) { } }; union V { int i = 5; char c; constexpr V() { } };\n"
+		"union W { union { int i; char c; }; long l; constexpr W() : c(2) { } }; union X { static int s; typedef int T; constexpr X() { } int f() { return 1; } };\n"
+		"struct S { int a; union { int i; char c; }; constexpr S() : a(1), c(2) { } constexpr S(int n) : S() { } }; struct B { union { int i = 4; char c; }; constexpr B() { } }; struct D : B { constexpr D() { } };\n"
+		"int main() { constexpr U u; constexpr U t(7); constexpr V v; constexpr W w; X x; constexpr S s(1); constexpr D d; return u.i + t.i + v.i + w.c + x.f() + s.a + s.c + d.i + 2; }\n"
+	},
+	//7.1.5 [dcl.constexpr] p4: one that gives no member a value is refused
+	{
+		"DclConstexprUnionNoValueRefused", CONFORMANCE_REFUSED,
+		"union U { int i; char c; constexpr U() { } }; int main() { return 0; }\n"
+	},
+	//7.1.5 [dcl.constexpr] p4: whatever the members' types
+	{
+		"DclConstexprUnionObjectNoValueRefused", CONFORMANCE_REFUSED,
+		"struct E { }; union U { E e; int i; constexpr U() { } }; int main() { return 0; }\n"
+	},
+	//7.1.5 [dcl.constexpr] p4: nor may a class's leave one of its anonymous unions without
+	{
+		"DclConstexprAnonymousUnionNoValueRefused", CONFORMANCE_REFUSED,
+		"struct S { union { int i; char c; }; union { int j; char d; }; constexpr S() : i(1) { } }; int main() { return 0; }\n"
+	},
+	//7.1.5 [dcl.constexpr] p4: a value given in the body comes too late
+	{
+		"DclConstexprAnonymousUnionAssignedRefused", CONFORMANCE_REFUSED,
+		"struct S { union { int i; char c; }; constexpr S(int n) { i = n; } }; int main() { return 0; }\n"
+	},
 	//7.3.1.1 [namespace.unnamed] p1, 17.6.4.3.2 [global.names] p1: an unnamed namespace and a namespace named Unnamed0 are two namespaces in one unit, their x and F two of each
 	{
 		"DclUnnamedNamespaceBesideUnnamed0", 7,

@@ -949,3 +949,21 @@ template<class T> struct A { typedef char type; }; template<class T> struct S { 
 
 ### DclUsingTypenamePrivateRefused | REFUSED | 7.3.3 [namespace.udecl] p17: a base's private type can't be named
 template<class T> class S { typedef int type; }; template<class T> struct C : S<T> { using typename S<T>::type; }; int main() { C<int> c; return 0; }
+
+### DclConstexprUnionConstructor | 30 | 7.1.5 [dcl.constexpr] p4: a union's constexpr constructor gives one member a value, in its list, by the member's own initialiser, of an anonymous union in it, or through another constructor; a union with no members needs none
+union U { int i; char c; constexpr U(int n) : i(n) { } constexpr U() : U(6) { } }; union V { int i = 5; char c; constexpr V() { } };
+union W { union { int i; char c; }; long l; constexpr W() : c(2) { } }; union X { static int s; typedef int T; constexpr X() { } int f() { return 1; } };
+struct S { int a; union { int i; char c; }; constexpr S() : a(1), c(2) { } constexpr S(int n) : S() { } }; struct B { union { int i = 4; char c; }; constexpr B() { } }; struct D : B { constexpr D() { } };
+int main() { constexpr U u; constexpr U t(7); constexpr V v; constexpr W w; X x; constexpr S s(1); constexpr D d; return u.i + t.i + v.i + w.c + x.f() + s.a + s.c + d.i + 2; }
+
+### DclConstexprUnionNoValueRefused | REFUSED | 7.1.5 [dcl.constexpr] p4: one that gives no member a value is refused
+union U { int i; char c; constexpr U() { } }; int main() { return 0; }
+
+### DclConstexprUnionObjectNoValueRefused | REFUSED | 7.1.5 [dcl.constexpr] p4: whatever the members' types
+struct E { }; union U { E e; int i; constexpr U() { } }; int main() { return 0; }
+
+### DclConstexprAnonymousUnionNoValueRefused | REFUSED | 7.1.5 [dcl.constexpr] p4: nor may a class's leave one of its anonymous unions without
+struct S { union { int i; char c; }; union { int j; char d; }; constexpr S() : i(1) { } }; int main() { return 0; }
+
+### DclConstexprAnonymousUnionAssignedRefused | REFUSED | 7.1.5 [dcl.constexpr] p4: a value given in the body comes too late
+struct S { union { int i; char c; }; constexpr S(int n) { i = n; } }; int main() { return 0; }
