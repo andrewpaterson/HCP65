@@ -34915,6 +34915,40 @@ static const SConformanceCase gasConformanceClause14[] =
 		"template<class... T> struct Q; template<> struct Q<> { }; template<class T, class... U> struct Q<T, U...> : Q<U...> { }; struct E : Q<int, char, long> { }; template<class... T> int G(const Q<T...>&) { return sizeof...(T) * 2; }\n"
 		"int main() { D d; E e; return F(d) + G(e); }\n"
 	},
+	//14.3.3 [temp.arg.template] p3: a parameter's pack takes a template's pack, its parameters and none, and one that names a template with a pack by an alias without one is as the alias
+	{
+		"TempTemplateArgumentPackForPack", 1235,
+		"template<class... T> struct P { }; template<class T> struct O { }; template<class T, class... U> struct M { }; template<class T> using A = P<T>; template<template<class...> class X> int F() { return 1; }\n"
+		"template<template<class, class...> class X> int G() { return 1; } template<template<class> class X> int H() { return 5; }\n"
+		"int main() { return (F<P>() + F<O>() + F<M>() - 2) * 1000 + (G<O>() + G<M>()) * 100 + H<O>() * 6 + H<A>(); }\n"
+	},
+	//14.3.3 [temp.arg.template] p3: of two overloads the one whose parameter has a pack takes a template with one, given and deduced
+	{
+		"TempTemplateArgumentPackChoosesOverload", 2121,
+		"template<class... T> struct P { }; template<class T> struct O { }; template<template<class> class X> int F(int) { return 1; } template<template<class...> class X> int F(long) { return 2; }\n"
+		"template<template<class> class X, class T> int G(X<T>) { return 1; } template<class T> int G(T) { return 2; }\n"
+		"int main() { P<int> p; O<int> o; return F<P>(0) * 1000 + F<O>(0) * 100 + G(p) * 10 + G(o); }\n"
+	},
+	//14.3.3 [temp.arg.template] p3: a template with a pack isn't a template<class> class
+	{
+		"TempTemplateArgumentPackForOneRefused", CONFORMANCE_REFUSED,
+		"template<class... T> struct P { }; template<template<class> class X> struct U { }; int main() { U<P> u; return 0; }\n"
+	},
+	//14.3.3 [temp.arg.template] p3: nor a template<class, class> class one with a pack after the first
+	{
+		"TempTemplateArgumentPackAfterOneRefused", CONFORMANCE_REFUSED,
+		"template<class T, class... U> struct P { }; template<template<class, class> class X> int F() { return 1; } int main() { return F<P>(); }\n"
+	},
+	//14.3.3 [temp.arg.template] p3: nor a template<class, class...> class one whose first is the pack
+	{
+		"TempTemplateArgumentPackOfAllRefused", CONFORMANCE_REFUSED,
+		"template<class... U> struct P { }; template<template<class, class...> class X> int F() { return 1; } int main() { return F<P>(); }\n"
+	},
+	//14.3.3 [temp.arg.template] p3: a parameter's default is asked as an argument is
+	{
+		"TempTemplateArgumentPackDefaultRefused", CONFORMANCE_REFUSED,
+		"template<class... T> struct P { }; template<template<class> class X = P> struct U { }; int main() { U<> u; return 0; }\n"
+	},
 	//14.5.2 [temp.mem] p2: a local class has no member templates
 	{
 		"TempLocalClassMemberTemplateRefused", CONFORMANCE_REFUSED,
