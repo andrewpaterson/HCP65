@@ -493,3 +493,21 @@ int main() { Y y; X x; Z z; return y.F(x) + y.F(z) + y.C(y) + K(y) + 10; }
 class X { protected: int operator[](int n) { return n; } int operator-() { return 1; } int operator-(int) { return 6; } };
 struct Y : X { using X::operator[]; using X::operator-; };
 int main() { Y y; return y[5] + -y + (y - 1); }
+
+### FriendDefinedInTwoClassesRefused | REFUSED | 3.2 [basic.def.odr] p1, 11.3 [class.friend] p6: a friend that two classes define
+struct A { friend int F(int) { return 1; } }; struct B { friend int F(const int) { return 1; } }; int main() { return 0; }
+
+### FriendDefinedAgainInClassRefused | REFUSED | 3.2 [basic.def.odr] p1, 11.3 [class.friend] p6: one its namespace defines before the class
+int F(int) { return 1; } struct A { friend int F(int) { return 1; } }; int main() { return F(1); }
+
+### FriendDefinedByInstanceAgainRefused | REFUSED | 14.5.4 [temp.friend] p4, 3.2 [basic.def.odr] p1: one its namespace defines and an instance does
+int F(int) { return 1; } template<class T> struct A { friend int F(int) { return 1; } }; int main() { A<int> a; return F(1); }
+
+### FriendDefinedInClassesOfTheirOwn | 12 | 11.3 [class.friend] p6, 14.5.4 [temp.friend] p4: each class's, of its own parameters or its own namespace, is another
+struct A { friend int F(A) { return 1; } };
+struct B { friend int F(B) { return 2; } friend int G(int); };
+int G(int);
+struct C { friend int G(int) { return 3; } };
+namespace N { struct A { friend int G(int) { return 4; } }; int G(int); }
+template<class T> struct D { friend int F(D*) { return sizeof(T); } };
+int main() { D<char> c; D<char> d; return F(A()) + F(B()) + G(1) + N::G(1) + F(&c) + F(&d); }

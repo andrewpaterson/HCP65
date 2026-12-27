@@ -21409,6 +21409,32 @@ static const SConformanceCase gasConformanceClause11[] =
 		"struct Y : X { using X::operator[]; using X::operator-; };\n"
 		"int main() { Y y; return y[5] + -y + (y - 1); }\n"
 	},
+	//3.2 [basic.def.odr] p1, 11.3 [class.friend] p6: a friend that two classes define
+	{
+		"FriendDefinedInTwoClassesRefused", CONFORMANCE_REFUSED,
+		"struct A { friend int F(int) { return 1; } }; struct B { friend int F(const int) { return 1; } }; int main() { return 0; }\n"
+	},
+	//3.2 [basic.def.odr] p1, 11.3 [class.friend] p6: one its namespace defines before the class
+	{
+		"FriendDefinedAgainInClassRefused", CONFORMANCE_REFUSED,
+		"int F(int) { return 1; } struct A { friend int F(int) { return 1; } }; int main() { return F(1); }\n"
+	},
+	//14.5.4 [temp.friend] p4, 3.2 [basic.def.odr] p1: one its namespace defines and an instance does
+	{
+		"FriendDefinedByInstanceAgainRefused", CONFORMANCE_REFUSED,
+		"int F(int) { return 1; } template<class T> struct A { friend int F(int) { return 1; } }; int main() { A<int> a; return F(1); }\n"
+	},
+	//11.3 [class.friend] p6, 14.5.4 [temp.friend] p4: each class's, of its own parameters or its own namespace, is another
+	{
+		"FriendDefinedInClassesOfTheirOwn", 12,
+		"struct A { friend int F(A) { return 1; } };\n"
+		"struct B { friend int F(B) { return 2; } friend int G(int); };\n"
+		"int G(int);\n"
+		"struct C { friend int G(int) { return 3; } };\n"
+		"namespace N { struct A { friend int G(int) { return 4; } }; int G(int); }\n"
+		"template<class T> struct D { friend int F(D*) { return sizeof(T); } };\n"
+		"int main() { D<char> c; D<char> d; return F(A()) + F(B()) + G(1) + N::G(1) + F(&c) + F(&d); }\n"
+	},
 	//11 [class.access] p4: access is checked on the function overload resolution chooses, so a public overload is called beside a private one
 	{
 		"AccessOverloadChosen", 3,
