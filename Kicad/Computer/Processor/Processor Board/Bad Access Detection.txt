@@ -173,8 +173,8 @@ nine steps pass, and no input of the board's changes too close to its clock.  Th
 The machine had the Hold Count board as it was before 2026-12-25.  With the present one no program runs, this one or the
 others, until its fault 3 is mended (Hold Count Faults.txt).
 
-Mended 2026-12-27 (Hold Count Faults.txt, fault 5), and programs run again.  On the trial of that circuit this test
-stopped in the user process, as main memory at one clock misses its byte (Processor Board Faults.txt, fault 14), and
+Mended 2026-12-27 (Hold Count Faults.txt, fault 5), and programs run again.  This test now stops in the user process,
+as main memory at one clock misses its byte (Processor Board Faults.txt, fault 14).  On the trial of that circuit it
 passed with main memory at two clocks.
 
 The program takes about 100 seconds to simulate, for 8ms of the machine's time.

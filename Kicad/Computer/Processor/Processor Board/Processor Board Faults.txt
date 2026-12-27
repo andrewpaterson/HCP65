@@ -151,11 +151,11 @@ Found from the hold counts, 2026-12-25
    A write in one clock, at the W65C816 Breakout: the byte is on D0-D7 20ns after PHI2 rises, 1 to 2ns before it
    falls, and leaves 4ns after; ~{WD} rises 7ns after.
 
-   The second, the byte's path, is still open.  With main memory at one clock the Memory Board's program passes, with a
-   read's byte on D0-D7 1 to 2ns before PHI2 falls.  The Video Board's test fails at its main memory window (read 20),
-   where the byte was on D0-D7 9ns after PHI2 fell on the trial of this circuit.  Kernal Mode stops in its user
-   process, where the byte was 1 to 2ns after PHI2 fell, and Bad Access stopped there too on the trial.  All three
-   passed on the trial with main memory at two clocks.
+   The second, the byte's path, is still open.  With main memory at one clock the Memory Board's program passes, with
+   a read's byte on D0-D7 1 to 2ns before PHI2 falls.  The Video Board's test fails at its main memory window (read
+   20), where the byte was on D0-D7 9ns after PHI2 fell on the trial of this circuit.  Kernal Mode and Bad Access stop
+   in their user process, where the byte was 1 to 2ns after PHI2 fell on the trial.  All three passed on the trial
+   with main memory at two clocks.
 
    On Mainboard Full a slot is only 16.7ns: see Triple MPU Clock Generator Faults.txt, fault 1.
 

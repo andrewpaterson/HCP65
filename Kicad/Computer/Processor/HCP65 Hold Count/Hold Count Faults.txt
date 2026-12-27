@@ -140,8 +140,8 @@ The hold circuit, 2026-12-27
    The board's five tests pass.  On Mainboard Small the Processor Board's, Memory Board's and Clock Device's programs
    pass, and so do PS2, Audio, Graphics, Blitter (2), UART, VIA, SDRAM (2), SD Card (3), Coprocessor Board and Video
    Board Picture.  LCD Board and Coprocessor Board Run fail as they did with the change of 2026-12-24, for faults of
-   their own.  Video Board and Kernal Mode fail on main memory at one clock; so did Bad Access on the trial of this
-   circuit, and all three passed there with ~{Main} left off IC29, which makes main memory two clocks.
+   their own.  Video Board, Kernal Mode and Bad Access fail on main memory at one clock; all three passed on the trial
+   of this circuit with ~{Main} left off IC29, which makes main memory two clocks.
 
    Main memory at one clock is what the Processor Board's fault 14 asks for, and its byte doesn't make it yet: that
    fault's second half is still open.
