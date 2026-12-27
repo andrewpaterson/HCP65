@@ -24719,6 +24719,54 @@ static const SConformanceCase gasConformanceClause12[] =
 		"SpecialPartDestructorInstanceRefused", CONFORMANCE_REFUSED,
 		"class X { ~X() { } }; template<class T> struct Y { T x; Y() { } }; int main() { new Y<X>; return 0; }\n"
 	},
+	//12.5 [class.free] p6, 11 [class.access] p4: a class's members and friends use its private operator new and delete, a derived class's its protected ones, and ::new and ::delete the global ones
+	{
+		"SpecialClassOperatorNewReached", 20,
+		"typedef decltype(sizeof(0)) Z; void* operator new(Z); void operator delete(void*) noexcept; class S { static void* operator new(Z n) { return ::operator new(n); } static void operator delete(void* p) { ::operator delete(p); } friend int F(); public: int v; static int G() { S* s = new S; s->v = 3; int r = s->v; delete s; return r; } };\n"
+		"int F() { S* s = new S; s->v = 4; int r = s->v; delete s; return r; }\n"
+		"class P { protected: static void* operator new(Z n) { return ::operator new(n); } static void operator delete(void* p) { ::operator delete(p); } public: int v; }; struct D : P { static int H() { D* d = new D; d->v = 5; int r = d->v; delete d; return r; } };\n"
+		"int main() { S* s = ::new S; s->v = 8; int r = s->v; ::delete s; return S::G() + F() + D::H() + r; }\n"
+	},
+	//12.5 [class.free] p6, 11 [class.access] p4: a private operator new isn't used from outside the class
+	{
+		"SpecialClassOperatorNewPrivateRefused", CONFORMANCE_REFUSED,
+		"class S { static void* operator new(decltype(sizeof(0))); public: int v; }; int main() { S* s = new S; return 0; }\n"
+	},
+	//12.5 [class.free] p6: nor a private operator new[]
+	{
+		"SpecialClassOperatorNewArrayPrivateRefused", CONFORMANCE_REFUSED,
+		"class S { static void* operator new[](decltype(sizeof(0))); public: int v; }; int main() { S* s = new S[2]; return 0; }\n"
+	},
+	//12.5 [class.free] p6: nor a protected one, in a template's instance too
+	{
+		"SpecialClassOperatorNewProtectedRefused", CONFORMANCE_REFUSED,
+		"class S { protected: static void* operator new(decltype(sizeof(0))); public: int v; }; template<class T> void F() { new T; } int main() { F<S>(); return 0; }\n"
+	},
+	//12.5 [class.free] p6: nor a private operator delete
+	{
+		"SpecialClassOperatorDeletePrivateRefused", CONFORMANCE_REFUSED,
+		"class S { static void operator delete(void*); public: int v; }; void F(S* s) { delete s; } int main() { return 0; }\n"
+	},
+	//12.5 [class.free] p6: nor a private operator delete[]
+	{
+		"SpecialClassOperatorDeleteArrayPrivateRefused", CONFORMANCE_REFUSED,
+		"class S { static void operator delete[](void*); public: int v; }; void F(S* s) { delete[] s; } int main() { return 0; }\n"
+	},
+	//12.5 [class.free] p6: the pointer's class's is asked for though the object's own class frees it
+	{
+		"SpecialClassOperatorDeleteVirtualPrivateRefused", CONFORMANCE_REFUSED,
+		"class S { static void operator delete(void*) { } public: virtual ~S() { } }; void F(S* s) { delete s; } int main() { return 0; }\n"
+	},
+	//5.3.4 [expr.new] p18: new asks for the operator delete that frees the memory where the constructor throws
+	{
+		"SpecialNewOperatorDeletePrivateRefused", CONFORMANCE_REFUSED,
+		"class S { static void operator delete(void*); public: S() { } int v; }; int main() { S* s = new S; return 0; }\n"
+	},
+	//5.3.4 [expr.new] p18, p20: and a placement new for the one with its arguments' types
+	{
+		"SpecialNewPlacementDeletePrivateRefused", CONFORMANCE_REFUSED,
+		"struct S { static void* operator new(decltype(sizeof(0)), int); S() { } private: static void operator delete(void*, int); }; int main() { S* s = new (1) S; return 0; }\n"
+	},
 	//14.5.2 [temp.mem] p5, p8, 12.3.2 [class.conv.fct] p1: a conversion function template converts to each type asked for, deduced from it
 	{
 		"SpecialConversionFunctionTemplate", 15,
