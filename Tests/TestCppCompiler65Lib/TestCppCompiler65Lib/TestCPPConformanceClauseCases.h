@@ -24208,6 +24208,66 @@ static const SConformanceCase gasConformanceClause12[] =
 		"struct A { const int& r; int k; };\n"
 		"int main() { constexpr A a = { 5, 1 }; return a.r; }\n"
 	},
+	//12.8 [class.copy] p9, 13.3.3.2 [over.ics.rank] p3: a class with a destructor has no move constructor of the compiler's, and a constructor template that takes U&& is better than its copy
+	{
+		"SpecialTemplateMovesRvalue", 22,
+		"struct U { int k; U() : k(1) { } template<class T> U(T&&) : k(2) { } ~U() { } };\n"
+		"template<class T> T&& Move(T& t) { return static_cast<T&&>(t); }\n"
+		"U G(U& u) { return Move(u); }\n"
+		"int H(U u) { return u.k; }\n"
+		"int main()\n"
+		"{\n"
+		"	U a;\n"
+		"	const U c;\n"
+		"	U b(static_cast<U&&>(a)), d(Move(a)), f = Move(a), g{Move(a)}, h(Move(c));\n"
+		"	U* p = new U(Move(a));\n"
+		"	return b.k + d.k + f.k + g.k + h.k + p->k + G(a).k + H(Move(a)) + 6;\n"
+		"}\n"
+	},
+	//12.8 [class.copy] p15: a base, a member or an array's element is moved by it too
+	{
+		"SpecialTemplateMovesPart", 14,
+		"struct U { int k; U() : k(1) { } template<class T> U(T&&) : k(2) { } ~U() { } };\n"
+		"struct T { int k; T() : k(1) { } T& operator=(const T&) = default; template<class V> T(V&&) : k(2) { } };\n"
+		"template<class V> V&& Move(V& t) { return static_cast<V&&>(t); }\n"
+		"struct D { U u; };\n"
+		"struct E : U { };\n"
+		"struct F { U u[2]; };\n"
+		"struct G { const U u; G() : u() { } };\n"
+		"struct H { T t; };\n"
+		"int L(H h) { return h.t.k; }\n"
+		"int main() { D d; E e; F f; G g; H h; D i(Move(d)); E j(Move(e)); F k(Move(f)); G l(Move(g)); H m = Move(h); return i.u.k + j.k + k.u[1].k + l.u.k + m.t.k + L(Move(h)) + 2; }\n"
+	},
+	//12.8 [class.copy] p11, p15: which is copied by its copy constructor, as is an rvalue where the compiler declares a move, or the class copies
+	{
+		"SpecialTemplateCopiesNoLvaluePart", 7,
+		"struct U { int k; U() : k(1) { } template<class T> U(T&&) : k(2) { } ~U() { } };\n"
+		"struct V { int k; V() : k(1) { } template<class T> V(T&&) : k(2) { } };\n"
+		"struct W { int k; W() : k(1) { } W(const W&) = default; W(W&&) = default; template<class T> W(T&&) : k(2) { } };\n"
+		"struct X { int k; X() : k(1) { } template<class T> X(const T&) : k(2) { } ~X() { } };\n"
+		"struct D { U u; };\n"
+		"struct E { U u; ~E() { } };\n"
+		"struct C { int k; C() : k(1) { } C(const C&) : k(2) { } C(C&&) : k(3) { } };\n"
+		"struct F { const C c; F() : c() { } };\n"
+		"int main()\n"
+		"{\n"
+		"	D d; E e; V v; W w; X x; F f;\n"
+		"	D a(d); E b(static_cast<E&&>(e)); V c(static_cast<V&&>(v)); W g(static_cast<W&&>(w)); X h(static_cast<X&&>(x)); F i(static_cast<F&&>(f));\n"
+		"	return a.u.k + b.u.k + c.k + g.k + h.k + i.c.k;\n"
+		"}\n"
+	},
+	//12.8 [class.copy] p11: a class whose member can't be copied, but a template moves, can be moved
+	{
+		"SpecialTemplateMovesWhereCopyDeleted", 2,
+		"struct U { int k; U() : k(1) { } U(const U&) = delete; template<class T> U(T&&) : k(2) { } };\n"
+		"struct D { U u; };\n"
+		"int main() { D a; D b(static_cast<D&&>(a)); return b.u.k; }\n"
+	},
+	//12.8 [class.copy] p9, 11 [class.access] p4: chosen, it must be one that can be named
+	{
+		"SpecialTemplateMovesPrivateRefused", CONFORMANCE_REFUSED,
+		"class U { template<class T> U(T&&) : k(2) { } public: int k; U() : k(1) { } ~U() { } }; int main() { U a; U b(static_cast<U&&>(a)); return b.k; }\n"
+	},
 	//14.5.2 [temp.mem] p5, p8, 12.3.2 [class.conv.fct] p1: a conversion function template converts to each type asked for, deduced from it
 	{
 		"SpecialConversionFunctionTemplate", 15,
