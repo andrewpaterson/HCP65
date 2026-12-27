@@ -1643,3 +1643,12 @@ constexpr int N = 3;
 typedef int (*P)[N];
 typedef int (&R)[N + 1];
 int main() { int a[3] = { 1, 2, 3 }; P p = &a; return (*p)[2]; }
+
+### InitConstExternInBlock | 6 | 8.5 [dcl.init] p7, 3.1 [basic.def] p2: a const object declared extern in a block is initialised where it is defined
+struct P { int x; };
+int main() { extern const int d; extern const P p; return d + p.x; }
+extern const int d = 2;
+extern const P p = { 4 };
+
+### InitConstInBlockRefused | REFUSED | 8.5 [dcl.init] p7: and one that is no extern declaration in the block
+int main() { const int d; return 0; }

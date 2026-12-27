@@ -16612,6 +16612,19 @@ static const SConformanceCase gasConformanceClause8[] =
 		"typedef int (&R)[N + 1];\n"
 		"int main() { int a[3] = { 1, 2, 3 }; P p = &a; return (*p)[2]; }\n"
 	},
+	//8.5 [dcl.init] p7, 3.1 [basic.def] p2: a const object declared extern in a block is initialised where it is defined
+	{
+		"InitConstExternInBlock", 6,
+		"struct P { int x; };\n"
+		"int main() { extern const int d; extern const P p; return d + p.x; }\n"
+		"extern const int d = 2;\n"
+		"extern const P p = { 4 };\n"
+	},
+	//8.5 [dcl.init] p7: and one that is no extern declaration in the block
+	{
+		"InitConstInBlockRefused", CONFORMANCE_REFUSED,
+		"int main() { const int d; return 0; }\n"
+	},
 	//8.3.4 [dcl.array] p1: a member array's bound is greater than zero too
 	{
 		"DclMemberArrayZeroBoundRefused", CONFORMANCE_REFUSED,
