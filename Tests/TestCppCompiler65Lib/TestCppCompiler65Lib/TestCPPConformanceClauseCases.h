@@ -4496,6 +4496,49 @@ static const SConformanceCase gasConformanceClause5[] =
 		"LambdaCapturingNotFunctionPointerRefused", CONFORMANCE_REFUSED,
 		"int main() { int a = 1; int (*p)() = [a] { return a; }; return p(); }\n"
 	},
+	//5.2.5 [expr.ref] p4, 4.3 [conv.func] p1: object.f of a static member function is the function, wherever a function can be
+	{
+		"ExprStaticMemberFunctionValue", 45,
+		"struct S { static int k(int n) { return n; } int (*G())(int) { return this->k; } };\n"
+		"struct D : S { };\n"
+		"int Go(int (*p)(int)) { return p(5); }\n"
+		"template<class F> int Of(F f) { return f(5); }\n"
+		"int main()\n"
+		"{\n"
+		"	S s;\n"
+		"	D d;\n"
+		"	auto a = s.k;\n"
+		"	int (*b)(int) = &s.k;\n"
+		"	int (&r)(int) = d.k;\n"
+		"	decltype(s.k)* q = (&s)->k;\n"
+		"	return a(5) + b(5) + r(5) + q(5) + Go(s.k) + Of(d.k) + s.G()(5) + (*s.k)(5) + (true ? s.k : S::k)(5) + (s.k == S::k) - 1;\n"
+		"}\n"
+	},
+	//5.2.5 [expr.ref] p1, p4: and the object is worked out
+	{
+		"ExprStaticMemberFunctionValueObject", 7,
+		"struct S { static int k(int n) { return n; } };\n"
+		"int n;\n"
+		"S s;\n"
+		"S& G() { n += 2; return s; }\n"
+		"int main() { int (*p)(int) = G().k; return p(5) + n; }\n"
+	},
+	//13.4 [over.over] p1: of an overloaded one, and of a template, the one whose type is wanted
+	{
+		"ExprStaticMemberFunctionValueOverload", 12,
+		"struct S { static int k(int n) { return n; } static int k(char) { return 1; } template<class T> static T m(T n) { return n; } };\n"
+		"int main() { S s; int (*p)(int) = s.k; int (*q)(int) = s.m<int>; return p(5) + q(7); }\n"
+	},
+	//13.4 [over.over] p1: with nothing to say which
+	{
+		"ExprStaticMemberFunctionValueOverloadRefused", CONFORMANCE_REFUSED,
+		"struct S { static int k(int n) { return n; } static int k(char) { return 1; } }; int main() { S s; auto p = s.k; return p(5); }\n"
+	},
+	//11 [class.access] p4: one the function may not name
+	{
+		"ExprStaticMemberFunctionValuePrivateRefused", CONFORMANCE_REFUSED,
+		"class S { static int k(int n) { return n; } }; int main() { S s; auto p = s.k; return 0; }\n"
+	},
 	//5.2.1 [expr.sub]: subscripting
 	{
 		"SubscriptForms", 63,

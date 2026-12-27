@@ -396,3 +396,36 @@ int main() { auto f = [] { return 1; }; decltype(f) g; return g(); }
 int main() { auto f = [] { return 1; }; auto g = f; g = f; return g(); }
 ### LambdaCapturingNotFunctionPointerRefused | REFUSED | 5.1.2 [expr.prim.lambda] p6: only a lambda without captures becomes a function pointer
 int main() { int a = 1; int (*p)() = [a] { return a; }; return p(); }
+
+### ExprStaticMemberFunctionValue | 45 | 5.2.5 [expr.ref] p4, 4.3 [conv.func] p1: object.f of a static member function is the function, wherever a function can be
+struct S { static int k(int n) { return n; } int (*G())(int) { return this->k; } };
+struct D : S { };
+int Go(int (*p)(int)) { return p(5); }
+template<class F> int Of(F f) { return f(5); }
+int main()
+{
+	S s;
+	D d;
+	auto a = s.k;
+	int (*b)(int) = &s.k;
+	int (&r)(int) = d.k;
+	decltype(s.k)* q = (&s)->k;
+	return a(5) + b(5) + r(5) + q(5) + Go(s.k) + Of(d.k) + s.G()(5) + (*s.k)(5) + (true ? s.k : S::k)(5) + (s.k == S::k) - 1;
+}
+
+### ExprStaticMemberFunctionValueObject | 7 | 5.2.5 [expr.ref] p1, p4: and the object is worked out
+struct S { static int k(int n) { return n; } };
+int n;
+S s;
+S& G() { n += 2; return s; }
+int main() { int (*p)(int) = G().k; return p(5) + n; }
+
+### ExprStaticMemberFunctionValueOverload | 12 | 13.4 [over.over] p1: of an overloaded one, and of a template, the one whose type is wanted
+struct S { static int k(int n) { return n; } static int k(char) { return 1; } template<class T> static T m(T n) { return n; } };
+int main() { S s; int (*p)(int) = s.k; int (*q)(int) = s.m<int>; return p(5) + q(7); }
+
+### ExprStaticMemberFunctionValueOverloadRefused | REFUSED | 13.4 [over.over] p1: with nothing to say which
+struct S { static int k(int n) { return n; } static int k(char) { return 1; } }; int main() { S s; auto p = s.k; return p(5); }
+
+### ExprStaticMemberFunctionValuePrivateRefused | REFUSED | 11 [class.access] p4: one the function may not name
+class S { static int k(int n) { return n; } }; int main() { S s; auto p = s.k; return 0; }
