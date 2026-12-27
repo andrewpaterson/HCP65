@@ -24993,6 +24993,20 @@ static const SConformanceCase gasConformanceClause12[] =
 		"struct M { volatile V s; }; struct N { V s; }; struct O { W s; };\n"
 		"int main() { M m; N n; O o; return (noexcept(M(m)) ? 1 : 0) + (noexcept(N(n)) ? 0 : 2) + (noexcept(O(o)) ? 4 : 0); }\n"
 	},
+	//12.8 [class.copy] p12, 13.3.3 [over.match.best] p1: an object is made trivially of another where the constructor chosen for it is trivial, not where one that takes a T& or a constructor template does, a move declared = default beside a copy that isn't, and a base from a derived class's object
+	{
+		"SpecialTriviallyConstructible", 127,
+		"struct A { A() { } A(const A&) = default; template<class U> A(U&&) { } }; struct B { B() { } B(const B&) = default; B(B&) { } };\n"
+		"struct C { C() { } C(const C&) { } C(C&&) = default; }; struct D { A a; }; struct E { int v; }; struct F : E { };\n"
+		"int main() { return (__is_trivially_constructible(A, A&) ? 0 : 1) + (__is_trivially_constructible(A, const A&) ? 2 : 0) + (__is_trivially_constructible(B, B&) ? 0 : 4) +\n"
+		"	(__is_trivially_constructible(C, C) ? 8 : 0) + (__is_trivially_constructible(C, C&) ? 0 : 16) + (__is_trivially_constructible(D, D&) ? 32 : 0) + (__is_trivially_constructible(E, F&) ? 64 : 0); }\n"
+	},
+	//12.8 [class.copy] p25: nor is one assigned trivially by an operator= template, and by a move assignment declared = default it is
+	{
+		"SpecialTriviallyAssignable", 7,
+		"struct A { A& operator=(const A&) { return *this; } A& operator=(A&&) = default; }; struct B { B& operator=(const B&) = default; template<class U> B& operator=(U&&) { return *this; } };\n"
+		"int main() { return (__is_trivially_assignable(A&, A) ? 1 : 0) + (__is_trivially_assignable(A&, A&) ? 0 : 2) + (__is_trivially_assignable(B&, B&) ? 0 : 4); }\n"
+	},
 	//14.5.2 [temp.mem] p5, p8, 12.3.2 [class.conv.fct] p1: a conversion function template converts to each type asked for, deduced from it
 	{
 		"SpecialConversionFunctionTemplate", 15,
