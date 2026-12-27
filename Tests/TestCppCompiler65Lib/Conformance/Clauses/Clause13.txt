@@ -1909,3 +1909,23 @@ struct U {
 };
 int F(U u) { return *u.p; }
 int main() { int i = 7; return F(&i); }
+
+### OverAssignUsingBase | 56 | 13.5.3 [over.ass] p1, 7.3.3 [namespace.udecl] p4, p15: using A::operator= brings the base's operator=s, those the compiler declares among them and a template, and hides none of the class's own
+struct A { int v; }; struct S : A { using A::operator=; int w; };
+struct B { int v; B& operator=(int n) { v = n; return *this; } }; struct T : B { using B::operator=; int w; };
+struct C { int v; template<class U> C& operator=(const U*) { v = 8; return *this; } }; struct D : C { using C::operator=; };
+int main()
+{
+	A a; a.v = 7; S s, t; s.w = 4; s = a; t = s;
+	T u, x; u = 3; u.w = 9; x = u; B b; b = 12; T y; y.w = 1; y = b;
+	D d, e; int n = 0; d = &n; e = d;
+	return t.v + t.w + x.v + x.w + y.v + y.w + d.v + e.v + s.w;
+}
+
+### OverAssignHiddenTemplateRefused | REFUSED | 13.5.3 [over.ass] p1: a base's operator= template is hidden, called by name too
+struct A { template<class T> A& operator=(const T&) { return *this; } }; struct D : A { int v; };
+int main() { D d; d.operator=(5); return 0; }
+
+### OverUsingTemplateBesideOwn | 8 | 7.3.3 [namespace.udecl] p15: a base's member template a using-declaration names is a candidate beside the class's own function
+struct A { template<class T> int f(const T*) { return 7; } }; struct D : A { using A::f; int f(int) { return 1; } };
+int main() { D d; int i = 0; return d.f(&i) + d.f(2); }

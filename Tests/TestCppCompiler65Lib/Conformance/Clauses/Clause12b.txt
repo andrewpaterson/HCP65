@@ -1063,3 +1063,97 @@ int main() { D a; D b(static_cast<D&&>(a)); return b.u.k; }
 
 ### SpecialTemplateMovesPrivateRefused | REFUSED | 12.8 [class.copy] p9, 11 [class.access] p4: chosen, it must be one that can be named
 class U { template<class T> U(T&&) : k(2) { } public: int k; U() : k(1) { } ~U() { } }; int main() { U a; U b(static_cast<U&&>(a)); return b.k; }
+
+### SpecialAssignBesideAnotherAssignment | 33 | 12.8 [class.copy] p18, 13.3.3 [over.match.best] p1: the implicit copy assignment is one of the class's, beside an operator= of another type: of an lvalue, an rvalue, a part and an element, through a pointer, and in a member
+struct S { int v; S& operator=(int i) { v = i; return *this; } S& F(S& o) { return *this = o; } };
+struct W { S s; };
+S Make(int i) { S s; s = i; return s; }
+int main()
+{
+	S a, b, c[2]; a = 1; b = 5;
+	a = b; int r = a.v;
+	a = Make(6); r += a.v;
+	c[1] = b; S* p = c; *p = c[1]; r += p->v;
+	W w, x; w.s = 7; x = w; r += x.s.v;
+	a.F(b); r += a.v;
+	(a = Make(1)).v = 5; return r + a.v;
+}
+
+### SpecialAssignByNameBesideAnotherAssignment | 30 | 12.8 [class.copy] p18, 13.5 [over.oper] p4: and called by its name, qualified or not, through a pointer and on this
+struct S { int v; S& operator=(int i) { v = i; return *this; } S& F(S& o) { return operator=(o); } };
+struct P { int v; P& F(P& o) { return operator=(o); } };
+int main()
+{
+	S a, b, c, d; b = 5; a.operator=(b); c.S::operator=(b); S* p = &d; p->operator=(b);
+	P q, r, s; q.v = 5; r.F(q); P* t = &s; t->operator=(q);
+	S e; e.F(b);
+	(e.operator=(a)).v += 0; return a.v + c.v + d.v + r.v + s.v + e.v;
+}
+
+### SpecialAssignByNameHidesBases | 6 | 12.8 [class.copy] p18, 13.5.3 [over.ass] p1: it hides two bases' operator=s, which would be ambiguous
+struct A { A& operator=(int) { return *this; } }; struct B { B& operator=(int) { return *this; } };
+struct C : A, B { int v; };
+int main() { C a, b; b.v = 6; a.operator=(b); return a.v; }
+
+### SpecialAssignConverted | 19 | 12.8 [class.copy] p18, 13.3.3.1 [over.best.ics] p3: its argument is converted to the class by a constructor, or made from a list, where no other operator= takes it
+struct S { int v, w; S() : v(0), w(0) { } S(long n) : v(6), w(0) { } S(int a, int b) : v(a), w(b) { }
+	S& operator=(const char*) { v = 1; return *this; } };
+struct T { int v, w; T& operator=(int n) { v = n; return *this; } };
+int main() { S a, b, c; a = 5L; b = { 3, 4 }; c = "x"; T t; t = { 2, 3 }; return a.v + b.v + b.w + c.v + t.v + t.w; }
+
+### SpecialAssignTemplateWhereBetter | 42 | 12.8 [class.copy] p19, 13.3.3 [over.match.best] p1: an operator= template's instance is called only where it is better: T&& for an lvalue that isn't const, and an rvalue where there is no move assignment
+struct S { int v; template<class T> S& operator=(T&&) { v = 9; return *this; } };
+struct U { int v; template<class T> U& operator=(const T&) { v = 9; return *this; } };
+struct V { int v; ~V() { } template<class T> V& operator=(T&&) { v = 9; return *this; } };
+int main()
+{
+	S a, b; b.v = 5; const S c = b;
+	a = b; int r = a.v;
+	a = c; r += a.v;
+	a = static_cast<S&&>(b); r += a.v;
+	U d, e; e.v = 5; const U f = e; d = f; r += d.v; d = e; r += d.v;
+	V g, h; h.v = 4; const V i = h; g = i; r += g.v;
+	g = static_cast<V&&>(h); return r + g.v;
+}
+
+### SpecialAssignPartByTemplate | 23 | 12.8 [class.copy] p28: a part that is moved is assigned by the template's instance where its class has no move assignment, one that is copied by its copy assignment
+struct S { int v; ~S() { } template<class T> S& operator=(T&&) { v = 9; return *this; } };
+struct R { int v; R() : v(0) { } R(const R&) = default; R& operator=(const R& o) { v = o.v; return *this; } template<class T> R& operator=(T&&) { v = 9; return *this; } };
+struct W { S s; }; struct X : R { };
+int main()
+{
+	W a, b; b.s.v = 5; a = b; int r = a.s.v;
+	a = static_cast<W&&>(b); r += a.s.v;
+	X c, d; d.v = 0; c = d; r += c.v;
+	c = static_cast<X&&>(d); return r + c.v;
+}
+
+### SpecialAssignDeletedBesideTemplateRefused | REFUSED | 12.8 [class.copy] p23, 13.3.3 [over.match.best] p1: the deleted copy assignment is still chosen before a template that is no better
+struct S { const int c; S(int n) : c(n) { } template<class T> S& operator=(const T&) { return *this; } };
+int main() { S a(1); const S b(2); a = b; return 0; }
+
+### SpecialAssignDeletedTemplateBetter | 9 | 12.8 [class.copy] p23, 13.3.3 [over.match.best] p1: and passed over for one that is
+struct S { const int c; S(int n) : c(n) { } template<class T> S& operator=(T&&) { return *this; } };
+int main() { S a(4), b(5); a = b; return a.c + b.c; }
+
+### SpecialAssignBesideAnotherConstRefused | REFUSED | 12.8 [class.copy] p18: a const object isn't assigned
+struct S { int v; S& operator=(int i) { v = i; return *this; } }; int main() { const S a = S(); S b; b = 5; a = b; return 0; }
+
+### SpecialAssignBesideAnotherNoexcept | 1 | 12.8 [class.copy] p18, 5.3.7 [expr.unary.noexcept] p3: noexcept(a = b) is what the operator= chosen may throw, a part's template instance among them
+struct T { ~T() { } T& operator=(const T&) noexcept { return *this; } template<class U> T& operator=(U&&) { return *this; } };
+struct S { T t; S& operator=(int) { return *this; } }; struct N { T& t; N& operator=(int) noexcept { return *this; } }; struct W { T t; };
+int main()
+{
+	S a, b; W w, x;
+	return noexcept(a = b) && noexcept(a.operator=(b)) && !noexcept(a = 1) && noexcept(w = x) && !noexcept(w = static_cast<W&&>(x));
+}
+
+### SpecialAssignTriviallyTrait | 1 | 12.8 [class.copy] p25, 20.10.4.3 [meta.unary.prop]: __is_trivially_assignable is of the operator= that is called
+struct S { int v; S& operator=(int i) { v = i; return *this; } };
+struct T { int v; template<class U> T& operator=(U&&) { return *this; } };
+struct D { D& operator=(int) { return *this; } D& operator=(const D&) = delete; };
+int main()
+{
+	return __is_trivially_assignable(S&, const S&) && __is_trivially_assignable(S&, S) && !__is_trivially_assignable(S&, int) &&
+		!__is_trivially_assignable(T&, T&) && __is_trivially_assignable(T&, const T&) && !__is_assignable(D&, D) && __is_assignable(D&, int);
+}

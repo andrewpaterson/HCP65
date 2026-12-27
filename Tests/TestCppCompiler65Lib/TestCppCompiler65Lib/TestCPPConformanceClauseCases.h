@@ -24405,6 +24405,122 @@ static const SConformanceCase gasConformanceClause12[] =
 		"SpecialTemplateMovesPrivateRefused", CONFORMANCE_REFUSED,
 		"class U { template<class T> U(T&&) : k(2) { } public: int k; U() : k(1) { } ~U() { } }; int main() { U a; U b(static_cast<U&&>(a)); return b.k; }\n"
 	},
+	//12.8 [class.copy] p18, 13.3.3 [over.match.best] p1: the implicit copy assignment is one of the class's, beside an operator= of another type: of an lvalue, an rvalue, a part and an element, through a pointer, and in a member
+	{
+		"SpecialAssignBesideAnotherAssignment", 33,
+		"struct S { int v; S& operator=(int i) { v = i; return *this; } S& F(S& o) { return *this = o; } };\n"
+		"struct W { S s; };\n"
+		"S Make(int i) { S s; s = i; return s; }\n"
+		"int main()\n"
+		"{\n"
+		"	S a, b, c[2]; a = 1; b = 5;\n"
+		"	a = b; int r = a.v;\n"
+		"	a = Make(6); r += a.v;\n"
+		"	c[1] = b; S* p = c; *p = c[1]; r += p->v;\n"
+		"	W w, x; w.s = 7; x = w; r += x.s.v;\n"
+		"	a.F(b); r += a.v;\n"
+		"	(a = Make(1)).v = 5; return r + a.v;\n"
+		"}\n"
+	},
+	//12.8 [class.copy] p18, 13.5 [over.oper] p4: and called by its name, qualified or not, through a pointer and on this
+	{
+		"SpecialAssignByNameBesideAnotherAssignment", 30,
+		"struct S { int v; S& operator=(int i) { v = i; return *this; } S& F(S& o) { return operator=(o); } };\n"
+		"struct P { int v; P& F(P& o) { return operator=(o); } };\n"
+		"int main()\n"
+		"{\n"
+		"	S a, b, c, d; b = 5; a.operator=(b); c.S::operator=(b); S* p = &d; p->operator=(b);\n"
+		"	P q, r, s; q.v = 5; r.F(q); P* t = &s; t->operator=(q);\n"
+		"	S e; e.F(b);\n"
+		"	(e.operator=(a)).v += 0; return a.v + c.v + d.v + r.v + s.v + e.v;\n"
+		"}\n"
+	},
+	//12.8 [class.copy] p18, 13.5.3 [over.ass] p1: it hides two bases' operator=s, which would be ambiguous
+	{
+		"SpecialAssignByNameHidesBases", 6,
+		"struct A { A& operator=(int) { return *this; } }; struct B { B& operator=(int) { return *this; } };\n"
+		"struct C : A, B { int v; };\n"
+		"int main() { C a, b; b.v = 6; a.operator=(b); return a.v; }\n"
+	},
+	//12.8 [class.copy] p18, 13.3.3.1 [over.best.ics] p3: its argument is converted to the class by a constructor, or made from a list, where no other operator= takes it
+	{
+		"SpecialAssignConverted", 19,
+		"struct S { int v, w; S() : v(0), w(0) { } S(long n) : v(6), w(0) { } S(int a, int b) : v(a), w(b) { }\n"
+		"	S& operator=(const char*) { v = 1; return *this; } };\n"
+		"struct T { int v, w; T& operator=(int n) { v = n; return *this; } };\n"
+		"int main() { S a, b, c; a = 5L; b = { 3, 4 }; c = \"x\"; T t; t = { 2, 3 }; return a.v + b.v + b.w + c.v + t.v + t.w; }\n"
+	},
+	//12.8 [class.copy] p19, 13.3.3 [over.match.best] p1: an operator= template's instance is called only where it is better: T&& for an lvalue that isn't const, and an rvalue where there is no move assignment
+	{
+		"SpecialAssignTemplateWhereBetter", 42,
+		"struct S { int v; template<class T> S& operator=(T&&) { v = 9; return *this; } };\n"
+		"struct U { int v; template<class T> U& operator=(const T&) { v = 9; return *this; } };\n"
+		"struct V { int v; ~V() { } template<class T> V& operator=(T&&) { v = 9; return *this; } };\n"
+		"int main()\n"
+		"{\n"
+		"	S a, b; b.v = 5; const S c = b;\n"
+		"	a = b; int r = a.v;\n"
+		"	a = c; r += a.v;\n"
+		"	a = static_cast<S&&>(b); r += a.v;\n"
+		"	U d, e; e.v = 5; const U f = e; d = f; r += d.v; d = e; r += d.v;\n"
+		"	V g, h; h.v = 4; const V i = h; g = i; r += g.v;\n"
+		"	g = static_cast<V&&>(h); return r + g.v;\n"
+		"}\n"
+	},
+	//12.8 [class.copy] p28: a part that is moved is assigned by the template's instance where its class has no move assignment, one that is copied by its copy assignment
+	{
+		"SpecialAssignPartByTemplate", 23,
+		"struct S { int v; ~S() { } template<class T> S& operator=(T&&) { v = 9; return *this; } };\n"
+		"struct R { int v; R() : v(0) { } R(const R&) = default; R& operator=(const R& o) { v = o.v; return *this; } template<class T> R& operator=(T&&) { v = 9; return *this; } };\n"
+		"struct W { S s; }; struct X : R { };\n"
+		"int main()\n"
+		"{\n"
+		"	W a, b; b.s.v = 5; a = b; int r = a.s.v;\n"
+		"	a = static_cast<W&&>(b); r += a.s.v;\n"
+		"	X c, d; d.v = 0; c = d; r += c.v;\n"
+		"	c = static_cast<X&&>(d); return r + c.v;\n"
+		"}\n"
+	},
+	//12.8 [class.copy] p23, 13.3.3 [over.match.best] p1: the deleted copy assignment is still chosen before a template that is no better
+	{
+		"SpecialAssignDeletedBesideTemplateRefused", CONFORMANCE_REFUSED,
+		"struct S { const int c; S(int n) : c(n) { } template<class T> S& operator=(const T&) { return *this; } };\n"
+		"int main() { S a(1); const S b(2); a = b; return 0; }\n"
+	},
+	//12.8 [class.copy] p23, 13.3.3 [over.match.best] p1: and passed over for one that is
+	{
+		"SpecialAssignDeletedTemplateBetter", 9,
+		"struct S { const int c; S(int n) : c(n) { } template<class T> S& operator=(T&&) { return *this; } };\n"
+		"int main() { S a(4), b(5); a = b; return a.c + b.c; }\n"
+	},
+	//12.8 [class.copy] p18: a const object isn't assigned
+	{
+		"SpecialAssignBesideAnotherConstRefused", CONFORMANCE_REFUSED,
+		"struct S { int v; S& operator=(int i) { v = i; return *this; } }; int main() { const S a = S(); S b; b = 5; a = b; return 0; }\n"
+	},
+	//12.8 [class.copy] p18, 5.3.7 [expr.unary.noexcept] p3: noexcept(a = b) is what the operator= chosen may throw, a part's template instance among them
+	{
+		"SpecialAssignBesideAnotherNoexcept", 1,
+		"struct T { ~T() { } T& operator=(const T&) noexcept { return *this; } template<class U> T& operator=(U&&) { return *this; } };\n"
+		"struct S { T t; S& operator=(int) { return *this; } }; struct N { T& t; N& operator=(int) noexcept { return *this; } }; struct W { T t; };\n"
+		"int main()\n"
+		"{\n"
+		"	S a, b; W w, x;\n"
+		"	return noexcept(a = b) && noexcept(a.operator=(b)) && !noexcept(a = 1) && noexcept(w = x) && !noexcept(w = static_cast<W&&>(x));\n"
+		"}\n"
+	},
+	//12.8 [class.copy] p25, 20.10.4.3 [meta.unary.prop]: __is_trivially_assignable is of the operator= that is called
+	{
+		"SpecialAssignTriviallyTrait", 1,
+		"struct S { int v; S& operator=(int i) { v = i; return *this; } };\n"
+		"struct T { int v; template<class U> T& operator=(U&&) { return *this; } };\n"
+		"struct D { D& operator=(int) { return *this; } D& operator=(const D&) = delete; };\n"
+		"int main()\n"
+		"{\n"
+		"	return __is_trivially_assignable(S&, const S&) && __is_trivially_assignable(S&, S) && !__is_trivially_assignable(S&, int) &&\n"
+		"		!__is_trivially_assignable(T&, T&) && __is_trivially_assignable(T&, const T&) && !__is_assignable(D&, D) && __is_assignable(D&, int);\n"
+		"}\n"
+	},
 	//14.5.2 [temp.mem] p5, p8, 12.3.2 [class.conv.fct] p1: a conversion function template converts to each type asked for, deduced from it
 	{
 		"SpecialConversionFunctionTemplate", 15,
@@ -27294,6 +27410,32 @@ static const SConformanceCase gasConformanceClause13[] =
 		"};\n"
 		"int F(U u) { return *u.p; }\n"
 		"int main() { int i = 7; return F(&i); }\n"
+	},
+	//13.5.3 [over.ass] p1, 7.3.3 [namespace.udecl] p4, p15: using A::operator= brings the base's operator=s, those the compiler declares among them and a template, and hides none of the class's own
+	{
+		"OverAssignUsingBase", 56,
+		"struct A { int v; }; struct S : A { using A::operator=; int w; };\n"
+		"struct B { int v; B& operator=(int n) { v = n; return *this; } }; struct T : B { using B::operator=; int w; };\n"
+		"struct C { int v; template<class U> C& operator=(const U*) { v = 8; return *this; } }; struct D : C { using C::operator=; };\n"
+		"int main()\n"
+		"{\n"
+		"	A a; a.v = 7; S s, t; s.w = 4; s = a; t = s;\n"
+		"	T u, x; u = 3; u.w = 9; x = u; B b; b = 12; T y; y.w = 1; y = b;\n"
+		"	D d, e; int n = 0; d = &n; e = d;\n"
+		"	return t.v + t.w + x.v + x.w + y.v + y.w + d.v + e.v + s.w;\n"
+		"}\n"
+	},
+	//13.5.3 [over.ass] p1: a base's operator= template is hidden, called by name too
+	{
+		"OverAssignHiddenTemplateRefused", CONFORMANCE_REFUSED,
+		"struct A { template<class T> A& operator=(const T&) { return *this; } }; struct D : A { int v; };\n"
+		"int main() { D d; d.operator=(5); return 0; }\n"
+	},
+	//7.3.3 [namespace.udecl] p15: a base's member template a using-declaration names is a candidate beside the class's own function
+	{
+		"OverUsingTemplateBesideOwn", 8,
+		"struct A { template<class T> int f(const T*) { return 7; } }; struct D : A { using A::f; int f(int) { return 1; } };\n"
+		"int main() { D d; int i = 0; return d.f(&i) + d.f(2); }\n"
 	},
 	//13.3.3.2 [over.ics.rank] p3: two reference bindings to a function lvalue: binding an lvalue reference is better than binding an rvalue reference
 	{
