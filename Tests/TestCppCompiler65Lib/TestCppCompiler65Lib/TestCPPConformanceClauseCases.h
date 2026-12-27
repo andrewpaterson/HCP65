@@ -35908,6 +35908,54 @@ static const SConformanceCase gasConformanceClause20[] =
 		"	return Constructible<S, int, char>::V + !Constructible<S, int>::V * 2 + Constructible<int>::V * 4 + Trivial<int, int>::V * 8 + !Trivial<S, int, char>::V * 16 + Constructible<int, const int&>::V * 32 + FromRvalues<S, S>::V * 64;\n"
 		"}\n"
 	},
+	//20.10.4.3 [meta.unary.prop] p3, p6: a class's private and protected members can't be reached from a trait outside it
+	{
+		"MetaTraitsAskAccess", 0,
+		"class C { C(int); C(const C&); public: C(); };\n"
+		"class P { protected: P(int); };\n"
+		"class D { ~D(); public: D(); };\n"
+		"class A { A& operator=(int); };\n"
+		"class B { B& operator=(const B&) = default; };\n"
+		"struct H { B b; };\n"
+		"class V { operator int(); };\n"
+		"int main()\n"
+		"{\n"
+		"	return __is_constructible(C, int) + __is_constructible(C, const C&) + __is_constructible(P, int) + __is_constructible(D)\n"
+		"		+ __is_assignable(A&, int) + __is_assignable(B&, const B&) + __is_assignable(H&, const H&) + __is_constructible(int, V)\n"
+		"		+ __is_assignable(int&, V);\n"
+		"}\n"
+	},
+	//20.10.4.3 [meta.unary.prop] p3: written in the class, a class of its or a friend, they can (as in g++, where the standard says the trait is unrelated to the types)
+	{
+		"MetaTraitsAskAccessWhereTheyAre", 4,
+		"class X\n"
+		"{\n"
+		"	X(int);\n"
+		"	friend int Friend();\n"
+		"public:\n"
+		"	X(long);\n"
+		"	static bool In() { return __is_constructible(X, int); }\n"
+		"	struct N { static bool In() { return __is_constructible(X, int); } };\n"
+		"};\n"
+		"int Friend() { return __is_constructible(X, int); }\n"
+		"int main() { return X::In() + X::N::In() + Friend() + __is_constructible(X, long); }\n"
+	},
+	//20.10.4.3 [meta.unary.prop] p6, 14.5.5.1 [temp.class.spec.match] p1: a specialisation chosen by one
+	{
+		"MetaTraitsAskAccessChoose", 2,
+		"class X { X(int); };\n"
+		"template<class T, bool B = __is_constructible(T, int)> struct S { static const int v = 1; };\n"
+		"template<class T> struct S<T, false> { static const int v = 2; };\n"
+		"int main() { return S<X>::v; }\n"
+	},
+	//20.10.6 [meta.rel] p4: std::is_convertible too
+	{
+		"MetaConvertibleAsksAccess", 10,
+		"#include <type_traits>\n"
+		"class X { X(int); };\n"
+		"class Y { public: Y(int); };\n"
+		"int main() { return std::is_convertible<int, X>::value + std::is_convertible<int, Y>::value * 10; }\n"
+	},
 	//20.10.4.1 [meta.unary.cat] Table 47: __is_class, __is_union and __is_enum of a class only declared, of a class inside its own definition, and of a class template's instance that is never made
 	{
 		"MetaCategoryIncomplete", 127,

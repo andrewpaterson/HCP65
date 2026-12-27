@@ -33,3 +33,43 @@ int main()
 {
 	return Constructible<S, int, char>::V + !Constructible<S, int>::V * 2 + Constructible<int>::V * 4 + Trivial<int, int>::V * 8 + !Trivial<S, int, char>::V * 16 + Constructible<int, const int&>::V * 32 + FromRvalues<S, S>::V * 64;
 }
+
+### MetaTraitsAskAccess | 0 | 20.10.4.3 [meta.unary.prop] p3, p6: a class's private and protected members can't be reached from a trait outside it
+class C { C(int); C(const C&); public: C(); };
+class P { protected: P(int); };
+class D { ~D(); public: D(); };
+class A { A& operator=(int); };
+class B { B& operator=(const B&) = default; };
+struct H { B b; };
+class V { operator int(); };
+int main()
+{
+	return __is_constructible(C, int) + __is_constructible(C, const C&) + __is_constructible(P, int) + __is_constructible(D)
+		+ __is_assignable(A&, int) + __is_assignable(B&, const B&) + __is_assignable(H&, const H&) + __is_constructible(int, V)
+		+ __is_assignable(int&, V);
+}
+
+### MetaTraitsAskAccessWhereTheyAre | 4 | 20.10.4.3 [meta.unary.prop] p3: written in the class, a class of its or a friend, they can (as in g++, where the standard says the trait is unrelated to the types)
+class X
+{
+	X(int);
+	friend int Friend();
+public:
+	X(long);
+	static bool In() { return __is_constructible(X, int); }
+	struct N { static bool In() { return __is_constructible(X, int); } };
+};
+int Friend() { return __is_constructible(X, int); }
+int main() { return X::In() + X::N::In() + Friend() + __is_constructible(X, long); }
+
+### MetaTraitsAskAccessChoose | 2 | 20.10.4.3 [meta.unary.prop] p6, 14.5.5.1 [temp.class.spec.match] p1: a specialisation chosen by one
+class X { X(int); };
+template<class T, bool B = __is_constructible(T, int)> struct S { static const int v = 1; };
+template<class T> struct S<T, false> { static const int v = 2; };
+int main() { return S<X>::v; }
+
+### MetaConvertibleAsksAccess | 10 | 20.10.6 [meta.rel] p4: std::is_convertible too
+#include <type_traits>
+class X { X(int); };
+class Y { public: Y(int); };
+int main() { return std::is_convertible<int, X>::value + std::is_convertible<int, Y>::value * 10; }
