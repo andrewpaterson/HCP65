@@ -1665,3 +1665,29 @@ int main() { A<void> a; a.p = 0; return F<void>(0) + F<const void>(0) + R<void>:
 
 ### DclReferenceToVoidParameterRefused | REFUSED | 8.3.2 [dcl.ref] p1: a parameter that is one
 void F(void& r); int main() { int i = 0; F(i); return 0; }
+
+### DclDeletedNotDefinedAgain | 20 | 8.4.3 [dcl.fct.def.delete] p4: a deleted function may be declared again, another of its name defined, one in another namespace, and a deleted function template specialised
+struct A { friend int F(A&) = delete; friend int F(int); }; int F(A&); int F(int n) { return n; } struct B { friend int F(A&); }; namespace N { struct C { friend int G(C&) = delete; }; } int G(N::C&) { return 6; }
+template<class T> int H(T) = delete; template<> int H(int n) { return n; } template<class T> struct D { friend int K(D&) = delete; };
+int main() { N::C c; D<int> d; D<char> e; return F(5) + ::G(c) + H(7) + sizeof(d) / sizeof(e) + 1; }
+
+### DclDeletedFriendDefinedRefused | REFUSED | 8.4.3 [dcl.fct.def.delete] p4: a friend declared = delete in a class is defined there, so its namespace doesn't define it
+struct A { friend int F(A&) = delete; }; int F(A&) { return 1; } int main() { return 0; }
+
+### DclDeletedFriendDefinedByOtherClassRefused | REFUSED | 8.4.3 [dcl.fct.def.delete] p4: nor does another class
+struct A { friend int F(A&) = delete; }; struct B { friend int F(A&) { return 1; } }; int main() { return 0; }
+
+### DclDeletedFriendDefinedInClassRefused | REFUSED | 8.4.3 [dcl.fct.def.delete] p4: nor the class itself
+struct A { friend int F(A&) = delete; friend int F(A&) { return 1; } }; int main() { return 0; }
+
+### DclDeletedFriendOfInstancesRefused | REFUSED | 14.5.4 [temp.friend] p4: nor another instance of the class template
+template<class T> struct A { friend int F(int) = delete; }; int main() { A<int> a; A<char> b; return 0; }
+
+### DclDeletedFriendOperatorDefinedRefused | REFUSED | 8.4.3 [dcl.fct.def.delete] p4: an operator is as any function
+struct A { friend int operator+(A&, int) = delete; }; int operator+(A&, int) { return 1; } int main() { return 0; }
+
+### DclDeletedDefinedRefused | REFUSED | 8.4.3 [dcl.fct.def.delete] p4: nor is one a namespace deletes defined after
+int F(int) = delete; int F(int) { return 1; } int main() { return 0; }
+
+### DclDeletedMemberDefinedRefused | REFUSED | 8.4.3 [dcl.fct.def.delete] p4: nor a member outside its class
+struct A { static int F() = delete; }; int A::F() { return 1; } int main() { return 0; }

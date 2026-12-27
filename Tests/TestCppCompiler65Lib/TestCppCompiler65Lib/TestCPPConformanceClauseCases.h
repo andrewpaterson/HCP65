@@ -16811,6 +16811,48 @@ static const SConformanceCase gasConformanceClause8[] =
 		"DclReferenceToVoidParameterRefused", CONFORMANCE_REFUSED,
 		"void F(void& r); int main() { int i = 0; F(i); return 0; }\n"
 	},
+	//8.4.3 [dcl.fct.def.delete] p4: a deleted function may be declared again, another of its name defined, one in another namespace, and a deleted function template specialised
+	{
+		"DclDeletedNotDefinedAgain", 20,
+		"struct A { friend int F(A&) = delete; friend int F(int); }; int F(A&); int F(int n) { return n; } struct B { friend int F(A&); }; namespace N { struct C { friend int G(C&) = delete; }; } int G(N::C&) { return 6; }\n"
+		"template<class T> int H(T) = delete; template<> int H(int n) { return n; } template<class T> struct D { friend int K(D&) = delete; };\n"
+		"int main() { N::C c; D<int> d; D<char> e; return F(5) + ::G(c) + H(7) + sizeof(d) / sizeof(e) + 1; }\n"
+	},
+	//8.4.3 [dcl.fct.def.delete] p4: a friend declared = delete in a class is defined there, so its namespace doesn't define it
+	{
+		"DclDeletedFriendDefinedRefused", CONFORMANCE_REFUSED,
+		"struct A { friend int F(A&) = delete; }; int F(A&) { return 1; } int main() { return 0; }\n"
+	},
+	//8.4.3 [dcl.fct.def.delete] p4: nor does another class
+	{
+		"DclDeletedFriendDefinedByOtherClassRefused", CONFORMANCE_REFUSED,
+		"struct A { friend int F(A&) = delete; }; struct B { friend int F(A&) { return 1; } }; int main() { return 0; }\n"
+	},
+	//8.4.3 [dcl.fct.def.delete] p4: nor the class itself
+	{
+		"DclDeletedFriendDefinedInClassRefused", CONFORMANCE_REFUSED,
+		"struct A { friend int F(A&) = delete; friend int F(A&) { return 1; } }; int main() { return 0; }\n"
+	},
+	//14.5.4 [temp.friend] p4: nor another instance of the class template
+	{
+		"DclDeletedFriendOfInstancesRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { friend int F(int) = delete; }; int main() { A<int> a; A<char> b; return 0; }\n"
+	},
+	//8.4.3 [dcl.fct.def.delete] p4: an operator is as any function
+	{
+		"DclDeletedFriendOperatorDefinedRefused", CONFORMANCE_REFUSED,
+		"struct A { friend int operator+(A&, int) = delete; }; int operator+(A&, int) { return 1; } int main() { return 0; }\n"
+	},
+	//8.4.3 [dcl.fct.def.delete] p4: nor is one a namespace deletes defined after
+	{
+		"DclDeletedDefinedRefused", CONFORMANCE_REFUSED,
+		"int F(int) = delete; int F(int) { return 1; } int main() { return 0; }\n"
+	},
+	//8.4.3 [dcl.fct.def.delete] p4: nor a member outside its class
+	{
+		"DclDeletedMemberDefinedRefused", CONFORMANCE_REFUSED,
+		"struct A { static int F() = delete; }; int A::F() { return 1; } int main() { return 0; }\n"
+	},
 	//8.3.4 [dcl.array] p1: a member array's bound is greater than zero too
 	{
 		"DclMemberArrayZeroBoundRefused", CONFORMANCE_REFUSED,
