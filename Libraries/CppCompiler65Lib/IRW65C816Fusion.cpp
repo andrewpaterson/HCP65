@@ -289,7 +289,7 @@ bool CIRW65C816Fusion::CanFuse(CIRBlock* pcBlock, size uiIndex)
 	for (i = 0; i <= mpcBackend->miFused; i++)
 	{
 		psChained = (i < mpcBackend->miFused) ? mpcBackend->mapsFused[i] : psInstruction;
-		if ((psChained->uiOpcode == IRO_Add) || (psChained->uiOpcode == IRO_PtrAdd) || (psChained->uiOpcode == IRO_Sub))
+		if (IsIRAddition(psChained->uiOpcode))
 		{
 			iChainCarries++;
 		}

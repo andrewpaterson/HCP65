@@ -101,7 +101,7 @@ void CIRW65C816Folds::FoldPointers(void)
 					{
 						(*aiAddressUses.Get(psInstruction->asArguments[uk].Index()))++;
 					}
-					if ((uk == 1) && ((psInstruction->uiOpcode == IRO_Shl) || (psInstruction->uiOpcode == IRO_LShr) || (psInstruction->uiOpcode == IRO_AShr)))
+					if ((uk == 1) && IsIRShift(psInstruction->uiOpcode))
 					{
 						(mpcBackend->masTemporaries.Get(psInstruction->asArguments[uk].Index())->iCountUses)++;
 					}

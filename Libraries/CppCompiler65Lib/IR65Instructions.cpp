@@ -428,7 +428,7 @@ bool CIR65Selector::Integer(SIRInstruction* psInstruction)
 	sRight = psInstruction->asArguments[1];
 	sResult = psInstruction->sResult;
 	bShift = (uiOpcode == IRO_Shl) || (uiOpcode == IRO_LShr);
-	bArithmetic = (uiOpcode == IRO_Add) || (uiOpcode == IRO_Sub) || (uiOpcode == IRO_PtrAdd) || bShift;
+	bArithmetic = IsIRAddition(uiOpcode) || bShift;
 	uiOperation = IR65IntegerMnemonic(uiOpcode);
 
 	//Where the first operand is kept already (or the second, if they swap).

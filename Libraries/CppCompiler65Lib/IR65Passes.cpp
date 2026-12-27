@@ -110,7 +110,7 @@ void CIR65Backend::ClampShiftAmounts(void)
 		for (uiInstruction = 0; uiInstruction < pcBlock->masInstructions.NumElements(); uiInstruction++)
 		{
 			psInstruction = pcBlock->masInstructions.Get(uiInstruction);
-			if ((psInstruction->uiOpcode != IRO_Shl) && (psInstruction->uiOpcode != IRO_LShr) && (psInstruction->uiOpcode != IRO_AShr))
+			if (!IsIRShift(psInstruction->uiOpcode))
 			{
 				continue;
 			}

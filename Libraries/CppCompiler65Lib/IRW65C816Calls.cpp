@@ -587,7 +587,7 @@ bool CIRW65C816Calls::Forwarder(CIRW65C816Code* pcJump)
 			apsArguments.Add(&psInstruction);
 			continue;
 		}
-		bResult = ((psInstruction->uiOpcode == IRO_PtrAdd) || (psInstruction->uiOpcode == IRO_Add) || (psInstruction->uiOpcode == IRO_Sub)) &&
+		bResult = IsIRAddition(psInstruction->uiOpcode) &&
 				  sAdjusted.IsNone() && psInstruction->sResult.IsTemporary() && psInstruction->asArguments[1].IsConstant();
 		for (uj = 0; bResult && (uj < mpcBackend->mpcFunction->masParameters.NumElements()); uj++)
 		{
