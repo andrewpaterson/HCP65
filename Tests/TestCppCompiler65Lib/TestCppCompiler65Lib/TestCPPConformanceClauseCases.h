@@ -34359,6 +34359,56 @@ static const SConformanceCase gasConformanceClause14[] =
 		"int g;\n"
 		"int main() { return F<&g>() + F<g>(); }\n"
 	},
+	//14.5.3 [temp.variadic] p4, 8.5 [dcl.init] p17: a pack in parentheses gives its one value to a member, a local, a static, a constant, an auto and an object of new
+	{
+		"TempPackInParentheses", 40,
+		"struct N { int t; double d; bool b; template<class... U> N(U... u) : t(u...), d(u...), b(u...) { } };\n"
+		"template<class... U> int Local(U... u) { int t(u...); const int c(u...); auto a(u...); return t + c + a; }\n"
+		"template<class... U> int Static(U... u) { static int t(u...); return t++; }\n"
+		"template<class... U> int New(U... u) { int* p = new int(u...); auto* q = new auto(u...); int r = *p + *q; delete p; delete q; return r; }\n"
+		"int main() { N n(6); return n.t + (n.d == 6.0) + n.b + Local(5) + Static(4) + Static(4) + New(4); }\n"
+	},
+	//14.5.3 [temp.variadic] p6, 8.5 [dcl.init] p11: none in the pack is (), which is zero
+	{
+		"TempPackInParenthesesEmpty", 1,
+		"struct N { int t; double d; bool b; int* p; int N::* q; int a[2]; template<class... U> N(U... u) : t(u...), d(u...), b(u...), p(u...), q(u...), a(u...) { } };\n"
+		"template<class... U> int Local(U... u) { int t(u...); int* p(u...); return t + (p != 0); }\n"
+		"template<class... U> int Static(U... u) { static int t(u...); return t; }\n"
+		"template<class... U> int New(U... u) { int* p = new int(u...); int r = *p; delete p; return r; }\n"
+		"int main() { N n; return !n.t && n.d == 0 && !n.b && !n.p && !n.q && !n.a[0] && !n.a[1] && !Local() && !Static() && !New(); }\n"
+	},
+	//14.5.3 [temp.variadic] p4, 8.5.3 [dcl.init.ref]: and binds a reference, a member or a local
+	{
+		"TempPackInParenthesesReference", 18,
+		"struct N { int& t; template<class... U> N(U&... u) : t(u...) { } };\n"
+		"template<class... U> int Local(U&... u) { int& t(u...); const int& c(u...); t = 6; return t + c; }\n"
+		"int main() { int a = 1; N n(a); int r = Local(a); return r + n.t; }\n"
+	},
+	//14.5.3 [temp.variadic] p4, 13.3.1.5 [over.match.conv] p1: the value converts as one written there does, by an explicit conversion function too, in a pattern, a lambda and a constant
+	{
+		"TempPackInParenthesesConverted", 28,
+		"struct X { operator int() const { return 6; } }; struct Y { explicit operator int() const { return 7; } };\n"
+		"template<class... U> int F(U... u) { int t(u...); return t; }\n"
+		"template<class... U> int G(U... u) { int t((u + 1)...); auto l = [u...] { int s(u...); return s; }; return t + l(); }\n"
+		"template<class... U> constexpr int H(U... u) { int t(u...); return t + 3; }\n"
+		"template<int... N> struct S { static int s; }; template<int... N> int S<N...>::s(N...);\n"
+		"int main() { constexpr int n = H(2); static_assert(H() == 3, \"\"); return F(X()) + F(Y()) + G(2) + n - 3 + S<5>::s + S<>::s + 3; }\n"
+	},
+	//14.5.3 [temp.variadic] p4, 8.5 [dcl.init] p17: a number is given by one value
+	{
+		"TempPackInParenthesesTwoRefused", CONFORMANCE_REFUSED,
+		"struct N { int t; template<class... U> N(U... u) : t(u...) { } }; int main() { N n(6, 7); return n.t; }\n"
+	},
+	//14.5.3 [temp.variadic] p4, 8.5 [dcl.init] p17: a static local too
+	{
+		"TempPackInParenthesesStaticTwoRefused", CONFORMANCE_REFUSED,
+		"template<class... U> int F(U... u) { static int t(u...); return t; } int main() { return F(6, 7); }\n"
+	},
+	//8.5 [dcl.init] p9: a reference has no ()
+	{
+		"TempPackInParenthesesReferenceEmptyRefused", CONFORMANCE_REFUSED,
+		"template<class... U> int F(U&... u) { int& t(u...); return t; } int main() { return F(); }\n"
+	},
 	//14.5.2 [temp.mem] p2: a local class has no member templates
 	{
 		"TempLocalClassMemberTemplateRefused", CONFORMANCE_REFUSED,
