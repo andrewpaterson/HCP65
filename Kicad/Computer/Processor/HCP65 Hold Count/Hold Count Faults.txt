@@ -136,7 +136,8 @@ The hold circuit, 2026-12-27
       40   CLK High Pulse rises, 13ns later
       50   PHI2 falls
    In 640 pulses of four programs L=C never changed during a pulse, and was settled 11ns or more before each (W65C816
-   Clock Hold Faults.txt, fault 1).  A ROM or a register access (hold code 1) is 150ns.
+   Clock Hold Faults.txt, fault 1).  A ROM or a register access (hold code 1) is 150ns; the registers' code has
+   been 0, 100ns, since later that day (MPU Memory Faults.txt, fault 1).
    The board's five tests pass.  On Mainboard Small the Processor Board's, Memory Board's and Clock Device's programs
    pass, and so do PS2, Audio, Graphics, Blitter (2), UART, VIA, SDRAM (2), SD Card (3), Coprocessor Board and Video
    Board Picture.  LCD Board and Coprocessor Board Run fail as they did with the change of 2026-12-24, for faults of

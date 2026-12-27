@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Logicim version="2">
   <Circuits>
-    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 MPU Memory/HCP65 MPU Memory.kicad_sch" madeWith="12" contents="-4917744945930566886" converted="-2123753939917091015" pinsPlaced="true">
+    <Schematic file="../../../../Kicad/Computer/Processor/HCP65 MPU Memory/HCP65 MPU Memory.kicad_sch" madeWith="12" contents="-904123953251820265" converted="5437096916784177220" pinsPlaced="true">
       <Connector reference="J8" pins="48">
         <ConnectorPin number="1" x="25.400000000000002" y="118.11" supply="5V"/>
         <ConnectorPin number="2" x="25.400000000000002" y="120.65000000000001"/>
@@ -183,7 +183,7 @@
       <Column pins="H0..H2"/>
       <Row cells="1 1 1 1 1 1 0 Z Z" note="Nothing"/>
       <Row cells="0 1 1 1 1 1 0 Z =0" note="Main memory"/>
-      <Row cells="1 0 1 1 1 1 0 Z =1" note="A register"/>
+      <Row cells="1 0 1 1 1 1 0 Z =0" note="A register"/>
       <Row cells="1 1 1 0 1 1 0 Z Z" note="The RAM has none: the Hold Count lets it go at once"/>
       <Row cells="1 1 0 1 1 1 0 Z =1" note="The ROM"/>
     </Test>
@@ -313,7 +313,6 @@
       <Tunnel name="A17" x="20" y="244" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="A17" x="143" y="83" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="3.3V" x="149" y="164" rotation="East" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
-      <Tunnel name="3.3V" x="217" y="112" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="3.3V" x="216" y="43" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="3.3V" x="217" y="61" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.125" bottom="0.65000000000000002"/>
       <Tunnel name="A10" x="40" y="98" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="2.9249999999999998" bottom="0.65000000000000002"/>
@@ -327,6 +326,7 @@
       <Tunnel name="GND" x="217" y="106" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="217" y="108" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="217" y="110" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="217" y="112" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="217" y="47" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="217" y="49" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="217" y="51" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>

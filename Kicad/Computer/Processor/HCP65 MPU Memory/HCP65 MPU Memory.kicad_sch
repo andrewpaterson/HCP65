@@ -7245,7 +7245,7 @@
 		)
 		(uuid "e8eec876-c1c2-49f7-89d3-c0c6c379b2db")
 	)
-	(label "3.3V"
+	(label "GND"
 		(at 223.52 111.76 180)
 		(effects
 			(font

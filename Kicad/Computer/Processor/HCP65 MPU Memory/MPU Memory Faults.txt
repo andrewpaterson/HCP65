@@ -7,8 +7,9 @@ What the board does: IC25 (AS7C34096A SRAM) and IC46 (SST39LF040 flash) share SA
 and ~WE = S~{WD}; IC25's ~CE is S~{RAM} and IC46's is S~{ROM}.  The two Selector 12bit boards (B14, B16) switch the
 SA, strobe and chip-select lines between the processor (PHI2 high) and the remap table lookup at $070000 + Process
 ID x $100 + bank (PHI2 low).  IC1 and IC5 (74LVC244) drive a hold count onto H0-H2, with H0 the least significant
-bit: 0 for ~{Main}, 1 for ~{Register} and 1 for S~{ROM}.  Until 2026-12-27 the ROM's was 3 and S~{RAM} drove a 0 (fault
-1).  The memory pinouts are right, and the flash's address order is straight, so command sequences and images work.
+bit: 0 for ~{Main}, 0 for ~{Register} and 1 for S~{ROM}.  Until 2026-12-27 the ROM's was 3, the registers' was 1 and
+S~{RAM} drove a 0 (fault 1).  The memory pinouts are right, and the flash's address order is straight, so command
+sequences and images work.
 
 1. H0-H2 have two drivers during the lookup half of the cycle (IC5, IC1)
 
@@ -36,6 +37,11 @@ bit: 0 for ~{Main}, 1 for ~{Register} and 1 for S~{ROM}.  Until 2026-12-27 the R
    The ROM's hold code is 1 since then too: IC5 pin 15 (2A1) is on GND and pin 17 (2A0) stays on 3.3V.  With the Hold
    Count's new circuit that is three clocks, 150ns at 20MHz.  Simulated in LogiCim with the flash at its slowest, 55ns:
    the byte is steady 60ns before PHI2 falls.  A code of 0, 100ns, leaves 10ns.  The board's three tests pass.
+
+   The registers' hold code is 0 since then as well: IC1 pin 17 (2A0) is on GND.  That is two clocks, 100ns at 20MHz,
+   where a code of 1 was 150ns.  Simulated in LogiCim on Mainboard Small with the Processor Board's program: a read's
+   byte is steady 54 to 61ns before PHI2 falls, and a write's 50 to 51ns.  Every machine test gives what it gave with
+   a code of 1; Kernal Mode and Bad Access, which fail for main memory, weren't run again.
 
    The PCB is still to be updated and routed.
 
