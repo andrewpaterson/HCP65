@@ -29416,6 +29416,24 @@ static const SConformanceCase gasConformanceClause14[] =
 		"TempTemplateDeducedTwoRefused", CONFORMANCE_REFUSED,
 		"template<class T> struct A { T v; }; template<class T> struct B { T v; }; template<template<class> class X> int F(X<int> a, X<char> b) { return a.v + b.v; } int main() { A<int> a = { 2 }; B<char> b = { 3 }; return F(a, b); }\n"
 	},
+	//14.1 [temp.param] p9, p14: a template template parameter's default is a member template or a member alias template of a parameter before it, or that parameter, in a class template, a function template, a member template and an earlier declaration
+	{
+		"TempDefaultTemplateOfParameter", 7643,
+		"struct O { template<class U> struct B { static const int v = 3; }; template<class U> using P = U*; }; template<class T> struct A { static const int v = 4; };\n"
+		"template<class T, template<class> class X = T::template B> struct S { static const int v = X<int>::v; }; template<class T, template<class> class X = T::template P> struct R { X<int> p; }; template<template<class> class Y, template<class> class X = Y> struct Q { static const int v = X<int>::v; };\n"
+		"template<class T, template<class> class X = T::template B> int F() { return X<int>::v + 1; } template<class T> struct M { template<class U, template<class> class X = T::template B> struct N { static const int v = X<U>::v + 2; }; }; template<class T, template<class> class X = T::template B> struct L; template<class T, template<class> class X> struct L { static const int v = X<int>::v; };\n"
+		"int main() { int i = 5; R<O> r = { &i }; return S<O>::v + (S<O, A>::v + Q<A>::v - F<O>()) * 10 + (*r.p + L<O>::v - 2) * 100 + (M<O>::N<int>::v + 2) * 1000; }\n"
+	},
+	//14.1 [temp.param] p14: one that the argument has no template for
+	{
+		"TempDefaultTemplateMissingRefused", CONFORMANCE_REFUSED,
+		"struct O { }; template<class T, template<class> class X = T::template B> struct S { X<int> v; }; int main() { S<O> s; return 0; }\n"
+	},
+	//14.1 [temp.param] p14: nor a value
+	{
+		"TempDefaultTemplateValueRefused", CONFORMANCE_REFUSED,
+		"template<class T, template<class> class X = 3> struct S { }; int main() { return 0; }\n"
+	},
 	//14 [temp] p2: a template is declared at namespace or class scope only
 	{
 		"TempDeclarationInBlockRefused", CONFORMANCE_REFUSED,
