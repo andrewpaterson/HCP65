@@ -34434,6 +34434,62 @@ static const SConformanceCase gasConformanceClause14[] =
 		"TempPackInParenthesesReferenceEmptyRefused", CONFORMANCE_REFUSED,
 		"template<class... U> int F(U&... u) { int& t(u...); return t; } int main() { return F(); }\n"
 	},
+	//14.3.3 [temp.arg.template] p1, 14.4 [temp.type] p1: a member template of an instance is a template argument, each instance's its own, named through it, alone in it, in a derived class and in a template
+	{
+		"TempArgMemberTemplate", 39,
+		"template<template<class> class X> struct In { static int f() { return X<int>::v; } };\n"
+		"template<class T> struct O { template<class U> struct A { static const int v = sizeof(T); }; typedef In<A> I; static int g() { return In<A>::f(); } };\n"
+		"struct E : O<char[5]> { static int h() { return In<A>::f(); } };\n"
+		"template<class T> int F() { return In<O<T>::template A>::f(); }\n"
+		"int main() { return In<O<char>::A>::f() + In<O<char[3]>::A>::f() + O<char>::I::f() + O<char[3]>::I::f() + O<char>::g() + O<char[3]>::g() + E::h() + F<char[2]>() + F<char[4]>() + 16; }\n"
+	},
+	//14.3.3 [temp.arg.template] p1, 14.5.7 [temp.alias] p2, 14.4 [temp.type] p1: and so is a member alias template, which sees its class's arguments
+	{
+		"TempArgMemberAliasTemplate", 20,
+		"template<template<class> class X> struct In { X<int> v; };\n"
+		"template<class T> struct O { template<class U> struct A { T t; }; template<class U> using B = T; template<class U> using C = A<U>; typedef In<B> I; };\n"
+		"struct P { template<class U> using D = U; };\n"
+		"template<class T> int F() { typedef In<O<T>::template B> J; J j; return sizeof(j.v); }\n"
+		"int main() { return sizeof(In<O<char>::B>) + sizeof(In<O<char[3]>::B>) + sizeof(O<char>::I) + sizeof(O<char[3]>::I) + sizeof(In<O<char[5]>::C>) + F<char[2]>() + F<char[4]>() + (sizeof(In<P::D>) == sizeof(int)); }\n"
+	},
+	//14.4 [temp.type] p1: two such are one class only where the instance is one
+	{
+		"TempArgMemberTemplateSame", 1,
+		"template<class A, class B> struct Same { enum { v = 0 }; }; template<class A> struct Same<A, A> { enum { v = 1 }; };\n"
+		"template<class T> struct O { template<class U> struct A { }; template<class U> using B = T; }; template<template<class> class X> struct In { };\n"
+		"int main() { return Same<In<O<int>::A>, In<O<int>::A>>::v && !Same<In<O<int>::A>, In<O<long>::A>>::v && Same<In<O<int>::B>, In<O<int>::B>>::v && !Same<In<O<int>::B>, In<O<long>::B>>::v; }\n"
+	},
+	//14.3.3 [temp.arg.template] p1, 14.5.5.1 [temp.class.spec.match], 14.7.3 [temp.expl.spec]: a specialisation is for one instance's, and a member template specialised for an instance is that instance's
+	{
+		"TempArgMemberTemplateSpecialised", 15,
+		"template<class T> struct O { template<class U> struct A { static const int v = sizeof(T); }; }; template<> template<class U> struct O<char>::A { static const int v = 4; };\n"
+		"template<template<class> class X, class T> struct P { static const int v = 0; }; template<class T> struct P<O<int>::A, T> { static const int v = 3; };\n"
+		"template<template<class> class X> struct Q { static const int v = 1; }; template<> struct Q<O<int>::A> { static const int v = 5; };\n"
+		"template<template<class> class X> struct In { static const int v = X<int>::v; };\n"
+		"int main() { return P<O<int>::A, char>::v + P<O<long>::A, char>::v + Q<O<int>::A>::v + Q<O<long>::A>::v + In<O<char>::A>::v + In<O<char[2]>::A>::v; }\n"
+	},
+	//14.8.1 [temp.arg.explicit] p2, 14.8.2.5 [temp.deduct.type] p8: given to a function template, or deduced from an object
+	{
+		"TempArgMemberTemplateOfFunction", 13,
+		"template<class T> struct O { template<class U> struct A { U u; T t; }; }; template<template<class> class X> int F() { return sizeof(X<char>); }\n"
+		"template<template<class> class X, class U> int G(X<U> x) { X<U> y = x; return y.u + y.t; } template<class T> int H() { return F<O<T>::template A>(); }\n"
+		"int main() { O<char>::A<char> a = { 3, 4 }; return G(a) + F<O<char>::A>() + H<char[3]>(); }\n"
+	},
+	//14.3.3 [temp.arg.template] p1, 11 [class.access] p4: a private member template is not named outside its class
+	{
+		"TempArgMemberTemplateAccessRefused", CONFORMANCE_REFUSED,
+		"template<class T> class O { template<class U> struct A { }; }; template<template<class> class X> struct In { }; int main() { In<O<int>::A> i; return 0; }\n"
+	},
+	//14.3.3 [temp.arg.template] p1: nor is a member that is a type a template
+	{
+		"TempArgMemberTemplateMissingRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct O { typedef T A; }; template<template<class> class X> struct In { }; int main() { In<O<int>::A> i; return 0; }\n"
+	},
+	//14.3.3 [temp.arg.template] p3: and its parameters are the parameter's
+	{
+		"TempArgMemberTemplateParametersRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct O { template<class U, class V> struct A { }; }; template<template<class> class X> struct In { }; int main() { In<O<int>::A> i; return 0; }\n"
+	},
 	//14.5.2 [temp.mem] p2: a local class has no member templates
 	{
 		"TempLocalClassMemberTemplateRefused", CONFORMANCE_REFUSED,
