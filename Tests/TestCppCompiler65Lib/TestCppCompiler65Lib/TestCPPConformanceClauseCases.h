@@ -29360,6 +29360,62 @@ static const SConformanceCase gasConformanceClause14[] =
 		"template<class T> struct C { struct In { int v; }; }; template<class U> struct C<U*> { struct In { int v; }; int F(In i); };\n"
 		"template<class U> int C<U*>::F(typename C<U>::In i) { return i.v; } int main() { C<int*> c; C<int*>::In i = { 5 }; return c.F(i); }\n"
 	},
+	//14.5.3 [temp.variadic] p1, 14.1 [temp.param] p15: a class template takes any number of templates, an alias template among them: counted, expanded in an instance's members, bases and arguments, passed on, and taken one at a time by a partial specialisation
+	{
+		"TempTemplatePack", 5421,
+		"template<class T> struct A { T v; static const int n = 1; static int f() { return 4; } }; template<class T> struct B { T v; static const int n = 2; static int f() { return 7; } }; template<class T> using P = T*;\n"
+		"int Sum() { return 0; } template<class T, class... U> int Sum(T t, U... u) { return t + Sum(u...); }\n"
+		"template<template<class> class... X> struct In : X<int>... { static const int n = sizeof...(X); static int f() { return Sum(X<char>::f()...); } }; template<template<class> class... X> struct L { static const int n = 0; };\n"
+		"template<template<class> class Y, template<class> class... X> struct L<Y, X...> { typedef L<X...> next; static const int n = Y<int>::n + 10 * next::n; }; template<template<class> class... X> struct M { static const int n = L<X...>::n + sizeof(L<P, X...>) - 1; };\n"
+		"template<template<class> class... X> struct N { static const int n = sizeof...(X); };\n"
+		"int main() { In<A, B> i; i.A<int>::v = 1; i.B<int>::v = 2; return i.A<int>::v + i.B<int>::v - 2 + In<>::n + N<A, B, A, P>::n * 100 + M<A, B>::n - 1 + (In<A, B>::f() == 11 ? 5000 : 0); }\n"
+	},
+	//14.8.1 [temp.arg.explicit] p3: a function template's, given, and with values for its templates' own parameters
+	{
+		"TempTemplatePackOfFunction", 2317,
+		"template<class T> struct A { T v; static const int n = 1; static int f() { return 4; } }; template<class T> struct B { T v; static const int n = 2; static int f() { return 7; } }; template<class T> using P = T*;\n"
+		"template<int N> struct C { static const int v = N; }; template<int N> struct D { static const int v = N * 2; }; int Sum() { return 0; } template<class T, class... U> int Sum(T t, U... u) { return t + Sum(u...); }\n"
+		"template<template<class> class... X> int F() { return sizeof...(X); } template<template<int> class... X> struct E { static int f() { return Sum(X<2>::v...); } }; template<class T, template<class> class... X> int G(T t) { return t + sizeof...(X) * 10; }\n"
+		"int main() { return F<A, B, P>() * 100 + E<C, D>::f() + F<>() + G<int, A>(1) + F<A, B>() * 1000; }\n"
+	},
+	//14.3.3 [temp.arg.template] p1: each class's member template, T::template M..., and the two classes are one where the templates are
+	{
+		"TempTemplatePackMembers", 2,
+		"struct R { template<class T> struct M { static const int v = 1; }; }; struct Q { template<class T> struct M { static const int v = 1; }; }; template<template<class> class... X> struct In { static const int v = sizeof...(X); }; template<class... T> struct G { typedef In<T::template M...> type; };\n"
+		"template<class A, class B> struct Is { static const int v = 0; }; template<class A> struct Is<A, A> { static const int v = 1; }; int main() { return G<R, Q>::type::v * Is<G<R, Q>::type, In<R::M, Q::M> >::v + Is<G<R, Q>::type, In<Q::M, R::M> >::v; }\n"
+	},
+	//14.8.2.5 [temp.deduct.type] p8, p9: a template, and a pack of them, is deduced from an argument that is one, an alias template too, once or twice, with others given or deduced, from instances of it, and one from two instances
+	{
+		"TempTemplateDeducedFromArgument", 15241,
+		"template<class T> struct A { T v; static const int n = 1; static int f() { return 4; } }; template<class T> struct B { T v; static const int n = 2; static int f() { return 7; } }; template<class T> using P = T*;\n"
+		"template<template<class> class X> struct O { }; template<template<class> class X, template<class> class Y> struct W { }; template<template<class> class... X> struct L { }; template<class... T> struct K { };\n"
+		"template<template<class> class X> int F(O<X>) { return sizeof(X<char>); } template<template<class> class X> int F(W<X, X>) { return X<int>::n; } template<template<class> class... X> int G(L<X...>) { return sizeof...(X); } template<template<class> class... X, class... T> int G(L<X...>, T...) { return sizeof...(X) + sizeof...(T); }\n"
+		"template<template<class> class... X> int H(K<X<int>...>) { return sizeof...(X); } template<template<class> class X> int I(X<int> a, X<char> b) { return a.v + b.v; }\n"
+		"int main() { A<int> a = { 2 }; A<char> b = { 3 }; return F(O<A>()) + (F(O<P>()) == sizeof(char*)) * 10 + F(W<B, B>()) * 100 + G<A>(L<A, B, A, B>(), 1) * 1000 + H(K<A<int>, B<int> >()) * 10 + I(a, b) * 2000 + (G(L<>()) == 0) * 10; }\n"
+	},
+	//14.5.5.1 [temp.class.spec.match] p2: a partial specialisation for instances of a pack of templates, of one template with a pack of types, and with a type beside the pack's that must be the argument's
+	{
+		"TempTemplatePackPattern", 292,
+		"template<class T> struct A { T v; static const int n = 1; static int f() { return 4; } }; template<class T> struct B { T v; static const int n = 2; static int f() { return 7; } }; template<class T> using P = T*;\n"
+		"template<class T, class U> struct Q { }; template<class... T> struct K { }; template<class T> struct S { static const int v = 9; }; template<template<class> class... X> struct S<K<X<int>...> > { static const int v = sizeof...(X); };\n"
+		"template<class T> struct U { static const int v = 9; }; template<template<class> class X, class... T> struct U<K<X<T>...> > { static const int v = sizeof...(T); }; template<class T> struct V { static const int v = 9; }; template<class... T> struct V<K<Q<T, int>...> > { static const int v = sizeof...(T); };\n"
+		"int main() { return S<K<A<int>, B<int> > >::v * 100 + S<K<A<int>, B<char> > >::v * 10 + V<K<Q<char, int>, Q<long, int> > >::v + (U<K<A<int>, A<char> > >::v - 2) + (U<K<A<int>, B<char> > >::v - 9) + (V<K<Q<char, int>, Q<long, char> > >::v - 9); }\n"
+	},
+	//14.3.3 [temp.arg.template] p1: a type is no argument for one
+	{
+		"TempTemplatePackTypeRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { }; template<template<class> class... X> struct In { }; int main() { In<A, int> i; return 0; }\n"
+	},
+	//14.3.3 [temp.arg.template] p3: nor a template whose parameters are others
+	{
+		"TempTemplatePackParametersRefused", CONFORMANCE_REFUSED,
+		"template<int N> struct A { }; template<class T> struct B { }; template<template<class> class... X> struct In { }; int main() { In<B, A> i; return 0; }\n"
+	},
+	//14.8.2.5 [temp.deduct.type] p2: one deduced as two
+	{
+		"TempTemplateDeducedTwoRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct A { T v; }; template<class T> struct B { T v; }; template<template<class> class X> int F(X<int> a, X<char> b) { return a.v + b.v; } int main() { A<int> a = { 2 }; B<char> b = { 3 }; return F(a, b); }\n"
+	},
 	//14 [temp] p2: a template is declared at namespace or class scope only
 	{
 		"TempDeclarationInBlockRefused", CONFORMANCE_REFUSED,
