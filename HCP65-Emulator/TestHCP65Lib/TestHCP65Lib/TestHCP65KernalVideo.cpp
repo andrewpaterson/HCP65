@@ -111,6 +111,7 @@ void TestHCP65KernalVideo(STestKernal* psKernal)
 	AssertLong(25175000, (int64)pcVideo->GetPixelClockRate());
 	AssertInt(800, (int)pcVideo->GetLineLength());
 	AssertInt(525, (int)pcVideo->GetFrameLines());
+	AssertInt(2, (int)pcVideo->GetSignalDelay());
 
 	//Palette 2 is SFTColours' but for the four colours vidtest.exe's palette record has from $A1: $A0 and $A5 are still
 	//SFTColours' (red D0-D2, green D3-D5, blue D6-D7).

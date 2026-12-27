@@ -42,9 +42,10 @@
 
 #define HCP65_VIDEO_CLOCK_RATE			0x07	//Clock Select: HCP65_VIDEO_CLOCK_*.
 #define HCP65_VIDEO_CLOCK_ENABLE		0x08
-#define HCP65_VIDEO_DELAY				0x03	//Signal Delay: 2 to 3½ clocks.
+#define HCP65_VIDEO_DELAY				0x03	//Signal Delay: 3 to 6 clocks, 2 for the picture.
 #define HCP65_VIDEO_DELAY_OFF			0x80	//Signal Delay: 1 takes sync and blank off the DAC.
 
+#define HCP65_VIDEO_HORIZONTAL_START	4		//Current Horizontal at the start of a line: what the board's counter loads.
 #define HCP65_VIDEO_NUM_CLOCKS			8
 #define HCP65_VIDEO_FRAME_SIZE			0x200000	//Each of the four chips: a frame's indices, or its palette numbers.
 #define HCP65_VIDEO_ADDRESS_MASK		0x1FFFFF
@@ -165,6 +166,7 @@ public:
 	uint32		GetShownRAMAccesses(void) const;
 	uint64		GetMostCyclesAway(void) const;
 	uint32		GetHorizontal(void) const;
+	uint8		GetSignalDelay(void) const;
 	uint32		GetPixelAddress(void);
 	uint8*		GetChip(int iFrame, int iKind);
 	int			ShownFrame(void);

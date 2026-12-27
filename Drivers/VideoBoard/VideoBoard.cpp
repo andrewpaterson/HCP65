@@ -501,7 +501,7 @@ void CKernalVideoBoard::SetMode(uint8 uiMode)
 	muiBlankFirst = psMode->auiVertical[0];
 	muiLines = psMode->auiVertical[3];
 	mpuiRegisters[VIDEO_CLOCK_SELECT] = psMode->uiClockSelect;
-	mpuiRegisters[VIDEO_SIGNAL_DELAY] = 0;
+	mpuiRegisters[VIDEO_SIGNAL_DELAY] = VIDEO_DELAY_PICTURE;
 	muiMode = uiMode;
 	if (!PointerFits(muiPointerWidth, muiPointerHeight, &muiPointerLines))
 	{

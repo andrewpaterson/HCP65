@@ -911,7 +911,7 @@ uint32 CHCP65VideoBoard::GetActiveLines(void) const
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The horizontal counter: 1 at the start of a line.  0 without timing.
+// The horizontal counter: HCP65_VIDEO_HORIZONTAL_START at the start of a line.  0 without timing.
 //
 //////////////////////////////////////////////////////////////////////////
 uint32 CHCP65VideoBoard::GetHorizontal(void) const
@@ -920,7 +920,18 @@ uint32 CHCP65VideoBoard::GetHorizontal(void) const
 	{
 		return 0;
 	}
-	return (uint32)(muiTick - muiLineStart) + 1;
+	return (uint32)(muiTick - muiLineStart) + HCP65_VIDEO_HORIZONTAL_START;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Signal Delay as written.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CHCP65VideoBoard::GetSignalDelay(void) const
+{
+	return muiSignalDelay;
 }
 
 

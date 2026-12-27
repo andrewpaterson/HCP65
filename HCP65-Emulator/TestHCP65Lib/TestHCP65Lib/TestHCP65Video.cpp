@@ -118,9 +118,9 @@ void TestHCP65VideoBoard(void)
 	}
 	AssertTrue(bSame);
 
-	//Five clocks into the line: H counts from 1, and the address has moved on 5.
+	//Five clocks into the line: H counts from 4, and the address has moved on 5.
 	cVideo.CatchUp(285);
-	AssertInt(6, cVideo.Read(0x400 + HCP65_VIDEO_H_FRONT_PORCH));
+	AssertInt(9, cVideo.Read(0x400 + HCP65_VIDEO_H_FRONT_PORCH));
 	AssertInt(0, cVideo.Read(0x400 + HCP65_VIDEO_H_SYNC));
 	AssertInt(5, cVideo.Read(0x400 + HCP65_VIDEO_ADDRESS_LOW));
 	AssertInt(0, cVideo.Read(0x400 + HCP65_VIDEO_ADDRESS_HIGH));

@@ -25,6 +25,7 @@
 #define VIDEO_FLAG_INTERRUPT			0x80
 
 #define VIDEO_CLOCK_ENABLE				0x08
+#define VIDEO_DELAY_PICTURE				0x02	//Sync and blank as late as the pixels are, whatever the pixel clock is.
 #define VIDEO_DELAY_OFF					0x80
 
 //The board's device RAM, from the slot's first address.
