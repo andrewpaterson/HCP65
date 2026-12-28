@@ -9441,11 +9441,10 @@
 						)
 					)
 				)
-				(pin no_connect line
-					(at 35.56 -63.5 180)
+				(pin input inverted
+					(at -5.08 -15.24 0)
 					(length 5.08)
-					(hide yes)
-					(name "N.C."
+					(name "~{WD}"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -21572,6 +21571,16 @@
 			(justify right bottom)
 		)
 		(uuid "5b20ef0d-1df6-4afa-a387-b5f27a353668")
+	)
+	(label "~{WD}"
+		(at 199.39 44.45 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "63f751a6-33bb-45d6-8518-fdd9895e77dd")
 	)
 	(global_label "AD6"
 		(shape input)

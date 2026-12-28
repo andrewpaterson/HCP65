@@ -30,6 +30,28 @@ reviewed.
    routed.  With this, fault 1 and VIA Board's faults 1 and 5 fixed, every access in the simulation is right at 20MHz,
    with PHI2 at CLK/2, 10MHz.
 
+   That wasn't enough, found 2026-12-28.  ~{Device Registers} comes at the end of the address decode, about 46ns after the
+   processor's PHI2 falls, and CLK/2 changes only just before it.
+   - Of two accesses with no cycle between them, as a 16 bit read or write is, the second's select falls 15ns sooner.
+     IC13 took CLK/2 before it changed, and the second byte got the wrong hold, at 20MHz too.
+   - At 16.67MHz CLK/2 changes after the select falls, so every access got the wrong hold.
+   Every access to a VIA that was simulated before was of one byte.
+
+   Fixed in the schematic 2026-12-28: the hold is chosen as CLK falls, when CLK/2 is steady, from ~{RD} and ~{WD}, which go
+   high between any two accesses.
+   - ~{WD} comes in on J3 pin 49, which was spare, from pin 49 of the VIA Board's B5.
+   - IC10's spare gate makes ~{Strobe} = ~{RD} AND ~{WD}.
+   - IC14 inverts CLK, not the select.
+   - IC13 is a 74LVC74A, not a 74LVC2G74.  Its first flip-flop takes ~{Strobe} as CLK falls, and its second, as that one
+     says an access has started, takes CLK/2 as the 74LVC2G74 did.
+   The PCB is still to be updated and routed, with the VIA Board's.
+
+   Simulated in LogiCim with the processor at 20, 16.67 and 16MHz: every register access ends 11 to 12ns after the VIAs'
+   PHI2 falls, and ~{RD} and ~{WD} change 11ns or more before CLK falls and 20ns or more after it.  Taking the select as
+   CLK falls instead isn't enough: it is high for only 10ns between two accesses, and CLK can fall just outside that.
+   The VIA Board Pairs program makes the 16 bit accesses, and the board's own test starts accesses on both sides of CLK
+   rising.
+
 3. Possible: an access can start just after the VIAs' PHI2 rises (IC4)
 
    An access starts at any point of the VIAs' PHI2, and the selects come straight from the address decode.  Simulating
