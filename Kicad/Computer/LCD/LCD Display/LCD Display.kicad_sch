@@ -3450,7 +3450,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Nexperia:74LVC08APW,112_Multi"
+		(symbol "Nexperia:74LVC32APW,118_Multi"
 			(pin_names
 				(offset 0.762)
 			)
@@ -3465,7 +3465,7 @@
 					)
 				)
 			)
-			(property "Value" "74LVC08APW,112"
+			(property "Value" "74LVC32APW,118"
 				(at 12.7 4.445 0)
 				(effects
 					(font
@@ -3475,7 +3475,7 @@
 				)
 			)
 			(property "Footprint" "SamacSys_Parts:SOP65P640X110-14N"
-				(at 30.48 -31.115 0)
+				(at 26.67 -11.43 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -3484,8 +3484,8 @@
 					(hide yes)
 				)
 			)
-			(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC08A.pdf"
-				(at 30.48 -33.655 0)
+			(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC32A.pdf"
+				(at 26.67 -29.21 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -3494,7 +3494,7 @@
 					(hide yes)
 				)
 			)
-			(property "Description" "2-input AND gate"
+			(property "Description" "2-input OR gate"
 				(at 12.7 -8.255 0)
 				(effects
 					(font
@@ -3503,7 +3503,7 @@
 				)
 			)
 			(property "Height" "1.1"
-				(at 30.48 -36.195 0)
+				(at 26.67 -13.97 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -3513,7 +3513,7 @@
 				)
 			)
 			(property "Manufacturer_Name" "Nexperia"
-				(at 30.48 -38.735 0)
+				(at 26.67 -16.51 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -3522,8 +3522,8 @@
 					(hide yes)
 				)
 			)
-			(property "Manufacturer_Part_Number" "74LVC08APW,112"
-				(at 30.48 -41.275 0)
+			(property "Manufacturer_Part_Number" "74LVC32APW,118"
+				(at 26.67 -19.05 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -3532,8 +3532,8 @@
 					(hide yes)
 				)
 			)
-			(property "Mouser Part Number" "771-74LVC08APW"
-				(at 30.48 -43.815 0)
+			(property "Mouser Part Number" "771-74LVC32APW-T"
+				(at 26.67 -21.59 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -3542,8 +3542,8 @@
 					(hide yes)
 				)
 			)
-			(property "Mouser Price/Stock" "https://www.mouser.com/Search/Refine.aspx?Keyword=771-74LVC08APW"
-				(at 30.48 -46.355 0)
+			(property "Mouser Price/Stock" "https://www.mouser.com/Search/Refine.aspx?Keyword=771-74LVC32APW-T"
+				(at 26.67 -24.13 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -3552,16 +3552,17 @@
 					(hide yes)
 				)
 			)
-			(property "Silkscreen" "74LVC08"
-				(at 12.7 -10.16 0)
+			(property "Silkscreen" "74LVC32"
+				(at 26.67 -26.67 0)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
+					(justify left)
 					(hide yes)
 				)
 			)
-			(symbol "74LVC08APW,112_Multi_0_0"
+			(symbol "74LVC32APW,118_Multi_0_0"
 				(pin passive line
 					(at 0 -5.08 0)
 					(length 5.08)
@@ -3601,7 +3602,7 @@
 					)
 				)
 			)
-			(symbol "74LVC08APW,112_Multi_0_1"
+			(symbol "74LVC32APW,118_Multi_0_1"
 				(polyline
 					(pts
 						(xy 5.08 3.175) (xy 20.32 3.175) (xy 20.32 -6.985) (xy 5.08 -6.985) (xy 5.08 3.175)
@@ -3612,6 +3613,18 @@
 					)
 					(fill
 						(type background)
+					)
+				)
+				(arc
+					(start 9.525 0.635)
+					(mid 10.5849 -1.27)
+					(end 9.525 -3.175)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
 					)
 				)
 				(polyline
@@ -3640,7 +3653,7 @@
 				)
 				(polyline
 					(pts
-						(xy 10.248 0.635) (xy 10.248 -3.175)
+						(xy 12.065 0.635) (xy 9.525 0.635)
 					)
 					(stroke
 						(width 0.254)
@@ -3652,19 +3665,7 @@
 				)
 				(polyline
 					(pts
-						(xy 12.065 0.635) (xy 10.248 0.635)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(polyline
-					(pts
-						(xy 12.065 -3.175) (xy 10.248 -3.175)
+						(xy 12.065 -3.175) (xy 9.525 -3.175)
 					)
 					(stroke
 						(width 0.254)
@@ -3676,7 +3677,7 @@
 				)
 				(arc
 					(start 14.605 -1.27)
-					(mid 13.6635 -2.6605)
+					(mid 13.6633 -2.6604)
 					(end 12.065 -3.175)
 					(stroke
 						(width 0.254)
@@ -3688,7 +3689,7 @@
 				)
 				(arc
 					(start 12.065 0.635)
-					(mid 13.6649 0.1222)
+					(mid 13.664 0.1212)
 					(end 14.605 -1.27)
 					(stroke
 						(width 0.254)
@@ -3711,8 +3712,8 @@
 					)
 				)
 			)
-			(symbol "74LVC08APW,112_Multi_1_0"
-				(pin input line
+			(symbol "74LVC32APW,118_Multi_1_0"
+				(pin passive line
 					(at 0 0 0)
 					(length 5.08)
 					(name "1A"
@@ -3730,7 +3731,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 0 -2.54 0)
 					(length 5.08)
 					(name "1B"
@@ -3767,8 +3768,8 @@
 					)
 				)
 			)
-			(symbol "74LVC08APW,112_Multi_2_0"
-				(pin input line
+			(symbol "74LVC32APW,118_Multi_2_0"
+				(pin passive line
 					(at 0 0 0)
 					(length 5.08)
 					(name "2A"
@@ -3786,7 +3787,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 0 -2.54 0)
 					(length 5.08)
 					(name "2B"
@@ -3804,7 +3805,7 @@
 						)
 					)
 				)
-				(pin output line
+				(pin passive line
 					(at 25.4 -1.27 180)
 					(length 5.08)
 					(name "2Y"
@@ -3823,8 +3824,8 @@
 					)
 				)
 			)
-			(symbol "74LVC08APW,112_Multi_3_0"
-				(pin input line
+			(symbol "74LVC32APW,118_Multi_3_0"
+				(pin passive line
 					(at 0 0 0)
 					(length 5.08)
 					(name "3A"
@@ -3842,7 +3843,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 0 -2.54 0)
 					(length 5.08)
 					(name "3B"
@@ -3860,7 +3861,7 @@
 						)
 					)
 				)
-				(pin output line
+				(pin passive line
 					(at 25.4 -1.27 180)
 					(length 5.08)
 					(name "3Y"
@@ -3879,8 +3880,8 @@
 					)
 				)
 			)
-			(symbol "74LVC08APW,112_Multi_4_0"
-				(pin input line
+			(symbol "74LVC32APW,118_Multi_4_0"
+				(pin passive line
 					(at 0 0 0)
 					(length 5.08)
 					(name "4A"
@@ -3898,7 +3899,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 0 -2.54 0)
 					(length 5.08)
 					(name "4B"
@@ -3916,7 +3917,7 @@
 						)
 					)
 				)
-				(pin output line
+				(pin passive line
 					(at 25.4 -1.27 180)
 					(length 5.08)
 					(name "4Y"
@@ -3937,7 +3938,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Nexperia:74LVC16373ADL,118_Multi"
+		(symbol "Nexperia:74LVC16374ADL_Multi"
 			(pin_names
 				(offset 0.762)
 			)
@@ -3952,7 +3953,7 @@
 					)
 				)
 			)
-			(property "Value" "74LVC16373ADL,118"
+			(property "Value" "74LVC16374ADL"
 				(at 12.7 3.175 0)
 				(effects
 					(font
@@ -3971,7 +3972,7 @@
 					(hide yes)
 				)
 			)
-			(property "Datasheet" "https://componentsearchengine.com/Datasheets/1/74LVC16373ADL,118.pdf"
+			(property "Datasheet" "https://datasheet.datasheetarchive.com/originals/distributors/Datasheets-112/DSAP0046332.pdf"
 				(at 23.495 -80.645 0)
 				(effects
 					(font
@@ -3981,7 +3982,7 @@
 					(hide yes)
 				)
 			)
-			(property "Description" "16-bit D-type latch"
+			(property "Description" "16-bit D-type flip-flop"
 				(at 12.065 -26.416 0)
 				(effects
 					(font
@@ -3999,7 +4000,7 @@
 					(hide yes)
 				)
 			)
-			(property "Mouser Part Number" "771-LVC16373ADL118"
+			(property "Mouser Part Number" "771-74LVC16374ADL"
 				(at 23.495 -88.265 0)
 				(effects
 					(font
@@ -4009,7 +4010,7 @@
 					(hide yes)
 				)
 			)
-			(property "Mouser Price/Stock" "https://www.mouser.com/Search/Refine.aspx?Keyword=771-LVC16373ADL118"
+			(property "Mouser Price/Stock" "https://www.mouser.com/Search/Refine.aspx?Keyword=771-74LVC16374ADL"
 				(at 23.495 -90.805 0)
 				(effects
 					(font
@@ -4029,7 +4030,7 @@
 					(hide yes)
 				)
 			)
-			(property "Manufacturer_Part_Number" "74LVC16373ADL,118"
+			(property "Manufacturer_Part_Number" "74LVC16374ADL"
 				(at 23.495 -95.885 0)
 				(effects
 					(font
@@ -4039,7 +4040,7 @@
 					(hide yes)
 				)
 			)
-			(property "Silkscreen" "74LVC16373"
+			(property "Silkscreen" "74LVC16374"
 				(at 12.065 -28.575 0)
 				(effects
 					(font
@@ -4056,7 +4057,7 @@
 					)
 				)
 			)
-			(symbol "74LVC16373ADL,118_Multi_1_0"
+			(symbol "74LVC16374ADL_Multi_1_0"
 				(pin input inverted
 					(at 0 0 0)
 					(length 5.08)
@@ -4078,7 +4079,7 @@
 				(pin input line
 					(at 0 -2.54 0)
 					(length 5.08)
-					(name "1LE"
+					(name "1CP"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -4382,7 +4383,7 @@
 					)
 				)
 			)
-			(symbol "74LVC16373ADL,118_Multi_1_1"
+			(symbol "74LVC16374ADL_Multi_1_1"
 				(polyline
 					(pts
 						(xy 5.08 1.905) (xy 20.32 1.905) (xy 20.32 -24.765) (xy 5.08 -24.765) (xy 5.08 1.905)
@@ -4396,7 +4397,7 @@
 					)
 				)
 			)
-			(symbol "74LVC16373ADL,118_Multi_2_0"
+			(symbol "74LVC16374ADL_Multi_2_0"
 				(pin input inverted
 					(at 0 0 0)
 					(length 5.08)
@@ -4418,7 +4419,7 @@
 				(pin input line
 					(at 0 -2.54 0)
 					(length 5.08)
-					(name "2LE"
+					(name "2CP"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -4722,7 +4723,7 @@
 					)
 				)
 			)
-			(symbol "74LVC16373ADL,118_Multi_2_1"
+			(symbol "74LVC16374ADL_Multi_2_1"
 				(polyline
 					(pts
 						(xy 5.08 1.905) (xy 20.32 1.905) (xy 20.32 -24.765) (xy 5.08 -24.765) (xy 5.08 1.905)
@@ -4736,7 +4737,7 @@
 					)
 				)
 			)
-			(symbol "74LVC16373ADL,118_Multi_3_0"
+			(symbol "74LVC16374ADL_Multi_3_0"
 				(pin passive line
 					(at 0 0 0)
 					(length 5.08)
@@ -4954,7 +4955,7 @@
 					)
 				)
 			)
-			(symbol "74LVC16373ADL,118_Multi_3_1"
+			(symbol "74LVC16374ADL_Multi_3_1"
 				(polyline
 					(pts
 						(xy 5.08 1.905) (xy 20.32 1.905) (xy 20.32 -14.605) (xy 5.08 -14.605) (xy 5.08 1.905)
@@ -5964,7 +5965,7 @@
 	)
 	(rectangle
 		(start 269.24 163.195)
-		(end 384.175 218.44)
+		(end 384.175 241.3)
 		(stroke
 			(width 0)
 			(type dash)
@@ -6076,7 +6077,7 @@
 	)
 	(text "Power and Spares"
 		(exclude_from_sim no)
-		(at 271.78 215.265 0)
+		(at 271.78 238.125 0)
 		(effects
 			(font
 				(size 2.54 2.54)
@@ -6098,6 +6099,22 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "b1230fbf-72b9-4876-8cab-aeb531149d59")
+	)
+	(no_connect
+		(at 370.84 227.33)
+		(uuid "47aecaa1-0918-4148-8e2b-1b71b28f6990")
+	)
+	(no_connect
+		(at 317.5 227.33)
+		(uuid "c1d81c58-040e-41ae-a857-a8997c5a73b1")
+	)
+	(no_connect
+		(at 317.5 209.55)
+		(uuid "c4b477cd-8653-42e9-bd84-fffb30f5512c")
+	)
+	(no_connect
+		(at 317.5 172.72)
+		(uuid "5aaafd92-83cc-45d6-be87-326781b10075")
 	)
 	(no_connect
 		(at 72.39 130.81)
@@ -6269,6 +6286,46 @@
 	)
 	(wire
 		(pts
+			(xy 111.76 173.99) (xy 156.21 173.99)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "95ebb161-b599-4c88-935f-007813e7f372")
+	)
+	(wire
+		(pts
+			(xy 111.76 171.45) (xy 156.21 171.45)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a34bf7a2-8438-47c5-a426-a514ec41f418")
+	)
+	(wire
+		(pts
+			(xy 299.72 50.8) (xy 309.88 50.8)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3f827d9e-52c0-488b-b2fa-55894395c026")
+	)
+	(wire
+		(pts
+			(xy 265.43 49.53) (xy 274.32 49.53)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2c036329-3d9b-4b1e-b98a-9fb5ef029b26")
+	)
+	(wire
+		(pts
 			(xy 281.94 189.23) (xy 281.94 194.31)
 		)
 		(stroke
@@ -6319,16 +6376,6 @@
 	)
 	(wire
 		(pts
-			(xy 299.72 52.07) (xy 309.88 52.07)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "0aaf8e13-323f-4a41-8647-17d70ef6c637")
-	)
-	(wire
-		(pts
 			(xy 265.43 124.46) (xy 269.24 124.46)
 		)
 		(stroke
@@ -6366,16 +6413,6 @@
 			(type default)
 		)
 		(uuid "15a4b2bd-ea9c-4ad0-833e-02b3d8b6b293")
-	)
-	(wire
-		(pts
-			(xy 111.76 171.45) (xy 115.57 171.45)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "19876b7e-7fd0-4816-a4eb-175e47f53734")
 	)
 	(wire
 		(pts
@@ -6419,16 +6456,6 @@
 	)
 	(wire
 		(pts
-			(xy 147.32 173.99) (xy 156.21 173.99)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "295c382f-00fa-47c4-94a9-3cb2998ce4bf")
-	)
-	(wire
-		(pts
 			(xy 236.22 127) (xy 212.09 127)
 		)
 		(stroke
@@ -6456,16 +6483,6 @@
 			(type default)
 		)
 		(uuid "30451747-eafb-48d1-908a-66e1f7839f9a")
-	)
-	(wire
-		(pts
-			(xy 111.76 173.99) (xy 121.92 173.99)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "33651c97-92fe-4516-98f9-186fb865629d")
 	)
 	(wire
 		(pts
@@ -6579,16 +6596,6 @@
 	)
 	(wire
 		(pts
-			(xy 111.76 78.74) (xy 121.92 78.74)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "666726ba-bd0c-40cb-a03a-2375bb0174fb")
-	)
-	(wire
-		(pts
 			(xy 111.76 121.92) (xy 140.97 121.92)
 		)
 		(stroke
@@ -6629,16 +6636,6 @@
 	)
 	(wire
 		(pts
-			(xy 335.28 50.8) (xy 350.52 50.8)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "753053f3-f1d1-4b07-a6be-64b885d14caf")
-	)
-	(wire
-		(pts
 			(xy 265.43 132.08) (xy 269.24 132.08)
 		)
 		(stroke
@@ -6669,16 +6666,6 @@
 	)
 	(wire
 		(pts
-			(xy 156.21 62.23) (xy 111.76 62.23)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "85308bfd-96f6-4035-b552-ebd25fe134f6")
-	)
-	(wire
-		(pts
 			(xy 320.04 139.7) (xy 320.04 140.97)
 		)
 		(stroke
@@ -6706,16 +6693,6 @@
 			(type default)
 		)
 		(uuid "86f0804a-9a31-4c53-bbf7-c70ddafca864")
-	)
-	(wire
-		(pts
-			(xy 181.61 80.01) (xy 191.77 80.01)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "8806cf6b-be05-4284-93bf-2d4f836dd545")
 	)
 	(wire
 		(pts
@@ -6756,16 +6733,6 @@
 			(type default)
 		)
 		(uuid "955f7312-b988-4144-ac06-8238c9f3dc71")
-	)
-	(wire
-		(pts
-			(xy 236.22 62.23) (xy 181.61 62.23)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a1eab774-3703-494e-807b-dd0f18716669")
 	)
 	(wire
 		(pts
@@ -6849,16 +6816,6 @@
 	)
 	(wire
 		(pts
-			(xy 265.43 48.26) (xy 269.24 48.26)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "db31e899-994e-490b-8591-987bdcc65e29")
-	)
-	(wire
-		(pts
 			(xy 236.22 194.31) (xy 222.25 194.31)
 		)
 		(stroke
@@ -6896,26 +6853,6 @@
 			(type default)
 		)
 		(uuid "eb0bdb7e-bef9-4cd7-bf87-1f3a7ed37b5d")
-	)
-	(wire
-		(pts
-			(xy 147.32 80.01) (xy 156.21 80.01)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ec00fe3c-cac7-4418-9feb-d927539feed8")
-	)
-	(wire
-		(pts
-			(xy 111.76 81.28) (xy 121.92 81.28)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ec9d9780-fee1-4901-b621-290e82bd3f09")
 	)
 	(wire
 		(pts
@@ -6958,6 +6895,76 @@
 		(uuid "ff60afbd-33cf-4a31-823c-83471e116b09")
 	)
 	(label "GND"
+		(at 345.44 227.33 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "d45d486d-b9f4-47b1-9331-65737c9729ab")
+	)
+	(label "GND"
+		(at 292.1 227.33 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "b8f610f3-5873-4e51-a4ea-0d94fa780b0b")
+	)
+	(label "GND"
+		(at 292.1 209.55 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "7ffda790-5e76-476d-8188-c6a030267d1c")
+	)
+	(label "GND"
+		(at 292.1 173.99 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "6945ceb4-dc8a-4dc7-855f-ef558eee94f6")
+	)
+	(label "GND"
+		(at 292.1 171.45 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "2d24f8e3-1eab-4c3a-8a36-ea95a664318d")
+	)
+	(label "RD·CS"
+		(at 191.77 80.01 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "a36b615d-ad73-4acf-87dd-4bdc6d8e9040")
+	)
+	(label "~{WD}+~{CS}"
+		(at 350.52 50.8 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "b98257b9-1842-42a2-8f53-da64dab02979")
+	)
+	(label "GND"
 		(at 345.44 180.34 180)
 		(effects
 			(font
@@ -6997,7 +7004,7 @@
 		)
 		(uuid "098a365c-9fcf-4779-81b3-2185c4442d79")
 	)
-	(label "CS"
+	(label "Device ~{CS}"
 		(at 111.76 171.45 180)
 		(effects
 			(font
@@ -7048,7 +7055,7 @@
 		(uuid "10055fe9-b8fb-4c14-990b-5879893f09df")
 	)
 	(label "3.3V"
-		(at 181.61 59.69 0)
+		(at 317.5 224.79 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -7056,16 +7063,6 @@
 			(justify left bottom)
 		)
 		(uuid "116af5ea-3689-4ffb-ba6e-cc9761a6b0e9")
-	)
-	(label "Device ~{CS}"
-		(at 111.76 62.23 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "1432dd4e-6ad7-40d3-a3f3-d93018dc7d65")
 	)
 	(label "A0"
 		(at 111.76 127 180)
@@ -7108,7 +7105,7 @@
 		(uuid "1c1ea760-83e6-44c2-b890-a51c123a9f70")
 	)
 	(label "GND"
-		(at 156.21 64.77 180)
+		(at 292.1 229.87 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -7187,16 +7184,6 @@
 		)
 		(uuid "24b60a39-ce3d-4fb5-a739-3dfd463ba946")
 	)
-	(label "RD"
-		(at 147.32 173.99 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "27df336f-eb81-4e8f-950c-7dd1d213d253")
-	)
 	(label "3.3V"
 		(at 181.61 170.18 0)
 		(effects
@@ -7236,16 +7223,6 @@
 			(justify right bottom)
 		)
 		(uuid "2c85e2b2-347f-44e0-9861-7fed317ab40c")
-	)
-	(label "~{RD}·~{WD}"
-		(at 147.32 80.01 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "2ccb0fc4-2c8e-48f8-9ef0-b9fdfa8c723d")
 	)
 	(label "3.3V"
 		(at 370.84 175.26 0)
@@ -7388,7 +7365,7 @@
 		(uuid "483bee90-9e7a-4ef8-9d07-5cebc5e0ef68")
 	)
 	(label "GND"
-		(at 121.92 176.53 180)
+		(at 345.44 229.87 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -7477,8 +7454,8 @@
 		)
 		(uuid "53012c62-66d5-4308-8e5a-47c598a57fd6")
 	)
-	(label "CS"
-		(at 265.43 48.26 180)
+	(label "Device ~{CS}"
+		(at 265.43 49.53 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -7537,8 +7514,8 @@
 		)
 		(uuid "58c82b23-9d15-4ea4-8a5c-a6d7e7fea80d")
 	)
-	(label "WD"
-		(at 299.72 52.07 0)
+	(label "~{WD}+~{CS}"
+		(at 299.72 50.8 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -7607,7 +7584,7 @@
 		)
 		(uuid "62afb835-cf16-42ab-a853-a22c48f9ac0c")
 	)
-	(label "CS"
+	(label "WD·CS"
 		(at 191.77 82.55 180)
 		(effects
 			(font
@@ -7737,7 +7714,7 @@
 		)
 		(uuid "78fe5967-b2f7-46f5-abb5-9d176466db3e")
 	)
-	(label "~{RD}+~{CS}"
+	(label "RD·CS"
 		(at 222.25 172.72 0)
 		(effects
 			(font
@@ -7778,7 +7755,7 @@
 		(uuid "83db4193-534a-4fd6-a450-2ae15c2e25f3")
 	)
 	(label "3.3V"
-		(at 335.28 48.26 0)
+		(at 299.72 48.26 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -7898,7 +7875,7 @@
 		(uuid "9aafbe8c-ed6d-44c9-b7d6-cfa51d0d395f")
 	)
 	(label "3.3V"
-		(at 147.32 77.47 0)
+		(at 317.5 170.18 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -7916,16 +7893,6 @@
 			(justify right bottom)
 		)
 		(uuid "9be0e27b-3d59-4cbd-b0e1-c3d7b179edd6")
-	)
-	(label "CS"
-		(at 156.21 171.45 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "9bed147b-bf56-4bbb-bdcb-01ce85bbedd4")
 	)
 	(label "GND"
 		(at 191.77 85.09 180)
@@ -7966,16 +7933,6 @@
 			(justify right bottom)
 		)
 		(uuid "9c4bb4b9-d157-44df-866e-502907b89ea6")
-	)
-	(label "RD+WD"
-		(at 181.61 80.01 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "9c81fab7-eb4c-4653-8c72-ca4e7b6b057f")
 	)
 	(label "DB5"
 		(at 389.89 80.01 0)
@@ -8076,16 +8033,6 @@
 			(justify right bottom)
 		)
 		(uuid "a6e76b78-ce0d-4970-b825-5b98d095ac99")
-	)
-	(label "~{WD}"
-		(at 111.76 81.28 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "a75cd367-bbac-427b-aaf6-7cc9d5f65919")
 	)
 	(label "R~{W}_{Latch}"
 		(at 335.28 64.77 0)
@@ -8218,7 +8165,7 @@
 		(uuid "b0dca80c-6867-45b9-bc3b-f9a98db39edc")
 	)
 	(label "GND"
-		(at 309.88 54.61 180)
+		(at 274.32 54.61 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -8256,16 +8203,6 @@
 			(justify right bottom)
 		)
 		(uuid "b36ac043-aa97-491c-a707-db82e5ab09c4")
-	)
-	(label "CS"
-		(at 236.22 62.23 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "b3bfaf51-e18e-406b-b4a0-1b4be5102968")
 	)
 	(label "3.3V"
 		(at 331.47 189.23 0)
@@ -8328,7 +8265,7 @@
 		(uuid "bc48cac3-d7d0-407b-88dd-9df26a8778fa")
 	)
 	(label "3.3V"
-		(at 181.61 77.47 0)
+		(at 317.5 207.01 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -8407,7 +8344,7 @@
 		)
 		(uuid "c606bb12-1ce6-419a-9962-961a4a524e0f")
 	)
-	(label "RD·CS"
+	(label "~{RD}+~{CS}"
 		(at 181.61 172.72 0)
 		(effects
 			(font
@@ -8436,16 +8373,6 @@
 			(justify right bottom)
 		)
 		(uuid "cabd1611-8aff-48b2-b04f-4933336cc7a4")
-	)
-	(label "~{RD}"
-		(at 111.76 78.74 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "cb8c3429-bff0-4765-b570-dfbfdb4f5b3b")
 	)
 	(label "GND"
 		(at 345.44 177.8 180)
@@ -8508,7 +8435,7 @@
 		(uuid "d2039ca0-b1a3-466b-ab4e-60d201a16985")
 	)
 	(label "GND"
-		(at 274.32 54.61 180)
+		(at 309.88 53.34 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -8637,16 +8564,6 @@
 		)
 		(uuid "ea87f6bd-5a78-43fe-8044-0961116eb17a")
 	)
-	(label "CS"
-		(at 309.88 49.53 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "eae6606e-216a-48fa-87d4-552749ef0678")
-	)
 	(label "GND"
 		(at 370.84 177.8 0)
 		(effects
@@ -8708,7 +8625,7 @@
 		(uuid "f2d8817e-53e4-4ff0-9fd8-722f824c2da5")
 	)
 	(label "3.3V"
-		(at 147.32 171.45 0)
+		(at 370.84 224.79 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -8768,7 +8685,7 @@
 		(uuid "f685a3f2-bb6b-44c0-9cc9-8deb704ac537")
 	)
 	(label "GND"
-		(at 121.92 83.82 180)
+		(at 292.1 176.53 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -8808,7 +8725,7 @@
 		(uuid "f9ee4ec5-e4f3-40d4-a562-0f57a1f2cb18")
 	)
 	(label "3.3V"
-		(at 299.72 49.53 0)
+		(at 335.28 48.26 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -8818,7 +8735,7 @@
 		(uuid "fa3ad314-60fe-4c6f-8ad3-5c12f89ae322")
 	)
 	(label "GND"
-		(at 156.21 82.55 180)
+		(at 292.1 212.09 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -9358,7 +9275,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Nexperia:74LVC08APW,112_Multi")
+		(lib_id "Nexperia:74LVC32APW,118_Multi")
 		(at 191.77 80.01 0)
 		(unit 3)
 		(exclude_from_sim no)
@@ -9374,7 +9291,7 @@
 				)
 			)
 		)
-		(property "Value" "74LVC08APW,112"
+		(property "Value" "74LVC32APW,118"
 			(at 204.47 75.565 0)
 			(effects
 				(font
@@ -9393,7 +9310,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC08A.pdf"
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC32A.pdf"
 			(at 222.25 113.665 0)
 			(effects
 				(font
@@ -9403,7 +9320,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "2-input AND gate"
+		(property "Description" "2-input OR gate"
 			(at 204.47 88.265 0)
 			(effects
 				(font
@@ -9431,7 +9348,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer_Part_Number" "74LVC08APW,112"
+		(property "Manufacturer_Part_Number" "74LVC32APW,118"
 			(at 222.25 121.285 0)
 			(effects
 				(font
@@ -9441,7 +9358,7 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Part Number" "771-74LVC08APW"
+		(property "Mouser Part Number" "771-74LVC32APW-T"
 			(at 222.25 123.825 0)
 			(effects
 				(font
@@ -9451,7 +9368,7 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Price/Stock" "https://www.mouser.com/Search/Refine.aspx?Keyword=771-74LVC08APW"
+		(property "Mouser Price/Stock" "https://www.mouser.com/Search/Refine.aspx?Keyword=771-74LVC32APW-T"
 			(at 222.25 126.365 0)
 			(effects
 				(font
@@ -9461,7 +9378,7 @@
 				(hide yes)
 			)
 		)
-		(property "Silkscreen" "74LVC08"
+		(property "Silkscreen" "74LVC32"
 			(at 204.47 90.17 0)
 			(effects
 				(font
@@ -9522,8 +9439,8 @@
 		)
 	)
 	(symbol
-		(lib_id "Nexperia:74LVC08APW,112_Multi")
-		(at 309.88 49.53 0)
+		(lib_id "Nexperia:74LVC32APW,118_Multi")
+		(at 274.32 49.53 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -9531,15 +9448,15 @@
 		(dnp no)
 		(uuid "085ae340-9eac-43c4-9be8-e8d6b0c98cd5")
 		(property "Reference" "IC16"
-			(at 322.58 43.18 0)
+			(at 287.02 43.18 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Value" "74LVC08APW,112"
-			(at 322.58 45.085 0)
+		(property "Value" "74LVC32APW,118"
+			(at 287.02 45.085 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9548,7 +9465,7 @@
 			)
 		)
 		(property "Footprint" "SamacSys_Parts:SOP65P640X110-14N"
-			(at 340.36 80.645 0)
+			(at 304.8 80.645 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9557,8 +9474,8 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC08A.pdf"
-			(at 340.36 83.185 0)
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC32A.pdf"
+			(at 304.8 83.185 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9567,8 +9484,8 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "2-input AND gate"
-			(at 322.58 57.785 0)
+		(property "Description" "2-input OR gate"
+			(at 287.02 57.785 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9576,7 +9493,7 @@
 			)
 		)
 		(property "Height" "1.1"
-			(at 340.36 85.725 0)
+			(at 304.8 85.725 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9586,7 +9503,7 @@
 			)
 		)
 		(property "Manufacturer_Name" "Nexperia"
-			(at 340.36 88.265 0)
+			(at 304.8 88.265 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9595,8 +9512,8 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer_Part_Number" "74LVC08APW,112"
-			(at 340.36 90.805 0)
+		(property "Manufacturer_Part_Number" "74LVC32APW,118"
+			(at 304.8 90.805 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9605,8 +9522,8 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Part Number" "771-74LVC08APW"
-			(at 340.36 93.345 0)
+		(property "Mouser Part Number" "771-74LVC32APW-T"
+			(at 304.8 93.345 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9615,8 +9532,8 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Price/Stock" "https://www.mouser.com/Search/Refine.aspx?Keyword=771-74LVC08APW"
-			(at 340.36 95.885 0)
+		(property "Mouser Price/Stock" "https://www.mouser.com/Search/Refine.aspx?Keyword=771-74LVC32APW-T"
+			(at 304.8 95.885 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9625,8 +9542,8 @@
 				(hide yes)
 			)
 		)
-		(property "Silkscreen" "74LVC08"
-			(at 322.58 59.69 0)
+		(property "Silkscreen" "74LVC32"
+			(at 287.02 59.69 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9773,8 +9690,8 @@
 		)
 	)
 	(symbol
-		(lib_id "Nexperia:74LVC08APW,112_Multi")
-		(at 121.92 78.74 0)
+		(lib_id "Nexperia:74LVC32APW,118_Multi")
+		(at 292.1 171.45 0)
 		(unit 2)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -9782,15 +9699,15 @@
 		(dnp no)
 		(uuid "3090d3f8-60ee-4f92-8919-8260b8d17846")
 		(property "Reference" "IC16"
-			(at 134.62 72.39 0)
+			(at 304.8 165.1 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Value" "74LVC08APW,112"
-			(at 134.62 74.295 0)
+		(property "Value" "74LVC32APW,118"
+			(at 304.8 167.005 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9799,7 +9716,7 @@
 			)
 		)
 		(property "Footprint" "SamacSys_Parts:SOP65P640X110-14N"
-			(at 152.4 109.855 0)
+			(at 322.58 202.565 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9808,8 +9725,8 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC08A.pdf"
-			(at 152.4 112.395 0)
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC32A.pdf"
+			(at 322.58 205.105 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9818,8 +9735,8 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "2-input AND gate"
-			(at 134.62 86.995 0)
+		(property "Description" "2-input OR gate"
+			(at 304.8 179.705 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9827,7 +9744,7 @@
 			)
 		)
 		(property "Height" "1.1"
-			(at 152.4 114.935 0)
+			(at 322.58 207.645 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9837,7 +9754,7 @@
 			)
 		)
 		(property "Manufacturer_Name" "Nexperia"
-			(at 152.4 117.475 0)
+			(at 322.58 210.185 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9846,8 +9763,8 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer_Part_Number" "74LVC08APW,112"
-			(at 152.4 120.015 0)
+		(property "Manufacturer_Part_Number" "74LVC32APW,118"
+			(at 322.58 212.725 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9856,8 +9773,8 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Part Number" "771-74LVC08APW"
-			(at 152.4 122.555 0)
+		(property "Mouser Part Number" "771-74LVC32APW-T"
+			(at 322.58 215.265 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9866,8 +9783,8 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Price/Stock" "https://www.mouser.com/Search/Refine.aspx?Keyword=771-74LVC08APW"
-			(at 152.4 125.095 0)
+		(property "Mouser Price/Stock" "https://www.mouser.com/Search/Refine.aspx?Keyword=771-74LVC32APW-T"
+			(at 322.58 217.805 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9876,8 +9793,8 @@
 				(hide yes)
 			)
 		)
-		(property "Silkscreen" "74LVC08"
-			(at 134.62 88.9 0)
+		(property "Silkscreen" "74LVC32"
+			(at 304.8 181.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10101,7 +10018,7 @@
 	)
 	(symbol
 		(lib_id "Nexperia:74LVC04APW,118_Multi")
-		(at 156.21 62.23 0)
+		(at 292.1 227.33 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -10109,7 +10026,7 @@
 		(dnp no)
 		(uuid "52e9040d-01e2-4fbc-a335-4d12e15396b8")
 		(property "Reference" "IC14"
-			(at 168.91 54.61 0)
+			(at 304.8 219.71 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10117,7 +10034,7 @@
 			)
 		)
 		(property "Value" "74LVC04APW,118"
-			(at 168.91 56.515 0)
+			(at 304.8 221.615 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10126,7 +10043,7 @@
 			)
 		)
 		(property "Footprint" "SamacSys_Parts:SOP65P640X110-14N"
-			(at 177.165 84.455 0)
+			(at 313.055 249.555 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10136,7 +10053,7 @@
 			)
 		)
 		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC04A.pdf"
-			(at 177.165 86.995 0)
+			(at 313.055 252.095 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10146,7 +10063,7 @@
 			)
 		)
 		(property "Description" "6-input inverter"
-			(at 168.91 67.945 0)
+			(at 304.8 233.045 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10154,7 +10071,7 @@
 			)
 		)
 		(property "Height" "1.1"
-			(at 177.165 92.075 0)
+			(at 313.055 257.175 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10164,7 +10081,7 @@
 			)
 		)
 		(property "Manufacturer_Name" "Nexperia"
-			(at 177.165 94.615 0)
+			(at 313.055 259.715 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10174,7 +10091,7 @@
 			)
 		)
 		(property "Manufacturer_Part_Number" "74LVC04APW,118"
-			(at 177.165 97.155 0)
+			(at 313.055 262.255 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10184,7 +10101,7 @@
 			)
 		)
 		(property "Mouser Part Number" "771-74LVC04APW-T"
-			(at 177.165 99.695 0)
+			(at 313.055 264.795 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10194,7 +10111,7 @@
 			)
 		)
 		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Nexperia/74LVC04APW118?qs=me8TqzrmIYUA5zXidd9%2F4g%3D%3D"
-			(at 177.165 102.235 0)
+			(at 313.055 267.335 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10204,7 +10121,7 @@
 			)
 		)
 		(property "Silkscreen" "74LVC04"
-			(at 168.91 69.85 0)
+			(at 304.8 234.95 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10912,7 +10829,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Nexperia:74LVC16373ADL,118_Multi")
+		(lib_id "Nexperia:74LVC16374ADL_Multi")
 		(at 140.97 104.14 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -10928,7 +10845,7 @@
 				)
 			)
 		)
-		(property "Value" "74LVC16373ADL,118"
+		(property "Value" "74LVC16374ADL"
 			(at 153.67 100.965 0)
 			(effects
 				(font
@@ -10947,7 +10864,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://componentsearchengine.com/Datasheets/1/74LVC16373ADL,118.pdf"
+		(property "Datasheet" "https://datasheet.datasheetarchive.com/originals/distributors/Datasheets-112/DSAP0046332.pdf"
 			(at 164.465 184.785 0)
 			(effects
 				(font
@@ -10957,7 +10874,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "16-bit D-type latch"
+		(property "Description" "16-bit D-type flip-flop"
 			(at 153.035 130.556 0)
 			(effects
 				(font
@@ -10975,7 +10892,7 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Part Number" "771-LVC16373ADL118"
+		(property "Mouser Part Number" "771-74LVC16374ADL"
 			(at 164.465 192.405 0)
 			(effects
 				(font
@@ -10985,7 +10902,7 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Price/Stock" "https://www.mouser.com/Search/Refine.aspx?Keyword=771-LVC16373ADL118"
+		(property "Mouser Price/Stock" "https://www.mouser.com/Search/Refine.aspx?Keyword=771-74LVC16374ADL"
 			(at 164.465 194.945 0)
 			(effects
 				(font
@@ -11005,7 +10922,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer_Part_Number" "74LVC16373ADL,118"
+		(property "Manufacturer_Part_Number" "74LVC16374ADL"
 			(at 164.465 200.025 0)
 			(effects
 				(font
@@ -11015,7 +10932,7 @@
 				(hide yes)
 			)
 		)
-		(property "Silkscreen" "74LVC16373"
+		(property "Silkscreen" "74LVC16374"
 			(at 153.035 132.715 0)
 			(effects
 				(font
@@ -11179,7 +11096,7 @@
 	)
 	(symbol
 		(lib_id "Nexperia:74LVC04APW,118_Multi")
-		(at 156.21 80.01 0)
+		(at 292.1 209.55 0)
 		(unit 5)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -11187,7 +11104,7 @@
 		(dnp no)
 		(uuid "73d39365-4a33-4563-96de-9c81e5626024")
 		(property "Reference" "IC14"
-			(at 168.91 72.39 0)
+			(at 304.8 201.93 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11195,7 +11112,7 @@
 			)
 		)
 		(property "Value" "74LVC04APW,118"
-			(at 168.91 74.295 0)
+			(at 304.8 203.835 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11204,7 +11121,7 @@
 			)
 		)
 		(property "Footprint" "SamacSys_Parts:SOP65P640X110-14N"
-			(at 177.165 102.235 0)
+			(at 313.055 231.775 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11214,7 +11131,7 @@
 			)
 		)
 		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC04A.pdf"
-			(at 177.165 104.775 0)
+			(at 313.055 234.315 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11224,7 +11141,7 @@
 			)
 		)
 		(property "Description" "6-input inverter"
-			(at 168.91 85.725 0)
+			(at 304.8 215.265 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11232,7 +11149,7 @@
 			)
 		)
 		(property "Height" "1.1"
-			(at 177.165 109.855 0)
+			(at 313.055 239.395 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11242,7 +11159,7 @@
 			)
 		)
 		(property "Manufacturer_Name" "Nexperia"
-			(at 177.165 112.395 0)
+			(at 313.055 241.935 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11252,7 +11169,7 @@
 			)
 		)
 		(property "Manufacturer_Part_Number" "74LVC04APW,118"
-			(at 177.165 114.935 0)
+			(at 313.055 244.475 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11262,7 +11179,7 @@
 			)
 		)
 		(property "Mouser Part Number" "771-74LVC04APW-T"
-			(at 177.165 117.475 0)
+			(at 313.055 247.015 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11272,7 +11189,7 @@
 			)
 		)
 		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Nexperia/74LVC04APW118?qs=me8TqzrmIYUA5zXidd9%2F4g%3D%3D"
-			(at 177.165 120.015 0)
+			(at 313.055 249.555 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11282,7 +11199,7 @@
 			)
 		)
 		(property "Silkscreen" "74LVC04"
-			(at 168.91 87.63 0)
+			(at 304.8 217.17 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12536,7 +12453,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Nexperia:74LVC16373ADL,118_Multi")
+		(lib_id "Nexperia:74LVC16374ADL_Multi")
 		(at 350.52 48.26 0)
 		(unit 2)
 		(exclude_from_sim no)
@@ -12552,7 +12469,7 @@
 				)
 			)
 		)
-		(property "Value" "74LVC16373ADL,118"
+		(property "Value" "74LVC16374ADL"
 			(at 363.22 45.085 0)
 			(effects
 				(font
@@ -12571,7 +12488,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://componentsearchengine.com/Datasheets/1/74LVC16373ADL,118.pdf"
+		(property "Datasheet" "https://datasheet.datasheetarchive.com/originals/distributors/Datasheets-112/DSAP0046332.pdf"
 			(at 374.015 128.905 0)
 			(effects
 				(font
@@ -12581,7 +12498,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "16-bit D-type latch"
+		(property "Description" "16-bit D-type flip-flop"
 			(at 362.585 74.676 0)
 			(effects
 				(font
@@ -12599,7 +12516,7 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Part Number" "771-LVC16373ADL118"
+		(property "Mouser Part Number" "771-74LVC16374ADL"
 			(at 374.015 136.525 0)
 			(effects
 				(font
@@ -12609,7 +12526,7 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Price/Stock" "https://www.mouser.com/Search/Refine.aspx?Keyword=771-LVC16373ADL118"
+		(property "Mouser Price/Stock" "https://www.mouser.com/Search/Refine.aspx?Keyword=771-74LVC16374ADL"
 			(at 374.015 139.065 0)
 			(effects
 				(font
@@ -12629,7 +12546,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer_Part_Number" "74LVC16373ADL,118"
+		(property "Manufacturer_Part_Number" "74LVC16374ADL"
 			(at 374.015 144.145 0)
 			(effects
 				(font
@@ -12639,7 +12556,7 @@
 				(hide yes)
 			)
 		)
-		(property "Silkscreen" "74LVC16373"
+		(property "Silkscreen" "74LVC16374"
 			(at 362.585 76.835 0)
 			(effects
 				(font
@@ -13298,7 +13215,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Nexperia:74LVC16373ADL,118_Multi")
+		(lib_id "Nexperia:74LVC16374ADL_Multi")
 		(at 345.44 172.72 0)
 		(unit 3)
 		(exclude_from_sim no)
@@ -13314,7 +13231,7 @@
 				)
 			)
 		)
-		(property "Value" "74LVC16373ADL,118"
+		(property "Value" "74LVC16374ADL"
 			(at 358.14 169.545 0)
 			(effects
 				(font
@@ -13333,7 +13250,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://componentsearchengine.com/Datasheets/1/74LVC16373ADL,118.pdf"
+		(property "Datasheet" "https://datasheet.datasheetarchive.com/originals/distributors/Datasheets-112/DSAP0046332.pdf"
 			(at 368.935 253.365 0)
 			(effects
 				(font
@@ -13343,7 +13260,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "16-bit D-type latch"
+		(property "Description" "16-bit D-type flip-flop"
 			(at 357.505 199.136 0)
 			(effects
 				(font
@@ -13361,7 +13278,7 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Part Number" "771-LVC16373ADL118"
+		(property "Mouser Part Number" "771-74LVC16374ADL"
 			(at 368.935 260.985 0)
 			(effects
 				(font
@@ -13371,7 +13288,7 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Price/Stock" "https://www.mouser.com/Search/Refine.aspx?Keyword=771-LVC16373ADL118"
+		(property "Mouser Price/Stock" "https://www.mouser.com/Search/Refine.aspx?Keyword=771-74LVC16374ADL"
 			(at 368.935 263.525 0)
 			(effects
 				(font
@@ -13391,7 +13308,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer_Part_Number" "74LVC16373ADL,118"
+		(property "Manufacturer_Part_Number" "74LVC16374ADL"
 			(at 368.935 268.605 0)
 			(effects
 				(font
@@ -13401,7 +13318,7 @@
 				(hide yes)
 			)
 		)
-		(property "Silkscreen" "74LVC16373"
+		(property "Silkscreen" "74LVC16374"
 			(at 357.505 201.295 0)
 			(effects
 				(font
@@ -13636,7 +13553,7 @@
 	)
 	(symbol
 		(lib_id "Nexperia:74LVC04APW,118_Multi")
-		(at 121.92 173.99 0)
+		(at 345.44 227.33 0)
 		(unit 4)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -13644,7 +13561,7 @@
 		(dnp no)
 		(uuid "e312b047-6538-4c1c-bdb0-e28589290ff9")
 		(property "Reference" "IC14"
-			(at 134.62 166.37 0)
+			(at 358.14 219.71 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13652,7 +13569,7 @@
 			)
 		)
 		(property "Value" "74LVC04APW,118"
-			(at 134.62 168.275 0)
+			(at 358.14 221.615 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13661,7 +13578,7 @@
 			)
 		)
 		(property "Footprint" "SamacSys_Parts:SOP65P640X110-14N"
-			(at 142.875 196.215 0)
+			(at 366.395 249.555 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13671,7 +13588,7 @@
 			)
 		)
 		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC04A.pdf"
-			(at 142.875 198.755 0)
+			(at 366.395 252.095 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13681,7 +13598,7 @@
 			)
 		)
 		(property "Description" "6-input inverter"
-			(at 134.62 179.705 0)
+			(at 358.14 233.045 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13689,7 +13606,7 @@
 			)
 		)
 		(property "Height" "1.1"
-			(at 142.875 203.835 0)
+			(at 366.395 257.175 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13699,7 +13616,7 @@
 			)
 		)
 		(property "Manufacturer_Name" "Nexperia"
-			(at 142.875 206.375 0)
+			(at 366.395 259.715 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13709,7 +13626,7 @@
 			)
 		)
 		(property "Manufacturer_Part_Number" "74LVC04APW,118"
-			(at 142.875 208.915 0)
+			(at 366.395 262.255 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13719,7 +13636,7 @@
 			)
 		)
 		(property "Mouser Part Number" "771-74LVC04APW-T"
-			(at 142.875 211.455 0)
+			(at 366.395 264.795 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13729,7 +13646,7 @@
 			)
 		)
 		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Nexperia/74LVC04APW118?qs=me8TqzrmIYUA5zXidd9%2F4g%3D%3D"
-			(at 142.875 213.995 0)
+			(at 366.395 267.335 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13739,7 +13656,7 @@
 			)
 		)
 		(property "Silkscreen" "74LVC04"
-			(at 134.62 181.61 0)
+			(at 358.14 234.95 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13886,7 +13803,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Nexperia:74LVC08APW,112_Multi")
+		(lib_id "Nexperia:74LVC32APW,118_Multi")
 		(at 156.21 171.45 0)
 		(unit 4)
 		(exclude_from_sim no)
@@ -13902,7 +13819,7 @@
 				)
 			)
 		)
-		(property "Value" "74LVC08APW,112"
+		(property "Value" "74LVC32APW,118"
 			(at 168.91 167.005 0)
 			(effects
 				(font
@@ -13921,7 +13838,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC08A.pdf"
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC32A.pdf"
 			(at 186.69 205.105 0)
 			(effects
 				(font
@@ -13931,7 +13848,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "2-input AND gate"
+		(property "Description" "2-input OR gate"
 			(at 168.91 179.705 0)
 			(effects
 				(font
@@ -13959,7 +13876,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer_Part_Number" "74LVC08APW,112"
+		(property "Manufacturer_Part_Number" "74LVC32APW,118"
 			(at 186.69 212.725 0)
 			(effects
 				(font
@@ -13969,7 +13886,7 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Part Number" "771-74LVC08APW"
+		(property "Mouser Part Number" "771-74LVC32APW-T"
 			(at 186.69 215.265 0)
 			(effects
 				(font
@@ -13979,7 +13896,7 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Price/Stock" "https://www.mouser.com/Search/Refine.aspx?Keyword=771-74LVC08APW"
+		(property "Mouser Price/Stock" "https://www.mouser.com/Search/Refine.aspx?Keyword=771-74LVC32APW-T"
 			(at 186.69 217.805 0)
 			(effects
 				(font
@@ -13989,7 +13906,7 @@
 				(hide yes)
 			)
 		)
-		(property "Silkscreen" "74LVC08"
+		(property "Silkscreen" "74LVC32"
 			(at 168.91 181.61 0)
 			(effects
 				(font
@@ -14051,7 +13968,7 @@
 	)
 	(symbol
 		(lib_id "Nexperia:74LVC04APW,118_Multi")
-		(at 274.32 52.07 0)
+		(at 309.88 50.8 0)
 		(unit 2)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -14059,7 +13976,7 @@
 		(dnp no)
 		(uuid "ee8bed3c-a25f-458d-820a-142450305f42")
 		(property "Reference" "IC14"
-			(at 287.02 44.45 0)
+			(at 322.58 43.18 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14067,7 +13984,7 @@
 			)
 		)
 		(property "Value" "74LVC04APW,118"
-			(at 287.02 46.355 0)
+			(at 322.58 45.085 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14076,7 +13993,7 @@
 			)
 		)
 		(property "Footprint" "SamacSys_Parts:SOP65P640X110-14N"
-			(at 295.275 74.295 0)
+			(at 330.835 73.025 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14086,7 +14003,7 @@
 			)
 		)
 		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC04A.pdf"
-			(at 295.275 76.835 0)
+			(at 330.835 75.565 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14096,7 +14013,7 @@
 			)
 		)
 		(property "Description" "6-input inverter"
-			(at 287.02 57.785 0)
+			(at 322.58 56.515 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14104,7 +14021,7 @@
 			)
 		)
 		(property "Height" "1.1"
-			(at 295.275 81.915 0)
+			(at 330.835 80.645 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14114,7 +14031,7 @@
 			)
 		)
 		(property "Manufacturer_Name" "Nexperia"
-			(at 295.275 84.455 0)
+			(at 330.835 83.185 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14124,7 +14041,7 @@
 			)
 		)
 		(property "Manufacturer_Part_Number" "74LVC04APW,118"
-			(at 295.275 86.995 0)
+			(at 330.835 85.725 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14134,7 +14051,7 @@
 			)
 		)
 		(property "Mouser Part Number" "771-74LVC04APW-T"
-			(at 295.275 89.535 0)
+			(at 330.835 88.265 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14144,7 +14061,7 @@
 			)
 		)
 		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Nexperia/74LVC04APW118?qs=me8TqzrmIYUA5zXidd9%2F4g%3D%3D"
-			(at 295.275 92.075 0)
+			(at 330.835 90.805 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14154,7 +14071,7 @@
 			)
 		)
 		(property "Silkscreen" "74LVC04"
-			(at 287.02 59.69 0)
+			(at 322.58 58.42 0)
 			(effects
 				(font
 					(size 1.27 1.27)

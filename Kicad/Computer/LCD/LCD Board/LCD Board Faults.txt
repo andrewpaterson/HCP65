@@ -52,14 +52,15 @@ HCP65 LCD and SNES Board - schematic faults
 
 Notes (as meant, not faults):
   - Registers: $400-$407 are the display's pins.  Any access to one, read or
-    write, latches A0 onto E, A1 onto RS and A2 onto R/~W (IC13, 74LVC16373);
-    a write latches its byte for DB0-DB7 too.  $408-$40B read the SNES
+    write, latches A0 onto E, A1 onto RS and A2 onto R/~W as it starts (IC13,
+    74LVC16374); a write latches its byte for DB0-DB7 too, as it ends.  $408-$40B read the SNES
     latches: controller 1 (B4) at $408 (~{Read Low}) and $409 (~{Read High}),
     controller 2 (B5) at $40A and $40B.  A4 isn't decoded, so they repeat
     every 16 bytes up to $7FF, and $40C-$40F decode nothing.
-  - E falls at the start of the access that drops it, as that access's own
-    byte is latched: the display's 10ns data hold time is a race.  Drop E with
-    a read (it doesn't change the latched byte), or write the same byte again.
+  - E falls at the start of the access that drops it, and that access's own
+    byte is latched at its end, so the display's 10ns data hold time is met
+    with a write or a read.  (Until fault 4 was fixed both were at the start,
+    and it was a race.)
     RS and R/~W change with E as well, so set them with E low first (the
     display wants them 40ns before E rises).
   - The display's datasheet (HCP65/Datasheets/NMTC-S16205DRGHS.pdf, at 4.5V to
@@ -110,3 +111,28 @@ Found in the socket review of 2026-11-23
    re-route B4 and B5.
 
    Fixed in the schematic 2026-12-25.  The PCB is still to be updated and routed.
+
+
+Found tracing the display's accesses in LogiCim, 2026-12-28
+-----------------------------------------------------------
+
+4. E, RS and R/~W can take the next access's address (LCD Display, IC13)
+
+   IC13 is a 74LVC16373, a latch that is open for the whole access.  Its 1LE is ~{RD} and ~{WD} through three gates
+   (IC16, IC14, IC16), so it closes about 10ns after the access ends.  A0-A2 have already changed 6 to 7ns after it.
+
+   Effect: E, RS and R/~W are left as the next access has A0-A2, or float.  After a write to $402 R/~W goes high, which
+   also turns the latched byte's outputs off, and E doesn't stay as it was written.  Simulated, 7 of 16 accesses were
+   left wrong, with the processor at 16.67MHz and at 20MHz.  The timing check only finds the ones where the address
+   changes in the last 2ns before the latch closes, so it hadn't shown this.
+
+   Fix: a latch that takes the address as the access starts, and the byte as a write ends.
+
+   Fixed in the schematic 2026-12-28:
+   - IC13 is a 74LVC16374ADL, with the same pins.  1CP rises as an access starts and takes E, RS and R/~W.  2CP is
+     ~{WD}+~{CS}, which rises about 3ns after a write ends and takes the byte.
+   - IC16 is a 74LVC32APW, with the same pins as the 74LVC08APW it replaces.  It makes ~{WD}+~{CS}, ~{RD}+~{CS} and
+     (RD+WD).CS.  IC14 inverts the first two.
+   - One gate of IC16 and four of IC14 are spare, with their inputs on GND.
+   IC13's change alone isn't enough: on a write's start the byte hasn't arrived yet.  Simulated, all 16 accesses are
+   right.  The LCD Display's PCB is still to be updated and routed.
