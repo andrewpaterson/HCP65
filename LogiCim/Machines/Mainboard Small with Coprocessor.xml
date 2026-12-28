@@ -18,6 +18,7 @@
       <Part path="Processor Board/B4/IC46" contents="../Programs/Coprocessor Board Run.bin"/>
       <Part path="Coprocessor Board - Main/IC1" contents="../Programs/Device ROM.bin"/>
       <Part path="Coprocessor Board - Main/B1/IC4" contents="../Programs/Coprocessor.bin"/>
+      <Part path="Coprocessor Board - Main/B31/Y1" frequency="30000000"/>
       <Part path="Mainboard Small/B16/IC2" resetTime="4500003"/>
       <Column pins="Processor Board/B6/PID0..PID7"/>
       <Row cells="=A5" time="600000" note="Every read was as it should be"/>

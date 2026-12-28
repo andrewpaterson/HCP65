@@ -58,8 +58,9 @@ Found in the socket review of 2026-11-23
    Fix: ~DE = CAccess OR ~{Data Output}.
 
    Fixed in the schematic 2026-12-25: IC7 and IC8, a 74LVC1G32 each.  The PCB is still to be updated and routed.
-   With this, fault 2 and the Minimal's fault 1 fixed, LogiCim's Coprocessor Board Run test passes with an oscillator
-   of 30MHz or less, and with any one of them left it doesn't: see Coprocessor Clock Faults.txt, fault 1.
+   With this, fault 2 and the Minimal's fault 1 fixed, LogiCim's Coprocessor Board Run test passed with an oscillator
+   of 30MHz or less, and with any one of them left it didn't.  It has failed again since main memory became one clock,
+   2026-12-27: see Coprocessor Clock Faults.txt, fault 1.
 
 4. Possible: the Coprocessor Transceiver can join the buses while a coprocessor is using its memory (B37)
 
@@ -119,8 +120,9 @@ their own.
    Fix: a supply that can be set to ~5.3V and handle the current (see W65C816 Power Faults.txt), and measure the
    memory timing at 40MHz.
 
-   Since 2026-12-26 the W65C816 Power boards make 5.28V and up to 3A (an AP63301), in the schematic.  The memory
-   timing is still to be measured.
+   Since 2026-12-26 the W65C816 Power boards make 5.28V and up to 3A (an AP63301), in the schematic.  Since 2026-12-28
+   Y1 is an XLH736036.000000I, 36MHz, so PHI2 is a 27.8ns cycle with 13.9ns phases; the net is still named 40MHz.  The
+   memory timing is still to be measured.
 
 8. ~{INT}0-3 float when a coprocessor's Support board or the Additional board isn't fitted (B31 pins 2, 3, 4, 6)
 

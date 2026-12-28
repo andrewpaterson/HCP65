@@ -11,8 +11,8 @@ likewise.  Before 2026-12-26 IC1 was an LK112M50, a 150mA linear regulator makin
 one's.
 
 The W65C816 is overclocked on purpose: it reaches about 40MHz at about 5.3V.  The main processor runs at 25MHz
-(Triple MPU Clock Generator) and the coprocessors at 40MHz (Coprocessor Clock), which makes faults 1 and 3 definite.
-I have measured the overclocked W65C816 drawing from under 40mA to 160mA.
+(Triple MPU Clock Generator) and the coprocessors at 40MHz (Coprocessor Clock; 36MHz since 2026-12-28), which makes
+faults 1 and 3 definite.  I have measured the overclocked W65C816 drawing from under 40mA to 160mA.
 
 1. IC1 can't supply the overclocked W65C816's peak current
 

@@ -8,10 +8,14 @@ selects for the coprocessors' memory.  IC1 and IC2 split each window by AM20 int
 gives M~{Memory0•1} (coprocessor 0) and M~{Memory2•3} (coprocessor 1), ~{Memory B} M~{Memory4•5} (2) and
 M~{Memory6•7} (3); these enable the Coprocessor Transceivers, each only while its coprocessor's CAccess (pins 7, 10,
 14 and 23) is 1.  IC9 splits them again by AM19 into the 512KB chip selects M~{Memory0-7}, the Selector 12bits' B
-inputs.  IC4 (74LVC08) ANDs ~{INT0-3}, which RN1 pulls up, into the board's ~{INT}.  Y1 (XLH735040, 40.000MHz, 3.3V
+inputs.  IC4 (74LVC08) ANDs ~{INT0-3}, which RN1 pulls up, into the board's ~{INT}.  Y1 (XLH736036, 36.000MHz, 3.3V
 LVCMOS) is inverted by IC12 (74LVC1G04) and leaves through R7 (47 ohm, with C3 5pF) as 40MHz for the Coprocessor
 Clocks.  IC5 (AP7365) makes 3.3V from 5V.  The pinouts agree with the datasheets, the unused gate and the unused
 decoder inputs are tied off, and the 74LVC inputs take the main bus's levels.
+
+Y1 was an XLH735040, 40MHz, until 2026-12-28: see Coprocessor Clock Faults.txt, fault 1.  Its net is still named 40MHz
+here and on the boards it goes to, and so is the PCB's silkscreen.  The PCB is still to be updated: the footprint is the
+same, so nothing is to be routed for it.
 
 Checked and not faults:
   - Y1's E/D (pin 1) is left open: the XLH735 pulls it high inside, and high or open enables the output.  OUT2
@@ -28,14 +32,14 @@ Checked and not faults:
    during or just after its edge.
 
    Effect: a step or ringing on the clock edge at a Clock's IC13 input can be seen as two edges, giving a coprocessor
-   an extra short PHI2 cycle, which at 40MHz it can't survive.  It depends on the trace lengths and the edge rate,
+   an extra short PHI2 cycle, which at 36MHz it can't survive.  It depends on the trace lengths and the edge rate,
    and may well be fine.
 
    Fix: look at the clock at both Clocks' IC13 inputs with the Additional board fitted.  If it isn't clean, give the
    Additional board a driver of its own (a second inverter with its own 47 ohm), or put the series resistor at the
    branch point with one per branch.
 
-Related faults on other boards: Coprocessor Board - Main Faults.txt fault 7 (the 40MHz rate, Y1) and fault 8
+Related faults on other boards: Coprocessor Board - Main Faults.txt fault 7 (the oscillator's rate, Y1) and fault 8
 (~{INT0-3}, IC4's inputs, float when a coprocessor or the Additional board isn't fitted).
 
 Changed in the schematic 2026-12-26 for the Coprocessor Board - Main's faults 4 and 8: IC2, a second 74LVC139 with C7

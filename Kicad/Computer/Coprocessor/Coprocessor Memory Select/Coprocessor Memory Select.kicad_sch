@@ -3773,7 +3773,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Renesas:XLH735040.000000I"
+		(symbol "Renesas:XLH736036.000000I"
 			(pin_names
 				(offset 0.762)
 			)
@@ -3788,7 +3788,7 @@
 					)
 				)
 			)
-			(property "Value" "XLH735040.000000I"
+			(property "Value" "XLH736036.000000I"
 				(at 13.97 3.175 0)
 				(effects
 					(font
@@ -3817,7 +3817,7 @@
 					(hide yes)
 				)
 			)
-			(property "Description" "clock oscillator 40MHz"
+			(property "Description" "clock oscillator 36MHz"
 				(at 13.97 -8.255 0)
 				(effects
 					(font
@@ -3845,7 +3845,7 @@
 					(hide yes)
 				)
 			)
-			(property "Manufacturer_Part_Number" "XLH735040.000000I"
+			(property "Manufacturer_Part_Number" "XLH736036.000000I"
 				(at 21.59 -31.75 0)
 				(effects
 					(font
@@ -3855,17 +3855,7 @@
 					(hide yes)
 				)
 			)
-			(property "Mouser Part Number" "972-LH735040.000000I"
-				(at 21.59 -34.29 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-					(hide yes)
-				)
-			)
-			(property "Silkscreen" "XLH736040"
+			(property "Silkscreen" "XLH736036"
 				(at 13.97 -10.16 0)
 				(effects
 					(font
@@ -3874,7 +3864,7 @@
 					(hide yes)
 				)
 			)
-			(property "Garbage" "Standard Clock Oscillators 40 MHz, HCMOS 3.3V, 25 ppm"
+			(property "Garbage" "Standard Clock Oscillators 36 MHz, HCMOS 3.3V, 25 ppm"
 				(at 0 0 0)
 				(effects
 					(font
@@ -3883,7 +3873,7 @@
 					(hide yes)
 				)
 			)
-			(symbol "XLH735040.000000I_0_0"
+			(symbol "XLH736036.000000I_0_0"
 				(pin no_connect line
 					(at 0 0 0)
 					(length 5.08)
@@ -3960,7 +3950,7 @@
 					)
 				)
 			)
-			(symbol "XLH735040.000000I_0_1"
+			(symbol "XLH736036.000000I_0_1"
 				(polyline
 					(pts
 						(xy 5.08 1.905) (xy 22.86 1.905) (xy 22.86 -6.985) (xy 5.08 -6.985) (xy 5.08 1.905)
@@ -3974,7 +3964,7 @@
 					)
 				)
 			)
-			(symbol "XLH735040.000000I_1_0"
+			(symbol "XLH736036.000000I_1_0"
 				(pin passive line
 					(at 0 -5.08 0)
 					(length 5.08)
@@ -7592,7 +7582,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Renesas:XLH735040.000000I")
+		(lib_id "Renesas:XLH736036.000000I")
 		(at 92.71 92.71 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -7608,7 +7598,7 @@
 				)
 			)
 		)
-		(property "Value" "XLH735040.000000I"
+		(property "Value" "XLH736036.000000I"
 			(at 106.68 89.535 0)
 			(effects
 				(font
@@ -7637,7 +7627,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "clock oscillator 40MHz"
+		(property "Description" "clock oscillator 36MHz"
 			(at 106.68 100.965 0)
 			(effects
 				(font
@@ -7665,7 +7655,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer_Part_Number" "XLH735040.000000I"
+		(property "Manufacturer_Part_Number" "XLH736036.000000I"
 			(at 114.3 124.46 0)
 			(effects
 				(font
@@ -7675,17 +7665,7 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Part Number" "972-LH735040.000000I"
-			(at 114.3 127 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "Silkscreen" "XLH736040"
+		(property "Silkscreen" "XLH736036"
 			(at 106.68 102.87 0)
 			(effects
 				(font
@@ -7694,7 +7674,7 @@
 				(hide yes)
 			)
 		)
-		(property "Garbage" "Standard Clock Oscillators 40 MHz, HCMOS 3.3V, 25 ppm"
+		(property "Garbage" "Standard Clock Oscillators 36 MHz, HCMOS 3.3V, 25 ppm"
 			(at 92.71 92.71 0)
 			(effects
 				(font

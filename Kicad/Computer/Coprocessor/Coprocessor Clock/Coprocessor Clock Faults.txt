@@ -8,8 +8,11 @@ IC11 (74LVC08).  IC13's second gate inverts it again to clock IC12 and IC10 (74L
 after the other as the inverted clock falls.  IC11 makes CPHI2_0/CPHI2_1 = (inverted 40MHz) AND IC10's ~Q, so CRun
 high holds that coprocessor's PHI2 low and CRun low lets it run.  ~Q only changes just after the inverted clock
 falls, while the AND's output is already low, so starting and stopping don't make short pulses.  ~{Reset} clears the
-flip-flops, so the clocks run during reset.  The 40MHz comes from the Coprocessor Memory Select board's Y1
-(XLH735040, a 40.000MHz oscillator).  The pinouts agree with the datasheets.
+flip-flops, so the clocks run during reset.  The 40MHz comes from the Coprocessor Memory Select board's Y1.  The
+pinouts agree with the datasheets.
+
+Since 2026-12-28 Y1 is an XLH736036, 36.000MHz.  The nets are still named 40MHz, and faults 1 and 2 were written for
+40MHz.
 
 1. At 40MHz a memory read doesn't fit in the cycle (IC11, IC13)
 
@@ -35,9 +38,15 @@ flip-flops, so the clocks run during reset.  The 40MHz comes from the Coprocesso
    since 2026-12-26 (W65C816 Power Faults.txt, fault 3).
 
    Measured since: a variant of this board that I have is stable at 36MHz and unstable at 39MHz, probably because of
-   a mistake of mine, and someone else has reached 40MHz at 5.2V.  So the oscillator stays at 40MHz.  LogiCim runs
-   the coprocessor at 30MHz and not at 33MHz, as it takes every chip at its slowest, so its Coprocessor Board Run
-   test fails at 40MHz.
+   a mistake of mine, and someone else has reached 40MHz at 5.2V.
+
+   Changed in the schematic 2026-12-28: Y1 on the Memory Select board is 36MHz, a 27.8ns cycle, the fastest that has
+   been stable.  By the figures above a bank bit's read still doesn't quite fit, so measure it on the built board.
+
+   LogiCim runs the coprocessor at 30MHz and not at 31.5MHz or more, as it takes every chip at its slowest.  Its
+   Coprocessor Board Run test therefore runs Y1 at 30MHz, whatever is fitted.  The test still fails, at its read 6, for
+   another reason: main memory at one clock (Processor Board Faults.txt, fault 14).  With main memory at two clocks it
+   passes.
 
 
 Found by simulating the machine in LogiCim, 2026-12-24
