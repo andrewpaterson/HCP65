@@ -8,8 +8,10 @@ What the board does:
 - IC1 (74ALVC164245) shifts levels.  Half 1 is D0-D7, with direction from R~{W} and enable ~{DE}.  Half 2 is fixed
   3.3V to 5V for BE, ~{ABORT}, ~{IRQ}, ~{NMI}, ~{RES} and PHI2 (through R3, 20 ohm).  The 5V input-high threshold
   (0.8 x VDD = 4.0V) is met for all of those.
-- IC3 (74LVC139) half 1 makes ~{RD} and ~{WD} from R~{W}, the 3.3V PHI2 and VPA+VDA, buffered by IC19.  Half 2 makes
-  ~{DE} = BE.DE.~(~{Data Output}); DE is tied to PHI2 on the Processor Board.
+- IC3 (74LVC139) half 1 makes ~{RD} and ~{WD} from R~{W}, the 3.3V PHI2 and VPA+VDA.  ~{WD} goes through IC19
+  (74LVC1G34), and ~{RD} doesn't (fault 8).  Half 2 makes ~{DE} = BE.DE.~(~{Data Output}); DE is tied to PHI2 on the
+  Processor Board.
+- BE has to stay high: nothing holds R/~W, and ~{RD} and ~{WD} aren't let go, while it is low (fault 8).
 - IC5 (74VHCT573) latches the bank byte on Bank Latch, with IC20 (74CBT3244) as a bypass while ~{PHI2}.BE (faults 3 to
   5).
 - IC6 latches M and X.  IC9B is the Native Latch: cleared by reset, set while E is low.
@@ -139,3 +141,31 @@ Found by simulating the machine in LogiCim, 2026-12-24
    Fix: R4 to 5V.  It stays, because BE can release R/~W on this board.
 
    Fixed in the schematic 2026-12-25.  The PCB is still to be updated and routed.
+
+   Since 2026-12-28 R4 is taken out instead, as nothing takes BE low (fault 8).
+
+
+Found tracing the Processor Board's fault 14 in LogiCim, 2026-12-28
+-------------------------------------------------------------------
+
+8. ~{RD} is late, for a bus disable that nothing uses (IC19, R4)
+
+   IC19 (74LVC2G125) passes ~{RD} and ~{WD} on from IC3, and lets them go while BE is low.  R4 holds R/~W then.  Both
+   boards that carry this one tie BE to 3.3V, so neither ever does.
+
+   Effect: ~{RD} is low 7.5ns after PHI2 rises, 3.75ns of it IC19's, and every main memory read waits for it.  With a
+   50MHz oscillator (16.67MHz) the Video Board's machine test fails.  It passes with ~{RD} straight from IC3.
+
+   Fix: ~{RD} straight from IC3, and no R4.  ~{WD} keeps a buffer.
+
+   Fixed in the schematic 2026-12-28:
+   - IC3 pin 7 is ~{RD}.
+   - IC19 is a 74LVC1G34GV, for ~{WD} only.
+   - R4 is taken out.
+   IC4 stays, though BE is all it has besides ~{PHI2}.  Without it IC20 lets the bank lines have the data bus sooner, and
+   after a write of a byte that is a main memory bank ~{Main} is low for 10ns, not 3.  That sets Contention with the
+   Blitter Board copying, and main memory is off until a reset.  LogiCim's False Contention machine test is for this.
+
+   Simulated with a 50MHz oscillator every machine test passes.  With 60MHz (20MHz) Video Board, Coprocessor Board Run,
+   Kernal Mode and Bad Access still fail, as before: the Processor Board's fault 14 is still open.  The PCB is still to
+   be updated and routed.
