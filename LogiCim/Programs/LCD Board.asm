@@ -1,6 +1,7 @@
 ; Tests the LCD Board's display latch and SNES controller ports, with no controllers plugged in, in device socket 4 (Device.inc's
 ; registers and accesses, with its own Start).  Out of reset it takes the ports 3848 clocks, 193us, to have read their
-; controllers once, and until then they read as anything: Start waits 218us for them.
+; controllers once, and until then they read as anything: Start waits 282us for them.  They need the device clock to run
+; all the time, not only while the board is being read.
 
 
 SLOT				= 0x0000
@@ -25,9 +26,12 @@ Start:
 		sta [NMI_STATE]:24
 		lda RESET_ENABLE
 		sta [DEVICE_RESET_1_7]:24
-		ldx 0							; 256 times round, 17 clocks each from MPU ROM.
+		ldx 0							; 512 times round, 11 clocks each from MPU ROM with a hold code of 1.  With a code
+		ldy 2							; of 0 it would be 8, which is still long enough.
 WaitForPorts:
 		dex
+		bne WaitForPorts
+		dey
 		bne WaitForPorts
 		lda ACCESSES >> 8
 		xba

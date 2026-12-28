@@ -5,9 +5,9 @@ From the review of the Processor Board's daughter boards, 2026-11-23, as fitted 
 
 What the board does there:
 - IC2 (74ABT245, 5V) has DIR tied high, so all channels go A to B, enabled by ~{Device}: CLK to Device CLK, ~{CLK} to
-  ~{Device CLK}, A16 to DA16, and the processor's ~{RD}/~{WD} to D~{RD}/D~{WD} on the main bus.  The ~{RD}/~{WD}
-  labels on this board are swapped, but the signals arrive on the right bus pins.  HD0-HD2 come in from the bus and
-  drive the Processor Board's H lines, so their direction is right too.
+  ~{Device CLK} (both through IC8 since 2026-12-28, fault 4), A16 to DA16, and the processor's ~{RD}/~{WD} to
+  D~{RD}/D~{WD} on the main bus. The ~{RD}/~{WD} labels on this board are swapped, but the signals arrive on the right
+  bus pins. HD0-HD2 come in from the bus and drive the Processor Board's H lines, so their direction is right too.
 - IC1 (74ABT245) is the device data bus, with DIR = ~{RD} and OE = ~{Device}.  Processor Dn reaches DDn.
 
 1. IC1 fights the device at the end of every device read
@@ -56,6 +56,18 @@ What the board does there:
    the LCD Board: its SNES Controller Clock counts Device CLK, so the controllers' clock stands still between accesses.
 
    Fix: buffer the clocks through a separate, always-enabled gate.
+
+   It was never meant: I used IC2 to buffer the clocks, and forgot that it is turned off between accesses.
+
+   Fixed in the schematic 2026-12-28: IC8, a new 74LVC2G34 on 3.3V with C12, has the two clocks (S2 and S3), and drives
+   the same series resistors as IC2 did.  IC2's inputs for them (pins 6 and 7) are on GND and its outputs (pins 13 and
+   14) aren't connected.  The connector doesn't change, and nothing is added to Main CLK.  The PCB is still to be updated
+   and routed.
+
+   Only the LCD Board and the VIA Board use Device CLK, and nothing uses ~{Device CLK}.  The VIAs' PHI2 is Device CLK / 2,
+   so their timers stood still between accesses too.  In LogiCim on Mainboard Small the LCD Board's program now reads its
+   controller ports right, and the VIA Board's has a timer that counts while the board is left alone; both fail with the
+   clocks through IC2.
 
 5. Possible: IC1's high level on the 3.3V processor data bus
 

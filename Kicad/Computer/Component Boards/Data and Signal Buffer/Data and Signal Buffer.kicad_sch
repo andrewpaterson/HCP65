@@ -336,6 +336,332 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Nexperia:74LVC2G34GW,125"
+			(pin_names
+				(offset 0.762)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "IC"
+				(at 12.7 5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "74LVC2G34GW,125"
+				(at 12.065 3.175 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(bold yes)
+					)
+				)
+			)
+			(property "Footprint" "SamacSys_Parts:74LVC2G34GW125"
+				(at 19.685 -18.415 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC2G34.pdf"
+				(at 19.685 -20.955 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Description" "2-input buffer"
+				(at 13.335 -10.795 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Height" "1.1"
+				(at 19.685 -26.035 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Manufacturer_Name" "Nexperia"
+				(at 19.685 -28.575 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Manufacturer_Part_Number" "74LVC2G34GW,125"
+				(at 19.685 -31.115 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Mouser Part Number" "771-LVC2G34GW125"
+				(at 19.685 -33.655 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Silkscreen" "'2G34"
+				(at 19.685 -23.495 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(symbol "74LVC2G34GW,125_0_0"
+				(pin input line
+					(at 0 -2.54 0)
+					(length 5.08)
+					(name "1A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at 0 -5.08 0)
+					(length 5.08)
+					(name "2A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output line
+					(at 25.4 -2.54 180)
+					(length 5.08)
+					(name "1Y"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output line
+					(at 25.4 -5.08 180)
+					(length 5.08)
+					(name "2Y"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "74LVC2G34GW,125_0_1"
+				(polyline
+					(pts
+						(xy 5.08 1.905) (xy 20.32 1.905) (xy 20.32 -9.525) (xy 5.08 -9.525) (xy 5.08 1.905)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy 9.525 -2.54) (xy 11.43 -2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 9.525 -5.08) (xy 11.43 -5.08)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 11.43 -1.524)
+					(end 11.43 -3.556)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy 11.43 -3.556) (xy 13.97 -2.54) (xy 11.43 -1.524)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 11.43 -4.064)
+					(end 11.43 -6.096)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy 11.43 -6.096) (xy 13.97 -5.08) (xy 11.43 -4.064)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 13.97 -2.54) (xy 15.875 -2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 13.97 -5.08) (xy 15.875 -5.08)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "74LVC2G34GW,125_1_0"
+				(pin passive line
+					(at 0 -7.62 0)
+					(length 5.08)
+					(hide yes)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 25.4 0 180)
+					(length 5.08)
+					(hide yes)
+					(name "3V"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Nexperia:74LVC1G08GV,125"
 			(pin_names
 				(offset 0.762)
@@ -4338,18 +4664,6 @@
 		(uuid "d4f3faa9-e518-49ef-b54c-77e3144b8f85")
 	)
 	(junction
-		(at 151.13 115.57)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "dff1523c-73ce-407c-8d9d-dd61ccf9b6ee")
-	)
-	(junction
-		(at 152.4 113.03)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "e2733e87-5570-43ef-93ad-fb295a2103e4")
-	)
-	(junction
 		(at 119.38 63.5)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -4360,6 +4674,14 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "f7d52bcb-a118-4141-b9b3-957951070f8e")
+	)
+	(no_connect
+		(at 114.3 113.03)
+		(uuid "cbfab8e5-632e-42d5-9f8a-af9e7c7476ba")
+	)
+	(no_connect
+		(at 114.3 115.57)
+		(uuid "4cc80ee7-fba4-41f0-98fb-f18c747caab7")
 	)
 	(no_connect
 		(at 114.3 182.88)
@@ -5047,16 +5369,6 @@
 	)
 	(wire
 		(pts
-			(xy 152.4 113.03) (xy 114.3 113.03)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ad619d9d-7993-40ec-9bf7-17b41aebe364")
-	)
-	(wire
-		(pts
 			(xy 114.3 63.5) (xy 119.38 63.5)
 		)
 		(stroke
@@ -5074,16 +5386,6 @@
 			(type default)
 		)
 		(uuid "aec015b3-baf9-4c39-b903-1be1e2a448d8")
-	)
-	(wire
-		(pts
-			(xy 151.13 115.57) (xy 114.3 115.57)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "b84b4f9c-193c-4a77-a517-16b82fca9a2a")
 	)
 	(wire
 		(pts
@@ -6195,7 +6497,7 @@
 		)
 		(uuid "c57dde44-047a-4eef-9d8a-29074e919dd5")
 	)
-	(label "S2_{IN}"
+	(label "GND"
 		(at 88.9 113.03 180)
 		(effects
 			(font
@@ -6245,7 +6547,7 @@
 		)
 		(uuid "cec727fb-1094-4d91-a965-4ed0bb7f7ddf")
 	)
-	(label "S3_{IN}"
+	(label "GND"
 		(at 88.9 115.57 180)
 		(effects
 			(font
@@ -6644,6 +6946,86 @@
 			(justify left bottom)
 		)
 		(uuid "9b3a66b3-dd2d-48b0-873d-9dc55161a307")
+	)
+	(label "S2_{IN}"
+		(at 191.77 86.36 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "47004ef2-9e4e-44bf-9945-31c3c2689f9f")
+	)
+	(label "S3_{IN}"
+		(at 191.77 88.9 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "ea2731ab-0b9e-4404-a754-59121abadf9e")
+	)
+	(label "GND"
+		(at 191.77 91.44 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "54ff0858-9cac-4092-bfbf-7de1bff3847e")
+	)
+	(label "3.3V"
+		(at 217.17 83.82 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "5ee7f7e5-c452-4d24-8fc2-70dc30388555")
+	)
+	(label "S2"
+		(at 217.17 86.36 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "3fb592b6-60b3-46a5-8a8f-c85065c01812")
+	)
+	(label "S3"
+		(at 217.17 88.9 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "ae9e9870-3393-4a16-9d36-d4ce08eb1ad4")
+	)
+	(label "3.3V"
+		(at 140.97 162.56 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "129e20cd-a813-4684-adb7-cfe19b7ba046")
+	)
+	(label "GND"
+		(at 146.05 162.56 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "11f1d248-5434-4785-8d1c-369879743228")
 	)
 	(global_label "D1_{s}"
 		(shape tri_state)
@@ -10917,6 +11299,204 @@
 			(project "Sound"
 				(path "/8357857d-ab8c-4646-b786-aad4001c0a6b/f77e925c-a0a2-46fc-a442-a4077818f930"
 					(reference "C11")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Nexperia:74LVC2G34GW,125")
+		(at 191.77 83.82 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "f4dccd23-3cf7-4bc3-9a91-e64ff597d906")
+		(property "Reference" "IC8"
+			(at 204.47 78.74 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "74LVC2G34GW,125"
+			(at 203.835 80.645 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+					(bold yes)
+				)
+			)
+		)
+		(property "Footprint" "SamacSys_Parts:74LVC2G34GW125"
+			(at 211.455 102.235 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LVC2G34.pdf"
+			(at 211.455 104.775 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Description" "2-input buffer"
+			(at 205.105 94.615 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Height" "1.1"
+			(at 211.455 109.855 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer_Name" "Nexperia"
+			(at 211.455 112.395 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer_Part_Number" "74LVC2G34GW,125"
+			(at 211.455 114.935 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Mouser Part Number" "771-LVC2G34GW125"
+			(at 211.455 117.475 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Silkscreen" "'2G34"
+			(at 211.455 107.315 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "49fc4a71-8ebd-4e7a-b434-65687be45f2c")
+		)
+		(pin "3"
+			(uuid "f4e6b5c7-9bfd-4b6d-a877-84c36edabd22")
+		)
+		(pin "4"
+			(uuid "812a4954-45c7-4f5f-bbaf-d6bb66012cbd")
+		)
+		(pin "6"
+			(uuid "bf7b7777-5e71-4712-ae73-1960dfda8bba")
+		)
+		(pin "2"
+			(uuid "d709c750-b9b7-4a67-9282-630348ea28b8")
+		)
+		(pin "5"
+			(uuid "1ced4d88-b664-42b9-8fbf-e737113e1872")
+		)
+		(instances
+			(project "Sound"
+				(path "/8357857d-ab8c-4646-b786-aad4001c0a6b/f77e925c-a0a2-46fc-a442-a4077818f930"
+					(reference "IC8")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "HCP65:C_0805")
+		(at 140.97 162.56 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "22981934-4221-435b-a690-fa78ff38ecfd")
+		(property "Reference" "C12"
+			(at 143.256 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1μF"
+			(at 143.51 165.1 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "SamacSys_Parts:C_0805"
+			(at 157.734 170.18 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 143.192 162.243 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 140.97 162.56 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "fa40ce2d-d85a-423b-9a9f-5e6baa156bfe")
+		)
+		(pin "2"
+			(uuid "33d9dd59-fd56-4804-9ed2-dd671d111026")
+		)
+		(instances
+			(project "Sound"
+				(path "/8357857d-ab8c-4646-b786-aad4001c0a6b/f77e925c-a0a2-46fc-a442-a4077818f930"
+					(reference "C12")
 					(unit 1)
 				)
 			)

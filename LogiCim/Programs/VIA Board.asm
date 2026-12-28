@@ -1,4 +1,5 @@
-; Tests the VIA Board's eight VIAs' ports and interrupts, in device socket 4 (Device.inc).
+; Tests the VIA Board's eight VIAs' ports and interrupts, and that their timers count while the board is left alone, in
+; device socket 4 (Device.inc).
 
 
 SLOT				= 0x0000
@@ -76,6 +77,18 @@ INTERRUPTS			= SLOT + 0x480	; A bit for each VIA.
 		.word VIA_KL + 5, WRITE, 0x00, 0
 		.word VIA_KL + 13, READ, 0xFF, 0xC0		; 29
 		.word INTERRUPTS, READ, 0xFF, 0x20		; 30
+		.word VIA_KL + 4, WRITE, 0x00, 0			; 256 of PHI2, 26us, with the board left alone meanwhile.
+		.word VIA_KL + 5, WRITE, 0x01, 0
+		.word VIA_KL + 13, READ, 0xFF, 0x00		; 31: not yet.
+		.word RESET_REGISTER, WRITE_REGISTER, RESET_ENABLE, 0
+		.word RESET_REGISTER, WRITE_REGISTER, RESET_ENABLE, 0
+		.word RESET_REGISTER, WRITE_REGISTER, RESET_ENABLE, 0
+		.word RESET_REGISTER, WRITE_REGISTER, RESET_ENABLE, 0
+		.word RESET_REGISTER, WRITE_REGISTER, RESET_ENABLE, 0
+		.word RESET_REGISTER, WRITE_REGISTER, RESET_ENABLE, 0
+		.word RESET_REGISTER, WRITE_REGISTER, RESET_ENABLE, 0
+		.word RESET_REGISTER, WRITE_REGISTER, RESET_ENABLE, 0
+		.word VIA_KL + 13, READ, 0xFF, 0xC0		; 32
 		.word VIA_KL + 14, WRITE, 0x7F, 0			; Off again.
-		.word INTERRUPTS, READ, 0xFF, 0x00		; 31
+		.word INTERRUPTS, READ, 0xFF, 0x00		; 33
 		.word 0, LAST, 0, 0
