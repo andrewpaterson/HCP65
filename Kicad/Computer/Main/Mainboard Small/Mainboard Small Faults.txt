@@ -33,7 +33,7 @@ crossing between them has exactly one driver.
    ~Main Access0 is low for the last 10ns of MPU CLK's high time; the Processor Board's PHI2 is MPU CLK inverted, so
    the slot closes as PHI2 rises and never overlaps the processor's ~RD or ~WD.  See Triple MPU Clock Generator
    Faults.txt, faults 1 and 2 (the clock generator's oscillator is drawn as 100MHz, giving 33MHz; it is meant to be 75MHz for
-   25MHz.  Since 2026-12-24 it is 60MHz, for 20MHz).
+   25MHz.  On 2026-12-24 it became 60MHz, for 20MHz, and since 2026-12-29 it is 50MHz, for 16.67MHz).
 
    Fixed in the schematic 2026-12-25: there is one processor here, so its slot is always open.  ~Main Slot is GND at
    MPU0 and the device sockets, and B12 pin 11 isn't connected.  Simulated at 20MHz, the processor reads and writes main

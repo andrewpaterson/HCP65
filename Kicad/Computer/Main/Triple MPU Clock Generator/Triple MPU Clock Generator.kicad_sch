@@ -6058,7 +6058,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Renesas:XLH735060.000000I"
+		(symbol "Renesas:XLH735050.000000I"
 			(pin_names
 				(offset 0.762)
 			)
@@ -6073,7 +6073,7 @@
 					)
 				)
 			)
-			(property "Value" "XLH735060.000000I"
+			(property "Value" "XLH735050.000000I"
 				(at 13.97 3.175 0)
 				(effects
 					(font
@@ -6102,7 +6102,7 @@
 					(hide yes)
 				)
 			)
-			(property "Description" "clock oscillator 60MHz"
+			(property "Description" "clock oscillator 50MHz"
 				(at 13.97 -8.255 0)
 				(effects
 					(font
@@ -6130,7 +6130,7 @@
 					(hide yes)
 				)
 			)
-			(property "Manufacturer_Part_Number" "XLH735060.000000I"
+			(property "Manufacturer_Part_Number" "XLH735050.000000I"
 				(at 24.765 -34.925 0)
 				(effects
 					(font
@@ -6140,7 +6140,7 @@
 					(hide yes)
 				)
 			)
-			(property "Silkscreen" "XLH735060"
+			(property "Silkscreen" "XLH735050"
 				(at 13.97 -10.16 0)
 				(effects
 					(font
@@ -6149,7 +6149,7 @@
 					(hide yes)
 				)
 			)
-			(symbol "XLH735060.000000I_0_0"
+			(symbol "XLH735050.000000I_0_0"
 				(pin no_connect line
 					(at 0 0 0)
 					(length 5.08)
@@ -6226,7 +6226,7 @@
 					)
 				)
 			)
-			(symbol "XLH735060.000000I_0_1"
+			(symbol "XLH735050.000000I_0_1"
 				(polyline
 					(pts
 						(xy 5.08 1.905) (xy 22.86 1.905) (xy 22.86 -6.985) (xy 5.08 -6.985) (xy 5.08 1.905)
@@ -6240,7 +6240,7 @@
 					)
 				)
 			)
-			(symbol "XLH735060.000000I_1_0"
+			(symbol "XLH735050.000000I_1_0"
 				(pin passive line
 					(at 0 -5.08 0)
 					(length 5.08)
@@ -16017,7 +16017,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Renesas:XLH735060.000000I")
+		(lib_id "Renesas:XLH735050.000000I")
 		(at 144.78 170.18 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -16033,7 +16033,7 @@
 				)
 			)
 		)
-		(property "Value" "XLH735060.000000I"
+		(property "Value" "XLH735050.000000I"
 			(at 158.75 167.005 0)
 			(effects
 				(font
@@ -16062,7 +16062,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "clock oscillator 60MHz"
+		(property "Description" "clock oscillator 50MHz"
 			(at 158.75 178.435 0)
 			(effects
 				(font
@@ -16090,7 +16090,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer_Part_Number" "XLH735060.000000I"
+		(property "Manufacturer_Part_Number" "XLH735050.000000I"
 			(at 169.545 205.105 0)
 			(effects
 				(font
@@ -16100,7 +16100,7 @@
 				(hide yes)
 			)
 		)
-		(property "Silkscreen" "XLH735060"
+		(property "Silkscreen" "XLH735050"
 			(at 158.75 180.34 0)
 			(effects
 				(font

@@ -97,8 +97,8 @@ Found comparing the Processor Board with Mainboard Small, 2026-11-23
 
    The board's PHI2 is the inverse of MPU CLK (J5.B3), but the mainboard's ~Main Slot (J5.B11) is low only while MPU
    CLK is high, so it closes as PHI2 rises.  The processor can't reach main memory.  See Main/Triple MPU Clock Generator
-   Faults.txt.  (MPU CLK there is drawn as 33MHz, from a 100MHz oscillator; it was meant to be 25MHz, and since 2026-12-24 is
-   20MHz, from 60MHz.)
+   Faults.txt.  (MPU CLK there is drawn as 33MHz, from a 100MHz oscillator; it was meant to be 25MHz.  On
+   2026-12-24 it became 20MHz, from 60MHz, and since 2026-12-29 it is 16.67MHz, from 50MHz.)
 
    Fixed in Mainboard Small's schematic 2026-12-25: its slot is always open (its fault 2).
 
@@ -171,7 +171,17 @@ Found from the hold counts, 2026-12-25
    in their user process, where the byte was 1 to 2ns after PHI2 fell on the trial.  All three passed on the trial
    with main memory at two clocks.
 
-   On Mainboard Full a slot is only 16.7ns: see Triple MPU Clock Generator Faults.txt, fault 1.
+   Settled for one processor 2026-12-29, with a slower clock: Y1 on the Triple MPU Clock Generator is 50MHz in the
+   schematic, so a clock is 60ns and the processor runs at 16.67MHz.  ~{RD} straight from IC3 (W65C816 Breakout
+   Faults.txt, fault 8) and the Video Board's memories always enabled (Video Board - Memory Faults.txt, fault 5) are part
+   of it.  Simulated in LogiCim with typical delays all 24 machine tests pass, with main memory at one clock.  How long
+   before PHI2 falls a read's byte is on D0-D7:
+      a program's reads of main memory                 4.75ns or more
+      a pixel read, through its window                 4ns or more
+      a palette number read, through its window        0.5ns
+      the coprocessor's memory, through its window     1ns or more, in user mode
+
+   Still open on Mainboard Full, where a slot is only 20ns: see Triple MPU Clock Generator Faults.txt, fault 1.
 
 
 Found from the UART Board's ~Device Enable, 2026-12-25

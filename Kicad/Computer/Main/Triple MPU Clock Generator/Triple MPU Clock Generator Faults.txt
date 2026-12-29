@@ -68,6 +68,13 @@ So ~Main Access0 is low for the last 10ns of each MPU CLK high time, and rises a
    The cycle is 50ns, so fault 1's 1/3 slot is 16.7ns.  The PCB only needs updating from the schematic: Y1 has the same
    pads and nets.
 
+   Changed again in the schematic 2026-12-29, for 16.67MHz: Y1 is an XLH735050.000000I (50MHz, same footprint).  At
+   20MHz a main memory access doesn't fit in one clock (Processor Board Faults.txt, fault 14).  Simulated in LogiCim at
+   60MHz the Video Board, Coprocessor Board Run, Kernal Mode and Bad Access machine tests fail.  At 50MHz all 24 machine
+   tests pass.
+   The cycle is 60ns, so fault 1's 1/3 slot is 20ns.  Fault 1 is still open for Mainboard Full.  The PCB still only needs
+   updating from the schematic.
+
 3. The clock pattern depends on how reset is released
 
    Ring B has to step before ring A for the clean pattern above; if ring A steps first, ~MPU Clock0 comes out as 1 1 0 0
