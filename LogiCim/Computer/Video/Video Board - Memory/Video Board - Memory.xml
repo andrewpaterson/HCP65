@@ -12,7 +12,7 @@
     <Include file="../Video Device RAM Select/Video Device RAM Select.xml"/>
     <Include file="../Video Memory 2MB/Video Memory 2MB.xml"/>
     <Include file="../Video Row Latch/Video Row Latch.xml"/>
-    <Schematic file="../../../../Kicad/Computer/Video/Video Board - Memory/Video Board - Memory.kicad_sch" madeWith="12" contents="-7456690817219828716" converted="206327015848493624" pinsPlaced="false">
+    <Schematic file="../../../../Kicad/Computer/Video/Video Board - Memory/Video Board - Memory.kicad_sch" madeWith="12" contents="1187246001262159093" converted="-1771288166508296097" pinsPlaced="false">
       <Connector reference="J1" pins="8">
         <ConnectorPin number="1" x="29.210000000000001" y="49.530000000000001"/>
         <ConnectorPin number="2" x="29.210000000000001" y="52.07"/>
@@ -1137,6 +1137,7 @@
       <Tunnel name="GND" x="530" y="309" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="527" y="26" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="527" y="28" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="337" y="-28" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="337" y="26" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="337" y="28" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="336" y="354" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
@@ -1150,6 +1151,7 @@
       <Tunnel name="GND" x="434" y="222" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="434" y="226" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="434" y="228" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
+      <Tunnel name="GND" x="468" y="-28" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="468" y="26" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="468" y="28" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
       <Tunnel name="GND" x="249" y="234" rotation="West" doubleSided="false" left="0" top="-0.65000000000000002" right="3.4249999999999998" bottom="0.65000000000000002"/>
@@ -1222,10 +1224,6 @@
       <Tunnel name="~{Memory Frame}" x="462" y="317" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="8.9035714285714285" bottom="0.82857142857142851"/>
       <Tunnel name="~{Memory Frame}" x="527" y="-30" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="8.9035714285714285" bottom="0.82857142857142851"/>
       <Tunnel name="~{Memory Frame}" x="468" y="-30" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="8.9035714285714285" bottom="0.82857142857142851"/>
-      <Tunnel name="~{EG0}" x="462" y="319" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="3.3035714285714284" bottom="0.82857142857142851"/>
-      <Tunnel name="~{EG0}" x="337" y="-28" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.3035714285714284" bottom="0.82857142857142851"/>
-      <Tunnel name="~{EG1}" x="462" y="321" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="3.3035714285714284" bottom="0.82857142857142851"/>
-      <Tunnel name="~{EG1}" x="468" y="-28" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.3035714285714284" bottom="0.82857142857142851"/>
       <Tunnel name="~{EP1}" x="462" y="325" rotation="East" doubleSided="false" left="0" top="-0.82857142857142851" right="3.1035714285714282" bottom="0.82857142857142851"/>
       <Tunnel name="~{EP1}" x="527" y="-28" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="3.1035714285714282" bottom="0.82857142857142851"/>
       <Tunnel name="~{Main RD}" x="408" y="-22" rotation="West" doubleSided="false" left="0" top="-0.82857142857142851" right="5.503571428571429" bottom="0.82857142857142851"/>

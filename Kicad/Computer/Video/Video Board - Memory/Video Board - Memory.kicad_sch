@@ -16088,6 +16088,14 @@
 		(uuid "092b93aa-3cfe-4890-b976-7f63b8afcce5")
 	)
 	(no_connect
+		(at 448.31 317.5)
+		(uuid "19a1c3e0-7f99-41c6-a558-093316808c29")
+	)
+	(no_connect
+		(at 448.31 314.96)
+		(uuid "9a6c5f6b-f6dd-4c5a-8a5f-0a8f8ba1505b")
+	)
+	(no_connect
 		(at 182.88 34.29)
 		(uuid "1b1fbf9c-d14c-405e-a8df-2ea3d867f671")
 	)
@@ -42584,7 +42592,7 @@
 		)
 		(uuid "6026644a-d21b-4892-81a4-fc7069b14e0a")
 	)
-	(label "~{EG1}"
+	(label "GND"
 		(at 447.04 21.59 180)
 		(effects
 			(font
@@ -42684,16 +42692,7 @@
 		)
 		(uuid "633e08b8-5036-47fd-b0d9-4cc48064b9e8")
 	)
-	(label "~{EG1}"
-		(at 448.31 317.5 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "6348fd95-7143-4195-901e-00ed73e3d1e0")
-	)
+
 	(label "DD4"
 		(at 340.36 398.78 270)
 		(effects
@@ -46854,16 +46853,7 @@
 		)
 		(uuid "ce45cd8b-889e-4659-8e55-9d6b12b6b5db")
 	)
-	(label "~{EG0}"
-		(at 448.31 314.96 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "ce539691-e447-4d08-9d93-b1facdf087f3")
-	)
+
 	(label "5V"
 		(at 320.04 153.67 180)
 		(effects
@@ -46994,7 +46984,7 @@
 		)
 		(uuid "d2f406e3-13bd-4db3-aaee-86566e1f91b0")
 	)
-	(label "~{EG0}"
+	(label "GND"
 		(at 320.04 21.59 180)
 		(effects
 			(font

@@ -114,6 +114,29 @@ Faults file, fault 2).
    Fix: a switching regulator, or take 5V from elsewhere.
 
 
+Found measuring main memory's reads in LogiCim, 2026-12-29
+
+5. A pixel read by the processor is only just in time (B4 and B32, pin 72)
+
+   Each frame's memories were switched off, by ~{E}, while the processor wasn't using them.  For the pixels ~{EG0} and
+   ~{EG1} came from ~{Memory A}, through B2, and then had to switch the memory's chip select through.  So the memory
+   was selected later than ~{Memory A} alone would have selected it.
+
+   Effect: with a 50MHz oscillator (16.67MHz) a pixel's byte is on the processor's D0-D7 1ns before PHI2 falls in kernal
+   mode, and 1.5 to 2.25ns before in user mode.  An earlier ~{Main RD} makes no difference.
+
+   Fix: the pixel memories always on.  Their chip select is ~{Memory A} itself, so they still leave the main bus alone at
+   any other time.
+
+   Fixed in the schematic 2026-12-29: pin 72 of B4 and B32 is on GND, and B2's ~{EG0} and ~{EG1} aren't joined.  The byte
+   is there 4ns before PHI2 falls in kernal mode, and 4.25 to 5.25ns in user mode.  LogiCim's fault check finds nothing
+   new, and B32's ~{CE} no longer floats.  The PCB is still to be updated and routed.
+
+   Don't do the same to the palette numbers' memories, B18 and B31.  Their chip select is also low for a pixel's read
+   while Palette Write is on, and only ~{EP0} and ~{EP1} keep them from driving DP0-DP7 against the Palette Byte then:
+   simulated, they fight for 21ns.  So a palette number's read still has only 0.5 to 1ns to spare.
+
+
 Questions (possibly intended)
 
    - Rows: RowI is 10 bits (RowA12 and RowA13 are tied low), so at most 1024
