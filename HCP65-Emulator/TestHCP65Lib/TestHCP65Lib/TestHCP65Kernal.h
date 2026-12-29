@@ -284,6 +284,15 @@ const char* TestKernalOutput(const char* szName);
 #define TEST_HCP65_CLOCK_RATE		4000000000ULL
 #define TEST_HCP65_RUN_CYCLES		20000000
 #define TEST_HCP65_MAX_RUNS			2000
+
+//TestKernalBootVectors: starts of the machine, an NMI in each further through the boot loader's copy of OS.SYS's first
+//page (256 bytes at 7 cycles) than in the last.
+#define TEST_HCP65_VECTORS_PAGE			0xFF00	//Kernal.h's KERNAL_OS_ADDRESS.
+#define TEST_HCP65_VECTORS_NMIS			8
+#define TEST_HCP65_VECTORS_NMI_CYCLES	250
+#define TEST_HCP65_VECTORS_RUN_CYCLES	20000
+#define TEST_HCP65_VECTORS_STEP_CYCLES	20
+#define TEST_HCP65_VECTORS_STEPS		5000000
 #define TEST_MODPLAY_SECONDS		1			//boottest.exe's argument, in the test's card's STARTUP.TXT.
 //The tests' machines are Small Mainboards (sockets 3, 4 and 16 to 19), described in Machines; these say where the
 //descriptions put the boards.

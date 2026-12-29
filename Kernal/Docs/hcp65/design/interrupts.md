@@ -187,6 +187,11 @@ from the process's buffer.
 TestHCP65KernalBoot runs modplay with interrupts on, puts a stray device in socket 3 that starts interrupting once
 modplay plays, and checks it was reset and that main memory never saw contention.
 
+It then starts the machine eight times and raises a break input's NMI while the boot loader copies OS.SYS's first
+page, each time a little further through it, and checks that OS.SYS starts every time.  The boot
+loader's NMI stub is where OS.SYS's `BRK` stub goes, and `BRK` returns at once, so an NMI taken then would never be
+cleared and would be taken again for ever.
+
 ## Not done
 
 - No driver has an untrusted handler, so the deferral path ([`KernalRunPendingInterrupts`], the Flags quietening)

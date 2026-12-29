@@ -8,6 +8,7 @@
 #define KERNAL_REGISTER_NMI_STATE		7
 #define KERNAL_NMI_CLEAR_SOURCES		0x0F
 #define KERNAL_NMI_ENABLE				0x10
+#define KERNAL_NMI_DISABLE				0x20
 #define KERNAL_REGISTER_BOARD_STATE		10
 #define KERNAL_NO_BAD_ACCESS			0x01		//Bad Access's D0: 0 once there has been one.
 #define KERNAL_BOARD_STATE_HALF			0x03		//Board State's D0 and D1: which half of the presence bits was read,
@@ -142,7 +143,7 @@ void KernalInitInterrupts(void)
 void KernalStopInterrupts(void)
 {
 	KernalInterruptsOff();
-	KernalWriteRegister(KERNAL_REGISTER_NMI_STATE, KERNAL_NMI_CLEAR_SOURCES);
+	KernalWriteRegister(KERNAL_REGISTER_NMI_STATE, KERNAL_NMI_CLEAR_SOURCES | KERNAL_NMI_DISABLE);
 }
 
 

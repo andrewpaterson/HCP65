@@ -1516,6 +1516,84 @@ void TestKernalRunTimingCops(CHCP65* pcHCP65, STestKernal* psKernal, uint64 uiCy
 
 //////////////////////////////////////////////////////////////////////////
 //
+// An NMI as the boot loader copies OS.SYS's stubs and vectors over its
+// own must not be taken: half of them are the boot loader's.  The machine
+// is started TEST_HCP65_VECTORS_NMIS times at the board's clock, a break
+// input's NMI (it is latched and masked as the timer's tick is) raised a
+// little further through the copy each time, and OS.SYS mounts the card
+// every time.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestKernalBootVectors(STestKernal* psKernal)
+{
+	CHCP65				cHCP65;
+	CTestMainboard		cMainboard;
+	STestKernalStatus	sStatus;
+	uint8*				puiRAM;
+	uint8*				puiPage;
+	int					iPart;
+	int					iNMI;
+	int					i;
+
+	cHCP65.Init(HCP65_DEFAULT_CLOCK_RATE);
+	if (!TestKernalPlugIn(&cMainboard, &cHCP65, TEST_HCP65_BOOT_MACHINE))
+	{
+		cHCP65.Kill();
+		cMainboard.Kill();
+		return;
+	}
+	puiRAM = cHCP65.GetMPURAM();
+	puiPage = psKernal->cOS.GetImageAt(TEST_HCP65_VECTORS_PAGE);
+	iPart = 0;
+	for (iNMI = 0; iNMI < TEST_HCP65_VECTORS_NMIS; iNMI++)
+	{
+		if (iNMI == 0)
+		{
+			TestKernalStart(&cHCP65, psKernal);
+		}
+		else
+		{
+			cHCP65.Reset();
+		}
+		memset(&puiRAM[TEST_KERNAL_STATUS_ADDRESS], 0, sizeof(uint16));	//The last start's state.
+		sStatus.uiState = 0;
+		for (i = 0; (i < TEST_HCP65_MAX_RUNS) && (sStatus.uiState != TEST_KERNAL_STATE_MOUNTED); i++)
+		{
+			cHCP65.Run(TEST_HCP65_VECTORS_RUN_CYCLES);
+			TestKernalReadStatus(puiRAM, TEST_KERNAL_STATUS_ADDRESS, &sStatus);
+		}
+		AssertInt(TEST_KERNAL_STATE_MOUNTED, sStatus.uiState);
+
+		//The boot loader says it has started OS.SYS just before it copies the page.
+		for (i = 0; (i < TEST_HCP65_VECTORS_STEPS) && (sStatus.uiState == TEST_KERNAL_STATE_MOUNTED); i++)
+		{
+			cHCP65.Run(TEST_HCP65_VECTORS_STEP_CYCLES);
+			TestKernalReadStatus(puiRAM, TEST_KERNAL_STATUS_ADDRESS, &sStatus);
+		}
+		AssertInt(TEST_KERNAL_STATE_OS_STARTED, sStatus.uiState);
+		cHCP65.Run(1 + iNMI * TEST_HCP65_VECTORS_NMI_CYCLES);
+		if ((memcmp(&puiRAM[TEST_HCP65_VECTORS_PAGE], puiPage, 4) == 0) && (memcmp(&puiRAM[TEST_HCP65_VECTORS_PAGE], puiPage, 0x100) != 0))
+		{
+			iPart++;
+		}
+		cHCP65.SetBreak(3);
+
+		for (i = 0; (i < TEST_HCP65_MAX_RUNS) && (sStatus.uiState != TEST_KERNAL_STATE_MOUNTED); i++)
+		{
+			cHCP65.Run(TEST_HCP65_VECTORS_RUN_CYCLES);
+			TestKernalReadStatus(puiRAM, TEST_KERNAL_STATUS_ADDRESS, &sStatus);
+		}
+		AssertInt(TEST_KERNAL_STATE_MOUNTED, sStatus.uiState);
+	}
+	AssertTrue(iPart >= TEST_HCP65_VECTORS_NMIS / 2);	//The page was half copied at most of the NMIs.
+
+	cHCP65.Kill();
+	cMainboard.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Boots the boot loader's ROM with the sound boards and the SD Card
 // Board (holding Output/SDCard.img, a copy of the emulator's blank
 // Input/SDCard.img with OS.SYS, \boottest.exe as the start up program,
@@ -1920,6 +1998,8 @@ void TestHCP65KernalBoot(STestKernal* psKernal)
 
 	cHCP65.Kill();
 	cMainboard.Kill();
+
+	TestKernalBootVectors(psKernal);
 }
 
 
