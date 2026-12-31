@@ -1,0 +1,251 @@
+Open faults
+===========
+
+The faults still open in the KiCad schematics, 89 entries, made 2026-12-31 from every board's Faults file.  The number
+is the fault's number there, and the Faults file has the detail.  Those with a definite fix were checked in the
+schematics too.
+
+When one is fixed, put an x in its box, and say so in its Faults file.  Not here: faults you have decided to leave,
+and boards that only need their PCB updated and routed (PCBs to re-route.txt).
+
+
+Fix: a definite fault, on a board that is used (15)
+---------------------------------------------------
+
+The fix is written in the board's Faults file, but hasn't been simulated unless it says so here.
+
+Computer/Component Boards/Data and Signal Buffer
+  [ ] 6          A write to a device can be lost: the data and address go before the strobe has ended.  The fix, a
+                 latching transceiver, still has to be worked out.  Every machine test passes with the board as it is,
+                 so first measure how much time is left.
+Computer/Graphics/Graphics Board
+  [ ] 13         AD15 and AD16 float in a 32KB socket.  A 10K pull-down on each.
+Computer/Main/Triple MPU Clock Generator
+  [ ] 3          In LogiCim about one reset in 50 leaves the clocks wrong and the machine dead until the next.
+                 Synchronise ~{Reset} to CLK.
+Pico/GPIO Controller Board
+  [ ] 1          5V reset into the Pico's RUN pin, which can damage it.  Take the reset from B7 pin 32, not 29.
+Pico/SDRAM
+  [ ] 1          The same.
+Computer/Processor/HCP65 Board Presence
+  [ ] 1          The half select never changes, so half of the presence bits can't be read.  D of IC6 to ~{Q}.  The
+                 Bad Access board's presence bit needs it.
+Computer/Processor/HCP65 MPU Memory
+  [ ] 3          The RAM and the flash fight for about 8ns after every read from ROM.  A 74LVC245 on the flash's data.
+Computer/Processor/HCP65 MPU Timer
+  [ ] 1          Both counters are held in reset, so the timer NMI never comes.  MR (pin 11) needs Reset, not
+                 ~{Reset}.
+Computer/Processor/W65C816 Debug Display
+  [ ] 2          The "Always Show Data" switch works the wrong way round.
+Computer/Processor/W65C816 Opcode Display
+  [ ] 1          The 14 segment displays are common anode, wired as common cathode.  Fit KCPSC04-107s.  Your built
+                 board is reworked: this is only the schematic.
+Pico/LED Digit Tester
+  [ ] Symbol 3   The same display, on DS1 (Symbols/Symbol Faults.txt).
+Tester/LCD 14 Segment Tester
+  [ ] Symbol 3   The same display, on DS6.
+Speed/Speed
+  [ ] 1          Its socket symbols are out of date.  Update them, then check the sockets again.
+  [ ] 2          The UART's ~{ADS} floats.  B2 pin 3 to GND.
+Computer/Component Boards/Clock Transition
+  [ ] 1          Runt pulses as the clock is switched.  Only Speed uses this board.
+
+
+Yours to decide: main memory on Mainboard Full (5)
+--------------------------------------------------
+
+These five go together.  Mainboard Small doesn't have them, as its slot is always open.
+
+Computer/Main/Mainboard Full
+  [ ] 2          A main memory access doesn't fit in a processor's slot, 20ns since the clock is 16.67MHz.
+Computer/Main/Triple MPU Clock Generator
+  [ ] 1          The slot is open while the processor's PHI2 is low, when nothing can use it.
+Computer/Processor/HCP65 Main Memory Data
+  [ ] 1          The read latch never holds the byte.  It has to, until ~{RD} rises, once a slot can close first.
+Computer/Processor/HCP65 Main Memory Address
+  [ ] 2          Possible: the strobes are let go, not driven high, if the slot ends first.
+Computer/SDRAM/SDRAM Board
+  [ ] 5          Possible: the board ignores ~{Main Access}, so its strobes may be outside the slot.
+
+
+Mainboard Full, whatever the slot becomes (2)
+---------------------------------------------
+
+Computer/Main/Mainboard Full
+  [ ] 1          MPU1 and MPU2 can't select main memory.  Their ~{Main} lines to two of B10's spare inputs.
+Computer/Main/Processor Small Device
+  [ ] 1          The register takes its data as the write starts, before it is there.  After Data and Signal Buffer 6.
+
+
+The 12V to 5V regulators run too hot (9)
+----------------------------------------
+
+One job: part 2 of Computer/Power/PowerPlan.txt, a switching Power Regulator board in place of each LD1117.  It is
+decided and not started; its next step is 7, the schematic.  These are the boards whose Faults files flag it.
+
+Computer/SDRAM/SDRAM Board
+  [ ] 4          The worst, with sixteen SDRAM chips: 0.85A or more in a copy.  The tab (pad 4) isn't connected.
+Computer/Video/Video Board - Memory
+  [ ] 4          2 to 3.5W.
+Computer/Audio/Audio Board
+  [ ] 4          The tab isn't connected.
+Computer/Graphics/Graphics Board
+  [ ] 16         The tab isn't connected.
+Computer/SD Card/SD Card Board
+  [ ] 17         The tab is on 5V since 2026-12-25.
+Computer/Processor/Processor Board
+  [ ] 9          Possible: 2.1W at 300mA, and the current hasn't been measured.
+Computer/Coprocessor/Coprocessor Board - Main
+  [ ] 11         Possible.  The Additional board's IC3 as well.
+Computer/Processor/W65C816 Debug Display
+  [ ] 3          Possible: 2 to 3.5W.
+Computer/Processor/W65C816 Opcode Display
+  [ ] 2          Possible: 2 to 4W.
+
+
+Fix, but no board uses it yet (8)
+---------------------------------
+
+Computer/Component Boards/Clock Doubler
+  [ ] 1          The comparator runs from 3.3V, and needs 4.5V or more.
+  [ ] 2          Possible: the doubled clock's duty cycle changes with the frequency.
+Computer/Component Boards/Clock Hold Select
+  [ ] 1          Possible: H0-H2 float when no device is being accessed.
+  [ ] 2          IC7 is placed and nothing is connected to it.
+Computer/Component Boards/Counter 24bit with IO
+  [ ] 1          The upper 20 bits count whether or not Count Enable is high.
+  [ ] 2          TC_{20..23} ignores the low nibble.
+  [ ] 3          Possible: a read can catch the count as it changes.
+Computer/Component Boards/Main Data Buffer
+  [ ] 1          IC6 fights the memory at the end of every read.  IC6 needs turning round as well as the written fix.
+
+
+Possible: fix it or leave it (28)
+---------------------------------
+
+Each is a risk on paper.
+
+Computer/Blitter/Blitter Board
+  [ ] 10         B4 and B14 both drive AM for a few ns when a write turns to a read.
+Computer/Graphics/Graphics Board
+  [ ] 15         The same.
+Computer/Component Boards/Clock Hold Standard
+  [ ] 2          One 1uF capacitor short on 3.3V.
+Computer/Component Boards/Clock Transition
+  [ ] 2          No clock at all during a reset.  Only Speed uses this board.
+Computer/Component Boards/Counter 16bit with IO
+  [ ] 3          A read can catch the count as it changes.
+Computer/Component Boards/Data and Signal Buffer
+  [ ] 5          ABT levels on the 3.3V processor data bus, close to the 3.8V limit.
+Computer/Component Boards/Device Decode stage B
+  [ ] 2          Write strobes start before the data is there: check how each board uses them.
+Computer/Component Boards/Selector 1-of-4 4bit with Input
+  [ ] 1          Random at power-up.  Little is left of it: the Video Board stops its pixel clock in a reset since
+                 2026-12-26.
+  [ ] 2          The selection follows the data bus during a write.
+Computer/Component Boards/Selector 12bit
+  [ ] 1          One ground pin for the whole board.  It matters most on the SDRAM Board (its 15).
+Computer/Coprocessor/Coprocessor Memory Select
+  [ ] 1          One 36MHz output drives both Coprocessor Clocks down a branched line.  Look at it on the board.
+Computer/Main/Mainboard Small
+  [ ] 4          R2 pulls ~{NMI2} up to 5V.  Harmless.
+  [ ] 5          The main buses sit at 1.6V when nothing drives them.
+Computer/Processor/HCP65 Board Presence
+  [ ] 2          The half select can fall out of step.  Do it with its 1.
+Computer/Processor/HCP65 Instruction Code
+  [ ] 7          A count read within 100ns of an opcode fetch can be torn.  With J4 fitted, a read may also be taken
+                 twice (its 6).
+Computer/Processor/HCP65 Kernal Mode
+  [ ] 10         The remap latch closes on the edge that ends the lookup.
+Computer/Processor/HCP65 MPU Address Decode
+  [ ] 1          Two buffers fight for an instant, once per boot.
+  [ ] 2          ~{Devices} isn't gated by reset.
+Computer/Processor/HCP65 MPU Timer
+  [ ] 3          Changing the rate can give a false timer NMI.  Do it with its 1.
+Computer/Processor/W65C816 Breakout
+  [ ] 3          Read data can meet the bank byte on D0-D7 as PHI2 rises.
+Computer/Processor/W65C816 Clock Hold
+  [ ] 1          L=C could change during the pulse it gates.  The new Hold Count circuit leaves it 11ns in LogiCim,
+                 with typical delays.
+  [ ] 2          The pulse can be shorter than the counter's minimum.
+  [ ] 3          ~{CLK} comes from the crystal's unbuffered output.
+  [ ] 4          ~{Hold High} has no pull-up, so it floats with no Hold Count board.
+Computer/Processor/W65C816 Latch
+  [ ] 1          The delays are shorter than meant, and not guaranteed.
+Computer/Processor/W65C816 Minimal
+  [ ] 4          ~{RD} doesn't look at VDA or VPA.  Only matters if a coprocessor's bus ever has more than RAM on it.
+Computer/Video/Video Board - Memory
+  [ ] questions  A palette or row table write may end just as its address goes back to the video side.
+Computer/Video/Video Memory 2MB
+  [ ] 1          Two chips drive ~{CE}, ~{OE} and ~{WE} for a moment as ~{E} changes.
+
+
+Measure on the built board (2)
+------------------------------
+
+Computer/Coprocessor/Coprocessor Clock
+  [ ] 1          Reads of memory at 36MHz.  By the figures a bank bit's read still doesn't quite fit.  Coprocessor
+                 Board - Main 7 and Additional 6 are the same.
+Computer/Processor/Processor Board
+  [ ] 14         The bank byte's load from the Bad Access board, which LogiCim doesn't model (Bad Access
+                 Detection.txt).  Main memory reads are settled for one processor at 16.67MHz.
+
+
+Nothing to rewire: names, parts, programming and use (13)
+---------------------------------------------------------
+
+Computer/Component Boards/Comparator 16bit
+  [ ] 1          ~{PH=QH} and ~{PL=QL} are named the wrong way round.  No board uses either.
+Computer/Component Boards/Memory 32KB with Output
+  [ ] 1          Mark the silkscreen: ISSI's pin 1 dot isn't at the footprint's pin 1.  Memory 32KB with Register too.
+Computer/Coprocessor/Coprocessor Board - Main
+  [ ] 13         Q0-Q3 say that a Selector is fitted, not a processor: the sheet's note is wrong.
+Computer/Processor/Processor Board
+  [ ] 8          Header J2's ~{NMI} and ~{IRQ} are driven: only look at them there.  MPU NMI 5 is the same.
+  [ ] 16         With no Bad Access board in B24, its pins 26 and 27 need a jumper, or no device's interrupt gets
+                 through.
+Computer/Processor/W65C816 Debug Display
+  [ ] 4          GALs: make sure that power-down on pin 4 is off.  Opcode Display 3 is the same.
+  [ ] 5          GALs: the data digits may never blank, as the fuse file ignores pin 9.  Not confirmed.
+Computer/Processor/W65C816 Opcode Display
+  [ ] 5          CLC shows as CLI on your built board only.  The files are right.
+Pico/SDRAM
+  [ ] 2          Firmware: change GA one bit at a time.
+  [ ] 3          The nets GP0-GP7 are the Pico's GP1-GP8.
+  [ ] 4          Firmware: AB low before a read, until the data is taken.
+  [ ] 5          To check: J1 and J4 have SWCLK and SWDIO the other way round from each other.
+Symbols/Symbol
+  [ ] 9          The 44 pin socket has no footprint yet.  Below it in the file: names and fields that are a little
+                 wrong, and parts not checked against a datasheet.
+
+
+Not in a Faults file under a number (7)
+---------------------------------------
+
+Computer/Graphics/Graphics Board
+  [ ] -          The interrupt comes back as soon as it is cleared, as ~{Done} stays low.  The Blitter Board too.  It
+                 is in both files as a note, and probably needs one more gate.
+Computer/Video/Video Board - Memory
+  [ ] -          Address 0 of the pixel and palette number memories (B4, B18) was $FF when the test program started,
+                 so the top left pixel was black.  Seen in LogiCim 2026-12-26 or 27; not traced.
+Computer/Blitter/Blitter Board
+  [ ] -          IC1's tab (pad 4) isn't connected, as on the Audio Board.  Found making this list.
+Computer/PS2/PS2 Board
+  [ ] -          IC3's tab isn't connected either.  Found making this list.
+Computer/Main/Mainboard Full
+  [ ] -          Whether B12's ~{MPU Clock} outputs are meant to be on nets called MPU CLK.  Goes with the slot.
+Computer/Main/Mainboard Small
+  [ ] -          Possible: ABT levels from the Processor Board reach 3.3V parts here, such as the clock chip.
+Computer/Power/12V Supply Board
+  [ ] -          Its schematic hasn't been reviewed.
+
+
+Settled, but their Faults files don't say so (6)
+------------------------------------------------
+
+- Data and Signal Buffer 3, HCP65 MPU Memory 2: the hold bits' order: fixed as Processor Board 4.
+- HCP65 Main Memory Data 2: ~{RD} and ~{WD} swapped: fixed on all three boards that use Main Memory Address.
+- HCP65 Instruction Code 6: a register access has been two clocks or more since 2026-12-27, and the Kernal Mode test
+  passes.
+- Processor Full Device 5: an undriven hold code is 7 since Processor Board 5.
+- W65C816 Opcode Display 4: fixed as HCP65 Instruction Code 2 and 3.
