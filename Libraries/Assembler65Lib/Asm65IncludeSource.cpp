@@ -35,6 +35,7 @@ void CAsm65IncludeSource::Init(CAsmSource* pcSource, const char* szDirectory)
 	mszName.Init();
 	muiDepth = 0;
 	mauiLines[0] = 0;
+	mbWhole = true;
 }
 
 
@@ -120,6 +121,13 @@ const char* CAsm65IncludeSource::NextLine(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//////////////////////////////////////////////////////////////////////////
+bool CAsm65IncludeSource::IsWhole(void) const { return mbWhole && mpcSource->IsWhole(); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // If szLine is .include "file" (and the file can be read), its lines are
 // read next.
 //
@@ -130,7 +138,6 @@ bool CAsm65IncludeSource::Include(const char* szLine)
 	CChars		szPath;
 	CChars		szName;
 	const char*	szEnd;
-	bool		bRead;
 
 	while ((*szLine == ' ') || (*szLine == '\t'))
 	{
@@ -171,16 +178,12 @@ bool CAsm65IncludeSource::Include(const char* szLine)
 	}
 	szName.Kill();
 
-	macFiles[muiDepth].Init();
-	bRead = macFiles[muiDepth].Read(szPath.Text());
-	if (!bRead)
+	if (!macSources[muiDepth].Init(szPath.Text()))
 	{
 		szPath.Kill();
-		macFiles[muiDepth].Kill();
+		macSources[muiDepth].Kill();
 		return false;
 	}
-	macFiles[muiDepth].PassifyNewlines();
-	macSources[muiDepth].Init(macFiles[muiDepth].Text());
 	maszPaths[muiDepth].Init(szPath);
 	szPath.Kill();
 	muiDepth++;
@@ -196,9 +199,9 @@ bool CAsm65IncludeSource::Include(const char* szLine)
 void CAsm65IncludeSource::Pop(void)
 {
 	muiDepth--;
+	mbWhole &= macSources[muiDepth].IsWhole();
 	maszPaths[muiDepth].Kill();
 	macSources[muiDepth].Kill();
-	macFiles[muiDepth].Kill();
 }
 
 

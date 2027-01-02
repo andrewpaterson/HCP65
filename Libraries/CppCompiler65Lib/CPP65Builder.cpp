@@ -20,10 +20,10 @@ along with Codaphela CppCompilerLib.  If not, see <http://www.gnu.org/licenses/>
 ** ------------------------------------------------------------------------ **/
 #include <stdlib.h>
 #include <time.h>
-#include "BaseLib/TextFile.h"
 #include "BaseLib/FileUtil.h"
 #include "BaseLib/StringHelper.h"
 #include "BaseLib/ConstructorCall.h"
+#include "AssemblerLib/AsmFileSource.h"
 #include "CppCompilerLib/VisualStudioProject.h"
 #include "Assembler65Lib/Asm65C64Assembler.h"
 #include "Assembler65Lib/AsmW65C816Assembler.h"
@@ -114,7 +114,7 @@ void CCPP65Builder::AddUnit(const char* szLibrary, const char* szDirectory, cons
 	CLibrary*			pcLibrary;
 	CAsmLibrary*		pcLinkLibrary;
 	CConfig*			pcConfig;
-	CTextFile			cFile;
+	CAsmFileSource		cSource;
 	CFileUtil			cFileUtil;
 	CChars				szPath;
 	CChars				szName;
@@ -155,21 +155,19 @@ void CCPP65Builder::AddUnit(const char* szLibrary, const char* szDirectory, cons
 	{
 		szPath.Init(szDirectory);
 		cFileUtil.AppendToPath(&szPath, szFile);
-		cFile.Init();
-		if (cFile.Read(szPath.Text()))
+		if (cSource.Init(szPath.Text()))
 		{
-			cFile.PassifyNewlines();
 			pcLinkLibrary = mcProgram.GetLinkLibrary(pcLibrary);
 			//With a line table its lines that write bytes are source lines, as compiled code's .lines are.
 			szSourceFile.Init(szPath);
 			cFileUtil.RemoveLastFromPath(&szPath);
 			if (pcLinkLibrary)
 			{
-				mcProgram.Assemble(pcLinkLibrary->AddObject(szFile), cFile.Text(), szPath.Text(), mcBuild.HasLineTable() ? szSourceFile.Text() : NULL);
+				mcProgram.Assemble(pcLinkLibrary->AddObject(szFile), &cSource, szPath.Text(), &mszErrors, mcBuild.HasLineTable() ? szSourceFile.Text() : NULL);
 			}
 			else
 			{
-				mcProgram.AddObject(szFile, cFile.Text(), false, szPath.Text(), mcBuild.HasLineTable() ? szSourceFile.Text() : NULL);
+				mcProgram.AddObject(szFile, &cSource, false, szPath.Text(), mcBuild.HasLineTable() ? szSourceFile.Text() : NULL);
 			}
 			szSourceFile.Kill();
 		}
@@ -177,7 +175,7 @@ void CCPP65Builder::AddUnit(const char* szLibrary, const char* szDirectory, cons
 		{
 			mszErrors.Append("Could not read ")->Append(szPath.Text())->Append(".\n");
 		}
-		cFile.Kill();
+		cSource.Kill();
 		szPath.Kill();
 	}
 	else
@@ -637,8 +635,8 @@ void CCPP65Builder::SetFrameProfile(CAsmProfile* pcProfile)
 //
 // Each unit compiled is also written to szDirectory as a listing: its
 // assembly with comments giving the C++ source line each piece of code is
-// for (UnitName.lst).  The code is the same as without.  NULL for none.
-// Set it before compiling.
+// for, in a folder with its library's name (CCPPBuild::GetListingPath).
+// The code is the same as without.  NULL for none.  Set it before compiling.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCPP65Builder::SetListingDirectory(const char* szDirectory)

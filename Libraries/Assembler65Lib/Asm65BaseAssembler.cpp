@@ -127,7 +127,8 @@ bool CAsm65BaseAssembler::Assemble(const char* szSource)
 //////////////////////////////////////////////////////////////////////////
 //
 // The source is read a line at a time, every pass.  A line the tokeniser can't
-// read stops the assembly before the first pass.
+// read stops the assembly before the first pass.  A source that couldn't be
+// read whole (CAsmSource::IsWhole) is an error.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CAsm65BaseAssembler::Assemble(CAsmSource* pcSource)
@@ -145,6 +146,11 @@ bool CAsm65BaseAssembler::Assemble(CAsmSource* pcSource)
 		mcTokeniser.SetErrors(NULL);
 		bResult = Passes();
 		mcTokeniser.SetErrors(&mcErrors);
+	}
+	if (!cIncludeSource.IsWhole())
+	{
+		mcErrors.Add(0, 0, "The source could not be read whole");
+		bResult = false;
 	}
 	mpcSource = NULL;
 	mpcIncludeSource = NULL;

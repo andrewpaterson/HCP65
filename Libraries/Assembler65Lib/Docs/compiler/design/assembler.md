@@ -27,7 +27,7 @@ A build goes straight from C++ to its program:
    store and is read a line at a time as a [`CAsmSource`]: a unit's assembly is never all in memory at once.
 2. The target assembles it ([`CCPPTarget::Assemble`]) with its processor's assembler, which it makes
    ([`CCPPTarget65C64::NewAssembler`], [`CCPPTargetW65C816::NewAssembler`]), into one [`CAsm65Object`] per unit.  The
-   `.lst` listings are written beside, not read back.
+   `.lst` listings are written beside, not read back, though each is the text its unit was assembled from.
 3. [`CCPPProgramLinker`] adds the objects in order (the start up first), Libc65, the runtime and the maths tables as
    [`CAsm65Library`]s, sets the linker up and links ([`CCPPProgramLinker::LinkObjects`]).  It holds them as
    AssemblerLib's interfaces, which the 65's implement, the target making the linker and the libraries
@@ -61,7 +61,7 @@ style, and what isn't an instruction is in a base class both extend:
 | [`CAsmW65C816Assembler`] | The W65C816's operands and addressing modes, its opcode table, the m and x widths followed down a section, `.width`, `.word24` and `.relax`. |
 | [`CAsm65Tokeniser`] | One line of text to tokens. |
 | [`CAsm65Symbols`] | Labels and constants by name; values kept from pass to pass. |
-| [`CAsmSource`], [`CAsmTextSource`], [`CAsm65IncludeSource`] | Where the lines come from: text in memory, any source with `.include` lines replaced by their files, up to 8 deep.  The first two are AssemblerLib's ([AssemblerLib](assemblerlib.md)). |
+| [`CAsmSource`], [`CAsmTextSource`], [`CAsmFileSource`], [`CAsm65IncludeSource`] | Where the lines come from: text in memory, a file, any source with `.include` lines replaced by their files, up to 8 deep.  The first three are AssemblerLib's ([AssemblerLib](assemblerlib.md)). |
 | [`CAsm65KeptTokens`] | Tokens kept after their line has gone. |
 | [`CAsmErrors`] | Errors and warnings as `line:column: message 'token'` lines (AssemblerLib's). |
 | [`CAsm65Output`] | Absolute mode's bytes as segments at addresses; also the linker's. |
@@ -90,6 +90,14 @@ for the next statement, the first use in a pass of a name not yet defined, and t
 names.  So assembling uses little memory: a unit's assembly is read straight out of the compiler's spill store, and no
 pass holds a unit's tokens.  The tokeniser's errors are found once, by a pass of their own before the first
 ([`CAsm65BaseAssembler::CheckTokens`]), not again by each pass.
+
+An assembly file, a project's `.asm` unit or one a line includes, is read through a [`CAsmFileSource`], which has one
+block of it in memory ([`ASM_FILE_SOURCE_BLOCK`]), or its longest line if that is longer.  Its lines are the same
+whichever line ends the file has.
+
+A source can fail part of the way through: a file can't be read or changes, a spill store loses a piece, memory runs
+out.  The source then says it isn't whole ([`CAsmSource::IsWhole`]), and the assembler makes that an error, so an
+object is never made from part of a unit.
 
 ### Passes
 

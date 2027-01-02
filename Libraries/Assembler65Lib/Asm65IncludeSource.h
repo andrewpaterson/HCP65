@@ -21,8 +21,7 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 #ifndef __ASM65_INCLUDE_SOURCE_H__
 #define __ASM65_INCLUDE_SOURCE_H__
 #include "BaseLib/Chars.h"
-#include "BaseLib/TextFile.h"
-#include "AssemblerLib/AsmSource.h"
+#include "AssemblerLib/AsmFileSource.h"
 
 
 #define ASM65_MAX_INCLUDE_DEPTH		8
@@ -40,11 +39,11 @@ protected:
 	CAsmSource*		mpcSource;
 	CChars				mszDirectory;
 	CChars				mszName;
-	CTextFile			macFiles[ASM65_MAX_INCLUDE_DEPTH];
-	CAsmTextSource	macSources[ASM65_MAX_INCLUDE_DEPTH];
+	CAsmFileSource		macSources[ASM65_MAX_INCLUDE_DEPTH];
 	CChars				maszPaths[ASM65_MAX_INCLUDE_DEPTH];
 	uint32				mauiLines[ASM65_MAX_INCLUDE_DEPTH + 1];	//The lines read at each depth, the source's first.
 	size				muiDepth;
+	bool				mbWhole;	//False once an included file wasn't read whole.
 
 public:
 	void			Init(CAsmSource* pcSource, const char* szDirectory);
@@ -53,6 +52,7 @@ public:
 	void			SetName(const char* szName);
 	void			Rewind(void) override;
 	const char*		NextLine(void) override;
+	bool			IsWhole(void) const override;
 	const char*		GetFile(void) const;
 	uint32			GetLine(void) const;
 
