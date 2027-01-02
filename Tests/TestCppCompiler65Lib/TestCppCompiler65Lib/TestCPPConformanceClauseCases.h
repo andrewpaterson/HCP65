@@ -25079,6 +25079,27 @@ static const SConformanceCase gasConformanceClause12[] =
 		"SpecialInheritedWithTypenameIndirectRefused", CONFORMANCE_REFUSED,
 		"template<class T> struct A { int v; A(int n) : v(n) { } }; template<class T> struct B : A<T> { B(int n) : A<T>(n) { } }; template<class T> struct C : B<T> { using typename A<T>::A; }; int main() { C<int> c(3); return c.v; }\n"
 	},
+	//8.5 [dcl.init] p17, 8.5.2 [dcl.init.string] p1: an array member is given its elements in braces, a string, or nothing, which zeroes it
+	{
+		"SpecialMemInitialiserArray", 235,
+		"struct X { int v; X(int n) : v(n) { } }; struct N { int z[2]; char s[4]; X t[2]; N() : z(), s{\"abc\"}, t{3, 5} { } }; struct P { char s[4]; P() : s(\"ab\") { } };\n"
+		"int main() { N n; P p; return n.t[1].v + n.t[0].v * 10 + n.z[0] + n.z[1] + (n.s[1] == 'b') * 100 + (p.s[1] == 'b') * 100; }\n"
+	},
+	//8.5 [dcl.init] p17: objects in parentheses
+	{
+		"SpecialMemInitialiserArrayObjectsRefused", CONFORMANCE_REFUSED,
+		"struct X { int v; X(int n) : v(n) { } X() : v(0) { } }; struct N { X t[2]; N() : t(3, 5) { } }; int main() { return 0; }\n"
+	},
+	//8.5 [dcl.init] p17: nor numbers
+	{
+		"SpecialMemInitialiserArrayNumbersRefused", CONFORMANCE_REFUSED,
+		"struct N { int t[2]; N() : t(3, 5) { } }; int main() { return 0; }\n"
+	},
+	//8.5 [dcl.init] p17: in a class template's instance
+	{
+		"SpecialMemInitialiserArrayInstanceRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct N { T t[2]; N() : t(3, 5) { } }; int main() { N<int> n; return 0; }\n"
+	},
 	//14.5.2 [temp.mem] p5, p8, 12.3.2 [class.conv.fct] p1: a conversion function template converts to each type asked for, deduced from it
 	{
 		"SpecialConversionFunctionTemplate", 15,
