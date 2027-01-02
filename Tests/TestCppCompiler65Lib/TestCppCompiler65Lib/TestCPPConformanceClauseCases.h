@@ -21948,6 +21948,31 @@ static const SConformanceCase gasConformanceClause11[] =
 		"AccessStaticMemberProtectedBaseObjectRefused", CONFORMANCE_REFUSED,
 		"class B { protected: B() { } }; class X : public B { static B s; }; B X::s; int main() { return 0; }\n"
 	},
+	//12.8 [class.copy] p32, 11 [class.access] p4: a member function returns an object by its class's private defaulted copy constructor
+	{
+		"AccessDefaultedCopyReturned", 6,
+		"class X { X(const X&) = default; public: X() : v(6) { } int v; static X F(X& r) { return r; } }; int main() { X x; return X::F(x).v; }\n"
+	},
+	//12.8 [class.copy] p32, 11 [class.access] p4: another function doesn't
+	{
+		"AccessDefaultedCopyReturnedRefused", CONFORMANCE_REFUSED,
+		"class X { X(const X&) = default; public: X() { } int v; }; X g; X F() { return g; } int main() { return 0; }\n"
+	},
+	//12.8 [class.copy] p32, 11 [class.access] p4: nor by a protected one, through a reference
+	{
+		"AccessDefaultedCopyReturnedProtectedRefused", CONFORMANCE_REFUSED,
+		"class X { protected: X(const X&) = default; public: X() { } int v; }; X g; X F() { X& r = g; return r; } int main() { return 0; }\n"
+	},
+	//12.8 [class.copy] p31, p32: nor a local, whose copy may be left out
+	{
+		"AccessDefaultedCopyReturnedLocalRefused", CONFORMANCE_REFUSED,
+		"class X { X(const X&) = default; public: X() { } int v; }; X F() { X x; return x; } int main() { return 0; }\n"
+	},
+	//12.8 [class.copy] p32: a local is moved, by a private move constructor, though the copy constructor is public
+	{
+		"AccessDefaultedMoveReturnedRefused", CONFORMANCE_REFUSED,
+		"class X { X(X&&) = default; public: X() { } X(const X&) = default; int v; }; X F() { X x; return x; } int main() { return 0; }\n"
+	},
 	//11 [class.access] p4: access is checked on the function overload resolution chooses, so a public overload is called beside a private one
 	{
 		"AccessOverloadChosen", 3,
