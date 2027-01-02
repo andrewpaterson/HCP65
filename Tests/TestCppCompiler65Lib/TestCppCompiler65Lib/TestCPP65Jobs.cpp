@@ -812,6 +812,98 @@ void TestCPP65JobsLibraryDirectory(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//////////////////////////////////////////////////////////////////////////
+static CAsm65Object* TestCPP65JobsObject(CCPP65Builder* pcBuilder, const char* szUnit)
+{
+	size	ui;
+
+	for (ui = 0; ui < pcBuilder->NumUnitObjects(); ui++)
+	{
+		if (strcmp(pcBuilder->GetUnitObject(ui)->GetName(), szUnit) == 0)
+		{
+			return pcBuilder->GetUnitObject(ui);
+		}
+	}
+	AssertTrue(false);
+	return NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// With a units directory the units' objects are linked from their files: none
+// of them is in memory once the program is linked, and they can be linked
+// again (CCPP65Builder::LinkWith), to the same programs as objects in memory
+// are.  One whose file has changed since is an error that names it.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPP65JobsLinkFromFiles(void)
+{
+	static const STestCPP65JobsSource	asSources[] =
+	{
+		{ "First.cpp", "int Twice(int x);\nint Outer(int x)\n{\n\treturn Twice(x) + 1;\n}\n" },
+		{ "Last.cpp", "int Twice(int x)\n{\n\treturn x * 2;\n}\n" },
+		{ NULL, NULL }
+	};
+	static const char*	aszNone[] = { NULL };
+	static const char*	aszMains[] = { "int Outer(int x);\nint main()\n{\n\treturn Outer(3);\n}\n", "int Twice(int x);\nint main()\n{\n\treturn Twice(4);\n}\n" };
+	CCPP65Builder		acBuilders[2];
+	CCPPTarget*			pcTarget;
+	CFileUtil			cFileUtil;
+	CChars				szDirectory;
+	CChars				szFile;
+	int					i;
+	int					iBuilder;
+	size				ui;
+
+	MemoryInit();
+	szDirectory.Init(TEST_CPP65_JOBS_UNITS_DIRECTORY);
+	cFileUtil.FullPath(&szDirectory);
+	for (i = 0; i < 2; i++)
+	{
+		pcTarget = (i == 0) ? TestCPPTarget65C64() : TestCPPTargetW65C816();
+		cFileUtil.RemoveDir(TEST_CPP65_JOBS_UNITS_DIRECTORY);
+		AssertTrue(cFileUtil.TouchDir(TEST_CPP65_JOBS_UNITS_DIRECTORY));
+		TestCPP65JobsWriteSources(asSources);
+
+		//The second's are in files.
+		for (iBuilder = 0; iBuilder < 2; iBuilder++)
+		{
+			TestCPP65JobsBegin(&acBuilders[iBuilder], pcTarget, NULL, aszNone);
+			if (iBuilder == 1)
+			{
+				acBuilders[iBuilder].SetUnitsDirectory(TEST_CPP65_JOBS_UNITS_KEPT, "One");
+			}
+			acBuilders[iBuilder].AddUnit("Units", szDirectory.Text(), "First.cpp");
+			acBuilders[iBuilder].AddUnit("Units", szDirectory.Text(), "Last.cpp");
+		}
+		for (ui = 0; ui < 2; ui++)
+		{
+			AssertTrue(acBuilders[0].LinkWith("Main.cpp", aszMains[ui]));
+			AssertTrue(acBuilders[1].LinkWith("Main.cpp", aszMains[ui]));
+			AssertString("", acBuilders[1].GetErrors());
+			TestCPP65JobsAssertSameProgram(&acBuilders[0], &acBuilders[1]);
+			AssertTrue(TestCPP65JobsObject(&acBuilders[0], "First.cpp")->NumSections() > 0);
+			AssertSize(0, TestCPP65JobsObject(&acBuilders[1], "First.cpp")->NumSections());
+			AssertSize(0, TestCPP65JobsObject(&acBuilders[1], "Last.cpp")->NumSections());
+		}
+
+		TestCPP65JobsKeptFile(TEST_CPP65_JOBS_UNITS_KEPT, "Last", "o65", &szFile);
+		AssertTrue(cFileUtil.Delete(szFile.Text()));
+		szFile.Kill();
+		AssertFalse(acBuilders[1].LinkWith("Main.cpp", aszMains[1]));
+		AssertTrue(strstr(acBuilders[1].GetErrors(), "Last.cpp: The object's file can't be read, or has changed since it was made\n") != NULL);
+		acBuilders[1].Kill();
+		acBuilders[0].Kill();
+	}
+	szDirectory.Kill();
+	MemoryKill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A project's sources given as full paths, and as a path out of the
 // project's directory and back, are the same units as the names relative
 // to it (CCPP65Builder::AddProjectSources): hcp65build's plain command
@@ -916,6 +1008,7 @@ void TestCPP65Jobs(void)
 	TestCPP65JobsUnitReports();
 	TestCPP65JobsUnitsDirectory();
 	TestCPP65JobsLibraryDirectory();
+	TestCPP65JobsLinkFromFiles();
 	TestCPP65JobsFullPathSources();
 	TestCPP65JobsNoTarget();
 
