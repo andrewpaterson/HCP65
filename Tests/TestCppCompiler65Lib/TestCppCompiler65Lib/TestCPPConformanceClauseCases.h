@@ -19586,6 +19586,46 @@ static const SConformanceCase gasConformanceClause9[] =
 		"ClassBitFieldNoTypeDependentRefused", CONFORMANCE_REFUSED,
 		"template<class T> struct C { T::type : 3; }; int main() { return 0; }\n"
 	},
+	//3.3.10 [basic.scope.hiding] p2: a member hides a class of its name that the same class declares, and one that only a base has a type of
+	{
+		"ClassFieldHidesClass", 35,
+		"struct C { struct stat { int v; }; int stat; }; struct S { typedef int type; }; struct D : S { char type; int g() { type = 3; return type; } }; int main() { C c; c.stat = 5; struct C::stat s; s.v = 0; D d; return c.stat + s.v + d.g() * 10; }\n"
+	},
+	//3.3.1 [basic.scope.declarative] p4, 9.2 [class.mem] p1: a data member of a typedef's name
+	{
+		"ClassFieldNamedAsTypedefRefused", CONFORMANCE_REFUSED,
+		"struct C { typedef int type; int type; }; int main() { return 0; }\n"
+	},
+	//3.3.1 [basic.scope.declarative] p4: a typedef of a data member's name
+	{
+		"ClassTypedefNamedAsFieldRefused", CONFORMANCE_REFUSED,
+		"struct C { int type; typedef int type; }; int main() { return 0; }\n"
+	},
+	//3.3.1 [basic.scope.declarative] p4: a member function of a typedef's name
+	{
+		"ClassFunctionNamedAsTypedefRefused", CONFORMANCE_REFUSED,
+		"struct C { typedef int type; void type(); }; int main() { return 0; }\n"
+	},
+	//3.3.1 [basic.scope.declarative] p4: in a class template nothing makes an instance of
+	{
+		"ClassFieldNamedAsTypedefTemplateRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct C { typedef T type; T type; }; int main() { return 0; }\n"
+	},
+	//7.3.3 [namespace.udecl] p10: a typedef of the name that a using-declaration names
+	{
+		"ClassTypedefNamedAsUsingRefused", CONFORMANCE_REFUSED,
+		"struct S { typedef int type; }; struct C : S { using S::type; typedef char type; }; int main() { return 0; }\n"
+	},
+	//7.3.3 [namespace.udecl] p10: a data member of the name of a type that it names
+	{
+		"ClassFieldNamedAsUsingTypeRefused", CONFORMANCE_REFUSED,
+		"struct S { typedef int type; }; struct C : S { using S::type; int type; }; int main() { return 0; }\n"
+	},
+	//7.3.3 [namespace.udecl] p10: a data member of the name of one that it names
+	{
+		"ClassFieldNamedAsUsingFieldRefused", CONFORMANCE_REFUSED,
+		"struct S { int f; }; struct C : S { using S::f; int f; }; int main() { return 0; }\n"
+	},
 	//9.2 [class.mem] p9: a member array without a bound is incomplete, so it isn't a member, last or not
 	{
 		"ClassMemberFlexibleArrayRefused", CONFORMANCE_REFUSED,
