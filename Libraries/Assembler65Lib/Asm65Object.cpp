@@ -740,6 +740,20 @@ bool CAsm65Object::WriteBytes(CArrayUint8* pacDest)
 }
 
 
+#ifdef ASM65_OBJECT_INTERFACE
+//////////////////////////////////////////////////////////////////////////
+//
+// Reads the object from the uiLength bytes at pvBytes, as WriteBytes made
+// them, into this, which is empty.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CAsm65Object::ReadBytes(void* pvBytes, size uiLength)
+{
+	return Read(MemoryFile(pvBytes, uiLength));
+}
+#endif // ASM65_OBJECT_INTERFACE
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 //
