@@ -287,6 +287,7 @@ nav:
           - Backends: libraries/windowlib/backends.md
       - SoundLib:
           - libraries/soundlib/index.md
+          - Sounds with a Place: libraries/soundlib/positions.md
           - Music: libraries/soundlib/music.md
       - SupportLib:
           - libraries/supportlib/index.md
