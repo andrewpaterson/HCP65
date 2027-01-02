@@ -35,6 +35,14 @@ struct SAsm65Segment
 typedef CArrayTemplate<SAsm65Segment>	CArrayAsm65Segments;
 
 
+//Where bytes are in the output, whatever else is written at their address.
+struct SAsm65OutputPlace
+{
+	size	uiSegment;
+	size	uiOffset;
+};
+
+
 //The assembled bytes.  Writing to the address after a segment's last byte extends it,
 //any other address starts a new segment.  Segments are in the order they were written.
 class CAsm65Output
@@ -42,12 +50,16 @@ class CAsm65Output
 protected:
 	CArrayAsm65Segments	mcSegments;
 
+	SAsm65Segment*	SegmentEndingAt(uint32 uiAddress);
+
 public:
 	void			Init(void);
 	void			Kill(void);
 	void			Clear(void);
 
 	void			Write(uint32 uiAddress, uint8 uiByte);
+	SAsm65OutputPlace	Reserve(uint32 uiAddress, size uiBytes);	//Zeros, to be written through GetBytes.
+	uint8*			GetBytes(SAsm65OutputPlace sPlace);			//Until the next Write or Reserve.
 
 	size			NumSegments(void) const;
 	SAsm65Segment*	GetSegment(size uiIndex);

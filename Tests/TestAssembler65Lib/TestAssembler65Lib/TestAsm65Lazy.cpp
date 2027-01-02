@@ -266,14 +266,27 @@ void TestAsm65LazyFailures(void)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void TestAsm65Lazy(void)
+static void TestAsm65LazyLinks(void)
 {
-	BeginTests();
-
 	TestAsm65LazyCalls();
 	TestAsm65LazyAddresses();
 	TestAsm65LazyResident();
 	TestAsm65LazyFailures();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestAsm65Lazy(void)
+{
+	BeginTests();
+
+	TestAsm65LazyLinks();
+	TestAsm65ObjectsInFiles(true);
+	TestAsm65LazyLinks();
+	TestAsm65ObjectsInFiles(false);
 
 	TestStatistics();
 }

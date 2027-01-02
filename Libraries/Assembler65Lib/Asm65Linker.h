@@ -77,6 +77,7 @@ struct SAsm65LinkSection
 	int32	iUnit;
 	size	uiFirstRelocation;
 	size	uiNumRelocations;
+	SAsm65OutputPlace	sBytes;		//In the core's or the seldom module's output, once placed there (PlaceBytes).
 };
 
 
@@ -204,6 +205,9 @@ protected:
 	CHashMapString<uint32, SArrayLargeSize>	mcSymbolIndices;
 	CAsm65LinkReferences					mcReferences;		//In the order first referenced.
 	CAsm65LinkReferences					mcUsedReferences;
+	CAsm65LinkReferences*					mpcPulling;			//Those PullLibraries is including objects for, or NULL.
+	CAsm65NameHashes						mcWantedNames;		//Hashes of the names in them that an object could be wanted for.
+	bool									mbUnreadable;		//An object's file couldn't be read: the link stops.
 	CArraySize								maiRelocations;
 	CHashMapString<uint32, SArrayLargeSize>	mcGroups;
 	CArrayChars								maszMissing;
@@ -313,10 +317,14 @@ public:
 	CAsmDebugInfo*		GetSeldomDebugInfo(void);
 
 protected:
+	bool				LinkInputs(void);
+	bool				ReadObject(CAsm65Object* pcObject, EAsm65ObjectPart ePart);
+	void				DropObjects(EAsm65ObjectPart ePart);
 	void				Include(CAsm65Object* pcObject);
 	bool				IsIncluded(CAsm65Object* pcObject);
 	bool				Wanted(CAsm65Object* pcObject, CAsm65LinkReferences* pcReferences);
 	bool				PullLibraries(CAsm65LinkReferences* pcReferences);
+	void				HashWantedNames(void);
 	bool				IsLinkerSymbol(const char* szName);
 	void				FindMissing(CAsm65LinkReferences* pcReferences);
 	void				AddReference(CAsm65LinkReferences* pcReferences, const char* szName, bool bStrong, size uiObject);
@@ -353,9 +361,9 @@ protected:
 	void				Relocate(void);
 	int32				FindImport(const char* szName);
 	void				AddFixup(CArrayAsm65Fixups* pasFixups, uint32 uiAddress, SAsm65Relocation* psRelocation, int64 iValue);
-	void				SectionBytes(CArrayTemplate<CArrayUint8>* pacBytes, bool bSeldom);
-	void				WriteSectionBytes(CArrayTemplate<CArrayUint8>* pacBytes, CArraySize* paiPlacement, CAsm65Output* pcOutput);
-	bool				WriteField(CAsm65Object* pcObject, SAsm65Relocation* psRelocation, CArrayUint8* pcBytes, int64 iField, int64 iValue);
+	void				PlaceBytes(CArraySize* paiPlacement, CAsm65Output* pcOutput);
+	bool				CopyBytes(size uiObject, CAsm65Output* pcOutput, bool bSeldom);
+	void				WriteField(CAsm65Object* pcObject, SAsm65Relocation* psRelocation, uint8* puiField, int64 iField, int64 iValue);
 	void				WriteMap(void);
 	void				BuildDebugInfo(CAsmDebugInfo* pcDebugInfo, bool bSeldom);
 	void				AppendMapSections(const char* szTitle, bool bRemoved);

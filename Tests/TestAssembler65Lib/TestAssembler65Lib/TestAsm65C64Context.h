@@ -22,6 +22,9 @@ struct STestAsm65Run
 
 bool		TestAsm65Assemble(CAsm65C64Assembler* pcAssembler, const char* szSource);
 bool		TestAsm65AssembleObject(CAsm65Object* pcObject, const char* szSource);
+void		TestAsm65ObjectsInFiles(bool bInFiles);			//Whether TestAsm65AssembleObject's objects are from now on.
+void		TestAsm65ObjectInFile(CAsm65Object* pcObject);	//The object is, if they are.
+bool		TestAsm65ReadWhole(CAsm65Object* pcObject);
 uint16		TestAsm65Word(CAsm65C64Assembler* pcAssembler, uint32 uiAddress);
 bool		TestAsm65ReadSource(CChars* pszSource, const char* szFilename);
 bool		TestAsm65Begin(STestAsm65Run* psRun, const char* szSource, uint32 uiResetAddress);

@@ -15,10 +15,10 @@ The compiler writes a unit as assembly text, and the assembler makes an object o
 hand-written `.asm` file is assembled the same way.  The `.lst` [listings](listings.md) aren't part of
 this: they are copies of the assembly for a person to read, and nothing assembles them.
 
-`hcp65build` links its units' objects from memory, and writes each to a file, named after its source
-(`Chars-0123456789ABCDEF.o65`), in a folder beside the program for the next build, and a library's
-units in one beside the library for other programs' builds
-([Building Programs](../building.md)).  What a link writes are objects too:
+`hcp65build` writes each unit's object to a file, named after its source
+(`Chars-0123456789ABCDEF.o65`), in a folder beside the program, and links it from there.  The next build
+uses the files of units that haven't changed.  A library's units are also copied to a folder beside the
+library, for other programs' builds ([Building Programs](../building.md)).  What a link writes are objects too:
 
 | File | Is an object with |
 |---|---|
@@ -380,6 +380,10 @@ A loader that can't hold a whole program in memory calls [`CAsm65Object::SetSkip
 Reading then leaves each section's bytes in the file, and gives where they are and how many
 ([`SAsm65Section::iBytesPosition`], [`SAsm65Section::uiNumBytes`]).  The HCP65 kernal loads programs and
 drivers this way.
+
+A program's link reads only what it needs of each object's file ([`CAsm65Object::UseFile`]): the
+`Symbols` chunk of them all, and the rest only of the objects it links
+([Objects in files](../design/assembler.md#objects-in-files)).
 
 ## Libraries
 

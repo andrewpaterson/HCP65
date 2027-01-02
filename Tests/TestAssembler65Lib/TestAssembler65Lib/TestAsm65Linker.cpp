@@ -1546,6 +1546,7 @@ void TestAsm65LinkerDebugRecords(void)
 	//An object written and read back keeps its records.
 	pcMemoryFile = MemoryFile();
 	pcMemoryFile->mbBasicFileMustFree = false;
+	AssertTrue(TestAsm65ReadWhole(&sTest.acObjects[0]));
 	AssertTrue(sTest.acObjects[0].Write(pcMemoryFile));
 	cObject.Init("read");
 	AssertTrue(cObject.Read(MemoryFile(pcMemoryFile->GetBufferPointer(), pcMemoryFile->GetBufferSize())));
@@ -1682,6 +1683,7 @@ void TestAsm65LinkerDebugRanges(void)
 	//The object written and read back keeps them as offsets in Start's section.
 	pcMemoryFile = MemoryFile();
 	pcMemoryFile->mbBasicFileMustFree = false;
+	AssertTrue(TestAsm65ReadWhole(&sTest.acObjects[1]));
 	AssertTrue(sTest.acObjects[1].Write(pcMemoryFile));
 	cObject.Init("read");
 	AssertTrue(cObject.Read(MemoryFile(pcMemoryFile->GetBufferPointer(), pcMemoryFile->GetBufferSize())));
@@ -1800,6 +1802,7 @@ void TestAsm65LinkerDebugInlines(void)
 	//The object written and read back keeps them as offsets in its section.
 	pcMemoryFile = MemoryFile();
 	pcMemoryFile->mbBasicFileMustFree = false;
+	AssertTrue(TestAsm65ReadWhole(&sTest.acObjects[1]));
 	AssertTrue(sTest.acObjects[1].Write(pcMemoryFile));
 	cObject.Init("read");
 	AssertTrue(cObject.Read(MemoryFile(pcMemoryFile->GetBufferPointer(), pcMemoryFile->GetBufferSize())));
@@ -2247,13 +2250,12 @@ void TestAsm65LinkerDebugProcessor(void)
 
 
 //////////////////////////////////////////////////////////////////////////
-//
+// The links, whose objects are all in memory or all in files
+// (TestAsm65ObjectsInFiles).
 //
 //////////////////////////////////////////////////////////////////////////
-void TestAsm65Linker(void)
+static void TestAsm65LinkerLinks(void)
 {
-	BeginTests();
-
 	TestAsm65LinkerCall();
 	TestAsm65LinkerThreadSections();
 	TestAsm65LinkerOffsetAddresses();
@@ -2262,8 +2264,6 @@ void TestAsm65Linker(void)
 	TestAsm65LinkerComdat();
 	TestAsm65LinkerInitFini();
 	TestAsm65LinkerLibrary();
-	TestAsm65LinkerLibraryFile();
-	TestAsm65LinkerLibraryFileFull();
 	TestAsm65LinkerErrors();
 	TestAsm65LinkerRemoveUnused();
 	TestAsm65LinkerRemoveUnusedLibrary();
@@ -2279,6 +2279,23 @@ void TestAsm65Linker(void)
 	TestAsm65LinkerCoprocessor();
 	TestAsm65LinkerLate();
 	TestAsm65LinkerLateErrors();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestAsm65Linker(void)
+{
+	BeginTests();
+
+	TestAsm65LinkerLinks();
+	TestAsm65LinkerLibraryFile();
+	TestAsm65LinkerLibraryFileFull();
+	TestAsm65ObjectsInFiles(true);
+	TestAsm65LinkerLinks();
+	TestAsm65ObjectsInFiles(false);
 
 	TestStatistics();
 }

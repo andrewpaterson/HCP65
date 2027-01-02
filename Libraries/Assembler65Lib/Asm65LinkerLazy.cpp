@@ -518,6 +518,10 @@ void CAsm65Linker::BuildUnitImages(void)
 	{
 		psUnit = masUnits.Get(i);
 		psObject = masObjects.Get(ObjectOfSection(psUnit->uiSection));
+		if (!ReadObject(psObject->pcObject, AOP65_Bytes))
+		{
+			return;
+		}
 		cBytes.Init();
 		cBytes.Copy(&UnitSection(psUnit)->cBytes);
 		cRecords.Init();
@@ -586,6 +590,11 @@ void CAsm65Linker::BuildUnitImages(void)
 		}
 		cRecords.Kill();
 		cBytes.Kill();
+		if ((i + 1 == masUnits.NumElements()) || (ObjectOfSection(masUnits.Get(i + 1)->uiSection) != ObjectOfSection(psUnit->uiSection)))
+		{
+			//The object's units are beside each other.
+			psObject->pcObject->DropPart(AOP65_Bytes);
+		}
 	}
 	if (masUnits.NumElements() > 0)
 	{

@@ -27,6 +27,7 @@ void TestAsm65C64Sha256(void);
 void TestAsm65C64Life(void);
 void TestAsm65C64Quicksort(void);
 void TestAsm65Object(void);
+void TestAsm65ObjectParts(void);
 void TestAsm65ProfileRecorder(void);
 void TestAsm65Linker(void);
 void TestAsm65C64Drive(void);
@@ -78,6 +79,7 @@ int __cdecl main(void)
 	TestAsm65C64Life();
 	TestAsm65C64Quicksort();
 	TestAsm65Object();
+	TestAsm65ObjectParts();
 	TestAsm65ProfileRecorder();
 	TestAsm65Linker();
 	TestAsm65C64Drive();

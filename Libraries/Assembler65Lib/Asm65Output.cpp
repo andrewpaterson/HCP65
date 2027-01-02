@@ -65,6 +65,52 @@ void CAsm65Output::Clear(void)
 //////////////////////////////////////////////////////////////////////////
 void CAsm65Output::Write(uint32 uiAddress, uint8 uiByte)
 {
+	SegmentEndingAt(uiAddress)->cBytes.Add(uiByte);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// uiBytes zeros at uiAddress, as Write would put them, for the caller to
+// write over once everything has a place.
+//
+//////////////////////////////////////////////////////////////////////////
+SAsm65OutputPlace CAsm65Output::Reserve(uint32 uiAddress, size uiBytes)
+{
+	SAsm65OutputPlace	sPlace;
+	SAsm65Segment*		psSegment;
+
+	sPlace.uiSegment = 0;
+	sPlace.uiOffset = 0;
+	if (uiBytes != 0)
+	{
+		psSegment = SegmentEndingAt(uiAddress);
+		sPlace.uiSegment = mcSegments.NumElements() - 1;
+		sPlace.uiOffset = psSegment->cBytes.NumElements();
+		psSegment->cBytes.GrowToAtLeastNumElements(sPlace.uiOffset + uiBytes, true, 0);
+	}
+	return sPlace;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+uint8* CAsm65Output::GetBytes(SAsm65OutputPlace sPlace)
+{
+	return mcSegments.Get(sPlace.uiSegment)->cBytes.Get(sPlace.uiOffset);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The last segment if it ends where uiAddress starts, otherwise a new one
+// there.
+//
+//////////////////////////////////////////////////////////////////////////
+SAsm65Segment* CAsm65Output::SegmentEndingAt(uint32 uiAddress)
+{
 	SAsm65Segment*	psSegment;
 
 	psSegment = mcSegments.Tail();
@@ -74,7 +120,7 @@ void CAsm65Output::Write(uint32 uiAddress, uint8 uiByte)
 		psSegment->uiAddress = uiAddress;
 		psSegment->cBytes.Init();
 	}
-	psSegment->cBytes.Add(uiByte);
+	return psSegment;
 }
 
 

@@ -3,12 +3,18 @@
 #include "BaseLib/PointerFunctions.h"
 #include "BaseLib/ConstructorCall.h"
 #include "BaseLib/TextFile.h"
+#include "BaseLib/DiskFile.h"
+#include "BaseLib/FileUtil.h"
 #include "TestLib/Assert.h"
 #include "Assembler65Lib/Asm65BaseAssembler.h"
 #include "Assembler65Lib/Asm65C64Assembler.h"
 #include "Assembler65Lib/Asm65Linker.h"
 #include "Assembler65Lib/Asm65Object.h"
 #include "TestAsm65C64Context.h"
+
+
+static bool		gbTestAsm65InFiles = false;
+static uint32	guiTestAsm65Files = 0;
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -29,7 +35,8 @@ bool TestAsm65Assemble(CAsm65C64Assembler* pcAssembler, const char* szSource)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Assembles into an initialised object and asserts there are no errors.
+// Assembles into an initialised object and asserts there are no errors.  The
+// object is put in a file if TestAsm65ObjectsInFiles said so.
 //
 //////////////////////////////////////////////////////////////////////////
 bool TestAsm65AssembleObject(CAsm65Object* pcObject, const char* szSource)
@@ -41,7 +48,57 @@ bool TestAsm65AssembleObject(CAsm65Object* pcObject, const char* szSource)
 	bResult = cAssembler.AssembleObject(szSource, pcObject);
 	AssertString("", cAssembler.GetErrors());
 	cAssembler.Kill();
+	TestAsm65ObjectInFile(pcObject);
 	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestAsm65ObjectsInFiles(bool bInFiles)
+{
+	gbTestAsm65InFiles = bInFiles;
+	guiTestAsm65Files = 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A file of its own, which stays until the next run.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestAsm65ObjectInFile(CAsm65Object* pcObject)
+{
+	CFileUtil	cFileUtil;
+	CChars		szFile;
+
+	if (!gbTestAsm65InFiles)
+	{
+		return;
+	}
+	cFileUtil.MakeDir("Output");
+	cFileUtil.MakeDir("Output" _FS_ "Objects");
+	szFile.Init("Output" _FS_ "Objects" _FS_);
+	szFile.Append(guiTestAsm65Files)->Append(".o65");
+	guiTestAsm65Files++;
+	cFileUtil.Delete(szFile.Text());
+	AssertTrue(pcObject->Write(DiskFile(szFile.Text())));
+	AssertTrue(pcObject->UseFile(szFile.Text()));
+	AssertSize(0, pcObject->NumSections());
+	szFile.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// All of the object in memory, wherever it is.
+//
+//////////////////////////////////////////////////////////////////////////
+bool TestAsm65ReadWhole(CAsm65Object* pcObject)
+{
+	return pcObject->ReadPart(AOP65_Relocations) && pcObject->ReadPart(AOP65_Bytes) && pcObject->ReadPart(AOP65_Debug);
 }
 
 

@@ -81,6 +81,9 @@ void CAsm65Linker::Init(void)
 	mcSymbolIndices.Init();
 	mcReferences.Init();
 	mcUsedReferences.Init();
+	mpcPulling = NULL;
+	mcWantedNames.Init();
+	mbUnreadable = false;
 	maiRelocations.Init();
 	mcGroups.Init();
 	maszMissing.Init();
@@ -187,6 +190,7 @@ void CAsm65Linker::Kill(void)
 	maszMissing.Kill();
 	mcGroups.Kill();
 	maiRelocations.Kill();
+	mcWantedNames.Kill();
 	mcUsedReferences.Kill();
 	mcReferences.Kill();
 	mcSymbolIndices.Kill();
@@ -415,10 +419,25 @@ void CAsm65Linker::AddLateEntry(const char* szName)
 // (SetRemoveUnused), stubs or reports what is missing, places the sections, works out
 // the symbols and writes the relocated bytes to the output and the map.  Call once.
 // When unused sections are removed, a library object is only included for a name a
-// used section needs.
+// used section needs.  Objects in files (CAsm65Object::UseFile) are read as they are
+// needed and are as they were after it, so they can be linked again.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CAsm65Linker::Link(void)
+{
+	bool	bResult;
+
+	bResult = LinkInputs();
+	DropObjects(AOP65_Names);
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CAsm65Linker::LinkInputs(void)
 {
 	size	i;
 
@@ -433,13 +452,16 @@ bool CAsm65Linker::Link(void)
 			MarkUsed();
 		}
 		while (PullLibraries(&mcUsedReferences));
-		FindMissing(&mcUsedReferences);
 	}
 	else
 	{
 		PullLibraries(&mcReferences);
-		FindMissing(&mcReferences);
 	}
+	if (mbUnreadable)
+	{
+		return false;
+	}
+	FindMissing(mbRemoveUnused ? &mcUsedReferences : &mcReferences);
 	AddStubs();
 	if (mbLate)
 	{
@@ -485,6 +507,11 @@ bool CAsm65Linker::Link(void)
 	{
 		RelocateSeldom();
 	}
+	if (mbUnreadable)
+	{
+		return false;
+	}
+	DropObjects(AOP65_Relocations);
 	WriteMap();
 	BuildDebugInfo(&mcDebugInfo, false);
 	if (mbSeldom)
@@ -492,6 +519,40 @@ bool CAsm65Linker::Link(void)
 		BuildDebugInfo(&mcSeldomDebugInfo, true);
 	}
 	return mcErrors.NumErrors() == 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Has ePart of the object in memory, from its file if it is in one.  False, with an
+// error, if it can't be read.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CAsm65Linker::ReadObject(CAsm65Object* pcObject, EAsm65ObjectPart ePart)
+{
+	if (pcObject->ReadPart(ePart))
+	{
+		return true;
+	}
+	mcErrors.Add(pcObject->GetName(), 0, 0, "The object's file can't be read, or has changed since it was made");
+	mbUnreadable = true;
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Frees ePart of the objects that are in files.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAsm65Linker::DropObjects(EAsm65ObjectPart ePart)
+{
+	size	i;
+
+	for (i = 0; i < masObjects.NumElements(); i++)
+	{
+		masObjects.Get(i)->pcObject->DropPart(ePart);
+	}
 }
 
 
@@ -514,6 +575,10 @@ void CAsm65Linker::Include(CAsm65Object* pcObject)
 	size					i;
 	CChars					szMessage;
 
+	if (!ReadObject(pcObject, AOP65_Relocations))
+	{
+		return;
+	}
 	uiObject = masObjects.NumElements();
 	psObject = masObjects.Add();
 	psObject->pcObject = pcObject;
@@ -534,6 +599,8 @@ void CAsm65Linker::Include(CAsm65Object* pcObject)
 		psLinkSection->iUnit = -1;
 		psLinkSection->uiFirstRelocation = 0;
 		psLinkSection->uiNumRelocations = 0;
+		psLinkSection->sBytes.uiSegment = 0;
+		psLinkSection->sBytes.uiOffset = 0;
 		if (!psSection->szGroup.Empty())
 		{
 			puiGroup = mcGroups.Get(psSection->szGroup.Text());
@@ -610,7 +677,8 @@ bool CAsm65Linker::IsIncluded(CAsm65Object* pcObject)
 //////////////////////////////////////////////////////////////////////////
 //
 // True when the object defines a name in pcReferences that is needed (not only
-// weakly) and that nothing defines yet.
+// weakly) and that nothing defines yet.  The names of one in a file are only read if
+// their hashes say it may.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CAsm65Linker::Wanted(CAsm65Object* pcObject, CAsm65LinkReferences* pcReferences)
@@ -619,6 +687,10 @@ bool CAsm65Linker::Wanted(CAsm65Object* pcObject, CAsm65LinkReferences* pcRefere
 	SAsm65ObjectSymbol*		psSymbol;
 	SAsm65LinkReference*	psReference;
 
+	if (!pcObject->MayDefine(&mcWantedNames) || !ReadObject(pcObject, AOP65_Names))
+	{
+		return false;
+	}
 	for (i = 0; i < pcObject->NumSymbols(); i++)
 	{
 		psSymbol = pcObject->GetSymbol(i);
@@ -632,6 +704,7 @@ bool CAsm65Linker::Wanted(CAsm65Object* pcObject, CAsm65LinkReferences* pcRefere
 			return true;
 		}
 	}
+	pcObject->DropPart(AOP65_Names);
 	return false;
 }
 
@@ -653,9 +726,11 @@ bool CAsm65Linker::PullLibraries(CAsm65LinkReferences* pcReferences)
 	CAsm65Object*	pcObject;
 
 	bIncluded = false;
+	mpcPulling = pcReferences;
 	do
 	{
 		bChanged = false;
+		HashWantedNames();
 		for (i = 0; i < mapcLibraries.NumElements(); i++)
 		{
 			pcLibrary = mapcLibraries.GetPtr(i);
@@ -671,8 +746,35 @@ bool CAsm65Linker::PullLibraries(CAsm65LinkReferences* pcReferences)
 			}
 		}
 	}
-	while (bChanged);
-	return bIncluded;
+	while (bChanged && !mbUnreadable);
+	mpcPulling = NULL;
+	return bIncluded && !mbUnreadable;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The hashes of the names an object is wanted for: those needed (not only weakly) that
+// nothing defines yet.  What the objects included after this need is added (AddReference);
+// what they define stays, until the next.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAsm65Linker::HashWantedNames(void)
+{
+	size		i;
+	const char*	szName;
+	uint64		uiHash;
+
+	mcWantedNames.ReInit();
+	for (i = 0; i < mpcPulling->NumElements(); i++)
+	{
+		szName = mpcPulling->GetKey(i);
+		if (mpcPulling->GetValue(i)->bStrong && !GetGlobal(szName))
+		{
+			uiHash = Asm65NameHash(szName);
+			mcWantedNames.Add(&uiHash);
+		}
+	}
 }
 
 
@@ -773,6 +875,7 @@ void CAsm65Linker::AddReference(CAsm65LinkReferences* pcReferences, const char* 
 {
 	SAsm65LinkReference*	psReference;
 	bool					bAdded;
+	uint64					uiHash;
 
 	psReference = pcReferences->FindOrAdd(szName, (size)strlen(szName), &bAdded);
 	if (bAdded)
@@ -783,6 +886,11 @@ void CAsm65Linker::AddReference(CAsm65LinkReferences* pcReferences, const char* 
 	else if (bStrong)
 	{
 		psReference->bStrong = true;
+	}
+	if (bStrong && (pcReferences == mpcPulling))
+	{
+		uiHash = Asm65NameHash(szName);
+		mcWantedNames.Add(&uiHash);
 	}
 }
 
@@ -2025,6 +2133,10 @@ void CAsm65Linker::BuildDebugInfo(CAsmDebugInfo* pcDebugInfo, bool bSeldom)
 	{
 		psObject = masObjects.Get(i);
 		pcObject = psObject->pcObject;
+		if (!ReadObject(pcObject, AOP65_Debug))
+		{
+			return;
+		}
 
 		auiAddresses.Init();
 		for (j = 0; j < pcObject->NumSections(); j++)
@@ -2037,6 +2149,7 @@ void CAsm65Linker::BuildDebugInfo(CAsmDebugInfo* pcDebugInfo, bool bSeldom)
 
 		if (pcObject->NumSourceLines() == 0)
 		{
+			pcObject->DropPart(AOP65_Debug);
 			continue;
 		}
 		auiHasLines.Init();
@@ -2067,6 +2180,7 @@ void CAsm65Linker::BuildDebugInfo(CAsmDebugInfo* pcDebugInfo, bool bSeldom)
 			psFingerprint = pcObject->GetFingerprint(j);
 			pcLines->AddFingerprint(psFingerprint->szLabel.Text(), psFingerprint->uiHash, psFingerprint->iTime);
 		}
+		pcObject->DropPart(AOP65_Debug);
 	}
 	pcLines->Sort();
 	pcDebugInfo->GetRecords()->Sort();
@@ -2075,77 +2189,68 @@ void CAsm65Linker::BuildDebugInfo(CAsmDebugInfo* pcDebugInfo, bool bSeldom)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A copy of each section's bytes, in masSections' order, to relocate: the
-// core's (IsCore) or, if bSeldom, the seldom module's; the others empty.
+// The sections paiPlacement lists have their places in pcOutput, in its
+// order, which is what its segments are made in: zeros until CopyBytes.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAsm65Linker::SectionBytes(CArrayTemplate<CArrayUint8>* pacBytes, bool bSeldom)
+void CAsm65Linker::PlaceBytes(CArraySize* paiPlacement, CAsm65Output* pcOutput)
 {
+	SAsm65LinkSection*	psLinkSection;
 	SAsm65LinkObject*	psObject;
-	SAsm65LinkSection*	psLinkSection;
-	CArrayUint8*		pcBytes;
+	size				uiSection;
 	size				i;
-	size				j;
-
-	pacBytes->Init();
-	for (i = 0; i < masObjects.NumElements(); i++)
-	{
-		psObject = masObjects.Get(i);
-		for (j = 0; j < psObject->pcObject->NumSections(); j++)
-		{
-			pcBytes = pacBytes->Add();
-			pcBytes->Init();
-			psLinkSection = GetLinkSection(i, j);
-			if (bSeldom ? psLinkSection->bSeldom : IsCore(psLinkSection))
-			{
-				pcBytes->Copy(&psObject->pcObject->GetSection(j)->cBytes);
-			}
-		}
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The relocated bytes of the sections paiPlacement lists, at their
-// addresses, into pcOutput; then the copies are freed.
-//
-//////////////////////////////////////////////////////////////////////////
-void CAsm65Linker::WriteSectionBytes(CArrayTemplate<CArrayUint8>* pacBytes, CArraySize* paiPlacement, CAsm65Output* pcOutput)
-{
-	CArrayUint8*		pcBytes;
-	SAsm65LinkSection*	psLinkSection;
-	size				uiGlobal;
-	size				i;
-	size				j;
 
 	for (i = 0; i < paiPlacement->NumElements(); i++)
 	{
-		uiGlobal = paiPlacement->GetValue(i);
-		pcBytes = pacBytes->Get(uiGlobal);
-		psLinkSection = masSections.Get(uiGlobal);
-		for (j = 0; j < pcBytes->NumElements(); j++)
-		{
-			pcOutput->Write(psLinkSection->uiAddress + (uint32)j, pcBytes->GetValue(j));
-		}
+		uiSection = paiPlacement->GetValue(i);
+		psLinkSection = masSections.Get(uiSection);
+		psObject = masObjects.Get(ObjectOfSection(uiSection));
+		psLinkSection->sBytes = pcOutput->Reserve(psLinkSection->uiAddress, psObject->pcObject->NumSectionBytes(uiSection - psObject->uiFirstSection));
 	}
-
-	for (i = 0; i < pacBytes->NumElements(); i++)
-	{
-		pacBytes->Get(i)->Kill();
-	}
-	pacBytes->Kill();
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// iValue written into psRelocation's field, at iField, in pcBytes (its
-// section's): made relative to the field if the relocation is, put in its
-// form, and checked to fit.  False, with an error, if it can't be.
+// The object's sections' bytes, as they are before they are relocated, into
+// their places in pcOutput: the core's (IsCore) or, if bSeldom, the seldom
+// module's.  False, with an error, if they can't be read.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CAsm65Linker::WriteField(CAsm65Object* pcObject, SAsm65Relocation* psRelocation, CArrayUint8* pcBytes, int64 iField, int64 iValue)
+bool CAsm65Linker::CopyBytes(size uiObject, CAsm65Output* pcOutput, bool bSeldom)
+{
+	CAsm65Object*		pcObject;
+	SAsm65LinkSection*	psLinkSection;
+	CArrayUint8*		pcBytes;
+	size				i;
+
+	pcObject = masObjects.Get(uiObject)->pcObject;
+	if (!ReadObject(pcObject, AOP65_Bytes))
+	{
+		return false;
+	}
+	for (i = 0; i < pcObject->NumSections(); i++)
+	{
+		psLinkSection = GetLinkSection(uiObject, i);
+		pcBytes = &pcObject->GetSection(i)->cBytes;
+		if ((bSeldom ? psLinkSection->bSeldom : IsCore(psLinkSection)) && (pcBytes->NumElements() != 0))
+		{
+			memcpy(pcOutput->GetBytes(psLinkSection->sBytes), pcBytes->GetData(), pcBytes->NumElements());
+		}
+	}
+	pcObject->DropPart(AOP65_Bytes);
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// iValue written into psRelocation's field, at iField, whose bytes are at
+// puiField: made relative to the field if the relocation is, put in its
+// form, and checked to fit.  An error if it can't be.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAsm65Linker::WriteField(CAsm65Object* pcObject, SAsm65Relocation* psRelocation, uint8* puiField, int64 iField, int64 iValue)
 {
 	CChars	szValue;
 	uint8	k;
@@ -2157,7 +2262,7 @@ bool CAsm65Linker::WriteField(CAsm65Object* pcObject, SAsm65Relocation* psReloca
 	if (!Asm65ApplyForm(psRelocation->uiForm, iField, &iValue))
 	{
 		Error(pcObject, psRelocation, "Address is not in the bank of the instruction using it", pcObject->GetSection(psRelocation->uiSection)->szName.Text());
-		return false;
+		return;
 	}
 	if (!Asm65Fits(iValue, psRelocation->uiBytes, psRelocation->bSigned))
 	{
@@ -2168,25 +2273,23 @@ bool CAsm65Linker::WriteField(CAsm65Object* pcObject, SAsm65Relocation* psReloca
 		szValue.Append(psRelocation->bSigned ? " signed bytes" : " bytes");
 		Error(pcObject, psRelocation, "Relocated value does not fit", szValue.Text());
 		szValue.Kill();
-		return false;
+		return;
 	}
 	for (k = 0; k < psRelocation->uiBytes; k++)
 	{
-		pcBytes->SetValue(psRelocation->uiOffset + k, (uint8)((uint64)iValue >> (8 * k)));
+		puiField[k] = (uint8)((uint64)iValue >> (8 * k));
 	}
-	return true;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The core's sections relocated into mcOutput.
+// The core's sections relocated into mcOutput, an object's at a time.
 //
 //////////////////////////////////////////////////////////////////////////
 void CAsm65Linker::Relocate(void)
 {
-	CArrayTemplate<CArrayUint8>	acBytes;
-	CArrayUint8*				pcBytes;
+	uint8*						puiField;
 	SAsm65LinkObject*			psObject;
 	SAsm65Section*				psSection;
 	SAsm65LinkSection*			psLinkSection;
@@ -2196,11 +2299,15 @@ void CAsm65Linker::Relocate(void)
 	size						j;
 	uint8						k;
 
-	SectionBytes(&acBytes, false);
+	PlaceBytes(&maiPlacement, &mcOutput);
 
 	for (i = 0; i < masObjects.NumElements(); i++)
 	{
 		psObject = masObjects.Get(i);
+		if (!CopyBytes(i, &mcOutput, false))
+		{
+			return;
+		}
 		for (j = 0; j < psObject->pcObject->NumRelocations(); j++)
 		{
 			psRelocation = psObject->pcObject->GetRelocation(j);
@@ -2210,12 +2317,12 @@ void CAsm65Linker::Relocate(void)
 			{
 				continue;
 			}
-			pcBytes = acBytes.Get(SectionIndex(i, psRelocation->uiSection));
-			if ((uint64)psRelocation->uiOffset + psRelocation->uiBytes > pcBytes->NumElements())
+			if ((uint64)psRelocation->uiOffset + psRelocation->uiBytes > psObject->pcObject->NumSectionBytes(psRelocation->uiSection))
 			{
 				Error(psObject->pcObject, psRelocation, "Relocation is outside its section", psSection->szName.Text());
 				continue;
 			}
+			puiField = mcOutput.GetBytes(psLinkSection->sBytes) + psRelocation->uiOffset;
 			if (!Target(i, psRelocation, &iValue))
 			{
 				continue;
@@ -2228,15 +2335,14 @@ void CAsm65Linker::Relocate(void)
 					//The loader writes it.
 					for (k = 0; k < psRelocation->uiBytes; k++)
 					{
-						pcBytes->SetValue(psRelocation->uiOffset + k, 0);
+						puiField[k] = 0;
 					}
 					continue;
 				}
 			}
-			WriteField(psObject->pcObject, psRelocation, pcBytes, (int64)psLinkSection->uiAddress + psRelocation->uiOffset, iValue);
+			WriteField(psObject->pcObject, psRelocation, puiField, (int64)psLinkSection->uiAddress + psRelocation->uiOffset, iValue);
 		}
 	}
-	WriteSectionBytes(&acBytes, &maiPlacement, &mcOutput);
 
 	if (mbLazy)
 	{

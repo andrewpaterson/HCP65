@@ -96,6 +96,7 @@
     <ClCompile Include="Asm65LinkerSeldom.cpp" />
     <ClCompile Include="Asm65Memory.cpp" />
     <ClCompile Include="Asm65Object.cpp" />
+    <ClCompile Include="Asm65ObjectFile.cpp" />
     <ClCompile Include="Asm65C64Operands.cpp" />
     <ClCompile Include="Asm65Output.cpp" />
     <ClCompile Include="Asm65IncludeSource.cpp" />

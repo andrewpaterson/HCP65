@@ -10,6 +10,7 @@
 #include "Assembler65Lib/AsmW65C816Lockstep.h"
 #include "Assembler65Lib/Asm65Module.h"
 #include "TestLib/Assert.h"
+#include "TestAsm65C64Context.h"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -397,10 +398,12 @@ static bool TestAsmW65C816Link(CAsm65Linker* pcLinker, CAsm65Object* pcCode, CAs
 	pcFar->Init("far");
 	cAssembler.Init();
 	AssertTrue(cAssembler.AssembleObject(gszTestAsmW65C816Code, pcCode));
+	TestAsm65ObjectInFile(pcCode);
 	AssertString("", cAssembler.GetErrors());
 	cAssembler.Kill();
 	cAssembler.Init();
 	AssertTrue(cAssembler.AssembleObject(gszTestAsmW65C816Far, pcFar));
+	TestAsm65ObjectInFile(pcFar);
 	cAssembler.Kill();
 
 	pcLinker->Init();
@@ -454,6 +457,7 @@ void TestAsmW65C816Object(void)
 	AssertString("", cLinker.GetErrors());
 
 	szDump.Init();
+	AssertTrue(TestAsm65ReadWhole(&cCode));
 	cCode.Dump(&szDump);
 	AssertTrue(strstr(szDump.Text(), "1 + 1 absolute 3 bytes = section 2 + 0\n") != NULL);
 	AssertTrue(strstr(szDump.Text(), "1 + 5 absolute 2 bytes = section 2 + 0 in bank\n") != NULL);
@@ -648,6 +652,7 @@ static bool TestAsmW65C816LinkBanks(CAsm65Linker* pcLinker, CAsm65Object* pcObje
 	pcObject->Init("banks");
 	cAssembler.Init();
 	AssertTrue(cAssembler.AssembleObject(szSource, pcObject));
+	TestAsm65ObjectInFile(pcObject);
 	AssertString("", cAssembler.GetErrors());
 	cAssembler.Kill();
 
@@ -896,6 +901,7 @@ static bool TestAsmW65C816LinkSeldom(CAsm65Linker* pcLinker, CAsm65Object* pcObj
 	pcObject->Init("program");
 	cAssembler.Init();
 	AssertTrue(cAssembler.AssembleObject(szSource, pcObject));
+	TestAsm65ObjectInFile(pcObject);
 	AssertString("", cAssembler.GetErrors());
 	cAssembler.Kill();
 
@@ -1352,6 +1358,13 @@ void TestAsmW65C816(void)
 	TestAsmW65C816Banks();
 	TestAsmW65C816Seldom();
 	TestAsmW65C816SeldomErrors();
+	TestAsm65ObjectsInFiles(true);
+	TestAsmW65C816Object();
+	TestAsmW65C816Run();
+	TestAsmW65C816Banks();
+	TestAsmW65C816Seldom();
+	TestAsmW65C816SeldomErrors();
+	TestAsm65ObjectsInFiles(false);
 	TestAsmW65C816SeldomEmpty();
 	TestAsmW65C816EntryForms();
 	TestAsmW65C816LockstepDifferences();

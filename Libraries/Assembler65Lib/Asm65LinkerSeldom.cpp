@@ -525,8 +525,7 @@ void CAsm65Linker::FillSeldomTrampolines(void)
 //////////////////////////////////////////////////////////////////////////
 void CAsm65Linker::RelocateSeldom(void)
 {
-	CArrayTemplate<CArrayUint8>	acBytes;
-	CArrayUint8*				pcBytes;
+	uint8*						puiField;
 	SAsm65LinkObject*			psObject;
 	SAsm65Section*				psSection;
 	SAsm65LinkSection*			psLinkSection;
@@ -538,11 +537,15 @@ void CAsm65Linker::RelocateSeldom(void)
 	size						i;
 	size						j;
 
-	SectionBytes(&acBytes, true);
+	PlaceBytes(&maiSeldomPlacement, &mcSeldomOutput);
 
 	for (i = 0; i < masObjects.NumElements(); i++)
 	{
 		psObject = masObjects.Get(i);
+		if (!CopyBytes(i, &mcSeldomOutput, true))
+		{
+			return;
+		}
 		for (j = 0; j < psObject->pcObject->NumRelocations(); j++)
 		{
 			psRelocation = psObject->pcObject->GetRelocation(j);
@@ -552,8 +555,7 @@ void CAsm65Linker::RelocateSeldom(void)
 			{
 				continue;
 			}
-			pcBytes = acBytes.Get(SectionIndex(i, psRelocation->uiSection));
-			if ((uint64)psRelocation->uiOffset + psRelocation->uiBytes > pcBytes->NumElements())
+			if ((uint64)psRelocation->uiOffset + psRelocation->uiBytes > psObject->pcObject->NumSectionBytes(psRelocation->uiSection))
 			{
 				Error(psObject->pcObject, psRelocation, "Relocation is outside its section", psSection->szName.Text());
 				continue;
@@ -562,6 +564,7 @@ void CAsm65Linker::RelocateSeldom(void)
 			{
 				continue;
 			}
+			puiField = mcSeldomOutput.GetBytes(psLinkSection->sBytes) + psRelocation->uiOffset;
 			iField = (int64)psLinkSection->uiAddress + psRelocation->uiOffset;
 			psTarget = (iSection >= 0) ? masSections.Get((size)iSection) : NULL;
 			if (psTarget && psTarget->bSeldom && SeldomAddressTaken(i, psRelocation, (size)iSection, iValue))
@@ -593,10 +596,9 @@ void CAsm65Linker::RelocateSeldom(void)
 					continue;
 				}
 			}
-			WriteField(psObject->pcObject, psRelocation, pcBytes, iField, iValue);
+			WriteField(psObject->pcObject, psRelocation, puiField, iField, iValue);
 		}
 	}
-	WriteSectionBytes(&acBytes, &maiSeldomPlacement, &mcSeldomOutput);
 }
 
 

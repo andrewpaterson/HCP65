@@ -96,6 +96,9 @@
     <ClCompile Include="Asm65Object.cpp">
       <Filter>Source\Linker</Filter>
     </ClCompile>
+    <ClCompile Include="Asm65ObjectFile.cpp">
+      <Filter>Source\Linker</Filter>
+    </ClCompile>
     <ClCompile Include="Asm65Output.cpp">
       <Filter>Source\Linker</Filter>
     </ClCompile>

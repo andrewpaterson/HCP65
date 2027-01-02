@@ -150,6 +150,12 @@ void CAsm65Object::Init(const char* szName)
 	mcDebug.Init();
 #endif
 	mbSkipSectionBytes = false;
+#ifdef ASM65_OBJECT_INTERFACE
+	mszFile.Init();
+	msFileStamp.Init();
+	memset(mabParts, 0, sizeof(mabParts));
+	mauiDefined.Init();
+#endif
 }
 
 
@@ -162,6 +168,10 @@ void CAsm65Object::Kill(void)
 	size			i;
 	SAsm65Section*	psSection;
 
+#ifdef ASM65_OBJECT_INTERFACE
+	mauiDefined.Kill();
+	mszFile.Kill();
+#endif
 	for (i = 0; i < mcFingerprints.NumElements(); i++)
 	{
 		mcFingerprints.Get(i)->szLabel.Kill();
@@ -332,23 +342,6 @@ int32 CAsm65Object::FindSymbol(const char* szName)
 	}
 	return -1;
 }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Whether a symbol named szName is placed in one of the object's sections
-// (not only used by it, nor absolute).
-//
-//////////////////////////////////////////////////////////////////////////
-#ifdef ASM65_OBJECT_INTERFACE
-bool CAsm65Object::DefinesSymbol(const char* szName)
-{
-	int32	iSymbol;
-
-	iSymbol = FindSymbol(szName);
-	return (iSymbol >= 0) && (GetSymbol((size)iSymbol)->iSection >= 0);
-}
-#endif
 
 
 //////////////////////////////////////////////////////////////////////////

@@ -21,7 +21,7 @@ One toolchain builds for both processors, in five places:
 | What they share | CommonLibraries, AssemblerLib | The interfaces a toolchain implements (an object, a library, an assembler, a linker, a processor's description for the debug records) and what isn't one processor's: the profile ([`CAsmProfile`]), the line table, the profile counter, the debug records ([`CAsmDebugRecords`]), the debug info, a stack walk's frames, an assembler's source and its errors ([AssemblerLib](assemblerlib.md)). |
 | `hcp65build` | HCP65-IDE, HCP65Build and BuildLib | The command line build ([Building Programs](../building.md)); [`CHCP65Build`] is the same build inside the IDE. |
 
-A build never leaves memory until its program is written:
+A build goes straight from C++ to its program:
 
 1. The back end writes a unit's assembly into a [`CCPP65Assembly`], which keeps each function's code in a spill
    store and is read a line at a time as a [`CAsmSource`]: a unit's assembly is never all in memory at once.
@@ -35,9 +35,10 @@ A build never leaves memory until its program is written:
 4. [`CHCP65Build`] makes the configuration's [`CAsm65Image`], [`CAsm65Executable`], [`CAsm65Module`] or
    [`CAsm65Coprocessor`] from the link and writes it, with the debug info beside it.
 
-So objects and libraries are only written to files by the tests: no build keeps them between builds.  The object
-file format is used on disk as the format of an executable and a module, which the HCP65 kernal reads with the same
-[`CAsm65Object`] (see [Outputs](#outputs)).
+An object is in memory until it is written for the next build, which `hcp65build` does as soon as its unit is
+compiled ([`CCPPUnitSchedule::PutObject`]).  From then on it is linked [from its file](#objects-in-files).  The object
+file format is also that of an executable and a module, which the HCP65 kernal reads with the same [`CAsm65Object`]
+(see [Outputs](#outputs)).  Only the tests write a library to a file.
 
 How the two callers set the linker:
 
@@ -174,6 +175,31 @@ Two things are for the HCP65 kernal, which reads executables and modules with th
 A [`CAsm65Library`] owns its objects.  The linker links a library's object only when it defines a name something
 needs; objects added directly are always linked.
 
+### Objects in files
+
+Most of a program's objects are never linked: 748 of the 893 in the MOD player's build (2027-01-02).  Nearly half of
+what an object takes in memory is the names of its symbols.  So [`CAsm65Object::UseFile`] makes an object one that
+stays in its file.  It keeps a 64 bit hash of each name it defines for other objects, and the linker asks it for
+the rest a part at a time ([`CAsm65Object::ReadPart`]) and frees each part when it is done with it
+([`CAsm65Object::DropPart`]):
+
+| Part | Is | Is in memory |
+|---|---|---|
+| [`AOP65_Names`] | The sections, without their bytes, and the symbols | For an object that is linked, from [`CAsm65Linker::Include`] to the end of the link |
+| [`AOP65_Relocations`] | The relocations | The same objects, until they have been relocated |
+| [`AOP65_Bytes`] | The sections' bytes | One object's at a time, while it is relocated |
+| [`AOP65_Debug`] | Source lines, fingerprints and debug records | One object's at a time, while [`CAsm65Linker::BuildDebugInfo`] copies them |
+
+- **Finding the library objects needed.**  [`CAsm65Linker::HashWantedNames`] makes hashes of the names that are needed
+  and not defined yet.  An object with none of them isn't read ([`CAsm65Object::MayDefine`]).  One that has one is, and
+  is included only if it defines the name itself, so two names with one hash cost a read and change nothing.
+- **Linking them again.**  After the link the objects are as they were before it, so a second link reads them again.
+- **A file that has changed.**  The size and time of the file are kept, and looked at each time a part is read.  If they
+  aren't the same the link stops with an error that names the object.
+
+An object in memory has all its parts, and [`CAsm65Object::DropPart`] leaves them.  The linker doesn't ask which an
+object is, and the program is the same either way.
+
 ## Linker
 
 [`CAsm65Linker::Link`] is called once, after the objects, libraries and settings are given.  In order:
@@ -189,7 +215,7 @@ needs; objects added directly are always linked.
 | [`CAsm65Linker::Layout`] | Sections with an address placed first ([`CAsm65Linker::LayoutAt`]), then each kind in order, each section where it flows to ([`CAsm65Linker::FlowAddress`]: aligned, not across a bank, round the placed ones).  Kinds that overlap or end past the limit are errors. |
 | [`CAsm65Linker::LayoutSeldom`] | With seldom code: its sections from address 0, and the trampolines' operands. |
 | [`CAsm65Linker::DefineLinkerSymbols`], [`CAsm65Linker::ResolveSymbols`] | `__<kind>_start`, `__<kind>_end` and `__end`, unless an object defines them; then every global's address. |
-| [`CAsm65Linker::Relocate`], [`CAsm65Linker::RelocateSeldom`] | Each placed section's bytes copied, its fields written, the copies written to the output in address order (the seldom code's to its own output, with its own fixups).  The objects aren't changed, so they can be linked again ([`CCPP65Builder::LinkWith`] links the same compiled objects with one source after another). |
+| [`CAsm65Linker::Relocate`], [`CAsm65Linker::RelocateSeldom`] | Each placed section given its place in the output, in address order; then, an object at a time, the sections' bytes copied there and their fields written (the seldom code's in its own output, with its own fixups).  The objects aren't changed, so they can be linked again ([`CCPP65Builder::LinkWith`] links the same compiled objects with one source after another). |
 | [`CAsm65Linker::WriteMap`], [`CAsm65Linker::BuildDebugInfo`] | The map and the debug info. |
 
 ### 32 bits, and `.org` absolute only

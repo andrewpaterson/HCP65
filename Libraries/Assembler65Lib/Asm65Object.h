@@ -36,6 +36,8 @@ along with Codaphela Assembler65Lib.  If not, see <http://www.gnu.org/licenses/>
 #ifndef __LIBC65__
 #define ASM65_DEBUG_RECORDS
 #define ASM65_OBJECT_INTERFACE
+#include "BaseLib/HashSetTemplate.h"
+#include "BaseLib/DirectoryWatcher.h"
 #include "AssemblerLib/AsmObject.h"
 #endif
 
@@ -173,7 +175,26 @@ typedef CArrayTemplate<SAsm65SourceLine>	CArrayAsm65SourceLines;
 typedef CArrayTemplate<SAsm65Fingerprint>	CArrayAsm65Fingerprints;
 
 
-//An assembled translation unit: sections, symbols and relocations.
+#ifdef ASM65_OBJECT_INTERFACE
+//What an object in a file (CAsm65Object::UseFile) has read of it: each part is read when the linker comes to it
+//(ReadPart), and can be let go again (DropPart).
+enum EAsm65ObjectPart
+{
+	AOP65_Names,		//The sections, without their bytes, and the symbols.
+	AOP65_Relocations,	//After the names.
+	AOP65_Bytes,		//The sections' bytes, after the names.
+	AOP65_Debug,		//The source lines, fingerprints and debug records, after the names.
+	AOP65_NumParts,
+};
+
+
+typedef CHashSetTemplate<uint64>	CAsm65NameHashes;	//Asm65NameHash's.
+#endif
+
+
+//An assembled translation unit: sections, symbols and relocations.  All of it is in memory, or with UseFile it is in a
+//file and only what is being used is: a program's link has the names and relocations of the objects it takes, and the
+//bytes and debug records of one of them at a time.
 #ifdef ASM65_OBJECT_INTERFACE
 class CAsm65Object : public CAsmObject
 #else
@@ -193,6 +214,12 @@ protected:
 	CAsmDebugRecords			mcDebug;			//Its functions' frames and variables, globals and types, at places in its sections.
 #endif
 	bool						mbSkipSectionBytes;
+#ifdef ASM65_OBJECT_INTERFACE
+	CChars						mszFile;			//Empty for an object in memory.
+	SFileStamp					msFileStamp;		//The file's, as UseFile found it.
+	bool						mabParts[AOP65_NumParts];	//Those read of it.
+	CArrayTemplate<uint64>		mauiDefined;		//Hashes of the names it defines for other objects.
+#endif
 
 public:
 	//Init, Kill and GetName are CAsmObject's, outside the kernal.
@@ -237,6 +264,13 @@ public:
 	bool				ReadBytes(void* pvBytes, size uiLength);	//As WriteBytes made them.
 #endif
 	bool				Read(CAbstractFile* pcFile);
+#ifdef ASM65_OBJECT_INTERFACE
+	bool				UseFile(const char* szFilename);		//As Write made it.
+	bool				ReadPart(EAsm65ObjectPart ePart);
+	void				DropPart(EAsm65ObjectPart ePart);
+	bool				MayDefine(CAsm65NameHashes* pcNames);
+	size				NumSectionBytes(size uiSection);
+#endif
 	bool				ReadChunks(CChunkFile* pcChunkFile);	//From a chunk file opened for reading (Read's, or one without hashes).
 	void				SetSkipSectionBytes(bool bSkip);		//Read leaves sections' bytes in the file (iBytesPosition, uiNumBytes), unhashed.
 
@@ -247,9 +281,19 @@ protected:
 	bool				ReadSymbols(CChunkFile* pcChunkFile);
 	bool				ReadRelocations(CChunkFile* pcChunkFile);
 	bool				ReadSources(CChunkFile* pcChunkFile);
+#ifdef ASM65_OBJECT_INTERFACE
+	bool				ReadPart(CChunkFile* pcChunkFile, EAsm65ObjectPart ePart);
+	bool				ReadDefined(CChunkFile* pcChunkFile);
+	bool				ReadSectionBytes(CChunkFile* pcChunkFile);
+	void				KillNames(void);
+	void				KillSources(void);
+#endif
 };
 
 
+#ifdef ASM65_OBJECT_INTERFACE
+uint64		Asm65NameHash(const char* szName);
+#endif
 bool		Asm65SectionKind(const char* szName, size uiLength, EAsm65SectionKind* peKind);
 const char*	Asm65SectionKindName(EAsm65SectionKind eKind);
 EAsm65SectionKind	Asm65PlacedKind(int iIndex);
