@@ -43,6 +43,11 @@ def executable(project):
     return os.path.join(TESTS, '..', '..', 'build', project, project)
 
 
+def files(directory):
+    """The files in a folder and the folders in it (a listing is in its library's), by their paths from it."""
+    return [os.path.relpath(os.path.join(folder, name), directory) for folder, _, names in os.walk(directory) for name in names]
+
+
 def listings(directory):
     directory = os.path.abspath(directory)
     for suite in SUITES:
@@ -58,7 +63,7 @@ def listings(directory):
             start = time.time()
             with open(os.path.join(directory, suite + '_' + processor + '_out.txt'), 'w') as said:
                 code = subprocess.run([exe] + arguments, cwd=os.path.join(TESTS, suite, suite), env=env, stdout=said, stderr=subprocess.STDOUT).returncode
-            names = os.listdir(out)
+            names = files(out)
             print('%s %s exit %d, %d listings, %d dumps, %d s' % (suite, processor, code, sum(name.endswith('.lst') for name in names),
                                                                   sum(name.endswith('.dump') for name in names), time.time() - start), flush=True)
 
@@ -67,9 +72,7 @@ def compare(first, second):
     total = different = missing = 0
     folders = sorted(name for name in os.listdir(first) if os.path.isdir(os.path.join(first, name)))
     for folder in folders:
-        names = set(os.listdir(os.path.join(first, folder)))
-        if os.path.isdir(os.path.join(second, folder)):
-            names |= set(os.listdir(os.path.join(second, folder)))
+        names = set(files(os.path.join(first, folder))) | set(files(os.path.join(second, folder)))
         for name in sorted(names):
             total += 1
             a, b = os.path.join(first, folder, name), os.path.join(second, folder, name)

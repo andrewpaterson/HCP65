@@ -139,7 +139,7 @@ void TestCPP816ListingInlinedFromUnit(void)
 	cBuilder.Kill();
 
 	cFile.Init();
-	AssertTrue(cFile.Read("Output" _FS_ "CPP816InlineListing" _FS_ "Main.lst"));
+	AssertTrue(cFile.Read("Output" _FS_ "CPP816InlineListing" _FS_ "Input" _FS_ "CPP65" _FS_ "ListingInlineProject" _FS_ "Main.lst"));
 	szListing = cFile.Text() ? cFile.Text() : "";
 
 	//Triple is inlined, its code listed under the call and none as Main.cpp's padding or Maths.cpp.
@@ -467,9 +467,9 @@ static int TestCPP816ArrayLayersWith(bool bExceptions)
 	AssertString("", cBuilder.GetErrors());
 	cBuilder.Kill();
 
-	TestCPP816ReadListing(&szObject, "CPP816ArrayLayers", "ArrayObject");
-	TestCPP816ReadListing(&szCommon, "CPP816ArrayLayers", "ArrayCommonObject");
-	TestCPP816ReadListing(&szUse, "CPP816ArrayLayers", "Use");
+	TestCPP816ReadListing(&szObject, "CPP816ArrayLayers", "StandardLib" _FS_ "ArrayObject");
+	TestCPP816ReadListing(&szCommon, "CPP816ArrayLayers", "StandardLib" _FS_ "ArrayCommonObject");
+	TestCPP816ReadListing(&szUse, "CPP816ArrayLayers", "Input" _FS_ "CPP65" _FS_ "ArrayChainProject" _FS_ "Use");
 
 	w = 0;
 	if (!TestCPP816JumpsTo(szObject.Text(), "_CArrayObject__Add.ax", "_CArrayCommonObject__Add__FRC8CPointer.ax")) { w |= 1; }
@@ -545,10 +545,10 @@ void TestCPP816MapLayers(void)
 	AssertString("", cBuilder.GetErrors());
 	cBuilder.Kill();
 
-	TestCPP816ReadListing(&szMapBlock, "CPP816MapLayers", "MapBlock");
-	TestCPP816ReadListing(&szSetBlock, "CPP816MapLayers", "SetBlock");
-	TestCPP816ReadListing(&szMapUnknown, "CPP816MapLayers", "MapUnknownUnknown");
-	TestCPP816ReadListing(&szMapObject, "CPP816MapLayers", "MapObject");
+	TestCPP816ReadListing(&szMapBlock, "CPP816MapLayers", "BaseLib" _FS_ "MapBlock");
+	TestCPP816ReadListing(&szSetBlock, "CPP816MapLayers", "BaseLib" _FS_ "SetBlock");
+	TestCPP816ReadListing(&szMapUnknown, "CPP816MapLayers", "StandardLib" _FS_ "MapUnknownUnknown");
+	TestCPP816ReadListing(&szMapObject, "CPP816MapLayers", "StandardLib" _FS_ "MapObject");
 
 	w = 0;
 	if (!TestCPP816AdjustsAndJumpsTo(szMapBlock.Text(), "_CMapBlock__NumElements.ax", "_CArrayBlockSorted__NumElements.ax")) { w |= 1; }
@@ -595,10 +595,10 @@ void TestCPP816IndexLayers(void)
 	AssertString("", cBuilder.GetErrors());
 	cBuilder.Kill();
 
-	TestCPP816ReadListing(&szIndexUnknown, "CPP816IndexLayers", "IndexUnknown");
-	TestCPP816ReadListing(&szIndexObject, "CPP816IndexLayers", "IndexObject");
-	TestCPP816ReadListing(&szIndexed, "CPP816IndexLayers", "IndexedObjects");
-	TestCPP816ReadListing(&szNamed, "CPP816IndexLayers", "NamedIndexedObjects");
+	TestCPP816ReadListing(&szIndexUnknown, "CPP816IndexLayers", "StandardLib" _FS_ "IndexUnknown");
+	TestCPP816ReadListing(&szIndexObject, "CPP816IndexLayers", "StandardLib" _FS_ "IndexObject");
+	TestCPP816ReadListing(&szIndexed, "CPP816IndexLayers", "StandardLib" _FS_ "IndexedObjects");
+	TestCPP816ReadListing(&szNamed, "CPP816IndexLayers", "StandardLib" _FS_ "NamedIndexedObjects");
 
 	w = 0;
 	if (!TestCPP816AdjustsAndJumpsTo(szIndexUnknown.Text(), "_CIndexUnknown__NonNullElements.ax", "_CIndexTreeMemory__NonNullElements.ax")) { w |= 1; }

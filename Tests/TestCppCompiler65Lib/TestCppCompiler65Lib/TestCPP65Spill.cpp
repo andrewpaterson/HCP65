@@ -118,9 +118,9 @@ static void TestCPP65SpillSame(CCPPTarget* pcTarget)
 		AssertSize(psMemory->cBytes.NumElements(), psSpilled->cBytes.NumElements());
 		AssertTrue(memcmp(psMemory->cBytes.GetData(), psSpilled->cBytes.GetData(), psMemory->cBytes.NumElements()) == 0);
 	}
-	AssertSameListing("Chars.lst");
-	AssertSameListing("TimSort.lst");
-	AssertSameListing("RedBlackTree.lst");
+	AssertSameListing("BaseLib" _FS_ "Chars.lst");
+	AssertSameListing("BaseLib" _FS_ "TimSort.lst");
+	AssertSameListing("BaseLib" _FS_ "RedBlackTree.lst");
 
 	cSpilled.Kill();
 	AssertFalse(cFileUtil.IsDirectory(TEST_CPP65_SPILL_DIRECTORY));

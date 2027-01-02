@@ -197,8 +197,8 @@ void TestCPP65ListingIndexBuild(void)
 
 	cIndex.Init();
 	asPlaces.Init();
-	AssertTrue(cIndex.ReadListing("Output" _FS_ "CPP65ListingIndex" _FS_ "Maths.lst"));
-	AssertTrue(cIndex.ReadListing("Output" _FS_ "CPP65ListingIndex" _FS_ "Main.lst"));
+	AssertTrue(cIndex.ReadListing("Output" _FS_ "CPP65ListingIndex" _FS_ "Input" _FS_ "CPP65" _FS_ "ListingInlineProject" _FS_ "Maths.lst"));
+	AssertTrue(cIndex.ReadListing("Output" _FS_ "CPP65ListingIndex" _FS_ "Input" _FS_ "CPP65" _FS_ "ListingInlineProject" _FS_ "Main.lst"));
 	AssertFalse(cIndex.ReadListing("Output" _FS_ "CPP65ListingIndex" _FS_ "None.lst"));
 
 	//main's line 27 (26 from 0) is in Main's listing, the comment first.

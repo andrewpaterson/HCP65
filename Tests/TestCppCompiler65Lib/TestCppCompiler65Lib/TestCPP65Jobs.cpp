@@ -339,7 +339,7 @@ static void TestCPP65JobsDamageFile(const char* szFile)
 //A project written to Output for TestCPP65JobsUnitsDirectory, whose sources change from one build to the next.
 #define TEST_CPP65_JOBS_UNITS_DIRECTORY	"Output" _FS_ "CPP65JobsUnits"
 #define TEST_CPP65_JOBS_UNITS_KEPT		TEST_CPP65_JOBS_UNITS_DIRECTORY _FS_ "Program.objects"
-#define TEST_CPP65_JOBS_UNITS_LISTING	TEST_CPP65_JOBS_UNITS_DIRECTORY _FS_ "With" _FS_ "Main.lst"
+#define TEST_CPP65_JOBS_UNITS_LISTING	TEST_CPP65_JOBS_UNITS_DIRECTORY _FS_ "With" _FS_ "Units" _FS_ "Main.lst"
 
 
 struct STestCPP65JobsSource
@@ -413,7 +413,7 @@ static void TestCPP65JobsBuildSources(CCPP65Builder* pcBuilder, CCPPTarget* pcTa
 //////////////////////////////////////////////////////////////////////////
 static void TestCPP65JobsAssertUnits(CCPPTarget* pcTarget, CJobs* pcJobs, const char* szMadeWith, size uiCompiles, size uiReused)
 {
-	static const char*	aszListings[] = { "First.lst", "Middle.lst", "Last.lst", "Main.lst" };
+	static const char*	aszListings[] = { "Units" _FS_ "First.lst", "Units" _FS_ "Middle.lst", "Units" _FS_ "Last.lst", "Units" _FS_ "Main.lst" };
 	CCPP65Builder		cWithout;
 	CCPP65Builder		cWith;
 	CTextFile			cWithoutFile;
@@ -644,7 +644,7 @@ static void TestCPP65JobsBuildShared(CCPP65Builder* pcBuilder, STestCPP65JobsTar
 //////////////////////////////////////////////////////////////////////////
 static void TestCPP65JobsAssertShared(STestCPP65JobsTarget* psTarget, const char* szProgram, const char* szMadeWith, const char* szDefine, size uiCompiles, size uiReused, bool bRead = true)
 {
-	static const char*	aszListings[] = { "First.lst", "Middle.lst", "Last.lst", "One.lst", "Two.lst" };
+	static const char*	aszListings[] = { "Shared" _FS_ "First.lst", "Shared" _FS_ "Middle.lst", "Shared" _FS_ "Last.lst", "Program" _FS_ "One.lst", "Program" _FS_ "Two.lst" };
 	CCPP65Builder		cWithout;
 	CCPP65Builder		cWith;
 	CFileUtil			cFileUtil;
@@ -904,6 +904,100 @@ void TestCPP65JobsLinkFromFiles(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Two libraries' units of one name, and one in a folder of a library, have
+// listings of their own, in folders with their libraries' names, as in the
+// libraries (CCPPBuild::GetListingPath).  All of them are kept for the next
+// build, and for other programs.  A listing that is no unit's is deleted, and
+// nothing else there is.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPP65JobsSameNames(void)
+{
+	static const STestCPP65JobsSource	asSources[] =
+	{
+		{ "A" _FS_ "Same.cpp", "int InA(int x)\n{\n\treturn x + 1;\n}\n" },
+		{ "A" _FS_ "Sub" _FS_ "Same.cpp", "int InSub(int x)\n{\n\treturn x + 2;\n}\n" },
+		{ "B" _FS_ "Same.cpp", "int InA(int x);\nint InSub(int x);\nint main()\n{\n\treturn InA(InSub(5));\n}\n" },
+		{ NULL, NULL }
+	};
+	static const char*	aszNone[] = { NULL };
+	static const char*	aszListings[] = { "A" _FS_ "Same.lst", "A" _FS_ "Sub" _FS_ "Same.lst", "B" _FS_ "Same.lst" };
+	static const char*	aszLabels[] = { "_InA__Fi:", "_InSub__Fi:", "_main:" };
+	CCPP65Builder		cBuilder;
+	CCPPTarget*			pcTarget;
+	CFileUtil			cFileUtil;
+	CTextFile			cFile;
+	CChars				szA;
+	CChars				szB;
+	CChars				szPath;
+	int					i;
+	int					iBuild;
+	size				ui;
+
+	MemoryInit();
+	szA.Init(TEST_CPP65_JOBS_UNITS_DIRECTORY _FS_ "A");
+	szB.Init(TEST_CPP65_JOBS_UNITS_DIRECTORY _FS_ "B");
+	cFileUtil.FullPath(&szA);
+	cFileUtil.FullPath(&szB);
+	for (i = 0; i < 2; i++)
+	{
+		pcTarget = (i == 0) ? TestCPPTarget65C64() : TestCPPTargetW65C816();
+		cFileUtil.RemoveDir(TEST_CPP65_JOBS_UNITS_DIRECTORY);
+		AssertTrue(cFileUtil.TouchDir(TEST_CPP65_JOBS_UNITS_DIRECTORY _FS_ "A" _FS_ "Sub"));
+		AssertTrue(cFileUtil.TouchDir(TEST_CPP65_JOBS_UNITS_DIRECTORY _FS_ "B"));
+		TestCPP65JobsWriteSources(asSources);
+		for (iBuild = 0; iBuild < 3; iBuild++)
+		{
+			if (iBuild == 1)
+			{
+				AssertTrue(cFileUtil.TouchDir(TEST_CPP65_JOBS_UNITS_DIRECTORY _FS_ "With" _FS_ "Gone"));
+				AssertTrue(cFileUtil.Copy(TEST_CPP65_JOBS_UNITS_DIRECTORY _FS_ "With" _FS_ "A" _FS_ "Same.lst", TEST_CPP65_JOBS_UNITS_DIRECTORY _FS_ "With" _FS_ "Same.lst"));
+				AssertTrue(cFileUtil.Copy(TEST_CPP65_JOBS_UNITS_DIRECTORY _FS_ "With" _FS_ "A" _FS_ "Same.lst", TEST_CPP65_JOBS_UNITS_DIRECTORY _FS_ "With" _FS_ "Gone" _FS_ "Same.lst"));
+				AssertTrue(cFileUtil.Copy(TEST_CPP65_JOBS_UNITS_DIRECTORY _FS_ "With" _FS_ "A" _FS_ "Same.lst", TEST_CPP65_JOBS_UNITS_DIRECTORY _FS_ "With" _FS_ "Gone" _FS_ "Notes.txt"));
+			}
+			else if (iBuild == 2)
+			{
+				//Only the libraries' are left.
+				AssertTrue(cFileUtil.RemoveDir(TEST_CPP65_JOBS_UNITS_DIRECTORY _FS_ "With"));
+				AssertTrue(cFileUtil.RemoveDir(TEST_CPP65_JOBS_UNITS_KEPT));
+			}
+
+			TestCPP65JobsBegin(&cBuilder, pcTarget, NULL, aszNone);
+			cBuilder.SetListingDirectory(TEST_CPP65_JOBS_UNITS_DIRECTORY _FS_ "With");
+			cBuilder.SetUnitsDirectory(TEST_CPP65_JOBS_UNITS_KEPT, "One");
+			cBuilder.SetLibraryDirectory("A", TEST_CPP65_JOBS_UNITS_DIRECTORY _FS_ "A.objects");
+			cBuilder.SetLibraryDirectory("B", TEST_CPP65_JOBS_UNITS_DIRECTORY _FS_ "B.objects");
+			cBuilder.AddUnit("A", szA.Text(), "Same.cpp");
+			cBuilder.AddUnit("A", szA.Text(), "Sub" _FS_ "Same.cpp");
+			cBuilder.AddUnit("B", szB.Text(), "Same.cpp");
+			AssertTrue(cBuilder.Link());
+			AssertString("", cBuilder.GetErrors());
+			AssertSize((iBuild == 0) ? 0 : 3, cBuilder.NumReused());
+			cBuilder.Kill();
+
+			for (ui = 0; ui < 3; ui++)
+			{
+				szPath.Init(TEST_CPP65_JOBS_UNITS_DIRECTORY _FS_ "With" _FS_);
+				szPath.Append(aszListings[ui]);
+				cFile.Init();
+				AssertTrue(cFile.Read(szPath.Text()));
+				AssertTrue((cFile.Text() != NULL) && (strstr(cFile.Text(), aszLabels[ui]) != NULL));
+				cFile.Kill();
+				szPath.Kill();
+			}
+			AssertFalse(cFileUtil.Exists(TEST_CPP65_JOBS_UNITS_DIRECTORY _FS_ "With" _FS_ "Same.lst"));
+			AssertFalse(cFileUtil.Exists(TEST_CPP65_JOBS_UNITS_DIRECTORY _FS_ "With" _FS_ "Gone" _FS_ "Same.lst"));
+			AssertBool(iBuild == 1, cFileUtil.Exists(TEST_CPP65_JOBS_UNITS_DIRECTORY _FS_ "With" _FS_ "Gone" _FS_ "Notes.txt"));
+		}
+	}
+	szB.Kill();
+	szA.Kill();
+	MemoryKill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A project's sources given as full paths, and as a path out of the
 // project's directory and back, are the same units as the names relative
 // to it (CCPP65Builder::AddProjectSources): hcp65build's plain command
@@ -1009,6 +1103,7 @@ void TestCPP65Jobs(void)
 	TestCPP65JobsUnitsDirectory();
 	TestCPP65JobsLibraryDirectory();
 	TestCPP65JobsLinkFromFiles();
+	TestCPP65JobsSameNames();
 	TestCPP65JobsFullPathSources();
 	TestCPP65JobsNoTarget();
 
