@@ -92,6 +92,7 @@ public:
 	void					SetTarget(CCPPTarget* pcTarget);
 	void					SetFrameProfile(CAsmProfile* pcProfile);
 	void					SetListingDirectory(const char* szDirectory);
+	void					DeleteListings(void);
 	void					SetLayoutsFile(const char* szFile);
 	bool					SetSpillDirectory(const char* szDirectory, lsize uiCacheSize);
 	void					SetUnitsDirectory(const char* szDirectory, const char* szMadeWith, bool bRead = true);

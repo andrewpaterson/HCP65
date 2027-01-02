@@ -647,6 +647,19 @@ void CCPP65Builder::SetListingDirectory(const char* szDirectory)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Deletes the listings an earlier build left in the listings' directory and
+// its folders, and no other file (CCPPBuild::DeleteListings).  A build that
+// may use earlier units does so itself, but for theirs (ReusesUnits).
+//
+//////////////////////////////////////////////////////////////////////////
+void CCPP65Builder::DeleteListings(void)
+{
+	mcBuild.DeleteListings(NULL);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The classes that what is compiled lays out are written to szFile (once
 // the units are compiled, and again with each source's): a line for each
 // class (CCPPClasses::AddLayout), each once and in order, so that two builds'
@@ -838,8 +851,8 @@ size CCPP65Builder::NumCompiledAgain(void) const
 //////////////////////////////////////////////////////////////////////////
 //
 // Whether units an earlier build compiled, and their listings, may be used
-// (SetUnitsDirectory): then what is in the listings' directory is left
-// there, and Compile deletes what is no such unit's.
+// (SetUnitsDirectory): then the listings in the listings' directory are left
+// there, and Compile deletes those that are no such unit's.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCPP65Builder::ReusesUnits(void)
