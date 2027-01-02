@@ -94,6 +94,7 @@ public:
 	void					SetListingDirectory(const char* szDirectory);
 	void					SetLayoutsFile(const char* szFile);
 	bool					SetSpillDirectory(const char* szDirectory, lsize uiCacheSize);
+	void					SetUnitsFile(const char* szFile, const char* szMadeWith);
 	void					SetLazyHeaders(bool bLazyHeaders);
 	void					SetJobs(CJobs* pcJobs);
 	void					SetUnitReports(bool bUnitReports);
@@ -108,6 +109,7 @@ public:
 	size					NumLazyLoaded(void) const;
 	size					NumLazyRead(void) const;
 	size					NumCompiledAgain(void) const;
+	size					NumReplayed(void) const;
 	void					SetHeaderCache(bool bHeaderCache);
 	void					SetProjectPlatform(const char* szPlatform);
 	const CPPHeaderCache*	GetHeaderCache(void) const;

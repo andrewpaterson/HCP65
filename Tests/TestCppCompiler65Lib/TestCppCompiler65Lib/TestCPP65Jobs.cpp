@@ -1,4 +1,8 @@
 #include "BaseLib/FileUtil.h"
+#include "BaseLib/FileBasic.h"
+#include "BaseLib/DiskFile.h"
+#include "BaseLib/TextFile.h"
+#include "BaseLib/GlobalMemory.h"
 #include "ThreadLib/WorkerThreadJobs.h"
 #include "CppCompiler65Lib/CPP65Builder.h"
 #include "TestLib/Assert.h"
@@ -45,7 +49,7 @@ static bool TestCPP65JobsBegin(CCPP65Builder* pcBuilder, CCPPTarget* pcTarget, C
 // same: units parsed at the same time find fewer in the header index.)
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestCPP65JobsAssertSame(CCPP65Builder* pcSerial, CCPP65Builder* pcParallel)
+static void TestCPP65JobsAssertSameProgram(CCPP65Builder* pcSerial, CCPP65Builder* pcParallel)
 {
 	CAsm65Output*	pcSerialOutput;
 	CAsm65Output*	pcParallelOutput;
@@ -56,7 +60,6 @@ static void TestCPP65JobsAssertSame(CCPP65Builder* pcSerial, CCPP65Builder* pcPa
 	AssertString(pcSerial->GetErrors(), pcParallel->GetErrors());
 	AssertString(pcSerial->GetWarnings(), pcParallel->GetWarnings());
 	AssertString(pcSerial->GetMap(), pcParallel->GetMap());
-	AssertSize(pcSerial->NumCompiledAgain(), pcParallel->NumCompiledAgain());
 	pcSerialOutput = pcSerial->GetOutput();
 	pcParallelOutput = pcParallel->GetOutput();
 	AssertSize(pcSerialOutput->NumSegments(), pcParallelOutput->NumSegments());
@@ -71,6 +74,18 @@ static void TestCPP65JobsAssertSame(CCPP65Builder* pcSerial, CCPP65Builder* pcPa
 			AssertTrue(memcmp(psSerial->cBytes.GetData(), psParallel->cBytes.GetData(), psSerial->cBytes.NumElements()) == 0);
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// As TestCPP65JobsAssertSameProgram, with as many units compiled again.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCPP65JobsAssertSame(CCPP65Builder* pcSerial, CCPP65Builder* pcParallel)
+{
+	TestCPP65JobsAssertSameProgram(pcSerial, pcParallel);
+	AssertSize(pcSerial->NumCompiledAgain(), pcParallel->NumCompiledAgain());
 }
 
 
@@ -299,6 +314,220 @@ void TestCPP65JobsUnitReports(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Changes a byte in the middle of the file.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCPP65JobsDamageFile(const char* szFile)
+{
+	CFileBasic	cFile;
+	uint8		uiByte;
+	filePos		iMiddle;
+
+	cFile.Init(DiskFile(szFile));
+	AssertTrue(cFile.Open(EFM_ReadWrite));
+	iMiddle = cFile.Size() / 2;
+	AssertTrue(cFile.Seek(iMiddle));
+	AssertTrue(cFile.ReadInt8(&uiByte));
+	uiByte ^= 0x10;
+	AssertTrue(cFile.Seek(iMiddle));
+	AssertTrue(cFile.WriteInt8(uiByte));
+	AssertTrue(cFile.Close());
+	cFile.Kill();
+}
+
+
+//A project written to Output for TestCPP65JobsUnitsFile, whose sources change from one build to the next.
+#define TEST_CPP65_JOBS_UNITS_DIRECTORY	"Output" _FS_ "CPP65JobsUnits"
+#define TEST_CPP65_JOBS_UNITS_FILE		TEST_CPP65_JOBS_UNITS_DIRECTORY _FS_ "Program.functions"
+
+
+struct STestCPP65JobsSource
+{
+	const char*	szName;
+	const char*	szText;
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Writes the sources (up to one with no name) over those there.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCPP65JobsWriteSources(const STestCPP65JobsSource* psSources)
+{
+	CTextFile	cFile;
+	CChars		szPath;
+	size		i;
+
+	for (i = 0; psSources[i].szName; i++)
+	{
+		szPath.Init(TEST_CPP65_JOBS_UNITS_DIRECTORY _FS_);
+		szPath.Append(psSources[i].szName);
+		cFile.Init(psSources[i].szText);
+		AssertTrue(cFile.Write(szPath.Text()));
+		cFile.Kill();
+		szPath.Kill();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Builds the project written, with szMadeWith's units file (none if it is
+// NULL), and its listings in Output's <szListings>.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCPP65JobsBuildSources(CCPP65Builder* pcBuilder, CCPPTarget* pcTarget, CJobs* pcJobs, const char* szMadeWith, const char* szListings)
+{
+	static const char*	aszNone[] = { NULL };
+	static const char*	aszUnits[] = { "First.cpp", "Middle.cpp", "Last.cpp", "Main.cpp" };
+	CChars				szDirectory;
+	CFileUtil			cFileUtil;
+	size				i;
+
+	TestCPP65JobsBegin(pcBuilder, pcTarget, pcJobs, aszNone);
+	pcBuilder->SetListingDirectory(szListings);
+	if (szMadeWith)
+	{
+		pcBuilder->SetUnitsFile(TEST_CPP65_JOBS_UNITS_FILE, szMadeWith);
+	}
+	szDirectory.Init(TEST_CPP65_JOBS_UNITS_DIRECTORY);
+	cFileUtil.FullPath(&szDirectory);
+	for (i = 0; i < 4; i++)
+	{
+		pcBuilder->AddUnit("Units", szDirectory.Text(), aszUnits[i]);
+	}
+	szDirectory.Kill();
+	AssertTrue(pcBuilder->Link());
+	AssertString("", pcBuilder->GetErrors());
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The project as it is written now, built with the units file and without, is
+// the same program, with the same listings; with it uiReplayed of its units
+// exported what the file had of them and uiAgain were compiled twice.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCPP65JobsAssertUnitsFile(CCPPTarget* pcTarget, CJobs* pcJobs, const char* szMadeWith, size uiReplayed, size uiAgain)
+{
+	static const char*	aszListings[] = { "First.lst", "Middle.lst", "Last.lst", "Main.lst" };
+	CCPP65Builder		cWithout;
+	CCPP65Builder		cWith;
+	CTextFile			cWithoutFile;
+	CTextFile			cWithFile;
+	CChars				szPath;
+	size				i;
+
+	TestCPP65JobsBuildSources(&cWithout, pcTarget, pcJobs, NULL, TEST_CPP65_JOBS_UNITS_DIRECTORY _FS_ "Without");
+	TestCPP65JobsBuildSources(&cWith, pcTarget, pcJobs, szMadeWith, TEST_CPP65_JOBS_UNITS_DIRECTORY _FS_ "With");
+	AssertSize(0, cWithout.NumReplayed());
+	AssertSize(uiReplayed, cWith.NumReplayed());
+	AssertSize(uiAgain, cWith.NumCompiledAgain());
+	TestCPP65JobsAssertSameProgram(&cWithout, &cWith);
+	for (i = 0; i < 4; i++)
+	{
+		szPath.Init(TEST_CPP65_JOBS_UNITS_DIRECTORY _FS_ "Without" _FS_);
+		szPath.Append(aszListings[i]);
+		cWithoutFile.Init();
+		AssertTrue(cWithoutFile.Read(szPath.Text()));
+		szPath.Set(TEST_CPP65_JOBS_UNITS_DIRECTORY _FS_ "With" _FS_);
+		szPath.Append(aszListings[i]);
+		cWithFile.Init();
+		AssertTrue(cWithFile.Read(szPath.Text()));
+		AssertString(cWithoutFile.Text(), cWithFile.Text());
+		cWithFile.Kill();
+		cWithoutFile.Kill();
+		szPath.Kill();
+	}
+	cWith.Kill();
+	cWithout.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// With a units file (CCPP65Builder::SetUnitsFile) First.cpp and Middle.cpp,
+// which are compiled twice, are only compiled the second time in a build
+// after it, whatever has changed since: the program, its listings and its
+// warnings are always what a build without the file gives.  The changes are
+// to the function both wait for, to one exported before the second of them,
+// to a header, and the function no longer being exported, so that neither is
+// compiled again after all.  The file isn't used by another compiler, or
+// when it is damaged.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPP65JobsUnitsFile(void)
+{
+	static const STestCPP65JobsSource	asSources[] =
+	{
+		{ "Jobs.h", "#pragma once\nint Twice(int x);\nint Outer(int x);\nint UseOuter(int x);\ninline int Third(int x) { return x + 3; }\n" },
+		{ "First.cpp", "#include \"Jobs.h\"\nshort gs = 70000;\nint Outer(int x)\n{\n\treturn Twice(x) + 1;\n}\n" },
+		{ "Middle.cpp", "#include \"Jobs.h\"\nint UseOuter(int x)\n{\n\treturn Third(Outer(x));\n}\n" },
+		{ "Last.cpp", "int Twice(int x)\n{\n\treturn x * 2;\n}\n" },
+		{ "Main.cpp", "#include \"Jobs.h\"\nint main()\n{\n\treturn UseOuter(5);\n}\n" },
+		{ NULL, NULL }
+	};
+	static const STestCPP65JobsSource	asOtherCallee[] = { { "Last.cpp", "int Twice(int x)\n{\n\treturn x * 5;\n}\n" }, { NULL, NULL } };
+	static const STestCPP65JobsSource	asOtherBefore[] = { { "First.cpp", "#include \"Jobs.h\"\nint Outer(int x)\n{\n\treturn Twice(x) + 7;\n}\n" }, { NULL, NULL } };
+	static const STestCPP65JobsSource	asOtherHeader[] = { { "Jobs.h", "#pragma once\nint Twice(int x);\nint Outer(int x);\nint UseOuter(int x);\ninline int Third(int x) { return x + 9; }\n" }, { NULL, NULL } };
+	static const STestCPP65JobsSource	asNotExported[] = { { "Last.cpp", "static int gi;\nint Twice(int x)\n{\n\tgi++;\n\treturn x * 2 + gi;\n}\n" }, { NULL, NULL } };
+	CWorkerThreadJobs	cJobs;
+	CJobs*				pcJobs;
+	CCPPTarget*			pcTarget;
+	CFileUtil			cFileUtil;
+	int					i;
+
+	//The units are read back with the allocators they were written with, by name, as hcp65build and the IDE have them.
+	MemoryInit();
+	cJobs.Init(TEST_CPP65_JOBS_THREADS);
+	for (i = 0; i < 4; i++)
+	{
+		pcTarget = (i < 2) ? TestCPPTarget65C64() : TestCPPTargetW65C816();
+		pcJobs = (i % 2) ? &cJobs : NULL;
+		cFileUtil.RemoveDir(TEST_CPP65_JOBS_UNITS_DIRECTORY);
+		AssertTrue(cFileUtil.TouchDir(TEST_CPP65_JOBS_UNITS_DIRECTORY));
+
+		//No file yet, then the one that build wrote, and the one written from it.
+		TestCPP65JobsWriteSources(asSources);
+		TestCPP65JobsAssertUnitsFile(pcTarget, pcJobs, "One", 0, 2);
+		TestCPP65JobsAssertUnitsFile(pcTarget, pcJobs, "One", 2, 0);
+		TestCPP65JobsAssertUnitsFile(pcTarget, pcJobs, "One", 2, 0);
+
+		//What they inline changes, but not what they export before it is there.
+		TestCPP65JobsWriteSources(asOtherCallee);
+		TestCPP65JobsAssertUnitsFile(pcTarget, pcJobs, "One", 2, 0);
+
+		//First.cpp changes, and so what is exported before Middle.cpp.
+		TestCPP65JobsWriteSources(asOtherBefore);
+		TestCPP65JobsAssertUnitsFile(pcTarget, pcJobs, "One", 0, 2);
+		TestCPP65JobsAssertUnitsFile(pcTarget, pcJobs, "One", 2, 0);
+
+		//A header changes, for every unit that includes it.
+		TestCPP65JobsWriteSources(asOtherHeader);
+		TestCPP65JobsAssertUnitsFile(pcTarget, pcJobs, "One", 0, 2);
+		TestCPP65JobsAssertUnitsFile(pcTarget, pcJobs, "One", 2, 0);
+
+		//Twice isn't exported any more: nothing is compiled again, so the units that replayed are compiled after all.
+		TestCPP65JobsWriteSources(asNotExported);
+		TestCPP65JobsAssertUnitsFile(pcTarget, pcJobs, "One", 0, 0);
+		TestCPP65JobsWriteSources(asOtherCallee);
+		TestCPP65JobsAssertUnitsFile(pcTarget, pcJobs, "One", 0, 2);
+
+		//Another compiler doesn't use it, nor does this one when a byte of it is wrong.
+		TestCPP65JobsAssertUnitsFile(pcTarget, pcJobs, "Two", 0, 2);
+		TestCPP65JobsAssertUnitsFile(pcTarget, pcJobs, "Two", 2, 0);
+		TestCPP65JobsDamageFile(TEST_CPP65_JOBS_UNITS_FILE);
+		TestCPP65JobsAssertUnitsFile(pcTarget, pcJobs, "Two", 0, 2);
+	}
+	cJobs.Kill();
+	MemoryKill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A project's sources given as full paths, and as a path out of the
 // project's directory and back, are the same units as the names relative
 // to it (CCPP65Builder::AddProjectSources): hcp65build's plain command
@@ -401,6 +630,7 @@ void TestCPP65Jobs(void)
 	TestCPP65JobsAgainDefaultArguments();
 	TestCPP65JobsBaseLib();
 	TestCPP65JobsUnitReports();
+	TestCPP65JobsUnitsFile();
 	TestCPP65JobsFullPathSources();
 	TestCPP65JobsNoTarget();
 

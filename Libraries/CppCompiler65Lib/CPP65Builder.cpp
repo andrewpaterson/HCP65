@@ -839,6 +839,36 @@ size CCPP65Builder::NumCompiledAgain(void) const
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How many units were compiled once where they would have been compiled
+// again, having exported what an earlier build kept of them (SetUnitsFile).
+//
+//////////////////////////////////////////////////////////////////////////
+size CCPP65Builder::NumReplayed(void) const
+{
+	return mcSchedule.NumReplayed();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What the units compiled twice exported the first time is kept in szFile,
+// for the next build to take from there: a unit that hasn't changed is then
+// only compiled the second time (CCPPUnitSchedule::SetUnitsFile).  The code
+// is the same.  szMadeWith is what the build is made with besides the
+// units and the builder's options: which compiler this is, and which
+// profile (SetFrameProfile).  NULL for none.  Set it before compiling, in
+// a program that has called MemoryInit: the units are read back with their
+// allocators, by name.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCPP65Builder::SetUnitsFile(const char* szFile, const char* szMadeWith)
+{
+	mcSchedule.SetUnitsFile(szFile, szMadeWith);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A header a unit preprocessed is kept, and the units after that include
 // it with the same macros get its output without preprocessing it
 // (CCPPPreprocessor::SetHeaderCache).  The code is the same.  On by default;
