@@ -31,7 +31,7 @@ the kernal's late code, `OS2.SYS`.
 
 ## What is linked at run time
 
-A build links a program's units completely, so almost nothing is left for run time:
+`hcp65build` links a program's units completely, so little is left for run time:
 
 - **Executables and coprocessor programs** need no linking.  Every address in them is final: the loader
   puts each section at its address, clears the bss and starts the entry.  A program calls the kernal with
@@ -40,9 +40,18 @@ A build links a program's units completely, so almost nothing is left for run ti
   already one section.  The kernal applies the [relocations](#relocations): for a place in the driver it
   adds the driver's address, and for an import it finds the name among its exports
   ([`KernalFindExport`]).  A name it doesn't export fails the load.
-- **The kernal's seldom code**, `OS3.SYS`, is relocated as a driver is, and has no imports.
+- **The kernal's seldom code**, `OS3.SYS`, is relocated as a driver is, and has no imports.  The rest of
+  the kernal calls it through trampolines, which the kernal points at it once it is loaded
+  ([Seldom code](../../65c64/linking.md#seldom-code)).
 
 There are no shared libraries: a program has its own copy of the Libc65 units it uses.
+
+The linker can also leave a 65C64 program's functions on a drive, each loaded the first time it is called
+through a table of trampolines ([Lazy loading](../../65c64/linking.md#lazy-loading)).  The names are still
+resolved by the link, and only addresses inside what is loaded are left to the loader.  What is on the
+drive isn't in the object format: each text section is its bytes, then the fixups to apply to them.  A
+program that drives the compiler from C++ asks for it with [`CCPP65Builder::SetLazy`]; `hcp65build` has no
+setting for it.
 
 ## Numbers and strings
 
