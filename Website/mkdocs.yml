@@ -285,7 +285,9 @@ nav:
           - Input, Focus, Keys and the Clipboard: libraries/windowlib/input.md
           - Playing Sound: libraries/windowlib/sound.md
           - Backends: libraries/windowlib/backends.md
-      - SoundLib: libraries/soundlib/index.md
+      - SoundLib:
+          - libraries/soundlib/index.md
+          - Music: libraries/soundlib/music.md
       - SupportLib:
           - libraries/supportlib/index.md
           - Images and Drawing: libraries/supportlib/images.md
