@@ -35399,6 +35399,37 @@ static const SConformanceCase gasConformanceClause14[] =
 		"TempTemplateArgumentPackDefaultRefused", CONFORMANCE_REFUSED,
 		"template<class... T> struct P { }; template<template<class> class X = P> struct U { }; int main() { U<> u; return 0; }\n"
 	},
+	//8.5.3 [dcl.init.ref] p5, 14.8.2.1 [temp.deduct.call] p3: a parameter B<T>&& takes a temporary, and a named object goes to an overload that takes it; T&& takes either
+	{
+		"TempRvalueParameter", 201,
+		"template<class T> struct B { }; template<class T> int F(B<T>&& b) { return 1; } template<class T> int F(const B<T>& b) { return 2; } template<class T> int G(T&& b) { return 3; } template<class T> int H(T*&& p) { return 4; }\n"
+		"int main() { B<int> b; int i = 0; return F(B<int>()) + F(b) * 10 + G(b) * 20 + H(&i) * 30; }\n"
+	},
+	//8.5.3 [dcl.init.ref] p5: a named object given for B<T>&&
+	{
+		"TempRvalueParameterNamedRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct B { }; template<class T> int F(B<T>&& b) { return 1; } int main() { B<int> b; return F(b); }\n"
+	},
+	//8.5.3 [dcl.init.ref] p5: a named pointer given for T*&&
+	{
+		"TempRvalueParameterPointerRefused", CONFORMANCE_REFUSED,
+		"template<class T> int F(T*&& b) { return 1; } int main() { int b = 0; int* p = &b; return F(p); }\n"
+	},
+	//8.5.3 [dcl.init.ref] p5: to a member function template
+	{
+		"TempRvalueParameterMemberRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct B { }; struct S { template<class T> int F(B<T>&& b) { return 1; } }; int main() { B<int> b; S s; return s.F(b); }\n"
+	},
+	//8.5.3 [dcl.init.ref] p5: to a constructor template
+	{
+		"TempRvalueParameterConstructorRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct B { }; struct S { template<class T> S(B<T>&& b) { } }; int main() { B<int> b; S s(b); return 0; }\n"
+	},
+	//5 [expr] p5, 8.5.3 [dcl.init.ref] p5: a parameter that is an rvalue reference is itself a named object
+	{
+		"TempRvalueParameterPassedOnRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct B { }; template<class T> int F(B<T>&& b) { return 1; } template<class T> int G(B<T>&& b) { return F(b); } int main() { return G(B<int>()); }\n"
+	},
 	//14.5.2 [temp.mem] p2: a local class has no member templates
 	{
 		"TempLocalClassMemberTemplateRefused", CONFORMANCE_REFUSED,
