@@ -283,6 +283,7 @@ nav:
           - Rich View: libraries/windowlib/rich-view.md
           - Drawing and Speed: libraries/windowlib/drawing.md
           - Input, Focus, Keys and the Clipboard: libraries/windowlib/input.md
+          - Playing Sound: libraries/windowlib/sound.md
           - Backends: libraries/windowlib/backends.md
       - SupportLib:
           - libraries/supportlib/index.md
