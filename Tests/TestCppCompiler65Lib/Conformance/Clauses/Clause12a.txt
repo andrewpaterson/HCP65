@@ -459,3 +459,25 @@ struct A { union { int i; char c; }; A() : i(6), c(5) { } }; int main() { A a; r
 
 ### SpecialInitBaseAnonymousUnionRefused | REFUSED | 12.6.2 [class.base.init] p2: a member of a base's union isn't the class's to initialise
 struct B { union { int i; char c; }; }; struct A : B { A() : i(6) { } }; int main() { A a; return a.i; }
+
+### SpecialUnnamedDestroyed | 19 | 12.4 [class.dtor] p11, 7.1.6.2 [dcl.type.simple] p5: the class's own functions and friends make objects without a name of a class whose destructor is private; new makes one anywhere, and decltype's call makes none
+class X { public: int v; X(int n) : v(n) { } static int g(X x) { return x.v; } static int h() { X(1); const X& r = X(2); return g(X(3)) + r.v; } private: ~X() { } friend int k(); }; int k() { return X(4).v; }
+struct Y { ~Y() = delete; int v; }; Y F(); int main() { new X(5); return X::h() + k() + (sizeof(decltype(F())) == sizeof(int)) * 10; }
+
+### SpecialUnnamedPrivateDestructorRefused | REFUSED | 12.4 [class.dtor] p11: a temporary of a class whose destructor is private
+class X { ~X(); }; int main() { X(); return 0; }
+
+### SpecialUnnamedDeletedDestructorRefused | REFUSED | 12.4 [class.dtor] p11: or deleted
+struct X { ~X() = delete; }; int main() { X(); return 0; }
+
+### SpecialUnnamedReferenceRefused | REFUSED | 12.4 [class.dtor] p11, 12.2 [class.temporary] p5: one that a reference is bound to
+class X { ~X(); }; int main() { const X& r = X(); return 0; }
+
+### SpecialUnnamedArgumentRefused | REFUSED | 12.4 [class.dtor] p11, 5.2.2 [expr.call] p4: a parameter of the class
+class X { ~X(); }; void F(X); void G(X* p) { F(*p); } int main() { return 0; }
+
+### SpecialUnnamedResultRefused | REFUSED | 12.4 [class.dtor] p11, 5.2.2 [expr.call] p11: what a function returns
+struct X { ~X() = delete; }; X F(); int main() { F(); return 0; }
+
+### SpecialUnnamedReturnRefused | REFUSED | 12.2 [class.temporary] p1: what return makes where the result is
+class X { ~X(); }; X F() { return X(); } int main() { return 0; }

@@ -967,3 +967,22 @@ struct S { union { int i; char c; }; union { int j; char d; }; constexpr S() : i
 
 ### DclConstexprAnonymousUnionAssignedRefused | REFUSED | 7.1.5 [dcl.constexpr] p4: a value given in the body comes too late
 struct S { union { int i; char c; }; constexpr S(int n) { i = n; } }; int main() { return 0; }
+
+### DclConstexprPartsHaveValues | 13 | 7.1.5 [dcl.constexpr] p4, p6: each part is made by a constexpr constructor, by its members' own initialisers, with nothing in it, or by m() and M(), which zero it; a class template's instance that leaves one without a value makes an object that is no constant
+struct A { int v; constexpr A() : v(1) { } }; struct E { }; struct M { int v; }; struct W { int v = 2; }; struct S : M { A a; E e; M m; W w; constexpr S() : M(), m() { } }; template<class T> struct U { T i; constexpr U() { } };
+int main() { constexpr S s; U<int> u; u.i = 10; return s.v + s.a.v + s.m.v + s.w.v + u.i; }
+
+### DclConstexprMemberNoValueRefused | REFUSED | 7.1.5 [dcl.constexpr] p4: a member that is an object whose own member is left without a value
+struct M { int v; }; struct S { M m; constexpr S() { } }; int main() { return 0; }
+
+### DclConstexprMemberUnionNoValueRefused | REFUSED | 7.1.5 [dcl.constexpr] p4: a member that is a union with a name
+union M { int v; char c; }; struct S { M m; constexpr S() { } }; int main() { return 0; }
+
+### DclConstexprMemberArrayNoValueRefused | REFUSED | 7.1.5 [dcl.constexpr] p4: an array of objects
+struct M { int v; }; struct S { M m[2]; constexpr S() { } }; int main() { return 0; }
+
+### DclConstexprBaseNoValueRefused | REFUSED | 7.1.5 [dcl.constexpr] p4: a base
+struct M { int v; }; struct S : M { constexpr S() { } }; int main() { return 0; }
+
+### DclConstexprInstanceNoValueRefused | REFUSED | 7.1.5 [dcl.constexpr] p6, p9: a constexpr variable of a class template's instance whose constructor leaves a member without a value
+template<class T> struct U { T i; constexpr U() { } }; int main() { constexpr U<int> u; return 0; }

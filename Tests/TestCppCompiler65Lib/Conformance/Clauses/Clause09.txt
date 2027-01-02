@@ -1540,3 +1540,36 @@ int main() { return sizeof(B) > 3; }
 struct T;
 struct B { T n; };
 int main() { return sizeof(B) > 3; }
+
+### ClassBitFieldUnnamedType | 5 | 9.6 [class.bit] p2, 14.6 [temp.res] p3: a bit-field without a name has a type, which may depend on a template parameter
+template<class T> struct C { typename T::type : 3; int k; }; struct X { typedef int type; }; int main() { C<X> c; c.k = 5; return c.k; }
+
+### ClassBitFieldNoTypeRefused | REFUSED | 9.6 [class.bit] p1: a name that is no type
+struct C { type : 3; }; int main() { return 0; }
+
+### ClassBitFieldNoTypeDependentRefused | REFUSED | 14.6 [temp.res] p3: one that depends on a template parameter, without typename, in a template nothing makes an instance of
+template<class T> struct C { T::type : 3; }; int main() { return 0; }
+
+### ClassFieldHidesClass | 35 | 3.3.10 [basic.scope.hiding] p2: a member hides a class of its name that the same class declares, and one that only a base has a type of
+struct C { struct stat { int v; }; int stat; }; struct S { typedef int type; }; struct D : S { char type; int g() { type = 3; return type; } }; int main() { C c; c.stat = 5; struct C::stat s; s.v = 0; D d; return c.stat + s.v + d.g() * 10; }
+
+### ClassFieldNamedAsTypedefRefused | REFUSED | 3.3.1 [basic.scope.declarative] p4, 9.2 [class.mem] p1: a data member of a typedef's name
+struct C { typedef int type; int type; }; int main() { return 0; }
+
+### ClassTypedefNamedAsFieldRefused | REFUSED | 3.3.1 [basic.scope.declarative] p4: a typedef of a data member's name
+struct C { int type; typedef int type; }; int main() { return 0; }
+
+### ClassFunctionNamedAsTypedefRefused | REFUSED | 3.3.1 [basic.scope.declarative] p4: a member function of a typedef's name
+struct C { typedef int type; void type(); }; int main() { return 0; }
+
+### ClassFieldNamedAsTypedefTemplateRefused | REFUSED | 3.3.1 [basic.scope.declarative] p4: in a class template nothing makes an instance of
+template<class T> struct C { typedef T type; T type; }; int main() { return 0; }
+
+### ClassTypedefNamedAsUsingRefused | REFUSED | 7.3.3 [namespace.udecl] p10: a typedef of the name that a using-declaration names
+struct S { typedef int type; }; struct C : S { using S::type; typedef char type; }; int main() { return 0; }
+
+### ClassFieldNamedAsUsingTypeRefused | REFUSED | 7.3.3 [namespace.udecl] p10: a data member of the name of a type that it names
+struct S { typedef int type; }; struct C : S { using S::type; int type; }; int main() { return 0; }
+
+### ClassFieldNamedAsUsingFieldRefused | REFUSED | 7.3.3 [namespace.udecl] p10: a data member of the name of one that it names
+struct S { int f; }; struct C : S { using S::f; int f; }; int main() { return 0; }

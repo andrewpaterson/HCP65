@@ -94,6 +94,8 @@ public:
 	void					SetListingDirectory(const char* szDirectory);
 	void					SetLayoutsFile(const char* szFile);
 	bool					SetSpillDirectory(const char* szDirectory, lsize uiCacheSize);
+	void					SetUnitsDirectory(const char* szDirectory, const char* szMadeWith, bool bRead = true);
+	void					SetLibraryDirectory(const char* szLibrary, const char* szDirectory);
 	void					SetLazyHeaders(bool bLazyHeaders);
 	void					SetJobs(CJobs* pcJobs);
 	void					SetUnitReports(bool bUnitReports);
@@ -108,6 +110,10 @@ public:
 	size					NumLazyLoaded(void) const;
 	size					NumLazyRead(void) const;
 	size					NumCompiledAgain(void) const;
+	bool					ReusesUnits(void);
+	//noinspection UnusedLibraryFunction: TestCppCompiler65Lib asks.
+	size					NumCompiles(void) const;
+	size					NumReused(void) const;
 	void					SetHeaderCache(bool bHeaderCache);
 	void					SetProjectPlatform(const char* szPlatform);
 	const CPPHeaderCache*	GetHeaderCache(void) const;

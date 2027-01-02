@@ -233,6 +233,9 @@ public:
 
 	bool				Write(CAbstractFile* pcFile);
 	bool				WriteBytes(CArrayUint8* pacDest);
+#ifdef ASM65_OBJECT_INTERFACE
+	bool				ReadBytes(void* pvBytes, size uiLength);	//As WriteBytes made them.
+#endif
 	bool				Read(CAbstractFile* pcFile);
 	bool				ReadChunks(CChunkFile* pcChunkFile);	//From a chunk file opened for reading (Read's, or one without hashes).
 	void				SetSkipSectionBytes(bool bSkip);		//Read leaves sections' bytes in the file (iBytesPosition, uiNumBytes), unhashed.

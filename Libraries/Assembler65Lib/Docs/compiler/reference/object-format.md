@@ -15,8 +15,10 @@ The compiler writes a unit as assembly text, and the assembler makes an object o
 hand-written `.asm` file is assembled the same way.  The `.lst` [listings](listings.md) aren't part of
 this: they are copies of the assembly for a person to read, and nothing assembles them.
 
-A build keeps its units' objects in memory and never writes them to files.  The format is on disk in
-what a link writes, as these are objects too:
+`hcp65build` links its units' objects from memory, and writes each to a file, named after its source
+(`Chars-0123456789ABCDEF.o65`), in a folder beside the program for the next build, and a library's
+units in one beside the library for other programs' builds
+([Building Programs](../building.md)).  What a link writes are objects too:
 
 | File | Is an object with |
 |---|---|
@@ -389,4 +391,4 @@ A library ([`CAsm65Library`]) is a pack file
 | `Library` | The string `Asm65Library`, the version, 1 (int32), the library's name (string), and the number of objects (int32) |
 | `Objects/0`, `Objects/1` ... | Each object, as this page describes |
 
-As with objects, builds make their libraries in memory: only the tests write one to a file.
+Builds make their libraries in memory: only the tests write one to a file.

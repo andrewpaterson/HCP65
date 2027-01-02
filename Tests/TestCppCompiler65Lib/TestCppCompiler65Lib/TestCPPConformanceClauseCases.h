@@ -14168,6 +14168,37 @@ static const SConformanceCase gasConformanceClause7[] =
 		"DclConstexprAnonymousUnionAssignedRefused", CONFORMANCE_REFUSED,
 		"struct S { union { int i; char c; }; constexpr S(int n) { i = n; } }; int main() { return 0; }\n"
 	},
+	//7.1.5 [dcl.constexpr] p4, p6: each part is made by a constexpr constructor, by its members' own initialisers, with nothing in it, or by m() and M(), which zero it; a class template's instance that leaves one without a value makes an object that is no constant
+	{
+		"DclConstexprPartsHaveValues", 13,
+		"struct A { int v; constexpr A() : v(1) { } }; struct E { }; struct M { int v; }; struct W { int v = 2; }; struct S : M { A a; E e; M m; W w; constexpr S() : M(), m() { } }; template<class T> struct U { T i; constexpr U() { } };\n"
+		"int main() { constexpr S s; U<int> u; u.i = 10; return s.v + s.a.v + s.m.v + s.w.v + u.i; }\n"
+	},
+	//7.1.5 [dcl.constexpr] p4: a member that is an object whose own member is left without a value
+	{
+		"DclConstexprMemberNoValueRefused", CONFORMANCE_REFUSED,
+		"struct M { int v; }; struct S { M m; constexpr S() { } }; int main() { return 0; }\n"
+	},
+	//7.1.5 [dcl.constexpr] p4: a member that is a union with a name
+	{
+		"DclConstexprMemberUnionNoValueRefused", CONFORMANCE_REFUSED,
+		"union M { int v; char c; }; struct S { M m; constexpr S() { } }; int main() { return 0; }\n"
+	},
+	//7.1.5 [dcl.constexpr] p4: an array of objects
+	{
+		"DclConstexprMemberArrayNoValueRefused", CONFORMANCE_REFUSED,
+		"struct M { int v; }; struct S { M m[2]; constexpr S() { } }; int main() { return 0; }\n"
+	},
+	//7.1.5 [dcl.constexpr] p4: a base
+	{
+		"DclConstexprBaseNoValueRefused", CONFORMANCE_REFUSED,
+		"struct M { int v; }; struct S : M { constexpr S() { } }; int main() { return 0; }\n"
+	},
+	//7.1.5 [dcl.constexpr] p6, p9: a constexpr variable of a class template's instance whose constructor leaves a member without a value
+	{
+		"DclConstexprInstanceNoValueRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct U { T i; constexpr U() { } }; int main() { constexpr U<int> u; return 0; }\n"
+	},
 	//7.3.1.1 [namespace.unnamed] p1, 17.6.4.3.2 [global.names] p1: an unnamed namespace and a namespace named Unnamed0 are two namespaces in one unit, their x and F two of each
 	{
 		"DclUnnamedNamespaceBesideUnnamed0", 7,
@@ -19540,6 +19571,61 @@ static const SConformanceCase gasConformanceClause9[] =
 		"struct B { T n; };\n"
 		"int main() { return sizeof(B) > 3; }\n"
 	},
+	//9.6 [class.bit] p2, 14.6 [temp.res] p3: a bit-field without a name has a type, which may depend on a template parameter
+	{
+		"ClassBitFieldUnnamedType", 5,
+		"template<class T> struct C { typename T::type : 3; int k; }; struct X { typedef int type; }; int main() { C<X> c; c.k = 5; return c.k; }\n"
+	},
+	//9.6 [class.bit] p1: a name that is no type
+	{
+		"ClassBitFieldNoTypeRefused", CONFORMANCE_REFUSED,
+		"struct C { type : 3; }; int main() { return 0; }\n"
+	},
+	//14.6 [temp.res] p3: one that depends on a template parameter, without typename, in a template nothing makes an instance of
+	{
+		"ClassBitFieldNoTypeDependentRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct C { T::type : 3; }; int main() { return 0; }\n"
+	},
+	//3.3.10 [basic.scope.hiding] p2: a member hides a class of its name that the same class declares, and one that only a base has a type of
+	{
+		"ClassFieldHidesClass", 35,
+		"struct C { struct stat { int v; }; int stat; }; struct S { typedef int type; }; struct D : S { char type; int g() { type = 3; return type; } }; int main() { C c; c.stat = 5; struct C::stat s; s.v = 0; D d; return c.stat + s.v + d.g() * 10; }\n"
+	},
+	//3.3.1 [basic.scope.declarative] p4, 9.2 [class.mem] p1: a data member of a typedef's name
+	{
+		"ClassFieldNamedAsTypedefRefused", CONFORMANCE_REFUSED,
+		"struct C { typedef int type; int type; }; int main() { return 0; }\n"
+	},
+	//3.3.1 [basic.scope.declarative] p4: a typedef of a data member's name
+	{
+		"ClassTypedefNamedAsFieldRefused", CONFORMANCE_REFUSED,
+		"struct C { int type; typedef int type; }; int main() { return 0; }\n"
+	},
+	//3.3.1 [basic.scope.declarative] p4: a member function of a typedef's name
+	{
+		"ClassFunctionNamedAsTypedefRefused", CONFORMANCE_REFUSED,
+		"struct C { typedef int type; void type(); }; int main() { return 0; }\n"
+	},
+	//3.3.1 [basic.scope.declarative] p4: in a class template nothing makes an instance of
+	{
+		"ClassFieldNamedAsTypedefTemplateRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct C { typedef T type; T type; }; int main() { return 0; }\n"
+	},
+	//7.3.3 [namespace.udecl] p10: a typedef of the name that a using-declaration names
+	{
+		"ClassTypedefNamedAsUsingRefused", CONFORMANCE_REFUSED,
+		"struct S { typedef int type; }; struct C : S { using S::type; typedef char type; }; int main() { return 0; }\n"
+	},
+	//7.3.3 [namespace.udecl] p10: a data member of the name of a type that it names
+	{
+		"ClassFieldNamedAsUsingTypeRefused", CONFORMANCE_REFUSED,
+		"struct S { typedef int type; }; struct C : S { using S::type; int type; }; int main() { return 0; }\n"
+	},
+	//7.3.3 [namespace.udecl] p10: a data member of the name of one that it names
+	{
+		"ClassFieldNamedAsUsingFieldRefused", CONFORMANCE_REFUSED,
+		"struct S { int f; }; struct C : S { using S::f; int f; }; int main() { return 0; }\n"
+	},
 	//9.2 [class.mem] p9: a member array without a bound is incomplete, so it isn't a member, last or not
 	{
 		"ClassMemberFlexibleArrayRefused", CONFORMANCE_REFUSED,
@@ -20960,6 +21046,36 @@ static const SConformanceCase gasConformanceClause10[] =
 		"struct A { int f(int) { return 1; } }; struct D { template<class U> int f(U u) { return 5; } }; struct G { template<class U> int f(U* u) { return 6; } };\n"
 		"struct C : A, D, G { using D::f; using G::f; }; int main() { C c; int i = 0; int (C::*p)(int) = &C::f; return (c.*p)(2) + c.f(&i) * 10 + c.f(i) * 100; }\n"
 	},
+	//10.3 [class.virtual] p16: a deleted function overrides a deleted one, a destructor that the compiler deletes too
+	{
+		"DerivedDeletedOverridesDeleted", 3,
+		"struct B { virtual void f() = delete; virtual ~B() = delete; }; struct D : B { void f() = delete; }; int main() { D* d = 0; return d ? 0 : 3; }\n"
+	},
+	//10.3 [class.virtual] p16: a deleted function overrides one that isn't
+	{
+		"DerivedDeletedOverridesRefused", CONFORMANCE_REFUSED,
+		"struct B { virtual void f(); }; struct D : B { void f() = delete; }; int main() { return 0; }\n"
+	},
+	//10.3 [class.virtual] p16: and one that isn't overrides a deleted one
+	{
+		"DerivedOverridesDeletedRefused", CONFORMANCE_REFUSED,
+		"struct B { virtual void f() = delete; }; struct D : B { void f(); }; int main() { return 0; }\n"
+	},
+	//10.3 [class.virtual] p16: a destructor declared = delete
+	{
+		"DerivedDeletedDestructorOverridesRefused", CONFORMANCE_REFUSED,
+		"struct B { virtual ~B(); }; struct D : B { ~D() = delete; }; int main() { return 0; }\n"
+	},
+	//10.3 [class.virtual] p16, 12.4 [class.dtor] p5: one the compiler deletes, as it can't destroy a member
+	{
+		"DerivedImplicitDestructorOverridesRefused", CONFORMANCE_REFUSED,
+		"struct M { ~M() = delete; }; struct B { virtual ~B(); }; struct D : B { M m; }; int main() { return 0; }\n"
+	},
+	//10.3 [class.virtual] p16: in a class template's instance, whose base is the argument
+	{
+		"DerivedDeletedOverridesInstanceRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct D : T { void f() = delete; }; struct B { virtual void f(); }; int main() { D<B>* d = 0; return sizeof(D<B>) == 0; }\n"
+	},
 	//10 [class.derived] p4: a base-specifier followed by an ellipsis is a pack expansion, a base for each of the pack's classes
 	{
 		"DerivedPackExpansionBases", 7,
@@ -21917,6 +22033,52 @@ static const SConformanceCase gasConformanceClause11[] =
 	{
 		"AccessStaticMemberProtectedBaseObjectRefused", CONFORMANCE_REFUSED,
 		"class B { protected: B() { } }; class X : public B { static B s; }; B X::s; int main() { return 0; }\n"
+	},
+	//12.8 [class.copy] p32, 11 [class.access] p4: a member function returns an object by its class's private defaulted copy constructor
+	{
+		"AccessDefaultedCopyReturned", 6,
+		"class X { X(const X&) = default; public: X() : v(6) { } int v; static X F(X& r) { return r; } }; int main() { X x; return X::F(x).v; }\n"
+	},
+	//12.8 [class.copy] p32, 11 [class.access] p4: another function doesn't
+	{
+		"AccessDefaultedCopyReturnedRefused", CONFORMANCE_REFUSED,
+		"class X { X(const X&) = default; public: X() { } int v; }; X g; X F() { return g; } int main() { return 0; }\n"
+	},
+	//12.8 [class.copy] p32, 11 [class.access] p4: nor by a protected one, through a reference
+	{
+		"AccessDefaultedCopyReturnedProtectedRefused", CONFORMANCE_REFUSED,
+		"class X { protected: X(const X&) = default; public: X() { } int v; }; X g; X F() { X& r = g; return r; } int main() { return 0; }\n"
+	},
+	//12.8 [class.copy] p31, p32: nor a local, whose copy may be left out
+	{
+		"AccessDefaultedCopyReturnedLocalRefused", CONFORMANCE_REFUSED,
+		"class X { X(const X&) = default; public: X() { } int v; }; X F() { X x; return x; } int main() { return 0; }\n"
+	},
+	//12.8 [class.copy] p32: a local is moved, by a private move constructor, though the copy constructor is public
+	{
+		"AccessDefaultedMoveReturnedRefused", CONFORMANCE_REFUSED,
+		"class X { X(X&&) = default; public: X() { } X(const X&) = default; int v; }; X F() { X x; return x; } int main() { return 0; }\n"
+	},
+	//11.3 [class.friend] p3: a friend that is a type is a class, a typedef, a type that is no class, a template's parameter, or a class named with its key, which may be the first that is said of it
+	{
+		"AccessFriendTypes", 4,
+		"struct X; typedef X Y; class C { friend X; friend Y; friend int; friend struct Z; friend class W; int v; public: C() : v(4) { } }; template<class T> struct D { friend T; friend typename T::X; friend struct T::Y; };\n"
+		"struct Z { int g(C& c) { return c.v; } }; int main() { C c; Z z; return z.g(c); }\n"
+	},
+	//11.3 [class.friend] p3: a name that is none
+	{
+		"AccessFriendNameNotDeclaredRefused", CONFORMANCE_REFUSED,
+		"struct C { friend X; }; int main() { return 0; }\n"
+	},
+	//11.3 [class.friend] p3: a variable's
+	{
+		"AccessFriendNameOfVariableRefused", CONFORMANCE_REFUSED,
+		"int X; struct C { friend X; }; int main() { return 0; }\n"
+	},
+	//14.6 [temp.res] p3, 11.3 [class.friend] p3: one that depends on a template parameter, without typename
+	{
+		"AccessFriendNameDependentRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct C { friend T::X; }; int main() { return 0; }\n"
 	},
 	//11 [class.access] p4: access is checked on the function overload resolution chooses, so a public overload is called beside a private one
 	{
@@ -23434,6 +23596,42 @@ static const SConformanceCase gasConformanceClause12[] =
 	{
 		"SpecialInitBaseAnonymousUnionRefused", CONFORMANCE_REFUSED,
 		"struct B { union { int i; char c; }; }; struct A : B { A() : i(6) { } }; int main() { A a; return a.i; }\n"
+	},
+	//12.4 [class.dtor] p11, 7.1.6.2 [dcl.type.simple] p5: the class's own functions and friends make objects without a name of a class whose destructor is private; new makes one anywhere, and decltype's call makes none
+	{
+		"SpecialUnnamedDestroyed", 19,
+		"class X { public: int v; X(int n) : v(n) { } static int g(X x) { return x.v; } static int h() { X(1); const X& r = X(2); return g(X(3)) + r.v; } private: ~X() { } friend int k(); }; int k() { return X(4).v; }\n"
+		"struct Y { ~Y() = delete; int v; }; Y F(); int main() { new X(5); return X::h() + k() + (sizeof(decltype(F())) == sizeof(int)) * 10; }\n"
+	},
+	//12.4 [class.dtor] p11: a temporary of a class whose destructor is private
+	{
+		"SpecialUnnamedPrivateDestructorRefused", CONFORMANCE_REFUSED,
+		"class X { ~X(); }; int main() { X(); return 0; }\n"
+	},
+	//12.4 [class.dtor] p11: or deleted
+	{
+		"SpecialUnnamedDeletedDestructorRefused", CONFORMANCE_REFUSED,
+		"struct X { ~X() = delete; }; int main() { X(); return 0; }\n"
+	},
+	//12.4 [class.dtor] p11, 12.2 [class.temporary] p5: one that a reference is bound to
+	{
+		"SpecialUnnamedReferenceRefused", CONFORMANCE_REFUSED,
+		"class X { ~X(); }; int main() { const X& r = X(); return 0; }\n"
+	},
+	//12.4 [class.dtor] p11, 5.2.2 [expr.call] p4: a parameter of the class
+	{
+		"SpecialUnnamedArgumentRefused", CONFORMANCE_REFUSED,
+		"class X { ~X(); }; void F(X); void G(X* p) { F(*p); } int main() { return 0; }\n"
+	},
+	//12.4 [class.dtor] p11, 5.2.2 [expr.call] p11: what a function returns
+	{
+		"SpecialUnnamedResultRefused", CONFORMANCE_REFUSED,
+		"struct X { ~X() = delete; }; X F(); int main() { F(); return 0; }\n"
+	},
+	//12.2 [class.temporary] p1: what return makes where the result is
+	{
+		"SpecialUnnamedReturnRefused", CONFORMANCE_REFUSED,
+		"class X { ~X(); }; X F() { return X(); } int main() { return 0; }\n"
 	},
 	//12.6 [class.init] p3, 8.5.1 [dcl.init.aggr] p7: an array's objects made in order, by the constructors their initialisers choose and the default one for the rest
 	{
@@ -25079,6 +25277,76 @@ static const SConformanceCase gasConformanceClause12[] =
 		"SpecialInheritedWithTypenameIndirectRefused", CONFORMANCE_REFUSED,
 		"template<class T> struct A { int v; A(int n) : v(n) { } }; template<class T> struct B : A<T> { B(int n) : A<T>(n) { } }; template<class T> struct C : B<T> { using typename A<T>::A; }; int main() { C<int> c(3); return c.v; }\n"
 	},
+	//8.5 [dcl.init] p17, 8.5.2 [dcl.init.string] p1: an array member is given its elements in braces, a string, or nothing, which zeroes it
+	{
+		"SpecialMemInitialiserArray", 235,
+		"struct X { int v; X(int n) : v(n) { } }; struct N { int z[2]; char s[4]; X t[2]; N() : z(), s{\"abc\"}, t{3, 5} { } }; struct P { char s[4]; P() : s(\"ab\") { } };\n"
+		"int main() { N n; P p; return n.t[1].v + n.t[0].v * 10 + n.z[0] + n.z[1] + (n.s[1] == 'b') * 100 + (p.s[1] == 'b') * 100; }\n"
+	},
+	//8.5 [dcl.init] p17: objects in parentheses
+	{
+		"SpecialMemInitialiserArrayObjectsRefused", CONFORMANCE_REFUSED,
+		"struct X { int v; X(int n) : v(n) { } X() : v(0) { } }; struct N { X t[2]; N() : t(3, 5) { } }; int main() { return 0; }\n"
+	},
+	//8.5 [dcl.init] p17: nor numbers
+	{
+		"SpecialMemInitialiserArrayNumbersRefused", CONFORMANCE_REFUSED,
+		"struct N { int t[2]; N() : t(3, 5) { } }; int main() { return 0; }\n"
+	},
+	//8.5 [dcl.init] p17: in a class template's instance
+	{
+		"SpecialMemInitialiserArrayInstanceRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct N { T t[2]; N() : t(3, 5) { } }; int main() { N<int> n; return 0; }\n"
+	},
+	//8.4.3 [dcl.fct.def.delete] p2, 12.4 [class.dtor] p12: an object of a class whose operator delete is deleted is made and destroyed, by ::delete too, and a virtual destructor uses its class's own private one
+	{
+		"SpecialDeletedOperatorDeleteUnused", 143,
+		"struct S { static void operator delete(void*) = delete; ~S() { } int v; }; class T { static void operator delete(void*) { } public: virtual ~T() { } int v; };\n"
+		"int main() { S s; s.v = 3; S* p = new S; p->v = 4; T t; t.v = 5; int n = s.v + p->v * 10 + t.v * 20; ::delete p; return n; }\n"
+	},
+	//8.4.3 [dcl.fct.def.delete] p2: delete of a class whose operator delete is deleted
+	{
+		"SpecialDeletedOperatorDeleteRefused", CONFORMANCE_REFUSED,
+		"struct S { static void operator delete(void*) = delete; }; int main() { S* p = 0; delete p; return 0; }\n"
+	},
+	//8.4.3 [dcl.fct.def.delete] p2: delete[] of one whose operator delete[] is
+	{
+		"SpecialDeletedOperatorDeleteArrayRefused", CONFORMANCE_REFUSED,
+		"struct S { static void operator delete[](void*) = delete; }; int main() { S* p = 0; delete[] p; return 0; }\n"
+	},
+	//12.4 [class.dtor] p12: a virtual destructor defined in such a class
+	{
+		"SpecialDeletedOperatorDeleteVirtualRefused", CONFORMANCE_REFUSED,
+		"struct S { static void operator delete(void*) = delete; virtual ~S() { } }; int main() { return 0; }\n"
+	},
+	//12.4 [class.dtor] p12: or outside it
+	{
+		"SpecialDeletedOperatorDeleteOutsideRefused", CONFORMANCE_REFUSED,
+		"struct S { static void operator delete(void*) = delete; virtual ~S(); }; S::~S() { } int main() { return 0; }\n"
+	},
+	//12.4 [class.dtor] p5, p12: a class whose base has a private operator delete and a virtual destructor can't be destroyed
+	{
+		"SpecialVirtualDestructorPrivateDeleteRefused", CONFORMANCE_REFUSED,
+		"class S { static void operator delete(void*); public: virtual ~S(); }; struct D : S { }; int main() { D d; return 0; }\n"
+	},
+	//12.4 [class.dtor] p12, 10.2 [class.member.lookup] p8: one of two bases' that is found in both
+	{
+		"SpecialVirtualDestructorTwoDeletesRefused", CONFORMANCE_REFUSED,
+		"class A { protected: static void operator delete(void*) { } }; class B { protected: static void operator delete(void*) { } }; struct D : A, B { virtual ~D() { } }; int main() { D d; return 0; }\n"
+	},
+	//8.5 [dcl.init] p8, 8.4.2 [dcl.fct.def.default] p5: M(), M{}, an array's (), a member's and a base's zero an object whose default constructor is = default in its class, in memory that held something else; M alone doesn't, nor M() where the constructor is the program's, or = default after the class
+	{
+		"SpecialDefaultedConstructorZeroed", 61,
+		"struct M { int v; M() = default; M(int n) : v(n) { } }; struct S : M { M m; S() : M(), m{} { } }; struct W { int v; W() { } }; struct A { int v; A(); }; A::A() = default; alignas(8) char mem[32]; void* operator new(decltype(sizeof(0)), void* p) { return p; } void* operator new[](decltype(sizeof(0)), void* p) { return p; }\n"
+		"void Fill() { for (int i = 0; i < 32; i++) mem[i] = 7; } int main() { int r = 0; Fill(); r += (new (mem) M())->v; Fill(); r += (new (mem) M{})->v; Fill(); M* a = new (mem) M[3](); r += a[0].v | a[2].v; Fill(); S* s = new (mem) S; r += s->v | s->m.v;\n"
+		"constexpr M c = M(); r += c.v + 40; Fill(); r += (new (mem) M)->v & 255; Fill(); r += (new (mem) W())->v & 255; Fill(); return r + ((new (mem) A())->v & 255); }\n"
+	},
+	//12.6.2 [class.base.init] p7, 8.5 [dcl.init] p8: M() and N{} of a base whose class has no constructor zero its members, in memory that held something else, and an empty base changes none of the others
+	{
+		"SpecialMemInitialiserBaseZeroed", 58,
+		"struct M { int v; int u; }; struct E { }; struct N { int w; }; struct S : M, E, N { int z; S() : M(), E(), N{}, z(8) { } S(int n) : M{ n, 0 }, E(), N() { z = 0; } }; alignas(8) char mem[32]; void* operator new(decltype(sizeof(0)), void* p) { return p; }\n"
+		"int main() { for (int i = 0; i < 32; i++) mem[i] = 7; S* s = new (mem) S; int a = s->v + s->u + s->w + s->z; for (int i = 0; i < 32; i++) mem[i] = 7; s = new (mem) S(5); return a + (s->v + s->w) * 10; }\n"
+	},
 	//14.5.2 [temp.mem] p5, p8, 12.3.2 [class.conv.fct] p1: a conversion function template converts to each type asked for, deduced from it
 	{
 		"SpecialConversionFunctionTemplate", 15,
@@ -25626,6 +25894,41 @@ static const SConformanceCase gasConformanceClause12[] =
 		"struct P { int p; };\n"
 		"struct Q { int q; };\n"
 		"int main() { P p = { 1 }; Q q = { 2 }; M<P, Q> m(p, q); return m.p + m.q + m.n; }\n"
+	},
+	//12.6.2 [class.base.init] p8: a constructor that is only declared, and a class template's that isn't used, may leave out a part that can't be made without arguments
+	{
+		"SpecialUncalledLeftOutTaken", 5,
+		"struct X { int v; X(int n) : v(n) { } }; struct Y { X x; Y(); Y(int) : x(1) { } }; template<class T> struct Z { X x; Z() { } Z(int n) : x(n) { } }; int main() { Y y(0); Z<int> z(4); return y.x.v + z.x.v; }\n"
+	},
+	//12.6.2 [class.base.init] p8: a member without a default constructor
+	{
+		"SpecialUncalledLeftOutMemberRefused", CONFORMANCE_REFUSED,
+		"struct X { X(int); }; struct Y { X x; Y() { } }; int main() { return 0; }\n"
+	},
+	//12.6.2 [class.base.init] p8, 11 [class.access] p4: one whose default constructor is private
+	{
+		"SpecialUncalledLeftOutPrivateRefused", CONFORMANCE_REFUSED,
+		"class X { X(); }; struct Y { X x; Y() { } }; int main() { return 0; }\n"
+	},
+	//12.6.2 [class.base.init] p8: a base without one
+	{
+		"SpecialUncalledLeftOutBaseRefused", CONFORMANCE_REFUSED,
+		"struct X { X(int); }; struct Y : X { Y() { } }; int main() { return 0; }\n"
+	},
+	//12.6.2 [class.base.init] p8: a virtual base of a base, which the class makes itself
+	{
+		"SpecialUncalledLeftOutVirtualBaseRefused", CONFORMANCE_REFUSED,
+		"struct X { X(int); }; struct V : virtual X { V() : X(1) { } }; struct Y : V { Y() { } }; int main() { return 0; }\n"
+	},
+	//12.6.2 [class.base.init] p8: an array member's elements
+	{
+		"SpecialUncalledLeftOutArrayRefused", CONFORMANCE_REFUSED,
+		"struct X { X(int); }; struct Y { X x[2]; Y() { } }; int main() { return 0; }\n"
+	},
+	//12.6.2 [class.base.init] p8: in a constructor defined outside its class
+	{
+		"SpecialUncalledLeftOutOutsideRefused", CONFORMANCE_REFUSED,
+		"struct X { X(int); }; struct Y { X x; Y(); }; Y::Y() { } int main() { return 0; }\n"
 	},
 };
 
@@ -35342,6 +35645,37 @@ static const SConformanceCase gasConformanceClause14[] =
 	{
 		"TempTemplateArgumentPackDefaultRefused", CONFORMANCE_REFUSED,
 		"template<class... T> struct P { }; template<template<class> class X = P> struct U { }; int main() { U<> u; return 0; }\n"
+	},
+	//8.5.3 [dcl.init.ref] p5, 14.8.2.1 [temp.deduct.call] p3: a parameter B<T>&& takes a temporary, and a named object goes to an overload that takes it; T&& takes either
+	{
+		"TempRvalueParameter", 201,
+		"template<class T> struct B { }; template<class T> int F(B<T>&& b) { return 1; } template<class T> int F(const B<T>& b) { return 2; } template<class T> int G(T&& b) { return 3; } template<class T> int H(T*&& p) { return 4; }\n"
+		"int main() { B<int> b; int i = 0; return F(B<int>()) + F(b) * 10 + G(b) * 20 + H(&i) * 30; }\n"
+	},
+	//8.5.3 [dcl.init.ref] p5: a named object given for B<T>&&
+	{
+		"TempRvalueParameterNamedRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct B { }; template<class T> int F(B<T>&& b) { return 1; } int main() { B<int> b; return F(b); }\n"
+	},
+	//8.5.3 [dcl.init.ref] p5: a named pointer given for T*&&
+	{
+		"TempRvalueParameterPointerRefused", CONFORMANCE_REFUSED,
+		"template<class T> int F(T*&& b) { return 1; } int main() { int b = 0; int* p = &b; return F(p); }\n"
+	},
+	//8.5.3 [dcl.init.ref] p5: to a member function template
+	{
+		"TempRvalueParameterMemberRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct B { }; struct S { template<class T> int F(B<T>&& b) { return 1; } }; int main() { B<int> b; S s; return s.F(b); }\n"
+	},
+	//8.5.3 [dcl.init.ref] p5: to a constructor template
+	{
+		"TempRvalueParameterConstructorRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct B { }; struct S { template<class T> S(B<T>&& b) { } }; int main() { B<int> b; S s(b); return 0; }\n"
+	},
+	//5 [expr] p5, 8.5.3 [dcl.init.ref] p5: a parameter that is an rvalue reference is itself a named object
+	{
+		"TempRvalueParameterPassedOnRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct B { }; template<class T> int F(B<T>&& b) { return 1; } template<class T> int G(B<T>&& b) { return F(b); } int main() { return G(B<int>()); }\n"
 	},
 	//14.5.2 [temp.mem] p2: a local class has no member templates
 	{

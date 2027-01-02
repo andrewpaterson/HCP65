@@ -1293,3 +1293,47 @@ template<class T> struct G : B<T> { using typename B<T>::type; using typename B<
 
 ### SpecialInheritedWithTypenameIndirectRefused | REFUSED | 7.3.3 [namespace.udecl] p3: of a direct base only
 template<class T> struct A { int v; A(int n) : v(n) { } }; template<class T> struct B : A<T> { B(int n) : A<T>(n) { } }; template<class T> struct C : B<T> { using typename A<T>::A; }; int main() { C<int> c(3); return c.v; }
+
+### SpecialMemInitialiserArray | 235 | 8.5 [dcl.init] p17, 8.5.2 [dcl.init.string] p1: an array member is given its elements in braces, a string, or nothing, which zeroes it
+struct X { int v; X(int n) : v(n) { } }; struct N { int z[2]; char s[4]; X t[2]; N() : z(), s{"abc"}, t{3, 5} { } }; struct P { char s[4]; P() : s("ab") { } };
+int main() { N n; P p; return n.t[1].v + n.t[0].v * 10 + n.z[0] + n.z[1] + (n.s[1] == 'b') * 100 + (p.s[1] == 'b') * 100; }
+
+### SpecialMemInitialiserArrayObjectsRefused | REFUSED | 8.5 [dcl.init] p17: objects in parentheses
+struct X { int v; X(int n) : v(n) { } X() : v(0) { } }; struct N { X t[2]; N() : t(3, 5) { } }; int main() { return 0; }
+
+### SpecialMemInitialiserArrayNumbersRefused | REFUSED | 8.5 [dcl.init] p17: nor numbers
+struct N { int t[2]; N() : t(3, 5) { } }; int main() { return 0; }
+
+### SpecialMemInitialiserArrayInstanceRefused | REFUSED | 8.5 [dcl.init] p17: in a class template's instance
+template<class T> struct N { T t[2]; N() : t(3, 5) { } }; int main() { N<int> n; return 0; }
+
+### SpecialDeletedOperatorDeleteUnused | 143 | 8.4.3 [dcl.fct.def.delete] p2, 12.4 [class.dtor] p12: an object of a class whose operator delete is deleted is made and destroyed, by ::delete too, and a virtual destructor uses its class's own private one
+struct S { static void operator delete(void*) = delete; ~S() { } int v; }; class T { static void operator delete(void*) { } public: virtual ~T() { } int v; };
+int main() { S s; s.v = 3; S* p = new S; p->v = 4; T t; t.v = 5; int n = s.v + p->v * 10 + t.v * 20; ::delete p; return n; }
+
+### SpecialDeletedOperatorDeleteRefused | REFUSED | 8.4.3 [dcl.fct.def.delete] p2: delete of a class whose operator delete is deleted
+struct S { static void operator delete(void*) = delete; }; int main() { S* p = 0; delete p; return 0; }
+
+### SpecialDeletedOperatorDeleteArrayRefused | REFUSED | 8.4.3 [dcl.fct.def.delete] p2: delete[] of one whose operator delete[] is
+struct S { static void operator delete[](void*) = delete; }; int main() { S* p = 0; delete[] p; return 0; }
+
+### SpecialDeletedOperatorDeleteVirtualRefused | REFUSED | 12.4 [class.dtor] p12: a virtual destructor defined in such a class
+struct S { static void operator delete(void*) = delete; virtual ~S() { } }; int main() { return 0; }
+
+### SpecialDeletedOperatorDeleteOutsideRefused | REFUSED | 12.4 [class.dtor] p12: or outside it
+struct S { static void operator delete(void*) = delete; virtual ~S(); }; S::~S() { } int main() { return 0; }
+
+### SpecialVirtualDestructorPrivateDeleteRefused | REFUSED | 12.4 [class.dtor] p5, p12: a class whose base has a private operator delete and a virtual destructor can't be destroyed
+class S { static void operator delete(void*); public: virtual ~S(); }; struct D : S { }; int main() { D d; return 0; }
+
+### SpecialVirtualDestructorTwoDeletesRefused | REFUSED | 12.4 [class.dtor] p12, 10.2 [class.member.lookup] p8: one of two bases' that is found in both
+class A { protected: static void operator delete(void*) { } }; class B { protected: static void operator delete(void*) { } }; struct D : A, B { virtual ~D() { } }; int main() { D d; return 0; }
+
+### SpecialDefaultedConstructorZeroed | 61 | 8.5 [dcl.init] p8, 8.4.2 [dcl.fct.def.default] p5: M(), M{}, an array's (), a member's and a base's zero an object whose default constructor is = default in its class, in memory that held something else; M alone doesn't, nor M() where the constructor is the program's, or = default after the class
+struct M { int v; M() = default; M(int n) : v(n) { } }; struct S : M { M m; S() : M(), m{} { } }; struct W { int v; W() { } }; struct A { int v; A(); }; A::A() = default; alignas(8) char mem[32]; void* operator new(decltype(sizeof(0)), void* p) { return p; } void* operator new[](decltype(sizeof(0)), void* p) { return p; }
+void Fill() { for (int i = 0; i < 32; i++) mem[i] = 7; } int main() { int r = 0; Fill(); r += (new (mem) M())->v; Fill(); r += (new (mem) M{})->v; Fill(); M* a = new (mem) M[3](); r += a[0].v | a[2].v; Fill(); S* s = new (mem) S; r += s->v | s->m.v;
+constexpr M c = M(); r += c.v + 40; Fill(); r += (new (mem) M)->v & 255; Fill(); r += (new (mem) W())->v & 255; Fill(); return r + ((new (mem) A())->v & 255); }
+
+### SpecialMemInitialiserBaseZeroed | 58 | 12.6.2 [class.base.init] p7, 8.5 [dcl.init] p8: M() and N{} of a base whose class has no constructor zero its members, in memory that held something else, and an empty base changes none of the others
+struct M { int v; int u; }; struct E { }; struct N { int w; }; struct S : M, E, N { int z; S() : M(), E(), N{}, z(8) { } S(int n) : M{ n, 0 }, E(), N() { z = 0; } }; alignas(8) char mem[32]; void* operator new(decltype(sizeof(0)), void* p) { return p; }
+int main() { for (int i = 0; i < 32; i++) mem[i] = 7; S* s = new (mem) S; int a = s->v + s->u + s->w + s->z; for (int i = 0; i < 32; i++) mem[i] = 7; s = new (mem) S(5); return a + (s->v + s->w) * 10; }

@@ -839,6 +839,74 @@ size CCPP65Builder::NumCompiledAgain(void) const
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether units an earlier build compiled, and their listings, may be used
+// (SetUnitsDirectory): then what is in the listings' directory is left
+// there, and Compile deletes what is no such unit's.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCPP65Builder::ReusesUnits(void)
+{
+	return mcSchedule.ReusesUnits();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many times a unit was compiled, the first time or again.
+//
+//////////////////////////////////////////////////////////////////////////
+size CCPP65Builder::NumCompiles(void) const
+{
+	return mcSchedule.NumCompiles();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many units weren't compiled at all, their objects being an earlier
+// build's (SetUnitsDirectory, SetLibraryDirectory).
+//
+//////////////////////////////////////////////////////////////////////////
+size CCPP65Builder::NumReused(void) const
+{
+	return mcSchedule.NumReused();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The units' objects are kept in the folder szDirectory for the next build:
+// a unit that hasn't changed, and would be given the same by the others,
+// isn't compiled (CCPPUnitSchedule::SetUnitsDirectory).  The code is the
+// same.  szMadeWith is what the build is made with besides the units and the
+// builder's options: which compiler this is, and which profile
+// (SetFrameProfile).  Without bRead what is there isn't used, only replaced.
+// NULL for none.  Set it before compiling, in a program that has called
+// MemoryInit: the units are read back with their allocators, by name.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCPP65Builder::SetUnitsDirectory(const char* szDirectory, const char* szMadeWith, bool bRead)
+{
+	mcSchedule.SetUnitsDirectory(szDirectory, szMadeWith, bRead);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// With SetUnitsDirectory, the units of the library szLibrary are kept in
+// szDirectory too, for the builds of other programs that have the library
+// (CCPPUnitSchedule::SetLibraryDirectory).  The code is the same.  Set it
+// before compiling.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCPP65Builder::SetLibraryDirectory(const char* szLibrary, const char* szDirectory)
+{
+	mcSchedule.SetLibraryDirectory(szLibrary, szDirectory);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A header a unit preprocessed is kept, and the units after that include
 // it with the same macros get its output without preprocessing it
 // (CCPPPreprocessor::SetHeaderCache).  The code is the same.  On by default;
