@@ -327,4 +327,5 @@ cObject.Kill();
 | `SetBankSize(size)` | Keep sections from crossing a bank (for the W65C816) |
 
 An object is saved and loaded with [`CAsm65Object::Write`] and `Read`, and a library with
-[`CAsm65Library::Write`] and `Read`.
+[`CAsm65Library::Write`] and `Read`.  What is in the files, byte by byte, is on
+[Object File Format](../compiler/reference/object-format.md).

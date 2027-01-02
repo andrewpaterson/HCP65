@@ -150,6 +150,7 @@
   <ItemGroup>
     <None Include="Docs\compiler\assembler-w65c816.md" />
     <None Include="Docs\compiler\linker.md" />
+    <None Include="Docs\compiler\reference\object-format.md" />
     <None Include="Docs\65c64\assembler.md" />
     <None Include="Docs\65c64\linking.md" />
     <None Include="Docs\65c64\examples.md" />

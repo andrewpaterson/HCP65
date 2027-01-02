@@ -273,6 +273,9 @@
     <Filter Include="Source\Profile">
       <UniqueIdentifier>{7ff21917-9e61-4f4a-b9ab-4d5e3aa32e38}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Docs\compiler\reference">
+      <UniqueIdentifier>{20a044b0-2940-4996-98ce-1d83a81752d9}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Reference">
       <UniqueIdentifier>{db1aa5a1-e1d7-4d0e-a4d2-8c0baee5a93f}</UniqueIdentifier>
     </Filter>
@@ -283,6 +286,9 @@
     </None>
     <None Include="Docs\compiler\linker.md">
       <Filter>Docs\compiler</Filter>
+    </None>
+    <None Include="Docs\compiler\reference\object-format.md">
+      <Filter>Docs\compiler\reference</Filter>
     </None>
     <None Include="Docs\65c64\assembler.md">
       <Filter>Docs\65c64</Filter>

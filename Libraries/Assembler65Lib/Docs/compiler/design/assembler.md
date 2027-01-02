@@ -158,7 +158,8 @@ A [`CAsm65Object`] is one assembled unit:
 
 An object is a BaseLib chunk file, with chunks Header, Sections, Symbols, Relocations and Sources, then the debug
 records' own chunks; a library is a pack file holding "Library" (its name and how many objects) and each object's
-chunk file as "Objects/0", "Objects/1" and so on ([`CAsm65Object::Write`], [`CAsm65Library::Write`]).  The header is a
+chunk file as "Objects/0", "Objects/1" and so on ([`CAsm65Object::Write`], [`CAsm65Library::Write`]).  Every field is
+on [Object File Format](../reference/object-format.md).  The header is a
 magic name and a version, and reading wants that version exactly ([`ASM65_OBJECT_VERSION`], 6 since the debug
 records): nothing older is read, as every build assembles its objects again.  [`CAsm65Object::Read`] calls `ReadClose`
 even when `ReadOpen` failed, as that is what frees what a failed open allocated.

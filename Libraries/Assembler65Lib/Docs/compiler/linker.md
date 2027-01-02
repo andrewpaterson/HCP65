@@ -3,7 +3,8 @@
 Both processors' assemblers write the same object format ([`CAsm65Object`]), and one linker
 ([`CAsm65Linker`]) links them.  Sections, symbols, relocations, COMDAT, libraries, removing unused
 sections and lazy loading are described in [Objects and Linking](../65c64/linking.md); they work the
-same for the W65C816.
+same for the W65C816.  An object's bytes as a file are on
+[Object File Format](reference/object-format.md).
 
 ## What a compiled unit gives the linker
 

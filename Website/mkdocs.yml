@@ -123,6 +123,7 @@ nav:
           - Runtime Routines: compiler/reference/runtime.md
           - Start-up and Exit: compiler/reference/startup.md
           - Assembly Output: compiler/reference/output.md
+          - Object File Format: compiler/reference/object-format.md
           - Debug Records: compiler/reference/debug.md
           - Listings and Profiles: compiler/reference/listings.md
           - Lexical Conventions and the Preprocessor: compiler/reference/lexical.md
