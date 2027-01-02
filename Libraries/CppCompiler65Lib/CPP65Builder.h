@@ -95,6 +95,7 @@ public:
 	void					SetLayoutsFile(const char* szFile);
 	bool					SetSpillDirectory(const char* szDirectory, lsize uiCacheSize);
 	void					SetUnitsDirectory(const char* szDirectory, const char* szMadeWith, bool bRead = true);
+	void					SetLibraryDirectory(const char* szLibrary, const char* szDirectory);
 	void					SetLazyHeaders(bool bLazyHeaders);
 	void					SetJobs(CJobs* pcJobs);
 	void					SetUnitReports(bool bUnitReports);

@@ -16,7 +16,8 @@ hand-written `.asm` file is assembled the same way.  The `.lst` [listings](listi
 this: they are copies of the assembly for a person to read, and nothing assembles them.
 
 `hcp65build` links its units' objects from memory, and writes each to a file, named after its source
-(`Chars-0123456789ABCDEF.o65`), in a folder beside the program for the next build
+(`Chars-0123456789ABCDEF.o65`), in a folder beside the program for the next build, and a library's
+units in one beside the library for other programs' builds
 ([Building Programs](../building.md)).  What a link writes are objects too:
 
 | File | Is an object with |

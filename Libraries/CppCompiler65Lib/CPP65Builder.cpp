@@ -864,7 +864,7 @@ size CCPP65Builder::NumCompiles(void) const
 //////////////////////////////////////////////////////////////////////////
 //
 // How many units weren't compiled at all, their objects being an earlier
-// build's (SetUnitsDirectory).
+// build's (SetUnitsDirectory, SetLibraryDirectory).
 //
 //////////////////////////////////////////////////////////////////////////
 size CCPP65Builder::NumReused(void) const
@@ -888,6 +888,20 @@ size CCPP65Builder::NumReused(void) const
 void CCPP65Builder::SetUnitsDirectory(const char* szDirectory, const char* szMadeWith, bool bRead)
 {
 	mcSchedule.SetUnitsDirectory(szDirectory, szMadeWith, bRead);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// With SetUnitsDirectory, the units of the library szLibrary are kept in
+// szDirectory too, for the builds of other programs that have the library
+// (CCPPUnitSchedule::SetLibraryDirectory).  The code is the same.  Set it
+// before compiling.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCPP65Builder::SetLibraryDirectory(const char* szLibrary, const char* szDirectory)
+{
+	mcSchedule.SetLibraryDirectory(szLibrary, szDirectory);
 }
 
 
