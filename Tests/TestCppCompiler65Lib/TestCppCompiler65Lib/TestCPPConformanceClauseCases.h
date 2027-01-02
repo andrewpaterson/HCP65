@@ -14168,6 +14168,37 @@ static const SConformanceCase gasConformanceClause7[] =
 		"DclConstexprAnonymousUnionAssignedRefused", CONFORMANCE_REFUSED,
 		"struct S { union { int i; char c; }; constexpr S(int n) { i = n; } }; int main() { return 0; }\n"
 	},
+	//7.1.5 [dcl.constexpr] p4, p6: each part is made by a constexpr constructor, by its members' own initialisers, with nothing in it, or by m() and M(), which zero it; a class template's instance that leaves one without a value makes an object that is no constant
+	{
+		"DclConstexprPartsHaveValues", 13,
+		"struct A { int v; constexpr A() : v(1) { } }; struct E { }; struct M { int v; }; struct W { int v = 2; }; struct S : M { A a; E e; M m; W w; constexpr S() : M(), m() { } }; template<class T> struct U { T i; constexpr U() { } };\n"
+		"int main() { constexpr S s; U<int> u; u.i = 10; return s.v + s.a.v + s.m.v + s.w.v + u.i; }\n"
+	},
+	//7.1.5 [dcl.constexpr] p4: a member that is an object whose own member is left without a value
+	{
+		"DclConstexprMemberNoValueRefused", CONFORMANCE_REFUSED,
+		"struct M { int v; }; struct S { M m; constexpr S() { } }; int main() { return 0; }\n"
+	},
+	//7.1.5 [dcl.constexpr] p4: a member that is a union with a name
+	{
+		"DclConstexprMemberUnionNoValueRefused", CONFORMANCE_REFUSED,
+		"union M { int v; char c; }; struct S { M m; constexpr S() { } }; int main() { return 0; }\n"
+	},
+	//7.1.5 [dcl.constexpr] p4: an array of objects
+	{
+		"DclConstexprMemberArrayNoValueRefused", CONFORMANCE_REFUSED,
+		"struct M { int v; }; struct S { M m[2]; constexpr S() { } }; int main() { return 0; }\n"
+	},
+	//7.1.5 [dcl.constexpr] p4: a base
+	{
+		"DclConstexprBaseNoValueRefused", CONFORMANCE_REFUSED,
+		"struct M { int v; }; struct S : M { constexpr S() { } }; int main() { return 0; }\n"
+	},
+	//7.1.5 [dcl.constexpr] p6, p9: a constexpr variable of a class template's instance whose constructor leaves a member without a value
+	{
+		"DclConstexprInstanceNoValueRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct U { T i; constexpr U() { } }; int main() { constexpr U<int> u; return 0; }\n"
+	},
 	//7.3.1.1 [namespace.unnamed] p1, 17.6.4.3.2 [global.names] p1: an unnamed namespace and a namespace named Unnamed0 are two namespaces in one unit, their x and F two of each
 	{
 		"DclUnnamedNamespaceBesideUnnamed0", 7,
@@ -25226,6 +25257,19 @@ static const SConformanceCase gasConformanceClause12[] =
 	{
 		"SpecialVirtualDestructorTwoDeletesRefused", CONFORMANCE_REFUSED,
 		"class A { protected: static void operator delete(void*) { } }; class B { protected: static void operator delete(void*) { } }; struct D : A, B { virtual ~D() { } }; int main() { D d; return 0; }\n"
+	},
+	//8.5 [dcl.init] p8, 8.4.2 [dcl.fct.def.default] p5: M(), M{}, an array's (), a member's and a base's zero an object whose default constructor is = default in its class, in memory that held something else; M alone doesn't, nor M() where the constructor is the program's, or = default after the class
+	{
+		"SpecialDefaultedConstructorZeroed", 61,
+		"struct M { int v; M() = default; M(int n) : v(n) { } }; struct S : M { M m; S() : M(), m{} { } }; struct W { int v; W() { } }; struct A { int v; A(); }; A::A() = default; alignas(8) char mem[32]; void* operator new(decltype(sizeof(0)), void* p) { return p; } void* operator new[](decltype(sizeof(0)), void* p) { return p; }\n"
+		"void Fill() { for (int i = 0; i < 32; i++) mem[i] = 7; } int main() { int r = 0; Fill(); r += (new (mem) M())->v; Fill(); r += (new (mem) M{})->v; Fill(); M* a = new (mem) M[3](); r += a[0].v | a[2].v; Fill(); S* s = new (mem) S; r += s->v | s->m.v;\n"
+		"constexpr M c = M(); r += c.v + 40; Fill(); r += (new (mem) M)->v & 255; Fill(); r += (new (mem) W())->v & 255; Fill(); return r + ((new (mem) A())->v & 255); }\n"
+	},
+	//12.6.2 [class.base.init] p7, 8.5 [dcl.init] p8: M() and N{} of a base whose class has no constructor zero its members, in memory that held something else, and an empty base changes none of the others
+	{
+		"SpecialMemInitialiserBaseZeroed", 58,
+		"struct M { int v; int u; }; struct E { }; struct N { int w; }; struct S : M, E, N { int z; S() : M(), E(), N{}, z(8) { } S(int n) : M{ n, 0 }, E(), N() { z = 0; } }; alignas(8) char mem[32]; void* operator new(decltype(sizeof(0)), void* p) { return p; }\n"
+		"int main() { for (int i = 0; i < 32; i++) mem[i] = 7; S* s = new (mem) S; int a = s->v + s->u + s->w + s->z; for (int i = 0; i < 32; i++) mem[i] = 7; s = new (mem) S(5); return a + (s->v + s->w) * 10; }\n"
 	},
 	//14.5.2 [temp.mem] p5, p8, 12.3.2 [class.conv.fct] p1: a conversion function template converts to each type asked for, deduced from it
 	{

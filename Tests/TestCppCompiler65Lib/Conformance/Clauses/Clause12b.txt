@@ -1328,3 +1328,12 @@ class S { static void operator delete(void*); public: virtual ~S(); }; struct D 
 
 ### SpecialVirtualDestructorTwoDeletesRefused | REFUSED | 12.4 [class.dtor] p12, 10.2 [class.member.lookup] p8: one of two bases' that is found in both
 class A { protected: static void operator delete(void*) { } }; class B { protected: static void operator delete(void*) { } }; struct D : A, B { virtual ~D() { } }; int main() { D d; return 0; }
+
+### SpecialDefaultedConstructorZeroed | 61 | 8.5 [dcl.init] p8, 8.4.2 [dcl.fct.def.default] p5: M(), M{}, an array's (), a member's and a base's zero an object whose default constructor is = default in its class, in memory that held something else; M alone doesn't, nor M() where the constructor is the program's, or = default after the class
+struct M { int v; M() = default; M(int n) : v(n) { } }; struct S : M { M m; S() : M(), m{} { } }; struct W { int v; W() { } }; struct A { int v; A(); }; A::A() = default; alignas(8) char mem[32]; void* operator new(decltype(sizeof(0)), void* p) { return p; } void* operator new[](decltype(sizeof(0)), void* p) { return p; }
+void Fill() { for (int i = 0; i < 32; i++) mem[i] = 7; } int main() { int r = 0; Fill(); r += (new (mem) M())->v; Fill(); r += (new (mem) M{})->v; Fill(); M* a = new (mem) M[3](); r += a[0].v | a[2].v; Fill(); S* s = new (mem) S; r += s->v | s->m.v;
+constexpr M c = M(); r += c.v + 40; Fill(); r += (new (mem) M)->v & 255; Fill(); r += (new (mem) W())->v & 255; Fill(); return r + ((new (mem) A())->v & 255); }
+
+### SpecialMemInitialiserBaseZeroed | 58 | 12.6.2 [class.base.init] p7, 8.5 [dcl.init] p8: M() and N{} of a base whose class has no constructor zero its members, in memory that held something else, and an empty base changes none of the others
+struct M { int v; int u; }; struct E { }; struct N { int w; }; struct S : M, E, N { int z; S() : M(), E(), N{}, z(8) { } S(int n) : M{ n, 0 }, E(), N() { z = 0; } }; alignas(8) char mem[32]; void* operator new(decltype(sizeof(0)), void* p) { return p; }
+int main() { for (int i = 0; i < 32; i++) mem[i] = 7; S* s = new (mem) S; int a = s->v + s->u + s->w + s->z; for (int i = 0; i < 32; i++) mem[i] = 7; s = new (mem) S(5); return a + (s->v + s->w) * 10; }
