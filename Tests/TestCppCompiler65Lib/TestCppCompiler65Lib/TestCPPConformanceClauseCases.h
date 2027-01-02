@@ -23435,6 +23435,42 @@ static const SConformanceCase gasConformanceClause12[] =
 		"SpecialInitBaseAnonymousUnionRefused", CONFORMANCE_REFUSED,
 		"struct B { union { int i; char c; }; }; struct A : B { A() : i(6) { } }; int main() { A a; return a.i; }\n"
 	},
+	//12.4 [class.dtor] p11, 7.1.6.2 [dcl.type.simple] p5: the class's own functions and friends make objects without a name of a class whose destructor is private; new makes one anywhere, and decltype's call makes none
+	{
+		"SpecialUnnamedDestroyed", 19,
+		"class X { public: int v; X(int n) : v(n) { } static int g(X x) { return x.v; } static int h() { X(1); const X& r = X(2); return g(X(3)) + r.v; } private: ~X() { } friend int k(); }; int k() { return X(4).v; }\n"
+		"struct Y { ~Y() = delete; int v; }; Y F(); int main() { new X(5); return X::h() + k() + (sizeof(decltype(F())) == sizeof(int)) * 10; }\n"
+	},
+	//12.4 [class.dtor] p11: a temporary of a class whose destructor is private
+	{
+		"SpecialUnnamedPrivateDestructorRefused", CONFORMANCE_REFUSED,
+		"class X { ~X(); }; int main() { X(); return 0; }\n"
+	},
+	//12.4 [class.dtor] p11: or deleted
+	{
+		"SpecialUnnamedDeletedDestructorRefused", CONFORMANCE_REFUSED,
+		"struct X { ~X() = delete; }; int main() { X(); return 0; }\n"
+	},
+	//12.4 [class.dtor] p11, 12.2 [class.temporary] p5: one that a reference is bound to
+	{
+		"SpecialUnnamedReferenceRefused", CONFORMANCE_REFUSED,
+		"class X { ~X(); }; int main() { const X& r = X(); return 0; }\n"
+	},
+	//12.4 [class.dtor] p11, 5.2.2 [expr.call] p4: a parameter of the class
+	{
+		"SpecialUnnamedArgumentRefused", CONFORMANCE_REFUSED,
+		"class X { ~X(); }; void F(X); void G(X* p) { F(*p); } int main() { return 0; }\n"
+	},
+	//12.4 [class.dtor] p11, 5.2.2 [expr.call] p11: what a function returns
+	{
+		"SpecialUnnamedResultRefused", CONFORMANCE_REFUSED,
+		"struct X { ~X() = delete; }; X F(); int main() { F(); return 0; }\n"
+	},
+	//12.2 [class.temporary] p1: what return makes where the result is
+	{
+		"SpecialUnnamedReturnRefused", CONFORMANCE_REFUSED,
+		"class X { ~X(); }; X F() { return X(); } int main() { return 0; }\n"
+	},
 	//12.6 [class.init] p3, 8.5.1 [dcl.init.aggr] p7: an array's objects made in order, by the constructors their initialisers choose and the default one for the rest
 	{
 		"SpecialArrayOfObjects", 7,
