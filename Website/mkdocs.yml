@@ -441,6 +441,7 @@ extra:
     - HCP65/Kernal/HCP65Kernal.sln
     - LogiCim/LogiCim/LogiCim.sln
     - HCP65-Sculpt/HCP65Sculpt/HCP65Sculpt.sln
+    - CommonLibraries/Tests/TestSoundLib/TestSoundLib.sln
   # The libraries whose class pages are finished (tools/class_pages.py, DocsPlan.txt J8): every class their headers
   # declare has a description and every member of each is described (its own ### section, or the one it inherits);
   # one that isn't fails the build.  A library's name is its folder's, in lower case.  Elsewhere what is left is
