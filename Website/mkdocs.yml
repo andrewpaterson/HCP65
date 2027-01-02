@@ -285,6 +285,7 @@ nav:
           - Input, Focus, Keys and the Clipboard: libraries/windowlib/input.md
           - Playing Sound: libraries/windowlib/sound.md
           - Backends: libraries/windowlib/backends.md
+      - SoundLib: libraries/soundlib/index.md
       - SupportLib:
           - libraries/supportlib/index.md
           - Images and Drawing: libraries/supportlib/images.md
@@ -348,6 +349,9 @@ extra:
       site: ""
       branch: master
     - folder: CommonLibraries/Libraries/WindowLib/Docs
+      site: ""
+      branch: master
+    - folder: CommonLibraries/Libraries/SoundLib/Docs
       site: ""
       branch: master
     - folder: CommonLibraries/Libraries/BaseLib/Docs
