@@ -839,31 +839,55 @@ size CCPP65Builder::NumCompiledAgain(void) const
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How many units were compiled once where they would have been compiled
-// again, having exported what an earlier build kept of them (SetUnitsFile).
+// Whether units an earlier build compiled, and their listings, may be used
+// (SetUnitsDirectory): then what is in the listings' directory is left
+// there, and Compile deletes what is no such unit's.
 //
 //////////////////////////////////////////////////////////////////////////
-size CCPP65Builder::NumReplayed(void) const
+bool CCPP65Builder::ReusesUnits(void)
 {
-	return mcSchedule.NumReplayed();
+	return mcSchedule.ReusesUnits();
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What the units compiled twice exported the first time is kept in szFile,
-// for the next build to take from there: a unit that hasn't changed is then
-// only compiled the second time (CCPPUnitSchedule::SetUnitsFile).  The code
-// is the same.  szMadeWith is what the build is made with besides the
-// units and the builder's options: which compiler this is, and which
-// profile (SetFrameProfile).  NULL for none.  Set it before compiling, in
-// a program that has called MemoryInit: the units are read back with their
-// allocators, by name.
+// How many times a unit was compiled, the first time or again.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCPP65Builder::SetUnitsFile(const char* szFile, const char* szMadeWith)
+size CCPP65Builder::NumCompiles(void) const
 {
-	mcSchedule.SetUnitsFile(szFile, szMadeWith);
+	return mcSchedule.NumCompiles();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many units weren't compiled at all, their objects being an earlier
+// build's (SetUnitsDirectory).
+//
+//////////////////////////////////////////////////////////////////////////
+size CCPP65Builder::NumReused(void) const
+{
+	return mcSchedule.NumReused();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The units' objects are kept in the folder szDirectory for the next build:
+// a unit that hasn't changed, and would be given the same by the others,
+// isn't compiled (CCPPUnitSchedule::SetUnitsDirectory).  The code is the
+// same.  szMadeWith is what the build is made with besides the units and the
+// builder's options: which compiler this is, and which profile
+// (SetFrameProfile).  Without bRead what is there isn't used, only replaced.
+// NULL for none.  Set it before compiling, in a program that has called
+// MemoryInit: the units are read back with their allocators, by name.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCPP65Builder::SetUnitsDirectory(const char* szDirectory, const char* szMadeWith, bool bRead)
+{
+	mcSchedule.SetUnitsDirectory(szDirectory, szMadeWith, bRead);
 }
 
 

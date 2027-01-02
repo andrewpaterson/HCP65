@@ -336,9 +336,10 @@ static void TestCPP65JobsDamageFile(const char* szFile)
 }
 
 
-//A project written to Output for TestCPP65JobsUnitsFile, whose sources change from one build to the next.
+//A project written to Output for TestCPP65JobsUnitsDirectory, whose sources change from one build to the next.
 #define TEST_CPP65_JOBS_UNITS_DIRECTORY	"Output" _FS_ "CPP65JobsUnits"
-#define TEST_CPP65_JOBS_UNITS_FILE		TEST_CPP65_JOBS_UNITS_DIRECTORY _FS_ "Program.functions"
+#define TEST_CPP65_JOBS_UNITS_KEPT		TEST_CPP65_JOBS_UNITS_DIRECTORY _FS_ "Program.objects"
+#define TEST_CPP65_JOBS_UNITS_LISTING	TEST_CPP65_JOBS_UNITS_DIRECTORY _FS_ "With" _FS_ "Main.lst"
 
 
 struct STestCPP65JobsSource
@@ -373,8 +374,8 @@ static void TestCPP65JobsWriteSources(const STestCPP65JobsSource* psSources)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Builds the project written, with szMadeWith's units file (none if it is
-// NULL), and its listings in Output's <szListings>.
+// Builds the project written, with szMadeWith's units directory (none if it
+// is NULL), and its listings in Output's <szListings>.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestCPP65JobsBuildSources(CCPP65Builder* pcBuilder, CCPPTarget* pcTarget, CJobs* pcJobs, const char* szMadeWith, const char* szListings)
@@ -389,7 +390,7 @@ static void TestCPP65JobsBuildSources(CCPP65Builder* pcBuilder, CCPPTarget* pcTa
 	pcBuilder->SetListingDirectory(szListings);
 	if (szMadeWith)
 	{
-		pcBuilder->SetUnitsFile(TEST_CPP65_JOBS_UNITS_FILE, szMadeWith);
+		pcBuilder->SetUnitsDirectory(TEST_CPP65_JOBS_UNITS_KEPT, szMadeWith);
 	}
 	szDirectory.Init(TEST_CPP65_JOBS_UNITS_DIRECTORY);
 	cFileUtil.FullPath(&szDirectory);
@@ -405,12 +406,12 @@ static void TestCPP65JobsBuildSources(CCPP65Builder* pcBuilder, CCPPTarget* pcTa
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The project as it is written now, built with the units file and without, is
-// the same program, with the same listings; with it uiReplayed of its units
-// exported what the file had of them and uiAgain were compiled twice.
+// The project as it is written now, built with the units directory and
+// without, is the same program, with the same listings; with it units were
+// compiled uiCompiles times, and uiReused of the four weren't at all.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestCPP65JobsAssertUnitsFile(CCPPTarget* pcTarget, CJobs* pcJobs, const char* szMadeWith, size uiReplayed, size uiAgain)
+static void TestCPP65JobsAssertUnits(CCPPTarget* pcTarget, CJobs* pcJobs, const char* szMadeWith, size uiCompiles, size uiReused)
 {
 	static const char*	aszListings[] = { "First.lst", "Middle.lst", "Last.lst", "Main.lst" };
 	CCPP65Builder		cWithout;
@@ -422,9 +423,9 @@ static void TestCPP65JobsAssertUnitsFile(CCPPTarget* pcTarget, CJobs* pcJobs, co
 
 	TestCPP65JobsBuildSources(&cWithout, pcTarget, pcJobs, NULL, TEST_CPP65_JOBS_UNITS_DIRECTORY _FS_ "Without");
 	TestCPP65JobsBuildSources(&cWith, pcTarget, pcJobs, szMadeWith, TEST_CPP65_JOBS_UNITS_DIRECTORY _FS_ "With");
-	AssertSize(0, cWithout.NumReplayed());
-	AssertSize(uiReplayed, cWith.NumReplayed());
-	AssertSize(uiAgain, cWith.NumCompiledAgain());
+	AssertSize(0, cWithout.NumReused());
+	AssertSize(uiCompiles, cWith.NumCompiles());
+	AssertSize(uiReused, cWith.NumReused());
 	TestCPP65JobsAssertSameProgram(&cWithout, &cWith);
 	for (i = 0; i < 4; i++)
 	{
@@ -448,17 +449,39 @@ static void TestCPP65JobsAssertUnitsFile(CCPPTarget* pcTarget, CJobs* pcJobs, co
 
 //////////////////////////////////////////////////////////////////////////
 //
-// With a units file (CCPP65Builder::SetUnitsFile) First.cpp and Middle.cpp,
-// which are compiled twice, are only compiled the second time in a build
-// after it, whatever has changed since: the program, its listings and its
-// warnings are always what a build without the file gives.  The changes are
-// to the function both wait for, to one exported before the second of them,
-// to a header, and the function no longer being exported, so that neither is
-// compiled again after all.  The file isn't used by another compiler, or
-// when it is damaged.
+// The object kept of the project's unit szUnit (its name without .cpp).
 //
 //////////////////////////////////////////////////////////////////////////
-void TestCPP65JobsUnitsFile(void)
+static void TestCPP65JobsKeptObject(const char* szUnit, CChars* pszDest)
+{
+	CArrayChars	aszFiles;
+	CFileUtil	cFileUtil;
+	CChars		szName;
+
+	szName.Init(szUnit);
+	szName.Append('-');
+	aszFiles.Init();
+	cFileUtil.FindFilesWithNameContaining(TEST_CPP65_JOBS_UNITS_KEPT, szName.Text(), &aszFiles);
+	AssertSize(1, aszFiles.NumElements());
+	pszDest->Init((aszFiles.NumElements() == 1) ? aszFiles.GetText(0) : "");
+	aszFiles.Kill();
+	szName.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// With a units directory (CCPP65Builder::SetUnitsDirectory) a build only
+// compiles what has changed since the one before, and what took something
+// of that from it, and the program, its listings and its warnings are always
+// what a build without one gives.  First.cpp and Middle.cpp are compiled
+// twice, as Last.cpp exports Twice after them.  The changes are to Twice,
+// to a function exported before Middle.cpp, to a header, and Twice no longer
+// being exported, so that neither is compiled again after all.  What is kept
+// isn't used by another compiler, nor is what is damaged or gone.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCPP65JobsUnitsDirectory(void)
 {
 	static const STestCPP65JobsSource	asSources[] =
 	{
@@ -477,6 +500,7 @@ void TestCPP65JobsUnitsFile(void)
 	CJobs*				pcJobs;
 	CCPPTarget*			pcTarget;
 	CFileUtil			cFileUtil;
+	CChars				szObject;
 	int					i;
 
 	//The units are read back with the allocators they were written with, by name, as hcp65build and the IDE have them.
@@ -489,37 +513,53 @@ void TestCPP65JobsUnitsFile(void)
 		cFileUtil.RemoveDir(TEST_CPP65_JOBS_UNITS_DIRECTORY);
 		AssertTrue(cFileUtil.TouchDir(TEST_CPP65_JOBS_UNITS_DIRECTORY));
 
-		//No file yet, then the one that build wrote, and the one written from it.
+		//Nothing kept yet, then what that build kept, and what the one after it did.
 		TestCPP65JobsWriteSources(asSources);
-		TestCPP65JobsAssertUnitsFile(pcTarget, pcJobs, "One", 0, 2);
-		TestCPP65JobsAssertUnitsFile(pcTarget, pcJobs, "One", 2, 0);
-		TestCPP65JobsAssertUnitsFile(pcTarget, pcJobs, "One", 2, 0);
+		TestCPP65JobsAssertUnits(pcTarget, pcJobs, "One", 6, 0);
+		TestCPP65JobsAssertUnits(pcTarget, pcJobs, "One", 0, 4);
+		TestCPP65JobsAssertUnits(pcTarget, pcJobs, "One", 0, 4);
 
-		//What they inline changes, but not what they export before it is there.
+		//What they all inline changes: First.cpp and Middle.cpp are only compiled again, having nothing of it the first time.
 		TestCPP65JobsWriteSources(asOtherCallee);
-		TestCPP65JobsAssertUnitsFile(pcTarget, pcJobs, "One", 2, 0);
+		TestCPP65JobsAssertUnits(pcTarget, pcJobs, "One", 4, 0);
+		TestCPP65JobsAssertUnits(pcTarget, pcJobs, "One", 0, 4);
 
-		//First.cpp changes, and so what is exported before Middle.cpp.
+		//First.cpp changes, and so what Middle.cpp and Main.cpp inline.
 		TestCPP65JobsWriteSources(asOtherBefore);
-		TestCPP65JobsAssertUnitsFile(pcTarget, pcJobs, "One", 0, 2);
-		TestCPP65JobsAssertUnitsFile(pcTarget, pcJobs, "One", 2, 0);
+		TestCPP65JobsAssertUnits(pcTarget, pcJobs, "One", 5, 1);
+		TestCPP65JobsAssertUnits(pcTarget, pcJobs, "One", 0, 4);
 
 		//A header changes, for every unit that includes it.
 		TestCPP65JobsWriteSources(asOtherHeader);
-		TestCPP65JobsAssertUnitsFile(pcTarget, pcJobs, "One", 0, 2);
-		TestCPP65JobsAssertUnitsFile(pcTarget, pcJobs, "One", 2, 0);
+		TestCPP65JobsAssertUnits(pcTarget, pcJobs, "One", 5, 1);
+		TestCPP65JobsAssertUnits(pcTarget, pcJobs, "One", 0, 4);
 
-		//Twice isn't exported any more: nothing is compiled again, so the units that replayed are compiled after all.
+		//Twice isn't exported any more: nothing is compiled again, so the units that were need their first compiles after all.
 		TestCPP65JobsWriteSources(asNotExported);
-		TestCPP65JobsAssertUnitsFile(pcTarget, pcJobs, "One", 0, 0);
+		TestCPP65JobsAssertUnits(pcTarget, pcJobs, "One", 4, 0);
+		TestCPP65JobsAssertUnits(pcTarget, pcJobs, "One", 0, 4);
 		TestCPP65JobsWriteSources(asOtherCallee);
-		TestCPP65JobsAssertUnitsFile(pcTarget, pcJobs, "One", 0, 2);
+		TestCPP65JobsAssertUnits(pcTarget, pcJobs, "One", 4, 0);
 
-		//Another compiler doesn't use it, nor does this one when a byte of it is wrong.
-		TestCPP65JobsAssertUnitsFile(pcTarget, pcJobs, "Two", 0, 2);
-		TestCPP65JobsAssertUnitsFile(pcTarget, pcJobs, "Two", 2, 0);
-		TestCPP65JobsDamageFile(TEST_CPP65_JOBS_UNITS_FILE);
-		TestCPP65JobsAssertUnitsFile(pcTarget, pcJobs, "Two", 0, 2);
+		//An object or a listing that isn't what was kept, or is gone: its unit is compiled.
+		TestCPP65JobsKeptObject("Last", &szObject);
+		TestCPP65JobsDamageFile(szObject.Text());
+		TestCPP65JobsAssertUnits(pcTarget, pcJobs, "One", 1, 3);
+		AssertTrue(cFileUtil.Delete(szObject.Text()));
+		TestCPP65JobsAssertUnits(pcTarget, pcJobs, "One", 1, 3);
+		AssertTrue(cFileUtil.Exists(szObject.Text()));
+		szObject.Kill();
+		TestCPP65JobsDamageFile(TEST_CPP65_JOBS_UNITS_LISTING);
+		TestCPP65JobsAssertUnits(pcTarget, pcJobs, "One", 1, 3);
+		AssertTrue(cFileUtil.Delete(TEST_CPP65_JOBS_UNITS_LISTING));
+		TestCPP65JobsAssertUnits(pcTarget, pcJobs, "One", 1, 3);
+		TestCPP65JobsAssertUnits(pcTarget, pcJobs, "One", 0, 4);
+
+		//Another compiler doesn't use them, nor does this one when a byte of their index is wrong.
+		TestCPP65JobsAssertUnits(pcTarget, pcJobs, "Two", 6, 0);
+		TestCPP65JobsAssertUnits(pcTarget, pcJobs, "Two", 0, 4);
+		TestCPP65JobsDamageFile(TEST_CPP65_JOBS_UNITS_KEPT _FS_ "Units");
+		TestCPP65JobsAssertUnits(pcTarget, pcJobs, "Two", 6, 0);
 	}
 	cJobs.Kill();
 	MemoryKill();
@@ -630,7 +670,7 @@ void TestCPP65Jobs(void)
 	TestCPP65JobsAgainDefaultArguments();
 	TestCPP65JobsBaseLib();
 	TestCPP65JobsUnitReports();
-	TestCPP65JobsUnitsFile();
+	TestCPP65JobsUnitsDirectory();
 	TestCPP65JobsFullPathSources();
 	TestCPP65JobsNoTarget();
 
