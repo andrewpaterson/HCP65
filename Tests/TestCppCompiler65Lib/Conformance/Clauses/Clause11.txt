@@ -580,3 +580,16 @@ class X { X(const X&) = default; public: X() { } int v; }; X F() { X x; return x
 
 ### AccessDefaultedMoveReturnedRefused | REFUSED | 12.8 [class.copy] p32: a local is moved, by a private move constructor, though the copy constructor is public
 class X { X(X&&) = default; public: X() { } X(const X&) = default; int v; }; X F() { X x; return x; } int main() { return 0; }
+
+### AccessFriendTypes | 4 | 11.3 [class.friend] p3: a friend that is a type is a class, a typedef, a type that is no class, a template's parameter, or a class named with its key, which may be the first that is said of it
+struct X; typedef X Y; class C { friend X; friend Y; friend int; friend struct Z; friend class W; int v; public: C() : v(4) { } }; template<class T> struct D { friend T; friend typename T::X; friend struct T::Y; };
+struct Z { int g(C& c) { return c.v; } }; int main() { C c; Z z; return z.g(c); }
+
+### AccessFriendNameNotDeclaredRefused | REFUSED | 11.3 [class.friend] p3: a name that is none
+struct C { friend X; }; int main() { return 0; }
+
+### AccessFriendNameOfVariableRefused | REFUSED | 11.3 [class.friend] p3: a variable's
+int X; struct C { friend X; }; int main() { return 0; }
+
+### AccessFriendNameDependentRefused | REFUSED | 14.6 [temp.res] p3, 11.3 [class.friend] p3: one that depends on a template parameter, without typename
+template<class T> struct C { friend T::X; }; int main() { return 0; }

@@ -1540,3 +1540,12 @@ int main() { return sizeof(B) > 3; }
 struct T;
 struct B { T n; };
 int main() { return sizeof(B) > 3; }
+
+### ClassBitFieldUnnamedType | 5 | 9.6 [class.bit] p2, 14.6 [temp.res] p3: a bit-field without a name has a type, which may depend on a template parameter
+template<class T> struct C { typename T::type : 3; int k; }; struct X { typedef int type; }; int main() { C<X> c; c.k = 5; return c.k; }
+
+### ClassBitFieldNoTypeRefused | REFUSED | 9.6 [class.bit] p1: a name that is no type
+struct C { type : 3; }; int main() { return 0; }
+
+### ClassBitFieldNoTypeDependentRefused | REFUSED | 14.6 [temp.res] p3: one that depends on a template parameter, without typename, in a template nothing makes an instance of
+template<class T> struct C { T::type : 3; }; int main() { return 0; }

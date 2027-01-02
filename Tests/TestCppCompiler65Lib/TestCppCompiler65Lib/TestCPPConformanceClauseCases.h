@@ -19571,6 +19571,21 @@ static const SConformanceCase gasConformanceClause9[] =
 		"struct B { T n; };\n"
 		"int main() { return sizeof(B) > 3; }\n"
 	},
+	//9.6 [class.bit] p2, 14.6 [temp.res] p3: a bit-field without a name has a type, which may depend on a template parameter
+	{
+		"ClassBitFieldUnnamedType", 5,
+		"template<class T> struct C { typename T::type : 3; int k; }; struct X { typedef int type; }; int main() { C<X> c; c.k = 5; return c.k; }\n"
+	},
+	//9.6 [class.bit] p1: a name that is no type
+	{
+		"ClassBitFieldNoTypeRefused", CONFORMANCE_REFUSED,
+		"struct C { type : 3; }; int main() { return 0; }\n"
+	},
+	//14.6 [temp.res] p3: one that depends on a template parameter, without typename, in a template nothing makes an instance of
+	{
+		"ClassBitFieldNoTypeDependentRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct C { T::type : 3; }; int main() { return 0; }\n"
+	},
 	//9.2 [class.mem] p9: a member array without a bound is incomplete, so it isn't a member, last or not
 	{
 		"ClassMemberFlexibleArrayRefused", CONFORMANCE_REFUSED,
@@ -22003,6 +22018,27 @@ static const SConformanceCase gasConformanceClause11[] =
 	{
 		"AccessDefaultedMoveReturnedRefused", CONFORMANCE_REFUSED,
 		"class X { X(X&&) = default; public: X() { } X(const X&) = default; int v; }; X F() { X x; return x; } int main() { return 0; }\n"
+	},
+	//11.3 [class.friend] p3: a friend that is a type is a class, a typedef, a type that is no class, a template's parameter, or a class named with its key, which may be the first that is said of it
+	{
+		"AccessFriendTypes", 4,
+		"struct X; typedef X Y; class C { friend X; friend Y; friend int; friend struct Z; friend class W; int v; public: C() : v(4) { } }; template<class T> struct D { friend T; friend typename T::X; friend struct T::Y; };\n"
+		"struct Z { int g(C& c) { return c.v; } }; int main() { C c; Z z; return z.g(c); }\n"
+	},
+	//11.3 [class.friend] p3: a name that is none
+	{
+		"AccessFriendNameNotDeclaredRefused", CONFORMANCE_REFUSED,
+		"struct C { friend X; }; int main() { return 0; }\n"
+	},
+	//11.3 [class.friend] p3: a variable's
+	{
+		"AccessFriendNameOfVariableRefused", CONFORMANCE_REFUSED,
+		"int X; struct C { friend X; }; int main() { return 0; }\n"
+	},
+	//14.6 [temp.res] p3, 11.3 [class.friend] p3: one that depends on a template parameter, without typename
+	{
+		"AccessFriendNameDependentRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct C { friend T::X; }; int main() { return 0; }\n"
 	},
 	//11 [class.access] p4: access is checked on the function overload resolution chooses, so a public overload is called beside a private one
 	{
