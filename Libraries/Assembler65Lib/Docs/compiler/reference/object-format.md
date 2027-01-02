@@ -13,7 +13,8 @@ records says which processor an object is for.
 
 The compiler writes a unit as assembly text, and the assembler makes an object of that text.  A
 hand-written `.asm` file is assembled the same way.  The `.lst` [listings](listings.md) aren't part of
-this: they are copies of the assembly for a person to read, and nothing assembles them.
+this: they are copies of the assembly for a person and the IDE to read, and no build assembles them.  They are
+complete, though: assembling a listing gives the unit's object.
 
 `hcp65build` writes each unit's object to a file, named after its source
 (`Chars-0123456789ABCDEF.o65`), in a folder beside the program, and links it from there.  The next build
