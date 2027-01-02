@@ -20960,6 +20960,36 @@ static const SConformanceCase gasConformanceClause10[] =
 		"struct A { int f(int) { return 1; } }; struct D { template<class U> int f(U u) { return 5; } }; struct G { template<class U> int f(U* u) { return 6; } };\n"
 		"struct C : A, D, G { using D::f; using G::f; }; int main() { C c; int i = 0; int (C::*p)(int) = &C::f; return (c.*p)(2) + c.f(&i) * 10 + c.f(i) * 100; }\n"
 	},
+	//10.3 [class.virtual] p16: a deleted function overrides a deleted one, a destructor that the compiler deletes too
+	{
+		"DerivedDeletedOverridesDeleted", 3,
+		"struct B { virtual void f() = delete; virtual ~B() = delete; }; struct D : B { void f() = delete; }; int main() { D* d = 0; return d ? 0 : 3; }\n"
+	},
+	//10.3 [class.virtual] p16: a deleted function overrides one that isn't
+	{
+		"DerivedDeletedOverridesRefused", CONFORMANCE_REFUSED,
+		"struct B { virtual void f(); }; struct D : B { void f() = delete; }; int main() { return 0; }\n"
+	},
+	//10.3 [class.virtual] p16: and one that isn't overrides a deleted one
+	{
+		"DerivedOverridesDeletedRefused", CONFORMANCE_REFUSED,
+		"struct B { virtual void f() = delete; }; struct D : B { void f(); }; int main() { return 0; }\n"
+	},
+	//10.3 [class.virtual] p16: a destructor declared = delete
+	{
+		"DerivedDeletedDestructorOverridesRefused", CONFORMANCE_REFUSED,
+		"struct B { virtual ~B(); }; struct D : B { ~D() = delete; }; int main() { return 0; }\n"
+	},
+	//10.3 [class.virtual] p16, 12.4 [class.dtor] p5: one the compiler deletes, as it can't destroy a member
+	{
+		"DerivedImplicitDestructorOverridesRefused", CONFORMANCE_REFUSED,
+		"struct M { ~M() = delete; }; struct B { virtual ~B(); }; struct D : B { M m; }; int main() { return 0; }\n"
+	},
+	//10.3 [class.virtual] p16: in a class template's instance, whose base is the argument
+	{
+		"DerivedDeletedOverridesInstanceRefused", CONFORMANCE_REFUSED,
+		"template<class T> struct D : T { void f() = delete; }; struct B { virtual void f(); }; int main() { D<B>* d = 0; return sizeof(D<B>) == 0; }\n"
+	},
 	//10 [class.derived] p4: a base-specifier followed by an ellipsis is a pack expansion, a base for each of the pack's classes
 	{
 		"DerivedPackExpansionBases", 7,

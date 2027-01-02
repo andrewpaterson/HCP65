@@ -762,3 +762,21 @@ template<class T> struct C : A<int>, D<T> { using D<T>::f; int g() { return f(2)
 ### DerivedUsingMemberTemplateAddress | 565 | 13.4 [over.over] p1: its address, and two bases' templates named
 struct A { int f(int) { return 1; } }; struct D { template<class U> int f(U u) { return 5; } }; struct G { template<class U> int f(U* u) { return 6; } };
 struct C : A, D, G { using D::f; using G::f; }; int main() { C c; int i = 0; int (C::*p)(int) = &C::f; return (c.*p)(2) + c.f(&i) * 10 + c.f(i) * 100; }
+
+### DerivedDeletedOverridesDeleted | 3 | 10.3 [class.virtual] p16: a deleted function overrides a deleted one, a destructor that the compiler deletes too
+struct B { virtual void f() = delete; virtual ~B() = delete; }; struct D : B { void f() = delete; }; int main() { D* d = 0; return d ? 0 : 3; }
+
+### DerivedDeletedOverridesRefused | REFUSED | 10.3 [class.virtual] p16: a deleted function overrides one that isn't
+struct B { virtual void f(); }; struct D : B { void f() = delete; }; int main() { return 0; }
+
+### DerivedOverridesDeletedRefused | REFUSED | 10.3 [class.virtual] p16: and one that isn't overrides a deleted one
+struct B { virtual void f() = delete; }; struct D : B { void f(); }; int main() { return 0; }
+
+### DerivedDeletedDestructorOverridesRefused | REFUSED | 10.3 [class.virtual] p16: a destructor declared = delete
+struct B { virtual ~B(); }; struct D : B { ~D() = delete; }; int main() { return 0; }
+
+### DerivedImplicitDestructorOverridesRefused | REFUSED | 10.3 [class.virtual] p16, 12.4 [class.dtor] p5: one the compiler deletes, as it can't destroy a member
+struct M { ~M() = delete; }; struct B { virtual ~B(); }; struct D : B { M m; }; int main() { return 0; }
+
+### DerivedDeletedOverridesInstanceRefused | REFUSED | 10.3 [class.virtual] p16: in a class template's instance, whose base is the argument
+template<class T> struct D : T { void f() = delete; }; struct B { virtual void f(); }; int main() { D<B>* d = 0; return sizeof(D<B>) == 0; }
