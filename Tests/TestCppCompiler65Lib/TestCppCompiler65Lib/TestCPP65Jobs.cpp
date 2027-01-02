@@ -581,6 +581,14 @@ void TestCPP65JobsUnitsDirectory(void)
 #define TEST_CPP65_JOBS_LIBRARY_KEPT	TEST_CPP65_JOBS_UNITS_DIRECTORY _FS_ "Library.objects"
 
 
+//What they are built for, and by.
+struct STestCPP65JobsTarget
+{
+	CCPPTarget*	pcTarget;
+	CJobs*		pcJobs;		//NULL for one unit at a time.
+};
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // Builds the program szProgram: its own source, and the library's three,
@@ -588,7 +596,7 @@ void TestCPP65JobsUnitsDirectory(void)
 // library's, NULL for none.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestCPP65JobsBuildShared(CCPP65Builder* pcBuilder, CCPPTarget* pcTarget, CJobs* pcJobs, const char* szProgram, const char* szMadeWith, const char* szDefine, bool bRead)
+static void TestCPP65JobsBuildShared(CCPP65Builder* pcBuilder, STestCPP65JobsTarget* psTarget, const char* szProgram, const char* szMadeWith, const char* szDefine, bool bRead)
 {
 	static const char*	aszNone[] = { NULL };
 	static const char*	aszUnits[] = { "First.cpp", "Middle.cpp", "Last.cpp" };
@@ -597,7 +605,7 @@ static void TestCPP65JobsBuildShared(CCPP65Builder* pcBuilder, CCPPTarget* pcTar
 	CFileUtil			cFileUtil;
 	size				i;
 
-	TestCPP65JobsBegin(pcBuilder, pcTarget, pcJobs, aszNone);
+	TestCPP65JobsBegin(pcBuilder, psTarget->pcTarget, psTarget->pcJobs, aszNone);
 	szPath.Init(TEST_CPP65_JOBS_UNITS_DIRECTORY _FS_);
 	szPath.Append(szMadeWith ? "With" : "Without")->Append(szProgram);
 	pcBuilder->SetListingDirectory(szPath.Text());
@@ -634,7 +642,7 @@ static void TestCPP65JobsBuildShared(CCPP65Builder* pcBuilder, CCPPTarget* pcTar
 // uiCompiles times, and uiReused of the four weren't at all.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestCPP65JobsAssertShared(CCPPTarget* pcTarget, CJobs* pcJobs, const char* szProgram, const char* szMadeWith, const char* szDefine, size uiCompiles, size uiReused, bool bRead = true)
+static void TestCPP65JobsAssertShared(STestCPP65JobsTarget* psTarget, const char* szProgram, const char* szMadeWith, const char* szDefine, size uiCompiles, size uiReused, bool bRead = true)
 {
 	static const char*	aszListings[] = { "First.lst", "Middle.lst", "Last.lst", "One.lst", "Two.lst" };
 	CCPP65Builder		cWithout;
@@ -644,8 +652,8 @@ static void TestCPP65JobsAssertShared(CCPPTarget* pcTarget, CJobs* pcJobs, const
 	CChars				szWith;
 	size				i;
 
-	TestCPP65JobsBuildShared(&cWithout, pcTarget, pcJobs, szProgram, NULL, szDefine, true);
-	TestCPP65JobsBuildShared(&cWith, pcTarget, pcJobs, szProgram, szMadeWith, szDefine, bRead);
+	TestCPP65JobsBuildShared(&cWithout, psTarget, szProgram, NULL, szDefine, true);
+	TestCPP65JobsBuildShared(&cWith, psTarget, szProgram, szMadeWith, szDefine, bRead);
 	AssertSize(uiCompiles, cWith.NumCompiles());
 	AssertSize(uiReused, cWith.NumReused());
 	TestCPP65JobsAssertSameProgram(&cWithout, &cWith);
@@ -732,35 +740,34 @@ void TestCPP65JobsLibraryDirectory(void)
 	};
 	static const STestCPP65JobsSource	asOtherLast[] = { { "Last.cpp", "int Twice(int x)\n{\n\treturn x * 5;\n}\n" }, { NULL, NULL } };
 	static const char*	aszExtensions[] = { "o65", "lst", "unit" };
-	CWorkerThreadJobs	cJobs;
-	CJobs*				pcJobs;
-	CCPPTarget*			pcTarget;
-	CFileUtil			cFileUtil;
-	CChars				szSet;
-	CChars				szFile;
-	int					i;
-	int					iFile;
+	CWorkerThreadJobs		cJobs;
+	STestCPP65JobsTarget	sTarget;
+	CFileUtil				cFileUtil;
+	CChars					szSet;
+	CChars					szFile;
+	int						i;
+	int						iFile;
 
 	MemoryInit();
 	cJobs.Init(TEST_CPP65_JOBS_THREADS);
 	for (i = 0; i < 4; i++)
 	{
-		pcTarget = (i < 2) ? TestCPPTarget65C64() : TestCPPTargetW65C816();
-		pcJobs = (i % 2) ? &cJobs : NULL;
+		sTarget.pcTarget = (i < 2) ? TestCPPTarget65C64() : TestCPPTargetW65C816();
+		sTarget.pcJobs = (i % 2) ? &cJobs : NULL;
 		cFileUtil.RemoveDir(TEST_CPP65_JOBS_UNITS_DIRECTORY);
 		AssertTrue(cFileUtil.TouchDir(TEST_CPP65_JOBS_UNITS_DIRECTORY));
 		TestCPP65JobsWriteSources(asSources);
 
 		//Two is built for the first time after One: only it, twice as it inlines what comes after it, and Middle.cpp, which has its Hook.
-		TestCPP65JobsAssertShared(pcTarget, pcJobs, "One", "A", NULL, 6, 0);
-		TestCPP65JobsAssertShared(pcTarget, pcJobs, "Two", "A", NULL, 3, 2);
-		TestCPP65JobsAssertShared(pcTarget, pcJobs, "One", "A", NULL, 0, 4);
-		TestCPP65JobsAssertShared(pcTarget, pcJobs, "Two", "A", NULL, 0, 4);
+		TestCPP65JobsAssertShared(&sTarget, "One", "A", NULL, 6, 0);
+		TestCPP65JobsAssertShared(&sTarget, "Two", "A", NULL, 3, 2);
+		TestCPP65JobsAssertShared(&sTarget, "One", "A", NULL, 0, 4);
+		TestCPP65JobsAssertShared(&sTarget, "Two", "A", NULL, 0, 4);
 
 		//The library changes: One compiles it, and Two, whose own last build has the old one, only itself.
 		TestCPP65JobsWriteSources(asOtherLast);
-		TestCPP65JobsAssertShared(pcTarget, pcJobs, "One", "A", NULL, 3, 1);
-		TestCPP65JobsAssertShared(pcTarget, pcJobs, "Two", "A", NULL, 1, 3);
+		TestCPP65JobsAssertShared(&sTarget, "One", "A", NULL, 3, 1);
+		TestCPP65JobsAssertShared(&sTarget, "Two", "A", NULL, 1, 3);
 
 		//A file of Last.cpp's that is damaged or gone.
 		for (iFile = 0; iFile < 3; iFile++)
@@ -769,34 +776,34 @@ void TestCPP65JobsLibraryDirectory(void)
 			TestCPP65JobsKeptFile(szSet.Text(), "Last", aszExtensions[iFile], &szFile);
 			TestCPP65JobsDamageFile(szFile.Text());
 			TestCPP65JobsForgetProgram("Two");
-			TestCPP65JobsAssertShared(pcTarget, pcJobs, "Two", "A", NULL, 3, 2);
+			TestCPP65JobsAssertShared(&sTarget, "Two", "A", NULL, 3, 2);
 			AssertTrue(cFileUtil.Delete(szFile.Text()));
 			TestCPP65JobsForgetProgram("Two");
-			TestCPP65JobsAssertShared(pcTarget, pcJobs, "Two", "A", NULL, 3, 2);
+			TestCPP65JobsAssertShared(&sTarget, "Two", "A", NULL, 3, 2);
 			TestCPP65JobsForgetProgram("Two");
-			TestCPP65JobsAssertShared(pcTarget, pcJobs, "Two", "A", NULL, 2, 3);
+			TestCPP65JobsAssertShared(&sTarget, "Two", "A", NULL, 2, 3);
 			szFile.Kill();
 			szSet.Kill();
 		}
 
 		//Rebuilt, a program uses none of them, and its are kept.
-		TestCPP65JobsAssertShared(pcTarget, pcJobs, "Two", "A", NULL, 6, 0, false);
+		TestCPP65JobsAssertShared(&sTarget, "Two", "A", NULL, 6, 0, false);
 		TestCPP65JobsForgetProgram("Two");
-		TestCPP65JobsAssertShared(pcTarget, pcJobs, "Two", "A", NULL, 2, 3);
+		TestCPP65JobsAssertShared(&sTarget, "Two", "A", NULL, 2, 3);
 
 		//Another define has units of its own, but for Last.cpp, which doesn't use it: Two's last build has that.
-		TestCPP65JobsAssertShared(pcTarget, pcJobs, "Two", "A", "SHARED_ADDED=4", 4, 1);
+		TestCPP65JobsAssertShared(&sTarget, "Two", "A", "SHARED_ADDED=4", 4, 1);
 		TestCPP65JobsLibrarySet(&szSet, 2);
 		szSet.Kill();
 		TestCPP65JobsForgetProgram("Two");
-		TestCPP65JobsAssertShared(pcTarget, pcJobs, "Two", "A", NULL, 2, 3);
+		TestCPP65JobsAssertShared(&sTarget, "Two", "A", NULL, 2, 3);
 
 		//Another compiler uses none of them, and leaves only its own.
-		TestCPP65JobsAssertShared(pcTarget, pcJobs, "Two", "B", NULL, 6, 0);
+		TestCPP65JobsAssertShared(&sTarget, "Two", "B", NULL, 6, 0);
 		TestCPP65JobsLibrarySet(&szSet, 1);
 		szSet.Kill();
 		TestCPP65JobsForgetProgram("Two");
-		TestCPP65JobsAssertShared(pcTarget, pcJobs, "Two", "B", NULL, 2, 3);
+		TestCPP65JobsAssertShared(&sTarget, "Two", "B", NULL, 2, 3);
 	}
 	cJobs.Kill();
 	MemoryKill();
