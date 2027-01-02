@@ -25648,6 +25648,41 @@ static const SConformanceCase gasConformanceClause12[] =
 		"struct Q { int q; };\n"
 		"int main() { P p = { 1 }; Q q = { 2 }; M<P, Q> m(p, q); return m.p + m.q + m.n; }\n"
 	},
+	//12.6.2 [class.base.init] p8: a constructor that is only declared, and a class template's that isn't used, may leave out a part that can't be made without arguments
+	{
+		"SpecialUncalledLeftOutTaken", 5,
+		"struct X { int v; X(int n) : v(n) { } }; struct Y { X x; Y(); Y(int) : x(1) { } }; template<class T> struct Z { X x; Z() { } Z(int n) : x(n) { } }; int main() { Y y(0); Z<int> z(4); return y.x.v + z.x.v; }\n"
+	},
+	//12.6.2 [class.base.init] p8: a member without a default constructor
+	{
+		"SpecialUncalledLeftOutMemberRefused", CONFORMANCE_REFUSED,
+		"struct X { X(int); }; struct Y { X x; Y() { } }; int main() { return 0; }\n"
+	},
+	//12.6.2 [class.base.init] p8, 11 [class.access] p4: one whose default constructor is private
+	{
+		"SpecialUncalledLeftOutPrivateRefused", CONFORMANCE_REFUSED,
+		"class X { X(); }; struct Y { X x; Y() { } }; int main() { return 0; }\n"
+	},
+	//12.6.2 [class.base.init] p8: a base without one
+	{
+		"SpecialUncalledLeftOutBaseRefused", CONFORMANCE_REFUSED,
+		"struct X { X(int); }; struct Y : X { Y() { } }; int main() { return 0; }\n"
+	},
+	//12.6.2 [class.base.init] p8: a virtual base of a base, which the class makes itself
+	{
+		"SpecialUncalledLeftOutVirtualBaseRefused", CONFORMANCE_REFUSED,
+		"struct X { X(int); }; struct V : virtual X { V() : X(1) { } }; struct Y : V { Y() { } }; int main() { return 0; }\n"
+	},
+	//12.6.2 [class.base.init] p8: an array member's elements
+	{
+		"SpecialUncalledLeftOutArrayRefused", CONFORMANCE_REFUSED,
+		"struct X { X(int); }; struct Y { X x[2]; Y() { } }; int main() { return 0; }\n"
+	},
+	//12.6.2 [class.base.init] p8: in a constructor defined outside its class
+	{
+		"SpecialUncalledLeftOutOutsideRefused", CONFORMANCE_REFUSED,
+		"struct X { X(int); }; struct Y { X x; Y(); }; Y::Y() { } int main() { return 0; }\n"
+	},
 };
 
 
