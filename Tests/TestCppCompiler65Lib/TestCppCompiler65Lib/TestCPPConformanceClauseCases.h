@@ -25166,6 +25166,42 @@ static const SConformanceCase gasConformanceClause12[] =
 		"SpecialMemInitialiserArrayInstanceRefused", CONFORMANCE_REFUSED,
 		"template<class T> struct N { T t[2]; N() : t(3, 5) { } }; int main() { N<int> n; return 0; }\n"
 	},
+	//8.4.3 [dcl.fct.def.delete] p2, 12.4 [class.dtor] p12: an object of a class whose operator delete is deleted is made and destroyed, by ::delete too, and a virtual destructor uses its class's own private one
+	{
+		"SpecialDeletedOperatorDeleteUnused", 143,
+		"struct S { static void operator delete(void*) = delete; ~S() { } int v; }; class T { static void operator delete(void*) { } public: virtual ~T() { } int v; };\n"
+		"int main() { S s; s.v = 3; S* p = new S; p->v = 4; T t; t.v = 5; int n = s.v + p->v * 10 + t.v * 20; ::delete p; return n; }\n"
+	},
+	//8.4.3 [dcl.fct.def.delete] p2: delete of a class whose operator delete is deleted
+	{
+		"SpecialDeletedOperatorDeleteRefused", CONFORMANCE_REFUSED,
+		"struct S { static void operator delete(void*) = delete; }; int main() { S* p = 0; delete p; return 0; }\n"
+	},
+	//8.4.3 [dcl.fct.def.delete] p2: delete[] of one whose operator delete[] is
+	{
+		"SpecialDeletedOperatorDeleteArrayRefused", CONFORMANCE_REFUSED,
+		"struct S { static void operator delete[](void*) = delete; }; int main() { S* p = 0; delete[] p; return 0; }\n"
+	},
+	//12.4 [class.dtor] p12: a virtual destructor defined in such a class
+	{
+		"SpecialDeletedOperatorDeleteVirtualRefused", CONFORMANCE_REFUSED,
+		"struct S { static void operator delete(void*) = delete; virtual ~S() { } }; int main() { return 0; }\n"
+	},
+	//12.4 [class.dtor] p12: or outside it
+	{
+		"SpecialDeletedOperatorDeleteOutsideRefused", CONFORMANCE_REFUSED,
+		"struct S { static void operator delete(void*) = delete; virtual ~S(); }; S::~S() { } int main() { return 0; }\n"
+	},
+	//12.4 [class.dtor] p5, p12: a class whose base has a private operator delete and a virtual destructor can't be destroyed
+	{
+		"SpecialVirtualDestructorPrivateDeleteRefused", CONFORMANCE_REFUSED,
+		"class S { static void operator delete(void*); public: virtual ~S(); }; struct D : S { }; int main() { D d; return 0; }\n"
+	},
+	//12.4 [class.dtor] p12, 10.2 [class.member.lookup] p8: one of two bases' that is found in both
+	{
+		"SpecialVirtualDestructorTwoDeletesRefused", CONFORMANCE_REFUSED,
+		"class A { protected: static void operator delete(void*) { } }; class B { protected: static void operator delete(void*) { } }; struct D : A, B { virtual ~D() { } }; int main() { D d; return 0; }\n"
+	},
 	//14.5.2 [temp.mem] p5, p8, 12.3.2 [class.conv.fct] p1: a conversion function template converts to each type asked for, deduced from it
 	{
 		"SpecialConversionFunctionTemplate", 15,
